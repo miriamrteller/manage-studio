@@ -68,7 +68,7 @@ const site = (path: string, studio: string) => `https://${DEV_HOST}${path}${path
 
 /** What the page asked Supabase or our server for, read from its own requests (never printed). */
 function watchAuth(page: Page) {
-  const seen: Array<{ kind: string; email: string; body: Record<string, unknown> }> = [];
+  const seen: Array<{ kind: string; email: string; body: Record<string, unknown>; status?: number }> = [];
   page.on('request', (r: Request) => {
     const u = r.url();
     if (r.method() !== 'POST') return;
@@ -80,7 +80,9 @@ function watchAuth(page: Page) {
     if (!kind) return;
     let body: Record<string, unknown> = {};
     try { body = JSON.parse(r.postData() ?? '{}'); } catch { /* not JSON */ }
-    seen.push({ kind, email: String(body.email ?? '').toLowerCase(), body });
+    const entry: { kind: string; email: string; body: Record<string, unknown>; status?: number } = { kind, email: String(body.email ?? '').toLowerCase(), body };
+    seen.push(entry);
+    void r.response().then((res) => { entry.status = res?.status(); }).catch(() => {});
   });
   return seen;
 }
@@ -173,10 +175,10 @@ for (const scenario of ['brand new email', 'email that is a client elsewhere'] a
       check(authEmail === signupKey, 'sign-up did not use the sign-up key');
       if (sent.kind === 'otp') {
         const data = (sent.body.data ?? {}) as Record<string, unknown>;
-        check(String(data.email ?? '').toLowerCase() === email, 'sign-up did not carry the real email');
+        check(String(data.login_email ?? '').toLowerCase() === email, 'sign-up did not carry the real email');
       }
       await page.getByRole('heading', { name: /check your email/i }).waitFor({ timeout: 30_000 }).catch(() => {
-        throw new Error('no "Check your email" screen');
+        throw new Error(`no "Check your email" screen (the send answered ${sent.status ?? 'nothing'})`);
       });
       await context.close();
     });
@@ -198,7 +200,13 @@ for (const scenario of ['brand new email', 'email that is a client elsewhere'] a
           checkUnavailable: true,
         },
       });
-      if (fnError || !made?.tenantId) throw new Error(`create studio: ${fnError?.message ?? JSON.stringify(made)}`);
+      if (fnError || !made?.tenantId) {
+        // The function's own refusal code (e.g. self_serve_disabled), never the request.
+        const ctx = (fnError as { context?: Response } | null)?.context;
+        const body = ctx ? await ctx.json().catch(() => null) : made;
+        const status = ctx?.status ?? '';
+        throw new Error(`create studio: ${status} ${String((body as { error?: unknown } | null)?.error ?? 'no studio')}`);
+      }
       tenantId = made.tenantId;
       const svc = admin();
       const { data: t } = await svc.from('tenants').select('separate_logins').eq('id', tenantId).maybeSingle();

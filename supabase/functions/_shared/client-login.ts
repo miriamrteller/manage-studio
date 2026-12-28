@@ -18,7 +18,7 @@
  * Callers on a booking or payment path must treat every failure here as "no login yet":
  * nothing here may stand in the way of booking or paying.
  */
-import { studioLoginKey, studioSignInAuthEmail } from "./email-dist/studioLogin.js";
+import { REAL_EMAIL_METADATA_KEY, studioLoginKey, studioSignInAuthEmail } from "./email-dist/studioLogin.js";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { inviteTokenHash, newInviteToken } from "./lead-form-invite.ts";
 
@@ -100,7 +100,7 @@ export async function ensureClientLogin(
     const { data, error } = await service.auth.admin.createUser({
       email: separate ? await studioLoginKey(params.tenantId, email) : email,
       email_confirm: true,
-      user_metadata: separate ? { subdomain, email } : { subdomain },
+      user_metadata: separate ? { subdomain, [REAL_EMAIL_METADATA_KEY]: email } : { subdomain },
     });
     if (error || !data?.user?.id) {
       // An auth user with no studio profile (e.g. from the platform host): leave it.

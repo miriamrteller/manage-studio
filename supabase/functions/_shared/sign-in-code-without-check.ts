@@ -18,7 +18,7 @@
 import { checkAndIncrementAttempt, normaliseContactPoint } from "./rate-limit.ts";
 import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
 import { SELF_SERVE_SIGNUP_METADATA } from "./email-dist/selfServeSignup.js";
-import { isStudioLoginKey, separateStudioLoginsOnServer, signupLoginKey, studioLoginKey } from "./email-dist/studioLogin.js";
+import { REAL_EMAIL_METADATA_KEY, isStudioLoginKey, separateStudioLoginsOnServer, signupLoginKey, studioLoginKey } from "./email-dist/studioLogin.js";
 
 /**
  * What the email is for, as the page would have asked Supabase:
@@ -158,7 +158,7 @@ export async function sendSignInCodeWithoutCheck(
       shouldCreateUser: req.kind !== "sign_in",
       emailRedirectTo: req.redirectTo,
       // A key-form login carries its real email (handle_new_user, send-auth-email).
-      data: { ...emailData(req), ...(authEmail !== req.email ? { email: req.email } : {}) },
+      data: { ...emailData(req), ...(authEmail !== req.email ? { [REAL_EMAIL_METADATA_KEY]: req.email } : {}) },
     },
   });
   if (error) {

@@ -62,15 +62,22 @@ export function signupLoginKey(email: string): Promise<string> {
 }
 
 /**
+ * Where a key-form login keeps its real email in user_metadata (set when it is made; the SQL
+ * functions read raw_user_meta_data.login_email). Not "email": Supabase Auth copies the login's
+ * identity, whose email is the key, into user_metadata.email when the email is confirmed.
+ */
+export const REAL_EMAIL_METADATA_KEY = 'login_email';
+
+/**
  * The real email of a signed-in login, for showing and prefilling. A key-form login carries
- * its real email in user_metadata.email (set when it is made). Anything the server trusts
- * reads user_profiles.email instead.
+ * its real email in user_metadata[REAL_EMAIL_METADATA_KEY]. Anything the server trusts reads
+ * user_profiles.email instead.
  */
 export function realLoginEmail(user: { email?: string | null; user_metadata?: Record<string, unknown> | null } | null | undefined): string {
   if (!user) return '';
   const auth = String(user.email ?? '').trim();
   if (!isStudioLoginKey(auth)) return auth;
-  const meta = user.user_metadata?.email;
+  const meta = user.user_metadata?.[REAL_EMAIL_METADATA_KEY];
   return typeof meta === 'string' ? normaliseLoginEmail(meta) : '';
 }
 
