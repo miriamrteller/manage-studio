@@ -283,6 +283,70 @@ BEGIN
 END $$;
 RESET ROLE;
 
+-- ── 9b. The undated balance takes the project date (coordinator decision 27 Dec 2026) ──
+DO $$
+DECLARE
+  v_eng   UUID := (SELECT v::uuid FROM ctx WHERE k = 'eng1');
+  v_req   UUID := (SELECT (accepted_result->'payment_request_ids'->>0)::uuid FROM quotes
+                   WHERE id = (SELECT v::uuid FROM ctx WHERE k = 'q3'));
+  v_today DATE := (now() AT TIME ZONE 'Asia/Jerusalem')::date;
+BEGIN
+  ASSERT (SELECT due_follows_project FROM job_payment_requests WHERE id = v_req), 'undated balance follows the project';
+  -- An earlier dated quote balance (shoot date on the quote) does not.
+  ASSERT NOT (SELECT due_follows_project FROM job_payment_requests
+              WHERE engagement_id = v_eng AND due_date = current_date + 20 LIMIT 1), 'quote-dated balance stays put';
+
+  UPDATE engagements SET booked_starts_at = ((v_today + 10)::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  ASSERT (SELECT due_date FROM job_payment_requests WHERE id = v_req) = v_today + 10, 'takes the project date';
+  ASSERT EXISTS (SELECT 1 FROM job_payment_requests WHERE engagement_id = v_eng AND NOT due_follows_project
+                 AND due_date = current_date + 20), 'quote-dated balance unchanged';
+
+  UPDATE job_payment_requests SET due_reminder_sent_at = now() WHERE id = v_req;
+  UPDATE engagements SET booked_starts_at = ((v_today + 15)::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  ASSERT (SELECT due_date FROM job_payment_requests WHERE id = v_req) = v_today + 15, 'moves with the project';
+  ASSERT (SELECT due_reminder_sent_at FROM job_payment_requests WHERE id = v_req) IS NULL, 'reminders start again';
+
+  -- Today or past: stays undated, so no overdue reminder the next morning.
+  UPDATE engagements SET booked_starts_at = ((v_today - 3)::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  ASSERT (SELECT due_date FROM job_payment_requests WHERE id = v_req) IS NULL, 'past project date: undated';
+  UPDATE engagements SET booked_starts_at = (v_today::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  ASSERT (SELECT due_date FROM job_payment_requests WHERE id = v_req) IS NULL, 'project today: undated';
+  ASSERT (SELECT due_follows_project FROM job_payment_requests WHERE id = v_req), 'still follows';
+
+  -- The studio sets its own due date: never changed again by the project date.
+  UPDATE job_payment_requests SET due_date = v_today + 30 WHERE id = v_req;
+  ASSERT NOT (SELECT due_follows_project FROM job_payment_requests WHERE id = v_req), 'studio date is its own';
+  UPDATE engagements SET booked_starts_at = ((v_today + 5)::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  ASSERT (SELECT due_date FROM job_payment_requests WHERE id = v_req) = v_today + 30, 'studio date kept';
+  UPDATE engagements SET booked_starts_at = NULL WHERE id = v_eng;
+END $$;
+
+-- ── 9c. Accepting with a past project date and no date on the quote: undated ──
+UPDATE engagements SET booked_starts_at = now() - interval '3 days'
+ WHERE id = (SELECT v::uuid FROM ctx WHERE k = 'eng1');
+SET ROLE authenticated;
+INSERT INTO ctx VALUES ('q3c', save_quote(
+  jsonb_build_object('engagement_id', (SELECT v FROM ctx WHERE k = 'eng1'), 'deposit_percent', 0),
+  jsonb_build_array(jsonb_build_object('description', 'Extra prints', 'unit_price_minor', 3000)))::text);
+SELECT mark_quote_sent((SELECT v::uuid FROM ctx WHERE k = 'q3c'), 'link') IS NOT NULL AS sent;
+RESET ROLE;
+SET ROLE service_role;
+DO $$
+DECLARE j JSONB;
+BEGIN
+  j := accept_quote((SELECT public_token FROM quotes WHERE id = (SELECT v::uuid FROM ctx WHERE k = 'q3c')),
+                    '00000000-0000-0000-0000-0000000000a1', '{}');
+  ASSERT (j->>'ok')::boolean, format('accepted: %s', j);
+  ASSERT j->'balance_due_date' = 'null'::jsonb, format('past project date: undated, no overdue email: %s', j);
+END $$;
+RESET ROLE;
+UPDATE engagements SET booked_starts_at = NULL WHERE id = (SELECT v::uuid FROM ctx WHERE k = 'eng1');
+
 -- ── 10. Decline ─────────────────────────────────────────────────────────────
 SET ROLE authenticated;
 INSERT INTO ctx VALUES ('q4', save_quote(
