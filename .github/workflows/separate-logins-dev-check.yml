@@ -11,6 +11,10 @@ name: Separate logins dev check
 # Only when someone starts it.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'Run only the tests whose name has this text (e.g. "brand new"). Empty = both.'
+        default: ""
 
 permissions:
   contents: read
@@ -77,4 +81,10 @@ jobs:
         env:
           DEV_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           DEV_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-        run: pnpm --filter web exec playwright test -c playwright.separate-logins.config.ts
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            pnpm --filter web exec playwright test -c playwright.separate-logins.config.ts --grep "$ONLY"
+          else
+            pnpm --filter web exec playwright test -c playwright.separate-logins.config.ts
+          fi

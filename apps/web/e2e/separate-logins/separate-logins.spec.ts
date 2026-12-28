@@ -68,7 +68,7 @@ const site = (path: string, studio: string) => `https://${DEV_HOST}${path}${path
 
 /** What the page asked Supabase or our server for, read from its own requests (never printed). */
 function watchAuth(page: Page) {
-  const seen: Array<{ kind: string; email: string; body: Record<string, unknown> }> = [];
+  const seen: Array<{ kind: string; email: string; body: Record<string, unknown>; status?: number }> = [];
   page.on('request', (r: Request) => {
     const u = r.url();
     if (r.method() !== 'POST') return;
@@ -80,7 +80,9 @@ function watchAuth(page: Page) {
     if (!kind) return;
     let body: Record<string, unknown> = {};
     try { body = JSON.parse(r.postData() ?? '{}'); } catch { /* not JSON */ }
-    seen.push({ kind, email: String(body.email ?? '').toLowerCase(), body });
+    const entry: { kind: string; email: string; body: Record<string, unknown>; status?: number } = { kind, email: String(body.email ?? '').toLowerCase(), body };
+    seen.push(entry);
+    void r.response().then((res) => { entry.status = res?.status(); }).catch(() => {});
   });
   return seen;
 }
@@ -176,7 +178,7 @@ for (const scenario of ['brand new email', 'email that is a client elsewhere'] a
         check(String(data.email ?? '').toLowerCase() === email, 'sign-up did not carry the real email');
       }
       await page.getByRole('heading', { name: /check your email/i }).waitFor({ timeout: 30_000 }).catch(() => {
-        throw new Error('no "Check your email" screen');
+        throw new Error(`no "Check your email" screen (the send answered ${sent.status ?? 'nothing'})`);
       });
       await context.close();
     });
