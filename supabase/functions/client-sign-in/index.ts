@@ -35,8 +35,10 @@ import {
 import {
   callerIp,
   parseSignInCodeRequest,
+  safeRedirect,
   sendSignInCodeWithoutCheck,
 } from "../_shared/sign-in-code-without-check.ts";
+import { sendOwnStudioLinks } from "../_shared/own-studio-link.ts";
 
 Deno.serve(withMonitoring("client-sign-in", async (req) => {
   const options = handleOptions(req);
@@ -65,8 +67,10 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
           .eq("subdomain", subdomain)
           .maybeSingle();
         const tenantId = (tenant?.id as string | null) ?? null;
+        // make_login: false (password, forgot password): the studio's rule only.
         if (
           tenantId &&
+          body.make_login !== false &&
           (await clientHasBooking(service, { tenantId, email }) ||
             await clientWasImported(service, { tenantId, email }))
         ) {
@@ -81,9 +85,28 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
         console.error("[client-sign-in] prepare failed:", err instanceof Error ? err.message : err);
       }
     }
-    // authEmail (dev only, prepareAuthEmail): the Auth email this studio's sign-in uses. It
+    // authEmail (prepareAuthEmail): the Auth email this studio's sign-in uses. It
     // depends only on the studio, so the answer is the same whether or not the email is a client.
     return jsonResponse({ ok: true, ...(authEmail ? { authEmail } : {}) });
+  }
+
+  // app.<root> (separate logins): each studio-key login of this email gets an email that opens
+  // its own studio. Always the same answer, so the page never shows whether the email is known.
+  if (body?.action === "own_studio_link") {
+    const email = normaliseEmail(body.email);
+    const redirectTo = safeRedirect(body.redirect_to);
+    if (email.includes("@") && email.length <= 320 && redirectTo) {
+      // Answered at once; the look-up and any email happen afterwards, so the answer and its
+      // timing are the same for every email.
+      // deno-lint-ignore no-explicit-any
+      const work = sendOwnStudioLinks(service as any, email, redirectTo, callerIp(req)).catch((err) =>
+        console.error("[client-sign-in] own_studio_link failed:", err instanceof Error ? err.message : err)
+      );
+      const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+      if (runtime?.waitUntil) runtime.waitUntil(work);
+      else await work;
+    }
+    return jsonResponse({ ok: true });
   }
 
   if (body?.action === "send_code") {

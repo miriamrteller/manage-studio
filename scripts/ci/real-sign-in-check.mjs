@@ -197,29 +197,59 @@ await step('new studio: sign up with an emailed code', async () => {
 });
 if (newStudioId) await signInAllWays('new studio owner', ownerEmail, newStudioId, 'tenant_admin');
 
-// The same sign-up under the private sign-up key, as the app does when separate logins are on.
-// Mirrors signupLoginKey and REAL_EMAIL_METADATA_KEY in packages/shared/src/studioLogin.ts.
+// The same sign-up under the private sign-up key, as the app does (separate logins, sign-up on
+// live since 28 Dec 2026). Mirrors signupLoginKey, studioLoginKey and REAL_EMAIL_METADATA_KEY in
+// packages/shared/src/studioLogin.ts. Choice B: a brand new email keeps a plain login; an email
+// that already has a login (here the studio's client) gets the new studio's own key.
+const hex = (input) => createHash('sha256').update(input).digest('hex').slice(0, 48);
+const signupKeyFor = (email) => `s-${hex(`signup:${email}`)}@login.opalswift.com`;
+const studioKeyFor = (studioId, email) => `s-${hex(`${studioId.toLowerCase()}:${email}`)}@login.opalswift.com`;
+
+async function signUpUnderKey(label, email, sub) {
+  let made = null;
+  await step(`new studio, sign-up key, ${label}: the code confirms, the studio is made, the real email is kept`, async () => {
+    const key = signupKeyFor(email);
+    const mail = await requestEmail(key, {
+      shouldCreateUser: true,
+      data: { signup: 'self_serve_studio', first_name: 'Check', last_name: '', language: 'en', login_email: email },
+    });
+    const c = anon();
+    const { data, error } = await c.auth.verifyOtp({ email: key, token: codeIn(mail), type: 'email' });
+    if (error || !data.user) throw new Error(error?.message ?? 'no user');
+    const { data: tenant, error: rpcError } = await service.rpc('create_self_serve_studio', {
+      p_user_id: data.user.id, p_name: 'Sign-in check', p_subdomain: sub, p_plan: 'essential',
+      p_vertical: 'generic', p_language_default: 'en', p_country: 'IL', p_currency: 'ILS', p_phone_region: 'IL',
+      p_payment_provider: 'grow', p_invoicing_provider: 'grow', p_primary_color: '#5B6CFF', p_accent_color: '#21D1C2',
+      p_terms_version: 'v-check', p_terms_language: 'en',
+    });
+    if (rpcError || !tenant) throw new Error(`create studio: ${rpcError?.message ?? 'no studio'}`);
+    const { data: profile } = await service.from('user_profiles').select('email, tenant_id').eq('id', data.user.id).maybeSingle();
+    if (profile?.tenant_id !== tenant) throw new Error('the owner is not on the new studio');
+    if (String(profile?.email ?? '').toLowerCase() !== email) throw new Error('the owner lost their real email');
+    const { data: u } = await service.auth.admin.getUserById(data.user.id);
+    const { data: t } = await service.from('tenants').select('separate_logins').eq('id', tenant).maybeSingle();
+    made = { id: data.user.id, tenant, authEmail: String(u?.user?.email ?? '').toLowerCase(), separate: t?.separate_logins === true };
+  });
+  return made;
+}
+
 const keyOwnerEmail = `keyowner-${stamp}@signin-check.test`;
-const signupKey = `s-${createHash('sha256').update(`signup:${keyOwnerEmail}`).digest('hex').slice(0, 48)}@login.opalswift.com`;
-await step('new studio, sign-up key: the code confirms, the studio is made, the real email is kept', async () => {
-  const mail = await requestEmail(signupKey, {
-    shouldCreateUser: true,
-    data: { signup: 'self_serve_studio', first_name: 'Check', last_name: '', language: 'en', login_email: keyOwnerEmail },
+const fresh = await signUpUnderKey('brand new email', keyOwnerEmail, `${subdomain}-k`);
+if (fresh) {
+  await step('new studio, sign-up key, brand new email: the owner keeps a plain login', async () => {
+    if (fresh.authEmail !== keyOwnerEmail) throw new Error('the login is not the plain email');
+    if (fresh.separate) throw new Error('the studio was marked as using separate logins');
   });
-  const c = anon();
-  const { data, error } = await c.auth.verifyOtp({ email: signupKey, token: codeIn(mail), type: 'email' });
-  if (error || !data.user) throw new Error(error?.message ?? 'no user');
-  const { data: tenant, error: rpcError } = await service.rpc('create_self_serve_studio', {
-    p_user_id: data.user.id, p_name: 'Sign-in check', p_subdomain: `${subdomain}-k`, p_plan: 'essential',
-    p_vertical: 'generic', p_language_default: 'en', p_country: 'IL', p_currency: 'ILS', p_phone_region: 'IL',
-    p_payment_provider: 'grow', p_invoicing_provider: 'grow', p_primary_color: '#5B6CFF', p_accent_color: '#21D1C2',
-    p_terms_version: 'v-check', p_terms_language: 'en',
+}
+const taken = await signUpUnderKey('email already in use', clientEmail, `${subdomain}-c`);
+if (taken) {
+  await step('new studio, sign-up key, email already in use: the owner gets the studio key, the other login is untouched', async () => {
+    if (taken.authEmail !== studioKeyFor(taken.tenant, clientEmail)) throw new Error('the login is not the studio key');
+    if (!taken.separate) throw new Error('the studio is not marked as using separate logins');
+    const { data: other } = await service.from('user_profiles').select('tenant_id').eq('tenant_id', studioId).ilike('email', clientEmail);
+    if ((other ?? []).length !== 1) throw new Error('the other studio\'s login changed');
   });
-  if (rpcError || !tenant) throw new Error(`create studio: ${rpcError?.message ?? 'no studio'}`);
-  const { data: profile } = await service.from('user_profiles').select('email, tenant_id').eq('id', data.user.id).maybeSingle();
-  if (profile?.tenant_id !== tenant) throw new Error('the owner is not on the new studio');
-  if (String(profile?.email ?? '').toLowerCase() !== keyOwnerEmail) throw new Error('the owner lost their real email');
-});
+}
 
 if (failures) {
   console.log(`real-sign-in-check: ${failures} step(s) failed`);

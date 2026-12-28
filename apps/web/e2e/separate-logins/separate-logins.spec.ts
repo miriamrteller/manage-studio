@@ -140,6 +140,7 @@ test.skip(!ready, 'dev only');
 
 for (const scenario of ['brand new email', 'email that is a client elsewhere'] as const) {
   test(`separate logins on dev: ${scenario}`, async ({ browser }) => {
+    const keyed = scenario === 'email that is a client elsewhere';
     test.setTimeout(8 * 60_000);
     const stamp = randomBytes(4).toString('hex');
     const email = `owner-${stamp}@separate-logins.test`;
@@ -210,14 +211,19 @@ for (const scenario of ['brand new email', 'email that is a client elsewhere'] a
       tenantId = made.tenantId;
       const svc = admin();
       const { data: t } = await svc.from('tenants').select('separate_logins').eq('id', tenantId).maybeSingle();
-      check(t?.separate_logins === true, 'the studio is not marked as using separate logins');
+      // Choice B (28 Dec 2026): the owner keeps a plain login when no other login has the
+      // email; only an email already in use gets the studio's own key (and separate logins).
+      check(t?.separate_logins === keyed, keyed ? 'the studio is not marked as using separate logins' : 'a brand new owner\'s studio was marked as using separate logins');
       const { data: u } = await svc.auth.admin.getUserById(ownerId);
-      check((u.user?.email ?? '') === (await studioLoginKey(tenantId, email)), 'the owner login is not under the studio key');
+      check(
+        (u.user?.email ?? '') === (keyed ? await studioLoginKey(tenantId, email) : email),
+        keyed ? 'the owner login is not under the studio key' : 'the brand new owner did not keep a plain login',
+      );
       const { data: p } = await svc.from('user_profiles').select('email, tenant_id, role').eq('id', ownerId).maybeSingle();
       check(p?.tenant_id === tenantId && (p?.email ?? '').toLowerCase() === email, 'the owner profile is wrong');
       check((p?.role ?? []).includes('tenant_admin'), 'the owner is not the studio admin');
     });
-    const ownerKey = await studioLoginKey(tenantId, email);
+    const ownerKey = keyed ? await studioLoginKey(tenantId, email) : email;
 
     // 3. Signed out, then back in on the studio's own page, every way.
     await step(`${scenario}: sign in by code`, async () => {
@@ -286,7 +292,8 @@ for (const scenario of ['brand new email', 'email that is a client elsewhere'] a
         // The security check is off on dev, so the normal way was used; still the studio's login.
         check(sent.email === ownerKey, 'the code was asked for under another login');
       } else {
-        check(String(sent.body.auth_email ?? '').toLowerCase() === ownerKey, 'our server was asked under another login');
+        const asked = String(sent.body.auth_email ?? '').toLowerCase();
+        check(keyed ? asked === ownerKey : !asked || asked === email, 'our server was asked under another login');
       }
       const props = await freshLink(ownerKey);
       await page.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"]').first().fill(props.email_otp);

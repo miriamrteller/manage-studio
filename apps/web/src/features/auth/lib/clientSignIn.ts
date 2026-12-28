@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { buildAuthCallbackRedirect } from '@/lib/authRedirect';
 
 /**
  * Booked clients sign in without a password (client-sign-in Edge Function).
@@ -31,14 +32,32 @@ export async function openSignInLink(token: string): Promise<void> {
 }
 
 /**
+ * app.<root>, separate logins (28 Dec 2026): asks the server to email each studio-key login of
+ * `email` a sign-in link that opens its own studio. Fire and forget: the answer is always the
+ * same and the page never waits for it, so nothing shows whether the email is known.
+ */
+export function askForOwnStudioLink(email: string): void {
+  void supabase.functions
+    .invoke('client-sign-in', { body: { action: 'own_studio_link', email, redirect_to: buildAuthCallbackRedirect('magic_link') } })
+    .catch(() => undefined);
+}
+
+/**
  * Waits at most `timeoutMs`, so a slow answer never holds up the sign-in email. Returns the
  * Auth email this studio's sign-in uses for `email` (separate logins per studio), or null when
  * the answer didn't come in time.
  */
-export async function prepareClientLogin(subdomain: string, email: string, timeoutMs = 4000): Promise<string | null> {
+export async function prepareClientLogin(
+  subdomain: string,
+  email: string,
+  { makeLogin = true, timeoutMs = 4000 }: { makeLogin?: boolean; timeoutMs?: number } = {},
+): Promise<string | null> {
+  // make_login: false (password, forgot password) asks only for the studio's rule and never
+  // makes a booked client's login, so those ways change nothing on the server.
+  const body = makeLogin ? { action: 'prepare', subdomain, email } : { action: 'prepare', subdomain, email, make_login: false };
   try {
     const answer = await Promise.race([
-      supabase.functions.invoke('client-sign-in', { body: { action: 'prepare', subdomain, email } }),
+      supabase.functions.invoke('client-sign-in', { body }),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
     ]);
     const authEmail = (answer as { data?: { authEmail?: unknown } } | null)?.data?.authEmail;

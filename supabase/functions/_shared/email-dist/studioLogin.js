@@ -77,6 +77,14 @@ export function realLoginEmail(user) {
  * project (separateStudioLoginsOnServer), never anything a request carries.
  */
 export const SEPARATE_STUDIO_LOGINS_LIVE = false;
+/**
+ * Sign-up under the private sign-up key on the live site too, once the dev check has passed for a
+ * brand new email and for an email that is a client at another studio. A new owner keeps a plain
+ * login when the email is free; only an email already in use gets the studio's key, and only
+ * then does the studio have separate logins (tenants.separate_logins). Every existing studio and
+ * login is unchanged: moving them waits for SEPARATE_STUDIO_LOGINS_LIVE.
+ */
+export const SEPARATE_STUDIO_SIGNUP_LIVE = false;
 /** The dev Supabase project (the live one is never this). */
 export const DEV_SUPABASE_PROJECT_REF = 'acmujrhavgbamdilzuew';
 /** Edge Functions: whether separate logins are on for the project at `supabaseUrl` (SUPABASE_URL). */
@@ -89,6 +97,10 @@ export function separateStudioLoginsOnServer(supabaseUrl) {
     catch {
         return false;
     }
+}
+/** Edge Functions: whether a new owner may sign up under the sign-up key on this project. */
+export function separateStudioSignupOnServer(supabaseUrl) {
+    return SEPARATE_STUDIO_SIGNUP_LIVE || separateStudioLoginsOnServer(supabaseUrl);
 }
 /**
  * The Auth email a studio's sign-in uses for `email`. It depends only on the studio (does it

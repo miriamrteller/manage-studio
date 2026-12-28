@@ -96,9 +96,11 @@ Deno.test("bug 26 Dec 2026: a studio's link never opens another studio's login",
 Deno.test("separate logins: prepare's answer depends only on the studio and the project", async () => {
   const plain = { id: STUDIO, separateLogins: false };
   const separate = { id: STUDIO, separateLogins: true };
-  // Live: nothing, for every studio.
+  // Live: nothing at a studio without separate logins (every studio before 28 Dec 2026), and
+  // the studio's key at one made with them (a self-serve sign-up under the sign-up key).
   assertEquals(await prepareAuthEmail(false, plain, "a@example.com"), null);
-  assertEquals(await prepareAuthEmail(false, separate, "a@example.com"), null);
+  assertEquals(await prepareAuthEmail(false, separate, "A@example.com"), await studioLoginKey(STUDIO, "a@example.com"));
+  assertEquals(await prepareAuthEmail(false, null, "a@example.com"), null);
   // Dev: the studio's rule, the same for a client and a stranger (no look-up at all).
   assertEquals(await prepareAuthEmail(true, plain, "A@example.com"), "a@example.com");
   assertEquals(await prepareAuthEmail(true, separate, "a@example.com"), await studioLoginKey(STUDIO, "a@example.com"));

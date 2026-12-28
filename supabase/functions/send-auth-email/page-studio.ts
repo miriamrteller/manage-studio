@@ -12,6 +12,9 @@
  */
 
 import { SELF_SERVE_PATH } from "../_shared/email-dist/selfServeSignup.js";
+import { isPlatformAppPage } from "../_shared/tenant-url.ts";
+
+export { isPlatformAppPage };
 
 /** Hostnames under the root that never name a studio. Same list as resolveTenantSubdomain.ts. */
 const RESERVED_SUBDOMAINS = new Set([
@@ -99,17 +102,6 @@ export function isSignupWithStudioLogin(input: {
   }
 }
 
-/** True when the sign-in page was OpalSwift's own app host (app.<root>), not a studio's. */
-export function isPlatformAppPage(redirectTo: string | null | undefined, rootDomain: string): boolean {
-  const root = rootDomain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  if (!root || root.startsWith("localhost") || root.startsWith("127.0.0.1")) return false;
-  try {
-    const host = new URL(String(redirectTo ?? "").trim()).hostname.toLowerCase().replace(/\.$/, "");
-    return host === `app.${root}`;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * app.opalswift.com is the door for studio owners. When a studio's client or teacher asks
@@ -124,9 +116,14 @@ export function sendsToOwnStudio(input: {
   rootDomain: string;
   loginStudioId: string;
   isStudioOwner: boolean;
+  /**
+   * The login is a studio's private key (separate logins). Such a login can only be used on
+   * its studio's own address, so an owner's email opens the studio too (28 Dec 2026).
+   */
+  keyLogin?: boolean;
 }): boolean {
   if (!isPageSignInAction(input.action)) return false;
-  if (!input.loginStudioId || input.isStudioOwner) return false;
+  if (!input.loginStudioId || (input.isStudioOwner && !input.keyLogin)) return false;
   return isPlatformAppPage(input.redirectTo, input.rootDomain);
 }
 
