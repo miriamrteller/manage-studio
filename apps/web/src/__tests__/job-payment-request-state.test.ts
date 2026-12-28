@@ -18,6 +18,7 @@ import { JOB_PAYMENT_REQUEST_STATUSES, type JobPaymentRequestStatus } from '@sha
 import {
   decideReminder,
   DUE_SOON_DAYS,
+  OVERDUE_GRACE_DAYS,
 } from '../../../../supabase/functions/_shared/jobs/apply-request-reminder-step.ts';
 import { splitDepositBalance, isoDateMinusDays } from '@shared/jobPayments';
 import { quoteDepositMinor } from '@shared/quote-pricing';
@@ -149,8 +150,10 @@ describe('balance reminder scheduling', () => {
     expect(decideReminder({ ...base, due_date: '2026-11-10', due_reminder_sent_at: 'x' }, '2026-11-08')).toBeNull();
   });
 
-  it('sends one overdue reminder after the grace day', () => {
-    expect(decideReminder({ ...base, due_date: '2026-11-10' }, '2026-11-11')).toBe('overdue');
+  it(`sends one overdue reminder ${OVERDUE_GRACE_DAYS} days after the due date, never the next morning`, () => {
+    expect(decideReminder({ ...base, due_date: '2026-11-10' }, '2026-11-11')).toBeNull();
+    expect(decideReminder({ ...base, due_date: '2026-11-10' }, '2026-11-12')).toBeNull();
+    expect(decideReminder({ ...base, due_date: '2026-11-10' }, '2026-11-13')).toBe('overdue');
     expect(decideReminder({ ...base, due_date: '2026-11-10', overdue_reminder_sent_at: 'x' }, '2026-11-20')).toBeNull();
   });
 

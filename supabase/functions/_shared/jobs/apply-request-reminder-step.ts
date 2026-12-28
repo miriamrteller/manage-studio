@@ -5,8 +5,11 @@ import { sendJobPaymentRequestLinkEmail } from "./send-request-link-email.ts";
 
 /** Send the link this many days before due_date (inclusive). */
 export const DUE_SOON_DAYS = 3;
-/** Send one overdue reminder once the due date has passed by this many days. */
-export const OVERDUE_GRACE_DAYS = 1;
+/**
+ * Send one overdue reminder once the due date has passed by this many days. Owner, 28 Dec 2026:
+ * kinder than the next morning (it was 1); 3 days also gets past a Friday and Saturday.
+ */
+export const OVERDUE_GRACE_DAYS = 3;
 
 export type ReminderDecision = "due_soon" | "overdue" | null;
 

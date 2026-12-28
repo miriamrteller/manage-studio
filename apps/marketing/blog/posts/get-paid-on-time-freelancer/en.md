@@ -75,7 +75,7 @@ Keep everything in one place: the quote, the yes, the delivery and your messages
 
 You can do all of this with a calendar and a little courage on a Sunday morning. Or you can let something else carry it.
 
-In OpalSwift, the deposit is worked out in the quote, and the client pays it from a link. You put the project date in the quote, and the balance is due that day. One reminder goes out three days before, and one more the day after if it's still unpaid, in Hebrew or in English. You see what is still to pay beside each project, and you didn't have to be brave.
+In OpalSwift, the deposit is worked out in the quote, and the client pays it from a link. You put the project date in the quote, and the balance is due that day. One reminder goes out three days before, and one more three days after if it's still unpaid, in Hebrew or in English. You see what is still to pay beside each project, and you didn't have to be brave.
 
 It's free to try for 14 days, without a card. [Find your kind of work](/skins).
 
