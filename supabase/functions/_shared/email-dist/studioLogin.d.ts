@@ -54,13 +54,13 @@ export declare function realLoginEmail(user: {
  */
 export declare const SEPARATE_STUDIO_LOGINS_LIVE = false;
 /**
- * Sign-up under the private sign-up key on the live site too (28 Dec 2026, after the dev check
- * passed for a brand new email and for an email that is a client at another studio). A studio
- * made this way has separate logins (tenants.separate_logins), and sign-in there uses its key.
- * Every existing studio and login is unchanged: none has separate logins, and moving them
- * waits for SEPARATE_STUDIO_LOGINS_LIVE.
+ * Sign-up under the private sign-up key on the live site too, once the dev check has passed for a
+ * brand new email and for an email that is a client at another studio. A new owner keeps a plain
+ * login when the email is free; only an email already in use gets the studio's key, and only
+ * then does the studio have separate logins (tenants.separate_logins). Every existing studio and
+ * login is unchanged: moving them waits for SEPARATE_STUDIO_LOGINS_LIVE.
  */
-export declare const SEPARATE_STUDIO_SIGNUP_LIVE = true;
+export declare const SEPARATE_STUDIO_SIGNUP_LIVE = false;
 /** The dev Supabase project (the live one is never this). */
 export declare const DEV_SUPABASE_PROJECT_REF = "acmujrhavgbamdilzuew";
 /** Edge Functions: whether separate logins are on for the project at `supabaseUrl` (SUPABASE_URL). */

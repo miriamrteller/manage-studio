@@ -6,7 +6,16 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ devSite: false, invoke: vi.fn() }));
+const h = vi.hoisted(() => ({ devSite: false, signupLive: true, invoke: vi.fn() }));
+vi.mock('@shared/studioLogin', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@shared/studioLogin')>();
+  return {
+    ...real,
+    get SEPARATE_STUDIO_SIGNUP_LIVE() {
+      return h.signupLive;
+    },
+  };
+});
 vi.mock('@/lib/devStudioPicker', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/devStudioPicker')>()),
   isDevSite: () => h.devSite,
@@ -18,9 +27,10 @@ import { signupLoginKey } from '@shared/studioLogin';
 
 const KEY = 's-0123456789abcdef0123456789abcdef0123456789abcdef@login.opalswift.com';
 
-describe('separate studio logins: live is unchanged while the switch is off', () => {
+describe('separate studio logins on live: sign-up switch on and off', () => {
   beforeEach(() => {
     h.devSite = false;
+    h.signupLive = true;
     h.invoke.mockReset();
     h.invoke.mockResolvedValue({ data: { ok: true, authEmail: KEY }, error: null });
   });
@@ -76,5 +86,18 @@ describe('separate studio logins: live is unchanged while the switch is off', ()
       body: { action: 'prepare', subdomain: 'ballet', email: 'someone@example.com' },
     });
     expect(await signupAuthEmail('someone@example.com')).toBe(await signupLoginKey('someone@example.com'));
+  });
+
+  it('sign-up switch off on live: every way exactly as before separate logins', async () => {
+    h.signupLive = false;
+    expect(await studioSignInEmail('ballet', 'Someone@Example.com', { makeBookedClientLogin: true })).toBe('Someone@Example.com');
+    expect(h.invoke).toHaveBeenCalledWith('client-sign-in', {
+      body: { action: 'prepare', subdomain: 'ballet', email: 'Someone@Example.com' },
+    });
+    h.invoke.mockClear();
+    expect(await studioSignInEmail('ballet', 'someone@example.com')).toBe('someone@example.com');
+    expect(await studioSignInEmail(null, 'someone@example.com')).toBe('someone@example.com');
+    expect(h.invoke).not.toHaveBeenCalled();
+    expect(await signupAuthEmail(' Someone@Example.com')).toBe('someone@example.com');
   });
 });
