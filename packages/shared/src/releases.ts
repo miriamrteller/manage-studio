@@ -218,6 +218,10 @@ export const RELEASES: readonly Release[] = [
   // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
   // as it worked before, and stay as the studio leaves them.
   { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+  // The Import page folds (owner yes, 29 Dec 2026): every tab of a sheet is one line, a finished one
+  // folds and the next opens, and a tab of totals starts left out. For every studio at once; nothing
+  // moves to another page, so studios have nothing to do.
+  { id: 'import_folds', liveOn: '2026-12-29', gated: false },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

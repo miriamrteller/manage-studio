@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { ReactNode } from 'react';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import type { SheetData } from '@/features/finance-admin/import/readSpreadsheet';
@@ -21,10 +21,18 @@ const h = vi.hoisted(() => ({
   parts: [] as ImportPart[],
   projects: false,
 }));
-vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1' }) }));
+vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', invoicing_provider: 'ypay' }) }));
+vi.mock('@/features/finance-admin/import/financeImportService', () => ({
+  FinanceImportService: { listBatches: async () => [], listWaiting: async () => [] },
+}));
+vi.mock('@/features/students/import/clientImportService', () => ({ ClientImportService: { listBatches: async () => [] } }));
+vi.mock('@/features/finance-admin/import/checkMatches', async (orig) => ({
+  ...(await orig<typeof import('@/features/finance-admin/import/checkMatches')>()),
+  CheckMatchesService: { list: async () => [] },
+}));
 vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => ({
   ...(await orig<typeof import('@/features/finance-admin/import/importedReceipts')>()),
-  ImportedReceiptsService: { list: async () => h.income },
+  ImportedReceiptsService: { list: async () => h.income, clients: async () => [] },
 }));
 vi.mock('@/hooks/useEntityLabels', () => ({ useEntityLabels: () => ({ profile: { familyAccounts: true } }) }));
 vi.mock('@/hooks/useHasFeature', () => ({ useHasFeature: () => ({ hasFeature: () => h.projects }) }));
@@ -44,16 +52,19 @@ vi.mock('@/features/students/import/ClientImport', () => ({ ClientImport: stub('
 function stub(name: string) {
   return function Stub({ part }: { part: ImportPart }) {
     h.parts.push(part);
-    return part.mode === 'tab' ? (
+    return (
       <div data-testid="tab">
         {name}:{part.tabName}
-        <button onClick={part.onDone}>done</button>
+        <button onClick={() => part.onState({ status: 'done', added: 1, already: 0, notSent: 0 })}>done</button>
+        <button onClick={part.onNext}>skip</button>
       </div>
-    ) : (
-      <div data-testid={`${name}-${part.mode}`} />
     );
   };
 }
+
+/** The tab whose line is open. */
+const openTab = () => screen.getAllByTestId('tab').find((el) => el.closest('[hidden]') === null)!;
+const pressInOpenTab = (what: 'done' | 'skip') => fireEvent.click(within(openTab()).getByText(what));
 
 import { MagicImport } from '@/features/import/MagicImport';
 
@@ -78,6 +89,7 @@ HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); 
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   h.saved = [];
   h.parts = [];
   h.projects = false;
@@ -103,25 +115,23 @@ describe('sorting the tabs', () => {
 });
 
 describe('the Import page', () => {
-  it('takes every tab of one file through its own import, clients first, with the lists shown once', async () => {
+  it('takes every tab of one file through its own import, clients first', async () => {
     h.sheets = [money, people];
     render(<MagicImport />, { wrapper });
-    expect(screen.getByTestId('money-extras')).toBeTruthy();
-    expect(screen.getByTestId('clients-extras')).toBeTruthy();
-
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['x'], 'studio.xlsx')] } });
-    await waitFor(() => expect(screen.getByText(/import_page.tabs_title/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/import_page.to_import/)).toBeTruthy());
 
+    // The lines are in the order they go in: clients first.
     const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
-    expect(selects.map((s) => s.value)).toEqual(['money', 'clients']);
+    expect(selects.map((s) => s.value)).toEqual(['clients', 'money']);
 
     fireEvent.click(screen.getByText(/^import_page\.start /));
-    expect(screen.getByTestId('tab').textContent).toContain('clients:Clients');
-    fireEvent.click(screen.getByText('done'));
-    expect(screen.getByTestId('tab').textContent).toContain('money:Payments');
-    fireEvent.click(screen.getByText('done'));
-    expect(screen.getByText('import_page.all_done')).toBeTruthy();
+    expect(openTab().textContent).toContain('clients:Clients');
+    pressInOpenTab('done');
+    expect(openTab().textContent).toContain('money:Payments');
+    pressInOpenTab('done');
+    expect(screen.getAllByText(/^import_page\.all_in/).length).toBeGreaterThan(0);
   });
 
   it('lets the studio change what a tab is', async () => {
@@ -131,13 +141,14 @@ describe('the Import page', () => {
       target: { files: [new File(['x'], 'studio.xlsx')] },
     });
     await waitFor(() => expect(screen.getAllByRole('combobox')).toHaveLength(2));
-    fireEvent.change(screen.getAllByRole('combobox')[1], { target: { value: 'skip' } });
+    fireEvent.change(screen.getByLabelText(/import_page\.kind_for .*Payments/), { target: { value: 'skip' } });
+    fireEvent.change(screen.getByLabelText(/import_page\.kind_for .*Clients/), { target: { value: 'money' } });
     fireEvent.click(screen.getByText(/^import_page\.start /));
-    expect(screen.getByTestId('tab').textContent).toContain('money:Payments');
+    expect(openTab().textContent).toContain('money:Clients');
   });
 
   // Owner, 27 Dec 2026: "where is the import page?? ... why isn't this intuitive?"
-  it('says at the top what to do first, and leads down to the receipts still waiting', async () => {
+  it('says at the top what to do first, and leads to the receipts still waiting, in Finance', async () => {
     h.income = [
       { id: 'i1', amount_minor: 12000, payment_id: null, receipt_number: null, receipt_book: null },
       { id: 'i2', amount_minor: 5000, payment_id: null, receipt_number: null, receipt_book: null },
@@ -149,7 +160,7 @@ describe('the Import page', () => {
     expect(screen.getByText('import_page.start_here.step_upload')).toBeTruthy();
     const link = await screen.findByRole('link', { name: /import_page.start_here.go_receipts/ });
     expect(link.textContent).toContain('{"count":2}');
-    expect(link.getAttribute('href')).toBe('#imported-receipts-title');
+    expect(link.getAttribute('href')).toBe('/admin/finance/payments?todo=receipts');
     h.income = [];
   });
 
@@ -171,15 +182,16 @@ describe('the Import page', () => {
     h.saved = [lastYear];
     h.sheets = [money, people];
     render(<MagicImport />, { wrapper });
-    expect(await screen.findByText('last-year.xlsx')).toBeTruthy();
+    fireEvent.click(await screen.findByText('saved_sheets.title'));
+    expect(screen.getByText('last-year.xlsx')).toBeTruthy();
     fireEvent.click(screen.getByText('saved_sheets.import_again'));
     await waitFor(() => expect(screen.getAllByRole('combobox')).toHaveLength(2));
     // Clients went in as money last time; Payments was not imported then, so it keeps today's guess.
     expect((screen.getAllByRole('combobox') as HTMLSelectElement[]).map((s) => s.value)).toEqual(['money', 'money']);
     fireEvent.click(screen.getByText(/^import_page\.start /));
-    const tab = h.parts.filter((p) => p.mode === 'tab').at(-1)!;
-    expect(tab.mode === 'tab' && tab.saved?.id).toBe('sheet-9');
-    expect(tab.mode === 'tab' && (await tab.keptSheet)).toBe('sheet-9');
+    const tab = h.parts.at(-1)!;
+    expect(tab.saved?.id).toBe('sheet-9');
+    expect(await tab.keptSheet).toBe('sheet-9');
     expect(h.save).not.toHaveBeenCalled();
   });
 
@@ -189,8 +201,9 @@ describe('the Import page', () => {
     expect(screen.getByText(/^saved_sheets\.upload_note/)).toBeTruthy();
     fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, { target: { files: [new File(['x'], 'studio.xlsx')] } });
     fireEvent.click(await screen.findByText(/^import_page\.start /));
-    fireEvent.click(screen.getByText('done'));
-    const tabs = h.parts.flatMap((p) => (p.mode === 'tab' ? [p] : []));
+    pressInOpenTab('done');
+    const tabs = h.parts;
+    expect(new Set(tabs.map((p) => p.tabName)).size).toBe(2);
     expect(await Promise.all(tabs.map((p) => p.keptSheet))).toEqual(tabs.map(() => 'sheet-1'));
     expect(h.save).toHaveBeenCalledTimes(1);
   });
@@ -212,7 +225,7 @@ describe('the Import page', () => {
     expect(screen.getByRole('link', { name: 'import_page.back_to_setup' })).toHaveAttribute('href', '/admin?guide=open');
     fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, { target: { files: [new File(['x'], 'studio.xlsx')] } });
     fireEvent.click(await screen.findByText(/^import_page\.start /));
-    fireEvent.click(screen.getByText('done'));
+    pressInOpenTab('done');
     expect(screen.getByRole('link', { name: 'import_page.continue_setup' })).toHaveAttribute('href', '/admin?guide=open');
   });
 });

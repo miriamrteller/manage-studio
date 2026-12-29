@@ -105,6 +105,8 @@ beforeEach(() => {
   h.rows = freshRows();
   h.payments = {};
   window.localStorage.clear();
+  // Its line is open, as it stays once a studio opens it.
+  window.localStorage.setItem('folds', JSON.stringify({ 'import.receipts': true }));
 });
 afterEach(() => {
   cleanup();

@@ -3601,8 +3601,6 @@
       "preview_waiting_one": "1 row needs a detail (a date, an amount, or whether it's income or an expense). That's fine: it comes in with your sheet's text and waits under \"Still to do\" below. It isn't counted until you fill it in.",
       "preview_waiting_other": "{{count}} rows need a detail (a date, an amount, or whether it's income or an expense). That's fine: they come in with your sheet's text and wait under \"Still to do\" below. They aren't counted until you fill them in.",
       "waiting": {
-        "title_one": "Still to do: 1 row",
-        "title_other": "Still to do: {{count}} rows",
         "intro": "These rows from your sheets need one more detail. Could you fill them in whenever suits you? Until then they aren't counted in your totals.",
         "count_date_one": "1 needs a date",
         "count_date_other": "{{count}} need a date",
@@ -3632,7 +3630,10 @@
         "amount_label": "Amount",
         "choose": "Please choose",
         "save": "Save",
-        "leave_out": "Leave it out"
+        "leave_out": "Leave it out",
+        "title": "Still to do",
+        "rows_need_one": "1 row needs a detail",
+        "rows_need_other": "{{count}} rows need a detail"
       },
       "import_button_one": "Import {{count}} row",
       "import_button_other": "Import {{count}} rows",
@@ -3650,7 +3651,6 @@
       "done_waiting_one": "1 row waits for a detail under \"Still to do\"",
       "done_waiting_other": "{{count}} rows wait for a detail under \"Still to do\"",
       "see_profit": "See this year's profit",
-      "history_empty": "Nothing imported yet.",
       "history_line": "{{date}} · income {{income}} · expenses {{expenses}} · receipts {{receipts}}",
       "history_undone": "undone",
       "undo": "Undo this import",
@@ -7741,6 +7741,10 @@
       "own_words": {
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
+      },
+      "import_folds": {
+        "title": "Importing a sheet with many tabs is shorter",
+        "body": "Each tab is one line. The one you're on opens, folds with its result once it's in, and the next opens. Tabs that only hold totals start as “Don't import”."
       }
     }
   },
@@ -8169,9 +8173,6 @@
   "import_page": {
     "title": "Import your sheets",
     "intro": "Bring in any spreadsheet: clients, payments, expenses, or all of them in one file. We sort each tab for you, bring the clients in first, and link payments to them where the email or full name matches.",
-    "tabs_title_one": "Your file has 1 tab",
-    "tabs_title_other": "Your file has {{count}} tabs",
-    "tabs_hint": "We've sorted each tab for you. Could you check it looks right? You can change any of them.",
     "kind_for": "What is in {{tab}}?",
     "kind": {
       "clients": "Clients",
@@ -8180,25 +8181,62 @@
     },
     "start_one": "Next: 1 tab",
     "start_other": "Next: {{count}} tabs, one at a time",
-    "tab_progress": "Tab {{at}} of {{total}}",
     "next_tab": "Next tab",
     "skip_tab": "Skip this tab for now",
-    "all_done": "All your tabs are in",
-    "all_done_hint": "Anything that still needs a detail is under Still to do below, whenever suits you.",
-    "history_clients": "Past client imports",
-    "history_money": "Past money imports",
     "nav_title": "Import sheets",
     "start_here": {
       "title": "How it works",
       "step_upload": "Upload your clients and your payments, in any order, in one file or several.",
       "step_link": "We link each payment to its client by email or full name. If we're not sure, we ask you below.",
-      "step_receipts": "Then make receipts for the imported payments, further down this page. You send each one when you choose.",
+      "step_receipts": "Then make receipts for the imported payments, in Finance. You send each one when you choose.",
       "go_receipts_one": "Make receipts: 1 payment waiting",
       "go_receipts_other": "Make receipts: {{count}} payments waiting"
     },
     "client_sheet_title": "What a client sheet can hold",
     "back_to_setup": "Back to your setup",
-    "continue_setup": "Continue your setup"
+    "continue_setup": "Continue your setup",
+    "how_title": "How it works, and what to know",
+    "open_all": "Open all",
+    "fold_all": "Fold all",
+    "another_file": "Choose another file",
+    "tabs_one": "1 tab",
+    "tabs_other": "{{count}} tabs",
+    "files_one": "1 file",
+    "files_other": "{{count}} files",
+    "to_import_one": "1 tab to import",
+    "to_import_other": "{{count}} tabs to import",
+    "progress_one": "{{done}} of 1 tab in",
+    "progress_other": "{{done}} of {{count}} tabs in",
+    "left_out_one": "1 not imported",
+    "left_out_other": "{{count}} not imported",
+    "all_in_one": "Your tab is in",
+    "all_in_other": "All {{count}} tabs are in",
+    "matched_one": "1 matched",
+    "matched_other": "{{count}} matched",
+    "new_ones_one": "1 new",
+    "new_ones_other": "{{count}} new",
+    "totals_note_one": "1 tab looks like totals and has no dates, so it starts as “Don't import”. Change it if it holds real payments.",
+    "totals_note_other": "{{count}} tabs look like totals and have no dates, so they start as “Don't import”. Change them if they hold real payments.",
+    "tab_left_out": "This tab isn't imported. If it should be, choose what is in it.",
+    "past_title": "Past imports",
+    "in_finance": "In Finance",
+    "state": {
+      "not_started": "Not started",
+      "open": "Open now",
+      "importing": "Importing…",
+      "stopped": "Stopped, open to see why",
+      "skipped": "Skipped for now",
+      "left_out": "Not imported",
+      "totals": "Looks like totals",
+      "imported_one": "Imported 1",
+      "imported_other": "Imported {{count}}",
+      "already_one": "1 already in",
+      "already_other": "{{count}} already in",
+      "need_detail_one": "1 needs a detail",
+      "need_detail_other": "{{count}} need a detail",
+      "not_sent_one": "1 didn't go through",
+      "not_sent_other": "{{count}} didn't go through"
+    }
   },
   "import_button": {
     "label": "Import"
@@ -8235,7 +8273,9 @@
       "description": "Notes",
       "receipt": "Old receipt",
       "source": "File and tab"
-    }
+    },
+    "waiting_one": "1 to check",
+    "waiting_other": "{{count}} to check"
   },
   "link_stopped": {
     "title": "This link has stopped working",

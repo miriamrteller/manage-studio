@@ -5,8 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { currencyOf } from '@shared/currency';
-import { receiptNotSentIsKnown } from '@shared/paymentReceipt';
+import { receiptForManualPaymentPossible, receiptNotSentIsKnown } from '@shared/paymentReceipt';
 import { Button } from '@/components/ui/button';
+import { RememberedFold } from '@/components/ui/fold';
 import { useTenant } from '@/hooks/useTenant';
 import { friendlyError } from '@/lib/userError';
 import { queryKeys } from '@/lib/queryKeys';
@@ -24,11 +25,15 @@ import {
   type SendResult,
 } from './importedReceipts';
 
+/** Finance > Payments > Needs a receipt. */
+export const RECEIPTS_IN_FINANCE_PATH = '/admin/finance/payments?todo=receipts';
+
 /**
  * Finance -> Import: receipts for imported payments (owner, 29 Dec 2026). Emails save by
  * themselves; "Make receipt" turns the row into a payment recorded by hand and the studio's
  * invoicing service issues the receipt, with everything from the row; nothing is sent. The made
  * ones wait below for "Send receipt". Search by name finds a payment in every part of the list. Rows with a receipt from the old system are never offered one.
+ * One line on the Import page until it is wanted, with a link to the same receipts in Finance.
  */
 export function ImportedReceipts() {
   const { t, i18n } = useTranslation();
@@ -130,10 +135,18 @@ export function ImportedReceipts() {
     });
 
   return (
-    <section className="space-y-3" aria-labelledby="imported-receipts-title">
-      <h2 id="imported-receipts-title" className="scroll-mt-20 text-xl font-semibold">
-        {t('finance.import.receipts.title')}
-      </h2>
+    <RememberedFold
+      id="import.receipts"
+      titleId="imported-receipts-title"
+      title={t('finance.import.receipts.title')}
+      link={
+        receiptForManualPaymentPossible(tenant?.invoicing_provider) && (
+          <Link to={RECEIPTS_IN_FINANCE_PATH} className="font-medium text-primary underline underline-offset-2">
+            {t('import_page.in_finance')}
+          </Link>
+        )
+      }
+    >
       <p className="text-sm text-gray-600">{t('finance.import.receipts.intro')}</p>
 
       {receiptsOff && (
@@ -284,6 +297,6 @@ export function ImportedReceipts() {
           </ul>
         </details>
       )}
-    </section>
+    </RememberedFold>
   );
 }
