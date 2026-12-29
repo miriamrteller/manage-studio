@@ -40,11 +40,21 @@ function blastRpcParams(
   };
 }
 
+/**
+ * Of these leads, the ones who agreed to news and offers, so the list on screen is who an
+ * advertisement goes to. send-notification checks each one's latest answer again as it sends.
+ */
+export async function onlyLeadsWhoAgreed(rows: BlastRecipientPreview[]): Promise<BlastRecipientPreview[]> {
+  if (rows.length === 0) return rows;
+  const { data, error } = await supabase.from('leads').select('email').eq('marketing_consent', true).not('email', 'is', null);
+  if (error) throw new Error(error.message);
+  const agreed = new Set((data ?? []).map((l) => (l.email ?? '').trim().toLowerCase()));
+  return rows.filter((row) => agreed.has(row.recipient_email.trim().toLowerCase()));
+}
+
 export async function previewRecipients(
-  values: Pick<
-    NotificationBlastFormValues,
-    'scope' | 'categoryId' | 'offeringId' | 'accountId'
-  >,
+  values: Pick<NotificationBlastFormValues, 'scope' | 'categoryId' | 'offeringId' | 'accountId'> &
+    Partial<Pick<NotificationBlastFormValues, 'purpose'>>,
 ): Promise<BlastRecipientPreview[]> {
   const { data, error } = await supabase.rpc(
     'preview_notification_blast_recipients',
@@ -55,7 +65,8 @@ export async function previewRecipients(
     throw new Error(error.message);
   }
 
-  return (data ?? []) as BlastRecipientPreview[];
+  const rows = (data ?? []) as BlastRecipientPreview[];
+  return values.scope === 'leads' && values.purpose === 'marketing' ? onlyLeadsWhoAgreed(rows) : rows;
 }
 
 export async function sendBlast(
@@ -74,8 +85,7 @@ export async function sendBlast(
       selectedRecipientEmails,
       subject: values.subject,
       body: values.body,
-      // Leads get service emails only (no marketing opt-in on record).
-      purpose: values.scope === 'leads' ? 'service' : values.purpose ?? 'service',
+      purpose: values.purpose ?? 'service',
     },
   });
 

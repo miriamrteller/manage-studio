@@ -98,6 +98,7 @@ const PersonPage = lazy(() => import("./pages/PersonPage"));
 const ClassCardsSettingsPage = lazy(() => import("./pages/ClassCardsSettingsPage"));
 const HealthFundAppsPage = lazy(() => import("./pages/HealthFundAppsPage"));
 const ClassDiscountsPage = lazy(() => import("./pages/ClassDiscountsPage"));
+const ReceiptSettingsPage = lazy(() => import("./pages/ReceiptSettingsPage"));
 const GetLeadsPage = lazy(() => import("./pages/GetLeadsPage"));
 const AdminQuotesPage = lazy(() => import("./pages/AdminQuotesPage"));
 const AdminQuoteEditorPage = lazy(() => import("./pages/AdminQuoteEditorPage"));
@@ -300,6 +301,7 @@ const routes: RouteObject[] = [
           { path: "admin/finance/owed", element: <AdminRoute><OwedPage /></AdminRoute> },
           { path: "admin/finance/payments", element: <AdminRoute><PaymentsLogPage /></AdminRoute> },
           { path: "admin/finance/discounts", element: <AdminRoute><ClassDiscountsPage /></AdminRoute> },
+          { path: "admin/finance/receipt-settings", element: <AdminRoute><ReceiptSettingsPage /></AdminRoute> },
           { path: "admin/finance/expenses", element: <AdminRoute><ExpensesPage /></AdminRoute> },
           { path: "admin/finance/expenses/categories", element: <AdminRoute><ExpenseCategoriesPage /></AdminRoute> },
           { path: "admin/finance/import", element: <OldImportPageRedirect query="kind=money" /> },
@@ -375,9 +377,9 @@ const router = createBrowserRouter(routes);
  * of after them. A page that needs a sign-in is left alone when nobody is signed in on this device,
  * because that visit goes to the sign-in page.
  */
-export function preloadPageAt(pathname: string, signedIn: boolean): void {
-  if (!signedIn && pageNeedsSignIn(pathname)) return;
-  for (const { route } of matchRoutes(routes, pathname) ?? []) preloadPages(route.element);
+export function preloadPageAt(pathname: string, signedIn: boolean): Promise<unknown> {
+  if (!signedIn && pageNeedsSignIn(pathname)) return Promise.resolve();
+  return Promise.all((matchRoutes(routes, pathname) ?? []).map(({ route }) => preloadPages(route.element)));
 }
 
 export default router;

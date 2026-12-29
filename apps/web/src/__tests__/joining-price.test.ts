@@ -32,6 +32,13 @@ describe('each changeover date', () => {
     expect(planPaymentAgorot('month')).toBe(PLAN_PRICE_AGOROT.month);
   });
 
+  it('free-until: more free time keeps the price of the day the studio signed up', () => {
+    const signedUp = { trialEndsAt: '2027-04-12T20:59:59.000Z', hadPlanBefore: false };
+    expect(joiningPriceDay({ today: '2027-04-13', ...signedUp, signupTrialEndsAt: '2027-01-12T10:00:00.000Z' })).toBe('2026-12-29');
+    // Without the sign-up end, the later day would have cost the studio its January price.
+    expect(joiningPriceDay({ today: '2027-04-13', ...signedUp })).toBe('2027-03-29');
+  });
+
   it('switches at Israel midnight, not UTC midnight', () => {
     // 31 Jan 22:30 UTC is already 1 Feb in Israel (UTC+2 in winter).
     const day = joiningPriceDay({ today: '2027-02-01', trialEndsAt: new Date(Date.parse('2027-01-31T22:30:00Z') + 14 * 86_400_000).toISOString(), hadPlanBefore: false });

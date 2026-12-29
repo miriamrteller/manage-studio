@@ -101,7 +101,7 @@ Exchange rate assumed: **$1 = ₪3.7** (my assumption, check). All ₪ are befor
 | 30 | Phase 2: charge the saved token. Success: `active`, receipt emailed. Phase 1: studio goes read-only. |
 | Failed charge | Retry on days +3 and +7, email each time. Studio stays usable, banner shown (`past_due`). |
 | Day +10 | **Read-only.** Owner can log in, view and export everything. Staff and clients cannot make changes. Public pages show a polite "temporarily unavailable". **Data is never deleted automatically.** |
-| Cancel | Owner clicks Cancel in Settings. Access continues to the end of the paid period (matches terms section 10). Then read-only. Data kept for a stated period (lawyer decides), then deleted only after notice. |
+| Cancel | Owner clicks Cancel in Settings. Access continues to the end of the paid period (matches terms section 10). Then, from the day after (built 29 Dec 2026, one rule: `planEndedOn` / `private.studio_plan_ended_on`), admin pages show only "Choose a plan" and "Download your data", and client pages take bookings for 5 more days. A saved card is not a plan. Data kept for a stated period (lawyer decides), then deleted only after notice. |
 | Reactivate | Owner adds a card or pays, studio is live again immediately. |
 
 Notes:

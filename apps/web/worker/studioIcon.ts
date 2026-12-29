@@ -51,6 +51,18 @@ export interface StudioIcon {
 export const siteKeyFor = (lookup: HostLookup): string =>
   lookup.kind === 'host' ? `host:${lookup.host}` : lookup.subdomain;
 
+/** The public studio lookup as one plain address, for the page's own script (src/lib/pageStudio.ts). */
+export function studioLookupUrl(lookup: HostLookup, env: IconEnv): string | null {
+  const base = env.SUPABASE_URL?.replace(/\/+$/, '');
+  const key = env.SUPABASE_PUBLISHABLE_KEY;
+  if (!base || !key) return null;
+  const [rpc, param, value] =
+    lookup.kind === 'host'
+      ? ['get_tenant_config_by_host', 'p_host', lookup.host]
+      : ['get_tenant_config_by_subdomain', 'p_subdomain', lookup.subdomain];
+  return `${base}/rest/v1/rpc/${rpc}?${param}=${encodeURIComponent(value)}&apikey=${encodeURIComponent(key)}`;
+}
+
 /** The studio's row from the public tenant-config lookup; null when there is no such studio. */
 export async function fetchStudio(
   lookup: HostLookup,

@@ -211,7 +211,7 @@ export function WhatsAppOtpVerifier({
         {step === 'method-select' && (
           <div className="space-y-4">
             <Tabs value={method} onValueChange={(v) => setMethod(v as 'email' | 'whatsapp')}>
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-2" sticky={false}>
                 <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
                 <TabsTrigger value="email">Email</TabsTrigger>
               </TabsList>

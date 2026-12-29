@@ -9,7 +9,7 @@ import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
 import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
-import { receiptEmailsBody, useRecordedPaymentEmails } from '@/features/receipts/receiptEmails';
+import { afterPaymentRecorded, receiptEmailsBody, useRecordedPaymentEmails } from '@/features/receipts/receiptEmails';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
@@ -153,7 +153,7 @@ export function RecordPaymentModal({
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error as string);
-      return (data ?? {}) as { period?: string; leftMinor?: number; booking?: boolean };
+      return (data ?? {}) as { paymentId?: string; period?: string; leftMinor?: number; booking?: boolean };
     },
     onSuccess: (data) => {
       kept.done();
@@ -167,6 +167,7 @@ export function RecordPaymentModal({
       const left = partLeftText(t, data, (minor) => formatCurrency(minor, currencyOf(currency), i18n.language), i18n.language);
       const said = left ? `${done} ${left}` : done;
       setMessage(said);
+      afterPaymentRecorded(emails.toSend, data);
       onRecorded(said);
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),

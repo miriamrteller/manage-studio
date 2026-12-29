@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ContactButtons } from '@/features/client-actions/ContactButtons';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
@@ -117,7 +118,13 @@ export default function AdminQuoteEditorPage() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-bold">{quote.client_name ?? t('pages.quotes.editor_title')}</h1>
         <QuoteStatusBadge status={quote.status} />
+        {quote.engagement_id && (
+          <Link to={`/admin/projects/${quote.engagement_id}`} className="text-sm underline underline-offset-2">
+            {t('scheduling.diary2.open_project')}
+          </Link>
+        )}
       </div>
+      <ContactButtons name={quote.client_name ?? ''} phone={quote.client_phone} email={null} />
       {flash && (
         <p role="status" aria-live="polite" className={flash.ok ? 'text-sm text-success' : 'text-sm text-error'}>
           {flash.text}

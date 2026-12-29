@@ -854,6 +854,7 @@
       "open_family": "Open family",
       "bookings_section": "Bookings",
       "open_calendar": "Calendar",
+      "book_button": "New booking",
       "no_bookings": "No bookings yet.",
       "projects_section": "%Projects%",
       "new_project": "New %project%",
@@ -947,10 +948,15 @@
         "stage_trial_done": "Trial done",
         "stage_won": "Won (enrolled)",
         "stage_won_general": "Won (became a client)",
+        "stage_trial_booked_general": "On free trial",
+        "news_yes": "✓ Agreed to news and offers",
+        "news_no": "Didn't agree to news",
         "stage_lost": "Lost",
         "converted": "Converted",
         "last_contacted": "Last contacted",
         "follow_up": "Follow-up",
+        "follow_up_for": "When to get back to {{name}}",
+        "follow_up_saved": "Saved",
         "copied": "Copied!",
         "capture_title": "Lead capture links",
         "capture_hint": "Share these anywhere — every inquiry lands here automatically. The links tag where the lead came from.",
@@ -2049,8 +2055,8 @@
       "payments": {
         "title": "Payments",
         "summary": "Paid: {{paid}} · Outstanding: {{outstanding}}",
-        "empty": "No payment requests yet. Add a deposit and balance to send the client a pay link.",
-        "add": "Add payment request",
+        "empty": "Nothing asked for yet. Ask for a payment now, or set a deposit and balance with dates.",
+        "add": "Set a deposit and balance",
         "deposit": "Deposit",
         "balance": "Balance",
         "dueOn": "Due {{date}}",
@@ -2841,7 +2847,8 @@
       "settings_overview": "Everything you can set, in five groups.",
       "settings_plan": "Your OpalSwift plan: when your trial ends, what you pay and when.",
       "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them.",
-      "import_page": "Bring in clients and payments from any spreadsheet, in one place."
+      "import_page": "Bring in clients and payments from any spreadsheet, in one place.",
+      "receipt_settings": "When receipts are made, who gets them, and what their comment says."
     },
     "messages": "Messages"
   },
@@ -3156,6 +3163,7 @@
     "start_button": "Start your 14-day free trial",
     "start_title": "Create your studio",
     "email": "Email",
+    "email_from_website": "Filled in from the website. You can change it.",
     "first_name": "First name",
     "last_name": "Last name",
     "send_link": "Email me a link",
@@ -3618,6 +3626,7 @@
       "request": "Request",
       "waiting_payment": "Waiting for payment",
       "nothing_on_day": "Nothing on this day.",
+      "open_project": "Open the %project%",
       "pick_event": "Tap anything in the Diary to see it here.",
       "take_register": "Take attendance",
       "remove_block": "Remove this block",
@@ -3851,7 +3860,9 @@
         "made_title_other": "{{count}} receipts made",
         "make_selected_one": "Make 1 receipt",
         "make_selected_other": "Make {{count}} receipts",
-        "old_line": "Receipt {{number}}, from your old system"
+        "old_line": "Receipt {{number}}, from your old system",
+        "make_confirm_one": "Make this receipt",
+        "make_confirm_other": "Make these {{count}} receipts"
       }
     },
     "no_document": {
@@ -4253,7 +4264,8 @@
       "manual_note": "{{provider}} refunds cannot be made from OpalSwift. First refund the payment in your {{provider}} dashboard, then press \"Record refund\" so OpalSwift shows it as refunded. No money is moved by this button.",
       "manual_submit": "Record refund",
       "manual_success": "Refund recorded.",
-      "bundled_note": "The refund is sent to your payment provider. Any provider message is shown below if it fails."
+      "bundled_note": "The refund is sent to your payment provider. Any provider message is shown below if it fails.",
+      "unsure": "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund."
     },
     "payment_history": {
       "empty": "No payments yet.",
@@ -4291,12 +4303,13 @@
       "made_in_provider": "This receipt is in {{provider}}. You can send it from there.",
       "receipt": "Receipt {{number}}",
       "sent_email": "sent by email on {{date}}",
-      "sent_whatsapp": "sent on WhatsApp on {{date}}",
+      "sent_whatsapp": "opened in WhatsApp on {{date}}",
       "view": "View",
       "send": "Send receipt",
       "send_again": "Send again",
       "not_sent_yet": "not sent yet",
       "by_whatsapp": "WhatsApp",
+      "whatsapp_hint": "Opens WhatsApp with the message ready. It goes when you press send there.",
       "cancel": "Cancel",
       "sent_to": "Sent to {{email}}.",
       "whatsapp_message": "Hello, here is your receipt {{number}} from {{studio}}: {{url}}",
@@ -4330,11 +4343,13 @@
         "open": "Open document",
         "send": "Send document",
         "sent_email": "sent by email on {{date}}",
-        "sent_whatsapp": "sent on WhatsApp on {{date}}",
+        "sent_whatsapp": "opened in WhatsApp on {{date}}",
         "not_sent_yet": "not sent yet",
         "whatsapp_message": "Hello, here is your document {{number}} from {{studio}}: {{url}}",
         "open_failed": "We couldn't open this document. Could you try again in a moment?"
-      }
+      },
+      "make_confirm": "Make the receipt",
+      "make_sends_nothing": "Your client isn’t sent it. You send it when you’re ready."
     },
     "receipts_download": {
       "title": "Receipts for your accountant",
@@ -4464,6 +4479,17 @@
       "sent_one": "1 receipt sent.",
       "sent_other": "{{count}} receipts sent."
     },
+    "receipt_later": {
+      "legend": "Receipt",
+      "later": "Make it later",
+      "later_hint": "It waits for you in Finance › Payments › Receipts.",
+      "now": "Make it now",
+      "title": "Payment recorded. No receipt yet.",
+      "waits": "Make it now, or close this and find it later in Finance › Payments › Receipts.",
+      "close": "Close",
+      "settings": "Where this starts:",
+      "settings_link": "Receipt settings"
+    },
     "receipts_tab": {
       "show": "Which payments to show",
       "source_all": "All",
@@ -4476,10 +4502,9 @@
     "receipt_comment": {
       "label": "Comment on the receipt",
       "sheet_note": "Note in your sheet:",
-      "same": "Same comment for these {{count}}: what were they for?",
-      "same_placeholder": "For example: family photos",
-      "use": "Put it on {{count}} receipts",
-      "same_hint": "Each receipt gets its own date."
+      "for_all_one": "Comment for this receipt (optional)",
+      "for_all_other": "One comment for all {{count}} receipts (optional)",
+      "for_all_hint": "Leave it empty and each receipt gets its own comment, from the details you chose in Receipt settings."
     },
     "who_gets": {
       "title": "Who gets the receipts",
@@ -4493,6 +4518,49 @@
       "goes_to": "As soon as a receipt is made, a copy goes to:",
       "off": "Off. Receipts aren't emailed to you, and you can open them in Finance any time.",
       "change": "Change the address"
+    },
+    "receipt_settings": {
+      "title": "Receipt settings",
+      "intro": "Where every receipt starts. You can still change each one before you make it.",
+      "no_service": "Receipts are made by your invoicing service, and none is connected yet.",
+      "service_link": "Settings › Receipts & invoices",
+      "more": "Your invoicing service, receipt type and business details are in",
+      "when": "When you record a payment",
+      "later_hint": "You make the receipt when you’re ready, from the payment or from Finance › Payments › Receipts.",
+      "now_hint": "The receipt is made as soon as the payment is saved.",
+      "when_each": "The payment form starts on this. You can pick the other for one payment.",
+      "who": "Who gets it by email",
+      "email_client": "Email it to the client",
+      "email_client_hint": "“Email to client” starts ticked on every receipt. For one client, change it on their page.",
+      "own_one": "1 client has their own choice",
+      "own_other": "{{count}} clients have their own choice",
+      "own_none": "No client has their own choice yet.",
+      "own_always": "always emailed",
+      "own_never": "not emailed by itself",
+      "comment": "What the comment says",
+      "comment_hint": "Each receipt’s comment starts with these details. A detail a payment doesn’t have is left out.",
+      "parts": {
+        "title": "Title (what it was for, such as the package)",
+        "payment_name": "Payment name (Deposit, Balance)",
+        "shoot_date": "The day it is booked for",
+        "location": "Location",
+        "quote_notes": "Notes for the client (from the quote)",
+        "paid_on": "Day the money came in"
+      },
+      "example": "For example:",
+      "example_blank": "(empty: the receipt line says “Payment”)",
+      "comment_never": "Your own notes are never put on a receipt.",
+      "client_choice": "Receipt emails for this client",
+      "client_settings": "As in Receipt settings",
+      "client_always": "Always email them",
+      "client_never": "Don’t email them by itself",
+      "open": "Open Receipt settings",
+      "example_details": {
+        "title": "Family Session",
+        "label": "Deposit",
+        "location": "Tel Aviv",
+        "quote_notes": "Includes 30 edited photos"
+      }
     }
   },
   "enrolment": {
@@ -6236,6 +6304,19 @@
     "lock": {
       "needs_parent": "Part of the feature above: tick that first.",
       "last_payment_way": "A studio needs monthly plans or projects. Tick the other one first to switch this off."
+    },
+    "free_until": {
+      "label": "Free until",
+      "more": "{{months}} more months",
+      "saved": "Saved",
+      "now": "Now: {{date}}.",
+      "ended": "It ended on {{date}}.",
+      "hint": "Until the end of this day the studio keeps everything, and nothing is charged. After it, the studio is asked to choose a plan, at the price it signed up for.",
+      "later_day": "Choose a day after today.",
+      "save_failed": "The new date wasn't saved. Please try again. It can be up to a year from today.",
+      "load_failed": "This studio's free time couldn't be loaded. Please try again.",
+      "on_plan": "This studio is on a paid plan.",
+      "no_end": "This studio is free, with no end date."
     }
   },
   "platform_feedback": {
@@ -6472,6 +6553,7 @@
     "checking_slow": "This is taking longer than usual. Please stay on this page: it keeps checking, and your studio opens by itself as soon as it's confirmed.",
     "checking_not_yet": "We haven't had the confirmation yet. Please refresh this page in a few minutes. If it still doesn't open, write to hello@opalswift.com.",
     "title": "Your free trial has ended",
+    "plan_title": "Your plan has ended",
     "body": "Choose a plan to open your admin pages again. Nothing has been deleted.",
     "bookings_open": "Your clients can still book online until {{date}}. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.",
     "bookings_closed": "New online bookings are paused until you choose a plan. Links to pay money already owed keep working.",
@@ -6488,6 +6570,7 @@
       "nobody": "No students are enrolled in this class yet.",
       "summary": "{{here}} here · {{away}} not here · {{unmarked}} not marked",
       "everyone_here": "Mark the rest as here",
+      "email_class": "Email everyone in the class",
       "here": "Here",
       "not_here": "Not here",
       "mark_for": "Attendance for {{name}}",
@@ -6911,8 +6994,11 @@
         "summary": "Each %project% has its payments: usually a deposit and a balance due on the %project% date.",
         "steps": [
           "Open the %project%. Payments shows what is paid and what is still owed.",
-          "To ask for money, press Add payment request, choose a deposit and balance or a single amount, then send the pay link.",
+          "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
           "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
+          "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt on the payment, check the comment, then press Make the receipt.",
+          "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
+          "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings.",
           "Gave money back? Press Record refund on the payment, after you have refunded the client."
         ]
       },
@@ -7069,7 +7155,10 @@
           "Open Finance, then Payments received.",
           "Press Record a payment.",
           "Choose who paid and what it's for. The amount is filled in from the price; change it if a different amount was paid.",
-          "Choose the method (cash or bank transfer) and press Record payment."
+          "Choose the method (cash or bank transfer) and press Record payment.",
+          "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt, check the comment, then press Make the receipt.",
+          "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
+          "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings."
         ]
       },
       "class_discounts": {
@@ -7415,6 +7504,12 @@
   },
   "client_actions": {
     "group_label": "Actions for this client",
+    "contact": {
+      "group_label": "Contact {{name}}",
+      "call": "Call",
+      "call_named": "Call {{name}}",
+      "email_named": "Email {{name}}"
+    },
     "selection_label": "Actions for the ticked rows",
     "selected_one": "{{count}} ticked",
     "selected_other": "{{count}} ticked",
@@ -7437,6 +7532,10 @@
       "purpose_legend": "What kind of message is this?",
       "purpose_service": "About their classes (schedule, payments, news)",
       "purpose_service_general": "About what they booked (times, payments, news)",
+      "purpose_service_leads": "About what they asked you",
+      "nobody_agreed": "None of them agreed to get news and offers.",
+      "leads_left_out_news_one": "{{count}} ticked lead is left out (they didn't agree to news and offers).",
+      "leads_left_out_news_other": "{{count}} ticked leads are left out (they didn't agree to news and offers).",
       "purpose_marketing": "An advertisement (only to people who agreed to get offers)",
       "send_one": "Send to {{count}} person",
       "send_other": "Send to {{count}} people"
@@ -7682,6 +7781,10 @@
       "fixes": "Fixes always arrive straight away, whichever you choose."
     },
     "items": {
+      "lead_news": {
+        "title": "News and offers to leads who agreed",
+        "body": "The Leads list now says who agreed to get news. Send them an offer from Leads or Notifications: it goes only to those who agreed, with a link to stop."
+      },
       "early_features": {
         "title": "Choose when new features arrive",
         "body": "New features now arrive on the 1st of each month. To get them the day they're ready, go to Settings › Features."
@@ -7937,6 +8040,15 @@
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
       },
+      "actions_everywhere": {
+        "title": "Every action where you'd look for it",
+        "body": "A client's name opens their page. Call, WhatsApp, email, ask for or record a payment, and refund, right where you are: diary, leads, payments and Home."
+      },
+      "receipt_later": {
+        "title": "Record a payment now, make its receipt when you’re ready",
+        "body": "Recording money no longer makes the receipt by itself. Press Make receipt straight after, or later from Finance › Payments › Receipts.",
+        "action": "Want receipts made straight away, as before? Choose “Make it now” in Finance › Receipt settings."
+      },
       "import_folds": {
         "title": "Importing a sheet with many tabs is shorter",
         "body": "Each tab is one line. The one you're on opens, folds with its result once it's in, and the next opens. Tabs that only hold totals start as “Don't import”."
@@ -7944,6 +8056,11 @@
       "receipts_tab": {
         "title": "Receipts in one tab, with a comment you can change",
         "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
+      },
+      "receipt_settings": {
+        "title": "Receipt settings, in Finance",
+        "body": "Choose when receipts are made, who is emailed them and what their comment says. Make receipt now opens a short panel to check it first.",
+        "action": "Open Finance › Receipt settings"
       }
     }
   },

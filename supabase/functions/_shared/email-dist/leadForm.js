@@ -517,6 +517,8 @@ export function answerText(answer, lang) {
 }
 /** Ready-made questions that say what the enquiry is about ("Type of event", "Service ..."). */
 export const INTEREST_ANSWER_KEYS = ['event_type', 'service_interest', 'class_interest'];
+/** OpalSwift's own sign-up leads: how far they got (signupLead.ts SIGNUP_LEAD_KEY). */
+const SIGNUP_ANSWER_KEY = 'opalswift_trial';
 /**
  * What a lead is interested in: what was typed in (leads.interest), else the answer to the form's
  * "what is it about" question. One place for the Leads list and the Send quote form (workflow
@@ -526,7 +528,7 @@ export function leadInterestText(lead, lang) {
     const typed = lead.interest?.trim();
     if (typed)
         return typed;
-    for (const key of INTEREST_ANSWER_KEYS) {
+    for (const key of [SIGNUP_ANSWER_KEY, ...INTEREST_ANSWER_KEYS]) {
         const answer = lead.answers?.[key];
         if (answer) {
             const text = answerText(answer, lang).trim();

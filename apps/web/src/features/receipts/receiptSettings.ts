@@ -1,0 +1,100 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { receiptCommentParts, type ReceiptCommentPart } from '@shared/receiptComment';
+import { supabase } from '@/lib/supabase';
+import { queryKeys } from '@/lib/queryKeys';
+import { useTenant } from '@/hooks/useTenant';
+import { saveTenantSettings } from '@/services/tenantSettings';
+
+/**
+ * Finance › Receipt settings (owner, 29 Dec 2026): the studio's receipt defaults, kept once on the
+ * studio. Every form that records a payment, and every Make receipt panel, starts from these, and
+ * each can be changed there for that one payment. "Email me every receipt" is the same switch as
+ * in Settings › Receipts (EmailMeEveryReceipt).
+ */
+export interface ReceiptSettings {
+  /** "Make it now" (true) or "Make it later" (false, the starting choice). */
+  makeNow: boolean;
+  /** "Email to client" starts ticked. */
+  emailClient: boolean;
+  /** The details a receipt's comment starts with. */
+  commentParts: ReceiptCommentPart[];
+}
+
+export const RECEIPT_SETTINGS_RELEASE = 'receipt_settings';
+export const RECEIPT_SETTINGS_PATH = '/admin/finance/receipt-settings';
+
+const COLUMNS = { makeNow: 'receipt_make_now', emailClient: 'receipt_email_client', commentParts: 'receipt_comment_parts' } as const;
+
+/** Pure: a studio row as its settings (missing columns: their defaults). */
+export function receiptSettingsOf(row: Record<string, unknown> | null | undefined): ReceiptSettings {
+  return {
+    makeNow: row?.receipt_make_now === true,
+    emailClient: row?.receipt_email_client !== false,
+    commentParts: receiptCommentParts(Array.isArray(row?.receipt_comment_parts) ? (row.receipt_comment_parts as string[]) : null),
+  };
+}
+
+export function useReceiptSettings(enabled = true): { data: ReceiptSettings | undefined; isLoading: boolean } {
+  const tenant = useTenant();
+  const query = useQuery({
+    queryKey: queryKeys.receiptSettings(tenant?.id),
+    enabled: enabled && !!tenant?.id,
+    queryFn: async (): Promise<ReceiptSettings> => {
+      const { data, error } = await supabase.from('tenants').select(Object.values(COLUMNS).join(', ')).eq('id', tenant!.id).maybeSingle();
+      if (error) throw error;
+      return receiptSettingsOf(data as Record<string, unknown> | null);
+    },
+  });
+  return { data: query.data, isLoading: query.isLoading };
+}
+
+/** Saves one or more of the settings, and every screen that starts from them follows. */
+export function useSaveReceiptSettings(): (change: Partial<ReceiptSettings>) => Promise<void> {
+  const tenant = useTenant();
+  const queryClient = useQueryClient();
+  return async (change) => {
+    const columns: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(change)) columns[COLUMNS[k as keyof ReceiptSettings]] = v;
+    await saveTenantSettings(tenant!.id, columns);
+    await queryClient.invalidateQueries({ queryKey: queryKeys.receiptSettings(tenant?.id) });
+  };
+}
+
+/** A client's own choice: null = the studio's settings, true = always emailed, false = only when Send is pressed. */
+export type ClientReceiptEmail = boolean | null;
+
+export async function saveClientReceiptEmail(tenantId: string, personId: string, choice: ClientReceiptEmail): Promise<void> {
+  const { error } = await supabase.from('people').update({ receipt_email_client: choice }).eq('tenant_id', tenantId).eq('id', personId);
+  if (error) throw error;
+}
+
+/** Pure: whether "Email to client" starts ticked: the client's own choice, else the studio's. */
+export function emailsClient(settings: Pick<ReceiptSettings, 'emailClient'> | undefined, own: ClientReceiptEmail | undefined): boolean {
+  return own ?? settings?.emailClient ?? true;
+}
+
+/** One client's own choice. */
+export async function loadClientReceiptEmail(tenantId: string, personId: string): Promise<ClientReceiptEmail> {
+  const { data, error } = await supabase.from('people').select('receipt_email_client').eq('tenant_id', tenantId).eq('id', personId).maybeSingle();
+  if (error) throw error;
+  return (data as { receipt_email_client?: boolean | null } | null)?.receipt_email_client ?? null;
+}
+
+export interface ClientWithOwnChoice {
+  id: string;
+  name: string | null;
+  receipt_email_client: boolean;
+}
+
+/** The studio's clients with their own choice, by name. */
+export async function loadClientsWithOwnChoice(tenantId: string): Promise<ClientWithOwnChoice[]> {
+  const { data, error } = await supabase
+    .from('people')
+    .select('id, name, receipt_email_client')
+    .eq('tenant_id', tenantId)
+    .not('receipt_email_client', 'is', null)
+    .order('name')
+    .limit(200);
+  if (error) throw error;
+  return (data ?? []) as ClientWithOwnChoice[];
+}

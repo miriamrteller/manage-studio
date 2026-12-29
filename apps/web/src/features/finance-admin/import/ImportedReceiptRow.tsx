@@ -76,6 +76,7 @@ export function ImportedReceiptRow({
   const method = importedRowMethod(row);
   const [email, setEmail] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const { startWith } = useReceiptCommentStart();
   const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
 
@@ -144,11 +145,22 @@ export function ImportedReceiptRow({
             </p>
           )}
         </div>
-        {!receiptsOff && (
-          <Button type="button" variant="outline" size="sm" disabled={!ready || busy} isLoading={making} onClick={onMake}>
-            {t('finance.receipt_box.make')}
-          </Button>
-        )}
+        {!receiptsOff &&
+          (confirming && ready ? (
+            // The details are all on the row: the second press, named for what it does, makes it.
+            <span className="inline-flex flex-wrap gap-2" data-testid="make-receipt-confirm">
+              <Button type="button" variant="primary" size="sm" disabled={busy} isLoading={making} onClick={onMake}>
+                {t('finance.receipt_box.make_confirm')}
+              </Button>
+              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setConfirming(false)}>
+                {t('finance.receipt_box.cancel')}
+              </Button>
+            </span>
+          ) : (
+            <Button type="button" variant="outline" size="sm" disabled={!ready || busy} onClick={() => setConfirming(true)}>
+              {t('finance.receipt_box.make')}
+            </Button>
+          ))}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_2fr]">
