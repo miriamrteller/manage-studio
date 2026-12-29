@@ -1,10 +1,36 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
+import {
+  NEWS_CONSENT_VERSION,
+  NEWS_CONSENT_WORDING,
+  SIGNUP_LEAD_KEY,
+  signupLeadAnswer,
+  signupLeadMovesOn,
+  type SignupLeadStep,
+  siteCampaign,
+} from "./email-dist/signupLead.js";
+import { formatCalendarDay, localeFor } from "./email-dist/format.js";
+import { type Language, languageOf } from "./email-dist/i18n/languages.js";
+import { studioDate } from "./email-dist/studioTime.js";
+import {
+  escapeLike,
+  LEAD_TENANT_COLUMNS,
+  type LeadFields,
+  type LeadTenant,
+  notifyTenantOfLead,
+  writeInboundLead,
+} from "./crm-contract/lead-ingest-core.ts";
+import { leadEmailNewsAnswers, recordLeadMarketingConsent } from "./crm-contract/lead-marketing-consent.ts";
+import { assessLeadSpam } from "./crm-contract/lead-spam.ts";
+import { enquiryUsesStudioEmail } from "./crm-contract/studio-own-email.ts";
 
 /**
  * Trial studios show as leads in HQ (25 Dec 2026). A studio that starts the free trial becomes
  * a lead in HQ (OpalSwift's own studio), stage "trial_booked"; when it first pays it becomes
  * "won" (its HQ client is made then, platform-hq-ledger.ts).
+ *
+ * One person is one lead (29 Dec 2026): someone who left an email on opalswift.com
+ * (recordSignupLead) or wrote on its contact form keeps that lead when they open a studio.
  *
  * Sent nothing: no follow-up date, offering or trial class is set, and enrol-reminder-send
  * leaves out every lead in platform_hq_leads. Recording never stops a sign-up or a payment:
@@ -24,6 +50,19 @@ async function hqTenantId(service: SupabaseClient): Promise<string | null> {
   return (data as { id?: string } | null)?.id ?? null;
 }
 
+/** The last free day in words, in both languages, by the calendar in Israel. */
+function trialDay(iso: string, lang: Language): string {
+  return formatCalendarDay(studioDate(new Date(iso)), localeFor(lang), { month: "long", year: undefined });
+}
+
+function studioAnswer(input: TrialLeadInput) {
+  return signupLeadAnswer("studio", { en: trialDay(input.trialEndsAt, "en"), he: trialDay(input.trialEndsAt, "he") });
+}
+
+function trialNote(input: TrialLeadInput): string {
+  return `Free trial: ${input.subdomain}.opalswift.com, ends ${input.trialEndsAt.slice(0, 10)}`;
+}
+
 /** Pure: the lead's row in HQ. */
 export function trialLeadRow(hqId: string, input: TrialLeadInput) {
   return {
@@ -34,27 +73,188 @@ export function trialLeadRow(hqId: string, input: TrialLeadInput) {
     channel: "website",
     stage: "trial_booked",
     marketing_consent: false,
-    note: `Free trial: ${input.subdomain}.opalswift.com, ends ${input.trialEndsAt.slice(0, 10)}`,
+    note: trialNote(input),
+    answers: { [SIGNUP_LEAD_KEY]: studioAnswer(input) },
   };
 }
 
-/** Adds the trial studio as an HQ lead, once. */
+interface KnownLead {
+  id: string;
+  name: string;
+  stage: string | null;
+  company: string | null;
+  note: string | null;
+  answers: Record<string, unknown> | null;
+}
+
+/**
+ * Pure: what opening a studio changes on the lead they already are. Where they came from and
+ * their answer about news stay; HQ's own note is kept and the trial is added under it.
+ */
+export function trialLeadUpdate(known: KnownLead, input: TrialLeadInput) {
+  const note = trialNote(input);
+  return {
+    ...(input.ownerName.trim() ? { name: input.ownerName.trim() } : {}),
+    ...(input.studioName.trim() ? { company: input.studioName.trim() } : {}),
+    ...(known.stage === "won" ? {} : { stage: "trial_booked" }),
+    note: known.note?.trim() ? `${known.note.trim()}\n${note}` : note,
+    answers: { ...(known.answers ?? {}), [SIGNUP_LEAD_KEY]: studioAnswer(input) },
+  };
+}
+
+/** The HQ lead with this email that isn't another studio's: newest first. */
+async function leadToMoveOn(service: SupabaseClient, hqId: string, email: string | null): Promise<KnownLead | null> {
+  if (!email?.trim()) return null;
+  const { data, error } = await service
+    .from("leads")
+    .select("id, name, stage, company, note, answers")
+    .eq("tenant_id", hqId)
+    .ilike("email", escapeLike(email.trim()))
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  const leads = (data ?? []) as KnownLead[];
+  if (leads.length === 0) return null;
+  const taken = await trialLeadIds(service, hqId);
+  return leads.find((l) => !taken.has(l.id)) ?? null;
+}
+
+/** Adds the trial studio as an HQ lead, once: the lead they already are, or a new one. */
 export async function addTrialLead(service: SupabaseClient, input: TrialLeadInput): Promise<void> {
   try {
     const hqId = await hqTenantId(service);
     if (!hqId || hqId === input.studioTenantId) return;
-    const { data: known } = await service.from("platform_hq_leads").select("lead_id").eq("tenant_id", input.studioTenantId).maybeSingle();
-    if (known) return;
+    const { data: linked } = await service.from("platform_hq_leads").select("lead_id").eq("tenant_id", input.studioTenantId).maybeSingle();
+    if (linked) return;
+    const link = (leadId: string) =>
+      service.from("platform_hq_leads").insert({ tenant_id: input.studioTenantId, hq_tenant_id: hqId, lead_id: leadId });
+
+    const known = await leadToMoveOn(service, hqId, input.email);
+    if (known) {
+      const { error: linkError } = await link(known.id);
+      if (linkError) throw linkError;
+      const { error } = await service.from("leads").update(trialLeadUpdate(known, input)).eq("id", known.id);
+      if (error) throw error;
+      return;
+    }
+
     const { data: lead, error } = await service.from("leads").insert(trialLeadRow(hqId, input)).select("id").single();
     if (error || !lead?.id) throw error ?? new Error("HQ lead not saved");
-    const { error: linkError } = await service
-      .from("platform_hq_leads")
-      .insert({ tenant_id: input.studioTenantId, hq_tenant_id: hqId, lead_id: lead.id });
+    const { error: linkError } = await link(lead.id);
     // Another request linked one first: take ours back.
     if (linkError) await service.from("leads").delete().eq("id", lead.id);
   } catch (err) {
     console.error("HQ leads: trial studio not added", input.studioTenantId, err);
   }
+}
+
+/**
+ * New sign-up leads an hour, over everyone. A flood of made-up addresses stops here and people
+ * still get their sign-up link; one network's limit would shut out homes and schools that share
+ * one filtered connection.
+ */
+export const SIGNUP_LEADS_PER_HOUR = 300;
+export const SIGNUP_SOURCE_PREFIX = "signup:";
+
+export interface SignupLeadInput {
+  email: string;
+  step: Exclude<SignupLeadStep, "studio">;
+  /** Their own name, when they typed one. */
+  name?: string | null;
+  /** The website page the box was on, or "signup" (signupLead.ts SIGNUP_PAGES). */
+  page: string | null;
+  language: Language;
+  /** They ticked news and offers, in this language's words. Null: not ticked, never a "no". */
+  consent: { language: Language; ip: string | null; userAgent: string | null } | null;
+}
+
+export type SignupLeadOutcome = "created" | "updated" | "spam" | "own_email" | "busy" | "no_hq";
+
+/**
+ * Someone left an email beside "Try it free", or asked for the sign-up link: one lead in HQ,
+ * moved on from where it was. HQ gets the usual "New lead" email once, when the lead is new.
+ */
+export async function recordSignupLead(service: SupabaseClient, input: SignupLeadInput): Promise<SignupLeadOutcome> {
+  const { data: hq, error: hqError } = await service
+    .from("tenants")
+    .select(LEAD_TENANT_COLUMNS)
+    .eq("subdomain", PLATFORM_HQ_SUBDOMAIN)
+    .maybeSingle();
+  if (hqError) throw hqError;
+  if (!hq) return "no_hq";
+  const tenant = hq as unknown as LeadTenant;
+  const email = input.email.trim().toLowerCase();
+  const typedName = input.name?.trim() || null;
+
+  if (assessLeadSpam({ name: typedName, email }).spam) return "spam";
+  if (await enquiryUsesStudioEmail(service, tenant.id, email)) return "own_email";
+
+  const { data: found, error: findError } = await service
+    .from("leads")
+    .select("id, answers")
+    .eq("tenant_id", tenant.id)
+    .ilike("email", escapeLike(email))
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (findError) throw findError;
+  const known = found as { id: string; answers: Record<string, unknown> | null } | null;
+
+  if (!known) {
+    const { count, error } = await service
+      .from("leads")
+      .select("id", { count: "exact", head: true })
+      .eq("tenant_id", tenant.id)
+      .like("source_ref", `${SIGNUP_SOURCE_PREFIX}%`)
+      .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
+    if (error) throw error;
+    if ((count ?? 0) >= SIGNUP_LEADS_PER_HOUR) {
+      console.error("HQ leads: too many new sign-up emails this hour, not added");
+      return "busy";
+    }
+  }
+
+  const answer = signupLeadAnswer(input.step);
+  const fields: LeadFields = {
+    // Until they say their name, the part before the @ stands in for it.
+    name: typedName ?? email.split("@")[0],
+    nameIsGuess: !typedName,
+    email,
+    phone: null,
+    interest: null,
+    lastCommunicationNote: null,
+  };
+  const result = await writeInboundLead(service, tenant, fields, {
+    channel: "website",
+    sourceRef: `${SIGNUP_SOURCE_PREFIX}${crypto.randomUUID()}`,
+    receivedAt: new Date().toISOString(),
+    campaign: siteCampaign(input.page),
+    language: input.language,
+    form: signupLeadMovesOn(known?.answers, input.step)
+      ? { columns: {}, answers: { [SIGNUP_LEAD_KEY]: answer } }
+      : null,
+  });
+
+  if (result.leadId && input.consent) {
+    // The same yes sent again (the box, then the link) is one record, not two.
+    const now = (await leadEmailNewsAnswers(service, tenant.id, [result.leadId])).get(result.leadId);
+    if (now !== true) {
+      await recordLeadMarketingConsent(service, {
+        tenantId: tenant.id,
+        leadId: result.leadId,
+        version: NEWS_CONSENT_VERSION,
+        items: [{ kind: "marketing_email", wording: NEWS_CONSENT_WORDING[input.consent.language] }],
+        source: "signup",
+        ip: input.consent.ip,
+        userAgent: input.consent.userAgent,
+      });
+    }
+  }
+
+  if (result.outcome === "created") {
+    const lang = languageOf(tenant.language_default);
+    await notifyTenantOfLead(service, tenant, { ...fields, interest: answer.display?.[0]?.[lang] ?? null }, "created");
+  }
+  return result.outcome === "created" ? "created" : "updated";
 }
 
 /** The studio paid: its HQ lead is won. */

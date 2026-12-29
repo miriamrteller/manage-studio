@@ -613,6 +613,17 @@
     "help_part_cards": "Help with one part: card payments (30 minutes)",
     "help_part_data": "Help with one part: moving data in (30 minutes)",
     "help_part_offer": "Help with one part: what you offer and prices (30 minutes)",
+    "signup_reminder": {
+      "subject": "Your free trial is still waiting",
+      "title": "Your 14 days are still here",
+      "started_yesterday": "You started with OpalSwift yesterday and didn't finish. It takes a few minutes, and there's no card to enter.",
+      "started": "You started with OpalSwift and didn't finish. It takes a few minutes, and there's no card to enter.",
+      "price_joining": "Join by {day}: {price} a month for your first 3 months, then {normal}.",
+      "price": "After the free trial: {perMonth} a month billed yearly ({year} a year), or {normal} billed monthly.",
+      "button": "Carry on",
+      "why": "You get this because you ticked \"Email me a reminder, tips and offers from OpalSwift\" on opalswift.com.",
+      "stop": "Stop these emails"
+    },
     "founder": {
       "subject": "Your founder place at OpalSwift",
       "title": "You have a founder place at OpalSwift",
@@ -661,6 +672,37 @@
       "subject": "Your OpalSwift starting price ends on {date}",
       "line": "Hello, {studio}'s first 3 months at the starting price end on {date}. From then, the plan is the normal price, {amount} a month{card}.",
       "cancel": "If you're staying, there's nothing to do. To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before {date}."
+    }
+  },
+  "signup_lead": {
+    "step": {
+      "email": "Free trial: left an email",
+      "link": "Free trial: asked for the sign-up link",
+      "studio": "Free trial: studio open until {day}"
+    },
+    "news_consent": "Email me a reminder, tips and offers from OpalSwift. I can stop at any time.",
+    "page": {
+      "home": "Home page",
+      "adviser": "Advisers page",
+      "art-class": "Art classes page",
+      "beautician": "Beauticians page",
+      "classes": "Classes page",
+      "dance-teacher": "Dance teachers page",
+      "designer": "Designers page",
+      "driving-instructor": "Driving instructors page",
+      "event-planner": "Event planners page",
+      "interior": "Interior designers page",
+      "music-teacher": "Music teachers page",
+      "personal-trainer": "Personal trainers page",
+      "photographer": "Photographers page",
+      "private-tutor": "Private tutors page",
+      "swim-coach": "Swimming coaches page",
+      "therapist": "Therapists page",
+      "trades": "Trades page",
+      "translator": "Translators page",
+      "workshops": "Workshops page",
+      "signup": "Sign-up page",
+      "contact": "Contact form"
     }
   },
   "waiver_reminder": {

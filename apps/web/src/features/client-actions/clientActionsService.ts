@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { onlyLeadsWhoAgreed } from '@/features/notifications-admin/services/notificationBlastService';
 import type { BlastRecipientPreview } from '@/features/notifications-admin/lib/notificationBlastSchema';
 import type { DiscountUnit } from '@/features/settings/lib/classDiscounts';
 import type { ClassHints } from './classSuggestions';
@@ -47,12 +48,16 @@ export async function previewPeopleRecipients(personIds: string[]): Promise<Blas
   return (data ?? []) as BlastRecipientPreview[];
 }
 
-/** Which of these leads' emails an email can go to (open leads only). */
-export async function previewLeadRecipients(emails: string[]): Promise<BlastRecipientPreview[]> {
+/** Which of these leads' emails an email can go to: open leads, and for an advertisement only those who agreed. */
+export async function previewLeadRecipients(
+  emails: string[],
+  purpose: 'service' | 'marketing' = 'service',
+): Promise<BlastRecipientPreview[]> {
   const { data, error } = await supabase.rpc('preview_notification_blast_recipients', { p_scope: 'leads' });
   if (error) throw new Error(error.message);
   const wanted = new Set(emails.map((e) => e.trim().toLowerCase()));
-  return ((data ?? []) as BlastRecipientPreview[]).filter((row) => wanted.has(row.recipient_email.trim().toLowerCase()));
+  const rows = ((data ?? []) as BlastRecipientPreview[]).filter((row) => wanted.has(row.recipient_email.trim().toLowerCase()));
+  return purpose === 'marketing' ? onlyLeadsWhoAgreed(rows) : rows;
 }
 
 export type EmailTarget = { kind: 'people'; personIds: string[] } | { kind: 'leads'; emails: string[] };
@@ -71,8 +76,6 @@ export async function sendEmail(
           scope: 'leads',
           selectedRecipientEmails: target.emails,
           ...message,
-          // Leads get service emails only (no marketing opt-in on record).
-          purpose: 'service',
         };
   const { data, error } = await supabase.functions.invoke('send-notification', { body });
   const response = await parseFunctionInvokeBody(data, error);
