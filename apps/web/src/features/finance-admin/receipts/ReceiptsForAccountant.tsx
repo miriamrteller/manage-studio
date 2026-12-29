@@ -17,6 +17,8 @@ import { fetchAllPages } from '../lib/pagedFetch';
 import { ACCOUNTANT_EXPORT_STATUSES, buildAccountantCsv } from '../lib/accountantExport';
 import { csvLanguageFromApp, csvT } from '../lib/csvLanguage';
 import {
+  fetchReceiptFile,
+  missingFromFile,
   receiptFileNames,
   receiptsMonths,
   receiptsPeriodRange,
@@ -86,7 +88,7 @@ export function ReceiptsForAccountant() {
   const summary = summariseReceipts(rows, tenant);
 
   const [progress, setProgress] = useState<{ done: number; of: number } | null>(null);
-  const [done, setDone] = useState<{ file: File; name: string } | null>(null);
+  const [done, setDone] = useState<{ file: File; name: string; missing: PaymentLogRow[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const download = async () => {
@@ -99,18 +101,29 @@ export function ReceiptsForAccountant() {
       const urls = summary.inFile.length ? await PaymentReceiptService.fileUrls(summary.inFile) : new Map<string, string>();
       const names = receiptFileNames(rows, k('receipt_word'));
       const queue = rows.filter((r) => urls.has(r.id));
+      const got = new Set<string>();
       let count = 0;
       const worker = async () => {
         for (let r = queue.shift(); r; r = queue.shift()) {
-          const res = await fetch(urls.get(r.id)!).catch(() => null);
-          if (res?.ok) files[names.get(r.id)!] = new Uint8Array(await res.arrayBuffer());
+          const bytes = await fetchReceiptFile(urls.get(r.id)!);
+          if (bytes) {
+            files[names.get(r.id)!] = bytes;
+            got.add(r.id);
+          }
           count += 1;
           setProgress({ done: count, of: urls.size });
         }
       };
       await Promise.all(Array.from({ length: AT_ONCE }, worker));
 
-      const csv = buildAccountantCsv(rows as PaymentLogRow[], { tenant, t: await csvT(i18n, csvLanguageFromApp(i18n.language)) });
+      // A receipt meant for the file that couldn't be fetched is never left out silently: the
+      // list inside the file and the screen both name it (coordinator for the owner, 29 Dec 2026).
+      const missing = missingFromFile(rows, summary.inFile, got);
+      const csv = buildAccountantCsv(rows as PaymentLogRow[], {
+        tenant,
+        t: await csvT(i18n, csvLanguageFromApp(i18n.language)),
+        receiptsFile: { inFile: new Set(summary.inFile), missing: new Set(missing.map((r) => r.id)) },
+      });
       files[`${k('list_name', { period: periodLabel })}.csv`] = strToU8(csv);
       const name = `${k('file_name', { period: periodLabel })}.zip`;
       const zip = zipSync(files, { level: 0 });
@@ -121,7 +134,7 @@ export function ReceiptsForAccountant() {
       link.download = name;
       link.click();
       URL.revokeObjectURL(url);
-      setDone({ file, name: name.replace(/\.zip$/, '') });
+      setDone({ file, name: name.replace(/\.zip$/, ''), missing });
     } catch {
       setError(k('failed'));
     } finally {
@@ -204,6 +217,17 @@ export function ReceiptsForAccountant() {
       {done && (
         <div className="space-y-2 border-t pt-3">
           <p role="status" className="text-sm">✓ {k('downloaded', { name: done.name })}</p>
+          {done.missing.length > 0 && (
+            <div role="alert" className="alert-error space-y-2 text-sm">
+              <p>
+                {k('missing', {
+                  count: done.missing.length,
+                  numbers: done.missing.map((r) => r.external_document_number ?? r.person?.name ?? '').filter(Boolean).join(', '),
+                })}
+              </p>
+              <Button variant="secondary" onClick={download} disabled={progress !== null}>{k('try_again')}</Button>
+            </div>
+          )}
           {canShare && (
             <>
               <Button variant="primary" className="w-full" onClick={share}>{k('send')}</Button>

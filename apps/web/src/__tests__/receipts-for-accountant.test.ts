@@ -20,7 +20,11 @@ import {
   receiptNumberFromFilename,
   receiptsAddress,
 } from '@shared/receiptCopies';
+import i18n from '@/i18n/i18n';
+import { buildAccountantCsv } from '@/features/finance-admin/lib/accountantExport';
 import {
+  fetchReceiptFile,
+  missingFromFile,
   receiptFileNames,
   receiptsMonths,
   receiptsPeriodRange,
@@ -158,6 +162,58 @@ describe('what the download holds', () => {
     expect(names.get('a')).toBe('2026-11-03 Receipt 1042 Maya Cohen.pdf');
     expect(names.get('b')).toBe('2026-11-03 Receipt 1042 Maya Cohen (2).pdf');
     expect(receiptFileName({ date: '2026-11-03', number: '7', client: 'A/B: C', word: 'קבלה' })).toBe('2026-11-03 קבלה 7 A B C.pdf');
+  });
+});
+
+describe('a receipt that fails to download is never left out silently (29 Dec 2026)', () => {
+  const ok = () => Promise.resolve(new Response(new Uint8Array([37, 80, 68, 70])));
+  const fail = () => Promise.reject(new Error('network'));
+
+  it('tries a failed file once more', async () => {
+    let calls = 0;
+    const flaky = () => (calls++ === 0 ? fail() : ok());
+    expect(await fetchReceiptFile('https://x', flaky)).toEqual(new Uint8Array([37, 80, 68, 70]));
+    expect(calls).toBe(2);
+  });
+
+  it('gives up after the retry, so the caller can name it', async () => {
+    let calls = 0;
+    const down = () => {
+      calls += 1;
+      return Promise.resolve(new Response('no', { status: 500 }));
+    };
+    expect(await fetchReceiptFile('https://x', down)).toBeNull();
+    expect(calls).toBe(2);
+  });
+
+  it('names the missing receipts, and the list inside the file says which', async () => {
+    await i18n.changeLanguage('en');
+    const rows = [
+      row({ id: 'a', external_document_id: '1', external_document_number: '1042', document_pdf_path: 'r/a.pdf' }),
+      row({ id: 'b', external_document_id: '2', external_document_number: '1043', document_pdf_path: 'r/b.pdf' }),
+      row({ id: 'd', provider: 'manual', payment_method: 'cash' }),
+    ];
+    const missing = missingFromFile(rows, ['a', 'b'], new Set(['a']));
+    expect(missing.map((r) => r.id)).toEqual(['b']);
+
+    const csv = buildAccountantCsv(rows, {
+      tenant: { invoicing_provider: 'ypay' },
+      t: i18n.t,
+      receiptsFile: { inFile: new Set(['a', 'b']), missing: new Set(['b']) },
+    });
+    const lines = csv.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+    expect(lines[0]).toContain('Receipt in this file');
+    expect(lines[1].endsWith('Yes')).toBe(true);
+    expect(lines[2]).toContain('Missing: download again');
+    expect(lines[3].endsWith(',')).toBe(true);
+    // The screen says it too, with Try again.
+    const box = read('apps/web/src/features/finance-admin/receipts/ReceiptsForAccountant.tsx');
+    expect(box).toMatch(/done\.missing\.length > 0[\s\S]{0,600}k\('try_again'\)/);
+  });
+
+  it('the plain accountant export keeps its columns', async () => {
+    const csv = buildAccountantCsv([row({ id: 'a' })], { tenant: null, t: i18n.t });
+    expect(csv).not.toContain('Receipt in this file');
   });
 });
 

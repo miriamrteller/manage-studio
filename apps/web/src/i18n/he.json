@@ -4145,7 +4145,8 @@
         "payment_reason": "סיבת התשלום",
         "status": "סטטוס",
         "refund_of_document": "החזר על מסמך",
-        "payment_id": "מזהה תשלום"
+        "payment_id": "מזהה תשלום",
+        "receipt_in_file": "הקבלה בקובץ הזה"
       },
       "document_kind": {
         "receipt": "קבלה",
@@ -4162,7 +4163,11 @@
         "refund_in_provider": "מסמך ההחזר הופק ב-YPay",
         "missing": "עוד לא הופק"
       },
-      "refund_of_unknown": "(המקור ללא מסמך)"
+      "refund_of_unknown": "(המקור ללא מסמך)",
+      "receipt_in_file": {
+        "yes": "כן",
+        "missing": "חסרה: להוריד שוב"
+      }
     },
     "expenses": {
       "title": "הוצאות",
@@ -4439,7 +4444,11 @@
       "file_name": "קבלות {{period}}",
       "list_name": "רשימת התשלומים {{period}}",
       "no_receipt_yet_two": "לשני תשלומים עוד אין קבלה.",
-      "listed_only_two": "שתי קבלות מופיעות ברשימה, אבל אין לנו עותק שלהן, ולכן הן לא בקובץ."
+      "listed_only_two": "שתי קבלות מופיעות ברשימה, אבל אין לנו עותק שלהן, ולכן הן לא בקובץ.",
+      "missing_one": "קבלה אחת לא נכנסה לקובץ: {{numbers}}. גם הרשימה שבקובץ מציינת את זה.",
+      "missing_two": "שתי קבלות לא נכנסו לקובץ: {{numbers}}. הרשימה שבקובץ מציינת אילו.",
+      "missing_other": "{{count}} קבלות לא נכנסו לקובץ: {{numbers}}. הרשימה שבקובץ מציינת אילו.",
+      "try_again": "לנסות שוב"
     },
     "todo": {
       "tabs_label": "מה להציג",
