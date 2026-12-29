@@ -23,6 +23,14 @@ export const PLATFORM_TERMS_IMPORTANT_CHANGES = [
         what: 'OpalSwift becomes a paid service: the plan price (monthly or yearly), the 14-day free trial, ' +
             'how billing, renewal and cancelling work, the joining price, and the business now registered (PR #657).',
     },
+    {
+        id: 'terms-2026-12-29',
+        date: '2026-12-29',
+        existingStudiosFrom: EXISTING_STUDIOS_NOT_YET,
+        what: 'January launch offer replaces the old joining price: trials started by 31 January 2027 pay ' +
+            '₪149 a month for 3 months then ₪229, or founding annual ₪1,788 for year 1 renewing at ₪2,388. ' +
+            'From 1 February 2027 the normal price is ₪229 a month or ₪2,388 a year.',
+    },
 ];
 /** The version studio admins accept now: the latest important change. */
 export function currentPlatformTermsVersion(changes = PLATFORM_TERMS_IMPORTANT_CHANGES) {
