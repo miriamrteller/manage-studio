@@ -6,6 +6,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -38,7 +39,7 @@ import { JobCreateForm } from '@/features/jobs/components/JobCreateForm';
 
 function renderForm() {
   render(
-    <I18nextProvider i18n={i18n}>
+    <I18nextProvider i18n={i18n}><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={['/admin/projects']}>
         <Routes>
           <Route path="/admin/projects" element={<JobCreateForm prefill={{ clientMode: 'new' }} />} />
@@ -46,7 +47,7 @@ function renderForm() {
           <Route path="/admin/projects/:id" element={<p>shoot page</p>} />
         </Routes>
       </MemoryRouter>
-    </I18nextProvider>,
+    </QueryClientProvider></I18nextProvider>,
   );
   fireEvent.change(screen.getByLabelText(/Client name/), { target: { value: 'Noa' } });
 }

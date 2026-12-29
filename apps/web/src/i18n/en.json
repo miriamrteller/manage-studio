@@ -2342,7 +2342,7 @@
         "order_prints_one": "{{count}} print",
         "order_prints_other": "{{count}} prints",
         "item_digital": "Digital file",
-        "link_no_sign_in": "This client can't sign in, so a shop link wouldn't open for them. To change that, untick “No receipts or sign-in” under their details."
+        "link_no_sign_in": "This client can't sign in, so a shop link wouldn't open for them. To change that, untick “No receipts sent, and no sign-in” under Payments and receipts on their page."
       },
       "tabs": {
         "details": "Details",
@@ -2393,7 +2393,7 @@
           "not_found": "not found",
           "failed": "the email did not go, please try again",
           "already_sent": "already had the email with their files",
-          "no_sign_in": "the client can't sign in (their details say “No receipts or sign-in”), so the photo shop wouldn't open"
+          "no_sign_in": "the client can't sign in (their page says “No receipts sent, and no sign-in”), so the photo shop wouldn't open"
         }
       },
       "galleries_to_send_only": "Showing only the %projects% with files still to send.",
@@ -3743,8 +3743,6 @@
       "preview_waiting_one": "1 row needs a detail (a date, an amount, or whether it's income or an expense). That's fine: it comes in with your sheet's text and waits under \"Still to do\" below. It isn't counted until you fill it in.",
       "preview_waiting_other": "{{count}} rows need a detail (a date, an amount, or whether it's income or an expense). That's fine: they come in with your sheet's text and wait under \"Still to do\" below. They aren't counted until you fill them in.",
       "waiting": {
-        "title_one": "Still to do: 1 row",
-        "title_other": "Still to do: {{count}} rows",
         "intro": "These rows from your sheets need one more detail. Could you fill them in whenever suits you? Until then they aren't counted in your totals.",
         "count_date_one": "1 needs a date",
         "count_date_other": "{{count}} need a date",
@@ -3774,7 +3772,10 @@
         "amount_label": "Amount",
         "choose": "Please choose",
         "save": "Save",
-        "leave_out": "Leave it out"
+        "leave_out": "Leave it out",
+        "title": "Still to do",
+        "rows_need_one": "1 row needs a detail",
+        "rows_need_other": "{{count}} rows need a detail"
       },
       "import_button_one": "Import {{count}} row",
       "import_button_other": "Import {{count}} rows",
@@ -3792,7 +3793,6 @@
       "done_waiting_one": "1 row waits for a detail under \"Still to do\"",
       "done_waiting_other": "{{count}} rows wait for a detail under \"Still to do\"",
       "see_profit": "See this year's profit",
-      "history_empty": "Nothing imported yet.",
       "history_line": "{{date}} · income {{income}} · expenses {{expenses}} · receipts {{receipts}}",
       "history_undone": "undone",
       "undo": "Undo this import",
@@ -4312,7 +4312,7 @@
         "not_unsure": "This has already been sorted. Could you refresh the page?",
         "not_sent": "The email didn't go out. Could you try again in a minute?",
         "failed": "Something went wrong. Could you try again in a minute?",
-        "no_receipts_for_client": "This client gets no receipts, so it wasn't sent. You can change that on the client."
+        "no_receipts_for_client": "This client isn't sent receipts, so it wasn't sent. You can change that on the client."
       },
       "open": "Open receipt",
       "open_failed": "We couldn't open this receipt. Could you try again in a moment?",
@@ -4361,9 +4361,8 @@
     "todo": {
       "tabs_label": "What to show",
       "tab_all": "All payments",
-      "tab_receipts": "Needs a receipt",
+      "tab_receipts": "Receipts",
       "tab_record": "Needs recording",
-      "receipts_intro": "Paid, but no receipt yet. From the app and from your old sheet.",
       "receipts_none": "Every payment has its receipt. Nothing to do here.",
       "select_row": "Choose {{name}}",
       "from_sheet": "From your sheet",
@@ -4438,10 +4437,10 @@
       "not_an_email": "This doesn't look like an email yet. Could you check it?"
     },
     "no_receipts": {
-      "tick": "No receipts or sign-in for this client",
+      "tick": "No receipts sent, and no sign-in, for this client",
       "what": "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
       "card_service": "If they pay by card and type an email on {{provider}}'s page, {{provider}} may email them its own receipt.",
-      "not_sent": "not sent, this client gets no receipts",
+      "not_sent": "not sent, this client isn't sent receipts",
       "change": "Change"
     },
     "receipt_emails": {
@@ -4449,11 +4448,12 @@
       "me": "Email to me",
       "send": "Send",
       "no_email": "no email saved yet",
-      "no_receipts": "gets no receipts",
+      "no_receipts": "isn't sent receipts",
       "when_saved": "When it’s saved, the receipt is made. Send it now?",
       "hint": "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
       "copy_failed": "The copy to you didn't go out. Could you try again in a minute?",
-      "studio_copy": "You always get a copy:"
+      "studio_copy": "You get a copy too:",
+      "studio_copy_off": "“Email me every receipt” is off, so no copy goes to you."
     },
     "made_not_sent": {
       "title_one": "1 receipt made, not sent",
@@ -4463,6 +4463,36 @@
       "send_other": "Send {{count}} receipts",
       "sent_one": "1 receipt sent.",
       "sent_other": "{{count}} receipts sent."
+    },
+    "receipts_tab": {
+      "show": "Which payments to show",
+      "source_all": "All",
+      "source_imported": "Imported",
+      "source_here": "Added here",
+      "needs_one": "1 needs a receipt",
+      "needs_other": "{{count}} need a receipt",
+      "after_import": "Make receipts for imported payments"
+    },
+    "receipt_comment": {
+      "label": "Comment on the receipt",
+      "sheet_note": "Note in your sheet:",
+      "same": "Same comment for these {{count}}: what were they for?",
+      "same_placeholder": "For example: family photos",
+      "use": "Put it on {{count}} receipts",
+      "same_hint": "Each receipt gets its own date."
+    },
+    "who_gets": {
+      "title": "Who gets the receipts",
+      "client": "Your client:",
+      "client_when": "only when you tick “Email to client” or press Send receipt.",
+      "nobody": "A client who shouldn't be sent any:",
+      "nobody_how": "tick “No receipts sent, and no sign-in” beside their email."
+    },
+    "email_me": {
+      "label": "Email me every receipt",
+      "goes_to": "As soon as a receipt is made, a copy goes to:",
+      "off": "Off. Receipts aren't emailed to you, and you can open them in Finance any time.",
+      "change": "Change the address"
     }
   },
   "enrolment": {
@@ -6690,7 +6720,7 @@
     "intro": "Bring in your client list. Each row becomes a client. We match your columns, check who is already here, then add the rest.",
     "intro_families": "Bring in your client list. Each row becomes a client. A row with a student's name becomes a family: the parent and their students. We match your columns, check who is already here, then add the rest.",
     "notice_permission": "Only upload details you are allowed to use. Names, emails and phone numbers from the sheet are stored in OpalSwift for your studio only.",
-    "notice_no_email": "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email. If you don't want that for someone, tick “No receipts or sign-in for this client” next to their email.",
+    "notice_no_email": "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email. If you don't want that for someone, tick “No receipts sent, and no sign-in, for this client” next to their email.",
     "columns_hint": "We matched each column for you. Change any that are wrong. Columns set to \"Leave out\" are not imported.",
     "need_name": "Choose the column with the client's name (or first and last name) to carry on.",
     "family_name": "{{name}} family",
@@ -7871,7 +7901,7 @@
       },
       "payments_todo": {
         "title": "See who needs a receipt or a payment recorded",
-        "body": "Finance › Payments has two new tabs, Needs a receipt and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
+        "body": "Finance › Payments has two new tabs, Receipts and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
       },
       "ai_assistant_link": {
         "title": "Use your own AI assistant with your Finance",
@@ -7888,7 +7918,7 @@
       },
       "receipt_email_boxes": {
         "title": "Choose who gets each receipt",
-        "body": "Tick “Email to client” when you record a payment or send a receipt. You always get your own copy. On the import page, search by name finds any payment."
+        "body": "Tick “Email to client” when you record a payment or send a receipt. You always get your own copy. In Finance, the Receipts search finds any payment by name."
       },
       "typing_kept": {
         "title": "What you type is kept until you save it",
@@ -7906,6 +7936,14 @@
       "own_words": {
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
+      },
+      "import_folds": {
+        "title": "Importing a sheet with many tabs is shorter",
+        "body": "Each tab is one line. The one you're on opens, folds with its result once it's in, and the next opens. Tabs that only hold totals start as “Don't import”."
+      },
+      "receipts_tab": {
+        "title": "Receipts in one tab, with a comment you can change",
+        "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
       }
     }
   },
@@ -8329,14 +8367,14 @@
     "hide_hint": "Hiding a source keeps it on the leads and clients that already have it.",
     "counts_title": "Where your leads come from (this year)",
     "counts_line": "{{source}}: {{count}}",
-    "counts_hint": "Tap one to see those leads."
+    "counts_hint": "Tap one to see those leads.",
+    "already_client": "{{name}} is already your client with this email.",
+    "change_on_page": "Change it on their page",
+    "booked_not_saved": "The booking is made, but where they came from wasn't saved."
   },
   "import_page": {
     "title": "Import your sheets",
     "intro": "Bring in any spreadsheet: clients, payments, expenses, or all of them in one file. We sort each tab for you, bring the clients in first, and link payments to them where the email or full name matches.",
-    "tabs_title_one": "Your file has 1 tab",
-    "tabs_title_other": "Your file has {{count}} tabs",
-    "tabs_hint": "We've sorted each tab for you. Could you check it looks right? You can change any of them.",
     "kind_for": "What is in {{tab}}?",
     "kind": {
       "clients": "Clients",
@@ -8345,25 +8383,62 @@
     },
     "start_one": "Next: 1 tab",
     "start_other": "Next: {{count}} tabs, one at a time",
-    "tab_progress": "Tab {{at}} of {{total}}",
     "next_tab": "Next tab",
     "skip_tab": "Skip this tab for now",
-    "all_done": "All your tabs are in",
-    "all_done_hint": "Anything that still needs a detail is under Still to do below, whenever suits you.",
-    "history_clients": "Past client imports",
-    "history_money": "Past money imports",
     "nav_title": "Import sheets",
     "start_here": {
       "title": "How it works",
       "step_upload": "Upload your clients and your payments, in any order, in one file or several.",
       "step_link": "We link each payment to its client by email or full name. If we're not sure, we ask you below.",
-      "step_receipts": "Then make receipts for the imported payments, further down this page. You send each one when you choose.",
+      "step_receipts": "Then make receipts for the imported payments, in Finance. You send each one when you choose.",
       "go_receipts_one": "Make receipts: 1 payment waiting",
       "go_receipts_other": "Make receipts: {{count}} payments waiting"
     },
     "client_sheet_title": "What a client sheet can hold",
     "back_to_setup": "Back to your setup",
-    "continue_setup": "Continue your setup"
+    "continue_setup": "Continue your setup",
+    "how_title": "How it works, and what to know",
+    "open_all": "Open all",
+    "fold_all": "Fold all",
+    "another_file": "Choose another file",
+    "tabs_one": "1 tab",
+    "tabs_other": "{{count}} tabs",
+    "files_one": "1 file",
+    "files_other": "{{count}} files",
+    "to_import_one": "1 tab to import",
+    "to_import_other": "{{count}} tabs to import",
+    "progress_one": "{{done}} of 1 tab in",
+    "progress_other": "{{done}} of {{count}} tabs in",
+    "left_out_one": "1 not imported",
+    "left_out_other": "{{count}} not imported",
+    "all_in_one": "Your tab is in",
+    "all_in_other": "All {{count}} tabs are in",
+    "matched_one": "1 matched",
+    "matched_other": "{{count}} matched",
+    "new_ones_one": "1 new",
+    "new_ones_other": "{{count}} new",
+    "totals_note_one": "1 tab looks like totals and has no dates, so it starts as “Don't import”. Change it if it holds real payments.",
+    "totals_note_other": "{{count}} tabs look like totals and have no dates, so they start as “Don't import”. Change them if they hold real payments.",
+    "tab_left_out": "This tab isn't imported. If it should be, choose what is in it.",
+    "past_title": "Past imports",
+    "in_finance": "In Finance",
+    "state": {
+      "not_started": "Not started",
+      "open": "Open now",
+      "importing": "Importing…",
+      "stopped": "Stopped, open to see why",
+      "skipped": "Skipped for now",
+      "left_out": "Not imported",
+      "totals": "Looks like totals",
+      "imported_one": "Imported 1",
+      "imported_other": "Imported {{count}}",
+      "already_one": "1 already in",
+      "already_other": "{{count}} already in",
+      "need_detail_one": "1 needs a detail",
+      "need_detail_other": "{{count}} need a detail",
+      "not_sent_one": "1 didn't go through",
+      "not_sent_other": "{{count}} didn't go through"
+    }
   },
   "import_button": {
     "label": "Import"
@@ -8400,7 +8475,9 @@
       "description": "Notes",
       "receipt": "Old receipt",
       "source": "File and tab"
-    }
+    },
+    "waiting_one": "1 to check",
+    "waiting_other": "{{count}} to check"
   },
   "link_stopped": {
     "title": "This link has stopped working",

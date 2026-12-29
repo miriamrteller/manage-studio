@@ -123,7 +123,7 @@ describe('job refund', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'finance.refund_payment.partial' }));
     fireEvent.change(screen.getByLabelText('finance.refund_payment.partial_amount'), { target: { value: '200' } });
     fireEvent.click(screen.getByRole('button', { name: 'pages.jobs.payments.manual.confirmRefund' }));
-    await waitFor(() => expect(onRefund).toHaveBeenCalledWith('p1', undefined, 20000));
+    await waitFor(() => expect(onRefund).toHaveBeenCalledWith('p1', undefined, 20000, expect.any(String)));
 
     rerender(
       <QueryClientProvider client={new QueryClient()}>
@@ -143,7 +143,7 @@ describe('job refund', () => {
         onClose={vi.fn()} onMarkPaid={vi.fn()} onRefund={onRefund} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'pages.jobs.payments.manual.confirmRefund' }));
-    await waitFor(() => expect(onRefund).toHaveBeenCalledWith('p1', undefined, undefined));
+    await waitFor(() => expect(onRefund).toHaveBeenCalledWith('p1', undefined, undefined, expect.any(String)));
   });
 
   it('the job row stays Paid with "Partly refunded" and keeps Record refund while money is left', () => {

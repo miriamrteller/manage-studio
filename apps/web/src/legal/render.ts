@@ -4,6 +4,7 @@ import { fieldApplies, LEGAL_FIELDS, type BusinessStatus, type LegalDocId } from
 import { hasHealthDeclarations, insuranceStatus, stripDraftingFrame } from '@shared/legal/signed-template';
 import { personalIdentity, personalIdentityText } from '@shared/legal/personalIdentity';
 import { localeFor } from '@shared/format';
+import { markdownEmailLinks } from '@shared/markdownEmailLinks';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import type { Language } from '@shared/i18n/languages';
 
@@ -581,7 +582,7 @@ function escapeHtml(s: string): string {
     .replace(/'/g, '&#39;');
 }
 
-const marked = new Marked({
+const marked = new Marked(markdownEmailLinks, {
   gfm: true,
   async: false,
   renderer: {

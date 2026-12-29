@@ -10,8 +10,20 @@ export interface SheetData {
 
 export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 
-/** Reads a .csv or .xlsx file into one or more sheets of raw cells. */
-export async function readSpreadsheet(file: File): Promise<SheetData[]> {
+const alreadyRead = new WeakMap<File, Promise<SheetData[]>>();
+
+/** Reads a .csv or .xlsx file into one or more sheets of raw cells: once, however many of its tabs are opened. */
+export function readSpreadsheet(file: File): Promise<SheetData[]> {
+  const before = alreadyRead.get(file);
+  if (before) return before;
+  const sheets = readFile(file);
+  alreadyRead.set(file, sheets);
+  // One that couldn't be read is tried again next time.
+  sheets.catch(() => alreadyRead.delete(file));
+  return sheets;
+}
+
+async function readFile(file: File): Promise<SheetData[]> {
   if (file.size > MAX_IMPORT_BYTES) throw new SpreadsheetError('too_large');
   const bytes = new Uint8Array(await file.arrayBuffer());
   const lower = file.name.toLowerCase();

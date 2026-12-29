@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatDate, localeFor } from '@shared/format';
 import { SAVED_SHEET_KEEP_DAYS, savedSheetDeletesAt } from '@shared/savedSheets';
 import { Button } from '@/components/ui/button';
+import { RememberedFold } from '@/components/ui/fold';
 import { Modal } from '@/components/ui/modal';
 import { useTenant } from '@/hooks/useTenant';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -114,13 +115,12 @@ export function SavedSheetsList({ onImportAgain }: SavedSheetsListProps) {
   if (list.length === 0) return null;
 
   return (
-    <section className="space-y-3" aria-labelledby="saved-sheets-title">
-      <div>
-        <h2 id="saved-sheets-title" className="text-lg font-semibold">
-          {t('saved_sheets.title')}
-        </h2>
-        <p className="text-sm text-muted-foreground">{t('saved_sheets.keep', { days: SAVED_SHEET_KEEP_DAYS })}</p>
-      </div>
+    <RememberedFold
+      id="import.saved-sheets"
+      title={t('saved_sheets.title')}
+      aside={t('import_page.files', { count: list.length })}
+    >
+      <p className="text-sm text-muted-foreground">{t('saved_sheets.keep', { days: SAVED_SHEET_KEEP_DAYS })}</p>
       {notice && (
         <p role="status" className="text-sm">
           {notice}
@@ -206,6 +206,6 @@ export function SavedSheetsList({ onImportAgain }: SavedSheetsListProps) {
           </Button>
         </div>
       </Modal>
-    </section>
+    </RememberedFold>
   );
 }

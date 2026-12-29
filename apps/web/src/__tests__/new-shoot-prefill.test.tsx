@@ -7,6 +7,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -47,7 +48,7 @@ afterEach(() => {
 describe('New shoot filled in by Ask OpalSwift', () => {
   it('fills in the new client, package, date and place, and creates nothing by itself', () => {
     render(
-      <I18nextProvider i18n={i18n}>
+      <I18nextProvider i18n={i18n}><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
           <JobCreateForm
             prefill={{
@@ -59,13 +60,13 @@ describe('New shoot filled in by Ask OpalSwift', () => {
             }}
           />
         </MemoryRouter>
-      </I18nextProvider>,
+      </QueryClientProvider></I18nextProvider>,
     );
     expect(screen.getByLabelText(/Client name/)).toHaveValue('Noa');
     expect(screen.getByLabelText(/Client email|Email/)).toHaveValue('noa@example.com');
     expect(screen.getByLabelText(/^Package/)).toHaveValue('p2');
     expect(screen.getByLabelText(/^Starts|^Date|^Start/)).toHaveValue('2026-12-01T10:00');
-    expect(screen.getByLabelText(/Location|Where/)).toHaveValue('The beach');
+    expect(screen.getByLabelText(/^Location/)).toHaveValue('The beach');
     expect(h.createJob).not.toHaveBeenCalled();
   });
 
@@ -87,11 +88,11 @@ describe('New shoot filled in by Ask OpalSwift', () => {
       error: null,
     });
     render(
-      <I18nextProvider i18n={i18n}>
+      <I18nextProvider i18n={i18n}><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
           <JobCreateForm />
         </MemoryRouter>
-      </I18nextProvider>,
+      </QueryClientProvider></I18nextProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: i18n.t('paste_message.button') }));
     fireEvent.change(screen.getByLabelText(i18n.t('paste_message.label')), { target: { value: 'Hi, Dana here, wedding on 15 Jan' } });
@@ -103,7 +104,7 @@ describe('New shoot filled in by Ask OpalSwift', () => {
     });
     expect(screen.getByLabelText(/^Package/)).toHaveValue('p2');
     expect(screen.getByLabelText(/^Starts|^Date|^Start/)).toHaveValue('2027-01-15T10:30');
-    expect(screen.getByLabelText(/Location|Where/)).toHaveValue('The beach');
+    expect(screen.getByLabelText(/^Location/)).toHaveValue('The beach');
     expect(screen.getByLabelText(/Notes/)).toHaveValue('₪1,800, 30% deposit');
     expect(h.createJob).not.toHaveBeenCalled();
   });

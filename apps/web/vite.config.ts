@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import path from 'path'
 import { execSync } from 'child_process'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
-import { startupPreload } from './scripts/startupPreload'
+import { reopenFile, startupPreload } from './scripts/startupPreload'
 
 /**
  * Release id for error reports: the git commit being built. deploy-web passes
@@ -178,7 +178,7 @@ export default defineConfig({
     react(),
     denoNpmImportMap(),
     ...(DEMO_MODE
-      ? [demoMode()]
+      ? [demoMode(), reopenFile()]
       : [startupPreload(() => loadEnv('production', __dirname, 'VITE_').VITE_SUPABASE_URL)]),
     ...sentryUpload(),
   ],
