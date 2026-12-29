@@ -7,7 +7,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { RECEIPT_COMMENT_MAX, receiptComment, receiptCommentFor, receiptWorkOf, sheetKindOf, typedWhatFor } from '@shared/receiptComment';
+import { RECEIPT_COMMENT_MAX, receiptComment, receiptCommentFor, receiptWorkOf, sheetKindOf, sheetPayOf, typedWhatFor } from '@shared/receiptComment';
 import { resolveStudioWords } from '@shared/config/studio-words';
 import { makeFakeSupabase } from '../test/fakeSupabase';
 import { buildCanonicalDocumentInput } from '../../../../supabase/functions/_shared/invoicing/build-canonical-input.ts';
@@ -20,10 +20,16 @@ const words = (skin: string) => resolveStudioWords({}, skin);
 describe('the words', () => {
   const photographer = { words: words('photographer'), work: 'project' as const };
   it.each([
-    ['en', { offeringName: 'Family Session', label: 'Balance' }, 'Payment for Family Session: Balance, received 12 July 2026'],
+    ['en', { offeringName: 'Family Session', label: 'Balance' }, 'Balance for Family Session, received 12 July 2026'],
     ['he', { offeringName: 'צילומי משפחה' }, 'תשלום עבור צילומי משפחה, התקבל בתאריך 12.7.2026'],
     ['en', { sheetKind: 'Bat Mitzvah' }, 'Payment for a shoot (Bat Mitzvah), received 12 July 2026'],
     ['he', { sheetKind: 'Bat Mitzvah' }, 'תשלום עבור צילום (Bat Mitzvah), התקבל בתאריך 12.7.2026'],
+    ['en', { label: 'Deposit' }, 'Deposit for a shoot, received 12 July 2026'],
+    ['he', { label: 'מקדמה', offeringName: 'צילומי משפחה' }, 'מקדמה עבור צילומי משפחה, התקבלה בתאריך 12.7.2026'],
+    ['en', { sheetKind: 'Family', sheetPay: { part: 'deposit', thing: null } }, 'Deposit for a shoot (Family), received 12 July 2026'],
+    ['en', { sheetKind: 'Bar Mitzvah', sheetPay: { part: 'payment', thing: 'album' } }, 'Payment for an album (Bar Mitzvah), received 12 July 2026'],
+    ['he', { sheetKind: 'משפחה', sheetPay: { part: 'payment', thing: 'editing' } }, 'תשלום עבור עריכה (משפחה), התקבל בתאריך 12.7.2026'],
+    ['en', { sheetKind: 'Coaching' }, 'Payment for coaching, received 12 July 2026'],
     ['en', {}, 'Payment for a shoot, received 12 July 2026'],
     ['he', {}, 'תשלום עבור צילום, התקבל בתאריך 12.7.2026'],
   ] as const)('%s %o', (language, facts, expected) => {
@@ -61,6 +67,21 @@ describe('the words', () => {
     expect(sheetKindOf([{ label: 'Type', value: 'deposit' }])).toBeNull();
     expect(sheetKindOf(null)).toBeNull();
   });
+
+  it('takes only known words from the sheet’s "Type" column, never the rest of what is written there', () => {
+    const pay = (value: string, label = 'Type') => sheetPayOf([{ label: 'Type of Job', value: 'Family' }, { label, value }]);
+    expect(pay('deposit')).toEqual({ part: 'deposit', thing: null });
+    expect(pay('album payment')).toEqual({ part: 'payment', thing: 'album' });
+    expect(pay('Editing')).toEqual({ part: 'payment', thing: 'editing' });
+    expect(pay('transportation')).toEqual({ part: 'payment', thing: 'travel' });
+    expect(pay('מקדמה לאלבום', 'סוג תשלום')).toEqual({ part: 'deposit', thing: null });
+    expect(pay('מקדמה', 'סוג')).toEqual({ part: 'deposit', thing: null });
+    for (const plain of ['payment', 'Payment  (from daughter Dana Marlow)', 'printed invoice', '']) expect(pay(plain)).toBeNull();
+    expect(sheetPayOf([{ label: 'Community', value: 'deposit' }])).toBeNull();
+    // A name beside a known word stays out of the comment.
+    const facts = { sheetKind: 'Family', sheetPay: pay('deposit (from Dana Marlow)'), paidOn: null };
+    expect(receiptComment(facts, photographer, 'en')).toBe('Deposit for a shoot (Family)');
+  });
 });
 
 describe('on the document, for every service', () => {
@@ -89,8 +110,12 @@ describe('on the document, for every service', () => {
 
   it('a project payment: the package and which payment it was; a monthly one: the class and month', async () => {
     const tables = { offerings: [{ id: 'o1', tenant_id: 't1', name: 'Family Session' }], engagements: [{ id: 'e1', tenant_id: 't1', offering_id: 'o1' }], job_payment_requests: [{ id: 'q1', tenant_id: 't1', payment_id: PAYMENT, label: 'Balance' }] };
-    expect((await canonical({ engagement_id: 'e1', description: 'Balance — manual bit' }, {}, tables)).description).toBe('Payment for Family Session: Balance, received 12 July 2026');
+    expect((await canonical({ engagement_id: 'e1', description: 'Balance — manual bit' }, {}, tables)).description).toBe('Balance for Family Session, received 12 July 2026');
     expect((await canonical({ offering_id: 'o1', paid_for_period: '2026-06' }, {}, { offerings: tables.offerings })).description).toBe('Payment for Family Session: June 2026, received 12 July 2026');
+  });
+
+  it('what the studio wrote in the comment box is what the receipt says, word for word', async () => {
+    expect((await canonical({ document_comment: 'Family photos in the park' })).description).toBe('Family photos in the park');
   });
 
   it('"Other": what the studio typed; nothing typed: the studio’s own word, in Hebrew too', async () => {

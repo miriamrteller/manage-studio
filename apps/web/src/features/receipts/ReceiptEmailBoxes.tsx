@@ -1,5 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RECEIPT_COMMENT_MAX } from '@shared/receiptComment';
+import { StudioCopyLine } from './EmailMeEveryReceipt';
 import { clientCannotGetIt, useStudioAddresses, type ReceiptClient, type RecordedPaymentEmails, type ReceiptEmails } from './receiptEmails';
 
 /**
@@ -78,36 +80,44 @@ function ClientBox({
 }
 
 /**
- * The box on a payment being recorded: whether the client is emailed the receipt. The studio's own
- * copy always goes (owner, 29 Dec 2026), so it is said and not asked.
+ * The receipt of a payment being recorded: its comment, ready to change, and whether the client is
+ * emailed it. The studio's own copy is said and not asked: "Email me every receipt" in Finance
+ * decides it (owner, 29 Dec 2026).
  * Shows nothing where a recorded payment gets no receipt.
  */
 export function RecordedPaymentEmailBoxes({ emails, disabled = false }: { emails: RecordedPaymentEmails; disabled?: boolean }) {
   const { t } = useTranslation();
   const id = useId();
+  const commentId = useId();
   if (!emails.shown) return null;
   return (
     <div role="group" aria-labelledby={id} className="space-y-2 rounded border bg-gray-50 p-3" data-testid="record-payment-emails">
       <p id={id} className="text-sm font-medium">
         {t('finance.receipt_emails.when_saved')}
       </p>
+      <div>
+        <label htmlFor={commentId} className="mb-1 block text-xs text-gray-600">
+          {t('finance.receipt_comment.label')}
+        </label>
+        <input
+          id={commentId}
+          type="text"
+          dir="auto"
+          autoComplete="off"
+          maxLength={RECEIPT_COMMENT_MAX}
+          className="form-input w-full"
+          value={emails.comment}
+          disabled={disabled}
+          onChange={(e) => emails.setComment(e.target.value)}
+          // Emptied: the wording it starts with comes back.
+          onBlur={() => {
+            if (!emails.comment.trim()) emails.setComment(null);
+          }}
+        />
+      </div>
       <ClientBox on={emails.value} onChange={emails.set} client={emails.client} disabled={disabled} />
       <StudioCopyLine />
       <p className="text-xs text-gray-600">{t('finance.receipt_emails.hint')}</p>
     </div>
-  );
-}
-
-/** The studio's own copy, which always goes, and where to. */
-function StudioCopyLine() {
-  const { t } = useTranslation();
-  const mine = useStudioAddresses();
-  return (
-    <p className="text-sm">
-      {t('finance.receipt_emails.studio_copy')}{' '}
-      <bdi dir="ltr" className="text-gray-600 [overflow-wrap:anywhere]">
-        {mine.join(', ')}
-      </bdi>
-    </p>
   );
 }

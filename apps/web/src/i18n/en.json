@@ -4309,7 +4309,8 @@
       "when_saved": "When it’s saved, the receipt is made. Send it now?",
       "hint": "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
       "copy_failed": "The copy to you didn't go out. Could you try again in a minute?",
-      "studio_copy": "You always get a copy:"
+      "studio_copy": "You get a copy too:",
+      "studio_copy_off": "“Email me every receipt” is off, so no copy goes to you."
     },
     "made_not_sent": {
       "title_one": "1 receipt made, not sent",
@@ -4339,13 +4340,16 @@
     },
     "who_gets": {
       "title": "Who gets the receipts",
-      "you": "You:",
-      "you_always": "a copy of every receipt, always, as soon as it's made.",
       "client": "Your client:",
       "client_when": "only when you press Send receipt.",
       "nobody": "A client who shouldn't get any:",
-      "nobody_how": "tick “No receipts or sign-in” beside their email.",
-      "copy": "You always get a copy:"
+      "nobody_how": "tick “No receipts or sign-in” beside their email."
+    },
+    "email_me": {
+      "label": "Email me every receipt",
+      "goes_to": "As soon as a receipt is made, a copy goes to:",
+      "off": "Off. Receipts aren't emailed to you, and you can open them in Finance any time.",
+      "change": "Change the address"
     }
   },
   "enrolment": {
@@ -7736,7 +7740,7 @@
       },
       "payments_todo": {
         "title": "See who needs a receipt or a payment recorded",
-        "body": "Finance › Payments has two new tabs, Needs a receipt and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
+        "body": "Finance › Payments has two new tabs, Receipts and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
       },
       "ai_assistant_link": {
         "title": "Use your own AI assistant with your Finance",
@@ -7767,6 +7771,10 @@
       "own_words": {
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
+      },
+      "receipts_tab": {
+        "title": "Receipts in one tab, with a comment you can change",
+        "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
       }
     }
   },

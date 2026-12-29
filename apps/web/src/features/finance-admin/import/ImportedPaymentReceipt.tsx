@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
 import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
 import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
-import { sheetKindOf } from '@shared/receiptComment';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
@@ -52,7 +51,7 @@ export function ImportedPaymentReceipt({
   const [email, setEmail] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
   const { startWith } = useReceiptCommentStart();
-  const startComment = startWith({ sheetKind: sheetKindOf(row.extra), paidOn: row.income_date });
+  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
   const [askedEmail, setAskedEmail] = useState(false);
   const method = importedRowMethod(row);
   const provider = t(`settings.provider_names.${tenant?.invoicing_provider ?? 'none'}`, { defaultValue: '' });

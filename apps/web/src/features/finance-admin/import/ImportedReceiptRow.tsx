@@ -10,7 +10,6 @@ import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
 import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
-import { sheetKindOf } from '@shared/receiptComment';
 import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
 import { IncomeClientSelect } from './IncomeClientSelect';
@@ -78,7 +77,7 @@ export function ImportedReceiptRow({
   const [email, setEmail] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
   const { startWith } = useReceiptCommentStart();
-  const startComment = startWith({ sheetKind: sheetKindOf(row.extra), paidOn: row.income_date });
+  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
 
   const refresh = () =>
     Promise.all(

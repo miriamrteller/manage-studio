@@ -65,7 +65,7 @@ describe('make and send are two presses', () => {
     expect(screen.queryByRole('button', { name: /send/i })).toBeNull();
     fireEvent.click(make);
     expect(await screen.findByRole('button', { name: 'Open receipt' })).toBeInTheDocument();
-    expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later' }]);
+    expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later', comment: expect.stringContaining('28') }]);
     expect(screen.getByText(/not sent yet/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Send receipt' }));
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
@@ -83,7 +83,7 @@ describe('make and send are two presses', () => {
     expect(make).toBeEnabled();
     fireEvent.click(make);
     // The press saves the email on the client first (29 Dec 2026: it saves by itself), then makes it.
-    await waitFor(() => expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later' }]));
+    await waitFor(() => expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later', comment: expect.stringContaining('28') }]));
     expect(db.updates).toEqual([{ email: 'dana@example.com' }]);
   });
 

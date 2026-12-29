@@ -8,6 +8,7 @@ import {
   type ReceiptRefusal,
 } from "../email-dist/paymentReceipt.js";
 import { getsNoReceipts } from "../no-receipts.ts";
+import { RECEIPT_COMMENT } from "./receipt-emails.ts";
 import { sendPaymentDocumentAdminEmail } from "./send-payment-document-admin-email.ts";
 import { sendPaymentDocumentClientEmail } from "./send-payment-document-client-email.ts";
 
@@ -32,7 +33,11 @@ export const PaymentReceiptRequestSchema = z.discriminatedUnion("action", [
     payment_id: z.string().uuid(),
     email: email.optional(),
     then: z.enum(["email", "later"]).default("later"),
+    /** The comment as the box showed it. Left out: the one saved, else the wording it starts with. */
+    comment: RECEIPT_COMMENT.optional(),
   }),
+  /** Saves the comment typed for its receipt, before it is made; emptied = the wording it starts with. */
+  z.object({ action: z.literal("comment"), payment_id: z.string().uuid(), comment: RECEIPT_COMMENT }),
   /** Send: to the client, to the studio itself ("Email to me"), or both. */
   z.object({
     action: z.literal("send"),
@@ -231,6 +236,18 @@ export async function handleStudioReceiptAction(
     (request.action === "create" && request.then === "email");
   if (person?.noReceipts && wouldSend) return { ok: false, reason: "no_receipts_for_client", box };
 
+  if (request.action === "comment") {
+    // Once the receipt is made (or being made) it says what it says.
+    if (box.state !== "can_create") return { ok: false, reason: "not_possible", box };
+    const { error } = await service
+      .from("payments")
+      .update({ document_comment: request.comment || null })
+      .eq("id", payment.id)
+      .eq("tenant_id", tenantId);
+    if (error) throw error;
+    return { ok: true, box };
+  }
+
   if (request.action === "create") {
     if (box.state !== "can_create") return { ok: false, reason: "not_possible", box };
     const emailIt = request.then === "email";
@@ -245,7 +262,11 @@ export async function handleStudioReceiptAction(
     // The client is emailed now only when asked. The studio's own copy goes as soon as it's made, always.
     await service
       .from("payments")
-      .update({ document_send_after_issue: emailIt, document_copy_to_studio: true })
+      .update({
+        document_send_after_issue: emailIt,
+        document_copy_to_studio: true,
+        ...(request.comment ? { document_comment: request.comment } : {}),
+      })
       .eq("id", payment.id)
       .eq("tenant_id", tenantId);
     // One receipt per payment: a second press finds the first one queued and adds nothing.

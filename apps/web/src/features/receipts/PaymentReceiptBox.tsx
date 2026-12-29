@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { receiptBox, receiptNotSentIsKnown, receiptWord, type ReceiptBox } from '@shared/paymentReceipt';
+import { isImportedPayment } from '@shared/importedReceipts';
 import { formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
@@ -99,6 +100,18 @@ export function PaymentReceiptBox({
     onChanged?.();
   };
 
+  /** The wording its comment starts with, the same as the server's. */
+  const startComment = (p: ReceiptPayment) =>
+    startWith({
+      ...p,
+      offeringName: p.offering?.name ?? p.engagement?.offering?.name,
+      requestLabel: p.own_request?.label ?? p.request?.[0]?.label,
+      imported: isImportedPayment(p),
+      extra: p.sheet_row?.[0]?.extra,
+    });
+  /** The comment as the box shows it: that is what the receipt says. */
+  const shownComment = () => comment?.text ?? (query.data ? query.data.document_comment || startComment(query.data) : undefined);
+
   type Press =
     | { kind: 'make' }
     | { kind: 'email'; to: ReceiptEmails }
@@ -112,7 +125,7 @@ export function PaymentReceiptBox({
       if (usesEmail && emailTyped && !(await emailTyped.save())) return null;
       if (a.kind === 'make') {
         await comment?.save();
-        return { a, r: await PaymentReceiptService.create(paymentId, 'later', comment?.text) };
+        return { a, r: await PaymentReceiptService.create(paymentId, 'later', shownComment()) };
       }
       if (a.kind === 'email') return { a, r: await PaymentReceiptService.sendEmail(paymentId, a.to) };
       if (a.kind === 'resolve') return { a, r: await PaymentReceiptService.resolveUnsure(paymentId, a.found) };
@@ -215,11 +228,7 @@ export function PaymentReceiptBox({
         <>
           <SavedCommentField
             stored={payment.document_comment}
-            start={startWith({
-              offeringName: payment.offering?.name,
-              label: payment.request?.[0]?.label,
-              paidOn: payment.paid_at,
-            })}
+            start={startComment(payment)}
             draftKey={`receipt-comment:${tenant?.id ?? ''}:${paymentId}`}
             disabled={busy}
             onSave={async (value) => {

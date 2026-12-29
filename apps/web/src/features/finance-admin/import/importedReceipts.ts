@@ -201,7 +201,7 @@ export const ImportedReceiptsService = {
 
   /** Saves the comment for this row's receipt; null goes back to the wording it starts with. */
   async saveComment(incomeId: string, comment: string | null): Promise<void> {
-    const { error } = await supabase.rpc('save_receipt_comment', { p_income_id: incomeId, p_comment: comment ?? '' });
+    const { error } = await supabase.rpc('save_imported_income_comment', { p_income_id: incomeId, p_comment: comment ?? '' });
     if (error) throw error;
   },
 
