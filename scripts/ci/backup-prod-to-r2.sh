@@ -24,10 +24,10 @@ MIGRATIONS=$(psql "$DB_URL" -tAc "SELECT count(*) FROM supabase_migrations.schem
 STAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 jq -n \
   --arg stamp "$STAMP" --arg sha "$SHA" --arg kind "$PREFIX" \
-  --arg migrations "$MIGRATIONS" \
+  --arg migrations "$MIGRATIONS" --argjson complete "$([ "$partial" = 0 ] && echo true || echo false)" \
   --arg schema_sha256 "$(sha256sum schema.sql | cut -d' ' -f1)" \
   --arg data_sha256 "$(sha256sum data.sql | cut -d' ' -f1)" \
-  '{created_utc:$stamp, main_sha:$sha, kind:$kind, migrations:($migrations|tonumber),
+  '{created_utc:$stamp, main_sha:$sha, kind:$kind, migrations:($migrations|tonumber), complete:$complete,
     schema_sha256:$schema_sha256, data_sha256:$data_sha256,
     project_ref:"oogxajjanbyqhljxcmql"}' > manifest.json
 cat manifest.json
@@ -43,7 +43,8 @@ ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
 DAY=$(date -u +%F)
 case "$PREFIX" in
   predeploy) KEY="predeploy/$(date -u +%Y-%m-%dT%H%MZ)_${SHA::7}" ;;
-  *)         KEY="${PREFIX}/${DAY}_${SHA::7}" ;;
+  # The time too: a second run on the same day never replaces the first.
+  *)         KEY="${PREFIX}/$(date -u +%Y-%m-%dT%H%MZ)_${SHA::7}" ;;
 esac
 aws s3 cp backup.tar.gz.gpg "s3://${BUCKET}/${KEY}.tar.gz.gpg" --endpoint-url "$ENDPOINT"
 aws s3 cp manifest.json    "s3://${BUCKET}/${KEY}.manifest.json" --endpoint-url "$ENDPOINT"
@@ -53,9 +54,10 @@ if [[ "$PREFIX" == nightly && "$(date -u +%d)" == "01" ]]; then
 fi
 echo "Uploaded ${KEY}.tar.gz.gpg"
 [[ -n "${GITHUB_OUTPUT:-}" ]] && echo "key=${KEY}" >> "$GITHUB_OUTPUT"
-# A release goes on with the complete dump; the nightly run goes red so it gets fixed.
-if [ "$partial" = 1 ] && [ "$PREFIX" = nightly ]; then
-  echo "::error::Not finished. See BACKUP-RESTORE-RUNBOOK.md (Monitoring)."
-  exit 1
+# "complete" in the manifest says so too. A release goes on with the dump; the nightly
+# run fails, so that it gets fixed.
+if [ "$partial" = 1 ]; then
+  echo "::warning::Not finished. See BACKUP-RESTORE-RUNBOOK.md (Monitoring)."
+  [ "$PREFIX" != nightly ] || exit 1
 fi
 exit 0

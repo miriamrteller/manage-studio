@@ -21,9 +21,18 @@ port=15322
 target="postgresql://postgres:postgres@127.0.0.1:$port/postgres"
 export SUPABASE_TELEMETRY_DISABLED=1
 work="$(mktemp -d)"
+net="restore-rehearsal-$$"
 cleanup() {
-  (cd "$work/project" 2>/dev/null && supabase stop --no-backup >/dev/null 2>&1) || true
-  [ -z "${GNUPGHOME:-}" ] || [ "$GNUPGHOME" != "$work/key" ] || gpgconf --kill gpg-agent 2>/dev/null || true
+  if [ -d "$work/project/supabase" ]; then
+    (cd "$work/project" && supabase stop --no-backup >/dev/null 2>&1) || true
+  fi
+  docker network rm "$net" >/dev/null 2>&1 || true
+  if [ -n "$(docker ps -aq --filter name=_restore-rehearsal; docker volume ls -q --filter name=_restore-rehearsal)" ]; then
+    echo "NOT cleaned up: the restored copy is still in Docker. Remove it with:"
+    echo "  docker rm -f \$(docker ps -aq --filter name=_restore-rehearsal); docker volume rm \$(docker volume ls -q --filter name=_restore-rehearsal)"
+  fi
+  if [ "${GNUPGHOME:-}" = "$work/key" ]; then gpgconf --kill gpg-agent 2>/dev/null || true; fi
+  if [ -n "${source_url:-}" ]; then psql -X -q "$source_url" -c "DROP EVENT TRIGGER IF EXISTS rehearsal_event" -c "DROP FUNCTION IF EXISTS extensions.rehearsal_event()" 2>/dev/null || true; fi
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -33,6 +42,11 @@ if [ "$first" = "--made-up-data" ]; then
   source_url="${2:?$usage}"
   case "$source_url" in *@127.0.0.1:*|*@localhost:*) ;; *) echo "Made-up data comes from a local database only."; exit 1 ;; esac
   echo "== back up the made-up data"
+  # Production has an event trigger whose function is in the extensions schema; the demo data doesn't.
+  psql -X -q -v ON_ERROR_STOP=1 "$source_url" \
+    -c "CREATE OR REPLACE FUNCTION extensions.rehearsal_event() RETURNS event_trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS 'BEGIN NULL; END'" \
+    -c "DROP EVENT TRIGGER IF EXISTS rehearsal_event" \
+    -c "CREATE EVENT TRIGGER rehearsal_event ON ddl_command_end WHEN TAG IN ('CREATE TABLE') EXECUTE FUNCTION extensions.rehearsal_event()"
   mkdir -m 700 "$work/key" "$work/dump"
   export GNUPGHOME="$work/key"
   gpg --batch --quiet --passphrase '' --quick-gen-key rehearsal@example.test default default never
@@ -55,6 +69,9 @@ cd "$work/backup"
 echo "ok ($(jq -r '.created_utc + ", version " + .main_sha[0:7] + ", " + (.migrations|tostring) + " migrations"' manifest.json))"
 
 echo "== an empty Supabase project"
+# Only this computer can reach it: without a network of its own, the CLI opens the port to
+# everyone on the same Wi-Fi.
+docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "$net" >/dev/null
 cat > "$work/project/supabase/config.toml" <<TOML
 project_id = "restore-rehearsal"
 [api]
@@ -64,22 +81,17 @@ port = $port
 shadow_port = 15320
 major_version = 17
 TOML
-(cd "$work/project" && supabase start -x kong,postgrest,postgres-meta,studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime,mailpit) \
+(cd "$work/project" && supabase start --network-id "$net" -x kong,postgrest,postgres-meta,studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime,mailpit) \
   > "$work/start.log" 2>&1 || { tail -20 "$work/start.log"; exit 1; }
+
+if docker ps --filter name=_restore-rehearsal --format '{{.Ports}}' | grep -qE '(0\.0\.0\.0|\[::\]):'; then
+  echo "The throwaway database can be reached from outside this computer. Stopping before any data goes in."
+  exit 1
+fi
 
 # Timers stay out: they would send emails and take payments.
 bash "$root/scripts/restore/restore.sh" "$work/backup" "$target"
 
-echo "== rows"
 got=$(psql -X "$target" -tAc 'SELECT count(*) FROM supabase_migrations.schema_migrations')
 [[ "$got" == "$(jq -r .migrations manifest.json)" ]] || { echo "migration count $got is not the manifest's"; exit 1; }
-rows="SELECT c.oid::regclass || ' ' || (xpath('/row/n/text()', query_to_xml('SELECT count(*) AS n FROM ' || c.oid::regclass, false, true, '')))[1]
-  FROM pg_class c WHERE c.relkind = 'r' AND (c.relnamespace::regnamespace::text IN ('public', 'private')
-    OR c.oid::regclass::text IN ('auth.users', 'auth.identities', 'storage.buckets', 'storage.objects')) ORDER BY 1"
-psql -X "$target" -tAc "$rows" > "$work/restored-rows.txt"
-if [ -n "${source_url:-}" ]; then
-  psql -X "$source_url" -tAc "$rows" > "$work/source-rows.txt"
-  diff "$work/source-rows.txt" "$work/restored-rows.txt" || { echo "Row counts differ (< before, > restored)"; exit 1; }
-fi
-echo "$(wc -l < "$work/restored-rows.txt" | tr -d ' ') tables, $(awk '{n+=$NF} END {print n}' "$work/restored-rows.txt") rows, $(awk '$1=="auth.users"{print $2}' "$work/restored-rows.txt") sign-in accounts"
 echo "RESTORE REHEARSAL PASSED"

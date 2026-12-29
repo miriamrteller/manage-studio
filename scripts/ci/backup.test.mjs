@@ -26,7 +26,7 @@ test('the uploaded backup holds everything restore.sh puts back', () => {
   assert.match(upload, /ci\/backup-dump\.sh/);
   for (const file of ['schema.sql', 'data.sql', 'migrations.csv', 'custom.sql', 'cron.sql', 'structure.txt']) {
     assert.ok(upload.includes(file), `${file} is uploaded`);
-    assert.ok(restore.includes(file), `${file} is used by the restore`);
+    if (file !== 'cron.sql') assert.ok(restore.includes(file), `${file} is used by the restore`);
   }
 });
 
@@ -44,8 +44,21 @@ test('custom.sql keeps our policies and triggers and leaves out Supabase\'s own'
   assert.doesNotMatch(out, /"theirs"|CREATE TABLE/);
 });
 
-test('timers are never started unless asked', () => {
-  const restore = read('scripts/restore/restore.sh');
-  assert.match(restore, /if \[ "\$timers" = "--start-timers" \]; then\s+echo "== timers"\s+"\$\{PSQL\[@\]\}" -f cron\.sql/);
-  assert.doesNotMatch(read('scripts/restore-rehearsal.sh'), /--start-timers/);
+test('nothing starts the timers: only the runbook, by hand', () => {
+  for (const script of ['scripts/restore/restore.sh', 'scripts/restore-rehearsal.sh']) {
+    assert.doesNotMatch(read(script), /-f\s+\S*cron\.sql/, script);
+  }
+  assert.match(read('docs/deployment/BACKUP-RESTORE-RUNBOOK.md'), /-f ~\/opalswift-restore\/cron\.sql/);
+});
+
+test('a failed ping never stops the backup', () => {
+  const step = read('.github/workflows/backup-prod.yml').split('Keepalive ping')[1].split('- name:')[0];
+  assert.equal(step.match(/curl /g).length, 2);
+  assert.equal(step.match(/\|\| echo "::warning::/g).length, 2);
+});
+
+test('a real backup is only ever restored where this computer alone can reach it', () => {
+  const script = read('scripts/restore-rehearsal.sh');
+  assert.match(script, /host_binding_ipv4=127\.0\.0\.1/);
+  assert.match(script, /supabase start --network-id "\$net"/);
 });

@@ -57,6 +57,12 @@ coverage/
 .temp/
 
 # Sensitive
+# A backup never belongs in a checkout; these only catch a mistake.
+*.tar.gz.gpg
+backup-private-key*
+/restore/
+/data.sql
+/schema.sql
 *client_secret*.json
 
 # Cloudflare local dev state

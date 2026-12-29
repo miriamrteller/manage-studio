@@ -79,49 +79,61 @@ If a secret is missing, the job fails.
 
 ## Full restore
 
-1. Download the newest `predeploy/…` or `nightly/…tar.gz.gpg` (+ manifest) from R2.
+Everything unpacked here is personal data. Work in a folder **outside any checkout**, on a
+trusted computer, and do the last step.
+
+1. Download the newest `predeploy/…` or `nightly/…tar.gz.gpg` and its manifest from R2.
+   Prefer one whose manifest says `"complete": true`.
 2. Decrypt and unpack (import the private key from the password manager first):
    ```bash
    gpg --import backup-private-key.asc
-   mkdir restore && gpg -d backup.tar.gz.gpg | tar xz -C restore
+   mkdir -m 700 ~/opalswift-restore
+   gpg -d backup.tar.gz.gpg | tar xz -C ~/opalswift-restore
    ```
-3. Create a fresh Supabase project. The restore refuses one that already has tables.
-4. Check out the repo at `main_sha` from the manifest — that guarantees the
-   Edge Functions and app match the schema you are restoring.
-5. Restore, via the session pooler URL of the target project:
+3. Create a fresh Supabase project. The restore refuses one that is in use or has timers.
+4. Restore, from a checkout of `main`, via the session pooler URL of the target project:
    ```bash
-   scripts/restore/restore.sh restore "$TARGET_DB_URL"
+   scripts/restore/restore.sh ~/opalswift-restore "$TARGET_DB_URL"
    ```
-   It puts everything back in one go (all or nothing), then compares every policy,
-   trigger, privilege, column and index with the list made at backup time and names
-   whatever differs. "Same as when the backup was made" is the line to wait for.
-6. If the project ref changed: set `supabase_functions_url` in
-   `private.platform_config` to the new project **before step 9**, re-run Phase C
-   secrets, and rebuild the frontend with the new `VITE_SUPABASE_URL`.
+   It puts everything back in one go (all or nothing), then compares the rows of every
+   table and the structure with the backup, and names whatever differs. "Same as when the
+   backup was made" is the line to wait for.
+5. Check out the version to run: `main_sha` from the manifest, then
+   `supabase migration list`. A `predeploy/` backup is taken before that release's own
+   migrations, so the list can show newer ones here: run `supabase db push` to add them.
+6. If the project ref changed: set `supabase_functions_url` in `private.platform_config`
+   to the new project (**before step 9**), re-run Phase C secrets, and rebuild the
+   frontend with the new `VITE_SUPABASE_URL`.
 7. `supabase link` to the target ref, deploy the functions, and set what lives in the
    dashboard and not in the database: Auth hooks, redirect addresses, sign-in providers.
 8. Put the stored files back (§Restore files), then `pnpm verify:prod` against the project.
-9. **Last, start the timers.** They send reminders and take monthly payments from the
-   moment they exist, so the restore leaves them out. Only on the project that takes
-   over, and only once the old one is off:
+9. **Start the timers last.** They send reminders and take monthly payments from the
+   moment they exist. Only on the project that takes over, only after step 6, and only
+   once the old project is off:
    ```bash
-   psql "$TARGET_DB_URL" -v ON_ERROR_STOP=1 -f restore/cron.sql
+   psql "$TARGET_DB_URL" -v ON_ERROR_STOP=1 -f ~/opalswift-restore/cron.sql
    ```
+10. Delete the unpacked copy and the key file:
+    ```bash
+    rm -rf ~/opalswift-restore backup.tar.gz.gpg backup-private-key.asc
+    ```
 
 What is in a backup: `schema.sql`, `data.sql` (sign-in accounts and the list of stored
-files included), `migrations.csv`, `custom.sql` (our policies and triggers on Supabase's
-own `auth` and `storage` tables), `cron.sql` (timers), `structure.txt` (the list step 5
-compares with) and `manifest.json`. Not in it: the stored files (§Files), Edge Function
-secrets and dashboard settings.
+files included), `migrations.csv`, `custom.sql` (our policies, triggers and event triggers
+around Supabase's own tables), `cron.sql` (timers), `structure.txt` (what step 4 compares
+with) and `manifest.json`. Edge Function secrets and dashboard settings are kept elsewhere:
+`docs/deployment/SHARED-SECRETS.md`.
 
-### Older backups (before 30 December 2026)
+### Older backups (without `structure.txt`)
 
-These need three files made first: `custom.sql`, `cron.sql` and `structure.txt`. Check out
-`main_sha`, run `supabase start`, then `scripts/ci/backup-dump.sh` against that local copy,
-and take the three files from its output. In the backup's own `data.sql`, delete the
-`COPY "storage"."buckets_vectors"` and `COPY "storage"."vector_indexes"` blocks. Then
-restore as above. For a backup from before 2026-11-01, `migrations.csv` is the first
-`manifest.migrations` files in `supabase/migrations` at `manifest.main_sha`.
+Make the three extra files first. Check out `main_sha` in a folder of its own and run
+`supabase start` there; then, in an empty folder, run `scripts/ci/backup-dump.sh` from a
+checkout of `main` with `DB_URL` set to that local database. Copy `custom.sql`, `cron.sql`
+and `structure.txt` from its output beside the backup's own files. In the backup's
+`data.sql`, delete the `COPY "storage"."buckets_vectors"` and
+`COPY "storage"."vector_indexes"` blocks. Then restore as above; when `main_sha` had
+migrations the backup didn't, the comparison lists them. Without a `migrations.csv`, make
+one from the first `manifest.migrations` files in `supabase/migrations` at `main_sha`.
 
 ## Restore rehearsal (local, no hosted project)
 
@@ -130,20 +142,14 @@ gpg --import backup-private-key.asc          # from the password manager
 pnpm exec bash scripts/restore-rehearsal.sh <backup.tar.gz.gpg>
 ```
 
-Decrypts, checks the manifest checksums, restores into a throwaway local Supabase
-project with the steps above, and prints the counts. Deletes everything on exit.
+Decrypts, checks the manifest checksums, restores into a throwaway local Supabase project
+that only this computer can reach, and compares rows and structure. It deletes everything
+on exit, and says so if it can't. Keep the backup file outside any checkout.
 
-CI runs the same rehearsal on made-up data for every database or pipeline change
-(`local-stack` job): it backs up the replayed migrations and demo studio with the real
-backup script, restores into an empty project and compares structure and rows.
-
-A real backup needs the real key, so only the owner can rehearse one:
-
-| Date | What | Result |
-| --- | --- | --- |
-| 2026-08-20 | Real backup from R2, real key: decrypted, checksums matched | Passed |
-| 2026-11-01 | Pipeline-made backup of made-up data | Passed |
-| 2026-12-29 | Made-up data, all 271 migrations, new restore script | Passed |
+CI runs the same rehearsal on made-up data for every database, backup or restore change
+(`local-stack` job). A real backup needs the real key, so only the owner can rehearse one:
+do it before the first paying studio and every six months, and note the date in the
+security procedure's private record.
 
 ## Per-tenant restore (one client's data damaged, others fine)
 

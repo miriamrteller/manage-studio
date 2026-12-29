@@ -16,6 +16,7 @@ SELECT line FROM (
              AND p.pronamespace::regnamespace::text NOT IN ('auth', 'storage')))
   UNION ALL
   SELECT 'function|' || p.oid::regprocedure || '|' || md5(p.prosrc) || '|' || p.prosecdef || '|' ||
+         coalesce(array_to_string(p.proconfig, ','), '-') || '|' ||
          (SELECT string_agg(r || '=' || has_function_privilege(r, p.oid, 'EXECUTE'), ',' ORDER BY r)
           FROM unnest(ARRAY['anon', 'authenticated', 'service_role']) r)
   FROM pg_proc p
@@ -43,6 +44,31 @@ SELECT line FROM (
   SELECT 'constraint|' || c.conrelid::regclass || '|' || c.conname || '|' || md5(translate(pg_get_constraintdef(c.oid), '()', ''))
   FROM pg_constraint c
   WHERE c.connamespace::regnamespace::text IN ('public', 'private') AND c.conrelid <> 0
+  UNION ALL
+  SELECT 'view|' || c.oid::regclass || '|' || coalesce(array_to_string(c.reloptions, ','), '-') || '|' ||
+         md5(translate(pg_get_viewdef(c.oid), '()', ''))
+  FROM pg_class c
+  WHERE c.relnamespace::regnamespace::text IN ('public', 'private') AND c.relkind IN ('v', 'm')
+  UNION ALL
+  SELECT 'sequence|' || c.oid::regclass || '|' ||
+         (SELECT string_agg(r || '.' || v || '=' || has_sequence_privilege(r, c.oid, v), ',' ORDER BY r, v)
+          FROM unnest(ARRAY['anon', 'authenticated', 'service_role']) r, unnest(ARRAY['USAGE', 'UPDATE']) v)
+  FROM pg_class c
+  WHERE c.relnamespace::regnamespace::text IN ('public', 'private') AND c.relkind = 'S'
+  UNION ALL
+  SELECT 'enum|' || t.oid::regtype || '|' || (SELECT string_agg(enumlabel, ',' ORDER BY enumsortorder) FROM pg_enum WHERE enumtypid = t.oid)
+  FROM pg_type t
+  WHERE t.typtype = 'e' AND t.typnamespace::regnamespace::text IN ('public', 'private')
+  UNION ALL
+  SELECT 'default privileges|' || d.defaclnamespace::regnamespace || '|' || d.defaclobjtype::text || '|' ||
+         (SELECT string_agg(x::text, ',' ORDER BY x::text COLLATE "C") FROM unnest(d.defaclacl) x)
+  FROM pg_default_acl d
+  WHERE pg_get_userbyid(d.defaclrole) = 'postgres' AND d.defaclnamespace::regnamespace::text IN ('public', 'private')
+  UNION ALL
+  SELECT 'event trigger|' || e.evtname || '|' || e.evtevent || '|' || e.evtenabled::text || '|' ||
+         coalesce(array_to_string(e.evttags, ','), '-') || '|' || p.oid::regprocedure || '|' || md5(p.prosrc)
+  FROM pg_event_trigger e JOIN pg_proc p ON p.oid = e.evtfoid
+  WHERE pg_get_userbyid(e.evtowner) = 'postgres'
   UNION ALL
   SELECT 'timer|' || coalesce(jobname, '-') || '|' || schedule || '|' || md5(command) || '|' || active
   FROM cron.job

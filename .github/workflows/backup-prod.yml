@@ -64,12 +64,13 @@ jobs:
       # (planned before the first paying tenant). Publishable keys are public
       # by design. Deliberately BEFORE the secrets gate so it works while the
       # R2 secrets are still unset.
+      # A failed ping only warns: it must never stop the backup below.
       - name: Keepalive ping (prod + dev)
         run: |
           curl -sf -o /dev/null "https://oogxajjanbyqhljxcmql.supabase.co/rest/v1/verticals?select=id&limit=1" \
-            -H "apikey: sb_publishable_-bZQ2R-dGyWCeeN1hJo_dA_CGHhbOR9" && echo "prod ping ok"
+            -H "apikey: sb_publishable_-bZQ2R-dGyWCeeN1hJo_dA_CGHhbOR9" && echo "prod ping ok" || echo "::warning::prod ping failed"
           curl -sf -o /dev/null "https://acmujrhavgbamdilzuew.supabase.co/rest/v1/verticals?select=id&limit=1" \
-            -H "apikey: sb_publishable_0tpFmqEIG_0eM4yJMMtk5g_GBJHffM1" && echo "dev ping ok"
+            -H "apikey: sb_publishable_0tpFmqEIG_0eM4yJMMtk5g_GBJHffM1" && echo "dev ping ok" || echo "::warning::dev ping failed"
 
       - name: Check secrets are configured
         env:

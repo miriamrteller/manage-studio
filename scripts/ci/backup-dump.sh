@@ -6,7 +6,7 @@
 #   schema.sql       our schemas: tables, functions, rules, privileges
 #   data.sql         every row, sign-in accounts and the list of stored files included
 #   migrations.csv   migration history (`supabase db dump` leaves it out)
-#   custom.sql       our policies and triggers on auth and storage tables
+#   custom.sql       our policies and triggers on auth and storage tables, and our event triggers
 #   cron.sql         the pg_cron timers
 #   structure.txt    what the structure looked like, to compare after a restore
 #
@@ -26,26 +26,47 @@ supabase db dump --db-url "$DB_URL" -f schema.sql
 # them, which stopped the restore before the list of stored files.
 supabase db dump --db-url "$DB_URL" --data-only --use-copy \
   -x storage.buckets_vectors -x storage.vector_indexes -f data.sql
-test -s schema.sql && test -s data.sql
+test -s schema.sql
+test -s data.sql
 "${PSQL[@]}" -c \
   "\\copy (SELECT version, name FROM supabase_migrations.schema_migrations ORDER BY version) TO 'migrations.csv' CSV HEADER"
 test -s migrations.csv
 
-extras() {
+# Each of the three is made even when another fails.
+policies() {
   supabase db dump --db-url "$DB_URL" --schema auth,storage -f auth_storage.sql || return 1
   # Paragraphs that create a policy, or a trigger that calls one of our functions.
   awk -v RS= '
     /^CREATE (POLICY|OR REPLACE TRIGGER|CONSTRAINT TRIGGER) / &&
     !/EXECUTE FUNCTION "(auth|storage)"\./ { print $0 "\n" }
-  ' auth_storage.sql > custom.sql || return 1
+  ' auth_storage.sql > policies.part || return 1
   rm -f auth_storage.sql
+  # Event triggers of ours, each with its function: the dump comments the first out and
+  # skips the second when it lives in the extensions schema.
+  "${PSQL[@]}" -o events.part -c "
+    SELECT pg_get_functiondef(p.oid) || E';\n'
+        || format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated;', format('%I.%I()', n.nspname, p.proname)) || E'\n'
+        || format('DROP EVENT TRIGGER IF EXISTS %I;', e.evtname) || E'\n'
+        || format('CREATE EVENT TRIGGER %I ON %s%s EXECUTE FUNCTION %s;', e.evtname, e.evtevent,
+             ' WHEN TAG IN (' || (SELECT string_agg(quote_literal(t), ', ') FROM unnest(e.evttags) t) || ')', format('%I.%I()', n.nspname, p.proname))
+    FROM pg_event_trigger e JOIN pg_proc p ON p.oid = e.evtfoid JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE pg_get_userbyid(e.evtowner) = 'postgres' ORDER BY e.evtname" || return 1
+  test -s policies.part || return 1
+  cat policies.part events.part > custom.sql && rm -f policies.part events.part
+}
+timers() {
   "${PSQL[@]}" -o cron.sql -c "
     SELECT format(
       CASE WHEN active THEN 'SELECT %s;' ELSE 'SELECT cron.alter_job(%s, active := false);' END,
       CASE WHEN jobname IS NULL THEN format('cron.schedule(%L, %L)', schedule, command)
            ELSE format('cron.schedule(%L, %L, %L)', jobname, schedule, command) END)
-    FROM cron.job ORDER BY jobid" || return 1
-  "${PSQL[@]}" -o structure.txt -f "$here/../restore/structure.sql" || return 1
-  test -s custom.sql && test -s cron.sql && test -s structure.txt
+    FROM cron.job ORDER BY jobid" && test -s cron.sql
 }
-extras || { exit 3; }
+structure() { "${PSQL[@]}" -o structure.txt -f "$here/../restore/structure.sql" && test -s structure.txt; }
+
+missing=0
+policies || { rm -f custom.sql; missing=1; }
+timers || { rm -f cron.sql; missing=1; }
+structure || { rm -f structure.txt; missing=1; }
+rm -f auth_storage.sql policies.part events.part
+[ "$missing" = 0 ] || exit 3
