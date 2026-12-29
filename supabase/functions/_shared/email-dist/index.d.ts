@@ -41,4 +41,5 @@ export * from './emailReplies.js';
 export * from './receiptCopies.js';
 export * from './savedSheets.js';
 export * from './takbullReceiptSettings.js';
+export * from './nameSearch.js';
 //# sourceMappingURL=index.d.ts.map

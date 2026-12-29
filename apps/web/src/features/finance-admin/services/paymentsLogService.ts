@@ -1,3 +1,4 @@
+import { containsPatterns } from '@shared/nameSearch';
 import { BaseService } from '@/services/base.service';
 import { supabase } from '@/lib/supabase';
 import { PaymentLogRowSchema } from '@shared/schemas';
@@ -121,15 +122,13 @@ export class PaymentsLogService extends BaseService {
   }
 
   static async searchPayerPersonIds(tenant: Tenant, search: string): Promise<string[]> {
-    const trimmed = search.trim();
-    if (!trimmed) return [];
+    const patterns = containsPatterns(search);
+    if (patterns.length === 0) return [];
 
-    const { data, error } = await supabase
-      .from('people')
-      .select('id')
-      .eq('tenant_id', tenant.id)
-      .ilike('name', `%${trimmed}%`)
-      .limit(100);
+    // Every typed word, in any order: "cohen sara" finds Sara Cohen.
+    let query = supabase.from('people').select('id').eq('tenant_id', tenant.id);
+    for (const pattern of patterns) query = query.ilike('name', pattern);
+    const { data, error } = await query.limit(100);
 
     if (error) throw error;
     return (data ?? []).map((row) => row.id as string);

@@ -3,6 +3,7 @@ import { PERSON_PHONE_SELECT, personPhoneFromRow, type PersonPhoneRow } from '@/
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { manualPaymentMethodFromText, type ManualPaymentMethod } from '@shared/paymentMethods';
 import { MAX_RECEIPTS_PER_REQUEST } from '@shared/importedReceipts';
+import { matchesSearch } from '@shared/nameSearch';
 
 /**
  * Finance -> Import -> "Make receipt": imported income rows that can still get a receipt. Making
@@ -59,8 +60,7 @@ export interface ClientContact {
 
 /** Pure: every typed word is somewhere in these names. Nothing typed fits everything. */
 export function matchesTyped(names: string, typed: string): boolean {
-  const text = names.toLocaleLowerCase();
-  return typed.toLocaleLowerCase().split(/\s+/).filter(Boolean).every((w) => text.includes(w));
+  return matchesSearch(typed, [names]);
 }
 
 /** Pure: whether a payment is this person's: the name on the sheet, or the client it is joined to. Every typed word must be there. */

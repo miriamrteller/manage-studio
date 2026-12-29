@@ -87,6 +87,8 @@ export interface NavItem {
   retiredBy?: string;
   /** Show only to a studio that sees its OpalSwift plan (Settings > Your plan). */
   platformPlan?: boolean;
+  /** Show only while the studio has these records to deal with (useVisibleNav): imported payments waiting for a receipt. */
+  onlyWith?: 'imported_payments';
   /** Show only when there is no studio (app.opalswift.com): e.g. the platform home at "/". */
   withoutStudioOnly?: boolean;
   /** Signed-out item that also works with no studio (app.opalswift.com): log in, sign up. */
@@ -501,6 +503,18 @@ export const navigationConfig: NavItem[] = [
     releaseId: 'magic_import',
   },
   {
+    // Old payments in their own tab, beside Import sheets (owner, 29 Dec 2026): receipts for the
+    // payments from the studio's sheets, the same list as Payments › Receipts › Imported. Shown
+    // while imported payments wait for a receipt, with that number on it; the address always works.
+    path: '/admin/finance/old-payments',
+    labelKey: 'nav.tab.old_payments',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'finance',
+    releaseId: 'old_payments_tab',
+    onlyWith: 'imported_payments',
+  },
+  {
     path: '/admin/finance/expenses/categories',
     labelKey: 'finance.categories.title',
     requiredRoles: ['tenant_admin'],
@@ -812,6 +826,7 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/finance': 'finance',
   '/admin/finance/owed': 'owed',
   '/admin/finance/payments': 'payments',
+  '/admin/finance/old-payments': 'old_payments',
   '/admin/finance/discounts': 'discounts',
   '/admin/finance/receipt-settings': 'receipt_settings',
   '/admin/finance/expenses': 'expenses',

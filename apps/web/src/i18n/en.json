@@ -100,7 +100,10 @@
     "save_later": "Not saved yet. It's kept here, and you can press the tick to try again.",
     "email_incomplete": "Not a full email yet, but we keep it.",
     "kept_typing": "Not saved yet. We kept what you typed last time.",
-    "start_again": "Start again"
+    "start_again": "Start again",
+    "search_by_name": "Search by name",
+    "search_none": "Nothing matches “{{query}}”.",
+    "clear_search": "Clear the search"
   },
   "person_search": {
     "label": "Search people",
@@ -2798,7 +2801,10 @@
       "overview": "Overview",
       "studio_shop": "Studio shop",
       "lead_settings": "Lead settings",
-      "diary": "Diary"
+      "diary": "Diary",
+      "old_payments": "Old payment receipts",
+      "waiting_count_one": "1 waiting for a receipt",
+      "waiting_count_other": "{{count}} waiting for a receipt"
     },
     "full_menu": "Show full menu",
     "icons_only_menu": "Show icons only",
@@ -2845,7 +2851,8 @@
       "settings_plan": "Your OpalSwift plan: when your trial ends, what you pay and when.",
       "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them.",
       "import_page": "Bring in clients and payments from any spreadsheet, in one place.",
-      "receipt_settings": "When receipts are made, who gets them, and what their comment says."
+      "receipt_settings": "When receipts are made, who gets them, and what their comment says.",
+      "old_payments": "Payments from your imported sheets. Make their receipts here."
     },
     "messages": "Messages"
   },
@@ -3932,7 +3939,7 @@
       "filter_capture_source": "Payment source",
       "filter_date_from": "Paid from",
       "filter_date_to": "Paid to",
-      "filter_payer_search": "Search payer",
+      "filter_payer_search": "Search by the payer's name",
       "export": "Export CSV",
       "detail_title": "Payment details",
       "col_vat_split": "Before VAT / VAT",
@@ -4132,7 +4139,8 @@
       "receipt_reading_sub": "This takes a few seconds. You can start filling in the form meanwhile.",
       "receipt_filled": "Filled in from your receipt by AI. Check it and save.",
       "receipt_failed": "We couldn't read this receipt. It is attached; please fill in the rest.",
-      "category_needed": "Choose a category, or press Add beside the new one."
+      "category_needed": "Choose a category, or press Add beside the new one.",
+      "search": "Search by supplier or what it was for"
     },
     "categories": {
       "title": "Expense categories",
@@ -6391,7 +6399,8 @@
       "send_note": "Goes to the studio by email, in their language, starting \"Thanks for asking. Here's the answer:\"",
       "send_off": "Sending answers to studios is switched off until you say yes. Until then, use Reply by email.",
       "sent_on": "Answer sent {{date}}"
-    }
+    },
+    "search": "Search by studio or words"
   },
   "skins": {
     "title": "Skins",
@@ -8031,10 +8040,18 @@
         "title": "Receipts in one tab, with a comment you can change",
         "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
       },
+      "search_by_name": {
+        "title": "Search by name in every list",
+        "body": "Every list with filters now has a search box at the top. Type part of a name, in Hebrew or English; it works with the filter you chose."
+      },
       "receipt_settings": {
         "title": "Receipt settings, in Finance",
         "body": "Choose when receipts are made, who is emailed them and what their comment says. Make receipt now opens a short panel to check it first.",
         "action": "Open Finance › Receipt settings"
+      },
+      "old_payments_tab": {
+        "title": "Old payments have their own tab",
+        "body": "Receipts for the payments you imported are now in Finance › Old payment receipts, next to Import sheets."
       }
     }
   },
@@ -8483,7 +8500,8 @@
       "step_link": "We link each payment to its client by email or full name. If we're not sure, we ask you below.",
       "step_receipts": "Then make receipts for the imported payments, in Finance. You send each one when you choose.",
       "go_receipts_one": "Make receipts: 1 payment waiting",
-      "go_receipts_other": "Make receipts: {{count}} payments waiting"
+      "go_receipts_other": "Make receipts: {{count}} payments waiting",
+      "see_old_payments": "See your old payments and their receipts"
     },
     "client_sheet_title": "What a client sheet can hold",
     "back_to_setup": "Back to your setup",

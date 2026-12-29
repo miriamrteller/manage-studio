@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { matchesSearch } from '@shared/nameSearch';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatCurrency, localeFor } from '@shared/format';
@@ -24,7 +25,12 @@ import { PayDirectService, type ScreenshotToMatch } from './payDirectService';
  * confirm" puts the picture on that payment and opens Record payment, prefilled. Nothing is
  * marked paid until the studio records it.
  */
-export function ScreenshotsToMatch() {
+/** Pure: a forwarded screenshot found by a search, by who sent it, its subject or its words. */
+export function screenshotToMatchMatches(row: Pick<ScreenshotToMatch, 'from_email' | 'subject' | 'excerpt'>, search: string): boolean {
+  return matchesSearch(search, [row.from_email, row.subject, row.excerpt]);
+}
+
+export function ScreenshotsToMatch({ search = '' }: { search?: string }) {
   const { t } = useTranslation();
   const id = useId();
   const tenant = useTenant();
@@ -38,7 +44,7 @@ export function ScreenshotsToMatch() {
 
   if (!released || !tenant?.subdomain) return null;
   const address = paymentsAddress(tenant.subdomain, inboundEmailDomain());
-  const rows = list.data ?? [];
+  const rows = (list.data ?? []).filter((row) => screenshotToMatchMatches(row, search));
 
   return (
     <section className="space-y-3 rounded-lg border border-border p-4" aria-labelledby={`${id}-title`}>
