@@ -75,6 +75,11 @@ describe('app Worker runs only where it must (Cloudflare daily request limit)', 
 
   it('the build still puts its files under /assets', () => {
     const vite = read('apps/web/vite.config.ts');
-    expect(vite, 'a custom assetsDir would move files out of the free path').not.toMatch(/assetsDir\s*:/);
+    // The example studios put theirs in a folder per release, still under assets/.
+    const folders = [...vite.matchAll(/assetsDir\s*:\s*(.{0,20})/g)].map((m) => m[1]);
+    for (const folder of folders) {
+      expect(folder, 'another assetsDir would move files out of the free path').toMatch(/^(['"`])assets(\/|\1)/);
+    }
+    expect(vite, 'only the example studios may have their own folder').not.toMatch(/^\s*assetsDir\s*:/m);
   });
 });
