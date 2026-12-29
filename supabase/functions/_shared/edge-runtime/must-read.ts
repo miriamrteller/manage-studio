@@ -23,6 +23,15 @@ export function mustRead<T>(
   return result.data;
 }
 
+/** mustRead with one quick second try, for a read that nobody comes back to. */
+export async function mustReadTwice<T>(
+  read: () => PromiseLike<{ data: T; error: { message: string; code?: string } | null }>,
+  what: string,
+): Promise<T | null> {
+  const first = await read();
+  return mustRead(first.error && first.error.code !== "PGRST116" ? await read() : first, what);
+}
+
 /** Did this fail because the database didn't answer, here or further down (`cause`)? */
 export function isDatabaseFailure(err: unknown): boolean {
   return err instanceof DatabaseFailedError || (err instanceof Error && err.cause instanceof DatabaseFailedError);

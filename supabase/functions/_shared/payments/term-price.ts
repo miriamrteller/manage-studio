@@ -1,4 +1,4 @@
-import { mustRead } from "../edge-runtime/must-read.ts";
+import { DatabaseFailedError, mustRead } from "../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import {
   computeTermPrice,
@@ -248,11 +248,13 @@ export async function saveTermPlan(
   plan: PayPlan,
 ): Promise<TermPriceSnapshot> {
   const snapshot: TermPriceSnapshot = { ...loaded.price, plan, trialPaymentId: loaded.trialPaymentId };
-  await service
+  const { error } = await service
     .from("engagements")
     .update({ pay_plan: plan, term_price: snapshot })
     .eq("id", engagementId)
     .eq("status", "pending_payment");
+  // The monthly plan is made from this later: without it, no payment is started.
+  if (error) throw new DatabaseFailedError("the term's price", error.message, "save");
   return snapshot;
 }
 

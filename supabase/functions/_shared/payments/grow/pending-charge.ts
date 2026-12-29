@@ -1,3 +1,4 @@
+import { AlreadyChargedError } from "../already-charged.ts";
 import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { auditPaymentPendingCreated } from "../payment-audit.ts";
@@ -44,7 +45,7 @@ export async function insertPendingGrowPayment(
       if (error) throw error;
       return { paymentId: existing.id };
     }
-    throw new Error(`Grow payment ${ref} is already ${existing.status}`);
+    throw new AlreadyChargedError(`Grow payment ${ref} is already ${existing.status}`);
   }
 
   // Nothing has been sent to Grow yet: a failure here is ours, never a declined card.

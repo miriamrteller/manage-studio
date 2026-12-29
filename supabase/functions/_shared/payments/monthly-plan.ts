@@ -2,6 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { DatabaseFailedError, mustRead } from "../edge-runtime/must-read.ts";
 import { reportEdgeError } from "../monitoring.ts";
 import { termMonthlyPayment } from "../email-dist/classCharge.js";
+import { studioMonth } from "../email-dist/studioTime.js";
 import { loadEngagementDiscount } from "./class-discount.ts";
 import { monthAfter, savedTermPrice, termAmountNote } from "./term-price.ts";
 
@@ -21,15 +22,17 @@ async function ensureMonthlyPlan(service: SupabaseClient, params: PlanFor, now: 
   );
   if (existing) return;
 
-  const offering = mustRead(
-    await service.from("engagements").select("offering_id, own_monthly_minor, billing_account_id").eq("id", engagementId).maybeSingle(),
+  const enrolment = mustRead(
+    await service.from("engagements").select("status, offering_id, own_monthly_minor, billing_account_id").eq("id", engagementId).maybeSingle(),
     "the enrolment",
   );
-  const billingAccountId = offering?.billing_account_id as string | null | undefined;
-  if (!offering || !billingAccountId) return;
+  const billingAccountId = enrolment?.billing_account_id as string | null | undefined;
+  if (!enrolment || !billingAccountId) return;
+  // Left since they paid (the nightly retry can come later): nothing more to charge.
+  if (enrolment.status === "cancelled" || enrolment.status === "withdrawn") return;
 
   const offeringRow = mustRead(
-    await service.from("offerings").select("billing_mode").eq("id", offering.offering_id).maybeSingle(),
+    await service.from("offerings").select("billing_mode").eq("id", enrolment.offering_id).maybeSingle(),
     "the class",
   );
   if (offeringRow?.billing_mode !== "recurring") return;
@@ -54,8 +57,9 @@ async function ensureMonthlyPlan(service: SupabaseClient, params: PlanFor, now: 
     return;
   }
 
-  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-  const nextBillingDate = nextMonth.toISOString().slice(0, 10);
+  // The month after the one it was paid in, by the studio's clock: just after midnight on the 1st
+  // is still last month in UTC.
+  const nextBillingDate = monthAfter(studioMonth(now));
 
   const { error } = await service.from("billing_schedules").insert({
     tenant_id: tenantId,
@@ -63,7 +67,7 @@ async function ensureMonthlyPlan(service: SupabaseClient, params: PlanFor, now: 
     billing_account_id: billingAccountId,
     next_billing_date: nextBillingDate,
     // The client's own price a month, when the studio set one; else the class price applies.
-    ...(offering.own_monthly_minor ? { amount_minor: offering.own_monthly_minor, amount_note: "Own price a month" } : {}),
+    ...(enrolment.own_monthly_minor ? { amount_minor: enrolment.own_monthly_minor, amount_note: "Own price a month" } : {}),
     status: "active",
   });
   mustSave(error);
@@ -129,6 +133,7 @@ export async function retryMonthlyPlans(service: SupabaseClient, now: Date = new
     } catch (err) {
       failed += 1;
       console.error("[monthly-plan] retry failed:", engagementId, err instanceof Error ? err.message : err);
+      await reportEdgeError(err, "monthly-plan", { engagement_id: engagementId, step: "nightly_retry" });
     }
   }
   return { tried: seen.size, failed };

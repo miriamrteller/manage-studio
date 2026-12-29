@@ -443,13 +443,16 @@ export class TakbullPaymentProvider implements PaymentProvider {
    */
   private async settlePaidCharge(paymentId: string, orderRef: string, metadata: ChargeMetadata, period: string | null): Promise<void> {
     try {
-      const { data: upgraded, error } = await this.service
-        .from("payments")
-        .update({ provider_payment_ref: orderRef, status: "succeeded", paid_at: new Date().toISOString(), payment_method: "card" })
-        .eq("id", paymentId)
-        .eq("status", "pending")
-        .select("id")
-        .maybeSingle();
+      const save = () =>
+        this.service
+          .from("payments")
+          .update({ provider_payment_ref: orderRef, status: "succeeded", paid_at: new Date().toISOString(), payment_method: "card" })
+          .eq("id", paymentId)
+          .eq("status", "pending")
+          .select("id")
+          .maybeSingle();
+      let { data: upgraded, error } = await save();
+      if (error) ({ data: upgraded, error } = await save());
       if (error) throw new DatabaseFailedError("a paid charge", error.message, "save");
       // Settled already by Takbull's notice: nothing more to do here.
       if (upgraded) await this.finalisePaidCharge(paymentId, metadata, period);

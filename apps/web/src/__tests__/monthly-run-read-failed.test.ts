@@ -27,7 +27,9 @@ import { resolveMonthAmount } from '../../../../supabase/functions/_shared/payme
 import { TakbullPaymentProvider } from '../../../../supabase/functions/_shared/payments/providers/takbull.ts';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock.ts';
 import { makeMonthlyPlan, retryMonthlyPlans } from '../../../../supabase/functions/_shared/payments/monthly-plan.ts';
-import { loadTermPrice } from '../../../../supabase/functions/_shared/payments/term-price.ts';
+import { insertPendingGrowPayment } from '../../../../supabase/functions/_shared/payments/grow/pending-charge.ts';
+import { activateInitialEngagement } from '../../../../supabase/functions/_shared/payments/finalise-payment.ts';
+import { loadTermPrice, saveTermPlan } from '../../../../supabase/functions/_shared/payments/term-price.ts';
 import { getTakbullCredentials } from '../../../../supabase/functions/_shared/payments/takbull/credentials.ts';
 import { DatabaseFailedError, isDatabaseFailure, mustRead } from '../../../../supabase/functions/_shared/edge-runtime/must-read.ts';
 
@@ -188,6 +190,33 @@ describe('with the real Takbull code and a pretend Takbull', () => {
     });
   }
 
+  it.each([
+    ['by card link', { provider: 'takbull', provider_payment_ref: 'tx-1' }, [{ payment_id: 'pay-1', tenant_id: TENANT, charge_key: 'cardlink_1', paid_for_period: '2026-12' }]],
+    ['by hand', { provider: 'manual', provider_payment_ref: 'manual_renewal_plan-1_2026-12' }, []],
+  ])('a month paid %s, whose plan never moved on, is finished and not charged', async (_how, payment, orders) => {
+    const { db, client } = studio({
+      ...people,
+      payments: [{ id: 'pay-1', engagement_id: 'eng-1', charge_type: 'renewal', status: 'succeeded', created_at: '2026-12-01', ...payment }],
+      takbull_orders: orders,
+    });
+    const api = new MockTakbullApi();
+    expect(await night(client, api)).toEqual({ outcome: 'skipped' });
+    expect(api.tokenCharges).toHaveLength(0);
+    expect(dunning).not.toHaveBeenCalled();
+    expect(db.tables.billing_schedules[0]).toMatchObject({ next_billing_date: '2027-01-01', attempt_count: 0 });
+  });
+
+  it('a month left open after a failed try is never replaced by the next month’s charge', async () => {
+    const { db, client } = studio(people);
+    const api = new MockTakbullApi();
+    real.provider = new TakbullPaymentProvider(client as never, async () => api);
+    for (const month of ['2027-01', '2027-02']) {
+      expect(await runBillingSchedule(client as never, { ...PLAN, attempt_count: 1 }, month, report)).toEqual({ outcome: 'skipped' });
+    }
+    expect(api.tokenCharges).toHaveLength(0);
+    expect(String(db.tables.billing_schedules[0].next_billing_date)).toMatch(/^2026-12/);
+  });
+
   it('a month already paid under an earlier attempt is finished, not charged again', async () => {
     const { db, client } = studio({
       ...people,
@@ -226,11 +255,56 @@ describe('the plan made after a first payment', () => {
     await retryMonthlyPlans(client as never, new Date('2027-01-02T01:00:00Z'));
     await retryMonthlyPlans(client as never, new Date('2027-01-03T01:00:00Z'));
     expect(db.tables.billing_schedules).toHaveLength(1);
-    expect(String(db.tables.billing_schedules[0].next_billing_date)).toMatch(/^2026-12-31|^2027-01-01/);
+    expect(db.tables.billing_schedules[0].next_billing_date).toBe('2027-01-01');
+  });
+
+  it('someone who left before the nightly run gets no plan', async () => {
+    const { db, client } = paid();
+    db.tables.engagements[0].status = 'cancelled';
+    db.tables.audit_log.push({ id: 'a-1', tenant_id: TENANT, action: 'monthly_plan_not_made', entity_id: 'eng-1', created_at: day.toISOString() });
+    await retryMonthlyPlans(client as never, new Date('2026-12-11T01:00:00Z'));
+    expect(db.tables.billing_schedules).toHaveLength(0);
+  });
+
+  it('paid just after midnight on the 1st: that month is paid, the next one is due', async () => {
+    const { db, client } = paid();
+    await makeMonthlyPlan(client as never, params, new Date('2026-12-31T22:30:00Z')); // 00:30 on 1 January in Israel
+    expect(db.tables.billing_schedules[0].next_billing_date).toBe('2027-02-01');
+  });
+});
+
+describe('a paid family', () => {
+  it('is never left without a place because we couldn’t look', async () => {
+    const { client } = studio({ engagements: [{ id: 'eng-1', tenant_id: TENANT, status: 'active', offering_id: 'off-1' }], audit_log: [] });
+    expect(await activateInitialEngagement(failing(client, 1).client as never, TENANT, 'eng-1')).toMatchObject({ status: 'active', skipped: false });
+    const down = { from: () => (failing(client, 1).client as typeof client).from('engagements') };
+    await expect(activateInitialEngagement(down as never, TENANT, 'eng-1')).rejects.toBeInstanceOf(DatabaseFailedError);
   });
 });
 
 describe('reads that decide money', () => {
+  it('no payment starts when the price shown couldn’t be saved', async () => {
+    const { client } = studio();
+    const loaded = { price: {}, trialPaymentId: null };
+    await expect(saveTermPlan(failing(client, 1, 'save').client as never, 'eng-1', loaded as never, 'monthly')).rejects.toBeInstanceOf(DatabaseFailedError);
+  });
+
+  it('a Grow month already paid is not a failed payment', async () => {
+    const { client } = studio({
+      payments: [{ id: 'pay-1', provider: 'grow', tenant_id: TENANT, engagement_id: 'eng-1', total_amount_minor: 100, status: 'succeeded', provider_payment_ref: 'ref-1' }],
+    });
+    chargeWithToken.mockImplementationOnce(async () => {
+      await insertPendingGrowPayment(client as never, {
+        transactionUniqueIdentifier: 'ref-1', amountMinor: 100, currency: 'ILS',
+        metadata: { tenant_id: TENANT, engagement_id: 'eng-1' } as never,
+      });
+      return { providerPaymentRef: 'never' };
+    });
+    expect(await run(client)).toEqual({ outcome: 'skipped' });
+    expect(dunning).not.toHaveBeenCalled();
+  });
+
+
   it('a term price is never worked out with something missing', async () => {
     const term = () => studio({
       engagements: [{

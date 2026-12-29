@@ -1,3 +1,4 @@
+import { mustReadTwice } from "../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { makeMonthlyPlan } from "./monthly-plan.ts";
 import { enqueueDocument } from "../enqueue-document.ts";
@@ -240,11 +241,16 @@ export async function activateInitialEngagement(
   tenantId: string,
   engagementId: string,
 ): Promise<ActivatedEngagement> {
-  const { data: engagement } = await service
-    .from("engagements")
-    .select("status, payment_received_at, offering_id, booked_starts_at, booked_ends_at, cancellation_reason")
-    .eq("id", engagementId)
-    .single();
+  // Not being able to look is never "nothing to do": they paid, and would get no place.
+  const engagement = await mustReadTwice(
+    () =>
+      service
+        .from("engagements")
+        .select("status, payment_received_at, offering_id, booked_starts_at, booked_ends_at, cancellation_reason")
+        .eq("id", engagementId)
+        .single(),
+    "the enrolment that was paid",
+  );
 
   if (
     engagement?.status === "active" ||

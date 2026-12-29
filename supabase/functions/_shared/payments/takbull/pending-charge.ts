@@ -1,3 +1,4 @@
+import { AlreadyChargedError } from "../already-charged.ts";
 import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
 import { reportEdgeError } from "../../monitoring.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
@@ -166,7 +167,7 @@ export async function findReusableTakbullOrder(
 }
 
 /** The same charge attempt was already sent to Takbull: nothing is charged again. */
-export class TakbullDuplicateChargeError extends Error {
+export class TakbullDuplicateChargeError extends AlreadyChargedError {
   constructor() {
     super("This Takbull charge attempt was already sent");
     this.name = "TakbullDuplicateChargeError";
