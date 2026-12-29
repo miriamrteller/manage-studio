@@ -78,7 +78,7 @@ Legend: ✅ Covered · ❌ Gap (needs work) · ⚠️ Risk (watch, or fix soon a
 | Supabase plan | ❌ owner step | Pro not confirmed yet: no daily backups or PITR until then (the R2 backups cover the gap). Blocker 4 |
 | Nightly R2 backup | ✅ | backup-prod green on 2026-11-01 at 10:36 and 11:16 (runs 83, 84), using the new prod DB password |
 | Restore runbook + rehearsal | ✅ | `BACKUP-RESTORE-RUNBOOK.md`; `scripts/restore-rehearsal.sh` (#100), rehearsed 2026-11-01 |
-| Storage files (waiver/contract PDFs, logos) | ⚠️ | Not in any backup (runbook "Known gap"). Signed contracts live only in bucket `legal-documents` |
+| Storage files | ⚠️ | See the runbook, §Files |
 | DB encryption key | ❌ owner step | Re-checked 11:10: `private.platform_config` still has only `cron_secret`, `supabase_functions_url`. No re-encrypt path: store it in the password manager first. Blocker 3 |
 | Backup gpg private key | ✅ | Password manager only (runbook) |
 | Drift / health checks | ✅ (after #100) | `db-health.yml` nightly: drift dev + prod, advisors → `db-drift` issue |

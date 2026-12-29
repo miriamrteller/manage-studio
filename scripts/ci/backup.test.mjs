@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
-test('a backup job that copies nothing is never green', () => {
+test('a backup job finishes or fails, and never tells the public why', () => {
   const workflow = read('.github/workflows/backup-prod.yml');
   assert.doesNotMatch(workflow, /ready=false/, 'a missing secret must fail the job, not skip it');
   const checks = workflow.split('Check secrets are configured').slice(1);
@@ -16,7 +16,8 @@ test('a backup job that copies nothing is never green', () => {
   }
   // A password with a quote or a $ in it would break a script it is pasted into.
   assert.doesNotMatch(workflow, /\[ -[nz] "\$\{\{ secrets\./, 'compare secrets in env, not in the script');
-  assert.match(workflow, /needs: \[backup, files\]\s+if: failure\(\)/, 'a failure opens the issue');
+  // Public repository: GitHub's email tells the owner, an issue would tell everyone.
+  assert.doesNotMatch(workflow, /gh issue|issues: write/);
 });
 
 test('the uploaded backup holds everything restore.sh puts back', () => {

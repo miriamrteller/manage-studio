@@ -48,4 +48,4 @@ extras() {
   "${PSQL[@]}" -o structure.txt -f "$here/../restore/structure.sql" || return 1
   test -s custom.sql && test -s cron.sql && test -s structure.txt
 }
-extras || { echo "::warning::The database dump is complete, but its policies, timers or structure list are not."; exit 3; }
+extras || { exit 3; }

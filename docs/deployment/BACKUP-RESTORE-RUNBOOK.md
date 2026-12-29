@@ -75,7 +75,7 @@ restore once after setup, and again before the first real tenant.**
 6. **Test**: Actions → backup-prod → Run workflow. Green run + an object in
    the bucket, then rehearse §Full restore below.
 
-If a secret is missing, the job fails: a run that copies nothing is never green.
+If a secret is missing, the job fails.
 
 ## Full restore
 
@@ -116,13 +116,12 @@ secrets and dashboard settings.
 
 ### Older backups (before 30 December 2026)
 
-They have no `custom.sql`, `cron.sql` or `structure.txt`, and their `data.sql` stops at
-`storage.buckets_vectors`. Delete the `COPY "storage"."buckets_vectors"` and
-`COPY "storage"."vector_indexes"` blocks from `data.sql` first. After the restore, take
-the missing policies, triggers and timers from a local replay of the migrations at
-`main_sha`: `supabase start`, then `scripts/ci/backup-dump.sh` against it gives all three
-files. Backups from before 2026-11-01 also have no `migrations.csv`: the history is the
-first `manifest.migrations` files in `supabase/migrations` at `manifest.main_sha`.
+These need three files made first: `custom.sql`, `cron.sql` and `structure.txt`. Check out
+`main_sha`, run `supabase start`, then `scripts/ci/backup-dump.sh` against that local copy,
+and take the three files from its output. In the backup's own `data.sql`, delete the
+`COPY "storage"."buckets_vectors"` and `COPY "storage"."vector_indexes"` blocks. Then
+restore as above. For a backup from before 2026-11-01, `migrations.csv` is the first
+`manifest.migrations` files in `supabase/migrations` at `manifest.main_sha`.
 
 ## Restore rehearsal (local, no hosted project)
 
@@ -165,9 +164,11 @@ Never restore a full dump over a live multi-tenant database. Instead:
 
 ## Monitoring
 
-A failed nightly run emails the repo owner (GitHub default for scheduled
-workflows). Treat two consecutive failures as an incident — that is a 2-day
-backup gap on a database with no other recovery path.
+A failed nightly run emails the repo owner (GitHub default for scheduled workflows).
+This repository is public, so a failure opens no issue: open the run from the email and
+sort it out privately. "Not finished" on the database job means the dump was uploaded and
+one of the smaller files (`custom.sql`, `cron.sql`, `structure.txt`) was not made. Treat
+two failures in a row as an incident.
 
 ## Files (Supabase Storage)
 
@@ -193,9 +194,6 @@ unreadable: keep both in the password manager next to the GPG key.
 Safety stops: the job refuses to sync when Storage lists no objects but the
 backup has some (wrong key or outage), and stops after 200 deletions in one
 night. Anything it would have deleted is in `files/history/` for 30 days.
-
-If the database or files backup fails, the `report` job opens (or comments on)
-one issue labelled `backup-failed`. Close it once a night runs green.
 
 ### Setup (owner, one-time)
 
@@ -228,7 +226,7 @@ one issue labelled `backup-failed`. Close it once a night runs green.
 5. **Test**: Actions → backup-prod → Run workflow. The `files` job summary shows
    the object count. Then restore one file (below) to prove the password works.
 
-Until the secrets exist the job fails every night: a run that copies nothing is never green.
+If one is missing, the job fails.
 
 ### Restore files
 

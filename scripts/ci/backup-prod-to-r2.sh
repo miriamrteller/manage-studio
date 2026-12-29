@@ -55,7 +55,7 @@ echo "Uploaded ${KEY}.tar.gz.gpg"
 [[ -n "${GITHUB_OUTPUT:-}" ]] && echo "key=${KEY}" >> "$GITHUB_OUTPUT"
 # A release goes on with the complete dump; the nightly run goes red so it gets fixed.
 if [ "$partial" = 1 ] && [ "$PREFIX" = nightly ]; then
-  echo "::error::Backup uploaded, but without its policies, timers or structure list."
+  echo "::error::Not finished. See BACKUP-RESTORE-RUNBOOK.md (Monitoring)."
   exit 1
 fi
 exit 0

@@ -42,8 +42,7 @@ fi
 
 echo "== is anything missing?"
 if [ ! -s structure.txt ]; then
-  echo "This backup is from before 30 December 2026 and has no structure list, policies on"
-  echo "sign-ins and files, or timers. Add them as the runbook says (Older backups)."
+  echo "No structure.txt, so nothing to compare with. See the runbook, Older backups."
   exit 4
 fi
 "${PSQL[@]}" -tA -o restored-structure.txt -f "$here/structure.sql"

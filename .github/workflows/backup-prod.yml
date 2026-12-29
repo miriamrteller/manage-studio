@@ -11,8 +11,9 @@
 #   R2_ACCESS_KEY_ID       R2 API token key (Object Read & Write on the bucket)
 #   R2_SECRET_ACCESS_KEY   R2 API token secret
 #
-# A run that copies nothing is a failed run: if a secret is missing the job goes
-# red and `report` opens an issue. It never skips quietly.
+# Every job either finishes or fails; none of them skips. GitHub then emails the
+# owner. This repository is public, so a failure opens no issue and its messages
+# only point to the runbook.
 #
 # The `files` job backs up every Storage bucket (scripts/ci/backup-files-to-r2.sh)
 # into the same R2 bucket under files/. Extra secrets, same places:
@@ -20,7 +21,6 @@
 #   SUPABASE_PROD_S3_SECRET_ACCESS_KEY  S3 access keys (prod project)
 #   FILES_BACKUP_PASSWORD               rclone crypt password and salt: long random
 #   FILES_BACKUP_SALT                   strings, also kept in the password manager
-# If either job fails, `report` opens (or updates) one issue labelled backup-failed.
 
 name: backup-prod
 
@@ -76,7 +76,7 @@ jobs:
           READY: ${{ secrets.SUPABASE_PROD_DB_URL != '' && secrets.R2_ACCESS_KEY_ID != '' }}
         run: |
           if [ "$READY" != "true" ]; then
-            echo "::error::Nothing was copied: a backup secret is missing (BACKUP-RESTORE-RUNBOOK.md §Setup)."
+            echo "::error::Setup is not complete. See BACKUP-RESTORE-RUNBOOK.md."
             exit 1
           fi
 
@@ -124,7 +124,7 @@ jobs:
           READY: ${{ secrets.SUPABASE_PROD_S3_ACCESS_KEY_ID != '' && secrets.SUPABASE_PROD_S3_SECRET_ACCESS_KEY != '' && secrets.FILES_BACKUP_PASSWORD != '' && secrets.FILES_BACKUP_SALT != '' && secrets.R2_ACCESS_KEY_ID != '' }}
         run: |
           if [ "$READY" != "true" ]; then
-            echo "::error::Nothing was copied: a files backup secret is missing (BACKUP-RESTORE-RUNBOOK.md §Files)."
+            echo "::error::Setup is not complete. See BACKUP-RESTORE-RUNBOOK.md."
             exit 1
           fi
 
@@ -149,31 +149,3 @@ jobs:
           FILES_BACKUP_PASSWORD: ${{ secrets.FILES_BACKUP_PASSWORD }}
           FILES_BACKUP_SALT: ${{ secrets.FILES_BACKUP_SALT }}
         run: bash scripts/ci/backup-files-to-r2.sh
-
-  # Only runs when a backup failed: one open issue, updated each night it fails.
-  report:
-    needs: [backup, files]
-    if: failure()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      issues: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      DB: ${{ needs.backup.result }}
-      FILES: ${{ needs.files.result }}
-    steps:
-      - name: Open or update the backup-failed issue
-        run: |
-          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          body="Nightly backup failed on $(date -u +%F): database $DB, files $FILES. Run: $run_url
-          Restore and setup: docs/deployment/BACKUP-RESTORE-RUNBOOK.md"
-          gh label create backup-failed --color B60205 --description "Nightly prod backup failed" 2>/dev/null || true
-          existing=$(gh issue list --label backup-failed --state open --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body "$body"
-          else
-            gh issue create --title "Nightly prod backup failed" --label backup-failed --body "$body"
-          fi
-          echo "::warning::Backup failed (database: $DB, files: $FILES)"
