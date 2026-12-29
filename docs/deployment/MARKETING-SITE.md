@@ -266,6 +266,9 @@ merge to main touching apps/marketing/**   (or Actions → deploy-marketing → 
   never `wrangler-action` and never `npm install`.
 - The deploy writes `release.txt` (the commit id) into the upload; it is not
   committed. The smoke check reads `https://opalswift.com/release.txt`.
+- Every script and stylesheet gets its fingerprint in its address at deploy
+  (`scripts/asset-versions.mjs`, not committed), so a returning visitor gets a changed
+  file, for example new prices, at once.
 - The deploy reads the project's production branch from the Cloudflare API
   and deploys to it (any other branch name would make a preview deployment
   that never reaches opalswift.com). The run summary shows which branch.
