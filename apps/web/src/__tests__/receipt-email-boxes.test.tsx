@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /**
- * "Email to client" and "Email to me" on a payment being recorded (owner, 29 Dec 2026): they start
- * as the studio left them, on every form that records a payment, and go along with it.
+ * "Email to client" on a payment being recorded (owner, 29 Dec 2026): it starts as the studio left
+ * it, on every form that records a payment, and goes along with it. The studio's own copy always
+ * goes: it is said, never asked.
  * Run: pnpm -C apps/web test receipt-email-boxes.test.tsx
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -54,7 +55,9 @@ import { recordedPaymentGetsReceipt } from '@/features/receipts/receiptEmails';
 const record = () => renderInApp(<RecordPaymentModal engagementId="e1" onRecorded={() => {}} defaultAmountMinor={45000} currency="ILS" />);
 const boxes = async () => {
   const group = within(await screen.findByTestId('record-payment-emails'));
-  return { client: group.getByRole('checkbox', { name: /Email to client/ }), me: group.getByRole('checkbox', { name: /Email to me/ }) };
+  expect(group.getAllByRole('checkbox')).toHaveLength(1);
+  expect(group.getByText(/You always get a copy:/)).toBeInTheDocument();
+  return { client: group.getByRole('checkbox', { name: /Email to client/ }) };
 };
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'Record payment' }));
 
@@ -69,26 +72,24 @@ beforeEach(async () => {
 });
 
 describe('recording a payment', () => {
-  it('both boxes start ticked, each with its address, and go along with the payment', async () => {
+  it('the box starts ticked, both addresses are shown, and it goes along with the payment', async () => {
     record();
-    const { client, me } = await boxes();
+    const { client } = await boxes();
     expect(await screen.findByText('dana@example.com')).toBeInTheDocument();
     expect(await screen.findByText('owner@example.com')).toBeInTheDocument();
     expect(client).toBeChecked();
-    expect(me).toBeChecked();
     fireEvent.click(client);
     save();
     await waitFor(() => expect(db.calls).toHaveLength(1));
-    expect(db.calls[0].body).toMatchObject({ engagement_id: 'e1', email_client: false, email_studio: true });
+    expect(db.calls[0].body).toMatchObject({ engagement_id: 'e1', email_client: false });
     expect(db.calls[0].body).not.toHaveProperty('client_cannot_get_it');
   });
 
-  it('they start as the studio left them', async () => {
+  it('it starts as the studio left it', async () => {
     db.last = { receipt_email_client: false, receipt_email_studio: false };
     record();
-    const { client, me } = await boxes();
+    const { client } = await boxes();
     await waitFor(() => expect(client).not.toBeChecked());
-    expect(me).not.toBeChecked();
   });
 
   it.each([
@@ -121,10 +122,10 @@ describe('recording a payment', () => {
       <ManualPaymentDialog action={{ kind, request }} engagementId="e1" language="en" isSubmitting={false} onClose={() => {}} onMarkPaid={onMarkPaid} onRefund={async () => undefined} />
     );
     const first = renderInApp(dialog('mark_paid'));
-    fireEvent.click((await boxes()).me);
+    fireEvent.click((await boxes()).client);
     fireEvent.submit(first.container.ownerDocument.querySelector('form')!);
     await waitFor(() => expect(onMarkPaid).toHaveBeenCalled());
-    expect(onMarkPaid.mock.calls[0].at(-1)).toEqual({ client: true, me: false });
+    expect(onMarkPaid.mock.calls[0].at(-1)).toEqual({ client: false });
     first.unmount();
     renderInApp(dialog('refund'));
     expect(screen.queryByTestId('record-payment-emails')).toBeNull();
@@ -134,7 +135,7 @@ describe('recording a payment', () => {
     const base = { payer: { personId: 'c1', name: 'Dana' }, amountMinor: 100, method: 'cash' as const, note: '', reference: '', paidOn: '2026-12-29', today: '2026-12-29', sendConfirmation: true };
     const items = [null, { kind: 'first', engagementId: 'e1' }, { kind: 'part', engagementId: 'e1', period: '2026-12' }, { kind: 'job', requestId: 'r1' }, { kind: 'offering', offeringId: 'o1' }];
     for (const item of items) {
-      expect(recordPaymentRequest({ ...base, item: item as never, emails: { client: false, me: true } }).body).toMatchObject({ email_client: false, email_studio: true });
+      expect(recordPaymentRequest({ ...base, item: item as never, emails: { client: false } }).body).toMatchObject({ email_client: false });
       expect(recordPaymentRequest({ ...base, item: item as never }).body).not.toHaveProperty('email_client');
     }
   });
@@ -143,7 +144,8 @@ describe('recording a payment', () => {
     await setLanguage('he');
     record();
     expect(await screen.findByRole('checkbox', { name: /מייל ללקוח/ })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /מייל אליי/ })).toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: /מייל אליי/ })).toBeNull();
+    expect(screen.getByText(/אתם תמיד מקבלים עותק:/)).toBeInTheDocument();
     expect(screen.getByText('אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?')).toBeInTheDocument();
   });
 });

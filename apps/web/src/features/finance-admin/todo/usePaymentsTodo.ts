@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -27,7 +28,8 @@ export function usePaymentsTodoOn(): boolean {
 export function usePaymentsTodo(enabled = true) {
   const tenant = useTenant();
   const on = usePaymentsTodoOn() && enabled;
-  const receiptsOn = (tenant?.invoicing_provider ?? 'none') !== 'none';
+  // Only where the invoicing service makes receipts for payments recorded by hand.
+  const receiptsOn = receiptForManualPaymentPossible(tenant?.invoicing_provider);
   const screenshotsOn = useIsReleased()('email_reply_screenshots');
 
   const payments = useQuery({

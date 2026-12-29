@@ -731,11 +731,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -1714,11 +1716,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -3375,11 +3379,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -4268,11 +4274,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -4736,11 +4744,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -5461,11 +5471,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    }
   ]
@@ -6155,11 +6167,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -7741,15 +7755,15 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Person payments",
     "en": [
-     "Refund",
      "From your spreadsheet",
+     "Refund",
      "Payments and receipts",
      "No payments yet.",
      "Show all … payments"
     ],
     "he": [
-     "החזר",
      "מהגיליון שלך",
+     "החזר",
      "תשלומים וקבלות",
      "אין תשלומים עדיין.",
      "הצגת כל … התשלומים"
@@ -8686,6 +8700,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Imported payment receipt",
+    "en": [
+     "Receipt …, from your old system",
+     "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
+     "Not a full email yet, but we keep it. … needs one to make a receipt. Nothing is sent to it.",
+     "Paid by",
+     "Choose (sheet says “…”)"
+    ],
+    "he": [
+     "קבלה …, מהמערכת הקודמת",
+     "שירות החשבוניות שלך לא מפיק קבלות על תשלומים שנרשמו ידנית. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן. … צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "לבחור (בגיליון כתוב „…”)"
+    ]
+   },
+   {
     "part": "Pay pal reference field",
     "shared": true,
     "en": [
@@ -8771,11 +8801,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -10792,11 +10824,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -17645,11 +17679,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {

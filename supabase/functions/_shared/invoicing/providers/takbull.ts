@@ -53,7 +53,7 @@ function isRecordedMethod(method: CanonicalDocumentInput["paymentMethod"]): meth
 export function buildTakbullDocument(input: {
   documentKind: "sale" | "refund";
   saleDocumentType: 400 | 320;
-  paymentId: string;
+  payerReference?: string | null;
   paymentMethod: DocumentPaymentMethod;
   totalAmountMinor: number;
   currency: string;
@@ -76,14 +76,14 @@ export function buildTakbullDocument(input: {
     ? { cashes: [{ description: input.language === "he" ? "מזומן" : "Cash", amount }] }
     : input.paymentMethod === "bank_transfer"
     ? { wireTransfers: [{ amount }] }
-    // DocumentApi/Create has no PayPal type: Bit and PayPal go as a custom payment by name,
-    // with our payment id as its reference (coordinator, 27 Dec 2026).
+    // DocumentApi/Create has no PayPal type: Bit and PayPal go as a custom payment by name, with the
+    // reference the studio typed. Never our own payment id: the client reads it (owner, 29 Dec 2026).
     : {
       customPayments: [{
         methodName: input.paymentMethod === "paypal" ? "PayPal" : "Bit",
         amount,
         creationDate: paidAt,
-        referanceId: input.paymentId,
+        ...(input.payerReference?.trim() ? { referanceId: input.payerReference.trim() } : {}),
       }],
     };
 
@@ -141,7 +141,7 @@ export class TakbullInvoicingProvider implements InvoicingProvider {
     const request = buildTakbullDocument({
       documentKind: input.documentKind,
       saleDocumentType,
-      paymentId: input.paymentId,
+      payerReference: input.payerReference ?? null,
       paymentMethod: input.paymentMethod,
       totalAmountMinor: input.totalAmountMinor,
       currency: input.currency,
