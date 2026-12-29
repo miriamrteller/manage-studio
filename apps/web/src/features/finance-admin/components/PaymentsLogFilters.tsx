@@ -30,15 +30,11 @@ const CAPTURE_SOURCE_OPTIONS: FilterOption[] = [
 interface PaymentsLogFiltersProps {
   filters: PaymentsLogFilters;
   onChange: (filters: PaymentsLogFilters) => void;
-  payerSearch: string;
-  onPayerSearchChange: (value: string) => void;
 }
 
 export function PaymentsLogFiltersBar({
   filters,
   onChange,
-  payerSearch,
-  onPayerSearchChange,
 }: PaymentsLogFiltersProps) {
   const { t } = useTranslation();
   // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
@@ -137,15 +133,6 @@ export function PaymentsLogFiltersBar({
             className="w-full border rounded px-3 py-2"
             value={filters.dateTo ?? ''}
             onChange={(e) => onChange({ ...filters, dateTo: e.target.value || null })}
-          />
-        </label>
-        <label className="block text-sm">
-          <span className="block font-medium mb-1">{t('finance.payments.filter_payer_search')}</span>
-          <input
-            type="search"
-            className="w-full border rounded px-3 py-2"
-            value={payerSearch}
-            onChange={(e) => onPayerSearchChange(e.target.value)}
           />
         </label>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { ListSearchInput } from '@/components/shared/table/ListSearchInput';
 import { useSortState } from '@/hooks/useSortState';
 import { useNotificationLog } from '@/features/notifications/hooks/useNotificationLog';
 import type { NotificationLog as NotificationLogEntry } from '@shared/schemas';
@@ -52,21 +53,16 @@ export function NotificationLog() {
     <div className="w-full space-y-4 border rounded-lg p-4">
       <h2 className="text-lg font-semibold mb-4">{t('pages.notifications.log_heading')}</h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-        <div>
-          <label htmlFor="recipient-search" className="block text-sm font-medium mb-2">
-            {t('pages.notifications.log_search_recipient')}
-          </label>
-          <input
-            id="recipient-search"
-            type="search"
-            value={recipientSearch}
-            onChange={(e) => setRecipientSearch(e.target.value)}
-            placeholder={t('pages.notifications.log_search_recipient_placeholder')}
-            className="w-full px-3 py-2 border rounded"
-            autoComplete="off"
-          />
-        </div>
+      {/* Search by name, with whichever filter is on (owner, 29 Dec 2026). The list waits for typing to pause itself. */}
+      <ListSearchInput
+        id="recipient-search"
+        value={recipientSearch}
+        onChange={setRecipientSearch}
+        debounceMs={0}
+        placeholder={t('pages.notifications.log_search_recipient_placeholder')}
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 
         <div>
           <label htmlFor="channel-select" className="block text-sm font-medium mb-2">

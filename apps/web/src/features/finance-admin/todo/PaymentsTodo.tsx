@@ -1,11 +1,15 @@
+import { useState } from 'react';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queryKeys';
 import { PayDirectService } from '@/features/pay-direct/payDirectService';
-import { ScreenshotsToMatch } from '@/features/pay-direct/ScreenshotsToMatch';
+import { ScreenshotsToMatch, screenshotToMatchMatches } from '@/features/pay-direct/ScreenshotsToMatch';
+import { ListSearchInput, NoSearchMatches } from '@/components/shared/table';
+import { matchesSearch } from '@shared/nameSearch';
 import { OwedItemRow } from '../components/OwedItemRow';
-import { CashToConfirm } from '../components/CashToConfirm';
+import { CashToConfirm, cashNoteMatches } from '../components/CashToConfirm';
 import type { PaymentsTodoTab } from './paymentsTodo';
 import { usePaymentsTodo } from './usePaymentsTodo';
 
@@ -70,6 +74,8 @@ export function PaymentsTodoTabs({
  */
 export function NeedsRecordingList({ todo }: { todo: Todo }) {
   const { t } = useTranslation();
+  const [search, setSearch] = useState('');
+  const searchOn = useIsReleased()('search_by_name');
   const proofs = useQuery({
     queryKey: queryKeys.clientPaymentProofs(),
     queryFn: () => PayDirectService.listProofs(30),
@@ -84,12 +90,21 @@ export function NeedsRecordingList({ todo }: { todo: Todo }) {
     return <p className="text-sm text-muted-foreground" data-testid="todo-record-empty">{t('finance.todo.record_none')}</p>;
   }
 
+  // Search by name across all three kinds (owner, 29 Dec 2026).
+  const owedProof = todo.owedProof.filter((item) => matchesSearch(search, [item.personName, item.name]));
+  const found =
+    owedProof.length +
+    todo.cashNotes.filter((n) => cashNoteMatches(n, search)).length +
+    todo.toMatch.filter((row) => screenshotToMatchMatches(row, search)).length;
+
   return (
     <section className="space-y-4" data-testid="todo-record">
       <p className="text-sm text-muted-foreground">{t('finance.todo.record_intro')}</p>
-      {todo.owedProof.length > 0 && (
+      {searchOn && <ListSearchInput id="todo-record-search" value={search} onChange={setSearch} />}
+      <NoSearchMatches query={search} found={found} onClear={() => setSearch('')} />
+      {owedProof.length > 0 && (
         <ul className="space-y-2">
-          {todo.owedProof.map((item) => {
+          {owedProof.map((item) => {
             const picture = screenshotFor(item.requestId, item.engagementId);
             return (
               <li key={item.key} className="rounded border px-3" data-testid="todo-record-row">
@@ -112,8 +127,8 @@ export function NeedsRecordingList({ todo }: { todo: Todo }) {
           })}
         </ul>
       )}
-      <CashToConfirm />
-      {todo.toMatchCount > 0 && <ScreenshotsToMatch />}
+      <CashToConfirm search={search} />
+      {todo.toMatchCount > 0 && <ScreenshotsToMatch search={search} />}
     </section>
   );
 }

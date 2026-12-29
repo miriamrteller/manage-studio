@@ -33,6 +33,8 @@ import { MAX_OWNER_NOTE_CHARS } from '@shared/ideas';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { KeptTyping } from '@/components/shared/KeptTyping';
+import { ListSearchInput, NoSearchMatches } from '@/components/shared/table';
+import { matchesSearch } from '@shared/nameSearch';
 
 const KIND_ICONS: Record<FeedbackKind, LucideIcon> = { bug: Bug, idea: Lightbulb, help: LifeBuoy };
 
@@ -50,9 +52,16 @@ export function FeedbackInbox() {
   const ids = useId();
   const [kind, setKind] = useState<FeedbackKind | ''>(FEEDBACK_TABS[0]);
   const [status, setStatus] = useState<FeedbackStatus | ''>('');
+  const [search, setSearch] = useState('');
   const feedback = useFeedback();
   const all = feedback.data ?? [];
-  const items = all.filter((f) => (!kind || f.kind === kind) && (!status || f.status === status));
+  // Search by name (the studio, who sent it) or the words sent, with whichever filter is on.
+  const items = all.filter(
+    (f) =>
+      (!kind || f.kind === kind) &&
+      (!status || f.status === status) &&
+      matchesSearch(search, [f.studio_name, f.subdomain, f.sender_email, f.message]),
+  );
   const waiting = (k: FeedbackKind) => all.filter((f) => f.kind === k && feedbackWaitsForOwner(f)).length;
 
   return (
@@ -80,6 +89,8 @@ export function FeedbackInbox() {
           })}
         </TabsList>
       </Tabs>
+
+      <ListSearchInput id={`${ids}-search`} value={search} onChange={setSearch} placeholder={t('platform_feedback.search')} />
 
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col gap-1">
@@ -131,7 +142,10 @@ export function FeedbackInbox() {
           {t('platform_feedback.load_failed')}
         </p>
       )}
-      {feedback.data && items.length === 0 && (
+      {feedback.data && items.length === 0 && search.trim() !== '' && (
+        <NoSearchMatches query={search} found={0} onClear={() => setSearch('')} />
+      )}
+      {feedback.data && items.length === 0 && search.trim() === '' && (
         <p className="rounded-lg border border-dashed border-border p-12 text-center text-sm text-muted-foreground">
           {t('platform_feedback.empty')}
         </p>

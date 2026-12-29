@@ -100,7 +100,10 @@
     "save_later": "Not saved yet. It's kept here, and you can press the tick to try again.",
     "email_incomplete": "Not a full email yet, but we keep it.",
     "kept_typing": "Not saved yet. We kept what you typed last time.",
-    "start_again": "Start again"
+    "start_again": "Start again",
+    "search_by_name": "Search by name",
+    "search_none": "Nothing matches “{{query}}”.",
+    "clear_search": "Clear the search"
   },
   "person_search": {
     "label": "Search people",
@@ -3925,7 +3928,7 @@
       "filter_capture_source": "Payment source",
       "filter_date_from": "Paid from",
       "filter_date_to": "Paid to",
-      "filter_payer_search": "Search payer",
+      "filter_payer_search": "Search by the payer's name",
       "export": "Export CSV",
       "detail_title": "Payment details",
       "col_vat_split": "Before VAT / VAT",
@@ -4125,7 +4128,8 @@
       "receipt_reading_sub": "This takes a few seconds. You can start filling in the form meanwhile.",
       "receipt_filled": "Filled in from your receipt by AI. Check it and save.",
       "receipt_failed": "We couldn't read this receipt. It is attached; please fill in the rest.",
-      "category_needed": "Choose a category, or press Add beside the new one."
+      "category_needed": "Choose a category, or press Add beside the new one.",
+      "search": "Search by supplier or what it was for"
     },
     "categories": {
       "title": "Expense categories",
@@ -6327,7 +6331,8 @@
       "send_note": "Goes to the studio by email, in their language, starting \"Thanks for asking. Here's the answer:\"",
       "send_off": "Sending answers to studios is switched off until you say yes. Until then, use Reply by email.",
       "sent_on": "Answer sent {{date}}"
-    }
+    },
+    "search": "Search by studio or words"
   },
   "skins": {
     "title": "Skins",
@@ -7944,6 +7949,10 @@
       "receipts_tab": {
         "title": "Receipts in one tab, with a comment you can change",
         "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
+      },
+      "search_by_name": {
+        "title": "Search by name in every list",
+        "body": "Every list with filters now has a search box at the top: Payments, Receipts, Needs recording, Expenses, Leads and Projects. Type part of a name, in Hebrew or English, and it works with whichever filter is on."
       }
     }
   },

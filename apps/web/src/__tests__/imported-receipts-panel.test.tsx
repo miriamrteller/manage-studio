@@ -219,14 +219,15 @@ describe('ImportedReceipts', () => {
     const all = names();
     expect(all.length).toBeGreaterThan(1);
     expect(screen.queryByText('finance.import.receipts.found')).toBeNull();
+    // The shared search box waits for typing to pause (29 Dec 2026), then the list follows.
     fireEvent.change(box, { target: { value: ' pemberly RON ' } });
-    expect(names()).toEqual(all.filter((n) => n.includes('Ron Pemberly')));
+    await waitFor(() => expect(names()).toEqual(all.filter((n) => n.includes('Ron Pemberly'))));
     // One that already has a receipt from the old system is found too, with its list open.
     expect(screen.getByRole('heading', { name: 'finance.import.receipts.old_title' })).toBeVisible();
     expect(screen.getByText('finance.import.receipts.found')).toBeTruthy();
     // By the client it is joined to, not only the sheet's name.
     fireEvent.change(box, { target: { value: 'alder f' } });
-    expect(names()).toEqual(['Sam Alder']);
+    await waitFor(() => expect(names()).toEqual(['Sam Alder']));
     fireEvent.click(screen.getByRole('button', { name: 'common.clear' }));
     expect(names()).toEqual(all);
   });
