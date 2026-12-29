@@ -1,0 +1,314 @@
+#!/usr/bin/env node
+/**
+ * Times two (or more) builds of the app against each other, on one machine, taking turns, so chance
+ * and the time of day can't explain a difference. Also times what a signed-in studio waits for.
+ *
+ *   node scripts/ci/speed-compare.mjs old=/tmp/old/apps/web new=apps/web
+ *
+ * Each folder is a built apps/web (dist and worker). Everything runs here: each build behind its own
+ * Worker (wrangler dev), a throwaway Supabase with the demo studios, and a small proxy in front of
+ * both that adds the distances real visitors have:
+ *   - the browser is 40 ms from the app and the database gateway, the database 60 ms further
+ *   - for the Worker the database is 300 ms away (live on 29 Dec 2026 its lookup took 460 ms, a
+ *     browser's 190 ms)
+ * The first build in the list is the one the others are compared with.
+ *
+ * Used by .github/workflows/speed-compare.yml.
+ */
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash, createPublicKey } from 'node:crypto';
+import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import http from 'node:http';
+import http2 from 'node:http2';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const RUNS = Number(process.env.SPEED_RUNS || 9);
+const DB = process.env.SPEED_DB_URL || 'http://127.0.0.1:54321';
+/** What the builds were given as VITE_SUPABASE_URL. */
+export const DB_PROXY_PORT = 54399;
+const DB_MS = 60;
+const WORKER_DB_MS = 300;
+const STUDIO = 'creativeballet';
+const OWNER = { email: 'admin@opalswift.com', password: process.env.E2E_ADMIN_PASSWORD ?? 'devPassword123' };
+const PROFILES = {
+  phone: { viewport: { width: 390, height: 844 }, isMobile: true, cpu: 4, net: { latency: 80, downloadThroughput: 1.25e6, uploadThroughput: 5e5 } },
+  computer: { viewport: { width: 1366, height: 768 }, isMobile: false, cpu: 1, net: { latency: 40, downloadThroughput: 6.25e6, uploadThroughput: 1.25e6 } },
+};
+
+export const median = (values) => {
+  const list = values.filter((v) => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b);
+  return list.length ? Math.round(list[Math.floor((list.length - 1) / 2)]) : null;
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Passes requests on to the database after a wait; the Worker (not a browser) waits longer. */
+function slowDatabase() {
+  const target = new URL(DB);
+  return http
+    .createServer((req, res) => {
+      setTimeout(() => {
+        const up = http.request(
+          { host: target.hostname, port: target.port, path: req.url, method: req.method, headers: { ...req.headers, host: target.host } },
+          (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); },
+        );
+        up.on('error', () => { res.writeHead(502); res.end(); });
+        req.pipe(up);
+      }, (req.headers['user-agent'] ?? '').includes('Mozilla') ? DB_MS : WORKER_DB_MS);
+    })
+    .listen(DB_PROXY_PORT, '127.0.0.1');
+}
+
+/** One build behind its Worker, and in front of it the HTTP/2 a visitor's browser gets from Cloudflare. */
+async function serve(name, folder, index, tls) {
+  const web = resolve(folder);
+  const port = 8810 + index * 10;
+  const live = readFileSync(join(web, 'wrangler.jsonc'), 'utf8');
+  const assets = /"assets":\s*(\{[\s\S]*?\n {2}\})/.exec(live)?.[1];
+  const compat = /"compatibility_date":\s*"([^"]+)"/.exec(live)?.[1];
+  const config = join(web, 'wrangler.compare.generated.jsonc');
+  writeFileSync(config, `{ "name": "speed-${index}", "compatibility_date": "${compat}", "main": "worker/index.ts", "assets": ${assets} }`);
+  const child = spawn(
+    'pnpm',
+    ['exec', 'wrangler', 'dev', '--config', config, '--port', String(port), '--inspector-port', String(port + 1), '--ip', '127.0.0.1',
+      '--var', `SUPABASE_URL:http://127.0.0.1:${DB_PROXY_PORT}`, '--var', `SUPABASE_PUBLISHABLE_KEY:${process.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      '--var', 'APP_ROOT_DOMAIN:localhost'],
+    { cwd: web, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true },
+  );
+  let log = '';
+  child.stdout.on('data', (d) => { log += d; });
+  child.stderr.on('data', (d) => { log += d; });
+
+  const front = http2.createSecureServer({ ...tls, allowHTTP1: true }, (req, res) => {
+    const headers = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !k.startsWith(':')));
+    headers.host = (req.headers[':authority'] ?? req.headers.host).replace(/:\d+$/, '');
+    const up = http.request({ host: '127.0.0.1', port, path: req.url, method: req.method, headers }, (r) => {
+      const out = Object.fromEntries(Object.entries(r.headers).filter(([k]) => !['connection', 'transfer-encoding', 'keep-alive'].includes(k)));
+      res.writeHead(r.statusCode, out);
+      r.pipe(res);
+    });
+    up.on('error', () => { res.writeHead(502); res.end(); });
+    req.pipe(up);
+  });
+  front.listen(port + 2, '127.0.0.1');
+  for (let i = 0; ; i++) {
+    const ok = await new Promise((done) => http.get({ host: '127.0.0.1', port, path: '/', headers: { host: 'app.localhost', accept: 'text/html' } }, (r) => { r.resume(); done(r.statusCode === 200); }).on('error', () => done(false)));
+    if (ok) break;
+    if (i > 60) throw new Error(`${name}: wrangler dev did not start\n${log}`);
+    await sleep(1000);
+  }
+  return { name, address: (host) => `https://${host}.localhost:${port + 2}`, stop: () => { front.close(); try { process.kill(-child.pid, 'SIGTERM'); } catch { /* gone */ } } };
+}
+
+/** Runs in the page: notes when the page's own content is on screen, with nothing still loading. */
+function watchForContent() {
+  const seen = (el) => el.getClientRects().length > 0;
+  const loading = '[aria-busy="true"], [role="status"] .animate-spin, main .animate-spin, main .animate-pulse, main [class*="skeleton" i]';
+  const look = () => {
+    const main = document.querySelector('main, [role="main"]');
+    const content = main && [...main.querySelectorAll('h1, h2, input[type="email"]')].some(seen);
+    if (content && window.__content === undefined) window.__content = performance.now();
+    if (!content) window.__content = undefined;
+    if (content && ![...document.querySelectorAll(loading)].some(seen)) window.__ready ??= performance.now();
+    else window.__ready = undefined;
+    setTimeout(look, 16);
+  };
+  look();
+}
+
+async function open(context, profile) {
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, ...profile.net });
+  if (profile.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: profile.cpu });
+  await page.addInitScript(watchForContent);
+  return page;
+}
+
+/** Waits until the page has stayed ready, and gives the moment it became so. */
+async function whenReady(page, since = 0) {
+  await page.waitForFunction(
+    ({ from }) => window.__ready !== undefined && window.__ready >= from && performance.now() - window.__ready > 700,
+    { from: since }, { timeout: 30_000, polling: 50 },
+  );
+  return page.evaluate(() => ({ ready: window.__ready, content: window.__content }));
+}
+
+/** The database calls of a page: how many, and how many had to wait for one another (steps). */
+async function calls(page, since = 0) {
+  return page.evaluate((from) => {
+    const list = performance.getEntriesByType('resource')
+      .filter((r) => r.startTime >= from && /\/(rest|auth|functions)\/v1\//.test(r.name))
+      .sort((a, b) => a.startTime - b.startTime)
+      .map((r) => ({ at: Math.round(r.startTime - from), end: Math.round(r.responseEnd - from), name: r.name.replace(/^.*\/v1\//, '').replace(/\?.*$/, '') }));
+    let steps = 0;
+    let until = -1;
+    for (const c of list) if (c.at >= until) { steps += 1; until = c.end; } else until = Math.min(until, c.end);
+    return { list, steps };
+  }, since);
+}
+
+async function publicPages(browser, builds, results, note) {
+  const pages = [['studio home', STUDIO, '/'], ['studio login', STUDIO, '/login'], ['OpalSwift login', 'app', '/login']];
+  for (const [device, profile] of Object.entries(PROFILES)) {
+    for (const [label, host, path] of pages) {
+      for (let run = 0; run < RUNS; run++) {
+        // Taking turns, and not always in the same order.
+        const turn = run % 2 ? [...builds].reverse() : builds;
+        for (const build of turn) {
+          const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.isMobile });
+          for (const visit of ['first', 'repeat']) {
+            const page = await open(context, profile);
+            await page.goto(build.address(host) + path, { waitUntil: 'commit' });
+            const { ready } = await whenReady(page);
+            note(results, `${label}, ${device}, ${visit} visit`, build.name, ready);
+            await page.close();
+          }
+          await context.close();
+        }
+      }
+    }
+  }
+}
+
+async function signIn(browser, build) {
+  const context = await browser.newContext({ viewport: PROFILES.computer.viewport });
+  const page = await context.newPage();
+  const at = build.address(STUDIO);
+  await page.goto(`${at}/login`);
+  await page.locator('input[type="email"]').first().fill(OWNER.email);
+  await page.locator('input[type="password"]').first().fill(OWNER.password);
+  await page.locator('form').getByRole('button', { name: /sign in|login|התחבר/i }).first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 30_000 });
+  for (let i = 0; i < 2; i++) {
+    await page.goto(`${at}/admin`);
+    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
+    for (let k = 0; k < 3; k++) {
+      const dialog = page.getByRole('dialog').first();
+      if (!(await dialog.isVisible().catch(() => false))) break;
+      await page.keyboard.press('Escape');
+      await sleep(500);
+    }
+    const terms = page.locator('section[aria-labelledby="platform-terms-title"]');
+    if (await terms.isVisible().catch(() => false)) {
+      await terms.getByRole('checkbox').check();
+      await terms.getByRole('button').last().click();
+      await terms.waitFor({ state: 'hidden', timeout: 15_000 });
+    }
+  }
+  const state = await context.storageState();
+  await context.close();
+  return state;
+}
+
+/** What a studio's owner does all day: opens the app, then goes from page to page inside it. */
+async function signedIn(browser, builds, results, note, person, traces) {
+  const profile = PROFILES.computer;
+  const stops = [['dashboard', '/admin'], ["a client's page", `/admin/people/${person}`], ['Finance', '/admin/finance']];
+  const sessions = new Map();
+  for (const build of builds) sessions.set(build, await signIn(browser, build));
+  const contexts = new Map();
+  for (const build of builds) contexts.set(build, await browser.newContext({ viewport: profile.viewport, storageState: sessions.get(build) }));
+  for (let run = -1; run < RUNS; run++) {
+    for (const build of run % 2 ? [...builds].reverse() : builds) {
+      const context = contexts.get(build);
+      const at = build.address(STUDIO);
+      for (const [label, path] of stops) {
+        const page = await open(context, profile);
+        await page.goto(at + path, { waitUntil: 'commit' });
+        const { ready, content } = await whenReady(page);
+        if (run >= 0) {
+          note(results, `${label}, opened from a link or a refresh`, build.name, ready);
+          note(results, `${label}, opened from a link or a refresh: heading`, build.name, content);
+          if (run === 0) traces.push([`${build.name}: ${label}, opened`, ready, await calls(page)]);
+        }
+        await page.close();
+      }
+      // The same pages, moving inside the app, twice: the second time their code is already here.
+      const page = await open(context, profile);
+      await page.goto(`${at}/admin`, { waitUntil: 'commit' });
+      await whenReady(page);
+      for (const round of ['first time', 'again']) {
+        for (const [label, path] of [stops[1], stops[2], stops[0]]) {
+          const from = await page.evaluate((to) => {
+            const now = performance.now();
+            window.__ready = undefined;
+            window.__content = undefined;
+            history.pushState({}, '', to);
+            dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+            return now;
+          }, path);
+          const { ready } = await whenReady(page, from);
+          if (run >= 0) {
+            note(results, `${label}, moving inside the app, ${round}`, build.name, ready - from);
+            if (run === 0) traces.push([`${build.name}: ${label}, inside the app, ${round}`, ready - from, await calls(page, from)]);
+          }
+        }
+      }
+      await page.close();
+    }
+  }
+}
+
+async function main() {
+  const given = process.argv.slice(2).map((a) => a.split('='));
+  if (given.length < 2) throw new Error('Give at least two builds: old=/folder new=/folder');
+  const here = dirname(fileURLToPath(import.meta.url));
+  const { chromium } = createRequire(join(here, '../../apps/web/package.json'))('@playwright/test');
+
+  const dir = mkdtempSync(join(tmpdir(), 'speed-'));
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '2', '-subj', '/CN=localhost',
+    '-addext', 'subjectAltName=DNS:localhost,DNS:*.localhost', '-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'ignore' });
+  const tls = { key: readFileSync(join(dir, 'key.pem')), cert: readFileSync(join(dir, 'cert.pem')) };
+  // This one certificate counts as a real one, so the browser keeps files as it does for a real site.
+  const pin = createHash('sha256').update(createPublicKey(tls.cert).export({ type: 'spki', format: 'der' })).digest('base64');
+
+  const database = slowDatabase();
+  const builds = [];
+  const results = new Map();
+  const traces = [];
+  const note = (map, what, build, ms) => {
+    if (!map.has(what)) map.set(what, {});
+    (map.get(what)[build] ??= []).push(ms);
+  };
+  let browser;
+  try {
+    for (const [i, [name, folder]] of given.entries()) builds.push(await serve(name, folder, i, tls));
+    browser = await chromium.launch({ args: [`--ignore-certificate-errors-spki-list=${pin}`] });
+    const parts = (process.env.SPEED_PARTS || 'public,signed-in').split(',');
+    if (parts.includes('signed-in')) await signedIn(browser, builds, results, note, process.env.SPEED_PERSON, traces);
+    if (parts.includes('public')) await publicPages(browser, builds, results, note);
+  } finally {
+    await browser?.close();
+    for (const b of builds) b.stop();
+    database.close();
+  }
+
+  const names = builds.map((b) => b.name);
+  const line = (cells) => `| ${cells.join(' | ')} |`;
+  const rows = [...results].map(([what, by]) => {
+    const mid = names.map((n) => median(by[n] ?? []));
+    const cells = names.map((n, i) => {
+      const v = (by[n] ?? []).slice().sort((a, b) => a - b);
+      return `${mid[i]} (${Math.round(v[0])} to ${Math.round(v.at(-1))})`;
+    });
+    return line([what, ...cells, ...mid.slice(1).map((m) => `${m - mid[0] > 0 ? '+' : ''}${m - mid[0]}`)]);
+  });
+  const table = [
+    line(['ms until it is on screen, middle (fastest to slowest)', ...names, ...names.slice(1).map((n) => `${n} against ${names[0]}`)]),
+    line(['---', ...names.map(() => '---'), ...names.slice(1).map(() => '---')]),
+    ...rows,
+  ].join('\n');
+  console.log(`TABLE\n${table}\nEND TABLE`);
+  for (const [what, ready, { list, steps }] of traces) {
+    console.log(`TRACE ${what}: on screen at ${Math.round(ready)} ms, ${list.length} database calls in ${steps} steps`);
+    for (const c of list) console.log(`   ${String(c.at).padStart(5)} to ${String(c.end).padStart(5)}  ${c.name}`);
+  }
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Old and new in turn, ${RUNS} times each\n\n${table}\n`);
+  process.exit(0);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();
