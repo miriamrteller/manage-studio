@@ -1,12 +1,71 @@
 /// <reference types="vite/client" />
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
-import { rememberCustomHostSubdomain, resolveTenantSite } from '../lib/resolveTenantSubdomain';
+import { rememberCustomHostSubdomain, resolveTenantSite, type TenantSite } from '../lib/resolveTenantSubdomain';
+import { studioFromPage, type StudioConfigRow } from '../lib/pageStudio';
 import type { TenantConfig } from '../types/auth';
 import { parseLogoTone } from '../lib/theme/logoTone';
 import { parseEntityLabelOverrides, parseWordChoices, profileFromTenant, resolvePresetModules, resolveStudioLabels, safePreset, safeVertical } from '@shared/index';
 
 import { queryKeys } from '@/lib/queryKeys';
+/** The studio as the app uses it, from the database's row (looked up here or sent with the page). */
+function tenantFromRow(row: StudioConfigRow, site: TenantSite): TenantConfig {
+  if (site.kind === 'custom' && row.tenant_subdomain) {
+    rememberCustomHostSubdomain(site.host, row.tenant_subdomain);
+  }
+  const whiteLabel = {
+    primary_color: row.primary_color,
+    accent_color: row.accent_color,
+    logo_url: row.logo_url ?? undefined,
+    logo_dark_url: row.logo_dark_url ?? undefined,
+  };
+  const preset = safePreset(row.business_preset);
+  const overrides = parseEntityLabelOverrides(row.labels);
+  const vertical = safeVertical(row.skin);
+  const profile = profileFromTenant(row);
+  return {
+    id: row.id,
+    name: row.name,
+    subdomain: row.tenant_subdomain,
+    language: row.language_default,
+    language_default: row.language_default,
+    country: row.country,
+    currency: row.currency,
+    white_label: whiteLabel || undefined,
+    stripe_publishable_key: row.payment_provider_public_key ?? row.stripe_publishable_key ?? null,
+    stripe_secret_configured: Boolean(row.payment_provider_secret_configured ?? row.stripe_secret_configured),
+    stripe_webhook_configured: Boolean(row.payment_provider_webhook_configured ?? row.stripe_webhook_configured),
+    stripe_credentials_updated_at: row.payment_provider_updated_at ?? row.stripe_credentials_updated_at ?? null,
+    payment_provider: row.payment_provider ?? 'grow',
+    payment_provider_public_key: row.payment_provider_public_key ?? null,
+    payment_provider_secret_configured: Boolean(row.payment_provider_secret_configured),
+    payment_provider_webhook_configured: Boolean(row.payment_provider_webhook_configured),
+    payment_provider_updated_at: row.payment_provider_updated_at ?? null,
+    invoicing_provider: row.invoicing_provider ?? 'grow',
+    business_preset: preset,
+    vertical,
+    skin: typeof row.skin === 'string' ? row.skin : vertical,
+    word_choices: parseWordChoices(row.labels),
+    entity_label_overrides: overrides,
+    profile,
+    entity_labels: resolveStudioLabels(profile, overrides, 'en', vertical),
+    modules: resolvePresetModules(preset),
+    enabled_features: Array.isArray(row.enabled_features) ? row.enabled_features : [],
+    font_pair: row.font_pair ?? null,
+    logo_url: row.logo_url ?? null,
+    logo_dark_url: row.logo_dark_url ?? null,
+    chrome_style: row.chrome_style === 'solid' ? 'solid' : 'soft',
+    logo_tone: parseLogoTone(row.logo_tone),
+    logo_dark_tone: parseLogoTone(row.logo_dark_tone),
+    logo_autofix: row.logo_autofix !== false,
+    privacy_policy_url: row.privacy_policy_url ?? null,
+    terms_url: row.terms_url ?? null,
+    accessibility_statement_url: row.accessibility_statement_url ?? null,
+    offline_payment_instructions: row.offline_payment_instructions ?? null,
+    takes_cards: row.takes_cards !== false,
+  } as unknown as TenantConfig;
+}
+
 export function useTenant(): TenantConfig | null {
   return useTenantQuery().tenant;
 }
@@ -37,61 +96,13 @@ export function useTenantQuery(): {
       // not-found page. Only an empty result means the host has no studio.
       if (error) throw new Error(`Failed to fetch tenant config: ${error.message}`);
       if (!data || !Array.isArray(data) || data.length === 0) return null;
-      const row = data[0];
-      if (site.kind === 'custom' && row.tenant_subdomain) {
-        rememberCustomHostSubdomain(site.host, row.tenant_subdomain);
-      }
-      const whiteLabel = {
-        primary_color: row.primary_color,
-        accent_color: row.accent_color,
-        logo_url: row.logo_url ?? undefined,
-        logo_dark_url: row.logo_dark_url ?? undefined,
-      };
-      const preset = safePreset(row.business_preset);
-      const overrides = parseEntityLabelOverrides(row.labels);
-      const vertical = safeVertical(row.skin);
-      const profile = profileFromTenant(row);
-      return {
-        id: row.id,
-        name: row.name,
-        subdomain: row.tenant_subdomain,
-        language: row.language_default,
-        language_default: row.language_default,
-        country: row.country,
-        currency: row.currency,
-        white_label: whiteLabel || undefined,
-        stripe_publishable_key: row.payment_provider_public_key ?? row.stripe_publishable_key ?? null,
-        stripe_secret_configured: Boolean(row.payment_provider_secret_configured ?? row.stripe_secret_configured),
-        stripe_webhook_configured: Boolean(row.payment_provider_webhook_configured ?? row.stripe_webhook_configured),
-        stripe_credentials_updated_at: row.payment_provider_updated_at ?? row.stripe_credentials_updated_at ?? null,
-        payment_provider: row.payment_provider ?? 'grow',
-        payment_provider_public_key: row.payment_provider_public_key ?? null,
-        payment_provider_secret_configured: Boolean(row.payment_provider_secret_configured),
-        payment_provider_webhook_configured: Boolean(row.payment_provider_webhook_configured),
-        payment_provider_updated_at: row.payment_provider_updated_at ?? null,
-        invoicing_provider: row.invoicing_provider ?? 'grow',
-        business_preset: preset,
-        vertical,
-        skin: typeof row.skin === 'string' ? row.skin : vertical,
-        word_choices: parseWordChoices(row.labels),
-        entity_label_overrides: overrides,
-        profile,
-        entity_labels: resolveStudioLabels(profile, overrides, 'en', vertical),
-        modules: resolvePresetModules(preset),
-        enabled_features: Array.isArray(row.enabled_features) ? row.enabled_features : [],
-        font_pair: row.font_pair ?? null,
-        logo_url: row.logo_url ?? null,
-        logo_dark_url: row.logo_dark_url ?? null,
-        chrome_style: row.chrome_style === 'solid' ? 'solid' : 'soft',
-        logo_tone: parseLogoTone(row.logo_tone),
-        logo_dark_tone: parseLogoTone(row.logo_dark_tone),
-        logo_autofix: row.logo_autofix !== false,
-        privacy_policy_url: row.privacy_policy_url ?? null,
-        terms_url: row.terms_url ?? null,
-        accessibility_statement_url: row.accessibility_statement_url ?? null,
-        offline_payment_instructions: row.offline_payment_instructions ?? null,
-        takes_cards: row.takes_cards !== false,
-      } as unknown as TenantConfig;
+      return tenantFromRow(data[0], site);
+    },
+    // The page itself brings the studio's details when they were looked up for this very visit
+    // (worker/index.ts), so nothing waits for a second lookup. Saving a setting still refreshes them.
+    initialData: () => {
+      const sent = site && studioFromPage(siteKey);
+      return sent ? tenantFromRow(sent, site) : undefined;
     },
     enabled: !!site,
     staleTime: 30 * 60 * 1000,

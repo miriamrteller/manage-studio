@@ -8,9 +8,10 @@ import queryClient from '@/lib/query-client';
 import { consumeLangParam, resolveEffectiveLanguage } from '@/lib/resolve-language';
 import { DocumentLanguageSync } from '@/components/DocumentLanguageSync';
 import type { UserProfile } from '@/types/auth';
-import { parseLanguage, type Language } from '@shared/i18n/languages';
+import { parseLanguage, parseLiveLanguage, type Language } from '@shared/i18n/languages';
 import { queryKeys } from '@/lib/queryKeys';
 import { localStore } from '@/lib/browserStorage';
+import { studioLanguageFromPage } from '@/lib/pageStudio';
 
 interface LanguageContextType {
   language: Language;
@@ -26,11 +27,11 @@ function readStoredLanguage(): Language | null {
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const { tenant, isLoading: tenantLoading } = useTenantQuery();
-  const { session } = useAuthSession();
+  const { session, isLoading: sessionLoading } = useAuthSession();
   const { user, isProfileChecked, isLoading: profileLoading } = useCurrentUser();
 
   const [language, setLanguageState] = useState<Language>(
-    () => consumeLangParam() ?? readStoredLanguage() ?? 'en',
+    () => consumeLangParam() ?? readStoredLanguage() ?? parseLiveLanguage(studioLanguageFromPage()) ?? 'en',
   );
 
   // Hydrate from profile/tenant once per auth session — not on every profile refetch.
@@ -42,6 +43,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     // Wait for the studio: deciding before its default language is known locked in English
     // for the rest of the visit (bug 25 Dec 2026).
     if (tenantLoading) return;
+    // And for the sign-in: the studio can now be known first (it comes with the page), and a
+    // signed-in person must not be decided on as a guest.
+    if (sessionLoading) return;
 
     const sessionKey = session?.user?.id ?? 'guest';
     if (hydratedSessionRef.current === sessionKey) return;
@@ -63,6 +67,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     user?.language,
     tenant?.language_default,
     tenantLoading,
+    sessionLoading,
   ]);
 
   useEffect(() => {
