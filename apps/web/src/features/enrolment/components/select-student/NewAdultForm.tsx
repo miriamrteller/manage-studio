@@ -205,8 +205,8 @@ export function NewAdultForm({
             role="status"
           >
             {adultNeedsGuardian
-              ? t('pages.enrolment.status_minor', { defaultValue: 'Minor - guardian required' })
-              : t('pages.enrolment.status_adult', { defaultValue: 'Adult - no guardian needed' })}
+              ? t('pages.enrolment.status_minor')
+              : t('pages.enrolment.status_adult')}
           </p>
         )}
         <SelectedClassAgeAlert
@@ -219,9 +219,7 @@ export function NewAdultForm({
         <fieldset className="border rounded p-4 space-y-3">
           <legend className="text-sm font-semibold px-1">{t('pages.enrolment.guardian_section')}</legend>
           <p className="text-sm text-gray-600">
-            {t('pages.enrolment.minor_requires_guardian', {
-              defaultValue: 'Student is under 18. Please add guardian details.',
-            })}
+            {t('pages.enrolment.minor_requires_guardian')}
           </p>
           <input
             type="text"

@@ -84,7 +84,9 @@
       "scope_all": "All clients",
       "groups": {
         "projects": "Shoots"
-      }
+      },
+      "family_column": "Client",
+      "classes_column_general": "Shoots"
     },
     "people": {
       "description": "Manage your clients and their contact details.",

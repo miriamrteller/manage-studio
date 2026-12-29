@@ -84,7 +84,9 @@
       "scope_all": "כל הלקוחות",
       "groups": {
         "projects": "צילומים"
-      }
+      },
+      "family_column": "לקוח",
+      "classes_column_general": "צילומים"
     },
     "people": {
       "description": "ניהול הלקוחות ופרטי הקשר שלהם.",

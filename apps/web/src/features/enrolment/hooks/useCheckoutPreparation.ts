@@ -196,7 +196,7 @@ export function useCheckoutPreparation({
                 throw new Error(WAIVER_REDIRECT_SENTINEL);
               }
               throw new Error(
-                t('enrolment.waiver_required_before_checkout', { defaultValue: 'Waiver required' }),
+                t('enrolment.waiver_required_before_checkout'),
               );
             }
             if (!result.charge) {

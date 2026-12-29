@@ -93,7 +93,8 @@
       "undo": "ביטול",
       "undo_failed": "נשמר. לא הצלחנו לבטל, נסו שוב.",
       "not_saved": "השינוי עוד לא נשמר. לחצו על \"שמירה\" כדי לשמור אותו."
-    }
+    },
+    "sending": "שולחים…"
   },
   "person_search": {
     "label": "חיפוש אנשים",
@@ -140,7 +141,7 @@
     "description": "ספרו לנו על תקלה, שתפו רעיון או בקשו עזרה. נראה את הדף שבו הייתם.",
     "privacy_hint": "נא לא לכלול שמות לקוחות, מספרי טלפון, פרטי תשלום או מידע רפואי.",
     "submit": "שליחה",
-    "sending": "שולח…",
+    "sending": "שולחים…",
     "failed": "לא הצלחנו לשלוח את ההודעה. נסו שוב או כתבו לנו במייל.",
     "from_error": "דיווח על הבעיה",
     "screenshot_button": "צירוף צילום מסך",
@@ -1377,7 +1378,11 @@
         "projects": "פרויקטים",
         "payments": "תשלומים וטפסים"
       },
-      "scope_leads_general": "פניות (עוד לא הזמינו)"
+      "scope_leads_general": "פניות (עוד לא הזמינו)",
+      "family_column": "משפחה",
+      "classes_column": "שיעורים",
+      "recipient_list_search_id_rejected": "אפשר לחפש לפי שם או אימייל.",
+      "classes_column_general": "שירותים"
     },
     "students": {
       "title": "תלמידים",
@@ -1474,7 +1479,13 @@
       "other_ways_to_pay": "דרכי תשלום אחרות",
       "link_not_emailed": "הקישור לתשלום נוצר, אבל המייל לא נשלח. אפשר להעתיק את הקישור למטה ולשלוח אותו בעצמך.",
       "waiting_for_payment": "ההרשמה של {{name}} לשיעור הזה כבר קיימת וממתינה לתשלום. כשהכסף מגיע, מאשרים את התשלום כאן.",
-      "payment_confirmed": "התשלום אושר, וההרשמה של {{name}} אושרה."
+      "payment_confirmed": "התשלום אושר, וההרשמה של {{name}} אושרה.",
+      "show_full_link": "הצגת הקישור המלא",
+      "hide_full_link": "הסתרת הקישור המלא",
+      "copy_link_action": "העתקת קישור ההשלמה",
+      "pending_finalization_notice": "ההרשמה עדיין לא סופית. היא תהיה סופית אחרי חתימה על הטופס ותשלום.",
+      "email_not_sent_heading": "המייל לא נשלח.",
+      "email_sent_pending_heading": "קישור ההשלמה נשלח. ההרשמה עדיין ממתינה."
     },
     "enrol_pay": {
       "title": "השלמת תשלום",
@@ -1730,7 +1741,10 @@
       "location_label": "מיקום",
       "status_label": "סטטוס",
       "date_label": "תאריך",
-      "waiting_for_payment_class": "ממתין לתשלום"
+      "waiting_for_payment_class": "ממתין לתשלום",
+      "status_minor": "מתחת לגיל 18: נדרש הורה או אפוטרופוס",
+      "status_adult": "מבוגר/ת: אין צורך באפוטרופוס",
+      "minor_requires_guardian": "התלמיד/ה מתחת לגיל 18. יש להוסיף פרטי הורה או אפוטרופוס."
     },
     "levels_terms": {
       "title": "רמות ועונות",
@@ -4475,7 +4489,9 @@
       "trial": "שיעור הניסיון ({{amount}}) מקוזז מהתשלום הזה.",
       "pay_now": "לתשלום עכשיו: {{amount}}"
     },
-    "booking_later": "את היתרה, {{amount}}, משלמים עד {{date}}. נשלח לכם תזכורת."
+    "booking_later": "את היתרה, {{amount}}, משלמים עד {{date}}. נשלח לכם תזכורת.",
+    "waiver_guardian_required": "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
+    "waiver_required_before_checkout": "יש לחתום על הטופס לפני התשלום."
   },
   "settings": {
     "custom_domain": {
