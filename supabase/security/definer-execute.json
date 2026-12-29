@@ -164,6 +164,7 @@
       "save_grow_webhook_secret",
       "save_icount_webhook_secret",
       "save_import_sheet",
+      "save_imported_income_comment",
       "save_imported_income_email",
       "save_imported_income_method",
       "save_job_photo_shop",

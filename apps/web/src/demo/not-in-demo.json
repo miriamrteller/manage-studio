@@ -120,10 +120,7 @@
       "remember_client_names",
       "replace_import_sheet",
       "save_import_sheet",
-      "save_imported_income_email",
-      "save_imported_income_method",
       "separate_client_import_join",
-      "set_imported_income_client",
       "undo_client_import",
       "undo_finance_import"
     ]
@@ -169,8 +166,6 @@
       "studio-shop-checkout",
       "studio-shop-order"
     ],
-    "files_and_imports": [
-      "send-imported-receipts"
-    ]
+    "files_and_imports": []
   }
 }

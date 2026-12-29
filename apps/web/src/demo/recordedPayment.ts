@@ -18,6 +18,18 @@ export function paidAtOf(ctx: DemoContext, body: Row): string {
   return body.paid_on ? `${String(body.paid_on)}T12:00:00.000Z` : ctx.now();
 }
 
+/** "Email me every receipt" is on, as it is until the studio switches it off in Finance. */
+export const studioCopyGoes = (ctx: DemoContext) => !!ctx.user?.email && rows(ctx, 'tenants')[0]?.email_every_receipt !== false;
+
+export function sendStudioCopy(ctx: DemoContext, number: string, name: string, href: string): void {
+  sendToOutbox({
+    to: String(ctx.user?.email),
+    subject: `Receipt ${number} for ${name}`,
+    body: 'Your copy of the receipt.',
+    link: { label: 'Open the receipt', href },
+  });
+}
+
 /** Makes the recorded payment's receipt, where the studio has an invoicing service, and emails it. */
 export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): void {
   const tenant = rows(ctx, 'tenants').find((t) => t.id === payment.tenant_id);
@@ -33,8 +45,7 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
   const person = rows(ctx, 'people').find((p) => p.id === payment.person_id);
   const clientEmail = person?.no_receipts_or_sign_in === true ? null : ((person?.email as string | null | undefined) ?? null);
   const toClient = body.email_client !== false && body.client_cannot_get_it !== true && clientEmail !== null;
-  // The studio always gets its own copy.
-  const toStudio = !!ctx.user?.email;
+  const toStudio = studioCopyGoes(ctx);
   const number = String(payment.external_document_number ?? 30500 + rows(ctx, 'payments').length);
   const link = { label: 'Open the receipt', href: `${DEMO_INVOICE_HOST}/${String(payment.id)}` };
   Object.assign(payment, {
@@ -42,18 +53,12 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
     issued_document_kind: 'receipt',
     invoice_url: link.href,
     document_send_after_issue: toClient,
-    document_copy_to_studio: true,
+    document_copy_to_studio: toStudio,
+    document_comment: typeof body.receipt_comment === 'string' ? body.receipt_comment : null,
     document_sent_at: toClient ? ctx.now() : null,
     document_sent_via: toClient ? 'email' : null,
   });
-  if (toStudio) {
-    sendToOutbox({
-      to: String(ctx.user?.email),
-      subject: `Receipt ${number} for ${String(person?.name ?? '')}`,
-      body: 'Your copy of the receipt.',
-      link,
-    });
-  }
+  if (toStudio) sendStudioCopy(ctx, number, String(person?.name ?? ''), link.href);
   if (toClient) {
     sendToOutbox({
       to: String(clientEmail),
