@@ -16,6 +16,7 @@ import { PoweredByOpalSwift } from '../components/PoweredByOpalSwift';
 import { AssistantProvider } from '@/features/assistant/AssistantContext';
 import { WhatsNewProvider } from '@/features/whats-new/WhatsNewContext';
 import { WhatsNewBar } from '@/features/whats-new/WhatsNewBar';
+import { JustRecordedReceipt } from '@/features/receipts/JustRecordedReceipt';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 import { ReportProblemProvider } from '../components/ReportProblem';
@@ -104,6 +105,8 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
         >
           {/* In the page, not over it: never covers the menu or a button (owner, 24 Dec 2026). */}
           <WhatsNewBar />
+          {/* A payment just recorded with "Make it later": its receipt box (owner, 29 Dec 2026). */}
+          <JustRecordedReceipt />
           <AreaTabs />
           {children}
         </main>

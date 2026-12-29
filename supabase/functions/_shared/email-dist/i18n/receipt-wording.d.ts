@@ -8,6 +8,8 @@ export interface ReceiptWording {
     comment: Record<ReceiptPart, string>;
     /** When the day isn't known. */
     noDate: Record<ReceiptPart, string>;
+    /** "The day the money came in", as one detail of a comment chosen in Receipt settings. */
+    received: string;
     month: 'numeric' | 'long';
     /** What it was for when nothing more is known; the studio's own word goes in (config/studio-words.ts). */
     work: Record<'project' | 'appointment' | 'classes', string>;

@@ -55,7 +55,12 @@ const show = (rows: StudentImportedIncome[], { email = 'dana@example.com' as str
   );
 };
 const made = () => h.calls.filter(([name]) => name === 'send-imported-receipts');
-const makeButton = () => screen.getByRole('button', { name: 'Make receipt' });
+/** Make receipt opens its panel; "Make the receipt" in it makes it (owner, 29 Dec 2026: two presses). */
+const makeButton = () => {
+  const first = screen.queryByRole('button', { name: 'Make receipt' });
+  if (first) fireEvent.click(first);
+  return screen.getByRole('button', { name: 'Make the receipt' });
+};
 
 beforeEach(async () => {
   h.calls = [];
@@ -71,7 +76,7 @@ describe('an imported payment on the client’s page', () => {
     show([imported()], { kind });
     fireEvent.click(makeButton());
     await waitFor(() => expect(made()).toHaveLength(1));
-    expect(made()[0][1]).toEqual({ rows: [{ income_id: 'i1', comment: expect.stringMatching(/^Payment for .+ \(Family\), received 15 November 2026$/) }], create_only: true });
+    expect(made()[0][1]).toEqual({ rows: [{ income_id: 'i1', comment: 'Family' }], create_only: true });
     await waitFor(() => expect(changed).toHaveBeenCalled());
     expect(h.calls.map(([name]) => name)).toEqual(['send-imported-receipts']);
   });
@@ -103,8 +108,9 @@ describe('an imported payment on the client’s page', () => {
   it('an email another client has makes no receipt and says whose it is', async () => {
     h.email = { ok: false, reason: 'in_use', name: 'Noa Marlow' };
     show([imported()], { email: null });
+    const make = makeButton();
     fireEvent.change(screen.getByRole('textbox', { name: "Client's email" }), { target: { value: 'noa@example.com' } });
-    fireEvent.click(makeButton());
+    fireEvent.click(make);
     expect(await screen.findByText(/Noa Marlow already has this email/)).toBeInTheDocument();
     expect(made()).toHaveLength(0);
   });

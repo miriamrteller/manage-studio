@@ -27,6 +27,10 @@ const TENANT_ID = '00000000-0000-0000-0000-0000000000aa';
 const PAYMENT_MISSING = 'pay-missing';
 const PAYMENT_DOCUMENTED = 'pay-documented';
 
+
+/** The missing-receipt query also leaves out payments left for later (.eq("receipt_later", false)). */
+const withEq = <T extends object>(o: T): T & { eq: () => T } => ({ ...o, eq: () => o });
+
 describe('runCheckMissingDocuments', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -51,7 +55,7 @@ describe('runCheckMissingDocuments', () => {
               eq: (_c: string, status: string) => {
                 if (status === 'succeeded') {
                   return {
-                    is: () => ({
+                    is: () => withEq({
                       lt: () => ({
                         order: () => ({
                           limit: async () => ({
@@ -208,7 +212,7 @@ describe('runCheckMissingDocuments', () => {
               if (paymentSelectRound === 1) {
                 return {
                   eq: () => ({
-                    is: () => ({
+                    is: () => withEq({
                       lt: () => ({
                         order: () => ({
                           limit: async () => ({ data: [], error: null }),

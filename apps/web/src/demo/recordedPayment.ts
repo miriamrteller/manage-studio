@@ -42,6 +42,12 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
   if (route !== 'queue') return;
   // The box starts the same way next time.
   if (tenant && typeof body.email_client === 'boolean') tenant.receipt_email_client = body.email_client;
+  if (tenant && typeof body.make_receipt === 'boolean') tenant.receipt_make_now = body.make_receipt;
+  // "Make it later" (owner, 29 Dec 2026): nothing is made until the studio presses Make receipt.
+  if (body.make_receipt === false) {
+    Object.assign(payment, { receipt_later: true, document_send_after_issue: false, document_copy_to_studio: true });
+    return;
+  }
 
   const person = rows(ctx, 'people').find((p) => p.id === payment.person_id);
   const clientEmail = person?.no_receipts_or_sign_in === true ? null : ((person?.email as string | null | undefined) ?? null);
