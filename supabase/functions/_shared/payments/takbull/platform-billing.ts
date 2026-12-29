@@ -208,12 +208,14 @@ export async function studioFirstPlanPrice(
     .eq("status", "succeeded")
     .eq("live_price", true)
     .limit(1);
+  const { data: tenant } = await service.from("tenants").select("signup_trial_ends_at").eq("id", input.tenantId).maybeSingle();
   const { data: privateRows, error: privateError } = await service.rpc("private_offer_for_studio", { p_tenant_id: input.tenantId });
   if (privateError) throw privateError;
   const held = ((privateRows ?? []) as PrivateOffer[])[0] ?? null;
   const joining = studioJoiningPrice({
     today: input.today,
     trialEndsAt: input.trialEndsAt,
+    signupTrialEndsAt: (tenant?.signup_trial_ends_at as string | null | undefined) ?? null,
     hadPlanBefore: (paidBefore ?? []).length > 0,
     monthlyAmountAgorot: sub?.monthly_amount_agorot ?? null,
     joiningPriceUntil: sub?.joining_price_until ?? null,

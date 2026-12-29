@@ -142,6 +142,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   const joining = studioJoiningPrice({
     today: studioDate(),
     trialEndsAt: s?.trial_ends_at ?? null,
+    signupTrialEndsAt: s?.signup_trial_ends_at ?? null,
     hadPlanBefore: !!s?.had_plan_before,
     monthlyAmountAgorot: s?.monthly_amount_agorot ?? null,
     joiningPriceUntil: s?.joining_price_until ?? null,

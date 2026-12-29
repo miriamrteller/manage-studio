@@ -325,6 +325,18 @@ export function bookingsCloseAfterTrial(trialEndsAt: string): string {
   return new Date(Date.parse(trialEndsAt) + TRIAL_GRACE_DAYS * 86_400_000).toISOString();
 }
 
+/** "3 more months": how much free time the platform owner's button gives a studio. */
+export const FREE_UNTIL_MONTHS = 3;
+
+/**
+ * The day "3 more months" fills in (yyyy-mm-dd): from today for a studio on its ordinary trial, or
+ * from its last free day for one that already has longer.
+ */
+export function moreFreeUntil(today: string, freeUntil: string): string {
+  const from = freeUntil > addDaysToDay(today, PLATFORM_TRIAL_DAYS) ? freeUntil : today;
+  return addMonthsToDay(from, FREE_UNTIL_MONTHS);
+}
+
 // ── January launch offer (owner, approved for launch 31 Dec 2026) ─────────────────────────────
 
 /**
@@ -380,11 +392,18 @@ export function joiningPriceRisesOn(step: JoiningPriceStep): string {
 
 /**
  * The Israel day that sets a studio's joining price: the day its free trial started, for its first
- * plan; the day it pays, for a studio coming back after a plan it had before.
+ * plan; the day it pays, for a studio coming back after a plan it had before. A studio given more
+ * free time (platform_set_free_until) goes by the trial end it signed up with.
  */
-export function joiningPriceDay(s: { today: string; trialEndsAt: string | null; hadPlanBefore: boolean }): string {
-  if (s.hadPlanBefore || !s.trialEndsAt) return s.today;
-  const trialEnd = new Date(Date.parse(s.trialEndsAt));
+export function joiningPriceDay(s: {
+  today: string;
+  trialEndsAt: string | null;
+  signupTrialEndsAt?: string | null;
+  hadPlanBefore: boolean;
+}): string {
+  const signupEnd = s.signupTrialEndsAt ?? s.trialEndsAt;
+  if (s.hadPlanBefore || !signupEnd) return s.today;
+  const trialEnd = new Date(Date.parse(signupEnd));
   const start = new Date(trialEnd.getTime() - PLATFORM_TRIAL_DAYS * 86_400_000);
   const startDay = studioDayOf(start);
   return startDay < s.today ? startDay : s.today;
@@ -443,6 +462,7 @@ export function studioJoiningPrice(
   s: {
     today: string;
     trialEndsAt: string | null;
+    signupTrialEndsAt?: string | null;
     hadPlanBefore: boolean;
     monthlyAmountAgorot: number | null;
     joiningPriceUntil: string | null;
