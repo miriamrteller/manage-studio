@@ -1,6 +1,16 @@
 import { supabase } from '@/lib/supabase';
 import type { LeadChannel } from '@shared/leadChannels';
-import { cleanSourceName, isLeadChannel, type CameFrom, type SentBy } from '@shared/clientSources';
+import {
+  cleanSourceName,
+  clientColumnsFor,
+  hasCameFrom,
+  isLeadChannel,
+  type CameFrom,
+  type ClientCameFromColumns,
+  type SentBy,
+} from '@shared/clientSources';
+import type { Json } from '@shared/database.types';
+import type { CameFromValue } from './cameFromValue';
 
 /** A row of client_sources: the studio's own name, or a ready-made channel it hid. */
 export interface ClientSourceRow {
@@ -97,14 +107,57 @@ export const ClientSourceService = {
   async saveForClient(personId: string, cameFrom: CameFrom, sentBy: SentBy): Promise<void> {
     const { error } = await supabase
       .from('people')
-      .update({
-        came_from_channel: cameFrom.source_id ? null : cameFrom.channel,
-        came_from_source_id: cameFrom.source_id,
-        referred_by_person_id: sentBy.person_id,
-        referred_by_name: sentBy.person_id ? null : sentBy.name?.trim() || null,
-      })
+      .update(clientColumnsFor(cameFrom, sentBy))
       .eq('id', personId);
     if (error) throw error;
+  },
+
+  /**
+   * The answer ready to save: a new source typed but not yet added with "Add" is added to the
+   * studio's list first, so pressing Save never drops it.
+   */
+  async settle(tenantId: string, value: CameFromValue): Promise<CameFromValue> {
+    if (value.typedSource === undefined) return value;
+    const { typedSource, ...rest } = value;
+    if (!cleanSourceName(typedSource)) return rest;
+    const row = await this.addName(tenantId, typedSource, await this.list(tenantId));
+    return { ...rest, cameFrom: { channel: null, source_id: row.id } };
+  },
+
+  /** What a new client is saved with, or null when the studio left it empty. */
+  async columnsForNewClient(tenantId: string, value: CameFromValue): Promise<ClientCameFromColumns | null> {
+    const settled = await this.settle(tenantId, value);
+    const columns = clientColumnsFor(settled.cameFrom, settled.sentBy);
+    return hasCameFrom(columns) ? columns : null;
+  },
+
+  /** A client the studio already has: fills what is still empty on their page, never replaces it. */
+  async fillForClient(personId: string, columns: ClientCameFromColumns): Promise<void> {
+    const { error } = await supabase.rpc('fill_client_came_from', {
+      p_person_id: personId,
+      p_came_from: columns as unknown as Json,
+    });
+    if (error) throw error;
+  },
+
+  /** The client a booking the studio just made is for (they may be new). */
+  async fillForBooking(engagementId: string, columns: ClientCameFromColumns): Promise<void> {
+    const { data, error } = await supabase.from('engagements').select('person_id').eq('id', engagementId).single();
+    if (error) throw error;
+    if (data.person_id) await this.fillForClient(data.person_id, columns);
+  },
+
+  /** The studio's client with this email, if there is one, with where they came from. */
+  async clientWithEmail(tenantId: string, email: string): Promise<(ClientCameFrom & { id: string; name: string }) | null> {
+    const { data, error } = await supabase
+      .from('people')
+      .select('id, name')
+      .eq('tenant_id', tenantId)
+      .ilike('email', email.trim().replace(/[\\%_]/g, '\\$&'))
+      .limit(1);
+    if (error) throw error;
+    const found = data?.[0];
+    return found ? { id: found.id, name: found.name, ...(await this.getForClient(found.id)) } : null;
   },
 
   /** The clients this client sent to the studio, newest first. */

@@ -103,6 +103,30 @@ async function expectNoCrash(page: Page): Promise<void> {
   }
 }
 
+/**
+ * Words never stick out of their button (daily tester, 29 Dec 2026: Diary > Move times were
+ * wider than their buttons, because the grid counted columns by the screen, not its box).
+ * Measures the text itself, so hit-area extensions and screen-reader text don't count.
+ */
+async function expectTextFitsButtons(page: Page, where: string): Promise<void> {
+  const sticking = await page.evaluate(() =>
+    [...document.querySelectorAll('main button, main [role="tab"], main a[role="button"]')]
+      .filter((el) => {
+        const box = el.getBoundingClientRect();
+        if (!box.width || !box.height || getComputedStyle(el).visibility === 'hidden') return false;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const text = [...range.getClientRects()].filter((r) => r.width > 0);
+        if (!text.length) return false;
+        const left = Math.min(...text.map((r) => r.left));
+        const right = Math.max(...text.map((r) => r.right));
+        return left < box.left - 1 || right > box.right + 1;
+      })
+      .map((el) => `"${(el.textContent ?? '').trim().slice(0, 40)}"`),
+  );
+  expect(sticking, `${where}: text sticks out of its button`).toEqual([]);
+}
+
 async function settle(page: Page, timeout = 10_000): Promise<void> {
   await page.waitForLoadState('networkidle', { timeout }).catch(() => {});
 }
@@ -238,6 +262,7 @@ test.describe('Every page, every kind of studio', () => {
           await openSignedIn(page, `http://${host}${path}`);
           await expectNoCrash(page);
           expect(state.problems, `${studio.subdomain} ${path}`).toEqual([]);
+          await expectTextFitsButtons(page, `${studio.subdomain} ${path}`);
           await openEveryForm(page, state, path);
           await page.context().close();
         });

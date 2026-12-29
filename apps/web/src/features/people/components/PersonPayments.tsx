@@ -36,8 +36,8 @@ export function PersonPayments({
   onRefunded,
 }: {
   client: { id: string; email: string | null };
-  /** Whose "No receipts sent, and no sign-in" tick it is, and whether it is on. */
-  noReceipts: { personId: string; on: boolean };
+  /** Whose "No receipts sent, and no sign-in" tick it is, and whether it is on. Null until that is known. */
+  noReceipts: { personId: string; on: boolean } | null;
   payments: StudentPayment[];
   importedIncome: StudentImportedIncome[];
   loading: boolean;
@@ -157,8 +157,8 @@ export function PersonPayments({
         </div>
       )}
       {/* Who gets them is chosen where they are made and sent (owner, 29 Dec 2026). */}
-      <NoReceiptsTick target={{ personId: noReceipts.personId }} on={noReceipts.on} />
-      <ClientReceiptEmailChoice personId={noReceipts.personId} hidden={noReceipts.on} />
+      {noReceipts && <NoReceiptsTick target={{ personId: noReceipts.personId }} on={noReceipts.on} />}
+      {noReceipts && <ClientReceiptEmailChoice personId={noReceipts.personId} hidden={noReceipts.on} />}
     </section>
   );
 }

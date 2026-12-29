@@ -421,7 +421,7 @@ export function BookingCalendar({
         ) : daySlots.length === 0 ? (
           <p className="text-sm text-gray-500">{t('scheduling.book.no_slots')}</p>
         ) : (
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
             {daySlots.map((s) => {
               const selected = selectedSlot?.starts_at === s.starts_at;
               return (

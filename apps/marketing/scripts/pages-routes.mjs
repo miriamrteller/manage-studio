@@ -8,7 +8,9 @@
 // https://developers.cloudflare.com/pages/configuration/serving-pages/
 //   /file        200 from file.html          /file.html, /file/   → redirect /file
 //   /folder/     200 from folder/index.html  /folder, /folder/index.html → redirect /folder/
-//   _redirects entries are redirects. Anything else is a 404.
+//   _redirects entries are redirects. Anything else is a 404 here, so the check reports it.
+//   (Live, the nearest 404.html above the address answers with a real 404: public/try/ has one.
+//   Elsewhere there is none, and Pages answers with the home page.)
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 

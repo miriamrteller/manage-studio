@@ -13,6 +13,8 @@ import type { SelectStudentFormState, SharedAgeAlertProps } from './types';
 import { friendlyError } from '@/lib/userError';
 import { PasteMessage, useFilledFromMessage } from '@/features/paste-message/PasteMessage';
 import type { MessageReading } from '@shared/messageReading';
+import { NewClientCameFrom } from '@/features/client-sources/NewClientCameFrom';
+import type { CameFromValue } from '@/features/client-sources/cameFromValue';
 
 /** An adult enrolling themselves (asks for a guardian if the date of birth shows under 18). */
 export function NewAdultForm({
@@ -49,6 +51,7 @@ export function NewAdultForm({
     email?: string;
     phone?: string;
     date_of_birth?: string;
+    came_from?: CameFromValue;
   }) => Promise<void>;
   onCreateMinorWithGuardian: (fields: {
     student_name: string;
@@ -56,6 +59,7 @@ export function NewAdultForm({
     guardian_name: string;
     guardian_email?: string;
     guardian_phone?: string;
+    came_from?: CameFromValue;
   }) => Promise<void>;
   onBack: () => void;
   onCancel?: () => void;
@@ -79,6 +83,8 @@ export function NewAdultForm({
     setGuardianEmail,
     guardianPhone,
     setGuardianPhone,
+    cameFrom,
+    setCameFrom,
   } = fields;
   const { error, setError, isSubmitting, setIsSubmitting, setForceExistingEmailPrompt } = formState;
 
@@ -128,6 +134,7 @@ export function NewAdultForm({
               guardian_name: guardianName,
               guardian_email: guardianEmail || undefined,
               guardian_phone: guardianPhone || undefined,
+              ...(mode === 'admin' ? { came_from: cameFrom } : {}),
             });
             return;
           }
@@ -136,6 +143,7 @@ export function NewAdultForm({
             email: adultEmail || undefined,
             phone: adultPhone || undefined,
             date_of_birth: adultDob || undefined,
+            ...(mode === 'admin' ? { came_from: cameFrom } : {}),
           });
         } catch (err) {
           if (isExistingEmailError(err)) {
@@ -262,6 +270,9 @@ export function NewAdultForm({
             placeholder={t('form.person.phone')}
           />
         </fieldset>
+      )}
+      {mode === 'admin' && (
+        <NewClientCameFrom email={adultNeedsGuardian ? guardianEmail : adultEmail} value={cameFrom} onChange={setCameFrom} sideBySide />
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex gap-2">
