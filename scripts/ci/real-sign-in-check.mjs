@@ -17,6 +17,7 @@
 // code, link or key: only "ok <step>" lines, and a masked reason when a step fails.
 //
 //   API_URL=… ANON_KEY=… SERVICE_ROLE_KEY=… node scripts/ci/real-sign-in-check.mjs
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash, randomBytes } from 'node:crypto';
 
@@ -170,6 +171,35 @@ await step('set up: studio admin and client logins', async () => {
 });
 await signInAllWays('studio admin', adminEmail, studioId, 'tenant_admin');
 await signInAllWays('client', clientEmail, studioId);
+
+// The screens read a child's receipt language through the family account to the parent, in one read
+// with two joins (RECEIPT_LANGUAGE_CLIENT_COLUMNS). A join named wrongly would leave the receipt box
+// empty, and no unit test can see that, so it is read here as the admin, row security on.
+await step('studio admin: a child’s receipt language comes from the parent', async () => {
+  const source = readFileSync(new URL('../../packages/shared/src/receiptLanguage.ts', import.meta.url), 'utf8');
+  const columns = source.match(/RECEIPT_LANGUAGE_CLIENT_COLUMNS =\s*'([^']+)'/)?.[1];
+  if (!columns) throw new Error('the columns were not found');
+  const c = anon();
+  const { error: signIn } = await c.auth.signInWithPassword({ email: adminEmail, password: PASSWORD });
+  if (signIn) throw new Error(signIn.message);
+  const { data: account, error: accountError } = await service.from('accounts').select('id, person_id').eq('tenant_id', studioId).limit(1).single();
+  if (accountError) throw new Error(accountError.message);
+  const { data: child, error: childError } = await service.from('people')
+    .insert({ tenant_id: studioId, name: `Child ${stamp}`, account_id: account.id }).select('id').single();
+  if (childError) throw new Error(childError.message);
+  const { error: chosen } = await c.from('people').update({ receipt_language: 'en' }).eq('id', account.person_id);
+  if (chosen) throw new Error(chosen.message);
+  const { data, error } = await c.from('people').select(columns).eq('id', child.id).single();
+  if (error) throw new Error(error.message);
+  if (data.account?.holder?.receipt_language !== 'en') throw new Error('the parent’s choice was not read');
+  for (const read of [
+    c.from('payments').select(`id, person:people!payments_person_id_fkey(id, ${columns})`).limit(1),
+    c.from('imported_income').select(`id, person:people!imported_income_person_id_fkey(id, ${columns})`).limit(1),
+  ]) {
+    const { error: joined } = await read;
+    if (joined) throw new Error(joined.message);
+  }
+});
 
 // A new studio owner signs up (the self-serve way), gets the studio, and signs back in.
 const ownerEmail = `owner-${stamp}@signin-check.test`;

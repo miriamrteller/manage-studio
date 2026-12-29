@@ -56,6 +56,8 @@ export type ReceiptRefusal =
   | 'not_unsure'
   /** The studio ticked "No receipts sent, and no sign-in, for this client": it can be made and opened, never sent. */
   | 'no_receipts_for_client'
+  /** From the studio's old system and marked "Don't send this receipt to the client". */
+  | 'marked_not_to_send'
   | 'not_sent';
 
 export interface ReceiptQueueRow {

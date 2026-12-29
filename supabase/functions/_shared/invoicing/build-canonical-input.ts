@@ -3,7 +3,7 @@ import type { CanonicalDocumentInput, DocumentKind } from "./types.ts";
 import { InvoicingProviderError } from "./types.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
 import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../email-dist/receiptLanguage.js";
-import { getsNoReceipts } from "../no-receipts.ts";
+import { getsNoReceipts, receiptLanguageChoiceOf } from "../no-receipts.ts";
 import { paymentCommentFacts, type QuoteForComment, receiptComment, typedWhatFor } from "../email-dist/receiptComment.js";
 import { isImportedPayment } from "../email-dist/importedReceipts.js";
 import { isPaymentMethod } from "../email-dist/paymentMethods.js";
@@ -61,9 +61,12 @@ async function saleComment(
 ): Promise<string> {
   const own = row.document_comment?.trim();
   if (own) return own;
+  // A receipt is final: with a detail that couldn't be read, it is tried again rather than made without it.
+  const notRead = (table: string) => new InvoicingProviderError(`Receipt comment: ${table} could not be read`, { retryable: true });
   const one = async (table: string, columns: string, column: string, value: string | null | undefined) => {
     if (!value) return null;
-    const { data } = await service.from(table).select(columns).eq("tenant_id", row.tenant_id).eq(column, value).limit(1).maybeSingle();
+    const { data, error } = await service.from(table).select(columns).eq("tenant_id", row.tenant_id).eq(column, value).limit(1).maybeSingle();
+    if (error) throw notRead(table);
     return data as Record<string, unknown> | null;
   };
   const imported = isImportedPayment(row);
@@ -78,7 +81,10 @@ async function saleComment(
     one("engagements", "offering_id, booked_starts_at", "id", engagementId),
     engagementId
       ? service.from("quotes").select("title, shoot_date, notes, status, created_at").eq("tenant_id", row.tenant_id).eq("engagement_id", engagementId)
-        .then(({ data }) => (data ?? []) as QuoteForComment[])
+        .then(({ data, error }) => {
+          if (error) throw notRead("quotes");
+          return (data ?? []) as QuoteForComment[];
+        })
       : [],
     one("job_details", "location", "engagement_id", engagementId),
   ]);
@@ -181,7 +187,7 @@ export async function buildCanonicalDocumentInput(
       (original?.external_document_id as string | null) ?? undefined;
   }
 
-  const language = receiptLanguage(tenant as { country?: string | null });
+  const language = receiptLanguage(tenant as Record<string, unknown>, { receipt_language: await receiptLanguageChoiceOf(service, row.person_id) });
   return {
     tenantId: row.tenant_id,
     paymentId: row.id,

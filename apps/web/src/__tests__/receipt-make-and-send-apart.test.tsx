@@ -1,11 +1,11 @@
 /**
  * "The create and send must be separate" (owner, 29 Dec 2026): Make receipt makes the receipt and
- * sends nothing; Send receipt shows only once there is one. The box calls the document what was
+ * sends nothing; the send buttons wait, greyed, until there is one. The box calls the document what was
  * issued, and never says "not sent yet" about one from before sends were written down.
  * Run: pnpm -C apps/web test receipt-make-and-send-apart.test.tsx
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 import { receiptNotSentIsKnown, receiptWord } from '@shared/paymentReceipt';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
@@ -17,7 +17,7 @@ vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => (
 const db = vi.hoisted(() => ({ row: {} as Record<string, unknown>, calls: [] as Array<Record<string, unknown>>, updates: [] as Array<Record<string, unknown>> }));
 vi.mock('@/lib/supabase', () => {
   const chain: Record<string, unknown> = {};
-  for (const m of ['select', 'eq']) chain[m] = () => chain;
+  for (const m of ['select', 'eq', 'order', 'limit']) chain[m] = () => chain;
   chain.update = (payload: Record<string, unknown>) => {
     db.updates.push(payload);
     db.row = { ...db.row, person: { ...(db.row.person as object), ...payload } };
@@ -62,7 +62,10 @@ describe('one press makes it, and sending is a press of its own', () => {
   it('Make receipt makes it and sends nothing; only then can it be opened or sent', async () => {
     show();
     const make = await screen.findByRole('button', { name: 'Make receipt' });
-    expect(screen.queryByRole('button', { name: /send/i })).toBeNull();
+    // The three are in view, and wait for it.
+    const waiting = within(screen.getByTestId('send-choices-waiting')).getAllByRole('button');
+    expect(waiting.map((b) => b.textContent)).toEqual(['Send to me', 'Send to client', 'Send to both']);
+    for (const b of waiting) expect(b).toBeDisabled();
     // Bug (owner, 29 Dec 2026): "the make receipt button needs to be pressed twice". One press makes
     // it; pressed again meanwhile, still one receipt.
     fireEvent.click(make);
@@ -70,8 +73,9 @@ describe('one press makes it, and sending is a press of its own', () => {
     expect(await screen.findByRole('button', { name: 'Open receipt' })).toBeInTheDocument();
     expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later' }]);
     expect(screen.getByText(/not sent yet/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Send receipt' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    // Pressed twice at once, it is sent once.
+    fireEvent.click(screen.getByRole('button', { name: 'Send to client' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send to client' }));
     await waitFor(() => expect(db.calls).toHaveLength(2));
     expect(db.calls[1]).toEqual({ action: 'send', payment_id: 'p1', to_client: true, to_studio: false });
   });
@@ -95,12 +99,10 @@ describe('one press makes it, and sending is a press of its own', () => {
     show();
     expect(await screen.findByRole('button', { name: 'Open receipt' })).toBeInTheDocument();
     // Send can only email it to the studio itself.
-    fireEvent.click(screen.getByRole('button', { name: 'Send receipt' }));
-    const client = screen.getByRole('checkbox', { name: /Email to client/ });
-    expect(client).toBeDisabled();
-    expect(client).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Send to client' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send to both' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: /whatsapp/i })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send to me' }));
     await waitFor(() => expect(db.calls).toEqual([{ action: 'send', payment_id: 'p1', to_client: false, to_studio: true }]));
     expect(screen.getByText(/not sent, this client isn't sent receipts/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
@@ -111,7 +113,7 @@ describe('one press makes it, and sending is a press of its own', () => {
     await setLanguage('he');
     show();
     expect(await screen.findByRole('button', { name: 'הפקת קבלה' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /שליחה|שליחת/ })).toBeNull();
+    for (const b of screen.getAllByRole('button', { name: /שליחה/ })) expect(b).toBeDisabled();
   });
 });
 
@@ -121,7 +123,7 @@ describe('the words follow what was issued', () => {
     const en = show();
     expect(await screen.findByText('Invoice 2051')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open invoice' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Send again' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send to client again' })).toBeInTheDocument();
     en.unmount();
     await setLanguage('he');
     show();

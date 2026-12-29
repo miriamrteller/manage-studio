@@ -11,6 +11,8 @@ import { queryKeys } from '@/lib/queryKeys';
 import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
 import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { PersonName } from '@/features/people/components/PersonName';
+import { DontSendTick } from '@/features/receipts/DontSendTick';
+import { SendChoicesWaiting } from '@/features/receipts/SendChoices';
 import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
 import { WhyNoReceipt } from '@/features/receipts/WhyNoReceipt';
@@ -21,6 +23,7 @@ import {
   ImportedReceiptsService,
   importedRowMethod,
   importedRowNoReceipts,
+  importedRowNotSent,
   importedRowNeeds,
   prefilledEmail,
   type ClientContact,
@@ -35,8 +38,8 @@ export interface RowState {
   needs: RowNeed[];
   /** Saves an email still being typed. False when it can't be (then no receipt is made). */
   save: () => Promise<boolean>;
-  /** The comment its receipt is made with, as shown. */
-  comment: string;
+  /** The comment typed for its receipt; left out while the wording it starts with is untouched. */
+  comment?: string;
 }
 
 /** The field that fills in what is missing. */
@@ -97,7 +100,7 @@ export function ImportedReceiptRow({
   const [email, setEmail] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
   const { startWith } = useReceiptCommentStart();
-  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
+  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date }, row.person);
 
   const refresh = () =>
     Promise.all(
@@ -135,7 +138,7 @@ export function ImportedReceiptRow({
 
   const saveEmail = email?.save;
   const saveComment = comment?.save;
-  const commentText = comment?.text ?? (row.receipt_comment || startComment);
+  const commentText = comment ? comment.own : row.receipt_comment || undefined;
   const tell = useRef(onState);
   tell.current = onState;
   useEffect(() => {
@@ -265,6 +268,9 @@ export function ImportedReceiptRow({
           onState={setComment}
         />
       )}
+
+      {!receiptsOff && !importedRowNoReceipts(row) && <DontSendTick incomeIds={[row.id]} on={importedRowNotSent(row)} disabled={busy} />}
+      {!receiptsOff && <SendChoicesWaiting notToClient={importedRowNoReceipts(row)} />}
 
       {refusal && (
         <p className="text-destructive" role="alert">

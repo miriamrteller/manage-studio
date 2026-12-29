@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { RECEIPT_COMMENT_PARTS, receiptComment, type ReceiptCommentPart } from '@shared/receiptComment';
+import { LIVE_LANGUAGES, type Language } from '@shared/i18n/languages';
 import { receiptLanguage } from '@shared/receiptLanguage';
 import { useLanguagesLoaded } from '@/i18n/useLanguagesLoaded';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
@@ -38,6 +39,10 @@ export function ReceiptSettings() {
   };
   const shown = (key: keyof Settings) => (change.isPending && change.variables?.next[key] !== undefined ? change.variables.next[key] : s?.[key]);
   const parts = (shown('commentParts') as ReceiptCommentPart[] | undefined) ?? [];
+  /** Chosen, or the one receipts are made in until then: Hebrew in Israel. That one is listed first. */
+  const starts = receiptLanguage({ country: tenant?.country });
+  const language = receiptLanguage({ country: tenant?.country, receipt_language: shown('language') as Language | null | undefined });
+  const languages = [starts, ...LIVE_LANGUAGES.filter((l) => l !== starts)];
   const possible = receiptForManualPaymentPossible(tenant?.invoicing_provider);
 
   return (
@@ -103,7 +108,19 @@ export function ReceiptSettings() {
             <TestEmail />
           </fieldset>
 
-          <CommentParts parts={parts} busy={change.isPending} onChange={(next) => set({ commentParts: next })} />
+          <fieldset className="space-y-2 rounded border p-4" disabled={change.isPending} data-testid="receipt-language">
+            <legend className="px-1 font-semibold">{t('finance.receipt_settings.language')}</legend>
+            {languages.map((l) => (
+              <label key={l} className="flex items-center gap-2 text-sm">
+                <input type="radio" name={`${whenId}-language`} checked={language === l} onChange={() => set({ language: l })} />
+                {t(`settings.hub.language_${l}`)}
+              </label>
+            ))}
+            <p className="text-sm text-gray-600">{t('finance.receipt_settings.language_hint')}</p>
+            <p className="text-xs text-gray-600">{t('finance.receipt_settings.language_each')}</p>
+          </fieldset>
+
+          <CommentParts parts={parts} language={language} busy={change.isPending} onChange={(next) => set({ commentParts: next })} />
 
           {saved.node}
           {change.isError && (
@@ -160,12 +177,9 @@ function TestEmail() {
 }
 
 /** "What the comment says": the details it starts with, and how a receipt would read. */
-function CommentParts({ parts, busy, onChange }: { parts: ReceiptCommentPart[]; busy: boolean; onChange: (parts: ReceiptCommentPart[]) => void }) {
+function CommentParts({ parts, language, busy, onChange }: { parts: ReceiptCommentPart[]; language: Language; busy: boolean; onChange: (parts: ReceiptCommentPart[]) => void }) {
   const { t } = useTranslation();
-  const tenant = useTenant();
-  // In the language this studio's receipts are made in, with made-up details.
-  const language = receiptLanguage(tenant);
-  // Often another language than the screen's: its words load on their own.
+  // In the language receipts are made in, with made-up details. Often another language than the screen's: its words load on their own.
   const wordsLoaded = useLanguagesLoaded([language]);
   const made = (key: string) => t(`finance.receipt_settings.example_details.${key}`, { lng: language });
   const example = receiptComment(

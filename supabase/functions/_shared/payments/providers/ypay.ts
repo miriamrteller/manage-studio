@@ -50,10 +50,10 @@ function resolveAppUrl(path: string): string {
 }
 
 /** tenants.ypay_document_type (108 receipt / 109 invoice-receipt); null when unreadable → 109. */
-async function loadTenantReceipt(service: SupabaseClient, tenantId: string): Promise<{ documentType: number | null; language: Language }> {
+async function loadTenantReceipt(service: SupabaseClient, tenantId: string, clientLanguage: string | null): Promise<{ documentType: number | null; language: Language }> {
   const { data } = await service.from("tenants").select(`ypay_document_type, ${RECEIPT_LANGUAGE_COLUMNS}`).eq("id", tenantId).maybeSingle();
-  const row = data as { ypay_document_type?: number | string | null; country?: string | null } | null;
-  return { documentType: row?.ypay_document_type == null ? null : Number(row.ypay_document_type), language: receiptLanguage(row) };
+  const row = data as { ypay_document_type?: number | string | null; country?: string | null; receipt_language?: string | null } | null;
+  return { documentType: row?.ypay_document_type == null ? null : Number(row.ypay_document_type), language: receiptLanguage(row, { receipt_language: clientLanguage }) };
 }
 
 export class YpayPaymentProvider implements PaymentProvider {
@@ -72,7 +72,7 @@ export class YpayPaymentProvider implements PaymentProvider {
     const credentials = await getYpayCredentials(this.service, metadata.tenant_id);
     const token = await getYpayAccessToken(this.service, metadata.tenant_id, credentials);
     const customer = await resolveYpayCustomer(this.service, metadata.billing_account_id);
-    const tenant = await loadTenantReceipt(this.service, metadata.tenant_id);
+    const tenant = await loadTenantReceipt(this.service, metadata.tenant_id, customer.receiptLanguage);
     const docType = ypayDocTypeFor(tenant.documentType);
 
     // chargeIdentifier must be unique per charge (YPay error 4001 otherwise).
