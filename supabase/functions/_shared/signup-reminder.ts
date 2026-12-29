@@ -109,6 +109,13 @@ async function studioOwners(service: SupabaseClient, emails: string[]): Promise<
   return new Set(((data ?? []) as Array<{ email: string | null }>).map((p) => (p.email ?? "").trim().toLowerCase()));
 }
 
+/** Emails with a founder place still open: their price is another one, so the public price would be wrong. */
+async function founderPlaces(service: SupabaseClient, emails: string[]): Promise<Set<string>> {
+  const { data, error } = await service.from("platform_private_codes").select("email").in("email", emails).is("ended_at", null);
+  if (error) throw error;
+  return new Set(((data ?? []) as Array<{ email: string }>).map((p) => p.email.trim().toLowerCase()));
+}
+
 /** Daily: each lead the reminder is due for, once ever. */
 export async function runSignupReminders(service: SupabaseClient, deps: SignupReminderDeps): Promise<{ sent: number; failed: number }> {
   const now = deps.now?.() ?? new Date();
@@ -164,6 +171,7 @@ export async function runSignupReminders(service: SupabaseClient, deps: SignupRe
   // The latest answer decides: a stop after the tick means nothing is sent.
   const agreed = await leadsWhoAgreedToNews(service, hq.id, emails);
   const owners = await studioOwners(service, emails);
+  const founders = await founderPlaces(service, emails);
 
   const address = (hq.legal_profile as { address?: unknown } | null)?.address;
   const sender = {
@@ -173,7 +181,7 @@ export async function runSignupReminders(service: SupabaseClient, deps: SignupRe
   };
   for (const lead of open) {
     const email = (lead.email as string).trim().toLowerCase();
-    if (!agreed.has(email) || owners.has(email)) continue;
+    if (!agreed.has(email) || owners.has(email) || founders.has(email)) continue;
     const language = languageOf(lead.language ?? hq.language_default);
     let message: { subject: string; html: string };
     try {

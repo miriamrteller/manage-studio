@@ -136,6 +136,19 @@
         "a_client": "לקוח/ה",
         "cancelled_subject": "{client} ביטל/ה %appointment%",
         "cancelled_body": "{client} ביטל/ה את %the_appointment%{what}.\nהמועד שבוטל: {when}\n\nהתשלום לא השתנה. אם צריך החזר, אפשר לעשות אותו מהתשלום.",
+        "cancelled_body_refunded": "{client} ביטל/ה את %the_appointment%{what}.\nהמועד שבוטל: {when}\n\nהביטול נעשה בזמן, ולכן {amount} הוחזרו אוטומטית. אין צורך לעשות דבר.",
+        "cancelled_body_refund_yours": "{client} ביטל/ה את %the_appointment%{what}.\nהמועד שבוטל: {when}\n\nהביטול נעשה בזמן, ולפי הגדרות ההזמנות שלכם הכסף מוחזר, אבל לא הצלחנו להחזיר {amount} אוטומטית. אפשר להחזיר מהתשלום, או בדרך שבה שילמו לכם.",
+        "late_payment_subject": "לגבי ההזמנה שלכם ב{studio}",
+        "late_payment_body": "התשלום שלכם הגיע אחרי שהפסקנו לשמור את {when}, והשעה הזו כבר נתפסה.",
+        "late_payment_returned": "החזרנו לכם {amount} באותה דרך ששילמתם. ייתכן שיעברו כמה ימי עסקים עד שזה יופיע.",
+        "late_payment_return_coming": "{studio} יחזירו לכם {amount}.",
+        "late_payment_pick": "אפשר לבחור שעה אחרת כאן:\n{url}",
+        "late_payment_studio_subject": "תשלום הגיע אחרי שהשעה נתפסה: {client}",
+        "late_payment_studio_body": "{client} שילם/ה{what} אחרי שהשעה שוחררה, ומישהו אחר כבר תפס אותה.\nהשעה הייתה: {when}\n\n{amount} הוחזרו אוטומטית, ושלחנו מייל עם קישור לבחירת שעה אחרת.",
+        "late_payment_studio_body_yours": "{client} שילם/ה{what} אחרי שהשעה שוחררה, ומישהו אחר כבר תפס אותה.\nהשעה הייתה: {when}\n\nלא הצלחנו להחזיר {amount} אוטומטית. אפשר להחזיר מהתשלום.",
+        "free_again_subject": "אפשר לקבוע שעה חדשה ב{studio}, בחינם",
+        "free_again_body": "הנה קוד להזמנה אחת בחינם של {service}: {code}\nהקוד עובד פעם אחת, עם כתובת המייל הזו.",
+        "free_again_button": "אפשר לבחור שעה כאן:\n{url}",
         "moved_subject": "{client} הזיז/ה %appointment%",
         "moved_body": "{client} הזיז/ה את %the_appointment%{what}.\nהמועד החדש: {new}\nבמקום: {when}"
     },
@@ -601,6 +614,7 @@
         "plan_line_year": "מנוי OpalSwift שנתי",
         "plan_line_month": "מנוי OpalSwift חודשי",
         "plan_line": "מנוי OpalSwift",
+        "plan_line_less_call": "{plan}, פחות {amount} ששילמתם על שיחת ההקמה",
         "setup_line": "פגישת הקמה ו-30 ימי תמיכה במייל",
         "card_check_line": "בדיקת כרטיס (מוחזר מיד)",
         "help_part_cards": "עזרה בחלק אחד: קבלת תשלומים בכרטיס אשראי (30 דקות)",
@@ -617,6 +631,18 @@
             "why": "קיבלתם את המייל כי סימנתם \"שלחו לי במייל תזכורת, טיפים והצעות מ־OpalSwift\" באתר opalswift.com.",
             "stop": "להפסיק את המיילים האלה"
         },
+        "founder": {
+            "subject": "מקום המייסדים שלכם ב־OpalSwift",
+            "title": "יש לכם מקום מייסדים ב־OpalSwift",
+            "price": "{price} לחודש ב־3 החודשים הראשונים. כשבועיים לפני שהם נגמרים נשלח לכם מייל עם המחיר מאז והלאה: אף פעם לא יותר מהמחיר הרגיל, {normal} לחודש. או {year} לכל השנה הראשונה, בתשלום אחד.",
+            "call": "שיחת הקמה של 20 דקות, בחינם.",
+            "code": "הקוד שלכם",
+            "use_by": "אפשר להשתמש בו עד {day}, עם כתובת המייל הזו. לא צריך כרטיס אשראי כדי להתחיל.",
+            "button": "פתיחת הסטודיו שלי",
+            "contact": "שאלות? כתבו אל {email}.",
+            "stop": "להפסיק את המיילים האלה",
+            "hebrew_below": "עברית בהמשך ⬇"
+        },
         "trial": {
             "before_subject": "תקופת הניסיון החינם ב-OpalSwift נגמרת ב-{end}",
             "before_1": "שלום, תקופת הניסיון החינם של {name} ב-OpalSwift נגמרת ב-{end}.",
@@ -631,7 +657,8 @@
             "bookings_pause_subject": "הזמנות חדשות אונליין מושהות ב-{close}",
             "bookings_pause_1": "שלום, תקופת הניסיון החינם של {name} ב-OpalSwift הסתיימה ב-{end}.",
             "bookings_pause_2": "מ-{close} הלקוחות לא יוכלו להזמין אונליין עד שתבחרו מנוי. שום דבר לא נמחק, וקישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.",
-            "button": "בחירת מנוי"
+            "button": "בחירת מנוי",
+            "before_2_private_year": "כדי להמשיך, בחרו מנוי: {price} לחודש ב־3 החודשים הראשונים, ואחר כך לא יותר מהמחיר הרגיל, {monthly} לחודש (נשלח לכם את המחיר במייל כשבועיים מראש); או {founding} לכל השנה הראשונה בתשלום אחד, ואחר כך {yearTotal} לשנה."
         },
         "declined": {
             "subject": "לא הצלחנו לחייב את הכרטיס עבור מנוי OpalSwift",
@@ -649,8 +676,8 @@
             "button": "המנוי שלכם"
         },
         "joining_end": {
-            "subject": "הצעת ההשקה שלכם ב-OpalSwift לינואר מסתיימת ב-{date}",
-            "line": "שלום, 3 החודשים של {studio} בהצעת ההשקה של OpalSwift לינואר מסתיימים ב-{date}. מהתאריך הזה המנוי עובר למחיר הרגיל, {amount} לחודש{card}.",
+            "subject": "מחיר ההתחלה שלכם ב-OpalSwift מסתיים ב-{date}",
+            "line": "שלום, 3 החודשים הראשונים של {studio} במחיר ההתחלה מסתיימים ב-{date}. מהתאריך הזה המנוי עובר למחיר הרגיל, {amount} לחודש{card}.",
             "cancel": "אם אתם ממשיכים, אין צורך לעשות כלום. כדי לבטל, היכנסו להגדרות ← תשלומים ← המנוי שלכם ב-OpalSwift ולחצו על ביטול מנוי לפני {date}."
         }
     },

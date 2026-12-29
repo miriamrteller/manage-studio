@@ -372,6 +372,17 @@ export const baseRpcs: Record<string, RpcHandler> = {
           online_booking: (o.online_booking ?? true) !== false && priceDisplay !== 'on_request',
           price_display: priceDisplay,
           quote_request: o.quote_request ?? null,
+          booking_texts: o.booking_texts ?? null,
+          has_video_link: o.video_link != null,
+          release_unpaid: o.release_unpaid === true,
+          hold_expiry_mins: settings.hold_expiry_mins ?? null,
+          bookable_from: settings.bookable_from ?? null,
+          bookable_until: settings.bookable_until ?? null,
+          booking_closed:
+            settings.bookable_until != null &&
+            String(settings.bookable_until) < studioDate(new Date(Date.now() + Number(settings.advance_notice_hrs ?? 0) * 3_600_000)),
+          refund_on_client_cancel: settings.refund_on_client_cancel === true,
+          late_cancel_hours: settings.late_cancel_hours ?? null,
         };
       });
   },

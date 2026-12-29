@@ -9,8 +9,9 @@ import { functionError, type StudioSetupRequest } from '@/features/platform/serv
 import { SELF_SERVE_PATH, SELF_SERVE_SIGNUP_METADATA } from '@shared/selfServeSignup';
 import { signupAuthEmail } from '@/lib/studioAuthEmail';
 import { REAL_EMAIL_METADATA_KEY } from '@shared/studioLogin';
-import { SELF_SERVE_SIGNUP_OPEN } from '@shared/platformPlan';
+import { PRIVATE_OFFER_METADATA_KEY, SELF_SERVE_SIGNUP_OPEN } from '@shared/platformPlan';
 import { NEWS_CONSENT_PARAM } from '@shared/signupLead';
+import { rememberedPrivateCode } from '@/features/self-serve/privateOfferCode';
 import type { Language } from '@shared/i18n/languages';
 
 /**
@@ -100,6 +101,7 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
     if (error) throw error;
     return;
   }
+  const offerCode = rememberedPrivateCode();
   const { error } = await supabase.auth.signInWithOtp({
     email: authEmail,
     options: {
@@ -110,6 +112,7 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
         first_name: input.firstName.trim(),
         last_name: input.lastName.trim(),
         language: input.language,
+        ...(offerCode ? { [PRIVATE_OFFER_METADATA_KEY]: offerCode } : {}),
         ...(authEmail !== email ? { [REAL_EMAIL_METADATA_KEY]: email } : {}),
       },
       ...(input.captchaToken ? { captchaToken: input.captchaToken } : {}),
@@ -123,11 +126,15 @@ export type SelfServeStudioRequest = Omit<StudioSetupRequest, 'ownerEmail'> & {
   termsLanguage: Language;
   captchaToken?: string;
   checkUnavailable?: boolean;
+  /** A private offer code (privateOfferCode.ts). */
+  offerCode?: string;
 };
 
 export interface SelfServeStudioResult {
   tenantId: string;
   subdomain: string;
+  /** Only when the sign-up carried a private code: whether the studio got its offer. */
+  offerApplied?: boolean;
 }
 
 /** Creates the signed-in account's studio (provision-studio, action "self_serve"). */

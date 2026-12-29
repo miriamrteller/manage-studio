@@ -4,8 +4,9 @@ import { cn } from '@/lib/utils';
 import { localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE, addStudioDays, studioDate } from '@shared/studioTime';
 import { useAvailableSlots } from '../hooks/useAvailableSlots';
-import { useNextAvailableSlot } from '../hooks/useNextAvailableSlot';
+import { NEXT_SLOT_SEARCH_DAYS, useNextAvailableSlot } from '../hooks/useNextAvailableSlot';
 import type { AvailableSlot } from '../bookingService';
+import { NoTimesLeft } from './NoTimesLeft';
 
 /** Days shown at once: two weeks, fetched in one call. */
 export const SLOT_PICKER_DAYS = 14;
@@ -15,6 +16,9 @@ export interface SlotPickerProps {
   offeringId: string;
   selectedSlot: AvailableSlot | null;
   onSelectSlot: (slot: AvailableSlot) => void;
+  /** The studio's first and last bookable day: the days start and stop there. */
+  firstDay?: string | null;
+  lastDay?: string | null;
 }
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', {
@@ -35,10 +39,12 @@ function noonOf(isoDate: string): Date {
  * day's times. One call per two weeks, no calendar library. With nothing free in these two
  * weeks, it offers the first free time further on. Times are Israel time; works right to left.
  */
-export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot }: SlotPickerProps) {
+export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot, firstDay, lastDay }: SlotPickerProps) {
   const { t, i18n } = useTranslation();
   const locale = localeFor(i18n.language);
-  const today = studioDate();
+  const now = studioDate();
+  // Nothing before the first bookable day: the days begin there.
+  const today = firstDay && firstDay > now ? firstDay : now;
   // The two weeks shown and the day picked belong to the service they were picked for, so a
   // new service starts again from today. Worked out here, not reset from an effect: an effect
   // runs after the screen is drawn and would wipe a day tapped in between.
@@ -53,8 +59,9 @@ export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot }
   const setDay = (next: string | null) => setView((v) => ({ ...(v.offeringId === offeringId ? v : current), day: next }));
 
   const days = useMemo(
-    () => Array.from({ length: SLOT_PICKER_DAYS }, (_, i) => addStudioDays(windowStart, i)),
-    [windowStart],
+    () =>
+      Array.from({ length: SLOT_PICKER_DAYS }, (_, i) => addStudioDays(windowStart, i)).filter((d, i) => i === 0 || !lastDay || d <= lastDay),
+    [windowStart, lastDay],
   );
   const { data: slots = [], isLoading, isError, refetch } = useAvailableSlots(subdomain, offeringId, {
     startDate: days[0],
@@ -73,7 +80,7 @@ export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot }
   const firstFreeDay = days.find((d) => (byDay.get(d)?.length ?? 0) > 0) ?? null;
   // Nothing free in these two weeks: look further ahead, once.
   const lookAhead = !isLoading && !isError && firstFreeDay === null;
-  const { data: nextSlot, isLoading: nextLoading } = useNextAvailableSlot(subdomain, offeringId, lookAhead);
+  const { data: nextSlot, isLoading: nextLoading, isError: nextError } = useNextAvailableSlot(subdomain, offeringId, lookAhead);
   const nextDay = nextSlot ? studioDate(new Date(nextSlot.starts_at)) : null;
 
   // The chosen day, or the first day with free times.
@@ -89,6 +96,11 @@ export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot }
     day: 'numeric',
     month: 'long',
   });
+
+  // Every time up to the last bookable day was looked at, and none is free.
+  if (lastDay && lookAhead && !nextLoading && !nextError && !nextDay && lastDay <= addStudioDays(now, NEXT_SLOT_SEARCH_DAYS)) {
+    return <NoTimesLeft offeringId={offeringId} lastDay={lastDay} reason="taken" />;
+  }
 
   function jumpTo(isoDate: string) {
     setWindowStart(isoDate);
@@ -116,16 +128,18 @@ export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot }
                 {t('scheduling.book.earlier_days')}
               </button>
             )}
-            <button
-              type="button"
-              className="min-h-11 rounded-full border border-gray-300 bg-white px-3 text-sm"
-              onClick={() => {
-                setWindowStart(addStudioDays(windowStart, SLOT_PICKER_DAYS));
-                setDay(null);
-              }}
-            >
-              {t('scheduling.book.later_days')}
-            </button>
+            {!(lastDay && days[days.length - 1] >= lastDay) && (
+              <button
+                type="button"
+                className="min-h-11 rounded-full border border-gray-300 bg-white px-3 text-sm"
+                onClick={() => {
+                  setWindowStart(addStudioDays(windowStart, SLOT_PICKER_DAYS));
+                  setDay(null);
+                }}
+              >
+                {t('scheduling.book.later_days')}
+              </button>
+            )}
           </div>
         </div>
         <ul

@@ -17,6 +17,7 @@ import {
   establishSessionFromAuthCallback,
 } from '@/lib/authCallback';
 import { rememberSignupField } from '@/features/skins/wizardFields';
+import { rememberAccountPrivateCode, rememberPrivateCode } from '@/features/self-serve/privateOfferCode';
 import { OperatorOnboardingWizard } from '@/features/platform/components/OperatorOnboardingWizard';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
@@ -63,6 +64,7 @@ function SelfServeSignup() {
   useState(() => rememberSignupField(window.location.search));
   // The email they left on opalswift.com, taken out of the address before anything keeps it.
   const [websiteStart] = useState(takeWebsiteStart);
+  useState(() => rememberPrivateCode(window.location.search));
   const callbackUrl = useRef(captureAuthCallbackUrl());
   const [linkState, setLinkState] = useState<'none' | 'checking' | 'failed'>(
     hasAuthLinkParams(callbackUrl.current) ? 'checking' : 'none',
@@ -83,6 +85,9 @@ function SelfServeSignup() {
       cancelled = true;
     };
   }, [linkState]);
+
+  // The email link opened on another device: the code is on the account.
+  useEffect(() => rememberAccountPrivateCode(session?.user.user_metadata), [session]);
 
   if (created) return <StudioReady result={created.result} name={created.name} />;
 
@@ -289,6 +294,9 @@ function StudioReady({ result, name }: { result: SelfServeStudioResult; name: st
         {t('self_serve.created_body')}{' '}
         <span dir="ltr" className="font-mono">{address}</span>
       </p>
+      {result.offerApplied !== undefined && (
+        <p role="status">{t(result.offerApplied ? 'self_serve.offer_saved' : 'self_serve.offer_not_saved')}</p>
+      )}
       <LegalPackPanel tenantId={result.tenantId} mode="acknowledge" offerUploads />
 
       <div className="space-y-1">

@@ -177,7 +177,12 @@ export const RELEASES = [
     { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
     // Leads who agreed to news (owner yes, 29 Dec 2026): the Leads list says who did, and an
     // advertisement can go to them. For every studio at once: nothing they already send changes.
-    { id: 'lead_news', liveOn: '2026-12-30', gated: false },
+    { id: 'lead_news', liveOn: '2026-12-29', gated: false },
+    // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
+    // everyone"): a first and last bookable day, a video call link, a question when booking, names
+    // per language, letting an unpaid time go, free codes, codes for one email, and money back when
+    // a client cancels in time. Everything starts empty or off, so nothing studios rely on changes.
+    { id: 'booking_more', liveOn: '2026-12-31' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

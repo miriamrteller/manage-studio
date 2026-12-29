@@ -30,7 +30,7 @@ const tick = (n: number, at: string, over: Record<string, unknown> = {}) => ({
 function seed(leads: Rows, consent_records: Rows, more: Record<string, Rows> = {}) {
   const fake = makeFakeSupabase({
     tenants: [{ id: HQ, subdomain: 'hq', name: 'OpalSwift', language_default: 'en', contact_email: 'hello@opalswift.com', legal_profile: { address: 'Jerusalem' } }],
-    leads, consent_records, platform_hq_leads: [], user_profiles: [], notification_log: [], ...more,
+    leads, consent_records, platform_hq_leads: [], user_profiles: [], platform_private_codes: [], notification_log: [], ...more,
   } as Record<string, Rows>);
   const client = fake.client as unknown as { rpc: unknown; from: (t: string) => unknown };
   client.rpc = async () => ({ data: 'secret', error: null });
@@ -94,6 +94,14 @@ describe('who gets it', () => {
       { platform_hq_leads: [{ hq_tenant_id: HQ, lead_id: id(5), tenant_id: 's' }], user_profiles: [{ email: 'p6@example.com', role: ['tenant_admin'] }] },
     );
     expect((await run(fake)).sent).toEqual([]);
+  });
+
+  it('not someone with an open founder place, whose price is another one', async () => {
+    const at = '2026-12-29T10:00:00Z';
+    const fake = seed([lead(1), lead(2)], [tick(1, at), tick(2, at)], {
+      platform_private_codes: [{ email: 'p1@example.com', ended_at: null }, { email: 'p2@example.com', ended_at: at }],
+    });
+    expect((await run(fake)).sent.map((m) => m.to)).toEqual(['p2@example.com']);
   });
 
   it('waits for Shabbat to pass', async () => {

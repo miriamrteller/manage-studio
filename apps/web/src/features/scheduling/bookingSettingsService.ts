@@ -17,6 +17,11 @@ export interface BookingSettings {
   late_cancel_hours: number;
   /** When true, paid no-show / late cancel sets penalty_applied_at (S5). */
   retain_payment_on_penalty: boolean;
+  /** First and last day clients can book (Israel dates, both included); null = no limit. */
+  bookable_from: string | null;
+  bookable_until: string | null;
+  /** A client who cancels in time gets the money back on the card they paid with. */
+  refund_on_client_cancel: boolean;
 }
 
 export interface BookingHours {
@@ -38,6 +43,9 @@ export const DEFAULT_BOOKING_SETTINGS: BookingSettings = {
   is_booking_enabled: false,
   late_cancel_hours: 24,
   retain_payment_on_penalty: true,
+  bookable_from: null,
+  bookable_until: null,
+  refund_on_client_cancel: false,
 };
 
 /**
