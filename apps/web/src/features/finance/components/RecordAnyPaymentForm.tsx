@@ -11,7 +11,8 @@ import { useTenant } from '@/hooks/useTenant';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useRecordRequestKey } from '../hooks/useRecordRequestKey';
 import { KeptTyping } from '@/components/shared/KeptTyping';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import { recordMethodBody, type RecordMethod } from '@shared/paymentMethods';
+import { OwnWayOptions } from './OwnWayOptions';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { useLastManualMethod, useOpenItems, useStudioOfferings, type PayableItem } from '../hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
@@ -52,7 +53,7 @@ export function recordPaymentRequest(input: {
   payer: Payer;
   item: PayableItem | null;
   amountMinor: number;
-  method: ManualPaymentMethod;
+  method: RecordMethod;
   note: string;
   /** PayPal only: the reference the studio typed (optional). */
   reference?: string;
@@ -67,7 +68,7 @@ export function recordPaymentRequest(input: {
   requestKey?: string;
 }): { fn: 'record-payment' | 'record-job-payment'; body: Record<string, unknown> } {
   const shared: Record<string, unknown> = {
-    method: input.method,
+    ...recordMethodBody(input.method),
     ...(input.note.trim() ? { note: input.note.trim() } : {}),
     ...referenceBody(input.method, input.reference ?? ''),
     ...(input.paidOn && input.paidOn !== input.today ? { paid_on: input.paidOn } : {}),
@@ -124,7 +125,7 @@ export interface RecordPaymentPrefill {
   /** The exact open item (e.g. job:<request id>, first:<enrolment id>), from Owed to you. */
   itemKey?: string;
   amountMinor?: number | null;
-  method?: ManualPaymentMethod;
+  method?: RecordMethod;
   note?: string;
   paidOn?: string;
 }
@@ -167,7 +168,7 @@ export function RecordAnyPaymentForm({
   const [itemKey, setItemKey] = useState<string | null>(null);
   const prefillAmount = prefill?.amountMinor ? amountInputFromMinor(prefill.amountMinor) : null;
   const [amountText, setAmountText] = useState<string | null>(prefillAmount);
-  const [methodChoice, setMethodChoice] = useState<ManualPaymentMethod | null>(prefill?.method ?? null);
+  const [methodChoice, setMethodChoice] = useState<RecordMethod | null>(prefill?.method ?? null);
   const [paidOn, setPaidOn] = useState(prefill?.paidOn && prefill.paidOn <= today ? prefill.paidOn : today);
   const [note, setNote] = useState(prefill?.note ?? '');
   const [reference, setReference] = useState('');
@@ -218,7 +219,7 @@ export function RecordAnyPaymentForm({
   const afterPart = item?.kind === 'job' ? afterPartKey({ forWhat: item.forWhat }) : null;
   const afterPartText = afterPart ? t(afterPart) : null;
   const amountMinor = fullMinor != null ? paidAmountMinor(paidMode, fullMinor, partText) : parseAmountInput(shownAmount);
-  const method: ManualPaymentMethod =
+  const method: RecordMethod =
     methodChoice && methods.includes(methodChoice)
       ? methodChoice
       : lastMethod && methods.includes(lastMethod)
@@ -473,12 +474,13 @@ export function RecordAnyPaymentForm({
         <select
           className="mt-1 w-full rounded border border-border px-3 py-2"
           value={method}
-          onChange={(e) => setMethodChoice(e.target.value as ManualPaymentMethod)}
+          onChange={(e) => setMethodChoice(e.target.value as RecordMethod)}
         >
           <option value="cash">{t('finance.record_payment.cash')}</option>
           <option value="bank_transfer">{t('finance.record_payment.bank')}</option>
           {methods.includes('bit') && <option value="bit">{t('payment_methods.bit')}</option>}
           {methods.includes('paypal') && <option value="paypal">{t('payment_methods.paypal')}</option>}
+          <OwnWayOptions methods={methods} />
         </select>
       </label>
       {method === 'paypal' && <PayPalReferenceField value={reference} onChange={setReference} />}

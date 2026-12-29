@@ -11,8 +11,8 @@ import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
 import { buildEnrolmentPayUrl } from "../enrolment-pay-url.ts";
 import { buildClassDetailsForEmail } from "../build-enrolment-confirmation-payload.ts";
-import { payDirectHow } from "../photo-shop/pay-direct.ts";
-import { type PayDirectMethod, PROOF_METHODS } from "../email-dist/paymentMethods.js";
+import { payDirectHow, studioPayDirect } from "../photo-shop/pay-direct.ts";
+import { isOwnWayMethod, methodAsksForProof, type PayDirectMethod } from "../email-dist/paymentMethods.js";
 import { seedScope, type SeedTenant } from "../signed-template-seed.ts";
 import { buildClientEnrolThanksEmail, buildClientFormSignedEmail, buildClientProofThanksEmail, type EnrolPayStage } from "./copy.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
@@ -139,9 +139,11 @@ export async function thankClientForEnrolment(service: SupabaseClient, p: {
       personId: recipient.personId,
       tenantDefault: tenant.language_default as string | null,
     });
+    // A studio's own way: its name and its screenshot tick come from the studio's ways.
+    const ways = isOwnWayMethod(p.method) ? (await studioPayDirect(service, p.tenantId))?.ways ?? null : null;
     const stage: EnrolPayStage = p.proofSent
       ? "proof_sent"
-      : p.method && !PROOF_METHODS.includes(p.method)
+      : p.method && !methodAsksForProof(p.method, ways)
       ? "pay_studio"
       : "send_proof";
     const [details, studentName, pay] = await Promise.all([
@@ -163,7 +165,7 @@ export async function thankClientForEnrolment(service: SupabaseClient, p: {
       studentName,
       className: String(offering.name ?? ""),
       totalFormatted: money(p.amountMinor, p.currency, language),
-      payHow: p.method ? payDirectHow(language, [p.method]) : "",
+      payHow: p.method ? payDirectHow(language, [p.method], ways) : "",
       stage,
       classDetails: { day: details.day, time: details.time, startDate: details.startDate },
       payUrl: pay.paymentUrl,

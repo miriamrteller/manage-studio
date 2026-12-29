@@ -24,10 +24,14 @@ export interface PayWayTexts {
     cash_instructions?: string | null;
     accepts_cheque?: boolean | null;
     cheque_instructions?: string | null;
+    accepts_own?: boolean | null;
+    own_ways?: unknown;
 }
 export interface PayWayLine {
     method: PayDirectMethod;
     text: string | null;
+    /** A studio's own way only: the name it gave it ("Zelle"). */
+    name?: string;
 }
 export interface StudioPayText {
     ways: PayWayLine[];
