@@ -22,7 +22,7 @@ import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const src = join(root, 'apps/web/src');
+export const src = join(root, 'apps/web/src');
 
 /** The kinds of business Ask OpalSwift answers for, and their wording overlay. */
 const SKIN_OVERLAYS = { photographer: 'photographer', 'dance-studio': 'dance' };
@@ -74,7 +74,7 @@ function sourceFilesUnder(dir) {
   });
 }
 
-const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, (c) => ' '.repeat(c.length)).replace(/(^|[^:])\/\/.*$/gm, (c) => ' '.repeat(c.length));
+export const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, (c) => ' '.repeat(c.length)).replace(/(^|[^:])\/\/.*$/gm, (c) => ' '.repeat(c.length));
 
 /** Index just past a string or template literal starting at i. */
 function skipString(text, i) {
@@ -218,7 +218,7 @@ function barrelTargets(file, names) {
 }
 
 /** Imported names → files, for one source file. */
-function importsOf(file) {
+export function importsOf(file) {
   const text = read(file);
   const out = [];
   for (const m of text.matchAll(/import\s+(?:type\s+)?([\s\S]*?)\s+from\s+['"]([^'"]+)['"]/g)) {
@@ -267,7 +267,7 @@ function filesFrom(startFiles) {
 }
 
 /** Lazy page components in the router: component name → file. */
-function routerComponents(routerFile, router) {
+export function routerComponents(routerFile, router) {
   const lazyFiles = new Map();
   for (const m of router.matchAll(/const (\w+) = lazy\(\(\) => import\("([^"]+)"\)(?:\.then\(\(m\) => \(\{ default: m\.(\w+) \}\)\))?\);/g)) {
     const file = resolveImport(routerFile, m[2]);

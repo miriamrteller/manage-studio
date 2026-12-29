@@ -91,6 +91,15 @@ if (touches('apps/web/src/')) {
   );
 }
 
+// Warns only (owner, 29 Dec 2026): an action the screens like this one have, missing here.
+if (touches('apps/web/src/')) {
+  process.stdout.write('\n▶ Actions missing on a screen (never fails)\n');
+  const found = sh(`node scripts/ci/screen-actions.mjs ${base}`);
+  console.log(found);
+  const count = found.match(/^- /gm)?.length ?? 0;
+  if (count) note('Actions missing on a screen', `${count}, listed above. Tell the owner in your report, and draw where each one goes`);
+}
+
 if (touches('packages/shared/')) run('packages/shared type check', 'pnpm -C packages/shared lint');
 
 // email-dist is build output of packages/shared, committed for the Edge

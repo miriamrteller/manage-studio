@@ -156,6 +156,14 @@ jobs:
         if: github.event_name == 'pull_request'
         run: node scripts/ci/removed-tests.mjs "origin/${{ github.base_ref }}"
 
+      # Warns only, on the run page and as annotations (owner, 29 Dec 2026): a screen that lacks an
+      # action the screens like it have, such as recording a payment. The same check runs in
+      # `pnpm check:push`, where whoever builds the change reads it first.
+      - name: Actions missing on a screen
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: node scripts/ci/screen-actions.mjs "origin/${{ github.base_ref }}" --summary "$GITHUB_STEP_SUMMARY"
+
       - name: Edge Function count (Supabase plan limit)
         run: node scripts/ci/edge-function-limit.mjs repo
 
