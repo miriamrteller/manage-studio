@@ -47,7 +47,7 @@ jobs:
       path: ${{ steps.check.outputs.path }}
       sha256: ${{ steps.check.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: File is on main and is a data-only task
         id: check
@@ -94,7 +94,7 @@ jobs:
         run: |
           [ "$HAS_DB" = true ] || { echo "::error::SUPABASE_PROD_DB_URL is not set in the 'production' environment."; exit 1; }
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Same file as checked
         run: |
