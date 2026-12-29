@@ -13,16 +13,8 @@ ROOT="$(cd "$HERE/../../.." && pwd)"
 DB="studio_separation_test_$$"
 PSQL=(psql -X -q -v ON_ERROR_STOP=1 -d "$DB")
 
-createdb "$DB"
 trap 'dropdb --if-exists "$DB" >/dev/null 2>&1 || true' EXIT
-
-"${PSQL[@]}" -f "$ROOT/supabase/tests/client-portal/00_stub_schema.sql"
-# As on a hosted Supabase project: a new table can be used by everyone who gets past row
-# security, unless its migration takes that away. So row security itself is what is tested.
-"${PSQL[@]}" -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role"
-for f in "$ROOT"/supabase/migrations/*.sql; do
-  sed -E '/CREATE EXTENSION IF NOT EXISTS (pg_cron|pg_net)/d' "$f" | PGOPTIONS='-c client_min_messages=warning' "${PSQL[@]}" >/dev/null
-done
+bash "$ROOT/supabase/tests/migrated-db.sh" "$DB"
 "${PSQL[@]}" -f "$HERE/10_fill_every_table.sql"
 "${PSQL[@]}" -f "$HERE/20_studio_separation_test.sql"
 

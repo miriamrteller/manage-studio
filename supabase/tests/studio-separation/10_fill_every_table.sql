@@ -108,7 +108,12 @@ SELECT b.id, replace(replace(p.path, 'STUDIO', sep.id_of('tenants', k)::text), '
 FROM storage.buckets b, generate_series(0, 2) k,
      (VALUES ('STUDIO/PERSON/file.pdf'), ('documents/STUDIO/file.pdf'), ('receipts/STUDIO/PERSON/file.pdf')) p(path)
 WHERE NOT b.public OR p.path LIKE 'STUDIO/%';
--- As on a hosted project: only row security decides who reaches a file.
+-- Row security alone has to keep studios apart, whatever a migration granted or took away.
+DO $$ DECLARE t RECORD; BEGIN
+  FOR t IN SELECT * FROM sep.tables LOOP
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO anon, authenticated', t.tbl);
+  END LOOP;
+END $$;
 GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO anon, authenticated, service_role;
 
 -- The people who look: studio A's admin and one of its clients. Client A has the same email
