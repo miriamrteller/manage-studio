@@ -206,7 +206,7 @@ export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot }
           <h3 id="slot-picker-times" className="text-base font-semibold">
             {t('scheduling.book.pick_time_on', { day: longDay.format(noonOf(activeDay)) })}
           </h3>
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
             {dayTimes.map((slot) => {
               const selected = selectedSlot?.starts_at === slot.starts_at;
               return (

@@ -214,6 +214,13 @@ jobs:
         working-directory: apps/marketing
         run: node scripts/email-off.mjs
 
+      # Browsers reuse saved scripts, so a returning visitor could still see old
+      # prices. Each script and style gets its fingerprint in its address.
+      - name: Returning visitors get changed files at once
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/asset-versions.mjs
+
       - name: Stamp release id
         if: steps.gate.outputs.ready == 'true'
         # Not committed; the smoke step looks for it on the live site.

@@ -3,6 +3,7 @@ title: One tool for all your admin
 description: Sign-up, signed forms, payments, receipts, expenses and reminders in one place, for freelancers in Israel. No stitching apps together.
 author: miriam
 publish: 2026-12-23 14:00
+updated: 2026-12-29 12:00
 coverAlt: Six small app tiles, an arrow, and one phone holding all six
 ownStory: true
 ---
@@ -34,6 +35,6 @@ The other costs are the usual ones: when a client pays by card, the card clearin
 
 ## Try it
 
-OpalSwift is in free beta right now. If you're a freelancer in Israel and your admin lives in five places, I'd love you to try it, and to hear what's still missing. Write to me at [hello@opalswift.com](mailto:hello@opalswift.com).
+OpalSwift is open now, and you can try it free for 14 days, no card needed. If you're a freelancer in Israel and your admin lives in five places, I'd love you to try it, and to hear what's still missing. Write to me at [hello@opalswift.com](mailto:hello@opalswift.com).
 
 Miriam, founder of OpalSwift
