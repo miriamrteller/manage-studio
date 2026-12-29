@@ -62,6 +62,7 @@ describe('Add a student', () => {
       parent_name: 'Nesy Pemberly',
       parent_email: 'Nesy@Example.com',
       parent_phone: null,
+      came_from: null,
     });
     fireEvent.click(screen.getByText('client_actions.add.trial'));
     expect(screen.getByText('trial step')).toBeTruthy();

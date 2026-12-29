@@ -13,6 +13,8 @@ import type { SelectStudentFormState, SharedAgeAlertProps } from './types';
 import { friendlyError } from '@/lib/userError';
 import { PasteMessage, useFilledFromMessage } from '@/features/paste-message/PasteMessage';
 import type { MessageReading } from '@shared/messageReading';
+import { NewClientCameFrom } from '@/features/client-sources/NewClientCameFrom';
+import type { CameFromValue } from '@/features/client-sources/cameFromValue';
 
 /** New child plus their guardian (or a new child in a family the admin already found). */
 export function NewFamilyForm({
@@ -53,6 +55,7 @@ export function NewFamilyForm({
     guardian_name: string;
     guardian_email?: string;
     guardian_phone?: string;
+    came_from?: CameFromValue;
     existing_account_id?: string;
   }) => Promise<void>;
   onBack: () => void;
@@ -73,6 +76,8 @@ export function NewFamilyForm({
     setGuardianEmail,
     guardianPhone,
     setGuardianPhone,
+    cameFrom,
+    setCameFrom,
   } = fields;
   const { error, setError, isSubmitting, setIsSubmitting, setForceExistingEmailPrompt } = formState;
 
@@ -126,6 +131,7 @@ export function NewFamilyForm({
             guardian_email: guardianEmail || undefined,
             guardian_phone: showAdminExistingFamily ? undefined : guardianPhone || undefined,
             existing_account_id: resolvedLinkedFamily?.accountId,
+            ...(mode === 'admin' ? { came_from: cameFrom } : {}),
           });
         } catch (err) {
           if (isExistingEmailError(err)) {
@@ -248,6 +254,9 @@ export function NewFamilyForm({
             placeholder={t('form.person.phone')}
             aria-label={t('form.person.phone')}
           />
+          {mode === 'admin' && (
+            <NewClientCameFrom email={guardianEmail} value={cameFrom} onChange={setCameFrom} sideBySide />
+          )}
         </fieldset>
       )}
 

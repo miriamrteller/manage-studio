@@ -14,6 +14,8 @@ import { PackageSelect } from './PackageSelect';
 import { friendlyError } from '@/lib/userError';
 import { PasteMessage, useFilledFromMessage } from '@/features/paste-message/PasteMessage';
 import type { MessageReading } from '@shared/messageReading';
+import { NO_CAME_FROM } from '@/features/client-sources/cameFromValue';
+import { NewClientCameFrom } from '@/features/client-sources/NewClientCameFrom';
 
 export type ClientMode = 'existing' | 'new';
 
@@ -55,6 +57,7 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
   const [clientName, setClientName] = useState(prefill?.clientName ?? '');
   const [clientEmail, setClientEmail] = useState(prefill?.clientEmail ?? '');
   const [clientPhone, setClientPhone] = useState(prefill?.clientPhone ?? '');
+  const [cameFrom, setCameFrom] = useState(NO_CAME_FROM);
   const [offeringId, setOfferingId] = useState('');
   const [startsAt, setStartsAt] = useState(prefill?.startsAt ?? '');
   const [endsAt, setEndsAt] = useState('');
@@ -108,6 +111,7 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
       clientName,
       clientEmail,
       clientPhone,
+      cameFrom,
       offeringId: offeringId === firstPackageId ? '' : offeringId,
       location: location === packageLocation ? '' : location,
       startsAt,
@@ -122,6 +126,7 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
       setClientName(v.clientName);
       setClientEmail(v.clientEmail);
       setClientPhone(v.clientPhone);
+      setCameFrom(v.cameFrom ?? NO_CAME_FROM);
       setOfferingId(packageId);
       setLocation(v.location || ((packagesQuery.data ?? []).find((p) => p.id === packageId)?.location ?? ''));
       setStartsAt(v.startsAt);
@@ -181,6 +186,7 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
         booked_ends_at: fromDateTimeLocal(endsAt),
         location: location || null,
         notes: notes || null,
+        cameFrom: mode === 'new' ? cameFrom : null,
       });
       kept.done();
       const done = (path: string) => {
@@ -250,25 +256,28 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
             )}
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label htmlFor="job-client-name" className="block text-sm font-medium mb-1">
-                {t('pages.jobs.client_name')} *
-              </label>
-              <input id="job-client-name" required className={`w-full border rounded px-3 py-2 ${filled.edge('clientName')}`} value={clientName} onChange={(e) => { filled.changed('clientName'); setClientName(e.target.value); }} />
+          <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label htmlFor="job-client-name" className="block text-sm font-medium mb-1">
+                  {t('pages.jobs.client_name')} *
+                </label>
+                <input id="job-client-name" required className={`w-full border rounded px-3 py-2 ${filled.edge('clientName')}`} value={clientName} onChange={(e) => { filled.changed('clientName'); setClientName(e.target.value); }} />
+              </div>
+              <div>
+                <label htmlFor="job-client-email" className="block text-sm font-medium mb-1">
+                  {t('pages.jobs.client_email')}
+                </label>
+                <input id="job-client-email" type="email" dir="ltr" className={`w-full border rounded px-3 py-2 ${filled.edge('clientEmail')}`} value={clientEmail} onChange={(e) => { filled.changed('clientEmail'); setClientEmail(e.target.value); }} />
+              </div>
+              <div>
+                <label htmlFor="job-client-phone" className="block text-sm font-medium mb-1">
+                  {t('pages.jobs.client_phone')}
+                </label>
+                <input id="job-client-phone" type="tel" dir="ltr" className={`w-full border rounded px-3 py-2 ${filled.edge('clientPhone')}`} value={clientPhone} onChange={(e) => { filled.changed('clientPhone'); setClientPhone(e.target.value); }} />
+              </div>
             </div>
-            <div>
-              <label htmlFor="job-client-email" className="block text-sm font-medium mb-1">
-                {t('pages.jobs.client_email')}
-              </label>
-              <input id="job-client-email" type="email" dir="ltr" className={`w-full border rounded px-3 py-2 ${filled.edge('clientEmail')}`} value={clientEmail} onChange={(e) => { filled.changed('clientEmail'); setClientEmail(e.target.value); }} />
-            </div>
-            <div>
-              <label htmlFor="job-client-phone" className="block text-sm font-medium mb-1">
-                {t('pages.jobs.client_phone')}
-              </label>
-              <input id="job-client-phone" type="tel" dir="ltr" className={`w-full border rounded px-3 py-2 ${filled.edge('clientPhone')}`} value={clientPhone} onChange={(e) => { filled.changed('clientPhone'); setClientPhone(e.target.value); }} />
-            </div>
+            <NewClientCameFrom email={clientEmail} value={cameFrom} onChange={setCameFrom} sideBySide />
           </div>
         )}
       </fieldset>
