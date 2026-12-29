@@ -1,6 +1,7 @@
 import { PlatformOwnerNotice } from '@/components/PlatformOwnerNotice';
-import { lazy, Suspense, type ReactNode } from "react";
-import { createBrowserRouter, Navigate, Outlet } from "react-router-dom";
+import { Suspense, type ReactNode } from "react";
+import { createBrowserRouter, matchRoutes, Navigate, Outlet, type RouteObject } from "react-router-dom";
+import { lazyPage as lazy, preloadPages } from "./lib/lazyPage";
 import { AppLayout } from "./layouts/AppLayout";
 import { Forward } from "./components/Forward";
 import { AdminRoute, ParentRoute, StudentRoute, SuperAdminRoute, TeacherRoute } from "./layouts/RouteGuards";
@@ -12,6 +13,7 @@ import { MonitoringContextSync } from "./lib/monitoring/MonitoringContextSync";
 import { UploadLogSync } from "./lib/UploadLogSync";
 import { StudioFavicon } from "./components/StudioFavicon";
 import { RouteLoading } from "./components/RouteLoading";
+import { pageNeedsSignIn } from "./lib/inactivity/config";
 
 // Pages load on demand, so a visitor downloads only the area they open
 // (a parent on an enrolment link never downloads the admin or finance pages).
@@ -126,7 +128,7 @@ function RootLayout() {
   );
 }
 
-const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     path: '/auth/callback',
     element: (
@@ -364,6 +366,18 @@ const router = createBrowserRouter([
       },
     ],
   },
-]);
+];
+
+const router = createBrowserRouter(routes);
+
+/**
+ * Starts downloading the page at this address now, alongside the wording and the sign-in, instead
+ * of after them. A page that needs a sign-in is left alone when nobody is signed in on this device,
+ * because that visit goes to the sign-in page.
+ */
+export function preloadPageAt(pathname: string, signedIn: boolean): void {
+  if (!signedIn && pageNeedsSignIn(pathname)) return;
+  for (const { route } of matchRoutes(routes, pathname) ?? []) preloadPages(route.element);
+}
 
 export default router;

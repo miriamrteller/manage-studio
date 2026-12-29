@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/alert';
-import { fetchMyStudioSubscription } from '@/services/platformPlan';
+import { fetchMyStudioSubscription, type MyStudioSubscription } from '@/services/platformPlan';
 import { useTenant } from '@/hooks/useTenant';
 import { localStore } from '@/lib/browserStorage';
 import { FEATURES } from '@shared/index';
@@ -12,7 +12,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
 import { trialDaysLeft } from '@shared/platformPlan';
-import { showsPlatformPlan, type MyStudioSubscription } from '@/features/settings/components/PlatformPlanSection';
+import { showsPlatformPlan } from '@/features/settings/lib/platformPlanShown';
 
 /**
  * For a studio admin on a free trial with no plan yet (owner, 23 Dec 2026): how many days are
