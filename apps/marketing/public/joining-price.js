@@ -71,10 +71,14 @@
     };
   }
   function isHe() { return (document.documentElement.lang || '').indexOf('he') === 0; }
-  function say(e, text) {
+  /* The words only: whether the line shows stays as it is (the Yearly / Monthly switch owns that). */
+  function write(e, text) {
     e.setAttribute('data-he', text.he);
     e.setAttribute('data-en', text.en);
     e.textContent = isHe() ? text.he : text.en;
+  }
+  function say(e, text) {
+    write(e, text);
     e.hidden = false;
   }
   function setPriceAmt(el, amount) {
@@ -108,8 +112,8 @@
       if (!monthAmt) monthAmt = scope.querySelector('[data-bill-show="month"]');
       if (yearAmt) setPriceAmt(yearAmt, step.monthly);
       if (monthAmt) setPriceAmt(monthAmt, step.monthly);
-      scope.querySelectorAll('p.bill-note[data-bill-show="year"]').forEach(function (n) { say(n, w.yearNote); });
-      scope.querySelectorAll('p.bill-note[data-bill-show="month"]').forEach(function (n) { say(n, w.monthNote); });
+      scope.querySelectorAll('p.bill-note[data-bill-show="year"]').forEach(function (n) { write(n, w.yearNote); });
+      scope.querySelectorAll('p.bill-note[data-bill-show="month"]').forEach(function (n) { write(n, w.monthNote); });
       var box = document.createElement('div');
       box.className = 'joining';
       var tag = document.createElement('div');
