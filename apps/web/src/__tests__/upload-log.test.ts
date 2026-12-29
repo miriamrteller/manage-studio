@@ -238,7 +238,9 @@ describe('every upload page records its uploads', () => {
     const src = readFileSync(resolve(__dirname, '..', 'features/import/MagicImport.tsx'), 'utf8');
     expect(src).toContain(`startUpload('mixed_sheet'`);
     expect(src).toMatch(/\.fail\('file_read'/);
-    expect(src).toMatch(/<ClientImport[\s\S]*mode: 'tab'/);
-    expect(src).toMatch(/<FinanceImport[\s\S]*mode: 'tab'/);
+    const card = readFileSync(resolve(__dirname, '..', 'features/import/ImportFileCard.tsx'), 'utf8');
+    expect(src).toContain('<ImportFileCard');
+    expect(card).toContain('<ClientImport part=');
+    expect(card).toContain('<FinanceImport part=');
   });
 });

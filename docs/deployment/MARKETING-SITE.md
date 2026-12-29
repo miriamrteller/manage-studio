@@ -272,6 +272,13 @@ merge to main touching apps/marketing/**   (or Actions → deploy-marketing → 
 - The deploy reads the project's production branch from the Cloudflare API
   and deploys to it (any other branch name would make a preview deployment
   that never reaches opalswift.com). The run summary shows which branch.
+- **Example studios during a release.** A release reaches Cloudflare's locations over several
+  seconds, so a visitor can get an example studio's new page before its files. `public/try/404.html`
+  makes a missing file under `/try/` a real 404 that browsers don't keep (without a `404.html`,
+  Pages answers with the home page and 200, and the browser kept that in the script's place). The
+  example studio's `reopen.js` then opens the page again until its files are there. The smoke check
+  asks for a missing file; `marketing-ci` (job `example-studios`) opens every example studio with a
+  file missing.
 - Secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the
   `production` environment (the same ones deploy-web uses).
 
