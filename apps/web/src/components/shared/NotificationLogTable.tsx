@@ -2,7 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { NotificationLog } from '@shared/schemas';
 import { loggedEmailNameKey } from '@shared/index';
-import { SortableHeader } from '@/components/shared/table';
+import { PhoneList, SortableHeader } from '@/components/shared/table';
 import { Button } from '@/components/ui/button';
 import {
   formatNotificationLogSentAt,
@@ -43,7 +43,7 @@ export function NotificationLogTable({
   };
 
   return (
-    <div className="overflow-x-auto">
+    <PhoneList className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b">
@@ -57,7 +57,7 @@ export function NotificationLogTable({
             />
             <th className="px-4 py-2 text-start">{t('pages.notifications.log_channel')}</th>
             <th className="px-4 py-2 text-start">{t('pages.notifications.log_recipient')}</th>
-            <th className="px-4 py-2 text-start">{t('pages.notifications.log_template')}</th>
+            <th data-phone="title" className="px-4 py-2 text-start">{t('pages.notifications.log_template')}</th>
             <th className="px-4 py-2 text-start">{t('pages.notifications.log_status')}</th>
             <th className="px-4 py-2 text-start">
               <span className="sr-only">{t('pages.notifications.log_detail_view')}</span>
@@ -109,6 +109,6 @@ export function NotificationLogTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </PhoneList>
   );
 }

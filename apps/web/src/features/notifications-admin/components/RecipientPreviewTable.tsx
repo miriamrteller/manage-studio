@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FormInput } from '@/components/ui/form';
 import type { BlastRecipientPreview } from '../lib/notificationBlastSchema';
@@ -119,11 +120,11 @@ export function RecipientPreviewTable({
               })}
             </p>
           )}
-          <div className="overflow-x-auto border border-gray-200 rounded-md">
+          <PhoneList className="overflow-x-auto border border-gray-200 rounded-md">
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-start">
                 <tr>
-                  <th className="w-10 px-3 py-2">
+                  <th data-phone="start" className="w-10 px-3 py-2">
                     <Checkbox
                       ref={selectAllRef}
                       checked={allVisibleSelected}
@@ -159,7 +160,7 @@ export function RecipientPreviewTable({
                 })}
               </tbody>
             </table>
-          </div>
+          </PhoneList>
         </>
       )}
     </div>

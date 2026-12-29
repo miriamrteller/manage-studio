@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { Button } from '@/components/ui/button';
 import type { QuoteLineDraft } from '../lib/quoteSchemas';
 import type { QuotePackage } from '../services/quoteService';
@@ -42,7 +43,7 @@ export function QuoteLinesEditor({ lines, onChange, packages, currency }: QuoteL
   return (
     <section aria-labelledby="quote-lines-heading" className="space-y-3">
       <h2 id="quote-lines-heading" className="font-semibold">{t('pages.quotes.lines.title')}</h2>
-      <div className="overflow-x-auto">
+      <PhoneList className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr>
@@ -65,15 +66,15 @@ export function QuoteLinesEditor({ lines, onChange, packages, currency }: QuoteL
             ))}
           </tbody>
         </table>
-      </div>
+      </PhoneList>
       <div className="flex flex-wrap items-end gap-2">
-        <div>
+        <div className="w-full sm:w-auto">
           <label htmlFor="quote-package" className="block text-sm font-medium mb-1">
             {t('pages.quotes.lines.package')}
           </label>
           <select
             id="quote-package"
-            className="border rounded px-3 py-2"
+            className="w-full border rounded px-3 py-2 sm:w-auto"
             value={packageId}
             onChange={(e) => setPackageId(e.target.value)}
           >

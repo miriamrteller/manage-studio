@@ -14,6 +14,7 @@ import { scheduleRpcs } from './schedule';
 import { assistantFunctions } from './assistant';
 import { bookingFunctions, bookingRpcs } from './booking';
 import { guestEnrolmentFunctions, guestEnrolmentRpcs } from './guestEnrolment';
+import { blastRpcs } from './notificationBlast';
 
 export const DEMO_RPCS: Record<string, RpcHandler> = {
   ...baseRpcs,
@@ -24,6 +25,7 @@ export const DEMO_RPCS: Record<string, RpcHandler> = {
   ...scheduleRpcs,
   ...bookingRpcs,
   ...guestEnrolmentRpcs,
+  ...blastRpcs,
 };
 
 export const DEMO_FUNCTIONS: Record<string, FunctionHandler> = {

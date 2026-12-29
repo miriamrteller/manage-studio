@@ -129,6 +129,12 @@
   ) {
     background-color: var(--surface-base);
   }
+
+  /* A browser never lets a fieldset get narrower than its widest field, so a form runs off a
+     phone's side. Let it shrink like any other box. */
+  fieldset {
+    min-width: 0;
+  }
 }
 
 /* Accessibility: Focus visible on all interactive elements (WCAG 2.1 Level AA) */

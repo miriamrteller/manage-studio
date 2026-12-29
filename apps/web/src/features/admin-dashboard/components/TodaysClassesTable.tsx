@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { Button } from '@/components/ui/button';
 import { ClassRegister } from '@/features/attendance/components/ClassRegister';
 import { lastSessionDate } from '@/features/attendance/service';
@@ -29,7 +30,7 @@ export const TodaysClassesTable = ({
     <thead>
       <tr className="border-b bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
         <th className="px-4 py-2 text-start">{t('pages.admin.overview.col_time', 'Time')}</th>
-        <th className="px-4 py-2 text-start">{t('pages.admin.overview.col_name', 'Class')}</th>
+        <th data-phone="title" className="px-4 py-2 text-start">{t('pages.admin.overview.col_name', 'Class')}</th>
         <th className="px-4 py-2 text-start">{t('pages.admin.overview.col_location', 'Location')}</th>
         <th className="px-4 py-2 text-start">{t('pages.admin.overview.col_occupancy', 'Occupancy')}</th>
         <th className="px-4 py-2 text-start">{t('pages.admin.overview.col_waitlist', 'Waitlist')}</th>
@@ -70,7 +71,7 @@ export const TodaysClassesTable = ({
   }
 
   return (
-    <div className={`overflow-x-auto rounded-lg border border-gray-200 ${className}`}>
+    <PhoneList className={`overflow-x-auto rounded-lg border border-gray-200 ${className}`}>
       <table className="w-full border-collapse">
         {thead}
         <tbody>
@@ -109,6 +110,6 @@ export const TodaysClassesTable = ({
           ))}
         </tbody>
       </table>
-    </div>
+    </PhoneList>
   );
 };
