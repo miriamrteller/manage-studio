@@ -37,8 +37,8 @@ const waiting = sql(`
     from (select id from people where tenant_id = '${tenant}' order by id limit 8) p,
          (select id, season_id from offerings where tenant_id = '${tenant}' and price_per_class_minor is not null order by id limit 1) o;
   with failed as (
-    insert into engagements (tenant_id, person_id, offering_id, season_id, status, discount_minor)
-      select '${tenant}', p.id, o.id, o.season_id, 'active', 1500
+    insert into engagements (tenant_id, person_id, offering_id, season_id, status, discount_lines)
+      select '${tenant}', p.id, o.id, o.season_id, 'active', '[{"kind":"coupon","amount_minor":1500}]'::jsonb
       from (select id from people where tenant_id = '${tenant}' order by id limit 2) p,
            (select id, season_id from offerings where tenant_id = '${tenant}' and price_per_class_minor is not null order by id offset 1 limit 1) o
       returning id)
