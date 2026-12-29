@@ -22,6 +22,7 @@
  * owner, or a login at another studio. What the client then sees is their own portal,
  * and the photo shop shows watermarked previews only.
  */
+import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { requireFeature } from "../_shared/feature-gate.ts";
@@ -132,7 +133,7 @@ async function emailShopLink(
   let emailed = false;
   const { data: tenant } = await service
     .from("tenants")
-    .select(`id, name, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
+    .select(`id, name, language_default, primary_color, accent_color, email_texts, skin, labels, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", client.tenantId)
     .maybeSingle();
   if (tenant) {
@@ -151,6 +152,7 @@ async function emailShopLink(
       days: LINK_DAYS,
       // The studio's own words (owner, 17 Dec 2026).
       words: ownWordsFor(t.email_texts, "shop_link", language),
+      studioWords: studioWordsOf(t),
     });
     emailed = await sendLoggedAnnouncement(service, {
       tenant: t,

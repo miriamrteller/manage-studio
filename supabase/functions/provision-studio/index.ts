@@ -113,6 +113,7 @@ function serviceDeps(service: ServiceClient): ProvisionStudioDeps {
           family_accounts: profile.familyAccounts,
           client_booking: profile.clientBooking,
           ...(profile.healthDeclaration === undefined ? {} : { health_declaration: profile.healthDeclaration }),
+          ...(profile.words && Object.keys(profile.words).length > 0 ? { labels: { words: profile.words } } : {}),
         })
         .eq("id", tenantId);
       if (error) throw new Error(error.message);
@@ -229,6 +230,7 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
           family_accounts: profile.familyAccounts,
           client_booking: profile.clientBooking,
           ...(profile.healthDeclaration === undefined ? {} : { health_declaration: profile.healthDeclaration }),
+          ...(profile.words && Object.keys(profile.words).length > 0 ? { labels: { words: profile.words } } : {}),
         })
         .eq("id", tenantId);
       if (error) throw new Error(error.message);

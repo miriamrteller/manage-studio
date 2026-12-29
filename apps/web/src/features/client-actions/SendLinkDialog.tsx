@@ -16,6 +16,7 @@ import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import type { EmailTextKey } from '@shared/index';
+import { useStudioWords } from '@/hooks/useStudioWords';
 import { studioDate } from '@shared/studioTime';
 import { languageOf } from '@shared/i18n/languages';
 
@@ -76,6 +77,7 @@ export function SendLinkDialog({
   const [value, setValue] = useState<string | null>(initialChoice ?? null);
   const chosen = choices.find((c) => c.value === (value ?? choices[0]?.value)) ?? null;
   const tenant = useTenant();
+  const studioWords = useStudioWords();
 
   // Class link: choose the classes (prefilled from what we know about them), and see the email.
   const { classes: rawClasses } = useClasses({ enabled: modes.classes });
@@ -126,6 +128,7 @@ export function SendLinkDialog({
         recipientName: greet,
         url: `${tenantOrigin(tenant.subdomain)}/book`,
         kind: 'booking_link',
+        studioWords,
         lang: 'en',
         colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
         words: ed.words,
@@ -152,7 +155,7 @@ export function SendLinkDialog({
       classNames: classIds.map((cid) => classes.find((c) => c.id === cid)?.name ?? '').filter(Boolean),
       words: ed.words,
     });
-  }, [picksClasses, isEnrolReminder, chosen, studioName, i18n.language, tenant, recipients, classIds, classes, ed.words]);
+  }, [picksClasses, isEnrolReminder, chosen, studioName, i18n.language, tenant, recipients, classIds, classes, ed.words, studioWords]);
   const [sending, setSending] = useState(false);
   const [results, setResults] = useState<Array<{ email: string; ok: boolean; text: string }> | null>(null);
 

@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useMemo } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useTenant } from '@/hooks/useTenant';
+import { useStudioWords } from '@/hooks/useStudioWords';
 import { VerticalI18nProvider } from '@/i18n/VerticalI18nProvider';
 import { useStudioSkin } from '@/features/skins/useSkins';
 import {
@@ -86,9 +87,11 @@ export function LabelsProvider({ children }: { children: ReactNode }) {
     };
   }, [tenant, language, skin]);
 
+  const studioWords = useStudioWords();
+
   return (
     <LabelsContext.Provider value={value}>
-      <VerticalI18nProvider vertical={value.vertical} familyAccounts={value.profile.familyAccounts}>{children}</VerticalI18nProvider>
+      <VerticalI18nProvider vertical={value.vertical} familyAccounts={value.profile.familyAccounts} studioWords={studioWords}>{children}</VerticalI18nProvider>
     </LabelsContext.Provider>
   );
 }

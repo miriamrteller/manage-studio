@@ -1,3 +1,4 @@
+import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
 import { z } from "npm:zod@4.6.7";
 import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
@@ -115,7 +116,7 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`id, name, language_default, primary_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
+    .select(`id, name, language_default, primary_color, email_texts, skin, labels, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", tenantId)
     .single();
   if (!tenant) return jsonResponse({ error: "Tenant not found" }, 404);
@@ -214,6 +215,7 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
       classNames: chosenClasses.map((c) => c.name),
       // The studio's own words, when it wrote some (owner, 17 Dec 2026).
       words: parseEmailTexts(tenant.email_texts, body.kind),
+      studioWords: studioWordsOf(tenant),
     })
     : websiteInstructionsEmail({ studio, formOrigin, lang });
 

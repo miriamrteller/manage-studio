@@ -8,6 +8,7 @@ import {
   formLinkEmail,
   STUDIO_LINK_PATHS,
   studioLinkEmail,
+  studioWordsOf,
   formQuestions,
   leadFormKindFor,
   parseLeadFormConfig,
@@ -199,6 +200,7 @@ leadFunctions['send-lead-form-link'] = (body, ctx) => {
     const lang = isLanguage(body.lang) ? body.lang : languageOf(tenant.language_default);
     const path = STUDIO_LINK_PATHS[body.kind];
     const email = studioLinkEmail({
+      studioWords: studioWordsOf(tenant),
       studio: String(tenant.name || tenant.subdomain),
       recipientName: nonEmpty(body.name),
       url: `${window.location.origin}${path}`,

@@ -11,8 +11,8 @@ export function bookingNotPaidYet(status) {
     return status === 'pending_payment';
 }
 /** The Google Calendar title: "Facial — Dana Levi", with "(not paid yet)" while unpaid. */
-export function bookingCalendarTitle(language, input) {
-    const what = input.offeringName?.trim() || copy(language, 'booking_calendar.appointment');
+export function bookingCalendarTitle(language, input, studioWords) {
+    const what = input.offeringName?.trim() || copy(language, 'booking_calendar.appointment', {}, studioWords);
     const who = input.personName?.trim();
     const title = who ? `${what} — ${who}` : what;
     return bookingNotPaidYet(input.status) ? copy(language, 'booking_calendar.not_paid_yet', { title }) : title;

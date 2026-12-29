@@ -7,6 +7,7 @@
  */
 import type { Language } from './i18n/languages.js';
 import { copy } from './i18n/copy.js';
+import type { StudioWords } from './config/studio-words.js';
 
 /** Booking statuses that take the time. The SQL rules list the same ones (guarded by a test). */
 export const BOOKING_HOLDS_TIME_STATUSES = ['pending_payment', 'active', 'pending_waiver'] as const;
@@ -25,8 +26,9 @@ export function bookingNotPaidYet(status: string | null | undefined): boolean {
 export function bookingCalendarTitle(
   language: Language,
   input: { offeringName: string | null | undefined; personName: string | null | undefined; status: string | null | undefined },
+  studioWords?: StudioWords,
 ): string {
-  const what = input.offeringName?.trim() || copy(language, 'booking_calendar.appointment');
+  const what = input.offeringName?.trim() || copy(language, 'booking_calendar.appointment', {}, studioWords);
   const who = input.personName?.trim();
   const title = who ? `${what} — ${who}` : what;
   return bookingNotPaidYet(input.status) ? copy(language, 'booking_calendar.not_paid_yet', { title }) : title;

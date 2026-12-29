@@ -1,4 +1,5 @@
 /** Render a photographer automatic email from its pre-built shell (Deno-safe, no React). */
+import { resolveStudioWords, type StudioWords, withStudioWords } from "../email-dist/config/studio-words.js";
 import {
   applyPhotographerEmailShell,
   PHOTOGRAPHER_EMAIL_SHELLS,
@@ -100,8 +101,10 @@ export interface RenderPhotographerEmailInput {
   primaryColor: string;
   accentColor: string;
   variables: Record<string, string>;
-  /** The studio's skin: photographers keep their own wording (shoot); every other studio gets project / booking. */
+  /** The studio's skin: photographers keep their own wording (photos, gallery). */
   vertical?: string | null;
+  /** What the studio calls its work (studioWordsOf); missing = its field's word. */
+  studioWords?: StudioWords;
 }
 
 /**
@@ -128,12 +131,13 @@ export function renderPhotographerEmail(input: RenderPhotographerEmailInput): { 
   const language: Language = languageOf(input.language);
   const variant = selectPhotographerEmailVariant(input.key, input.variables);
   const photographer = input.vertical === "photographer";
+  const studioWords = input.studioWords ?? resolveStudioWords({}, input.vertical);
   const variantShells = photographer ? PHOTOGRAPHER_WORDING_VARIANT_SHELLS : PHOTOGRAPHER_EMAIL_VARIANT_SHELLS;
   const shells = photographer ? PHOTOGRAPHER_WORDING_SHELLS : PHOTOGRAPHER_EMAIL_SHELLS;
   const shell = (variant ? variantShells[input.key]?.[variant]?.[language] : undefined) ??
     shells[input.key]?.[language] ??
     PHOTOGRAPHER_EMAIL_SHELLS[input.key][language];
-  const shellHtml = applyPhotographerEmailShell(shell, {
+  const shellHtml = applyPhotographerEmailShell(withStudioWords(shell, studioWords, language), {
     schoolName: input.schoolName,
     primaryColor: input.primaryColor,
     accentColor: input.accentColor,
@@ -155,7 +159,7 @@ export function renderPhotographerEmail(input: RenderPhotographerEmailInput): { 
   // Subjects interpolate {schoolName} and any template variable (e.g. {clientName}).
   const subjectTemplate = (photographer ? PHOTOGRAPHER_WORDING_SUBJECTS[input.key]?.[language] : undefined) ??
     PHOTOGRAPHER_EMAIL_SUBJECTS[input.key][language];
-  let subject = subjectTemplate.split("{schoolName}").join(input.schoolName);
+  let subject = withStudioWords(subjectTemplate, studioWords, language).split("{schoolName}").join(input.schoolName);
   for (const [name, value] of Object.entries(input.variables)) {
     subject = subject.split(`{${name}}`).join(value);
   }

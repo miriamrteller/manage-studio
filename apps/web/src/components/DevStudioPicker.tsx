@@ -10,7 +10,7 @@ import { chooseDevStudio, DEV_PLATFORM_CHOICE, devStudioList, readDevStudioChoic
 type StudioRow = { subdomain: string; name: string | null; skin: string | null; missing: boolean };
 
 const SKIN_NAMES: Record<string, { en: string; he: string }> = {
-  'dance-studio': { en: 'Dance studio', he: 'סטודיו למחול' },
+  'dance-studio': { en: 'Classes (chugim)', he: 'חוגים ושיעורים' },
   photographer: { en: 'Photography', he: 'צילום' },
   beautician: { en: 'Beauty', he: 'טיפוח ויופי' },
   generic: { en: 'General', he: 'כללי' },

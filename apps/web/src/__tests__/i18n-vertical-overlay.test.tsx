@@ -19,6 +19,7 @@ import enOverlay from '@/i18n/verticals/photographer.en.json';
 import heOverlay from '@/i18n/verticals/photographer.he.json';
 import enDance from '@/i18n/verticals/dance.en.json';
 import heDance from '@/i18n/verticals/dance.he.json';
+import { GENERAL_WORDS, withStudioWords } from '@shared/config/studio-words';
 import i18n, { loadLanguages } from '@/i18n/i18n';
 
 // Each language loads on its own; these tests read both.
@@ -174,7 +175,7 @@ describe('runtime resolution through LabelsProvider', () => {
     setTenant('photographer');
     await setLanguage('he');
     for (const key of Object.keys(overlay.he)) {
-      expect(i18n.getFixedT('he', PHOTOGRAPHER_NAMESPACE)(key)).toBe(overlay.he[key]);
+      expect(i18n.getFixedT('he', PHOTOGRAPHER_NAMESPACE)(key)).toBe(withStudioWords(overlay.he[key], GENERAL_WORDS, 'he'));
     }
   });
 

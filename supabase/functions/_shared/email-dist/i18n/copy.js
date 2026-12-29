@@ -8,9 +8,12 @@
  *
  * {name} in the wording is replaced by vars.name. With vars.count, a key with plural forms
  * (key_one, key_two, key_other, ...) picks the form for that count in that language.
+ * %project% and %appointment% are the studio's own words (config/studio-words.ts): pass
+ * studioWordsOf(tenant) for them; without it they are the general words.
  */
 import en from './copy-en.json' with { type: 'json' };
 import he from './copy-he.json' with { type: 'json' };
+import { GENERAL_WORDS, withStudioWords } from '../config/studio-words.js';
 import { fallbackChain, languageInfo } from './languages.js';
 const COPY = { en, he };
 function lookup(tree, key) {
@@ -26,7 +29,7 @@ function formFor(language, count) {
     return new Intl.PluralRules(languageInfo(language).locale).select(count);
 }
 /** The wording for a key in a language, its fallbacks, then the key itself (never blank). */
-export function copy(language, key, vars = {}) {
+export function copy(language, key, vars = {}, studioWords = GENERAL_WORDS) {
     const count = typeof vars.count === 'number' ? vars.count : null;
     let text;
     for (const code of fallbackChain(language)) {
@@ -37,11 +40,11 @@ export function copy(language, key, vars = {}) {
     }
     if (text === undefined)
         return key;
-    return text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match));
+    return withStudioWords(text, studioWords, language).replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match));
 }
 /** A copy() bound to one language, for code that writes a whole email in it. */
-export function copyIn(language) {
-    return (key, vars) => copy(language, key, vars);
+export function copyIn(language, studioWords) {
+    return (key, vars) => copy(language, key, vars, studioWords);
 }
 /**
  * A numbered list of wording ("1", "2", ...) in a language, in order: the first of its

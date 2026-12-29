@@ -46,6 +46,12 @@ const TOUR_DETAIL: Record<string, TourStep[]> = {
   new_class: [{ path: '/admin/classes', target: 'classes-add' }],
   teachers: [{ path: '/admin/classes/teachers', target: 'teachers-add' }],
   business_details: [{ path: '/admin/settings?tab=legal' }],
+  own_words: [
+    { path: '/admin/settings' },
+    { path: '/admin/settings?tab=business', target: 'studio-word' },
+    { path: '/admin/settings?tab=business', target: 'studio-word' },
+    { path: '/admin/settings?tab=business', target: 'studio-word' },
+  ],
   email_words: [{ path: '/admin/people' }, {}, {}, { path: '/admin/people/notifications' }],
   class_payments: [{ path: '/admin/finance/payments' }, { path: '/admin/finance/payments', target: 'payments-record' }],
 };

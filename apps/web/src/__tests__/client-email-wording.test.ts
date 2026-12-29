@@ -15,6 +15,7 @@ import {
   studioLinkEmail,
   websiteInstructionsEmail,
 } from '@shared/leadShare';
+import { resolveStudioWords } from '@shared/config/studio-words';
 import { EMAIL_TEXT_KEYS } from '@shared/emailTexts';
 import { autoEmailStartersFor, buildAutoEmail } from '@shared/autoEmails';
 import { bookingBalanceLabel } from '@shared/packageBooking';
@@ -147,7 +148,7 @@ const CASES: Case[] = [
     [undefined, words].map((w, n) => ({
       name: `photo shop: client shop link, ${days} days, words ${n}`,
       render: (language: Language) =>
-        buildClientShopLinkEmail({ language, studioName: 'Studio Ray', url: 'https://x.test/shop', days, words: w }),
+        buildClientShopLinkEmail({ language, studioName: 'Studio Ray', url: 'https://x.test/shop', days, words: w, studioWords: resolveStudioWords({}, 'photographer') }),
     })),
   ),
   // Studio shop
@@ -413,7 +414,7 @@ const CASES: Case[] = [
       }),
   },
   // Lead links (leadShare)
-  { name: 'lead: standard words', render: () => EMAIL_TEXT_KEYS.map((key) => standardEmailWords(key, 'Studio Ray')) },
+  { name: 'lead: standard words', render: () => EMAIL_TEXT_KEYS.map((key) => standardEmailWords(key, 'Studio Ray', resolveStudioWords({}, 'photographer'))) },
   { name: 'lead: enrol standard text', render: () => [enrolStandardTextFor('Studio Ray', 'Maya'), joinChildNames(['Maya'], false), joinChildNames(['Maya', 'Ori', 'Tal'], false), joinChildNames(['Maya', 'Ori', 'Tal'], true)] },
   ...[null, 'Noa'].flatMap((recipientName) =>
     [null, WORDS].map((words, n) => ({

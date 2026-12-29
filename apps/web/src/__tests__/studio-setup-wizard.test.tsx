@@ -108,7 +108,7 @@ describe('studio setup wizard', () => {
     it('monthly fees (dance studio): Takbull stays chosen, with a note that never blocks', async () => {
       renderWizard();
       await fillStudioStep();
-      fireEvent.click(screen.getByRole('radio', { name: /Dance studio/ }));
+      fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
       next();
       await waitFor(() => expect(screen.getByRole('radio', { name: /through Takbull/ })).toBeChecked());
       expect(screen.getByText(/OpalSwift can't charge monthly fees through Takbull yet/)).toBeInTheDocument();
@@ -148,7 +148,7 @@ describe('studio setup wizard', () => {
   it('monthly fees (dance studio): YPay stays, with a note', async () => {
     renderWizard();
     await fillStudioStep();
-    fireEvent.click(screen.getByRole('radio', { name: /Dance studio/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     next();
     expect(screen.getByRole('radio', { name: YPAY_PAY })).toBeChecked();
     expect(screen.getByText(/OpalSwift can't charge monthly fees through YPay yet/)).toBeInTheDocument();
@@ -172,7 +172,7 @@ describe('studio setup wizard', () => {
   it('colours: swatches first, own hex colours behind "Choose your own colour"; operators leave the logo to the owner', async () => {
     renderWizard();
     await fillStudioStep();
-    fireEvent.click(screen.getByRole('radio', { name: /Dance studio/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     next();
     fireEvent.click(screen.getByRole('radio', { name: PAY_AT_STUDIO }));
     next();
@@ -192,7 +192,7 @@ describe('studio setup wizard', () => {
     });
     renderWizard();
     await fillStudioStep();
-    fireEvent.click(screen.getByRole('radio', { name: /Dance studio/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     next();
     fireEvent.click(screen.getByRole('radio', { name: PAY_AT_STUDIO }));
     expect(screen.getByRole('radio', { name: NO_DOCS })).toBeChecked();
@@ -294,7 +294,7 @@ describe('studio setup wizard', () => {
     h.invoke.mockResolvedValue({ data: { tenantId: 't-new', subdomain: 'creativeballet', owner: { status: 'invited' } }, error: null });
     renderWizard();
     await fillStudioStep();
-    fireEvent.click(screen.getByRole('radio', { name: /Dance studio/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     next();
     fireEvent.click(screen.getByRole('radio', { name: PAY_AT_STUDIO }));
     next();
@@ -324,7 +324,7 @@ describe('studio setup wizard', () => {
     h.invoke.mockResolvedValue({ data: { tenantId: 't-new', subdomain: 'creativeballet', owner: { status: 'invited' } }, error: null });
     renderWizard();
     await fillStudioStep();
-    fireEvent.click(screen.getByRole('radio', { name: /Dance studio/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     next();
     fireEvent.click(screen.getByRole('radio', { name: PAY_AT_STUDIO }));
     next();
