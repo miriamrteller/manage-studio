@@ -9,6 +9,11 @@ import { amountInputFromMinor } from './money.js';
  * PayPal (27 Dec 2026): offered where the studio has PayPal switched on (Settings › Online payments).
  */
 export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit', 'paypal'];
+/**
+ * Every value payments.payment_method may hold, the same list as the database check
+ * (payments_payment_method_check). Everything that reads a stored payment uses this list.
+ */
+export const PAYMENT_METHODS = ['card', ...MANUAL_PAYMENT_METHODS, 'other'];
 export function isManualPaymentMethod(value) {
     return MANUAL_PAYMENT_METHODS.includes(value ?? '');
 }
