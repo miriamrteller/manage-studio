@@ -14,6 +14,9 @@ export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit', 'paypal']
  * (payments_payment_method_check). Everything that reads a stored payment uses this list.
  */
 export const PAYMENT_METHODS = ['card', ...MANUAL_PAYMENT_METHODS, 'other'];
+export function isPaymentMethod(value) {
+    return typeof value === 'string' && PAYMENT_METHODS.includes(value);
+}
 export function isManualPaymentMethod(value) {
     return MANUAL_PAYMENT_METHODS.includes(value ?? '');
 }
