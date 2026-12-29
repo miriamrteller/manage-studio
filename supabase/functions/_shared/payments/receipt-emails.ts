@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { z } from "npm:zod@4.6.7";
 import { RECEIPT_COMMENT_MAX } from "../email-dist/receiptComment.js";
 
@@ -51,18 +50,4 @@ export function receiptEmailColumns(input: ReceiptEmailsInput): {
     receipt_later: later,
     ...(input.receipt_comment ? { document_comment: input.receipt_comment } : {}),
   };
-}
-
-/** The box starts the same way next time. Never fails the payment: it is already saved. */
-export async function rememberReceiptEmails(
-  service: SupabaseClient,
-  tenantId: string,
-  input: ReceiptEmailsInput,
-): Promise<void> {
-  const update: Record<string, boolean> = {};
-  if (input.email_client !== undefined) update.receipt_email_client = input.email_client;
-  if (input.make_receipt !== undefined) update.receipt_make_now = input.make_receipt;
-  if (Object.keys(update).length === 0) return;
-  const { error } = await service.from("tenants").update(update).eq("id", tenantId);
-  if (error) console.error("[rememberReceiptEmails] failed", tenantId, error.message);
 }

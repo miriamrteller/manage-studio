@@ -24,7 +24,7 @@ vi.mock('@/lib/supabase', () => {
     const rows: Record<string, unknown> = {
       tenants: db.last,
       people: db.person,
-      engagements: { person_id: 'c1', offering: { name: 'Family Session' } },
+      engagements: { person_id: 'c1', offering: { name: 'Family Session' }, booked_starts_at: '2026-07-20T08:00:00Z', quotes: [], job_details: null },
       user_profiles: [{ email: 'Owner@example.com' }],
     };
     const answer = { data: rows[table] ?? [], error: null };
@@ -112,10 +112,10 @@ describe('recording a payment', () => {
     expect(db.calls[0].body).toMatchObject({ email_client: true, client_cannot_get_it: true });
   });
 
-  it('the comment is filled in with what it was for and the day, can be changed, and goes along as shown', async () => {
+  it('the comment is filled in from Receipt settings’ details (the package and the shoot’s day), can be changed, and goes along as shown', async () => {
     const field = () => screen.findByRole('textbox', { name: 'Comment on the receipt' }) as Promise<HTMLTextAreaElement>;
     const first = record();
-    await waitFor(async () => expect((await field()).value).toMatch(/^Payment for Family Session, received \d+ \w+ \d{4}$/));
+    await waitFor(async () => expect((await field()).value).toBe('Family Session, 20 July 2026'));
     const filledIn = (await field()).value;
     save();
     await waitFor(() => expect(db.calls).toHaveLength(1));
@@ -135,7 +135,7 @@ describe('recording a payment', () => {
     await waitFor(async () => expect((await field()).value).toMatch(/Family Session/));
     fireEvent.change(await field(), { target: { value: '' } });
     fireEvent.blur(await field());
-    expect((await field()).value).toMatch(/^Payment for Family Session/);
+    expect((await field()).value).toBe('Family Session, 20 July 2026');
     fireEvent.change(await field(), { target: { value: 'Photos in the park' } });
     first.unmount();
     record();
@@ -169,7 +169,7 @@ describe('recording a payment', () => {
     expect(onMarkPaid.mock.calls[0].at(-1)).toEqual({
       client: false,
       makeNow: true,
-      comment: expect.stringMatching(/^Deposit for Family Session, received /),
+      comment: 'Family Session, 20 July 2026',
     });
     first.unmount();
     renderInApp(dialog('refund'));

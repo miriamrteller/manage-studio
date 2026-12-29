@@ -74,6 +74,7 @@ vi.mock('@/lib/supabase', () => {
   const chain: Record<string, unknown> = {};
   for (const m of ['select', 'eq', 'contains', 'order', 'limit', 'in', 'is', 'not']) chain[m] = () => chain;
   chain.then = (done: (v: unknown) => unknown) => Promise.resolve({ data: [{ email: 'Owner@example.com' }], error: null }).then(done);
+  chain.maybeSingle = async () => ({ data: null, error: null });
   return { supabase: { from: () => chain } };
 });
 
@@ -93,13 +94,15 @@ beforeEach(async () => {
 });
 
 describe('the comment on a receipt, before it is made', () => {
-  it('is filled in for every payment, imported or recorded here, with its own day', async () => {
+  it('is filled in for every payment, imported or recorded here, from what is known of it', async () => {
     show();
-    expect(await commentOf('Dana Marlow')).toHaveValue('Payment for a shoot (Family), received 12 July 2026');
-    // The sheet's "Type" says deposit; the name beside it never gets in.
-    expect(await commentOf('Noa Thornby')).toHaveValue('Deposit for a shoot (Bar Mitzvah), received 3 June 2026');
+    // Receipt settings start with the title and the shoot's day; a sheet row has its kind of work.
+    expect(await commentOf('Dana Marlow')).toHaveValue('Family');
+    // The name beside the sheet's "deposit" never gets in.
+    expect(await commentOf('Noa Thornby')).toHaveValue('Bar Mitzvah');
     const recorded = within(await screen.findByTestId('todo-receipt-row'));
-    expect(await recorded.findByRole('textbox', { name: LABEL })).toHaveValue('Payment for Family shoot, received 1 August 2026');
+    fireEvent.click(await recorded.findByRole('button', { name: 'Make receipt' }));
+    expect(await recorded.findByRole('textbox', { name: LABEL })).toHaveValue('Family shoot');
   });
 
   it('shows the note from the sheet beside it', async () => {
@@ -114,6 +117,8 @@ describe('the comment on a receipt, before it is made', () => {
     fireEvent.blur(await commentOf('Dana Marlow'));
     await waitFor(() => expect(h.comments).toEqual([['i1', 'Family photos in the park']]));
     fireEvent.click((await imported('Dana Marlow')).getByRole('button', { name: 'Make receipt' }));
+    expect(h.made).toEqual([]);
+    fireEvent.click((await imported('Dana Marlow')).getByRole('button', { name: 'Make the receipt' }));
     await waitFor(() => expect(h.made).toEqual([{ income_id: 'i1', comment: 'Family photos in the park' }]));
   });
 
@@ -121,23 +126,35 @@ describe('the comment on a receipt, before it is made', () => {
     show();
     const box = await commentOf('Dana Marlow');
     fireEvent.click((await imported('Dana Marlow')).getByRole('button', { name: 'Make receipt' }));
+    fireEvent.click((await imported('Dana Marlow')).getByRole('button', { name: 'Make the receipt' }));
     await waitFor(() => expect(h.made).toEqual([{ income_id: 'i1', comment: box.value }]));
   });
 
-  it('one wording for several at once, each with its own day', async () => {
+  // Owner, 29 Dec 2026: "when doing bulk - the popup only has the optional comment to apply to all,
+  // and says that the comment otherwise has the default".
+  it('several at once: one optional comment for all, else each its own; nothing is made until the second press', async () => {
     show();
     await commentOf('Dana Marlow');
     fireEvent.click(await screen.findByRole('checkbox', { name: /^Select all/ }));
-    const same = within(await screen.findByTestId('same-comment'));
-    fireEvent.change(same.getByRole('textbox'), { target: { value: 'family photos' } });
-    fireEvent.click(same.getByRole('button', { name: 'Put it on 3 receipts' }));
-    await waitFor(() => expect(h.comments).toHaveLength(3));
-    expect(new Map(h.comments)).toEqual(new Map([
-      ['p1', 'Payment for family photos, received 1 August 2026'],
-      ['i1', 'Payment for family photos, received 12 July 2026'],
-      ['i2', 'Payment for family photos, received 3 June 2026'],
-    ]));
-    await waitFor(async () => expect(await commentOf('Dana Marlow')).toHaveValue('Payment for family photos, received 12 July 2026'));
+    fireEvent.click(screen.getByRole('button', { name: 'Make 3 receipts' }));
+    const panel = within(await screen.findByTestId('make-many-panel'));
+    expect(panel.getByText(/each receipt gets its own comment/)).toBeInTheDocument();
+    expect(h.made).toEqual([]);
+    expect(h.created).toEqual([]);
+    fireEvent.change(panel.getByRole('textbox', { name: /One comment for all 3 receipts/ }), { target: { value: 'family photos' } });
+    fireEvent.click(panel.getByRole('button', { name: 'Make these 3 receipts' }));
+    await waitFor(() => expect(h.created).toEqual([{ id: 'p1', comment: 'family photos' }]));
+    expect(h.made).toEqual([{ income_id: 'i1', comment: 'family photos' }, { income_id: 'i2', comment: 'family photos' }]);
+  });
+
+  it('several at once with the comment left empty: each gets its own', async () => {
+    show();
+    await commentOf('Dana Marlow');
+    fireEvent.click(await screen.findByRole('checkbox', { name: /^Select all/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Make 3 receipts' }));
+    fireEvent.click(within(await screen.findByTestId('make-many-panel')).getByRole('button', { name: 'Make these 3 receipts' }));
+    await waitFor(() => expect(h.created).toEqual([{ id: 'p1', comment: undefined }]));
+    expect(h.made).toEqual([{ income_id: 'i1', comment: 'Family' }, { income_id: 'i2', comment: 'Bar Mitzvah' }]);
   });
 });
 
@@ -169,7 +186,7 @@ it('Hebrew: the list, the comment in the studio’s language, and the switch', a
   await setLanguage('he');
   show();
   const box = (await imported('Noa Thornby')).getByRole('textbox', { name: 'הערה על הקבלה' });
-  expect(box).toHaveValue('מקדמה עבור צילום (Bar Mitzvah), התקבלה בתאריך 3.6.2026');
+  expect(box).toHaveValue('Bar Mitzvah');
   expect(screen.getByRole('switch', { name: 'לשלוח אליי כל קבלה במייל' })).toBeInTheDocument();
   expect(screen.getAllByRole('button', { name: 'הפקת קבלה' }).length).toBeGreaterThan(1);
 });

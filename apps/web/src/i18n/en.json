@@ -2841,7 +2841,8 @@
       "settings_overview": "Everything you can set, in five groups.",
       "settings_plan": "Your OpalSwift plan: when your trial ends, what you pay and when.",
       "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them.",
-      "import_page": "Bring in clients and payments from any spreadsheet, in one place."
+      "import_page": "Bring in clients and payments from any spreadsheet, in one place.",
+      "receipt_settings": "When receipts are made, who gets them, and what their comment says."
     },
     "messages": "Messages"
   },
@@ -3851,7 +3852,9 @@
         "made_title_other": "{{count}} receipts made",
         "make_selected_one": "Make 1 receipt",
         "make_selected_other": "Make {{count}} receipts",
-        "old_line": "Receipt {{number}}, from your old system"
+        "old_line": "Receipt {{number}}, from your old system",
+        "make_confirm_one": "Make this receipt",
+        "make_confirm_other": "Make these {{count}} receipts"
       }
     },
     "no_document": {
@@ -4290,12 +4293,13 @@
       "made_in_provider": "This receipt is in {{provider}}. You can send it from there.",
       "receipt": "Receipt {{number}}",
       "sent_email": "sent by email on {{date}}",
-      "sent_whatsapp": "sent on WhatsApp on {{date}}",
+      "sent_whatsapp": "opened in WhatsApp on {{date}}",
       "view": "View",
       "send": "Send receipt",
       "send_again": "Send again",
       "not_sent_yet": "not sent yet",
       "by_whatsapp": "WhatsApp",
+      "whatsapp_hint": "Opens WhatsApp with the message ready. It goes when you press send there.",
       "cancel": "Cancel",
       "sent_to": "Sent to {{email}}.",
       "whatsapp_message": "Hello, here is your receipt {{number}} from {{studio}}: {{url}}",
@@ -4329,11 +4333,13 @@
         "open": "Open document",
         "send": "Send document",
         "sent_email": "sent by email on {{date}}",
-        "sent_whatsapp": "sent on WhatsApp on {{date}}",
+        "sent_whatsapp": "opened in WhatsApp on {{date}}",
         "not_sent_yet": "not sent yet",
         "whatsapp_message": "Hello, here is your document {{number}} from {{studio}}: {{url}}",
         "open_failed": "We couldn't open this document. Could you try again in a moment?"
-      }
+      },
+      "make_confirm": "Make the receipt",
+      "make_sends_nothing": "Your client isn’t sent it. You send it when you’re ready."
     },
     "receipts_download": {
       "title": "Receipts for your accountant",
@@ -4468,10 +4474,11 @@
       "later": "Make it later",
       "later_hint": "It waits for you in Finance › Payments › Receipts.",
       "now": "Make it now",
-      "remembered": "We remember your choice for next time.",
       "title": "Payment recorded. No receipt yet.",
       "waits": "Make it now, or close this and find it later in Finance › Payments › Receipts.",
-      "close": "Close"
+      "close": "Close",
+      "settings": "Where this starts:",
+      "settings_link": "Receipt settings"
     },
     "receipts_tab": {
       "show": "Which payments to show",
@@ -4485,10 +4492,9 @@
     "receipt_comment": {
       "label": "Comment on the receipt",
       "sheet_note": "Note in your sheet:",
-      "same": "Same comment for these {{count}}: what were they for?",
-      "same_placeholder": "For example: family photos",
-      "use": "Put it on {{count}} receipts",
-      "same_hint": "Each receipt gets its own date."
+      "for_all_one": "Comment for this receipt (optional)",
+      "for_all_other": "One comment for all {{count}} receipts (optional)",
+      "for_all_hint": "Leave it empty and each receipt gets its own comment, from the details you chose in Receipt settings."
     },
     "who_gets": {
       "title": "Who gets the receipts",
@@ -4502,6 +4508,43 @@
       "goes_to": "As soon as a receipt is made, a copy goes to:",
       "off": "Off. Receipts aren't emailed to you, and you can open them in Finance any time.",
       "change": "Change the address"
+    },
+    "receipt_settings": {
+      "title": "Receipt settings",
+      "intro": "Where every receipt starts. You can still change each one before you make it.",
+      "no_service": "Receipts are made by your invoicing service, and none is connected yet.",
+      "service_link": "Settings › Receipts & invoices",
+      "more": "Your invoicing service, receipt type and business details are in",
+      "when": "When you record a payment",
+      "later_hint": "You make the receipt when you’re ready, from the payment or from Finance › Payments › Receipts.",
+      "now_hint": "The receipt is made as soon as the payment is saved.",
+      "when_each": "The payment form starts on this. You can pick the other for one payment.",
+      "who": "Who gets it by email",
+      "email_client": "Email it to the client",
+      "email_client_hint": "“Email to client” starts ticked on every receipt. For one client, change it on their page.",
+      "own_one": "1 client has their own choice",
+      "own_other": "{{count}} clients have their own choice",
+      "own_none": "No client has their own choice yet.",
+      "own_always": "always emailed",
+      "own_never": "not emailed by itself",
+      "comment": "What the comment says",
+      "comment_hint": "Each receipt’s comment starts with these details. A detail a payment doesn’t have is left out.",
+      "parts": {
+        "title": "Title (the quote’s title, or the package)",
+        "payment_name": "Payment name (Deposit, Balance)",
+        "shoot_date": "Date of the shoot or booking",
+        "location": "Location",
+        "quote_notes": "Notes for the client (from the quote)",
+        "paid_on": "Day the money came in"
+      },
+      "example": "For example:",
+      "example_blank": "(empty: the receipt line says “Payment”)",
+      "comment_never": "Your own project notes are never put on a receipt.",
+      "client_choice": "Receipt emails for this client",
+      "client_settings": "As in Receipt settings",
+      "client_always": "Always email them",
+      "client_never": "Don’t email them by itself",
+      "open": "Open Receipt settings"
     }
   },
   "enrolment": {
@@ -6922,6 +6965,9 @@
           "Open the %project%. Payments shows what is paid and what is still owed.",
           "To ask for money, press Add payment request, choose a deposit and balance or a single amount, then send the pay link.",
           "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
+          "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt on the payment, check the comment, then press Make the receipt.",
+          "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
+          "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings.",
           "Gave money back? Press Record refund on the payment, after you have refunded the client."
         ]
       },
@@ -7078,7 +7124,10 @@
           "Open Finance, then Payments received.",
           "Press Record a payment.",
           "Choose who paid and what it's for. The amount is filled in from the price; change it if a different amount was paid.",
-          "Choose the method (cash or bank transfer) and press Record payment."
+          "Choose the method (cash or bank transfer) and press Record payment.",
+          "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt, check the comment, then press Make the receipt.",
+          "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
+          "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings."
         ]
       },
       "class_discounts": {
@@ -7954,6 +8003,11 @@
       "receipts_tab": {
         "title": "Receipts in one tab, with a comment you can change",
         "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
+      },
+      "receipt_settings": {
+        "title": "Receipt settings, in Finance",
+        "body": "Choose when receipts are made, who is emailed them, and what their comment says. Make receipt now opens a short panel to check it first, for one payment or many.",
+        "action": "Open Finance › Receipt settings"
       }
     }
   },

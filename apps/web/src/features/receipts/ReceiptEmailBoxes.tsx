@@ -1,7 +1,9 @@
 import { useId } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RECEIPT_COMMENT_MAX } from '@shared/receiptComment';
 import { StudioCopyLine } from './EmailMeEveryReceipt';
+import { RECEIPT_SETTINGS_PATH } from './receiptSettings';
 import { clientCannotGetIt, useStudioAddresses, type ReceiptClient, type RecordedPaymentEmails, type ReceiptEmails } from './receiptEmails';
 
 /**
@@ -124,7 +126,12 @@ export function RecordedPaymentEmailBoxes({ emails, disabled = false }: { emails
           <StudioCopyLine />
         </div>
       )}
-      <p className="text-xs text-gray-600">{t('finance.receipt_later.remembered')}</p>
+      <p className="text-xs text-gray-600">
+        {t('finance.receipt_later.settings')}{' '}
+        <Link className="text-primary underline" to={RECEIPT_SETTINGS_PATH}>
+          {t('finance.receipt_later.settings_link')}
+        </Link>
+      </p>
     </fieldset>
   );
 }

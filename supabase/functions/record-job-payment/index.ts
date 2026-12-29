@@ -12,7 +12,7 @@ import { sendNoDocumentPaymentConfirmation } from "../_shared/payments/send-paym
 import { notifyIfPhotoOrderPaid } from "../_shared/photo-shop/emails.ts";
 import { notifyIfShopOrderPaid } from "../_shared/studio-shop/emails.ts";
 import { isPartOfRequest } from "../_shared/email-dist/jobPaymentRequestState.js";
-import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns, rememberReceiptEmails } from "../_shared/payments/receipt-emails.ts";
+import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns } from "../_shared/payments/receipt-emails.ts";
 
 /**
  * Admin "mark paid (cash / bank transfer)" for one job payment request.
@@ -130,7 +130,6 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
     await notifyIfPhotoOrderPaid(service, request.id);
     await notifyIfShopOrderPaid(service, request.id);
     await enqueueDocument(service, { tenantId, paymentId: result.payment_id, documentKind: "sale" });
-    await rememberReceiptEmails(service, tenantId, body);
     await confirmToPayer(service, tenantId, result.payment_id, body.send_confirmation);
     return jsonResponse({ ok: true, paymentId: result.payment_id, leftMinor: result.rest_minor });
   }
@@ -219,7 +218,6 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
 
   // Offline money still needs a receipt from the tenant's invoicing provider.
   await enqueueDocument(service, { tenantId, paymentId: paymentRow.id as string, documentKind: "sale" });
-  await rememberReceiptEmails(service, tenantId, body);
   await confirmToPayer(service, tenantId, paymentRow.id as string, body.send_confirmation);
 
   return jsonResponse({ ok: true, paymentId: paymentRow.id });

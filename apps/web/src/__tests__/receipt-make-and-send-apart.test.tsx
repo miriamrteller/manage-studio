@@ -64,8 +64,11 @@ describe('make and send are two presses', () => {
     const make = await screen.findByRole('button', { name: 'Make receipt' });
     expect(screen.queryByRole('button', { name: /send/i })).toBeNull();
     fireEvent.click(make);
+    // The first press opens its panel and makes nothing (owner, 29 Dec 2026: two presses).
+    expect(db.calls).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Make the receipt' }));
     expect(await screen.findByRole('button', { name: 'Open receipt' })).toBeInTheDocument();
-    expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later', comment: expect.stringContaining('28') }]);
+    expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later' }]);
     expect(screen.getByText(/not sent yet/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Send receipt' }));
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
@@ -77,13 +80,14 @@ describe('make and send are two presses', () => {
     setTenant('generic', { invoicing_provider: 'ypay' });
     db.row = { ...unpaidFor, person: { id: 'c1', name: 'Dana', email: null } };
     show();
-    const make = await screen.findByRole('button', { name: 'Make receipt' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Make receipt' }));
+    const make = screen.getByRole('button', { name: 'Make the receipt' });
     expect(make).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Client's email"), { target: { value: 'dana@example.com' } });
     expect(make).toBeEnabled();
     fireEvent.click(make);
     // The press saves the email on the client first (29 Dec 2026: it saves by itself), then makes it.
-    await waitFor(() => expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later', comment: expect.stringContaining('28') }]));
+    await waitFor(() => expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later' }]));
     expect(db.updates).toEqual([{ email: 'dana@example.com' }]);
   });
 
