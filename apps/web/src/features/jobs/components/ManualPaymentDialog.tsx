@@ -8,7 +8,9 @@ import {
   refundDocumentNoteKey,
   type RefundAmountValue,
 } from '@/features/finance/components/RefundAmountChoice';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import type { RecordMethod } from '@shared/paymentMethods';
+import { OwnWayName, ownWaysIn } from '@/features/finance/components/OwnWayOptions';
+import { isOwnWayMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
 import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
@@ -43,7 +45,7 @@ interface Props {
   onClose: () => void;
   onMarkPaid: (
     requestId: string,
-    method: ManualPaymentMethod,
+    method: RecordMethod,
     note?: string,
     sendConfirmation?: boolean,
     /** Part of it: what was paid; the rest stays owed as a new payment due. Omitted = all of it. */
@@ -57,7 +59,7 @@ interface Props {
   /** Makes a payment request for the amount and records it as paid. */
   onRecordNew?: (
     amountMinor: number,
-    method: ManualPaymentMethod,
+    method: RecordMethod,
     note?: string,
     sendConfirmation?: boolean,
     reference?: string,
@@ -99,7 +101,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
   const { t } = useTranslation();
   const tenant = useTenant();
   const methods = useManualPaymentMethods();
-  const [method, setMethod] = useState<ManualPaymentMethod>('bank_transfer');
+  const [method, setMethod] = useState<RecordMethod>('bank_transfer');
   const [note, setNote] = useState('');
   const [reference, setReference] = useState('');
   const paypalReference = method === 'paypal' ? reference.trim() || undefined : undefined;
@@ -239,10 +241,12 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
         ) : (
           <fieldset className="space-y-1">
             <legend className="text-sm font-medium">{t('pages.jobs.payments.manual.method')}</legend>
-            {(['bank_transfer', 'cash', 'bit', 'paypal'] as const).filter((m) => methods.includes(m)).map((m) => (
+            {[...(['bank_transfer', 'cash', 'bit', 'paypal'] as const).filter((m) => methods.includes(m)), ...ownWaysIn(methods)].map((m) => (
               <label key={m} className="flex items-center gap-2 text-sm">
                 <input type="radio" name="jpr-method" value={m} checked={method === m} onChange={() => setMethod(m)} />
-                {m === 'bit' || m === 'paypal' ? t(`payment_methods.${m}`) : t(`pages.jobs.payments.manual.method_${m}`)}
+                {isOwnWayMethod(m)
+                  ? <OwnWayName method={m} />
+                  : m === 'bit' || m === 'paypal' ? t(`payment_methods.${m}`) : t(`pages.jobs.payments.manual.method_${m}`)}
               </label>
             ))}
             {method === 'paypal' && <PayPalReferenceField value={reference} onChange={setReference} />}

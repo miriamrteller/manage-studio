@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { z } from "npm:zod@4.6.7";
 import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../email-dist/paymentMethods.js";
+import { OWN_WAY_ID } from "./own-way-name.ts";
 import { currencyOf } from "../email-dist/currency.js";
 import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns, type ReceiptEmailsInput } from "./receipt-emails.ts";
 
@@ -27,6 +28,8 @@ export const StandalonePaymentSchema = z
     note: z.string().max(500).optional(),
     /** PayPal only: the reference the studio typed (optional). */
     reference: z.string().max(200).optional(),
+    /** 'other' only: which of the studio's own ways it was paid by (its id). */
+    own_way: z.string().regex(OWN_WAY_ID).optional(),
     paid_on: z.string().optional(),
     send_confirmation: z.boolean().optional(),
     ...RECEIPT_EMAILS_SHAPE,
@@ -42,6 +45,7 @@ const METHOD_TEXT: Record<StandalonePaymentInput["method"], string> = {
   bank_transfer: "bank transfer",
   bit: "Bit / PayBox",
   paypal: "PayPal",
+  other: "other way",
 };
 
 /** Pure: the payment row for a standalone manual payment. */
@@ -56,6 +60,8 @@ export function standalonePaymentRow(input: {
   note?: string;
   /** PayPal only: the reference the studio typed. */
   reference?: string;
+  /** 'other' only: the studio's own way ("Zelle"). */
+  methodName?: string | null;
   paidAt: string;
   actorUserId: string;
   ref: string;
@@ -75,6 +81,7 @@ export function standalonePaymentRow(input: {
     provider_payment_ref: input.ref,
     payment_method: input.method,
     payer_reference: payerReferenceFor(input.method, input.reference),
+    payment_method_name: input.methodName ?? null,
     pretax_amount_minor: 0,
     vat_rate: 0,
     vat_amount_minor: 0,
@@ -96,7 +103,14 @@ export type StandaloneResult =
 /** Records the payment (and the new client, when needed). Documents are queued by the caller. */
 export async function recordStandalonePayment(
   service: SupabaseClient,
-  params: { tenantId: string; actorUserId: string; body: StandalonePaymentInput; paidAt: string },
+  params: {
+    tenantId: string;
+    actorUserId: string;
+    body: StandalonePaymentInput;
+    paidAt: string;
+    /** 'other' only: the studio's own way's name, read by the caller (recordedMethodName). */
+    methodName?: string | null;
+  },
 ): Promise<StandaloneResult> {
   const { tenantId, body } = params;
 
@@ -152,6 +166,7 @@ export async function recordStandalonePayment(
     method: body.method,
     note: body.note,
     reference: body.reference,
+    methodName: params.methodName ?? undefined,
     paidAt: params.paidAt,
     actorUserId: params.actorUserId,
     receiptEmails: body,

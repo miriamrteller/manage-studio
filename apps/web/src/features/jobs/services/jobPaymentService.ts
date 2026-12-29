@@ -4,7 +4,7 @@ import { referenceBody } from '@/features/finance/lib/payerReference';
 import type { ClassCouponResult } from '@shared/checkout';
 import type { ClassDiscountLine } from '@shared/classCharge';
 import type { JobPaymentRequestStatus } from '@shared/jobPayments';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import { recordMethodBody, type RecordMethod } from '@shared/paymentMethods';
 import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import type { Language } from '@shared/i18n/languages';
@@ -144,7 +144,7 @@ export class JobPaymentService extends BaseService {
 
   static async recordManualPayment(
     id: string,
-    method: ManualPaymentMethod,
+    method: RecordMethod,
     note?: string,
     sendConfirmation?: boolean,
     /** Part of it (owner, 22 Dec 2026): the rest stays owed as a new payment due. */
@@ -158,7 +158,7 @@ export class JobPaymentService extends BaseService {
       'record-job-payment',
       {
         request_id: id,
-        method,
+        ...recordMethodBody(method),
         note,
         ...referenceBody(method, reference ?? ''),
         ...(sendConfirmation === false ? { send_confirmation: false } : {}),

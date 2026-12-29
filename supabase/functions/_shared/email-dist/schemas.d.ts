@@ -622,6 +622,7 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
         bank_transfer: "bank_transfer";
         bit: "bit";
     }>>>;
+    payment_method_name: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     paid_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodString;
     external_document_number: z.ZodOptional<z.ZodNullable<z.ZodString>>;

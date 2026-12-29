@@ -177,7 +177,7 @@ export const RELEASES = [
     // Your own ways to be paid (owner, 29 Dec 2026: "add other in payment options, eg zell, custom"):
     // ways the studio names itself (Zelle, Venmo …) next to Bit, PayPal, bank, cash and cheque, and in
     // Record a payment. Nothing studios rely on changes: it starts off for everyone.
-    { id: 'own_pay_ways', liveOn: '2026-12-30', awaitingProof: true },
+    { id: 'own_pay_ways', liveOn: '2026-12-30' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

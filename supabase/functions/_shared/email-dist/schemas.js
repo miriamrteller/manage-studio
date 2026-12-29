@@ -557,6 +557,8 @@ export const PaymentLogRowSchema = z.object({
     charge_type: z.enum(['initial', 'renewal', 'setup', 'adjustment', 'refund']),
     provider: z.string(),
     payment_method: z.enum(['card', 'cash', 'bank_transfer', 'bit', 'other']).nullable().optional(),
+    /** 'other': the studio's own way it was paid by ("Zelle"). */
+    payment_method_name: z.string().nullable().optional(),
     paid_at: TimestampSchema.nullable().optional(),
     created_at: TimestampSchema,
     external_document_number: z.string().nullable().optional(),

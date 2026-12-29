@@ -33,8 +33,8 @@ beforeAll(() => {
 });
 
 describe('manual payment methods', () => {
-  it('are cash, bank transfer and Bit (and PayPal since 27 Dec 2026, offered only where it is on)', () => {
-    expect(MANUAL_PAYMENT_METHODS).toEqual(['cash', 'bank_transfer', 'bit', 'paypal']);
+  it('are cash, bank transfer and Bit (and PayPal since 27 Dec 2026, offered only where it is on; other since 29 Dec 2026, only as a studio\'s own way)', () => {
+    expect(MANUAL_PAYMENT_METHODS).toEqual(['cash', 'bank_transfer', 'bit', 'paypal', 'other']);
     expect(isManualPaymentMethod('bit')).toBe(true);
     expect(isManualPaymentMethod('card')).toBe(false);
     expect(isManualPaymentMethod(null)).toBe(false);

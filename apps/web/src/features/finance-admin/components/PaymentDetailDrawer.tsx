@@ -105,7 +105,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
           <dt className="font-medium">{t('finance.payments.col_method')}</dt>
           <dd>
             {row.payment_method
-              ? t(`finance.payment_method.${row.payment_method}`, { defaultValue: row.payment_method })
+              ? row.payment_method_name ?? t(`finance.payment_method.${row.payment_method}`, { defaultValue: row.payment_method })
               : '—'}
           </dd>
         </div>

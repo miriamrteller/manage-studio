@@ -4841,6 +4841,7 @@ export type Database = {
           paid_for_period: string | null
           payer_reference: string | null
           payment_method: string | null
+          payment_method_name: string | null
           period_due_minor: number | null
           person_id: string | null
           pretax_amount_minor: number
@@ -4898,6 +4899,7 @@ export type Database = {
           paid_for_period?: string | null
           payer_reference?: string | null
           payment_method?: string | null
+          payment_method_name?: string | null
           period_due_minor?: number | null
           person_id?: string | null
           pretax_amount_minor: number
@@ -4955,6 +4957,7 @@ export type Database = {
           paid_for_period?: string | null
           payer_reference?: string | null
           payment_method?: string | null
+          payment_method_name?: string | null
           period_due_minor?: number | null
           person_id?: string | null
           pretax_amount_minor?: number

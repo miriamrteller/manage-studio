@@ -38,3 +38,15 @@ ALTER TABLE job_photo_orders
   DROP CONSTRAINT IF EXISTS job_photo_orders_pay_method_check,
   ADD CONSTRAINT job_photo_orders_pay_method_check
     CHECK (pay_method IS NULL OR pay_method IN ('bit', 'paypal', 'bank', 'cash', 'cheque') OR pay_method ~ '^own:[a-z0-9]{1,12}$');
+
+-- Record a payment: a payment made by one of the studio's own ways is recorded as 'other'
+-- (already allowed by payments_payment_method_check) with the way's name kept here. The
+-- receipt names it (YPay: method 6 "app" with app_type "other"; Takbull: a custom payment by name).
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS payment_method_name TEXT;
+ALTER TABLE payments
+  DROP CONSTRAINT IF EXISTS payments_payment_method_name_check,
+  ADD CONSTRAINT payments_payment_method_name_check
+    CHECK (payment_method_name IS NULL OR char_length(payment_method_name) BETWEEN 1 AND 40);
+
+COMMENT ON COLUMN payments.payment_method_name IS
+  'The studio''s own way a payment recorded as ''other'' was made by ("Zelle"). Shown on the receipt.';

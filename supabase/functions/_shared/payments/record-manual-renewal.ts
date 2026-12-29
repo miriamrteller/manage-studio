@@ -29,6 +29,8 @@ export interface ManualRenewalInput {
   method: ManualPaymentMethod;
   /** PayPal only: the reference the studio typed. */
   reference?: string;
+  /** 'other' only: the studio's own way ("Zelle"), read from the studio's ways. */
+  methodName?: string | null;
   amountMinor?: number;
   note?: string;
   /** When the money was received (ISO); defaults to now. */
@@ -57,6 +59,7 @@ const MANUAL_METHOD_TEXT: Record<ManualRenewalInput["method"], string> = {
   bank_transfer: "bank transfer",
   bit: "Bit / PayBox",
   paypal: "PayPal",
+  other: "other way",
 };
 
 export function manualRenewalRef(scheduleId: string, period: string): string {
@@ -135,6 +138,7 @@ export async function recordManualRenewal(
       period_due_minor: dueMinor,
       payment_method: input.method,
       payer_reference: payerReferenceFor(input.method, input.reference),
+      payment_method_name: input.methodName ?? null,
       pretax_amount_minor: 0,
       vat_rate: 0,
       vat_amount_minor: 0,

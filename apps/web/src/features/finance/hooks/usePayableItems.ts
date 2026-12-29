@@ -7,7 +7,7 @@ import {
   savedEnrolmentMonthlyPayment,
   type EngagementDiscountRow,
 } from '@shared/classCharge';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import type { RecordMethod } from '@shared/paymentMethods';
 import { COLLECTABLE_JOB_PAYMENT_STATUSES, isCollectable } from '@shared/jobPaymentRequestState';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -210,7 +210,7 @@ export function useStudioOfferings() {
 }
 
 /** The method the studio used for its last payment recorded by hand (prefill), if any. */
-export function useLastManualMethod(): ManualPaymentMethod | null {
+export function useLastManualMethod(): RecordMethod | null {
   const tenant = useTenant();
   const query = useQuery({
     queryKey: queryKeys.recordPaymentLastMethod(tenant?.id),

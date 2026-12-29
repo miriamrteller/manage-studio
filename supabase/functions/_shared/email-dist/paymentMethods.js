@@ -7,8 +7,10 @@ import { amountInputFromMinor } from './money.js';
 /**
  * Recorded by hand with "Record a payment" or from an imported sheet. Bit / PayBox is one way.
  * PayPal (27 Dec 2026): offered where the studio has PayPal switched on (Settings › Online payments).
+ * 'other' (29 Dec 2026): one of the studio's own ways (Zelle, Venmo …), recorded with the way's
+ * name in payments.payment_method_name. Offered only for the studio's own ways that are on.
  */
-export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit', 'paypal'];
+export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit', 'paypal', 'other'];
 export function isManualPaymentMethod(value) {
     return MANUAL_PAYMENT_METHODS.includes(value ?? '');
 }
@@ -26,6 +28,10 @@ export function manualPaymentMethodFromText(value) {
     if (/\b(bank|transfer|wire)\b|העברה|בנק/.test(text))
         return 'bank_transfer';
     return null;
+}
+/** Pure: the request fields for a recorded method. */
+export function recordMethodBody(method) {
+    return isOwnWayMethod(method) ? { method: 'other', own_way: method.slice(4) } : { method };
 }
 /** The PayPal reference a studio may add when it records a PayPal payment, like the database check. */
 export const PAYER_REFERENCE_MAX = 100;

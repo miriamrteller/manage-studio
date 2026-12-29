@@ -38,10 +38,21 @@ export const TAKBULL_REFUND_DOCUMENT_TYPE: Record<400 | 320, number> = {
   320: 330, // חשבונית מס זיכוי
 };
 
-type DocumentPaymentMethod = "cash" | "bank_transfer" | "bit" | "paypal";
+type DocumentPaymentMethod = "cash" | "bank_transfer" | "bit" | "paypal" | "other";
 
 function isRecordedMethod(method: CanonicalDocumentInput["paymentMethod"]): method is DocumentPaymentMethod {
-  return method === "cash" || method === "bank_transfer" || method === "bit" || method === "paypal";
+  return method === "cash" || method === "bank_transfer" || method === "bit" || method === "paypal" || method === "other";
+}
+
+/** Pure: the custom payment's name: PayPal, Bit, or the studio's own way ("Zelle"). */
+export function takbullCustomMethodName(
+  method: "bit" | "paypal" | "other",
+  ownName: string | null | undefined,
+  language: Language,
+): string {
+  if (method === "paypal") return "PayPal";
+  if (method === "bit") return "Bit";
+  return ownName?.trim() || (language === "he" ? "אחר" : "Other");
 }
 
 /**
@@ -55,6 +66,8 @@ export function buildTakbullDocument(input: {
   saleDocumentType: 400 | 320;
   paymentId: string;
   paymentMethod: DocumentPaymentMethod;
+  /** 'other' only: the studio's own way ("Zelle"). */
+  paymentMethodName?: string | null;
   totalAmountMinor: number;
   currency: string;
   language: Language;
@@ -76,11 +89,11 @@ export function buildTakbullDocument(input: {
     ? { cashes: [{ description: input.language === "he" ? "מזומן" : "Cash", amount }] }
     : input.paymentMethod === "bank_transfer"
     ? { wireTransfers: [{ amount }] }
-    // DocumentApi/Create has no PayPal type: Bit and PayPal go as a custom payment by name,
-    // with our payment id as its reference (coordinator, 27 Dec 2026).
+    // DocumentApi/Create has no PayPal type: Bit, PayPal and a studio's own way (29 Dec 2026)
+    // go as a custom payment by name, with our payment id as its reference (coordinator, 27 Dec 2026).
     : {
       customPayments: [{
-        methodName: input.paymentMethod === "paypal" ? "PayPal" : "Bit",
+        methodName: takbullCustomMethodName(input.paymentMethod, input.paymentMethodName, input.language),
         amount,
         creationDate: paidAt,
         referanceId: input.paymentId,
@@ -143,6 +156,7 @@ export class TakbullInvoicingProvider implements InvoicingProvider {
       saleDocumentType,
       paymentId: input.paymentId,
       paymentMethod: input.paymentMethod,
+      paymentMethodName: input.paymentMethodName ?? null,
       totalAmountMinor: input.totalAmountMinor,
       currency: input.currency,
       language: input.language,

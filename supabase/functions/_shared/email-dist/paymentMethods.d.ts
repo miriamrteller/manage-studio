@@ -5,12 +5,25 @@
 /**
  * Recorded by hand with "Record a payment" or from an imported sheet. Bit / PayBox is one way.
  * PayPal (27 Dec 2026): offered where the studio has PayPal switched on (Settings › Online payments).
+ * 'other' (29 Dec 2026): one of the studio's own ways (Zelle, Venmo …), recorded with the way's
+ * name in payments.payment_method_name. Offered only for the studio's own ways that are on.
  */
-export declare const MANUAL_PAYMENT_METHODS: readonly ["cash", "bank_transfer", "bit", "paypal"];
+export declare const MANUAL_PAYMENT_METHODS: readonly ["cash", "bank_transfer", "bit", "paypal", "other"];
 export type ManualPaymentMethod = (typeof MANUAL_PAYMENT_METHODS)[number];
 export declare function isManualPaymentMethod(value: string | null | undefined): value is ManualPaymentMethod;
 /** Pure: an imported sheet's method text as one of ours, or null when it can't be told. */
 export declare function manualPaymentMethodFromText(value: string | null | undefined): ManualPaymentMethod | null;
+/**
+ * What "Record a payment" offers and sends: a built-in method, or one of the studio's own ways
+ * as own:<id>. An own way goes to the server as method 'other' with own_way <id>; the server
+ * reads its name from the studio's ways and keeps it on the payment (payment_method_name).
+ */
+export type RecordMethod = Exclude<ManualPaymentMethod, 'other'> | OwnWayMethod;
+/** Pure: the request fields for a recorded method. */
+export declare function recordMethodBody(method: RecordMethod): {
+    method: ManualPaymentMethod;
+    own_way?: string;
+};
 /** The PayPal reference a studio may add when it records a PayPal payment, like the database check. */
 export declare const PAYER_REFERENCE_MAX = 100;
 /**

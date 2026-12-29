@@ -9,7 +9,8 @@ import queryClient from '@/lib/query-client';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { useLastManualMethod } from '@/features/finance/hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import type { RecordMethod } from '@shared/paymentMethods';
+import { OwnWayOptions } from '@/features/finance/components/OwnWayOptions';
 import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
 import {
   CardNotGivenError,
@@ -141,7 +142,7 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
 
   const [typeChoice, setTypeChoice] = useState<string | null>(null);
   const [amountText, setAmountText] = useState<string | null>(null);
-  const [methodChoice, setMethodChoice] = useState<ManualPaymentMethod | null>(null);
+  const [methodChoice, setMethodChoice] = useState<RecordMethod | null>(null);
   const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
   const [pendingPaymentId, setPendingPaymentId] = useState<string | null>(null);
@@ -151,7 +152,7 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
   const type = onSale.find((c) => c.id === typeChoice) ?? onSale[0] ?? null;
   const shownAmount = amountText ?? amountInputFromMinor(type?.price_minor, { allowZero: true });
   const amountMinor = parseAmountInput(shownAmount, { allowZero: true });
-  const method: ManualPaymentMethod =
+  const method: RecordMethod =
     methodChoice && methods.includes(methodChoice)
       ? methodChoice
       : lastMethod && methods.includes(lastMethod)
@@ -236,12 +237,13 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
             className="mt-1 w-full rounded border border-border px-3 py-2"
             value={method}
             disabled={pendingPaymentId != null}
-            onChange={(e) => setMethodChoice(e.target.value as ManualPaymentMethod)}
+            onChange={(e) => setMethodChoice(e.target.value as RecordMethod)}
           >
             <option value="cash">{t('finance.record_payment.cash')}</option>
             <option value="bank_transfer">{t('finance.record_payment.bank')}</option>
             {methods.includes('bit') && <option value="bit">{t('payment_methods.bit')}</option>}
             {methods.includes('paypal') && <option value="paypal">{t('payment_methods.paypal')}</option>}
+            <OwnWayOptions methods={methods} />
           </select>
         </label>
       )}

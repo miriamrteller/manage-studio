@@ -1,4 +1,4 @@
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import { recordMethodBody, type RecordMethod } from '@shared/paymentMethods';
 import { supabase } from '@/lib/supabase';
 import { referenceBody } from '@/features/finance/lib/payerReference';
 import type { Database } from '@shared/database.types';
@@ -152,7 +152,7 @@ export async function fetchPersonClassCards(personId: string): Promise<PersonCla
   if (error) throw error;
   return (data ?? []) as PersonClassCard[];
 }
-export type StudioPaymentMethod = ManualPaymentMethod;
+export type StudioPaymentMethod = RecordMethod;
 
 /**
  * Sell a card paid at the studio: record the payment the usual way (receipt where the studio's
@@ -178,7 +178,7 @@ export async function sellClassCardAtStudio(input: {
       body: {
         person_id: input.personId,
         amount_minor: input.amountMinor,
-        method: input.method,
+        ...recordMethodBody(input.method),
         note: input.note,
         ...referenceBody(input.method, input.reference ?? ''),
         ...(input.sendConfirmation ? {} : { send_confirmation: false }),

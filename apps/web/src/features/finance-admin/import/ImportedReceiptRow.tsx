@@ -145,7 +145,8 @@ export function ImportedReceiptRow({
             {!shownMethod && (
               <option value="">{t('finance.import.receipts.method_choose', { value: row.payment_method ?? '' })}</option>
             )}
-            {MANUAL_PAYMENT_METHODS.map((m) => (
+            {/* 'other' is one of the studio's own ways, chosen by name in Record a payment. */}
+            {MANUAL_PAYMENT_METHODS.filter((m) => m !== 'other').map((m) => (
               <option key={m} value={m}>
                 {t(`finance.import.receipts.methods.${m}`)}
               </option>
