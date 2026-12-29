@@ -45,6 +45,17 @@ async function release(page: Page, id: string, isLate: (opens: number, url: stri
   return seen;
 }
 
+/** Every time the error page is on screen, even for a moment, in any frame of the page. */
+async function noteErrorPages(page: Page) {
+  const shown: string[] = [];
+  page.on('console', (message) => { if (message.text() === 'error page shown') shown.push(message.text()); });
+  await page.addInitScript((errorPage) => {
+    new MutationObserver(() => { if (document.querySelector(errorPage)) console.log('error page shown'); })
+      .observe(document, { childList: true, subtree: true });
+  }, ERROR_PAGE);
+  return shown;
+}
+
 async function openExample(page: Page, id: string, lang: string) {
   await page.goto(`${EXAMPLES[id]}?lang=${lang}`);
   await page.locator('.hero-cta .try-btn').click();
@@ -155,12 +166,7 @@ for (const id of Object.keys(EXAMPLES)) {
 
   test(`${id}: its first page and wording arrive later than the files it starts with, and no error shows`, async ({ page }, info) => {
     const lang = info.project.metadata.lang as string;
-    const shown: string[] = [];
-    page.on('console', (message) => { if (message.text() === 'error page shown') shown.push(message.text()); });
-    await page.addInitScript((errorPage) => {
-      new MutationObserver(() => { if (document.querySelector(errorPage)) console.log('error page shown'); })
-        .observe(document, { childList: true, subtree: true });
-    }, ERROR_PAGE);
+    const shown = await noteErrorPages(page);
     const start = await (await page.request.get(`/try/${id}/`)).text();
     const seen = await release(page, id, (opens, url) => {
       const file = /\/assets\/.*\.(js|css)$/.exec(url)?.[0];
@@ -171,6 +177,43 @@ for (const id of Object.keys(EXAMPLES)) {
     await isOpen(page, lang);
     expect(seen.missing).toBeGreaterThanOrEqual(3);
     expect(shown).toEqual([]);
+  });
+
+  // When everything is late, the wording holds up the first drawing and hides what a single page does.
+  test(`${id}: a single file it loads after the start can be late, and no error shows`, async ({ page, context }, info) => {
+    test.setTimeout(150_000);
+    const lang = info.project.metadata.lang as string;
+    const address = `/try/${id}/index.html?lang=${lang}#/admin`;
+    const start = await (await page.request.get(`/try/${id}/`)).text();
+    const after = new Set<string>();
+    page.on('request', (request) => {
+      const file = /\/assets\/.*\.js$/.exec(request.url())?.[0];
+      if (file && !start.includes(file)) after.add(file);
+    });
+    await page.goto(address);
+    await expect(page.locator('#root main').first()).toBeVisible({ timeout: 30_000 });
+    await page.waitForLoadState('networkidle');
+    expect([...after].join(' ')).toContain('Dashboard');
+
+    // The pages themselves, and some of the hundred or so smaller files they share.
+    const files = [...after].filter((file, n) => n % 12 === 0 || /\/\w*(Dashboard|Page|Layout|Route)-/.test(file));
+    const wrong: string[] = [];
+    const next = async () => {
+      for (let file = files.shift(); file; file = files.shift()) {
+        const late = file;
+        const tab = await context.newPage();
+        const shown = await noteErrorPages(tab);
+        // Not there at the first two openings: the second one has to wait before it tries again.
+        const seen = await release(tab, id, (opens, url) => opens <= 2 && url.endsWith(late));
+        await tab.goto(address);
+        const opened = await expect.poll(() => seen.opens, { timeout: 20_000 }).toBe(3).then(() => true, () => false);
+        const main = await tab.locator('#root main').first().waitFor({ timeout: 20_000 }).then(() => true, () => false);
+        if (!opened || !main || shown.length) wrong.push(`${late}: opened ${seen.opens}x, page ${main ? 'there' : 'missing'}, error page ${shown.length ? 'shown' : 'never'}`);
+        await tab.close();
+      }
+    };
+    await Promise.all([next(), next(), next(), next(), next()]);
+    expect(wrong).toEqual([]);
   });
 
   test(`${id}: already open when a release takes its files away, the next page still opens`, async ({ page }, info) => {
