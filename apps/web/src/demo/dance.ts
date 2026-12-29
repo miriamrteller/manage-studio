@@ -6,6 +6,7 @@
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
 import queryClient from '@/lib/query-client';
 import { sendToOutbox } from './outbox';
+import { makeRecordedReceipt, paidAtOf, recordStandalonePayment } from './recordedPayment';
 import { canRead } from './rls';
 import { TENANT_ID } from './seed';
 import { fitsAgeBand, isMinor, parseLocalDate } from '@shared/age';
@@ -318,8 +319,8 @@ function hasSignedWaiver(ctx: DemoContext, eng: Row): boolean {
 
 /**
  * record-payment + _shared/payments/finalise-payment.ts: an admin records a
- * cash or bank-transfer payment for a pending_payment enrolment. Provider
- * 'manual', no tax document (invoicing off). The place becomes active, or
+ * cash or bank-transfer payment for a pending_payment enrolment, or one that is not
+ * linked to any (recordedPayment.ts). Provider 'manual'. The place becomes active, or
  * pending_waiver with a 7-day deadline when the declaration is not signed yet.
  */
 /**
@@ -342,11 +343,12 @@ function recordDemoMonthlyPayment(eng: Row, method: string, body: Row, ctx: Demo
     charge_type: 'renewal', provider: 'manual', provider_payment_ref: `manual_renewal_${String(eng.id)}_${period}`,
     payment_method: method, pretax_amount_minor: 0, vat_rate: 0, vat_amount_minor: 0,
     total_amount_minor: Number(body.amount_minor ?? offering.price_minor ?? 0), currency: currencyOf(offering.currency),
-    status: 'succeeded', paid_at: now, description: (body.note as string | undefined) ?? `Monthly fee ${period}`,
+    status: 'succeeded', paid_at: paidAtOf(ctx, body), description: (body.note as string | undefined) ?? `Monthly fee ${period}`,
     created_by: ctx.user?.id ?? null, approved_by: ctx.user?.id ?? null, external_document_number: null,
     invoice_url: null, created_at: now, updated_at: now,
   };
   rows(ctx, 'payments').push(payment);
+  makeRecordedReceipt(ctx, payment, body);
   setTimeout(() => void queryClient.invalidateQueries(), 0);
   return { ok: true, paymentId: payment.id, period };
 }
@@ -354,14 +356,21 @@ function recordDemoMonthlyPayment(eng: Row, method: string, body: Row, ctx: Demo
 function recordPayment(body: Row, ctx: DemoContext): Row {
   requireAdmin(ctx);
   const method = String(body.method ?? '');
-  if (method !== 'cash' && method !== 'bank_transfer' && method !== 'bit') throw new DemoRpcError('Invalid request body');
+  if (method !== 'cash' && method !== 'bank_transfer' && method !== 'bit' && method !== 'paypal') throw new DemoRpcError('Invalid request body');
+  if (!body.engagement_id) {
+    const recorded = recordStandalonePayment(body, ctx);
+    setTimeout(() => void queryClient.invalidateQueries(), 0);
+    return recorded;
+  }
   const eng = rows(ctx, 'engagements').find((e) => e.id === body.engagement_id);
   if (!eng) throw new DemoRpcError('Engagement not found');
   if (eng.status === 'active') return recordDemoMonthlyPayment(eng, method, body, ctx);
   const payment = markPaid(ctx, eng, {
     method, provider: 'manual', amountMinor: body.amount_minor as number | undefined,
     description: (body.note as string | undefined) ?? `Manual ${method} payment`,
+    paidAt: paidAtOf(ctx, body),
   });
+  makeRecordedReceipt(ctx, payment, body);
   return { ok: true, paymentId: payment.id };
 }
 
@@ -369,7 +378,7 @@ function recordPayment(body: Row, ctx: DemoContext): Row {
 function markPaid(
   ctx: DemoContext,
   eng: Row,
-  opts: { method: string; provider: string; amountMinor?: number; description: string },
+  opts: { method: string; provider: string; amountMinor?: number; description: string; paidAt?: string },
 ): Row {
   if (eng.status !== 'pending_payment') throw new DemoRpcError('Engagement is not pending payment');
   eng.billing_account_id ??= ensureBillingAccount(ctx, String(eng.person_id));
@@ -386,7 +395,7 @@ function markPaid(
     charge_type: 'initial', provider: opts.provider, provider_payment_ref: `${opts.provider}_${String(eng.id)}_${Date.now()}`,
     payment_method: opts.method, pretax_amount_minor: 0, vat_rate: 0, vat_amount_minor: 0,
     total_amount_minor: Number(opts.amountMinor ?? offering.price_minor ?? 0), currency: currencyOf(offering.currency),
-    status: 'succeeded', paid_at: now, description: opts.description,
+    status: 'succeeded', paid_at: opts.paidAt ?? now, description: opts.description,
     created_by: ctx.user?.id ?? null, approved_by: opts.provider === 'manual' ? (ctx.user?.id ?? null) : null,
     external_document_number: null, invoice_url: null, created_at: now, updated_at: now,
   };
