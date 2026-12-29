@@ -72,8 +72,10 @@ jobs:
             -H "apikey: sb_publishable_0tpFmqEIG_0eM4yJMMtk5g_GBJHffM1" && echo "dev ping ok"
 
       - name: Check secrets are configured
+        env:
+          READY: ${{ secrets.SUPABASE_PROD_DB_URL != '' && secrets.R2_ACCESS_KEY_ID != '' }}
         run: |
-          if [ -z "${{ secrets.SUPABASE_PROD_DB_URL }}" ] || [ -z "${{ secrets.R2_ACCESS_KEY_ID }}" ]; then
+          if [ "$READY" != "true" ]; then
             echo "::error::Nothing was copied: a backup secret is missing (BACKUP-RESTORE-RUNBOOK.md §Setup)."
             exit 1
           fi
@@ -118,9 +120,10 @@ jobs:
     environment: production-nightly
     steps:
       - name: Check secrets are configured
+        env:
+          READY: ${{ secrets.SUPABASE_PROD_S3_ACCESS_KEY_ID != '' && secrets.SUPABASE_PROD_S3_SECRET_ACCESS_KEY != '' && secrets.FILES_BACKUP_PASSWORD != '' && secrets.FILES_BACKUP_SALT != '' && secrets.R2_ACCESS_KEY_ID != '' }}
         run: |
-          if [ -z "${{ secrets.SUPABASE_PROD_S3_ACCESS_KEY_ID }}" ] || [ -z "${{ secrets.FILES_BACKUP_PASSWORD }}" ] \
-            || [ -z "${{ secrets.FILES_BACKUP_SALT }}" ] || [ -z "${{ secrets.R2_ACCESS_KEY_ID }}" ]; then
+          if [ "$READY" != "true" ]; then
             echo "::error::Nothing was copied: a files backup secret is missing (BACKUP-RESTORE-RUNBOOK.md §Files)."
             exit 1
           fi

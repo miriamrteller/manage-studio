@@ -14,6 +14,8 @@ test('a backup job that copies nothing is never green', () => {
   for (const check of checks) {
     assert.match(check.split('- uses:')[0], /::error::[\s\S]*exit 1/);
   }
+  // A password with a quote or a $ in it would break a script it is pasted into.
+  assert.doesNotMatch(workflow, /\[ -[nz] "\$\{\{ secrets\./, 'compare secrets in env, not in the script');
   assert.match(workflow, /needs: \[backup, files\]\s+if: failure\(\)/, 'a failure opens the issue');
 });
 
