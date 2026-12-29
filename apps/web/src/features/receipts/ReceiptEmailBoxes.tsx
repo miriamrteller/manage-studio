@@ -99,16 +99,16 @@ export function RecordedPaymentEmailBoxes({ emails, disabled = false }: { emails
         <label htmlFor={commentId} className="mb-1 block text-xs text-gray-600">
           {t('finance.receipt_comment.label')}
         </label>
-        <input
+        <textarea
           id={commentId}
-          type="text"
+          rows={2}
           dir="auto"
           autoComplete="off"
           maxLength={RECEIPT_COMMENT_MAX}
-          className="form-input w-full"
+          className="form-input block w-full resize-none"
           value={emails.comment}
           disabled={disabled}
-          onChange={(e) => emails.setComment(e.target.value)}
+          onChange={(e) => emails.setComment(e.target.value.replace(/\s*\n\s*/g, ' '))}
           // Emptied: the wording it starts with comes back.
           onBlur={() => {
             if (!emails.comment.trim()) emails.setComment(null);

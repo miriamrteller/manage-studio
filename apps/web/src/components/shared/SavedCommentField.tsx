@@ -62,16 +62,17 @@ export function SavedCommentField({
         <SavedMark show={status === 'saved' && own !== '' && own !== start} />
       </div>
       <span className="relative block">
-        <input
+        {/* Two lines, so on a phone the whole comment is seen. Never more than one paragraph. */}
+        <textarea
           id={id}
-          type="text"
+          rows={2}
           dir="auto"
           autoComplete="off"
           maxLength={RECEIPT_COMMENT_MAX}
-          className={`form-input w-full ${canPressTick ? 'pe-12' : ''}`}
+          className={`form-input block w-full resize-none ${canPressTick ? 'pe-12' : ''}`}
           value={text}
           disabled={disabled}
-          onChange={(e) => field.onChange(e.target.value)}
+          onChange={(e) => field.onChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
           onBlur={() => void save()}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {

@@ -111,7 +111,7 @@ describe('recording a payment', () => {
   });
 
   it('the comment is filled in with what it was for and the day, can be changed, and goes along as shown', async () => {
-    const field = () => screen.findByRole('textbox', { name: 'Comment on the receipt' }) as Promise<HTMLInputElement>;
+    const field = () => screen.findByRole('textbox', { name: 'Comment on the receipt' }) as Promise<HTMLTextAreaElement>;
     const first = record();
     await waitFor(async () => expect((await field()).value).toMatch(/^Payment for Family Session, received \d+ \w+ \d{4}$/));
     const filledIn = (await field()).value;
@@ -128,7 +128,7 @@ describe('recording a payment', () => {
   });
 
   it('emptied, the comment goes back to the wording it starts with; closed and opened again, what was typed is there', async () => {
-    const field = () => screen.findByRole('textbox', { name: 'Comment on the receipt' }) as Promise<HTMLInputElement>;
+    const field = () => screen.findByRole('textbox', { name: 'Comment on the receipt' }) as Promise<HTMLTextAreaElement>;
     const first = record();
     await waitFor(async () => expect((await field()).value).toMatch(/Family Session/));
     fireEvent.change(await field(), { target: { value: '' } });

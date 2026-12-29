@@ -83,7 +83,7 @@ const show = () => renderInApp(<ReceiptsList />);
 const imported = async (name: string) =>
   within((await screen.findAllByTestId('imported-receipt-row')).find((li) => li.textContent!.includes(name))!);
 const LABEL = 'Comment on the receipt';
-const commentOf = async (name: string) => (await imported(name)).getByRole('textbox', { name: LABEL }) as HTMLInputElement;
+const commentOf = async (name: string) => (await imported(name)).getByRole('textbox', { name: LABEL }) as HTMLTextAreaElement;
 
 beforeEach(async () => {
   Object.assign(h, { made: [], created: [], comments: [], saved: [], settings: { email_every_receipt: true } });
