@@ -39,6 +39,7 @@ import {
   parseHelpParts,
   PLATFORM_PRICES_LIVE,
   platformPlanOpen,
+  planEndedOn,
   planPaymentAgorot,
   SETUP_FEE_AGOROT,
   SETUP_FOR_SALE,
@@ -102,7 +103,7 @@ export function PlatformPlanSection() {
   return (
     <section className="space-y-4 max-w-lg rounded-lg border border-gray-200 p-4" aria-labelledby="platform-plan-title">
       <PlanTitle />
-      {s?.card_last4 ? <CurrentPlan s={s} returned={returned} /> : <ChoosePlan s={s ?? null} returned={returned} />}
+      {s?.card_last4 && !planEndedOn(s) ? <CurrentPlan s={s} returned={returned} /> : <ChoosePlan s={s ?? null} returned={returned} />}
     </section>
   );
 }
@@ -291,7 +292,11 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
       setAskingToCancel(false);
       await refresh();
     },
-    onError,
+    // The plan may have ended while this page was open: show what it is now.
+    onError: (err: Error) => {
+      onError(err);
+      void refresh();
+    },
   });
   const switchPlan = useMutation({ mutationFn: setPlanInterval, onSuccess: refresh, onError });
   const changeCard = useMutation({

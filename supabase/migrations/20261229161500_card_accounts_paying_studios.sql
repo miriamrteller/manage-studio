@@ -9,7 +9,7 @@
 -- * Asking for card payments at sign-up stays open to every studio: it only remembers the wish.
 -- * A studio that already has its own Takbull account connects it and turns cards on itself.
 -- * settle_card_accounts(): the daily billing run asks which accounts OpalSwift should stop (or
---   start again) paying for. When a studio's plan ends, its card payments switch off that day.
+--   start again) paying for. When a studio's plan is over, its card payments switch off.
 -- * "Already using invoicing software?" (sign-up): tenants.invoicing_elsewhere remembers "Yes,
 --   something else", and YPay can be connected for receipts only.
 -- No data is changed.
@@ -60,9 +60,7 @@ AS $$
     SELECT 1 FROM studio_subscriptions s
      WHERE s.tenant_id = p_tenant_id
        AND s.card_token_enc IS NOT NULL
-       AND NOT (s.cancel_at_period_end
-                AND s.next_charge_on IS NOT NULL
-                AND s.next_charge_on <= (now() AT TIME ZONE 'Asia/Jerusalem')::date)
+       AND private.studio_plan_ended_on(p_tenant_id) IS NULL
   );
 $$;
 REVOKE ALL ON FUNCTION private.studio_plan_running(UUID) FROM PUBLIC, anon, authenticated;

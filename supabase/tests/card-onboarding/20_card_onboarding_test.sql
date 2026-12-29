@@ -74,6 +74,8 @@ SELECT pg_temp.expect_fail('SELECT * FROM settle_card_accounts()', 'service_role
 SELECT set_config('request.jwt.claims', '{"role":"service_role"}', false);
 SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'plan running: nothing to stop');
 UPDATE studio_subscriptions SET next_charge_on = (now() AT TIME ZONE 'Asia/Jerusalem')::date WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'the plan''s last day: still paying');
+UPDATE studio_subscriptions SET next_charge_on = (now() AT TIME ZONE 'Asia/Jerusalem')::date - 1 WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
 SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'stop' AND merchant_id = 'm-1') FROM settle_card_accounts()), 'plan over: stop paying for its account');
 SELECT pg_temp.expect((SELECT NOT takes_cards AND card_account_unpaid_since IS NOT NULL AND payment_provider = 'takbull' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'plan over: card payments off, nothing else changed');
 SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'told once only');
