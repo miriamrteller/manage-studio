@@ -7871,6 +7871,10 @@
         "title": "Receipts for your accountant",
         "body": "Open any receipt, and download a month or a year of them in one file to send to your accountant."
       },
+      "receipts_for_accountant_ypay": {
+        "title": "Receipts for your accountant",
+        "body": "Download a month or a year of receipts in one file, ready to send to your accountant. It is on Finance’s first page."
+      },
       "tidy_menus": {
         "title": "Settings, tidied",
         "body": "Settings opens on All settings, in four groups. Your plan has its own tab and menu line, and Notifications is now Messages."

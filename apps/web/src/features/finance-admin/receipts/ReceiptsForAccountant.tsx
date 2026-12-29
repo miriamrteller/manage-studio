@@ -6,7 +6,7 @@ import { zipSync, strToU8 } from 'fflate';
 import type { PaymentLogRow } from '@shared/schemas';
 import { localeFor } from '@shared/format';
 import { studioDate } from '@shared/studioTime';
-import { RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID } from '@shared/receiptCopies';
+import { RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID, RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID } from '@shared/receiptCopies';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
@@ -25,9 +25,13 @@ import {
   type ReceiptsPeriodMode,
 } from './receiptsDownload';
 
-/** True when this studio has "Receipts for your accountant" (release list). */
+/**
+ * True when this studio has "Receipts for your accountant" (release list). YPay studios have it
+ * through their own release: their receipts have links, so they don't wait for the Takbull proof.
+ */
 export function useReceiptsForAccountantOn(): boolean {
-  return useIsReleased()(RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID);
+  const released = useIsReleased();
+  return released(RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID) || released(RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID);
 }
 
 /** Files fetched at once: enough to be quick, few enough for a phone. */

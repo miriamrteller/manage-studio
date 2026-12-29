@@ -19,6 +19,9 @@ import { RECEIPTS_ADDRESS_PREFIX } from './emailReplies.js';
 /** Its entry in the release list: shown on OpalSwift's own studio until proven there. */
 export const RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID = 'receipts_for_accountant';
 
+/** The same download for YPay studios, whose receipts have their own links (no proof to wait for). */
+export const RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID = 'receipts_for_accountant_ypay';
+
 /** Only Takbull's own mail is read as a receipt copy. */
 export const RECEIPT_COPY_SENDER_DOMAINS: readonly string[] = ['takbull.co.il'];
 

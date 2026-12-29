@@ -40,6 +40,11 @@ export interface Release {
    * to that day, once it has worked.
    */
   awaitingProof?: boolean;
+  /**
+   * Only studios whose receipts come from one of these providers (tenants.invoicing_provider)
+   * get the feature, and only they see it in "What's new". Leave out for every studio.
+   */
+  invoicingProviders?: readonly string[];
 }
 
 export const RELEASES: readonly Release[] = [
@@ -159,6 +164,10 @@ export const RELEASES: readonly Release[] = [
   // Open receipt + Receipts for your accountant (month or year download). Waits for the first
   // Takbull copy to land on its payment on HQ.
   { id: 'receipts_for_accountant', liveOn: '2026-12-27', awaitingProof: true },
+  // The same download for YPay studios (coordinator for the owner, 29 Dec 2026): every YPay
+  // receipt has its own link, and OpalSwift keeps a copy, so nothing waits for the Takbull proof.
+  // For YPay studios at once; nothing studios rely on changes (a new box on Finance).
+  { id: 'receipts_for_accountant_ypay', liveOn: '2026-12-29', gated: false, invoicingProviders: ['ypay'] },
   // Tidier menus (owner, 26 Dec 2026): Settings opens on All settings in four groups, Your plan
   // gets its own tab and menu line, Notifications is called Messages, page titles sit above the tabs.
   { id: 'tidy_menus', liveOn: '2026-12-27' },
@@ -257,6 +266,15 @@ export function arrivalFor(release: Release, early: boolean): string {
 export function isReleasedFor(release: Release, today: string, early: boolean, ownStudio = false): boolean {
   if (release.awaitingProof) return ownStudio;
   return today >= arrivalFor(release, early);
+}
+
+/**
+ * True when the feature is meant for a studio with this invoicing provider. A release with no
+ * `invoicingProviders` is for every studio; an unknown provider (still loading) gets none of the others.
+ */
+export function reachesProvider(release: Release, provider: string | null | undefined): boolean {
+  if (!release.invoicingProviders) return true;
+  return !!provider && release.invoicingProviders.includes(provider);
 }
 
 /** "What's new" mentions a feature only once it has been seen working. */

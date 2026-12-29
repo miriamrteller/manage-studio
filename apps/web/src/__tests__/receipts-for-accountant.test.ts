@@ -9,12 +9,13 @@ import { resolve } from 'node:path';
 import type { PaymentLogRow } from '@shared/schemas';
 import { parseInboundAddress } from '@shared/emailReplies';
 import { receiptBox } from '@shared/paymentReceipt';
-import { RELEASES } from '@shared/releases';
+import { RELEASES, reachesProvider } from '@shared/releases';
 import {
   isReceiptCopySender,
   isReceiptsAddress,
   matchReceiptCopy,
   RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID,
+  RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID,
   receiptFileName,
   receiptNumberFromFilename,
   receiptsAddress,
@@ -163,6 +164,17 @@ describe('what the download holds', () => {
 describe('guards', () => {
   it('is on the release list, waiting for proof on HQ', () => {
     expect(RELEASES.find((r) => r.id === RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID)).toMatchObject({ awaitingProof: true });
+  });
+
+  it('YPay studios have it now, without waiting for the Takbull proof; Takbull studios still wait', () => {
+    const ypay = RELEASES.find((r) => r.id === RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID)!;
+    expect(ypay).toBeDefined();
+    expect(ypay.awaitingProof).toBeFalsy();
+    expect(reachesProvider(ypay, 'ypay')).toBe(true);
+    expect(reachesProvider(ypay, 'takbull')).toBe(false);
+    expect(read('apps/web/src/features/finance-admin/receipts/ReceiptsForAccountant.tsx')).toContain(
+      'released(RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID)',
+    );
   });
 
   it('a copy is only ever matched inside the studio its private address belongs to', () => {

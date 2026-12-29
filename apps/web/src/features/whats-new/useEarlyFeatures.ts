@@ -5,15 +5,17 @@ import { useTenant } from '@/hooks/useTenant';
 import { RELEASES } from './releases';
 import { isEarlyStudio, isOwnStudio } from './earlyFeatures';
 import { isReleasedFor } from './availability';
+import { reachesProvider } from '@shared/releases';
 import { studioDate } from '@shared/studioTime';
 
 export const EARLY_FEATURES_QUERY = 'early-features';
 
 /**
  * The studio's "Get new features early" state. `switchOn` is the studio's own switch;
- * `early` also counts OpalSwift HQ and the dev website.
+ * `early` also counts OpalSwift HQ and the dev website. `provider` is the studio's invoicing
+ * provider, for features meant only for some providers.
  */
-export function useEarlyFeatures(): { switchOn: boolean; early: boolean; isLoading: boolean } {
+export function useEarlyFeatures(): { switchOn: boolean; early: boolean; isLoading: boolean; provider: string | null } {
   const tenant = useTenant();
   const { data, isLoading } = useQuery({
     queryKey: [EARLY_FEATURES_QUERY, tenant?.id],
@@ -30,6 +32,7 @@ export function useEarlyFeatures(): { switchOn: boolean; early: boolean; isLoadi
     switchOn,
     early: isEarlyStudio({ switchOn, subdomain: tenant?.subdomain }),
     isLoading: Boolean(tenant?.id) && isLoading,
+    provider: tenant?.invoicing_provider ?? null,
   };
 }
 
@@ -39,7 +42,7 @@ export function useEarlyFeatures(): { switchOn: boolean; early: boolean; isLoadi
  * studio on monthly updates, so nothing flashes on and off.
  */
 export function useIsReleased(): (id: string) => boolean {
-  const { early } = useEarlyFeatures();
+  const { early, provider } = useEarlyFeatures();
   const tenant = useTenant();
   const own = isOwnStudio({ subdomain: tenant?.subdomain });
   return useCallback(
@@ -47,8 +50,8 @@ export function useIsReleased(): (id: string) => boolean {
       const release = RELEASES.find((r) => r.id === id);
       // Unknown ids are not held back: a typo must never hide a live feature.
       if (!release) return true;
-      return isReleasedFor(release, studioDate(), early, own);
+      return reachesProvider(release, provider) && isReleasedFor(release, studioDate(), early, own);
     },
-    [early, own],
+    [early, own, provider],
   );
 }
