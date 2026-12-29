@@ -354,6 +354,7 @@ export function PaymentReceiptBox({
             me={{
               to: mine.length > 0 && <bdi dir="ltr">{mine.join(', ')}</bdi>,
               sent: payment.studio_sent_at && say('sent_on', { date: when(payment.studio_sent_at) }),
+              note: payment.studio_sent_unknown && t('finance.send_to.me_unknown'),
             }}
             client={{
               to: person?.email && <bdi dir="ltr">{person.email}</bdi>,

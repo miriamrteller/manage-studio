@@ -15,6 +15,8 @@ export interface SendLine {
   to?: ReactNode;
   /** "Sent on 29 Dec 2026, 14:05": the button then says "again". */
   sent?: string | null;
+  /** Something to know about it that doesn't stop it. */
+  note?: string | false | null;
   /** Why it can't be pressed; null or left out: it can. */
   cannot?: string | null;
   /** Several receipts at once: the button says how many. */
@@ -65,6 +67,7 @@ export function SendChoices({
       {button(to, label(to, line), line.cannot)}
       <span className="min-w-[9rem] flex-1 text-xs text-gray-600">
         {line.sent && <span className="block font-medium text-gray-900">{line.sent}</span>}
+        {line.note && <span className="block">{line.note}</span>}
         {line.cannot ? <span className="block">{line.cannot}</span> : line.to && <span className="block [overflow-wrap:anywhere]">{line.to}</span>}
       </span>
     </li>

@@ -1,3 +1,5 @@
+SET lock_timeout = '10s';
+
 -- =============================================================================
 -- Owner, 29 Dec 2026: "we need another receipt setting: english or hebrew ... default to hebrew",
 -- and "add a switch to each client page setting to choose english or hebrew receipts".
@@ -6,7 +8,8 @@
 --   so Hebrew in Israel (receiptLanguage, packages/shared/src/receiptLanguage.ts).
 -- * people.receipt_language: this client's own. Null: the studio's. Only the studio changes it.
 --
--- ADDITIVE: two nullable columns. No saved record is changed.
+-- ADDITIVE: two nullable columns, empty for everyone. No saved record is changed. To undo: drop the
+-- two triggers, their function and the two columns; receipts go back to Hebrew in Israel.
 -- =============================================================================
 ALTER TABLE public.tenants
   ADD COLUMN IF NOT EXISTS receipt_language TEXT

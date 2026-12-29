@@ -4715,7 +4715,8 @@
       "me_several_other": "Send {{count}} to me",
       "client_several_one": "Send 1 to its client",
       "client_several_other": "Send {{count}} to clients",
-      "whatsapp_hint": "Opens with the message ready. You press send there."
+      "whatsapp_hint": "Opens with the message ready. You press send there.",
+      "me_unknown": "We couldn’t check if your copy was already sent."
     },
     "dont_send": {
       "tick": "Don’t send this receipt to the client",

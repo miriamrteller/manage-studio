@@ -13,7 +13,7 @@ vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantStat
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
 
-const h = vi.hoisted(() => ({ payments: {} as Record<string, unknown>, sent: [] as Array<Record<string, unknown>>, rpc: [] as unknown[], copyWent: null as string | null, tables: [] as string[] }));
+const h = vi.hoisted(() => ({ payments: {} as Record<string, unknown>, sent: [] as Array<Record<string, unknown>>, rpc: [] as unknown[], copyWent: null as string | null, copyFails: false, tables: [] as string[] }));
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     from: (table: string) => {
@@ -25,7 +25,7 @@ vi.mock('@/lib/supabase', () => ({
       chain.update = () => { h.tables.push(`update:${table}`); return chain; };
       chain.eq = (col: string, v: string) => { if (col === 'id') id = v; return chain; };
       chain.maybeSingle = async () => ({ data: structuredClone(h.payments[id] ?? null), error: null });
-      chain.then = (done: (v: unknown) => unknown) => Promise.resolve({ data: table === 'audit_log' ? (h.copyWent ? [{ created_at: h.copyWent }] : []) : [{ email: 'owner@example.com' }], error: null }).then(done);
+      chain.then = (done: (v: unknown) => unknown) => Promise.resolve(table === 'audit_log' && h.copyFails ? { data: null, error: new Error('no') } : { data: table === 'audit_log' ? (h.copyWent ? [{ created_at: h.copyWent }] : []) : [{ email: 'owner@example.com' }], error: null }).then(done);
       return chain;
     },
     rpc: async (name: string, args: { p_income_ids: string[]; p_send: boolean }) => {
@@ -48,7 +48,7 @@ const payment = (id: string, ref: string) => ({
 });
 
 beforeEach(async () => {
-  Object.assign(h, { sent: [], rpc: [], copyWent: null, tables: [] });
+  Object.assign(h, { sent: [], rpc: [], copyWent: null, copyFails: false, tables: [] });
   h.payments = { old: payment('old', 'manual_import_r1'), old2: payment('old2', 'manual_import_r2'), fresh: payment('fresh', 'manual_standalone_x'), fresh2: payment('fresh2', 'manual_e1_x') };
   setTenant('photographer', { invoicing_provider: 'ypay' });
   await setLanguage('en');
@@ -132,6 +132,14 @@ describe('sent, and when (owner, 29 Dec 2026)', () => {
     renderInApp(<PaymentReceiptBox paymentId="fresh" />);
     await screen.findByRole('button', { name: 'Send to client again' });
     expect(screen.getByTestId('send-to-client')).toHaveTextContent('Opened in WhatsApp on 29 Dec 2026, 14:05');
+  });
+
+  it('when the date can’t be read it says so, and the receipt can still be opened and sent', async () => {
+    h.copyFails = true;
+    renderInApp(<PaymentReceiptBox paymentId="fresh" />);
+    expect(await screen.findByText('We couldn’t check if your copy was already sent.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open receipt' })).toBeEnabled();
+    expect(send('me')).toBeEnabled();
   });
 
   it('Hebrew', async () => {

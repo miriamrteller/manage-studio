@@ -24,6 +24,8 @@ export interface ReceiptPayment extends ReceiptPaymentFacts {
   paid_for_period?: string | null;
   /** When the studio's own copy last went. */
   studio_sent_at?: string | null;
+  /** When it went couldn't be read just now. */
+  studio_sent_unknown?: boolean;
   /** Its row in the studio's sheet, when it was imported. */
   sheet_row?: Array<{ id?: string; extra?: unknown; send_to_client?: boolean | null }> | null;
   /** The payment on a project it paid ("Deposit"). */
@@ -108,9 +110,14 @@ export const PaymentReceiptService = {
     if (error) throw error;
     const payment = (data as unknown as ReceiptPayment | null) ?? null;
     if (!payment) return null;
-    // Nothing made yet: nothing went. Not knowing when never keeps the receipt from being opened or sent.
     const made = !!(payment.external_document_number || payment.external_document_id);
-    return { ...payment, studio_sent_at: made ? await PaymentReceiptService.studioCopySentAt(tenantId, paymentId).catch(() => null) : null };
+    if (!made) return { ...payment, studio_sent_at: null };
+    try {
+      return { ...payment, studio_sent_at: await PaymentReceiptService.studioCopySentAt(tenantId, paymentId) };
+    } catch {
+      // The receipt can still be opened and sent; the screen says that this one date couldn't be read.
+      return { ...payment, studio_sent_unknown: true };
+    }
   },
 
   /** then 'later': Make receipt (nothing is sent). then 'email': Send all on Finance > Payments (emailed once made). */

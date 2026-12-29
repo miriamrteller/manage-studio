@@ -1,3 +1,5 @@
+SET lock_timeout = '10s';
+
 -- =============================================================================
 -- Owner, 29 Dec 2026: "can you default check all imported payments as not to send to client. old
 -- system default doesn't get new system. also add a check at the top to check or uncheck all
@@ -8,7 +10,7 @@
 -- Only the studio's own choice is ever stored. Making a receipt still sends nothing; this says how
 -- "Email to client" starts when the studio sends it, and who is left out when it sends several.
 --
--- ADDITIVE: one nullable column and one function.
+-- ADDITIVE: one nullable column and one function. To undo: drop both.
 -- =============================================================================
 
 ALTER TABLE public.imported_income ADD COLUMN IF NOT EXISTS send_to_client BOOLEAN;
