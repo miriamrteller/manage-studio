@@ -1,9 +1,16 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 import { SavedMark } from '@/components/ui/saved-mark';
 import { queryKeys } from '@/lib/queryKeys';
 import { ImportedReceiptsService } from '@/features/finance-admin/import/importedReceipts';
+
+const DONT_SEND = ['dont-send-to-client'];
+
+/** True while a tick is being saved anywhere on the screen. */
+export function useDontSendSaving(): boolean {
+  return useIsMutating({ mutationKey: DONT_SEND }) > 0;
+}
 
 /**
  * "Don't send to the client" on payments from the studio's old system, ticked until the studio
@@ -31,6 +38,7 @@ export function DontSendTick({
   const box = useRef<HTMLInputElement>(null);
   const [justSaved, setJustSaved] = useState(false);
   const save = useMutation({
+    mutationKey: DONT_SEND,
     mutationFn: (dontSend: boolean) => ImportedReceiptsService.saveSend(incomeIds, !dontSend),
     onSuccess: async () => {
       setJustSaved(true);

@@ -3,7 +3,7 @@ import type { CanonicalDocumentInput, DocumentKind } from "./types.ts";
 import { InvoicingProviderError } from "./types.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
 import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../email-dist/receiptLanguage.js";
-import { getsNoReceipts } from "../no-receipts.ts";
+import { getsNoReceipts, receiptLanguageChoiceOf } from "../no-receipts.ts";
 import { paymentCommentFacts, type QuoteForComment, receiptComment, typedWhatFor } from "../email-dist/receiptComment.js";
 import { isImportedPayment } from "../email-dist/importedReceipts.js";
 import { isPaymentMethod } from "../email-dist/paymentMethods.js";
@@ -152,7 +152,7 @@ export async function buildCanonicalDocumentInput(
 
   const { data: person, error: personError } = await service
     .from("people")
-    .select("name, email, receipt_language")
+    .select("name, email")
     .eq("id", row.person_id)
     .single();
 
@@ -181,7 +181,7 @@ export async function buildCanonicalDocumentInput(
       (original?.external_document_id as string | null) ?? undefined;
   }
 
-  const language = receiptLanguage(tenant as Record<string, unknown>, person);
+  const language = receiptLanguage(tenant as Record<string, unknown>, { receipt_language: await receiptLanguageChoiceOf(service, row.person_id) });
   return {
     tenantId: row.tenant_id,
     paymentId: row.id,

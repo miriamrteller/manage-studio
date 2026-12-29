@@ -2,11 +2,11 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LIVE_LANGUAGES, parseLanguage, type Language } from '@shared/i18n/languages';
-import { receiptLanguage } from '@shared/receiptLanguage';
+import { receiptLanguage, type ReceiptLanguageClient } from '@shared/receiptLanguage';
 import { useSavedUndo } from '@/components/ui/saved-undo';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
-import { loadClientReceiptLanguage, saveClientReceiptLanguage, useReceiptSettings } from './receiptSettings';
+import { loadClientReceiptLanguage, loadReceiptLanguageClient, saveClientReceiptLanguage, useReceiptSettings } from './receiptSettings';
 
 /** This client's own receipt language; null: the studio's. */
 export function useClientReceiptLanguage(personId: string) {
@@ -16,6 +16,17 @@ export function useClientReceiptLanguage(personId: string) {
     enabled: !!tenant?.id,
     queryFn: () => loadClientReceiptLanguage(tenant!.id, personId),
   });
+}
+
+/** What decides the language of this client's receipts: their own choice and their parent's, as the server reads it. */
+export function useReceiptLanguageClient(personId: string): ReceiptLanguageClient | null {
+  const tenant = useTenant();
+  const query = useQuery({
+    queryKey: [...queryKeys.receiptClient(tenant?.id, personId), 'language'],
+    enabled: !!tenant?.id,
+    queryFn: () => loadReceiptLanguageClient(tenant!.id, personId),
+  });
+  return query.data ?? null;
 }
 
 /**

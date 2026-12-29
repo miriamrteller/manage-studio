@@ -1,3 +1,4 @@
+import { RECEIPT_LANGUAGE_CLIENT_COLUMNS, clientReceiptLanguageChoice, type ReceiptLanguageClient } from '@shared/receiptLanguage';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
@@ -43,7 +44,9 @@ export function markedNotToSend(payment: {
   provider_payment_ref?: string | null;
   sheet_row?: Array<{ send_to_client?: boolean | null }> | null;
 }): boolean {
-  return isImportedPayment(payment) && payment.sheet_row?.[0]?.send_to_client !== true;
+  // Its row in the sheet is gone: nothing says not to send, and there is nothing to untick.
+  const row = payment.sheet_row?.[0];
+  return isImportedPayment(payment) && !!row && row.send_to_client !== true;
 }
 
 /** What record-payment and record-job-payment get. Undefined: the boxes weren't shown, nothing is sent along. */
@@ -115,7 +118,7 @@ interface PaymentIsFor {
   shoot: ReturnType<typeof shootForComment>;
   /** This client's own choice for receipt emails (people.receipt_email_client). */
   ownEmailChoice: ClientReceiptEmail;
-  /** This client's own receipt language. */
+  /** The receipt language chosen for this client, or their parent. */
   ownLanguage: string | null;
 }
 
@@ -146,18 +149,18 @@ function usePaymentIsFor(who: { personId?: string | null; engagementId?: string 
       if (!id) return { client: null, offeringName, shoot, ownEmailChoice: null, ownLanguage: null };
       const { data, error } = await supabase
         .from('people')
-        .select('email, no_receipts_or_sign_in, receipt_email_client, receipt_language')
+        .select('email, no_receipts_or_sign_in, receipt_email_client, ' + RECEIPT_LANGUAGE_CLIENT_COLUMNS)
         .eq('tenant_id', tenant!.id)
         .eq('id', id)
         .maybeSingle();
       if (error) throw error;
-      const person = data as { email: string | null; no_receipts_or_sign_in: boolean | null; receipt_email_client?: boolean | null; receipt_language?: string | null } | null;
+      const person = data as unknown as ({ email: string | null; no_receipts_or_sign_in: boolean | null; receipt_email_client?: boolean | null } & ReceiptLanguageClient) | null;
       return {
         client: person ? { email: person.email?.trim() || null, noReceipts: person.no_receipts_or_sign_in === true } : null,
         offeringName,
         shoot,
         ownEmailChoice: person?.receipt_email_client ?? null,
-        ownLanguage: person?.receipt_language ?? null,
+        ownLanguage: clientReceiptLanguageChoice(person),
       };
     },
   });
@@ -241,8 +244,9 @@ export function useRecordedPaymentEmails(who: {
           client: value,
           ...(clientCannotGetIt(client) ? { clientCannot: true } : {}),
           ...(makeNow !== null ? { makeNow } : {}),
-          // Not loaded yet: nothing was shown to go by, and the server fills in the same wording.
-          ...(own || isFor.loaded ? { comment: own ?? start } : {}),
+          // Only what was typed. Untouched, the server writes the same wording when it makes the
+          // receipt, so it follows a language or a detail changed by then.
+          ...(own && own !== start ? { comment: own } : {}),
         }
       : undefined,
   };

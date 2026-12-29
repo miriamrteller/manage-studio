@@ -26,6 +26,7 @@ import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "
 import { minorToMajor } from "../../email-dist/money.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
 import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../../email-dist/receiptLanguage.js";
+import { receiptLanguageChoiceOf } from "../../no-receipts.ts";
 
 type Env = { get(k: string): string | undefined };
 const env = (): Env | undefined => (globalThis as { Deno?: { env: Env } }).Deno?.env;
@@ -201,7 +202,7 @@ async function loadPayer(service: SupabaseClient, billingAccountId: string): Pro
   if (!personId) throw new Error(`Takbull: billing account ${billingAccountId} has no contact person`);
   const { data: person } = await service
     .from("people")
-    .select("name, email, emergency_contact_phone, no_receipts_or_sign_in, receipt_language")
+    .select("name, email, emergency_contact_phone, no_receipts_or_sign_in")
     .eq("id", personId)
     .maybeSingle();
   return {
@@ -212,7 +213,7 @@ async function loadPayer(service: SupabaseClient, billingAccountId: string): Pro
     // people has no own phone column: a guardian's number lives in emergency_contact_phone.
     phone: (person?.emergency_contact_phone as string | null)?.trim() || null,
     identityNumber: (account?.business_tax_id as string | null)?.trim() || null,
-    receiptLanguage: (person?.receipt_language as string | null) ?? null,
+    receiptLanguage: await receiptLanguageChoiceOf(service, personId),
   };
 }
 

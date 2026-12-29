@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 import { paymentCommentFacts, receiptComment, receiptCommentFor, type PaymentForComment } from '@shared/receiptComment';
-import { receiptLanguage } from '@shared/receiptLanguage';
+import { receiptLanguage, type ReceiptLanguageClient } from '@shared/receiptLanguage';
 import { useReceiptSettings } from '@/features/receipts/receiptSettings';
 import { useTenant } from './useTenant';
 
-/** The client the receipt is for, when they have a receipt language of their own. */
-type ClientLanguage = { receipt_language?: string | null } | null;
+type ClientLanguage = ReceiptLanguageClient | null;
 
 /**
  * The comment a receipt starts with, in the language this studio's receipts are made in: the

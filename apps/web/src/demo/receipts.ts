@@ -66,6 +66,9 @@ export const receiptFunctions: Record<string, FunctionHandler> = {
     const toClient = body.action !== 'send' || body.to_client !== false;
     const sendsIt = (body.action === 'send' && toClient) || body.action === 'whatsapp' || body.then === 'email';
     if (person?.no_receipts_or_sign_in === true && sendsIt) return { ok: false, reason: 'no_receipts_for_client', box };
+    // From the old system and marked "Don't send this receipt to the client".
+    const sheetRow = rows(ctx, 'imported_income').find((r) => r.payment_id === payment.id);
+    if (sendsIt && sheetRow && sheetRow.send_to_client !== true) return { ok: false, reason: 'marked_not_to_send', box };
 
     if (body.action === 'comment') {
       if (box.state !== 'can_create') return { ok: false, reason: 'not_possible', box };

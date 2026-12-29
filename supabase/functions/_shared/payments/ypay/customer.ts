@@ -10,6 +10,7 @@
  * phone column. Kept YPay-local so providers stay decoupled.
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import { receiptLanguageChoiceOf } from "../../no-receipts.ts";
 
 export type YpayCustomer = {
   name: string;
@@ -18,7 +19,7 @@ export type YpayCustomer = {
   businessId: string | null;
   /** The studio ticked "No receipts sent, and no sign-in, for this client": YPay must not email them. */
   noReceipts: boolean;
-  /** This client's own receipt language, when the studio chose one. */
+  /** The receipt language chosen for this client or their parent. */
   receiptLanguage: string | null;
 };
 
@@ -52,7 +53,7 @@ export async function resolveYpayCustomer(
 
   const { data: person, error: personError } = await service
     .from("people")
-    .select("name, email, emergency_contact_phone, no_receipts_or_sign_in, receipt_language")
+    .select("name, email, emergency_contact_phone, no_receipts_or_sign_in")
     .eq("id", personId)
     .single();
 
@@ -74,6 +75,6 @@ export async function resolveYpayCustomer(
     phone: (person.emergency_contact_phone as string | null)?.trim() || null,
     businessId: (billingAccount.business_tax_id as string | null)?.trim() || null,
     noReceipts: person.no_receipts_or_sign_in === true,
-    receiptLanguage: (person.receipt_language as string | null) ?? null,
+    receiptLanguage: await receiptLanguageChoiceOf(service, personId),
   };
 }

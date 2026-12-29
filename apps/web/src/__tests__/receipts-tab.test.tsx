@@ -20,6 +20,8 @@ const h = vi.hoisted(() => ({
   comments: [] as Array<[string, string | null]>,
   settings: { email_every_receipt: true } as Record<string, unknown>,
   saved: [] as Array<Record<string, unknown>>,
+  more: [] as Array<Record<string, unknown>>,
+  marks: [] as Array<[string[], boolean]>,
 }));
 const row = (id: string, name: string, date: string, over: Record<string, unknown> = {}) => ({
   id, income_date: date, amount_minor: 45000, payer_name: name, payer_email: `${id}@example.com`, payment_method: 'Bit', job_name: null, receipt_book: null,
@@ -41,9 +43,10 @@ const here = {
 vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => ({
   ...(await orig<typeof import('@/features/finance-admin/import/importedReceipts')>()),
   ImportedReceiptsService: {
-    list: async () => structuredClone(rows).map((r) => ({ ...r, receipt_comment: h.comments.findLast(([id]) => id === r.id)?.[1] ?? null })),
+    list: async () => structuredClone([...rows, ...(h.more as typeof rows)]).map((r) => ({ ...r, receipt_comment: h.comments.findLast(([id]) => id === r.id)?.[1] ?? null })),
     clients: async () => [],
     saveComment: async (id: string, comment: string | null) => { h.comments.push([id, comment]); },
+    saveSend: async (ids: string[], send: boolean) => { h.marks.push([[...ids].sort(), send]); },
     make: async (list: Array<{ income_id: string; comment?: string }>) => {
       h.made.push(...list);
       return list.map((r) => ({ income_id: r.income_id, ok: true, payment_id: `p-${r.income_id}` }));
@@ -87,7 +90,7 @@ const LABEL = 'Comment on the receipt';
 const commentOf = async (name: string) => (await imported(name)).getByRole('textbox', { name: LABEL }) as HTMLTextAreaElement;
 
 beforeEach(async () => {
-  Object.assign(h, { made: [], created: [], comments: [], saved: [], settings: { email_every_receipt: true } });
+  Object.assign(h, { made: [], created: [], comments: [], saved: [], more: [], marks: [], settings: { email_every_receipt: true } });
   localStorage.clear();
   setTenant('photographer', { invoicing_provider: 'ypay', language_default: 'en' });
   await setLanguage('en');
@@ -119,11 +122,11 @@ describe('the comment on a receipt, before it is made', () => {
     await waitFor(() => expect(h.made).toEqual([{ income_id: 'i1', comment: 'Family photos in the park' }]));
   });
 
-  it('left as it is, the receipt is made with what is shown', async () => {
+  it('left as it is, nothing is sent along: the server writes the same wording, in the receipt language of that moment', async () => {
     show();
-    const box = await commentOf('Dana Marlow');
+    expect(await commentOf('Dana Marlow')).toHaveValue('Family');
     fireEvent.click((await imported('Dana Marlow')).getByRole('button', { name: 'Make receipt' }));
-    await waitFor(() => expect(h.made).toEqual([{ income_id: 'i1', comment: box.value }]));
+    await waitFor(() => expect(h.made).toEqual([{ income_id: 'i1', comment: undefined }]));
   });
 
   // Owner, 29 Dec 2026: "when doing bulk - the popup only has the optional comment to apply to all,
@@ -150,7 +153,42 @@ describe('the comment on a receipt, before it is made', () => {
     fireEvent.click(await screen.findByRole('checkbox', { name: /^Select all/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Make 3 receipts' }));
     await waitFor(() => expect(h.created).toEqual([{ id: 'p1', comment: undefined }]));
-    expect(h.made).toEqual([{ income_id: 'i1', comment: 'Family' }, { income_id: 'i2', comment: 'Bar Mitzvah' }]);
+    expect(h.made).toEqual([{ income_id: 'i1', comment: undefined }, { income_id: 'i2', comment: undefined }]);
+  });
+});
+
+describe('the tick at the top (owner, 29 Dec 2026: "add a check at the top to check or uncheck all imported")', () => {
+  /** Made, kept from the client by its own tick, and never sent: among "receipts made". */
+  const kept = row('i3', 'Yeva Quill', '2026-05-02', {
+    payment_id: 'p3',
+    payment: { ...here, id: 'p3', provider_payment_ref: 'manual_import_i3', external_document_id: 'd3', external_document_number: '7', invoice_url: 'https://x.test/3', document_send_after_issue: false },
+  });
+  const sent = { ...kept, id: 'i4', payment_id: 'p4', payment: { ...(kept.payment as unknown as object), id: 'p4', document_sent_at: '2026-08-02T10:00:00Z', document_sent_via: 'email' } };
+
+  it.each([['en', 'Don’t send to clients: all 3 old payments not sent yet'], ['he', 'לא לשלוח ללקוחות: כל 3 התשלומים הישנים שעוד לא נשלחה להם קבלה']] as const)(
+    '%s: covers every old payment not sent to its client yet, made or not, and none that was sent', async (language, label) => {
+      h.more = [kept, sent];
+      await setLanguage(language);
+      show();
+      const tick = await screen.findByRole('checkbox', { name: label });
+      expect(tick).toBeChecked();
+      fireEvent.click(tick);
+      await waitFor(() => expect(h.marks).toEqual([[['i1', 'i2', 'i3'], true]]));
+    });
+
+  it('covers the ones behind "Show more" too', async () => {
+    h.more = Array.from({ length: 60 }, (_, i) => row(`m${i}`, `Alder ${i}`, '2026-04-01'));
+    show();
+    expect(await screen.findByRole('checkbox', { name: 'Don’t send to clients: all 62 old payments not sent yet' })).toBeInTheDocument();
+  });
+
+  it('a search narrows it, a made one it finds included', async () => {
+    h.more = [kept];
+    show();
+    fireEvent.change(within(await screen.findByTestId('list-search')).getByRole('textbox'), { target: { value: 'Quill' } });
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Don’t send to the client: the 1 old payment not sent yet' }));
+    await waitFor(() => expect(h.marks).toEqual([[['i3'], true]]));
+    expect(screen.getByText('This changes only the ones your search or filter found.')).toBeInTheDocument();
   });
 });
 

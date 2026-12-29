@@ -70,6 +70,11 @@ describe('the language of a receipt', () => {
     expect(receiptLanguage(il, { receipt_language: null })).toBe('en');
     expect(receiptLanguage({ country: 'IL', receipt_language: null }, { receipt_language: 'en' })).toBe('en');
     expect(receiptLanguage({ country: 'US', receipt_language: 'he' })).toBe('he');
+    // A child's page saves it on the parent, who holds the family account.
+    const parent = { account: { holder: { receipt_language: 'en' } } };
+    expect(receiptLanguage({ country: 'IL' }, parent)).toBe('en');
+    expect(receiptLanguage({ country: 'IL' }, { ...parent, receipt_language: 'he' })).toBe('he');
+    expect(receiptLanguage(il, { account: { holder: null } })).toBe('en');
     // Something else saved there is no choice.
     expect(receiptLanguage({ country: 'IL', receipt_language: 'xx' }, {})).toBe('he');
   });
@@ -82,9 +87,9 @@ describe('the language of a receipt', () => {
     'supabase/functions/_shared/payments/send-payment-document-client-email.ts',
     'apps/web/src/hooks/useReceiptCommentStart.ts',
   ])('%s asks for the client’s own choice', (place) => {
-    const calls = read(join(ROOT, place)).match(/receiptLanguage\((?!\.)[^;\n]*/g) ?? [];
+    const calls = read(join(ROOT, place)).match(/receiptLanguage\((?!\.)[^;]*/g) ?? [];
     expect(calls.length).toBeGreaterThan(0);
-    for (const call of calls) expect(call).toMatch(/,\s*(person|client|\{ receipt_language)/);
+    for (const call of calls) expect(call).toMatch(/,\s*(person|client|\{\s*receipt_language)/);
   });
 
   const all = ['supabase/functions', 'apps/web/src', 'packages/shared/src'].flatMap((d) => files(join(ROOT, d)));

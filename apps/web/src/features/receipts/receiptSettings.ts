@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { RECEIPT_LANGUAGE_CLIENT_COLUMNS, type ReceiptLanguageClient } from '@shared/receiptLanguage';
 import { receiptCommentParts, type ReceiptCommentPart } from '@shared/receiptComment';
 import { parseLanguage, type Language } from '@shared/i18n/languages';
 import { supabase } from '@/lib/supabase';
@@ -90,6 +91,13 @@ export async function loadClientReceiptLanguage(tenantId: string, personId: stri
   const { data, error } = await supabase.from('people').select('receipt_language').eq('tenant_id', tenantId).eq('id', personId).maybeSingle();
   if (error) throw error;
   return parseLanguage((data as { receipt_language?: string | null } | null)?.receipt_language) ?? null;
+}
+
+/** The same with their parent's, for the wording a comment starts with. */
+export async function loadReceiptLanguageClient(tenantId: string, personId: string): Promise<ReceiptLanguageClient | null> {
+  const { data, error } = await supabase.from('people').select(RECEIPT_LANGUAGE_CLIENT_COLUMNS).eq('tenant_id', tenantId).eq('id', personId).maybeSingle();
+  if (error) throw error;
+  return data as unknown as ReceiptLanguageClient | null;
 }
 
 export async function saveClientReceiptLanguage(tenantId: string, personId: string, language: Language | null): Promise<void> {

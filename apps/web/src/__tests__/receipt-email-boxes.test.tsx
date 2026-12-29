@@ -112,14 +112,14 @@ describe('recording a payment', () => {
     expect(db.calls[0].body).toMatchObject({ email_client: true, client_cannot_get_it: true });
   });
 
-  it('the comment is filled in from Receipt settings’ details (the package and the shoot’s day), can be changed, and goes along as shown', async () => {
+  it('the comment is filled in from Receipt settings’ details (the package and the shoot’s day), can be changed; only what was typed goes along', async () => {
     const field = () => screen.findByRole('textbox', { name: 'Comment on the receipt' }) as Promise<HTMLTextAreaElement>;
     const first = record();
     await waitFor(async () => expect((await field()).value).toBe('Family Session, 20.7.2026'));
-    const filledIn = (await field()).value;
     save();
     await waitFor(() => expect(db.calls).toHaveLength(1));
-    expect(db.calls[0].body.receipt_comment).toBe(filledIn);
+    // Untouched: the server writes the same wording, in the receipt language of that moment.
+    expect(db.calls[0].body.receipt_comment).toBeUndefined();
     first.unmount();
 
     record();
@@ -169,7 +169,6 @@ describe('recording a payment', () => {
     expect(onMarkPaid.mock.calls[0].at(-1)).toEqual({
       client: false,
       makeNow: true,
-      comment: 'Family Session, 20.7.2026',
     });
     first.unmount();
     renderInApp(dialog('refund'));

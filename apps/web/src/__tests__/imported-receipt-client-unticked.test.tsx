@@ -13,7 +13,7 @@ vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantStat
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
 
-const h = vi.hoisted(() => ({ payments: {} as Record<string, unknown>, sent: [] as Array<Record<string, unknown>>, rpc: [] as unknown[], copyWent: null as string | null, copyFails: false, tables: [] as string[] }));
+const h = vi.hoisted(() => ({ payments: {} as Record<string, unknown>, sent: [] as Array<Record<string, unknown>>, rpc: [] as unknown[], copyWent: null as string | null, copyFails: false, copyFailed: false, saving: null as Promise<void> | null, tables: [] as string[] }));
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     from: (table: string) => {
@@ -30,11 +30,12 @@ vi.mock('@/lib/supabase', () => ({
     },
     rpc: async (name: string, args: { p_income_ids: string[]; p_send: boolean }) => {
       h.rpc.push([name, args]);
+      await h.saving;
       for (const p of Object.values(h.payments) as Array<{ sheet_row?: Array<{ id: string; send_to_client: boolean | null }> }>)
         for (const r of p.sheet_row ?? []) if (args.p_income_ids.includes(r.id)) r.send_to_client = args.p_send;
       return { data: 1, error: null };
     },
-    functions: { invoke: async (_n: string, { body }: { body: Record<string, unknown> }) => { h.sent.push(body); return { data: { ok: true, box: { state: 'made' } }, error: null }; } },
+    functions: { invoke: async (_n: string, { body }: { body: Record<string, unknown> }) => { h.sent.push(body); return { data: { ok: true, box: { state: 'made' }, ...(h.copyFailed ? { copy_failed: true } : {}) }, error: null }; } },
   },
 }));
 
@@ -48,7 +49,7 @@ const payment = (id: string, ref: string) => ({
 });
 
 beforeEach(async () => {
-  Object.assign(h, { sent: [], rpc: [], copyWent: null, copyFails: false, tables: [] });
+  Object.assign(h, { sent: [], rpc: [], copyWent: null, copyFails: false, copyFailed: false, saving: null, tables: [] });
   h.payments = { old: payment('old', 'manual_import_r1'), old2: payment('old2', 'manual_import_r2'), fresh: payment('fresh', 'manual_standalone_x'), fresh2: payment('fresh2', 'manual_e1_x') };
   setTenant('photographer', { invoicing_provider: 'ypay' });
   await setLanguage('en');
@@ -77,6 +78,21 @@ describe('one receipt', () => {
     expect(h.tables).not.toContain('update:tenants');
   });
 
+  it('while the tick is being saved, nothing can be sent to the client', async () => {
+    (h.payments.old as { sheet_row: Array<{ send_to_client: boolean }> }).sheet_row[0].send_to_client = true;
+    let saved = () => {};
+    h.saving = new Promise<void>((done) => { saved = done; });
+    renderInApp(<PaymentReceiptBox paymentId="old" />);
+    await waitFor(() => expect(send('client')).toBeEnabled());
+    fireEvent.click(screen.getByRole('checkbox', { name: TICK }));
+    await waitFor(() => expect(send('client')).toBeDisabled());
+    fireEvent.click(send('client'));
+    saved();
+    expect(await screen.findByText(/Untick it to send/)).toBeInTheDocument();
+    expect(send('client')).toBeDisabled();
+    expect(h.sent).toEqual([]);
+  });
+
   it('a payment recorded here has no such tick, and can be sent', async () => {
     renderInApp(<PaymentReceiptBox paymentId="fresh" />);
     expect(await screen.findByRole('button', { name: 'Send to client' })).toBeEnabled();
@@ -100,6 +116,28 @@ describe('several at once', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Send 1 to its client' }));
     expect(top().getByText(/1 is marked/)).toBeInTheDocument();
     await waitFor(() => expect(h.sent).toEqual([{ action: 'send', payment_id: 'fresh', to_client: true, to_studio: false }]));
+  });
+
+  it('the client’s went and the studio’s copy didn’t: it says so, by name', async () => {
+    h.copyFailed = true;
+    show('fresh', 'fresh2');
+    await screen.findByRole('button', { name: 'Send 2 to me' });
+    fireEvent.click(top().getByRole('button', { name: 'Send to both' }));
+    expect(await screen.findAllByText(/The copy to you didn't go out/)).toHaveLength(2);
+    expect(screen.getByText('2 receipts sent.')).toBeInTheDocument();
+  });
+
+  it('none can go, for different reasons: it points to each one, not only to the tick', async () => {
+    h.payments.fresh = { ...payment('fresh', 'manual_standalone_x'), person: { id: 'c9', name: 'Dana', email: null, no_receipts_or_sign_in: false } };
+    show('fresh', 'old');
+    expect(await screen.findByText('None of these can go to a client yet. Each one says why.')).toBeInTheDocument();
+  });
+
+  it('when it can’t check which copies went, it says so', async () => {
+    h.copyFails = true;
+    show('fresh', 'fresh2');
+    await screen.findByRole('button', { name: 'Send 2 to me' });
+    expect(top().getByText('We couldn’t check if your copy was already sent.')).toBeInTheDocument();
   });
 
   it('Send to both: each goes to whoever it can', async () => {

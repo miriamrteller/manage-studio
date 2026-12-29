@@ -19,8 +19,10 @@ COMMENT ON COLUMN public.tenants.receipt_language IS
 GRANT SELECT (receipt_language) ON TABLE public.tenants TO authenticated;
 
 ALTER TABLE public.people
-  ADD COLUMN IF NOT EXISTS receipt_language TEXT
-    CONSTRAINT people_receipt_language_check CHECK (public.is_language(receipt_language));
+  ADD COLUMN IF NOT EXISTS receipt_language TEXT;
+-- Holds for every change from now on, without reading every row now; the column starts empty.
+ALTER TABLE public.people
+  ADD CONSTRAINT people_receipt_language_check CHECK (public.is_language(receipt_language)) NOT VALID;
 COMMENT ON COLUMN public.people.receipt_language IS
   'The language of this client''s receipts. Null: the studio''s Receipt settings.';
 

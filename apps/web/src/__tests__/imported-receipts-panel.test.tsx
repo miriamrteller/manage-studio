@@ -133,7 +133,7 @@ describe('ImportedReceipts', () => {
     render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
     makeRow('Sam Alder');
-    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r1', comment: expect.any(String) }]));
+    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r1', comment: undefined }]));
     expect(h.invoke).not.toHaveBeenCalled();
     // Only open rows have the button; the old-receipt row is listed apart.
     expect(screen.getAllByTestId('imported-receipt-row')).toHaveLength(2);
@@ -185,7 +185,7 @@ describe('ImportedReceipts', () => {
     render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
     makeRow('Ron');
-    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r3', comment: expect.any(String) }]));
+    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r3', comment: undefined }]));
   });
 
   it('how it was paid and the tick are saved the moment they change', async () => {

@@ -1,3 +1,4 @@
+import { RECEIPT_LANGUAGE_CLIENT_COLUMNS, type ReceiptLanguageClient } from '@shared/receiptLanguage';
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import type { ReceiptEmails } from './receiptEmails';
@@ -37,8 +38,9 @@ export interface ReceiptPayment extends ReceiptPaymentFacts {
     email: string | null;
     /** "No receipts sent, and no sign-in, for this client": made and opened, never sent. */
     no_receipts_or_sign_in?: boolean;
-    /** This client's own receipt language, when the studio chose one. */
+    /** The receipt language chosen for this client, and for the parent who holds their account. */
     receipt_language?: string | null;
+    account?: ReceiptLanguageClient['account'];
     /** This client's own choice for receipt emails: null = Receipt settings. */
     receipt_email_client?: boolean | null;
   } | null;
@@ -102,7 +104,7 @@ export const PaymentReceiptService = {
           'document_sent_at, document_sent_via, document_send_after_issue, issued_document_kind, paid_at, total_amount_minor, currency, document_comment, ' +
           `description, paid_for_period, offering:offerings(name), engagement:engagements!payments_engagement_id_fkey(offering:offerings(name), ${SHOOT_FOR_COMMENT}), sheet_row:imported_income!imported_income_payment_id_fkey(id, extra, send_to_client), own_request:job_payment_requests!payments_job_payment_request_id_fkey(label), request:job_payment_requests!job_payment_requests_payment_id_fkey(label), ` +
           'document_queue(status, document_kind, created_at, last_error), ' +
-          'person:people!payments_person_id_fkey(id, name, email, no_receipts_or_sign_in, receipt_email_client, receipt_language)',
+          'person:people!payments_person_id_fkey(id, name, email, no_receipts_or_sign_in, receipt_email_client, ' + RECEIPT_LANGUAGE_CLIENT_COLUMNS + ')',
       )
       .eq('tenant_id', tenantId)
       .eq('id', paymentId)

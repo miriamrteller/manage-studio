@@ -26,7 +26,7 @@ import { NoReceiptsTick } from './NoReceiptsTick';
 import { ReceiptRefused, WhyNoReceipt } from './WhyNoReceipt';
 import { StudioCopyLine } from './EmailMeEveryReceipt';
 import { shootForComment } from './shootForComment';
-import { DontSendTick } from './DontSendTick';
+import { DontSendTick, useDontSendSaving } from './DontSendTick';
 import { SEND_TO, SendChoices, SendChoicesWaiting, type SendTo } from './SendChoices';
 import { markedNotToSend, useStudioAddresses } from './receiptEmails';
 
@@ -117,8 +117,8 @@ export function PaymentReceiptBox({
       },
       p.person,
     );
-  /** The comment as the box shows it: that is what the receipt says. */
-  const shownComment = () => comment?.text ?? (query.data ? query.data.document_comment || startComment(query.data) : undefined);
+  /** Send buttons wait while "Don't send to the client" is being saved, here or at the top of the list. */
+  const marking = useDontSendSaving();
 
   type Press =
     | { kind: 'make' }
@@ -133,7 +133,7 @@ export function PaymentReceiptBox({
       if (usesEmail && emailTyped && !(await emailTyped.save())) return null;
       if (a.kind === 'make') {
         await comment?.save();
-        return { a, r: await PaymentReceiptService.create(paymentId, 'later', shownComment()) };
+        return { a, r: await PaymentReceiptService.create(paymentId, 'later', comment?.own) };
       }
       if (a.kind === 'email') return { a, r: await PaymentReceiptService.sendEmail(paymentId, SEND_TO[a.to]) };
       if (a.kind === 'resolve') return { a, r: await PaymentReceiptService.resolveUnsure(paymentId, a.found) };
@@ -286,7 +286,7 @@ export function PaymentReceiptBox({
           <p className="text-xs text-gray-600">{t('finance.receipt_box.make_sends_nothing')}</p>
           <StudioCopyLine />
           {sheetRow?.id && !noReceipts && <DontSendTick incomeIds={[sheetRow.id]} on={marked} disabled={busy} />}
-          <SendChoicesWaiting />
+          <SendChoicesWaiting notToClient={noReceipts} />
         </div>
       )}
 
@@ -362,7 +362,7 @@ export function PaymentReceiptBox({
               cannot: clientCannot,
             }}
             both={{ cannot: clientCannot }}
-            busy={busy}
+            busy={busy || marking}
             sending={busy && action.variables?.kind === 'email' ? action.variables.to : null}
             onSend={(to) => void press({ kind: 'email', to })}
           />
@@ -373,7 +373,7 @@ export function PaymentReceiptBox({
                 variant="outline"
                 size="sm"
                 className="min-w-[10.5rem] justify-center"
-                disabled={busy}
+                disabled={busy || marking}
                 isLoading={busy && action.variables?.kind === 'whatsapp'}
                 onClick={() => void press({ kind: 'whatsapp' })}
               >

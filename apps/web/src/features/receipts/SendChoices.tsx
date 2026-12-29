@@ -82,7 +82,7 @@ export function SendChoices({
 }
 
 /** The same three before there is a receipt to send. */
-export function SendChoicesWaiting() {
+export function SendChoicesWaiting({ notToClient = false }: { /** "No receipts sent" is ticked for this client. */ notToClient?: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="space-y-1" data-testid="send-choices-waiting">
@@ -93,7 +93,7 @@ export function SendChoicesWaiting() {
           </Button>
         ))}
       </div>
-      <p className="text-xs text-gray-600">{t('finance.send_to.waits')}</p>
+      <p className="text-xs text-gray-600">{t(notToClient ? 'finance.send_to.waits_me' : 'finance.send_to.waits')}</p>
     </div>
   );
 }

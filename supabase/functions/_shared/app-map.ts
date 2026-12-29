@@ -973,6 +973,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
+     "We couldn’t check if your copy was already sent.",
      "Opens with the message ready. You press send there."
     ],
     "he": [
@@ -992,6 +993,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
@@ -1169,9 +1171,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
@@ -2291,6 +2295,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
+     "We couldn’t check if your copy was already sent.",
      "Opens with the message ready. You press send there."
     ],
     "he": [
@@ -2310,6 +2315,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
@@ -2582,9 +2588,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
@@ -3734,6 +3742,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
+     "We couldn’t check if your copy was already sent.",
      "Opens with the message ready. You press send there."
     ],
     "he": [
@@ -3753,6 +3762,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
@@ -3854,9 +3864,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
@@ -4718,6 +4730,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
+     "We couldn’t check if your copy was already sent.",
      "Opens with the message ready. You press send there."
     ],
     "he": [
@@ -4737,6 +4750,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
@@ -4840,9 +4854,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
@@ -5329,7 +5345,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No receipt can be made yet",
      "… can't make receipts for payments you record yourself. See Settings > Receipts & invoices.",
      "Which payments to show",
-     "This changes only the ones showing now.",
+     "This changes only the ones your search or filter found.",
      "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
@@ -5350,7 +5366,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד אי אפשר להפיק קבלה",
      "… לא מפיקה קבלות על תשלומים שרושמים לבד. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "אילו תשלומים להציג",
-     "זה משנה רק את אלה שמוצגים עכשיו.",
+     "זה משנה רק את אלה שנמצאו בחיפוש או בסינון.",
      "תשלומים ישנים מתחילים ככה. כדי שאפשר יהיה לשלוח מבטלים את הסימון כאן, או בתשלום אחד למטה.",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
@@ -5376,14 +5392,18 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Made not sent",
     "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
      "Your clients haven't been sent these.",
      "You already have a copy of all of these.",
+     "We couldn’t check if your copy was already sent.",
      "“Don’t send this receipt to the client” is ticked. Untick it to send.",
      "None of these can go to a client yet. Each one says why."
     ],
     "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
      "הן עוד לא נשלחו ללקוחות.",
      "כבר יש לכם עותק של כולן.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
      "אף אחת מהן עוד לא יכולה להישלח ללקוח. ליד כל אחת כתוב למה."
     ]
@@ -5431,7 +5451,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
-     "The copy to you didn't go out. Could you try again in a minute?",
      "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
@@ -5447,7 +5466,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Opens with the message ready. You press send there."
     ],
     "he": [
-     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
      "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
@@ -5509,9 +5527,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
@@ -6292,7 +6312,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No receipt can be made yet",
      "… can't make receipts for payments you record yourself. See Settings > Receipts & invoices.",
      "Which payments to show",
-     "This changes only the ones showing now.",
+     "This changes only the ones your search or filter found.",
      "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
@@ -6313,7 +6333,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד אי אפשר להפיק קבלה",
      "… לא מפיקה קבלות על תשלומים שרושמים לבד. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "אילו תשלומים להציג",
-     "זה משנה רק את אלה שמוצגים עכשיו.",
+     "זה משנה רק את אלה שנמצאו בחיפוש או בסינון.",
      "תשלומים ישנים מתחילים ככה. כדי שאפשר יהיה לשלוח מבטלים את הסימון כאן, או בתשלום אחד למטה.",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
@@ -6395,6 +6415,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
+     "We couldn’t check if your copy was already sent.",
      "Opens with the message ready. You press send there."
     ],
     "he": [
@@ -6412,6 +6433,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
@@ -6793,9 +6815,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
@@ -7502,7 +7526,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No receipt can be made yet",
      "… can't make receipts for payments you record yourself. See Settings > Receipts & invoices.",
      "Which payments to show",
-     "This changes only the ones showing now.",
+     "This changes only the ones your search or filter found.",
      "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
@@ -7523,7 +7547,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד אי אפשר להפיק קבלה",
      "… לא מפיקה קבלות על תשלומים שרושמים לבד. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "אילו תשלומים להציג",
-     "זה משנה רק את אלה שמוצגים עכשיו.",
+     "זה משנה רק את אלה שנמצאו בחיפוש או בסינון.",
      "תשלומים ישנים מתחילים ככה. כדי שאפשר יהיה לשלוח מבטלים את הסימון כאן, או בתשלום אחד למטה.",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
@@ -7683,14 +7707,18 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Made not sent",
     "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
      "Your clients haven't been sent these.",
      "You already have a copy of all of these.",
+     "We couldn’t check if your copy was already sent.",
      "“Don’t send this receipt to the client” is ticked. Untick it to send.",
      "None of these can go to a client yet. Each one says why."
     ],
     "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
      "הן עוד לא נשלחו ללקוחות.",
      "כבר יש לכם עותק של כולן.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
      "אף אחת מהן עוד לא יכולה להישלח ללקוח. ליד כל אחת כתוב למה."
     ]
@@ -7738,7 +7766,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
-     "The copy to you didn't go out. Could you try again in a minute?",
      "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
@@ -7754,7 +7781,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Opens with the message ready. You press send there."
     ],
     "he": [
-     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
      "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
@@ -7810,9 +7836,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
@@ -8731,6 +8759,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
+     "We couldn’t check if your copy was already sent.",
      "Opens with the message ready. You press send there."
     ],
     "he": [
@@ -8750,6 +8779,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
@@ -8863,9 +8893,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    }
@@ -11223,6 +11255,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
+     "We couldn’t check if your copy was already sent.",
      "Opens with the message ready. You press send there."
     ],
     "he": [
@@ -11242,6 +11275,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
@@ -11715,9 +11749,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
@@ -12454,6 +12490,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
+     "We couldn’t check if your copy was already sent.",
      "Opens with the message ready. You press send there."
     ],
     "he": [
@@ -12473,6 +12510,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
@@ -12576,9 +12614,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
@@ -14001,6 +14041,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
+     "We couldn’t check if your copy was already sent.",
      "Opens with the message ready. You press send there."
     ],
     "he": [
@@ -14020,6 +14061,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
@@ -14307,9 +14349,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
@@ -24128,6 +24172,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
+     "We couldn’t check if your copy was already sent.",
      "Opens with the message ready. You press send there."
     ],
     "he": [
@@ -24147,6 +24192,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
      "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
@@ -24248,9 +24294,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Send choices",
     "shared": true,
     "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
      "You can send it once it’s made."
     ],
     "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
      "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },

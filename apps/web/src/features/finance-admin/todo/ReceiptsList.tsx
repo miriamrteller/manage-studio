@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatCalendarDay, formatCurrency, formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
-import { receiptBox, receiptNeedsClientEmail, type ReceiptBox } from '@shared/paymentReceipt';
+import { receiptBox, receiptNeedsClientEmail, receiptNotSentIsKnown, type ReceiptBox } from '@shared/paymentReceipt';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { RECEIPT_COMMENT_MAX } from '@shared/receiptComment';
 import { Button } from '@/components/ui/button';
@@ -260,8 +260,12 @@ export function ReceiptsList({
   const ticked = possible ? visible.filter((r) => selected.has(r.key)) : [];
   const chosen = ticked.filter(ready);
   const allTicked = visible.length > 0 && ticked.length === visible.length;
-  /** The payments from the old system the list shows now, whose receipt isn't sent yet: what the tick at the top changes. */
-  const fromOld = [...listed, ...notSent].flatMap((l) =>
+  /**
+   * What the tick at the top changes: every payment from the old system the client doesn't have a
+   * receipt for yet, made or not, "Show more" or not. A search or a filter narrows it with the list.
+   */
+  const madeAndKept = done.filter((l) => l.kind === 'imported' && !!l.income.payment && receiptNotSentIsKnown(l.income.payment));
+  const fromOld = (only ? listed : [...listed, ...notSent, ...madeAndKept]).flatMap((l) =>
     l.kind === 'imported' ? [{ id: l.income.id, off: importedRowNotSent(l.income) }] : l.incomeId ? [{ id: l.incomeId, off: l.notSent === true }] : [],
   );
   const noMethod = ticked.filter((l) => l.kind === 'imported' && missingOf(l).includes('method'));

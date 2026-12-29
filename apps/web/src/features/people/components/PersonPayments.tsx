@@ -126,7 +126,7 @@ export function PersonPayments({
       formatCurrency(r.amount_minor, currencyOf(tenant?.currency), i18n.language),
       t('finance.payment_status.succeeded'),
       [r.job_name ?? r.description, t('finance.payment_history.from_spreadsheet'), formatCalendarDay(r.income_date, locale)],
-      <ImportedPaymentReceipt row={r} client={client} onChanged={onRefunded} />,
+      <ImportedPaymentReceipt row={r} client={client} noReceipts={noReceipts?.on} onChanged={onRefunded} />,
       true,
     );
 

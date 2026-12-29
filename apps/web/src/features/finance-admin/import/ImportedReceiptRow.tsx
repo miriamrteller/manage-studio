@@ -38,8 +38,8 @@ export interface RowState {
   needs: RowNeed[];
   /** Saves an email still being typed. False when it can't be (then no receipt is made). */
   save: () => Promise<boolean>;
-  /** The comment its receipt is made with, as shown. */
-  comment: string;
+  /** The comment typed for its receipt; left out while the wording it starts with is untouched. */
+  comment?: string;
 }
 
 /** The field that fills in what is missing. */
@@ -138,7 +138,7 @@ export function ImportedReceiptRow({
 
   const saveEmail = email?.save;
   const saveComment = comment?.save;
-  const commentText = comment?.text ?? (row.receipt_comment || startComment);
+  const commentText = comment ? comment.own : row.receipt_comment || undefined;
   const tell = useRef(onState);
   tell.current = onState;
   useEffect(() => {
@@ -270,7 +270,7 @@ export function ImportedReceiptRow({
       )}
 
       {!receiptsOff && !importedRowNoReceipts(row) && <DontSendTick incomeIds={[row.id]} on={importedRowNotSent(row)} disabled={busy} />}
-      {!receiptsOff && <SendChoicesWaiting />}
+      {!receiptsOff && <SendChoicesWaiting notToClient={importedRowNoReceipts(row)} />}
 
       {refusal && (
         <p className="text-destructive" role="alert">

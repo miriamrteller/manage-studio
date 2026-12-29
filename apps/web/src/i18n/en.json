@@ -4366,7 +4366,8 @@
         "not_unsure": "This has already been sorted. Could you refresh the page?",
         "not_sent": "The email didn't go out. Could you try again in a minute?",
         "failed": "Something went wrong. Could you try again in a minute?",
-        "no_receipts_for_client": "This client isn't sent receipts, so it wasn't sent. You can change that on the client."
+        "no_receipts_for_client": "This client isn't sent receipts, so it wasn't sent. You can change that on the client.",
+        "marked_not_to_send": "“Don’t send this receipt to the client” is ticked, so it wasn't sent. Untick it to send."
       },
       "open": "Open receipt",
       "open_failed": "We couldn't open this receipt. Could you try again in a moment?",
@@ -4716,14 +4717,15 @@
       "client_several_one": "Send 1 to its client",
       "client_several_other": "Send {{count}} to clients",
       "whatsapp_hint": "Opens with the message ready. You press send there.",
-      "me_unknown": "We couldn’t check if your copy was already sent."
+      "me_unknown": "We couldn’t check if your copy was already sent.",
+      "waits_me": "Once it’s made, you can send it to yourself. This client isn’t sent receipts."
     },
     "dont_send": {
       "tick": "Don’t send this receipt to the client",
-      "all_one": "Don’t send to the client: the 1 old payment showing",
-      "all_other": "Don’t send to clients: all {{count}} old payments showing",
+      "all_one": "Don’t send to the client: the 1 old payment not sent yet",
+      "all_other": "Don’t send to clients: all {{count}} old payments not sent yet",
       "all_what": "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
-      "all_what_filtered": "This changes only the ones showing now.",
+      "all_what_filtered": "This changes only the ones your search or filter found.",
       "left_out_one": "1 is marked “Don’t send this receipt to the client”, so it stays with you.",
       "left_out_other": "{{count}} are marked “Don’t send this receipt to the client”, so they stay with you."
     }
@@ -7164,7 +7166,7 @@
           "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
           "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
           "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment on the payment, then press Make receipt. Making it never sends it to your client.",
-          "Once it is made, press Send to client, Send to me or Send to both. Each button shows when it last went. Send by WhatsApp opens a message with it ready.",
+          "Once it is made, press Send to client, Send to me or Send to both. Beside Send to me and Send to client you see when each was sent. Send by WhatsApp opens a message with it ready.",
           "Choose when receipts are made, who gets them, their language and what their comment says in Finance › Receipt settings.",
           "Gave money back? Press Record refund on the payment, after you have refunded the client."
         ]
@@ -7327,7 +7329,7 @@
           "Choose who paid and what it's for. The amount is filled in from the price; change it if a different amount was paid.",
           "Choose the method (cash or bank transfer) and press Record payment.",
           "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment, then press Make receipt. Making it never sends it to your client.",
-          "Once it is made, press Send to client, Send to me or Send to both. Each button shows when it last went. Send by WhatsApp opens a message with it ready.",
+          "Once it is made, press Send to client, Send to me or Send to both. Beside Send to me and Send to client you see when each was sent. Send by WhatsApp opens a message with it ready.",
           "Choose when receipts are made, who gets them, their language and what their comment says in Finance › Receipt settings."
         ]
       },
