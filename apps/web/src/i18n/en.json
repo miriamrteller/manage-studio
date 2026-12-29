@@ -7144,7 +7144,8 @@
         "steps": [
           "Open Quotes and scroll to the automatic emails.",
           "They cover: quote sent, booking confirmed, a reminder two days before the %project%, gallery ready, and a review request five days after the gallery.",
-          "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent."
+          "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent.",
+          "Press Send a test email to me beside Edit email text to see any email in your own inbox first. It goes only to you, with an example link."
         ]
       },
       "seasons": {
@@ -7808,7 +7809,14 @@
     "hint_no_class": "Write your own words. The greeting, the class, the day and the names are added for you.",
     "hint_confirmation": "Your words go in place of \"Please contact us if you have any questions.\" The booking details, the payment and the form button are added for you.",
     "hint_form_reminder": "Write your own words. The greeting, the class, the deadline, the Sign button and the \"Already signed?\" line are added for you.",
-    "hint_form_reminder_general": "Write your own words. The greeting, what the form is for, the deadline, the Sign button and the \"Already signed?\" line are added for you."
+    "hint_form_reminder_general": "Write your own words. The greeting, what the form is for, the deadline, the Sign button and the \"Already signed?\" line are added for you.",
+    "test": {
+      "button": "Send a test email to me",
+      "note": "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+      "sent": "Test email sent to you at {{email}}. Please check your inbox.",
+      "failed": "The test email couldn't be sent just now. Please try again.",
+      "limit": "That's the most test emails for today. You can send more tomorrow."
+    }
   },
   "whats_new": {
     "title": "What's new",
@@ -8137,6 +8145,10 @@
       "receipts_page": {
         "title": "Receipts, all in one tab",
         "body": "Finance › Receipts lists every receipt you made. Search by name, choose dates or sent and not sent, then download just those in one file."
+      },
+      "email_test_button": {
+        "title": "A test email for every email",
+        "body": "“Send a test email to me” beside “Edit email text”: see your words in your own inbox first. It goes only to you."
       }
     }
   },

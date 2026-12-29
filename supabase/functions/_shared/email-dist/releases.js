@@ -227,6 +227,9 @@ export const RELEASES = [
     // Birthday emails for every studio, not only class studios; the birthday shows on the client's
     // page and comes in with a spreadsheet import (owner yes, 29 Dec 2026). Class studios: unchanged.
     { id: 'birthday_every_studio', liveOn: '2026-12-29' },
+    // "Send a test email to me" on every email the studio can edit (owner yes, 29 Dec 2026), beside
+    // "Edit email text": the words as typed, an example link, only to the admin. Nothing changes.
+    { id: 'email_test_button', liveOn: '2026-12-29' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

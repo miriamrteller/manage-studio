@@ -150,7 +150,8 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "steps": [
         "Open Quotes and scroll to the automatic emails.",
         "They cover: quote sent, booking confirmed, a reminder two days before the %project%, gallery ready, and a review request five days after the gallery.",
-        "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent."
+        "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent.",
+        "Press Send a test email to me beside Edit email text to see any email in your own inbox first. It goes only to you, with an example link."
       ]
     },
     "seasons": {
@@ -505,7 +506,8 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "steps": [
         "פותחים את הצעות המחיר וגוללים עד המיילים האוטומטיים.",
         "יש מייל על שליחת הצעת מחיר, אישור הזמנה, תזכורת יומיים לפני %the_project%, גלריה מוכנה, ובקשה לביקורת חמישה ימים אחרי הגלריה.",
-        "לבקשת הביקורת מוסיפים קישור לביקורות (למשל הביקורות שלכם בגוגל). בלי קישור, המייל הזה לא נשלח."
+        "לבקשת הביקורת מוסיפים קישור לביקורות (למשל הביקורות שלכם בגוגל). בלי קישור, המייל הזה לא נשלח.",
+        "כדי לראות מייל בתיבת הדואר שלך קודם, לוחצים על שליחת מייל ניסיון אליי ליד עריכת נוסח המייל. הוא נשלח רק אליך, עם קישור לדוגמה."
       ]
     },
     "seasons": {

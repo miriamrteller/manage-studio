@@ -719,5 +719,45 @@
             "hint_was": "שיעורים, תקופות וחיוב משפחות",
             "hint": "ריקוד, אמנות, מוזיקה, ספורט, תיאטרון ועוד"
         }
+    },
+    "email_test": {
+        "subject": "[ניסיון] {name} מ-{studio}",
+        "note": "זה מייל ניסיון. הוא נשלח רק אליך. במייל האמיתי מתווספים בשביל הלקוח השם, הפרטים, התאריכים, הסכומים והקישור האישי שלו. הכפתור והקישור כאן הם לדוגמה. שום דבר אמיתי לא נשלח, לא שולם ולא נוצר.",
+        "button": "כפתור לדוגמה (פותח את דף הסטודיו שלך)",
+        "name": {
+            "form_link": "טופס הפנייה",
+            "class_link": "השיעורים שלנו",
+            "booking_link": "הזמנה אצלנו",
+            "enrol_reminder": "תזכורת להרשמה",
+            "enrolment_link": "קישור ההרשמה",
+            "card_link": "הכרטיסייה",
+            "waiver_link": "טופס לחתימה",
+            "contract_link": "החוזה",
+            "quote": "הצעת המחיר",
+            "payment_link": "הקישור לתשלום",
+            "shop_link": "החנות שלנו",
+            "photos_delivered": "הקבצים מוכנים",
+            "trial_offer": "שיעור ניסיון",
+            "class_move": "השיעור השתנה",
+            "booking_moved": "ההזמנה הוזזה",
+            "most_paid_line": "תזכורת תשלום",
+            "appointment_reminder": "תזכורת: %client_the_appointment% שלכם",
+            "quote_nudge": "תזכורת על הצעת המחיר",
+            "unpaid_reminder": "תזכורת תשלום",
+            "card_renewal": "הגיע הזמן לחדש את הכרטיסייה",
+            "payment_due_reminder": "מועד התשלום מתקרב",
+            "payment_proof_reminder": "אישור התשלום",
+            "shoot_reminder": "תזכורת להזמנה",
+            "shoot_thank_you": "תודה",
+            "gallery_ready": "הגלריה מוכנה",
+            "review_request": "נשמח לחוות דעת",
+            "booking_confirmed": "ההזמנה אושרה",
+            "class_morning": "שיעור היום",
+            "no_class": "אין שיעור",
+            "enrolment_confirmation": "ההרשמה אושרה",
+            "appointment_confirmation": "אישור: %client_the_appointment% שלכם",
+            "form_reminder": "תזכורת על הטופס"
+        },
+        "link": "קישור לדוגמה: {url}"
     }
 }

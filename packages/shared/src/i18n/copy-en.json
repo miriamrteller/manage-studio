@@ -712,5 +712,45 @@
       "hint_was": "Classes, terms and family billing",
       "hint": "Dance, art, music, sport, drama and more"
     }
+  },
+  "email_test": {
+    "subject": "[Test] {name} from {studio}",
+    "note": "This is a test email. It went only to you. In the real email, the client's name, the details, dates, amounts and their own link are added for them. The button and link here are examples. Nothing real was sent, paid or made.",
+    "button": "Example button (opens your studio's page)",
+    "name": {
+      "form_link": "Your enquiry form",
+      "class_link": "Our classes",
+      "booking_link": "Book with us",
+      "enrol_reminder": "A reminder to enrol",
+      "enrolment_link": "Your enrolment link",
+      "card_link": "Your card",
+      "waiver_link": "A form to sign",
+      "contract_link": "Your contract",
+      "quote": "Your quote",
+      "payment_link": "Your payment link",
+      "shop_link": "Our shop",
+      "photos_delivered": "Your files are ready",
+      "trial_offer": "A trial lesson",
+      "class_move": "Your class has changed",
+      "booking_moved": "Your booking has moved",
+      "most_paid_line": "Payment reminder",
+      "appointment_reminder": "A reminder about your %client_appointment%",
+      "quote_nudge": "A reminder about your quote",
+      "unpaid_reminder": "Payment reminder",
+      "card_renewal": "Time to renew your card",
+      "payment_due_reminder": "Payment due soon",
+      "payment_proof_reminder": "Your payment confirmation",
+      "shoot_reminder": "Booking reminder",
+      "shoot_thank_you": "Thank you",
+      "gallery_ready": "Your gallery is ready",
+      "review_request": "Would you leave a review?",
+      "booking_confirmed": "Your booking is confirmed",
+      "class_morning": "Class today",
+      "no_class": "No class",
+      "enrolment_confirmation": "Your enrolment is confirmed",
+      "appointment_confirmation": "Your %client_appointment% is confirmed",
+      "form_reminder": "A reminder about your form"
+    },
+    "link": "Example link: {url}"
   }
 }
