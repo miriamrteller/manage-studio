@@ -118,6 +118,28 @@ export interface OfferingChoice {
   cancelled: boolean;
 }
 
+/**
+ * Whether any client of the studio has a birthday saved, for the note in the Add window when
+ * the email follows birthdays. Only asked while it is needed.
+ */
+export function useHasBirthdays(enabled: boolean) {
+  const tenant = useTenant();
+  return useQuery({
+    queryKey: [AUTO_EMAILS_QUERY_KEY, 'has-birthdays', tenant?.id],
+    enabled: enabled && Boolean(tenant?.id),
+    queryFn: async (): Promise<boolean> => {
+      const { data, error } = await supabase
+        .from('people')
+        .select('id')
+        .eq('tenant_id', tenant!.id)
+        .not('date_of_birth', 'is', null)
+        .limit(1);
+      if (error) throw error;
+      return (data ?? []).length > 0;
+    },
+  });
+}
+
 export function useOfferingChoices() {
   const tenant = useTenant();
   return useQuery({
@@ -173,8 +195,12 @@ export function eventKey(event: AutoEmailEvent, modes: AutoEmailModes): string {
     const k = `${modes.classes ? 'c' : ''}${modes.appointments ? 'a' : ''}${modes.projects ? 'p' : ''}` || 'c';
     return `auto_emails.event.last_visit_${k}`;
   }
+  if (event === 'birthday' && !modes.classes) return 'auto_emails.event.birthday_general';
   return `auto_emails.event.${event}`;
 }
+
+/** Birthday emails for studios without classes (owner, 29 Dec 2026); class studios always had them. */
+export const BIRTHDAY_EVERY_STUDIO_RELEASE = 'birthday_every_studio';
 
 export type TestResult = { ok: true; to: string } | { ok: false; reason: 'daily_limit' | 'failed' };
 
