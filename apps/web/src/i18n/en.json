@@ -864,7 +864,6 @@
       "hide_details": "Hide details",
       "upcoming": "Upcoming",
       "latest": "Latest",
-      "now": "Now",
       "show_less": "Show less",
       "past_projects_one": "Show 1 past project",
       "past_projects_other": "Show {{count}} past projects",
@@ -4094,7 +4093,6 @@
       "bundled_note": "The refund is sent to your payment provider. Any provider message is shown below if it fails."
     },
     "payment_history": {
-      "title": "Payment history",
       "empty": "No payments yet.",
       "from_spreadsheet": "From your spreadsheet"
     },
