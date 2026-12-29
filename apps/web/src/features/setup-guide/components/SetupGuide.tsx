@@ -13,6 +13,7 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import type { SetupGuide as SetupGuideState } from '../hooks/useSetupGuide';
 import { funProgress, newlyDone, ROW_MINUTES } from '../lib/setupFun';
 import { GemBadge } from './Celebration';
+import { SetupCallCard } from './SetupCallCard';
 import { localStore } from '@/lib/browserStorage';
 
 export const HELP_EMAIL = 'hello@opalswift.com';
@@ -233,6 +234,8 @@ export function SetupGuideCard({
           );
         })}
       </ul>
+
+      <SetupCallCard />
 
       {onFewerChange && (
         <label htmlFor={fewerId} className="flex items-center gap-2 text-sm">

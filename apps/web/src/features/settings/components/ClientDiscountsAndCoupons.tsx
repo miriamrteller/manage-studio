@@ -14,10 +14,15 @@ import {
   couponToRow,
   DEFAULT_COUPON_INPUT,
   type CouponAppliesTo,
+  type CouponField,
   type CouponInput,
+  type CouponKind,
   type DiscountUnit,
 } from '../lib/classDiscounts';
 import { currencyOf } from '@shared/currency';
+import { couponIsFree } from '@shared/freeCoupon';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { cn } from '@/lib/utils';
 
 import { queryKeys } from '@/lib/queryKeys';
 interface ClientDiscountListRow {
@@ -36,6 +41,7 @@ interface CouponListRow {
   applies_to: CouponAppliesTo;
   valid_until: string | null;
   max_uses: number | null;
+  only_email: string | null;
   active: boolean;
   note: string | null;
 }
@@ -189,6 +195,31 @@ export function ClientDiscountsSection() {
   );
 }
 
+/** What a coupon takes off, all three in view: percent, amount or free. */
+function KindButtons({ value, onChange, labelledBy }: { value: CouponKind; onChange: (kind: CouponKind) => void; labelledBy: string }) {
+  const { t } = useTranslation();
+  const tenant = useTenant();
+  const currency = currencyOf(tenant?.currency);
+  return (
+    <div role="group" aria-labelledby={labelledBy} className="flex flex-wrap gap-1.5">
+      {(['percent', 'amount', 'free'] as const).map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          aria-pressed={value === kind}
+          onClick={() => onChange(kind)}
+          className={cn(
+            'min-h-9 rounded-md border px-3 text-sm font-medium',
+            value === kind ? 'border-primary bg-primary text-on-primary' : 'border-input bg-background',
+          )}
+        >
+          {t(`settings.class_discounts.unit_${kind}`, { currency })}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** Coupon codes parents type at checkout; prefilled as 10% off every payment. */
 export function CouponsSection() {
   const { t } = useTranslation();
@@ -196,8 +227,10 @@ export function CouponsSection() {
   const queryClient = useQueryClient();
   const id = useId();
   const amountText = useAmountText();
+  // Free codes and codes for one email (owner, 29 Dec 2026).
+  const bookingMore = useIsReleased()('booking_more');
   const [form, setForm] = useState<CouponInput>(DEFAULT_COUPON_INPUT);
-  const [invalid, setInvalid] = useState<Array<'code' | 'value' | 'max_uses'>>([]);
+  const [invalid, setInvalid] = useState<CouponField[]>([]);
   const [duplicate, setDuplicate] = useState(false);
   const key = ['class-discount-coupons', tenant?.id];
   const kept = useKeptTyping({ key: 'new-coupon', values: form, restore: setForm });
@@ -208,7 +241,7 @@ export function CouponsSection() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('class_discount_coupons')
-        .select('id, code, unit, value, applies_to, valid_until, max_uses, active, note')
+        .select('id, code, unit, value, applies_to, valid_until, max_uses, only_email, active, note')
         .eq('tenant_id', tenant!.id)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -259,6 +292,23 @@ export function CouponsSection() {
   };
 
   const rows = list.data ?? [];
+  const free = form.unit === 'free';
+  const usesField = (
+    <div className="space-y-1">
+      <label htmlFor={`${id}-uses`} className="block text-sm font-medium">
+        {t('settings.class_discounts.coupon_max_uses')}
+      </label>
+      <Input
+        id={`${id}-uses`}
+        type="number"
+        min={1}
+        className="w-24"
+        value={form.max_uses}
+        aria-invalid={invalid.includes('max_uses') || undefined}
+        onChange={(e) => set('max_uses', e.target.value)}
+      />
+    </div>
+  );
   return (
     <section className="space-y-3 rounded-lg border border-gray-200 p-4" aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`} className="text-base font-semibold">
@@ -275,8 +325,19 @@ export function CouponsSection() {
                 <span dir="ltr" className="font-mono font-medium">
                   {row.code}
                 </span>{' '}
-                · {amountText(row.unit, row.value)} ·{' '}
-                {t(`settings.class_discounts.coupon_${row.applies_to}`)}
+                {couponIsFree(row) ? (
+                  <>· {t('settings.class_discounts.unit_free')}</>
+                ) : (
+                  <>
+                    · {amountText(row.unit, row.value)} · {t(`settings.class_discounts.coupon_${row.applies_to}`)}
+                  </>
+                )}
+                {row.only_email && (
+                  <>
+                    {' '}
+                    · <bdi dir="ltr" className="[overflow-wrap:anywhere]">{row.only_email}</bdi>
+                  </>
+                )}
                 {row.valid_until && <> · {t('settings.class_discounts.coupon_until', { date: row.valid_until })}</>}
                 {row.max_uses != null && <> · {t('settings.class_discounts.coupon_uses', { count: row.max_uses })}</>}
               </span>
@@ -287,7 +348,7 @@ export function CouponsSection() {
           ))}
         </ul>
       )}
-      <form className="space-y-3" onSubmit={onAdd}>
+      <form className="space-y-3" noValidate onSubmit={onAdd}>
         <KeptTyping kept={kept} />
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1">
@@ -308,9 +369,13 @@ export function CouponsSection() {
             <span id={`${id}-unit`} className="block text-sm font-medium">
               {t('settings.class_discounts.unit_label')}
             </span>
-            <UnitSelect value={form.unit} onChange={(u) => set('unit', u)} labelledBy={`${id}-unit`} />
+            {bookingMore ? (
+              <KindButtons value={form.unit} onChange={(u) => set('unit', u)} labelledBy={`${id}-unit`} />
+            ) : (
+              <UnitSelect value={form.unit === 'free' ? 'percent' : form.unit} onChange={(u) => set('unit', u)} labelledBy={`${id}-unit`} />
+            )}
           </div>
-          <div className="space-y-1">
+          {!free && <div className="space-y-1">
             <label htmlFor={`${id}-value`} className="block text-sm font-medium">
               {t('settings.class_discounts.value')}
             </label>
@@ -323,9 +388,34 @@ export function CouponsSection() {
               aria-invalid={invalid.includes('value') || undefined}
               onChange={(e) => set('value', e.target.value)}
             />
-          </div>
+          </div>}
         </div>
-        <fieldset className="space-y-1">
+        {free && <p className="text-sm text-muted-foreground">{t('settings.class_discounts.free_hint')}</p>}
+        {bookingMore && (
+          <div className="flex flex-wrap items-start gap-3">
+            <div className="space-y-1">
+              <label htmlFor={`${id}-email`} className="block text-sm font-medium">
+                {t('settings.class_discounts.coupon_only_email')}
+              </label>
+              <Input
+                id={`${id}-email`}
+                type="email"
+                dir="ltr"
+                className="w-64 max-w-full"
+                autoComplete="off"
+                value={form.only_email}
+                aria-invalid={invalid.includes('only_email') || undefined}
+                aria-describedby={`${id}-email-hint`}
+                onChange={(e) => set('only_email', e.target.value)}
+              />
+              <p id={`${id}-email-hint`} className="text-xs text-muted-foreground">
+                {t('settings.class_discounts.coupon_only_email_hint')}
+              </p>
+            </div>
+            {usesField}
+          </div>
+        )}
+        {!free && <fieldset className="space-y-1">
           <legend className="text-sm font-medium">{t('settings.class_discounts.coupon_applies')}</legend>
           {(['every_month', 'first_payment'] as const).map((value) => (
             <label key={value} className="flex items-start gap-2 text-sm">
@@ -339,9 +429,9 @@ export function CouponsSection() {
               <span>{t(`settings.class_discounts.coupon_${value}`)}</span>
             </label>
           ))}
-        </fieldset>
+        </fieldset>}
         <details className="text-sm">
-          <summary className="cursor-pointer text-muted-foreground">{t('settings.class_discounts.coupon_more')}</summary>
+          <summary className="cursor-pointer text-muted-foreground">{t(bookingMore ? 'settings.class_discounts.coupon_more_date' : 'settings.class_discounts.coupon_more')}</summary>
           <div className="mt-2 flex flex-wrap items-end gap-3">
             <div className="space-y-1">
               <label htmlFor={`${id}-until`} className="block text-sm font-medium">
@@ -354,20 +444,7 @@ export function CouponsSection() {
                 onChange={(e) => set('valid_until', e.target.value)}
               />
             </div>
-            <div className="space-y-1">
-              <label htmlFor={`${id}-uses`} className="block text-sm font-medium">
-                {t('settings.class_discounts.coupon_max_uses')}
-              </label>
-              <Input
-                id={`${id}-uses`}
-                type="number"
-                min={1}
-                className="w-24"
-                value={form.max_uses}
-                aria-invalid={invalid.includes('max_uses') || undefined}
-                onChange={(e) => set('max_uses', e.target.value)}
-              />
-            </div>
+            {!bookingMore && usesField}
             <div className="space-y-1">
               <label htmlFor={`${id}-note`} className="block text-sm font-medium">
                 {t('settings.class_discounts.note')}
@@ -388,6 +465,8 @@ export function CouponsSection() {
             ? t(`settings.class_discounts.invalid_${form.unit}`)
             : invalid.includes('max_uses')
               ? t('settings.class_discounts.invalid_uses')
+              : invalid.includes('only_email')
+                ? t('settings.class_discounts.invalid_email')
               : duplicate
                 ? t('settings.class_discounts.duplicate_code')
                 : add.error || toggle.error || list.error

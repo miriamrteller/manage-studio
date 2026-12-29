@@ -20,6 +20,15 @@ import {
   type AppointmentService,
   type PriceDisplay,
 } from '@/features/scheduling/servicesService';
+import {
+  EMPTY_PACKAGE_BOOKING,
+  PackageBookingFields,
+  packageBookingToForm,
+  packageTextsFromForm,
+  type PackageBookingForm,
+} from '@/features/scheduling/components/PackageBookingFields';
+import { BookingSettingsService, DEFAULT_BOOKING_SETTINGS } from '@/features/scheduling/bookingSettingsService';
+import { videoLinkToSave } from '@shared/bookingTexts';
 import { formatPackagePrice } from '@/lib/formatPackagePrice';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { usePhotoShopEnabled } from '@/features/jobs/hooks/usePhotoShop';
@@ -68,6 +77,8 @@ interface ServiceFormState {
   booking_mode: 'book' | 'quote';
   /** Booked at a time: pay the deposit when booking (true) or the full price (false). */
   pay_deposit: boolean;
+  /** Video link, question, names per language, letting an unpaid time go. */
+  booking: PackageBookingForm;
 }
 
 const EMPTY_FORM: ServiceFormState = {
@@ -84,6 +95,7 @@ const EMPTY_FORM: ServiceFormState = {
   deposit_percent: USUAL_DEPOSIT_PERCENT,
   booking_mode: 'quote',
   pay_deposit: false,
+  booking: EMPTY_PACKAGE_BOOKING,
 };
 
 export default function BookingServicesPage() {
@@ -104,6 +116,13 @@ export default function BookingServicesPage() {
   const chooseMode = projects && appointments && isReleased('package_booking_mode');
   // Packages booked at a time can take a deposit when booking (owner, 22 Dec 2026, step 3).
   const depositAtBooking = isReleased('booking_deposit');
+  // Video link, a question, names per language, unpaid times let go (owner, 29 Dec 2026).
+  const bookingMore = isReleased('booking_more');
+  const { data: bookingSettings } = useQuery({
+    queryKey: queryKeys.bookingSettings(tenant?.id),
+    queryFn: () => BookingSettingsService.getSettings(tenant as never),
+    enabled: !!tenant?.id && canManage && bookingMore,
+  });
 
   const [form, setForm] = useState<ServiceFormState | null>(null);
   // Ask OpalSwift's "Fill it in for me" lands here with a new package filled in; the admin saves it.
@@ -124,6 +143,7 @@ export default function BookingServicesPage() {
     restore: setForm,
   });
   const [saving, setSaving] = useState(false);
+  const [linkInvalid, setLinkInvalid] = useState(false);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; msg: string } | null>(null);
 
   const servicesQuery = useQuery({
@@ -137,6 +157,7 @@ export default function BookingServicesPage() {
 
   function startAdd() {
     setStatus(null);
+    setLinkInvalid(false);
     setFilledIn(false);
     setForm({ ...EMPTY_FORM, currency: tenant?.currency || EMPTY_FORM.currency });
   }
@@ -144,6 +165,7 @@ export default function BookingServicesPage() {
   function startEdit(svc: AppointmentService) {
     setStatus(null);
     if (form?.id === svc.id) return;
+    setLinkInvalid(false);
     setForm({
       id: svc.id,
       name: svc.name,
@@ -159,6 +181,7 @@ export default function BookingServicesPage() {
       // Starts on what the package does today (owner, 22 Dec 2026).
       booking_mode: packageBookingMode(svc, projects) === 'quote' ? 'quote' : 'book',
       pay_deposit: svc.booking_deposit,
+      booking: packageBookingToForm(svc),
     });
   }
 
@@ -173,8 +196,21 @@ export default function BookingServicesPage() {
     return instantBooking && f.online_booking;
   }
 
+  /** The package is booked at a time online: the video link, the question and unpaid times. */
+  function bookedAtATime(f: ServiceFormState): boolean {
+    if (!bookingMore) return false;
+    if (chooseMode) return f.booking_mode === 'book';
+    return instantBooking && f.online_booking;
+  }
+
   async function handleSave() {
     if (!tenant?.id || !form) return;
+    const atATime = bookedAtATime(form);
+    const videoLink = videoLinkToSave(form.booking.video_link);
+    if (atATime && form.booking.video_link.trim() && !videoLink) {
+      setLinkInvalid(true);
+      return;
+    }
     setSaving(true);
     setStatus(null);
     const showsPay = choosesPayment(form);
@@ -197,6 +233,13 @@ export default function BookingServicesPage() {
         ...(showsPay ? { booking_deposit: form.pay_deposit } : {}),
         ...(showsDeposit
           ? { deposit_percent: Math.min(100, Math.max(0, Math.round(form.deposit_percent || 0))) }
+          : {}),
+        ...(atATime
+          ? {
+              video_link: videoLink,
+              booking_texts: packageTextsFromForm(form.booking),
+              release_unpaid: form.booking.release_unpaid,
+            }
           : {}),
         ...(photoShop ? { photos_included: Math.max(0, Math.floor(form.photos_included || 0)) } : {}),
       };
@@ -292,6 +335,7 @@ export default function BookingServicesPage() {
                   depositAtBooking && svc.booking_deposit && packageBookingMode(svc, projects) === 'book'
                     ? t('scheduling.services.pay_deposit_short', { percent: svc.deposit_percent ?? USUAL_DEPOSIT_PERCENT })
                     : null,
+                  svc.video_link ? t('scheduling.services.video_short') : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -414,6 +458,17 @@ export default function BookingServicesPage() {
                 </label>
               ))}
             </fieldset>
+          )}
+          {bookedAtATime(form) && (
+            <PackageBookingFields
+              form={form.booking}
+              linkInvalid={linkInvalid}
+              holdMinutes={(bookingSettings ?? DEFAULT_BOOKING_SETTINGS).hold_expiry_mins}
+              onChange={(patch) => {
+                if ('video_link' in patch) setLinkInvalid(false);
+                setForm((prev) => (prev ? { ...prev, booking: { ...prev.booking, ...patch } } : prev));
+              }}
+            />
           )}
           <details className="rounded-md border border-gray-200 p-3">
             <summary className="cursor-pointer text-sm font-medium">{t('studio_setup.filled_for_you')}</summary>

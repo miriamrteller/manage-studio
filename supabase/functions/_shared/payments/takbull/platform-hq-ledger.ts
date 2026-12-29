@@ -35,19 +35,33 @@ export async function ensureHqClient(service: SupabaseClient, hqTenantId: string
   const { data: studio } = await service.from("tenants").select("name, contact_email").eq("id", studioTenantId).maybeSingle();
   const name = ((studio as { name?: string } | null)?.name ?? "").trim() || "Studio";
   const email = ((studio as { contact_email?: string | null } | null)?.contact_email ?? "").trim() || null;
-  const { data: person, error } = await service
-    .from("people")
-    .insert({ tenant_id: hqTenantId, name, email, status: "active" })
-    .select("id")
-    .single();
-  if (error || !person?.id) throw error ?? new Error("HQ client not saved");
-  const personId = person.id as string;
+  // Someone who already is an HQ client (they booked a call there) stays one person. If that person
+  // is another studio's client already, this studio gets a person of its own, without the address
+  // (an address is one person in a studio).
+  const { data: sameEmail } = email
+    ? await service.from("people").select("id").eq("tenant_id", hqTenantId).ilike("email", email.replace(/[\\%_]/g, "\\$&")).limit(1)
+    : { data: [] };
+  const found = ((sameEmail ?? []) as Array<{ id: string }>)[0]?.id ?? null;
+  const { data: taken } = found
+    ? await service.from("platform_hq_clients").select("tenant_id").eq("hq_person_id", found).maybeSingle()
+    : { data: null };
+  let personId = found && !taken ? found : null;
+  const made = !personId;
+  if (!personId) {
+    const { data: person, error } = await service
+      .from("people")
+      .insert({ tenant_id: hqTenantId, name, email: found ? null : email, status: "active" })
+      .select("id")
+      .single();
+    if (error || !person?.id) throw error ?? new Error("HQ client not saved");
+    personId = person.id as string;
+  }
   const { error: linkError } = await service
     .from("platform_hq_clients")
     .insert({ tenant_id: studioTenantId, hq_tenant_id: hqTenantId, hq_person_id: personId });
   if (linkError) {
     // Another payment made the client first: use that one and take ours back.
-    await service.from("people").delete().eq("id", personId);
+    if (made) await service.from("people").delete().eq("id", personId);
     const again = await service.from("platform_hq_clients").select("hq_person_id").eq("tenant_id", studioTenantId).maybeSingle();
     const winner = (again.data as { hq_person_id?: string } | null)?.hq_person_id;
     if (!winner) throw linkError;

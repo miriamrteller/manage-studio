@@ -5,6 +5,7 @@ import { FEATURES } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useHasFeature } from '@/hooks/useHasFeature';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import queryClient from '@/lib/query-client';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
@@ -51,6 +52,8 @@ export function BookingHoursSection() {
   const edited = useRef(false);
 
   const penaltiesEnabled = hasFeature(FEATURES.scheduling.penalties);
+  // A limited run of dates, and money back on a cancel in time (owner, 29 Dec 2026).
+  const bookingMore = useIsReleased()('booking_more');
 
   const settingsQuery = useQuery({
     // Not ['bookingSettings', id]: BookingServicesPage and useBookingEnabled cache
@@ -113,6 +116,10 @@ export function BookingHoursSection() {
 
   async function handleSave() {
     if (!tenant?.id) return;
+    if (settings.bookable_from && settings.bookable_until && settings.bookable_until < settings.bookable_from) {
+      setStatus({ kind: 'error', msg: t('scheduling.booking.dates_wrong_order') });
+      return;
+    }
     setSaving(true);
     setStatus(null);
     edited.current = false;
@@ -135,6 +142,8 @@ export function BookingHoursSection() {
   }
 
   if (!canManage) return null;
+  // Nothing to type into until the saved settings are here: they would replace what was typed.
+  if (settingsQuery.isLoading) return <p className="text-sm text-gray-500">{t('common.loading')}</p>;
 
   return (
     <>
@@ -155,6 +164,16 @@ export function BookingHoursSection() {
         <p className="text-sm text-gray-500">{t('scheduling.booking.enable_hint')}</p>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {bookingMore && (
+            <>
+              {(['bookable_from', 'bookable_until'] as const).map((key) => (
+                <Field key={key} label={t(`scheduling.booking.${key}`)}>
+                  <Input type="date" value={settings[key] ?? ''} onChange={(e) => update(key, e.target.value || null)} />
+                </Field>
+              ))}
+              <p className="-mt-2 text-sm text-gray-500 sm:col-span-2">{t('scheduling.booking.dates_hint')}</p>
+            </>
+          )}
           <Field label={t('scheduling.booking.slot_duration')}>
             <Input
               type="number"
@@ -224,8 +243,30 @@ export function BookingHoursSection() {
               ))}
             </Select>
           </Field>
+          {bookingMore && (
+            <>
+              <Field label={t('scheduling.booking.cancel_until_hours')}>
+                <Input
+                  type="number"
+                  min={0}
+                  value={settings.late_cancel_hours}
+                  onChange={(e) => update('late_cancel_hours', Number(e.target.value))}
+                />
+              </Field>
+              <div className="space-y-1 sm:col-span-2">
+                <label className="flex items-center gap-2">
+                  <Checkbox
+                    checked={settings.refund_on_client_cancel}
+                    onCheckedChange={(c) => update('refund_on_client_cancel', c)}
+                  />
+                  <span className="text-sm font-medium text-gray-700">{t('scheduling.booking.refund_on_cancel')}</span>
+                </label>
+                <p className="text-sm text-gray-500">{t('scheduling.booking.refund_on_cancel_hint')}</p>
+              </div>
+            </>
+          )}
           {penaltiesEnabled && (
-            <BookingPenaltySettingsFields settings={settings} onUpdate={update} />
+            <BookingPenaltySettingsFields settings={settings} onUpdate={update} withHours={!bookingMore} />
           )}
         </div>
       </section>

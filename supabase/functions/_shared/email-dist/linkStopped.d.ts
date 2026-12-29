@@ -14,4 +14,13 @@ export declare const PAY_LINK_STOPPED_ERRORS: readonly ["Payment request not fou
 export declare function isPayLinkStopped(message: string | null | undefined): boolean;
 /** A new class payment link is emailed at most once per place in this many minutes. */
 export declare const LINK_RESEND_COOLDOWN_MINUTES = 10;
+/**
+ * What the booking payment link answers once its time was let go (the package lets an unpaid time
+ * go) or taken: the page offers "Pick another time", never a payment for a time that is gone.
+ */
+export declare const BOOKING_LET_GO_ERROR = "This booking time is no longer held";
+/** What the link answers for a booking that was cancelled (by the client or the studio). */
+export declare const BOOKING_CANCELLED_ERROR = "This booking was cancelled";
+export declare function isBookingCancelled(message: string | null | undefined): boolean;
+export declare function isBookingLetGo(message: string | null | undefined): boolean;
 //# sourceMappingURL=linkStopped.d.ts.map

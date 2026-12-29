@@ -12,8 +12,19 @@ export class ChangeBookingError extends Error {
   }
 }
 
-async function call(body: Record<string, unknown>): Promise<{ starts_at?: string; ends_at?: string; emailed?: boolean }> {
-  const { data, error } = await supabase.functions.invoke('change-booking', { body });
+interface ChangeAnswer {
+  starts_at?: string;
+  ends_at?: string;
+  emailed?: boolean;
+  refund?: { amount_minor: number; currency: string; returned: boolean };
+}
+
+/** `token`: the booking's own secure link, for a client who isn't signed in. */
+async function call(body: Record<string, unknown>, token?: string | null): Promise<ChangeAnswer> {
+  const { data, error } = await supabase.functions.invoke('change-booking', {
+    body,
+    ...(token ? { headers: { Authorization: `WaiverToken ${token}` } } : {}),
+  });
   const parsed = await parseFunctionInvokeBody(data, error);
   const code = parsed && typeof parsed.error === 'string' ? parsed.error : null;
   if (error || code) {
@@ -21,23 +32,31 @@ async function call(body: Record<string, unknown>): Promise<{ starts_at?: string
       code === 'taken' || code === 'too_late' || code === 'not_changeable' ? code : 'failed';
     throw new ChangeBookingError(problem);
   }
-  return (parsed ?? {}) as { starts_at?: string; ends_at?: string; emailed?: boolean };
+  return (parsed ?? {}) as ChangeAnswer;
 }
 
 /**
  * Move or cancel a booked appointment. The studio can move any booking to a free time; a client
- * can move or cancel their own up to the studio's late-cancel time. Payments are never touched.
+ * can move or cancel their own up to the studio's late-cancel time. A move never touches payments;
+ * a client's cancel gives the money back when the studio's booking settings say so (`refund`).
  */
 export const ChangeBookingService = {
-  move(engagementId: string, startsAt: string, notifyClient = false) {
-    return call({ action: 'move', engagement_id: engagementId, starts_at: startsAt, notify_client: notifyClient });
+  move(engagementId: string, startsAt: string, notifyClient = false, token?: string | null) {
+    return call({ action: 'move', engagement_id: engagementId, starts_at: startsAt, notify_client: notifyClient }, token);
   },
-  cancel(engagementId: string) {
-    return call({ action: 'cancel', engagement_id: engagementId });
+  cancel(engagementId: string, token?: string | null) {
+    return call({ action: 'cancel', engagement_id: engagementId }, token);
   },
-  /** The studio's late-cancel time in hours. */
-  async lateCancelHours(): Promise<number> {
-    const res = (await call({ action: 'rules' })) as { late_cancel_hours?: unknown };
-    return typeof res.late_cancel_hours === 'number' ? res.late_cancel_hours : DEFAULT_LATE_CANCEL_HOURS;
+  /** Studio only: emails the client a code for one free booking of the same package. */
+  inviteAgainFree(engagementId: string) {
+    return call({ action: 'invite_again', engagement_id: engagementId });
+  },
+  /** The studio's late-cancel time in hours, and whether cancelling in time gives the money back. */
+  async rules(): Promise<{ lateCancelHours: number; refundOnCancel: boolean }> {
+    const res = (await call({ action: 'rules' })) as { late_cancel_hours?: unknown; refund_on_client_cancel?: unknown };
+    return {
+      lateCancelHours: typeof res.late_cancel_hours === 'number' ? res.late_cancel_hours : DEFAULT_LATE_CANCEL_HOURS,
+      refundOnCancel: res.refund_on_client_cancel === true,
+    };
   },
 };

@@ -175,6 +175,11 @@ export const RELEASES = [
     // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
     // as it worked before, and stay as the studio leaves them.
     { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+    // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
+    // everyone"): a first and last bookable day, a video call link, a question when booking, names
+    // per language, letting an unpaid time go, free codes, codes for one email, and money back when
+    // a client cancels in time. Everything starts empty or off, so nothing studios rely on changes.
+    { id: 'booking_more', liveOn: '2026-12-31' },
     // Birthday emails for every studio, not only class studios; the birthday shows on the client's
     // page and comes in with a spreadsheet import (owner yes, 29 Dec 2026). Class studios: unchanged.
     { id: 'birthday_every_studio', liveOn: '2026-12-29' },

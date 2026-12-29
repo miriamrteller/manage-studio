@@ -66,6 +66,21 @@ describe("HQ's account takes the plan payments", () => {
     expect(s.db.tables.document_queue).toHaveLength(0);
   });
 
+  it('someone who already booked a call in HQ stays one client; a second studio with that address gets its own', async () => {
+    const s = seed();
+    s.db.tables.people.push({ id: 'caller', tenant_id: HQ, name: 'Dana', email: 'Studio@example.test' });
+    const pay = (studioTenantId: string, providerRef: string) =>
+      recordHqPayment(s.client as never, { studioTenantId, chargeType: 'initial', amountAgorot: 10_000, description: 'plan', providerRef });
+    expect(await pay(STUDIO, 'tx-1')).toBeTruthy();
+    expect(s.db.tables.people).toHaveLength(1);
+    expect(s.db.tables.payments[0]).toMatchObject({ person_id: 'caller' });
+    const second = '00000000-0000-4000-8000-0000000000bb';
+    s.db.tables.tenants.push({ id: second, subdomain: 'lens2', name: 'Lens Two', contact_email: 'studio@example.test' });
+    expect(await pay(second, 'tx-2')).toBeTruthy();
+    expect(s.db.tables.people[1]).toMatchObject({ name: 'Lens Two', email: null });
+    expect(s.db.tables.payments[1].person_id).toBe(s.db.tables.people[1].id);
+  });
+
   it('a refund is a refund row against the payment, once', async () => {
     const s = seed();
     await recordHqPayment(s.client as never, { studioTenantId: STUDIO, chargeType: 'initial', amountAgorot: 61900, description: 'plan and set-up', providerRef: 'tx-1' });

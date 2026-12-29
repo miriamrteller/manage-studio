@@ -7,6 +7,9 @@ import {
   type AppointmentCloseAction,
 } from '@/features/scheduling/lib/resolveAppointmentPenalty';
 import type { BookingSettings } from '@/features/scheduling/bookingSettingsService';
+import { engagementDiscountFromRow } from '@shared/classCharge';
+import { bookingTotalMinor } from '@shared/packageBooking';
+import { currencyOf } from '@shared/currency';
 
 export interface AppointmentRow {
   id: string;
@@ -25,6 +28,19 @@ export interface AppointmentRow {
   client_email: string | null;
   /** The client, for a link to their page. */
   person_id: string | null;
+  /** Where the video call is, when the package has one. */
+  video_link: string | null;
+  /** What the client picked when booking (@shared/bookingTexts). */
+  booking_answer: unknown;
+  /** Booked with a code that made it free. */
+  free_with_code: boolean;
+}
+
+/** A client's payment for a booking that can go back through the provider. */
+export interface RefundableBookingPayment {
+  id: string;
+  leftMinor: number;
+  currency: string;
 }
 
 export class AppointmentsService extends BaseService {
@@ -34,7 +50,7 @@ export class AppointmentsService extends BaseService {
       let query = supabase
         .from('engagements')
         .select(
-          'id, status, person_id, booked_starts_at, booked_ends_at, google_event_id, payment_received_at, cancellation_reason, penalty_applied_at, offerings(name, price_minor, currency), people(name, email)',
+          'id, status, person_id, booked_starts_at, booked_ends_at, google_event_id, payment_received_at, cancellation_reason, penalty_applied_at, booking_answer, discount_minor, first_discount_minor, discount_lines, offerings(name, price_minor, currency, video_link), people(name, email)',
         )
         .eq('tenant_id', tenant.id)
         .not('booked_starts_at', 'is', null);
@@ -42,7 +58,9 @@ export class AppointmentsService extends BaseService {
       const { data, error } = await query.order('booked_starts_at', { ascending: false });
       if (error) throw error;
       return (data ?? []).map((row: Record<string, unknown>) => {
-        const offering = row.offerings as { name?: string; price_minor?: number; currency?: string } | null;
+        const offering = row.offerings as
+          | { name?: string; price_minor?: number; currency?: string; video_link?: string | null }
+          | null;
         const person = row.people as { name?: string; email?: string } | null;
         return {
           id: row.id as string,
@@ -59,9 +77,42 @@ export class AppointmentsService extends BaseService {
           client_name: person?.name ?? null,
           client_email: person?.email ?? null,
           person_id: (row.person_id as string | null) ?? null,
+          video_link: offering?.video_link ?? null,
+          booking_answer: row.booking_answer ?? null,
+          free_with_code:
+            (offering?.price_minor ?? 0) > 0 &&
+            engagementDiscountFromRow(row).lines.some((line) => line.kind === 'coupon') &&
+            bookingTotalMinor(offering?.price_minor ?? 0, row) === 0,
         };
       });
     }, 'AppointmentsService.list');
+  }
+
+  /** What the client paid for this booking that can go back by itself (not cash or a transfer). */
+  static async refundablePayments(tenant: Tenant, engagementId: string): Promise<RefundableBookingPayment[]> {
+    return this.withRetry(async () => {
+      const { data, error } = await supabase
+        .from('payments')
+        .select('id, provider, provider_payment_ref, total_amount_minor, refund_amount_minor, currency, charge_type')
+        .eq('tenant_id', tenant.id)
+        .eq('engagement_id', engagementId)
+        .in('status', ['succeeded', 'partially_refunded']);
+      if (error) throw error;
+      return (data ?? [])
+        .filter((p) => p.charge_type !== 'refund' && p.provider !== 'manual' && p.provider_payment_ref)
+        .map((p) => ({
+          id: p.id as string,
+          leftMinor: (p.total_amount_minor as number) - ((p.refund_amount_minor as number | null) ?? 0),
+          currency: currencyOf(p.currency),
+        }))
+        .filter((p) => p.leftMinor > 0);
+    }, 'AppointmentsService.refundablePayments');
+  }
+
+  /** Gives a payment back in full, through the same step as Finance's Refund button. */
+  static async refund(paymentId: string, reason: string): Promise<boolean> {
+    const { data, error } = await supabase.functions.invoke('process-refund', { body: { payment_id: paymentId, reason } });
+    return !error && (data as { ok?: boolean } | null)?.ok === true;
   }
 
   /**

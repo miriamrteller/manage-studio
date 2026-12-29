@@ -276,9 +276,9 @@ function BookingsSection({ bookings }: { bookings: ClientBooking[] }) {
   // Clients move or cancel their own booking (owner, 21 Dec 2026, phase 3).
   const canChange = useIsReleased()('client_change_booking') && Boolean(tenant?.subdomain);
   const anyUpcoming = bookings.some((b) => new Date(b.startsAt).getTime() > Date.now());
-  const { data: lateCancelHours } = useQuery({
+  const { data: rules } = useQuery({
     queryKey: queryKeys.bookingLateCancelHours(tenant?.id),
-    queryFn: () => ChangeBookingService.lateCancelHours(),
+    queryFn: () => ChangeBookingService.rules(),
     enabled: canChange && anyUpcoming,
     staleTime: 5 * 60 * 1000,
   });
@@ -307,8 +307,13 @@ function BookingsSection({ bookings }: { bookings: ClientBooking[] }) {
               <span className="text-gray-500">
                 {t(`scheduling.appointments.status_${booking.status}`, { defaultValue: booking.status })}
               </span>
-              {canChange && tenant?.subdomain && lateCancelHours !== undefined && (
-                <ClientBookingChange booking={booking} subdomain={tenant.subdomain} lateCancelHours={lateCancelHours} />
+              {canChange && tenant?.subdomain && rules && (
+                <ClientBookingChange
+                  booking={booking}
+                  subdomain={tenant.subdomain}
+                  lateCancelHours={rules.lateCancelHours}
+                  refundOnCancel={rules.refundOnCancel}
+                />
               )}
             </li>
           ))}

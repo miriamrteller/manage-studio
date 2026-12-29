@@ -24,6 +24,7 @@ import { isSafeLink } from "./photographer-emails/variables.ts";
 import { resolveEmailLanguage } from "./resolve-email-language.ts";
 import { tenantBaseUrl } from "./tenant-url.ts";
 import { clientSignInUrlFor } from "./client-login.ts";
+import { bookingPageUrl } from "./booking-page-link.ts";
 import { isEarlyTenant } from "./ideas/flow.ts";
 import { isReleaseIdFor } from "./email-dist/releases.js";
 import { studioDate } from "./email-dist/studioTime.js";
@@ -62,6 +63,8 @@ export interface DueAppointmentReminder {
   ends_at: string | null;
   location: string | null;
   offering_name: string | null;
+  /** The video call, shown as the place. */
+  video_link?: string | null;
 }
 
 /** Row of list_due_quote_nudges(). */
@@ -121,7 +124,7 @@ export function appointmentReminderVariables(
     recipientName: row.recipient_name?.trim() || copy(language, "recipient_fallback.there"),
     shootDate: formatInstantDate(row.starts_at, language),
     shootTime: formatInstantTime(row.starts_at, language),
-    location: row.location?.trim() || "—",
+    location: [row.location?.trim(), row.video_link?.trim()].filter(Boolean).join(" · ") || "—",
     ...(signIn && isSafeLink(signIn.url)
       ? { signInUrl: signIn.url, signInBody: signIn.body, signInCta: signIn.cta, signInBefore: signIn.before }
       : {}),
@@ -173,7 +176,15 @@ export async function runAppointmentReminders(service: Service, now = new Date()
         email: row.recipient_email,
         engagementId: row.engagement_id,
         tenantBase: baseUrl,
-      }).catch(() => null);
+      }).catch(() => null) ??
+        // The email has a login at another studio: the booking's own page, with no sign-in.
+        await bookingPageUrl(service, {
+          tenantBase: baseUrl,
+          tenantId: tenant.id,
+          engagementId: row.engagement_id,
+          email: row.recipient_email,
+          endsAt: row.ends_at ?? row.starts_at,
+        });
       const signIn = signInUrl
         ? {
           url: signInUrl,
