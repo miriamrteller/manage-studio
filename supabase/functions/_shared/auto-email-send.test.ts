@@ -122,6 +122,20 @@ Deno.test("birthday: current pupils born on that day of the year", async () => {
   assertEquals(due.map((d) => d.personId), ["p1"]);
 });
 
+Deno.test("birthday: every client with a birthday in a studio without classes (29 Dec 2026)", async () => {
+  const service = fakeService({
+    engagements: [],
+    people: [
+      { id: "p1", tenant_id: "t1", date_of_birth: "1990-01-05" },
+      { id: "p2", tenant_id: "t1", date_of_birth: "1990-01-06" },
+      { id: "p3", tenant_id: "t1", date_of_birth: null },
+      { id: "p4", tenant_id: "t2", date_of_birth: "1990-01-05" },
+    ],
+  });
+  const due = await findDue(service, { ...tenant, teaches_classes: false }, rule("birthday", "on", 0), "2027-01-05");
+  assertEquals(due.map((d) => d.personId), ["p1"]);
+});
+
 // --- Sending: the three promises to clients (coordinator, 22 Dec 2026) -----------------------
 
 /** A fuller stand-in: notification_log claims are unique per studio, template and dunning_key, as in the database. */

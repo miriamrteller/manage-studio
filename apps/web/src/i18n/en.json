@@ -883,7 +883,8 @@
       "past_classes_other": "Show {{count}} past classes",
       "payments_receipts": "Payments and receipts",
       "all_payments": "Show all {{count}} payments",
-      "load_failed": "We couldn't load this. Could you refresh the page?"
+      "load_failed": "We couldn't load this. Could you refresh the page?",
+      "birthday_label": "Birthday"
     },
     "families": {
       "email_family": "Email this family",
@@ -6547,7 +6548,8 @@
       "came_from": "Came from",
       "referred_by": "Who sent them",
       "skip": "Leave out",
-      "own": "Keep as “{{name}}”"
+      "own": "Keep as “{{name}}”",
+      "birthday": "Birthday"
     },
     "check_title": "Check and import",
     "checking": "Checking who is already a client…",
@@ -6570,7 +6572,8 @@
       "bad_email": "the email doesn't look right, so the client is added without it",
       "repeat": "the same person as an earlier row, so it is left out",
       "bad_dob": "the date of birth couldn't be read, so the student is added without it",
-      "bad_shoot_date": "the %project% date couldn't be read or is in the future, so the %project% is added without it"
+      "bad_shoot_date": "the %project% date couldn't be read or is in the future, so the %project% is added without it",
+      "bad_birthday": "the birthday couldn't be read, so the client is added without it"
     },
     "done_clients_one": "{{count}} client added",
     "done_clients_other": "{{count}} clients added",
@@ -7739,6 +7742,10 @@
       "own_words": {
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
+      },
+      "birthday_every_studio": {
+        "title": "Birthday emails for every studio",
+        "body": "Add a “Happy birthday” email in Notifications › Automatic emails. A client's birthday shows on their page, and a “Birthday” column comes in with a spreadsheet import."
       }
     }
   },
@@ -7923,7 +7930,8 @@
       "last_visit_ca": "their last class or %appointment%",
       "last_visit_cp": "their last class or %project%",
       "last_visit_ap": "their last %appointment% or %project%",
-      "last_visit_cap": "their last class, %appointment% or %project%"
+      "last_visit_cap": "their last class, %appointment% or %project%",
+      "birthday_general": "each client's birthday"
     },
     "summary_on": "On the day of {{event}}",
     "summary_before_one": "1 day before {{event}}",
@@ -7963,7 +7971,10 @@
     "words_needed": "Add a subject and a message first.",
     "cancel": "Cancel",
     "off": "Off",
-    "left_note": "Also goes to people you marked Inactive or Withdrawn."
+    "left_note": "Also goes to people you marked Inactive or Withdrawn.",
+    "birthday_hint_general": "Clients with a birthday on their details. Clients marked inactive are left out.",
+    "no_birthdays": "None of your clients has a birthday saved yet. You can add it on a client's page (Details, Edit), or bring it in with a spreadsheet import (a \"Birthday\" column).",
+    "no_birthdays_ok": "Got it"
   },
   "card_payments": {
     "wizard_question": "How will clients pay you?",

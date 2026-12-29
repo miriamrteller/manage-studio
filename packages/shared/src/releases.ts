@@ -217,6 +217,9 @@ export const RELEASES: readonly Release[] = [
   // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
   // as it worked before, and stay as the studio leaves them.
   { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+  // Birthday emails for every studio, not only class studios; the birthday shows on the client's
+  // page and comes in with a spreadsheet import (owner yes, 29 Dec 2026). Class studios: unchanged.
+  { id: 'birthday_every_studio', liveOn: '2026-12-29' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

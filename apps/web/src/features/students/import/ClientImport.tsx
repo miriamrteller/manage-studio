@@ -95,7 +95,8 @@ export function ClientImport({ part }: { part: ImportPart }) {
   const ownColumns = useIsReleased()('own_columns');
   // Undo a client import (owner, 24 Dec 2026).
   const undoOn = useIsReleased()('client_import_undo');
-  const fieldKeys = clientFieldKeys(families, projects, photoShop, cameFrom, ownColumns);
+  const birthdays = useIsReleased()('birthday_every_studio');
+  const fieldKeys = clientFieldKeys(families, projects, photoShop, cameFrom, ownColumns, birthdays);
   // A sheet's "Instagram" or "המלצה" is our ready-made channel, in any of the app's languages.
   const channelFor = useMemo(() => {
     const labels: Partial<Record<LeadChannel, string[]>> = {};
@@ -144,6 +145,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
       cameFrom,
       ownColumns,
       studioWords.project,
+      birthdays,
     );
     setColumns(applySavedMapping(guessed, importSheet.savedColumns(data.sheets[index]?.name ?? ''), fieldKeys));
     setGalleryResult(null);
@@ -184,7 +186,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
-  const dateCols = columns.filter((c) => c.field === 'student_dob' || c.field === 'shoot_date').map((c) => c.index);
+  const dateCols = columns.filter((c) => c.field === 'student_dob' || c.field === 'birthday' || c.field === 'shoot_date').map((c) => c.index);
   const showDateOrder = !!sheet && dateCols.some((col) => hasAmbiguousDates(sheet.rows, headerRow, col));
   const hasName = columns.some((c) => c.field === 'name' || c.field === 'first_name' || c.field === 'last_name');
 

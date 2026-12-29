@@ -25,12 +25,15 @@ import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/form';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { translateWords } from '@/features/email-texts/emailTextService';
 import {
+  BIRTHDAY_EVERY_STUDIO_RELEASE,
   eventKey,
   offeringsForEvent,
   sendAutoEmailTest,
   useAutoEmailMutations,
+  useHasBirthdays,
   useOfferingChoices,
   type AutoEmailDraft,
 } from './autoEmailService';
@@ -91,8 +94,16 @@ export function AutoEmailDialog({
   const id = useId();
   const lang: Language = languageOf(i18n.language);
   const other: Language = otherLanguage(lang);
-  const starters = useMemo(() => autoEmailStartersFor(studio, modes), [studio, modes]);
-  const events = useMemo(() => autoEmailEventsFor(modes), [modes]);
+  // Birthday emails for studios without classes come with the birthday_every_studio release.
+  const birthdayShown = useIsReleased()(BIRTHDAY_EVERY_STUDIO_RELEASE) || modes.classes;
+  const starters = useMemo(
+    () => autoEmailStartersFor(studio, modes).filter((s) => birthdayShown || s.event !== 'birthday'),
+    [studio, modes, birthdayShown],
+  );
+  const events = useMemo(
+    () => autoEmailEventsFor(modes).filter((e) => birthdayShown || e !== 'birthday'),
+    [modes, birthdayShown],
+  );
   const offerings = useOfferingChoices();
   const { save } = useAutoEmailMutations();
 
@@ -229,8 +240,12 @@ export function AutoEmailDialog({
   const rules = AUTO_EMAIL_EVENT_RULES[draft.event];
   const forChoices = offeringsForEvent(draft.event, offerings.data ?? [], draft.offering_id);
   const eventHint =
-    draft.event === 'birthday' ? t('auto_emails.birthday_hint') : draft.event === 'last_visit' ? t('auto_emails.last_visit_hint') : t('auto_emails.event_hint');
+    draft.event === 'birthday' ? t(modes.classes ? 'auto_emails.birthday_hint' : 'auto_emails.birthday_hint_general') : draft.event === 'last_visit' ? t('auto_emails.last_visit_hint') : t('auto_emails.event_hint');
   const busy = saving || testing;
+  // A friendly note when no client has a birthday yet; "Got it" puts it away (never blocks Save).
+  const hasBirthdays = useHasBirthdays(open && draft.event === 'birthday');
+  const [birthdayNoteSeen, setBirthdayNoteSeen] = useState(false);
+  const showBirthdayNote = draft.event === 'birthday' && hasBirthdays.data === false && !birthdayNoteSeen;
 
   return (
     <Modal isOpen={open} onClose={onClose} title={t(rule ? 'auto_emails.edit_title' : 'auto_emails.add_title')} size="xl">
@@ -303,6 +318,14 @@ export function AutoEmailDialog({
             </div>
           </div>
           <p className="text-xs text-muted-foreground">{eventHint}</p>
+          {showBirthdayNote && (
+            <div role="status" className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950">
+              <p className="min-w-0 flex-1">{t('auto_emails.no_birthdays')}</p>
+              <Button type="button" size="sm" variant="outline" onClick={() => setBirthdayNoteSeen(true)}>
+                {t('auto_emails.no_birthdays_ok')}
+              </Button>
+            </div>
+          )}
         </fieldset>
 
         {rules.narrows && forChoices.length > 0 && (

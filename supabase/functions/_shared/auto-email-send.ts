@@ -28,6 +28,7 @@ import {
   AUTO_EMAIL_TEMPLATE,
   autoEmailKey,
   autoEmailSendDaysFor,
+  autoEmailBirthdayForPupils,
   autoEmailWordsReady,
   birthdayIn,
   buildAutoEmail,
@@ -56,6 +57,8 @@ export interface AutoEmailTenant extends Record<string, unknown> {
   name: string;
   primary_color: string | null;
   class_reminders: unknown;
+  /** Settings › Business › Classes. */
+  teaches_classes?: boolean | null;
 }
 
 type Service = SupabaseClient;
@@ -246,16 +249,22 @@ export async function findDue(
     }
 
     case "birthday": {
-      // Current pupils (enrolled now), in the chosen class when there is one.
-      let q = service.from("engagements").select("person_id, offering_id").eq("tenant_id", tenantId).in("status", ENROLLED);
-      if (only) q = q.eq("offering_id", only);
-      const { data, error } = await q;
-      if (error) throw error;
-      const enrolled = (data ?? []) as Array<{ person_id: string; offering_id: string }>;
-      const personIds = [...new Set(enrolled.map((e) => e.person_id))];
-      if (personIds.length === 0) return [];
-      const { data: people, error: peopleError } = await service.from("people").select("id, date_of_birth")
-        .eq("tenant_id", tenantId).in("id", personIds).not("date_of_birth", "is", null);
+      // Class studios: current pupils (enrolled now), in the chosen class when there is one.
+      // Every other studio: each client with a birthday saved (owner, 29 Dec 2026). Clients
+      // marked inactive are left out when sending, as for every other event.
+      let peopleQ = service.from("people").select("id, date_of_birth").eq("tenant_id", tenantId)
+        .not("date_of_birth", "is", null);
+      if (autoEmailBirthdayForPupils(tenant.teaches_classes)) {
+        let q = service.from("engagements").select("person_id, offering_id").eq("tenant_id", tenantId).in("status", ENROLLED);
+        if (only) q = q.eq("offering_id", only);
+        const { data, error } = await q;
+        if (error) throw error;
+        const enrolled = (data ?? []) as Array<{ person_id: string; offering_id: string }>;
+        const personIds = [...new Set(enrolled.map((e) => e.person_id))];
+        if (personIds.length === 0) return [];
+        peopleQ = peopleQ.in("id", personIds);
+      }
+      const { data: people, error: peopleError } = await peopleQ;
       if (peopleError) throw peopleError;
       const year = Number(eventDay.slice(0, 4));
       return ((people ?? []) as Array<{ id: string; date_of_birth: string }>)
