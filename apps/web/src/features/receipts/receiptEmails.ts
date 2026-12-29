@@ -170,7 +170,8 @@ function usePaymentIsFor(who: { personId?: string | null; engagementId?: string 
     shoot: query.data?.shoot ?? shootForComment(null),
     ownEmailChoice: query.data?.ownEmailChoice ?? null,
     ownLanguage: query.data?.ownLanguage ?? null,
-    loaded: !known || query.isFetched,
+    // A read that failed isn't one: its language is not known.
+    loaded: !known || query.isSuccess,
   };
 }
 
@@ -220,7 +221,7 @@ export function useRecordedPaymentEmails(who: {
   const value = picked ?? emailsClient(settings.data, isFor.ownEmailChoice);
   const makeNow = choice ? (pickedNow ?? settings.data?.makeNow ?? false) : null;
 
-  const { startWith } = useReceiptCommentStart();
+  const { startWith, known } = useReceiptCommentStart();
   const [typed, setTyped] = useState<string | null>(null);
   const start = startWith({
     ...who.paidFor,
@@ -244,9 +245,10 @@ export function useRecordedPaymentEmails(who: {
           client: value,
           ...(clientCannotGetIt(client) ? { clientCannot: true } : {}),
           ...(makeNow !== null ? { makeNow } : {}),
-          // Only what was typed. Untouched, the server writes the same wording when it makes the
-          // receipt, so it follows a language or a detail changed by then.
-          ...(own && own !== start ? { comment: own } : {}),
+          // Made now: what is shown is what the receipt says, once everything it is made of was read.
+          // Made later: only what was typed. The server writes the rest when it makes the receipt, so
+          // it follows a language or a detail changed by then.
+          ...(own && own !== start ? { comment: own } : makeNow !== false && known && isFor.loaded ? { comment: start } : {}),
         }
       : undefined,
   };

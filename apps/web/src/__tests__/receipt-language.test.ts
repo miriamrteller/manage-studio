@@ -70,11 +70,11 @@ describe('the language of a receipt', () => {
     expect(receiptLanguage(il, { receipt_language: null })).toBe('en');
     expect(receiptLanguage({ country: 'IL', receipt_language: null }, { receipt_language: 'en' })).toBe('en');
     expect(receiptLanguage({ country: 'US', receipt_language: 'he' })).toBe('he');
-    // A child's page saves it on the parent, who holds the family account.
+    // A child's page saves it on the parent, who holds the family account: only that one counts.
     const parent = { account: { holder: { receipt_language: 'en' } } };
     expect(receiptLanguage({ country: 'IL' }, parent)).toBe('en');
-    expect(receiptLanguage({ country: 'IL' }, { ...parent, receipt_language: 'he' })).toBe('he');
-    expect(receiptLanguage(il, { account: { holder: null } })).toBe('en');
+    expect(receiptLanguage({ country: 'IL' }, { ...parent, receipt_language: 'he' })).toBe('en');
+    expect(receiptLanguage(il, { receipt_language: 'he', account: { holder: null } })).toBe('he');
     // Something else saved there is no choice.
     expect(receiptLanguage({ country: 'IL', receipt_language: 'xx' }, {})).toBe('he');
   });

@@ -25,7 +25,7 @@ import { TakbullPaymentProvider } from '../../../../supabase/functions/_shared/p
 import { resolveInvoice4uCustomer } from '../../../../supabase/functions/_shared/payments/invoice4u/customer.ts';
 import { greenInvoiceEmails } from '../../../../supabase/functions/_shared/invoicing/providers/green-invoice.ts';
 import { ensureClientLogin, openClientSignInLink } from '../../../../supabase/functions/_shared/client-login.ts';
-import { getsNoReceipts, receiptLanguageChoiceOf, signInEmailIsOff, signInIsOffFor } from '../../../../supabase/functions/_shared/no-receipts.ts';
+import { getsNoReceipts, receiptLanguageChoiceForCharge, receiptLanguageChoiceOf, signInEmailIsOff, signInIsOffFor } from '../../../../supabase/functions/_shared/no-receipts.ts';
 import { planGallerySend } from '../../../../supabase/functions/_shared/photo-shop/send-gallery.ts';
 
 const TENANT = '00000000-0000-0000-0000-0000000000aa';
@@ -153,15 +153,23 @@ describe('the receipt box, on the server', () => {
       expect(sendHtmlEmail).not.toHaveBeenCalled();
     });
   });
-  it('the receipt language: the client\'s own, else the parent\'s, else none', async () => {
+  it('the receipt language: the parent\'s for a child, else the client\'s own', async () => {
     const { service, db } = seed();
     const [child, parent] = db.tables.people;
     expect(await receiptLanguageChoiceOf(service, 'c1')).toBeNull();
     parent.receipt_language = 'en';
     expect(await receiptLanguageChoiceOf(service, 'c1')).toBe('en');
+    // Left on the child from before: the child's page shows the parent's, so that one decides.
     child.receipt_language = 'he';
+    expect(await receiptLanguageChoiceOf(service, 'c1')).toBe('en');
+    child.account_id = null;
     expect(await receiptLanguageChoiceOf(service, 'c1')).toBe('he');
     expect(await receiptLanguageChoiceOf(service, null)).toBeNull();
+  });
+  it('a language that can\'t be read never stops a charge', async () => {
+    const down = { from: () => { throw new Error('down'); } } as never;
+    await expect(receiptLanguageChoiceOf(down, 'c1')).rejects.toThrow('down');
+    expect(await receiptLanguageChoiceForCharge(down, 'c1')).toBeNull();
   });
   it('a receipt can still be made for them', async () => {
     const { service, db } = seed({ ticked: true, made: false });

@@ -112,14 +112,13 @@ describe('recording a payment', () => {
     expect(db.calls[0].body).toMatchObject({ email_client: true, client_cannot_get_it: true });
   });
 
-  it('the comment is filled in from Receipt settings’ details (the package and the shoot’s day), can be changed; only what was typed goes along', async () => {
+  it('the comment is filled in from Receipt settings’ details (the package and the shoot’s day), can be changed; made now it goes along as shown, made later only what was typed', async () => {
     const field = () => screen.findByRole('textbox', { name: 'Comment on the receipt' }) as Promise<HTMLTextAreaElement>;
     const first = record();
     await waitFor(async () => expect((await field()).value).toBe('Family Session, 20.7.2026'));
     save();
     await waitFor(() => expect(db.calls).toHaveLength(1));
-    // Untouched: the server writes the same wording, in the receipt language of that moment.
-    expect(db.calls[0].body.receipt_comment).toBeUndefined();
+    expect(db.calls[0].body.receipt_comment).toBe('Family Session, 20.7.2026');
     first.unmount();
 
     record();
@@ -127,6 +126,16 @@ describe('recording a payment', () => {
     save();
     await waitFor(() => expect(db.calls).toHaveLength(2));
     expect(db.calls[1].body.receipt_comment).toBe('Photos in the park');
+  });
+
+  it('made later and left as it is, no comment is kept: the receipt gets it when it is made', async () => {
+    db.last = { ...db.last, receipt_make_now: false };
+    record();
+    expect(await screen.findByRole('radio', { name: /later/i })).toBeChecked();
+    save();
+    await waitFor(() => expect(db.calls).toHaveLength(1));
+    expect(db.calls[0].body).toMatchObject({ make_receipt: false });
+    expect(db.calls[0].body.receipt_comment).toBeUndefined();
   });
 
   it('emptied, the comment goes back to the wording it starts with; closed and opened again, what was typed is there', async () => {
@@ -169,6 +178,7 @@ describe('recording a payment', () => {
     expect(onMarkPaid.mock.calls[0].at(-1)).toEqual({
       client: false,
       makeNow: true,
+      comment: 'Family Session, 20.7.2026',
     });
     first.unmount();
     renderInApp(dialog('refund'));

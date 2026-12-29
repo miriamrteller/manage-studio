@@ -26,7 +26,7 @@ import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "
 import { minorToMajor } from "../../email-dist/money.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
 import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../../email-dist/receiptLanguage.js";
-import { receiptLanguageChoiceOf } from "../../no-receipts.ts";
+import { receiptLanguageChoiceForCharge } from "../../no-receipts.ts";
 
 type Env = { get(k: string): string | undefined };
 const env = (): Env | undefined => (globalThis as { Deno?: { env: Env } }).Deno?.env;
@@ -213,7 +213,7 @@ async function loadPayer(service: SupabaseClient, billingAccountId: string): Pro
     // people has no own phone column: a guardian's number lives in emergency_contact_phone.
     phone: (person?.emergency_contact_phone as string | null)?.trim() || null,
     identityNumber: (account?.business_tax_id as string | null)?.trim() || null,
-    receiptLanguage: await receiptLanguageChoiceOf(service, personId),
+    receiptLanguage: await receiptLanguageChoiceForCharge(service, personId),
   };
 }
 

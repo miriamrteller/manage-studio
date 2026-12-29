@@ -12,14 +12,17 @@ export interface ReceiptLanguageClient {
 }
 /** What a screen selects of a person (people) to know the language of their receipts. */
 export declare const RECEIPT_LANGUAGE_CLIENT_COLUMNS = "receipt_language, account:accounts!fk_people_account(holder:people!accounts_person_id_fkey(receipt_language))";
-/** This client's own choice, else the parent's: a child's page sets it on the parent, whose email it shows. */
+/**
+ * The choice made on this client's page. For a child that is the parent's, who holds the account: the
+ * page saves it there, beside the parent's email, so one left on the child from before never decides.
+ */
 export declare function clientReceiptLanguageChoice(client: ReceiptLanguageClient | null | undefined): Language | null;
 /**
  * Pure: the language a studio's receipts are made in. The one rule for every place that makes a
  * receipt: money recorded by hand, payments from an old system, card payments, monthly charges,
  * refunds, retries, the comment a receipt starts with and the studio's own copy.
  *
- * The client's own choice, then their parent's, then the studio's (Finance › Receipt settings), and with neither: Hebrew in
+ * The client's choice (for a child, the parent's), then the studio's (Finance › Receipt settings), and with neither: Hebrew in
  * Israel (owner, 29 Dec 2026: "here professional thing is to do it in hebrew"), elsewhere English. Never from the studio's main language or the screen's (owner: "it takes the
  * language from the receipt setting, not the language setting"): only this function
  * decides (receipt-language.test.ts keeps it so). A comment the studio typed stays as typed, and

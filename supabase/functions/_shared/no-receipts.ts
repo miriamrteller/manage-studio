@@ -60,11 +60,21 @@ export async function getsNoReceipts(service: SupabaseClient, personId: string |
   return (await clientAndHolder(service, personId, "no_receipts_or_sign_in")).some((p) => p.no_receipts_or_sign_in === true);
 }
 
-/** The receipt language chosen for this client, else for their parent; null: the studio's. Throws when it can't be read. */
+/** The receipt language chosen on this client's page (for a child, the parent's); null: the studio's. Throws when it can't be read. */
 export async function receiptLanguageChoiceOf(service: SupabaseClient, personId: string | null | undefined): Promise<string | null> {
   if (!personId) return null;
-  const chosen = (await clientAndHolder(service, personId, "receipt_language")).find((p) => p.receipt_language);
+  const chosen = (await clientAndHolder(service, personId, "receipt_language")).at(-1);
   return (chosen?.receipt_language as string | undefined) ?? null;
+}
+
+/** The same as a card is charged: nothing may block a payment, so when it can't be read the studio's language is used. */
+export async function receiptLanguageChoiceForCharge(service: SupabaseClient, personId: string | null | undefined): Promise<string | null> {
+  try {
+    return await receiptLanguageChoiceOf(service, personId);
+  } catch (err) {
+    console.error("[receipt-language] could not be read, the studio's is used", personId, err);
+    return null;
+  }
 }
 
 /** Emails that let someone sign in to a studio's page. */
