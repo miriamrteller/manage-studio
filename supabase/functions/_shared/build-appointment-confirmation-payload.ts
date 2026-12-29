@@ -17,6 +17,7 @@ import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 import { currencyOf } from "./email-dist/currency.js";
 import { ownWordsFor } from "./email-dist/emailTexts.js";
+import { bookingAnswerIn, packageNameIn, packageLineIn } from "./email-dist/bookingTexts.js";
 
 export interface AppointmentConfirmationPayload {
   language: Language;
@@ -36,11 +37,25 @@ export interface AppointmentConfirmationPayload {
   /** 3-day sign-in link to the client's page (client-login.ts). Unset: no button. */
   signInUrl?: string;
   deadlineDate?: string;
+  /** Null: nothing was paid (a free code, or a free package). */
   paymentSummary: {
     amountFormatted: string;
     paidOnFormatted: string;
     paymentMethodLabel: string;
-  };
+  } | null;
+  /** The video call, when the package has one. */
+  videoLink?: string;
+  /** The package's question and what the client picked, in each reader's language. */
+  answer?: { question: string; answer: string };
+  tenantAnswer?: { question: string; answer: string };
+  /** What the studio asks them to have ready. */
+  prepare?: string;
+  /** The package's name in the studio's language (serviceName is in the client's). */
+  tenantServiceName: string;
+  /** The booking's own page (change or cancel), when the client has no sign-in button. */
+  bookingUrl?: string;
+  /** When the booking ends, for how long its page works. */
+  endsAt: string;
   tenantAdminEmails: string[];
   /** The studio's own words (emailTexts appointment_confirmation): in place of "Please contact us ...". */
   words?: { message: string; signoff: string };
@@ -50,7 +65,8 @@ export interface AppointmentConfirmationPayload {
 
 export interface BuildAppointmentConfirmationPayloadInput {
   tenantId: string;
-  paymentId: string;
+  /** Null: confirmed with nothing to pay. */
+  paymentId: string | null;
   engagementId: string;
   pendingWaiver: boolean;
   signUrl?: string;
@@ -168,7 +184,7 @@ export async function buildAppointmentConfirmationPayload(
 ): Promise<AppointmentConfirmationPayload | null> {
   const { data: engagement } = await service
     .from("engagements")
-    .select("person_id, offering_id, booked_starts_at, booked_ends_at, scheduling_hold_id")
+    .select("person_id, offering_id, booked_starts_at, booked_ends_at, scheduling_hold_id, booking_answer")
     .eq("id", input.engagementId)
     .single();
 
@@ -192,7 +208,7 @@ export async function buildAppointmentConfirmationPayload(
     service.from("tenants").select("name, language_default, email_texts, skin, labels").eq("id", input.tenantId).single(),
     service
       .from("offerings")
-      .select("name, location, offering_type")
+      .select("name, location, offering_type, video_link, booking_texts")
       .eq("id", offeringId)
       .single(),
     service.from("people").select("name, email").eq("id", personId).eq("tenant_id", input.tenantId).single(),
@@ -207,9 +223,9 @@ export async function buildAppointmentConfirmationPayload(
     resolveTenantAdminNotificationEmails(service, input.tenantId),
   ]);
 
-  const paymentSummary = await resolvePaymentSummary(service, input.paymentId, language);
+  const paymentSummary = input.paymentId ? await resolvePaymentSummary(service, input.paymentId, language) : null;
 
-  if (!tenantRow || !offeringRow || !paymentSummary) return null;
+  if (!tenantRow || !offeringRow || (input.paymentId && !paymentSummary)) return null;
   if (offeringRow.offering_type !== "appointment") return null;
 
   let recipientEmail = recipient?.email ?? null;
@@ -240,6 +256,10 @@ export async function buildAppointmentConfirmationPayload(
 
   const tenantLanguage: Language = languageOf(tenantRow.language_default);
   const locationRaw = typeof offeringRow.location === "string" ? offeringRow.location.trim() : "";
+  const pkg = { name: (offeringRow.name as string | null) ?? "", booking_texts: offeringRow.booking_texts };
+  const answer = bookingAnswerIn(engagement.booking_answer, language);
+  const prepare = packageLineIn(offeringRow.booking_texts, "prepare", language);
+  const tenantAnswer = bookingAnswerIn(engagement.booking_answer, tenantLanguage);
   const clientPhoneRaw = typeof hold?.client_phone === "string" ? hold.client_phone.trim() : "";
 
   return {
@@ -253,7 +273,13 @@ export async function buildAppointmentConfirmationPayload(
     clientName,
     clientEmail,
     ...(clientPhoneRaw ? { clientPhone: clientPhoneRaw } : {}),
-    serviceName: (offeringRow.name as string | undefined) ?? "",
+    serviceName: packageNameIn(pkg, language),
+    tenantServiceName: packageNameIn(pkg, tenantLanguage),
+    ...(typeof offeringRow.video_link === "string" ? { videoLink: offeringRow.video_link } : {}),
+    ...(answer ? { answer } : {}),
+    ...(prepare ? { prepare } : {}),
+    ...(tenantAnswer ? { tenantAnswer } : {}),
+    endsAt,
     whenFormatted: formatAppointmentWhen(startsAt, endsAt, language),
     tenantWhenFormatted: formatAppointmentWhen(startsAt, endsAt, tenantLanguage),
     ...(locationRaw ? { location: locationRaw } : {}),

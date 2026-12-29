@@ -183,7 +183,7 @@ export async function freeBusy(
 
 export async function insertEvent(
   conn: GoogleConnection,
-  event: { summary: string; description?: string; start: string; end: string; attendeeEmail?: string | null },
+  event: { summary: string; description?: string; start: string; end: string; attendeeEmail?: string | null; location?: string | null },
 ): Promise<string | null> {
   if (MOCK) return `mock-event-${crypto.randomUUID()}`;
   const res = await fetch(
@@ -199,6 +199,7 @@ export async function insertEvent(
         description: event.description ?? "",
         start: { dateTime: event.start, timeZone: STUDIO_TIME_ZONE },
         end: { dateTime: event.end, timeZone: STUDIO_TIME_ZONE },
+        ...(event.location ? { location: event.location } : {}),
         ...(event.attendeeEmail ? { attendees: [{ email: event.attendeeEmail }] } : {}),
       }),
     },

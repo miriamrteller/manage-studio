@@ -61,7 +61,9 @@ function guideFor(facts = EMPTY_FACTS, skipped: string[] = []): SetupGuide {
 function wrap(node: ReactNode) {
   return render(
     <I18nextProvider i18n={i18n}>
-      <MemoryRouter>{node}</MemoryRouter>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>{node}</MemoryRouter>
+      </QueryClientProvider>
     </I18nextProvider>,
   );
 }

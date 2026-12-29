@@ -25,7 +25,9 @@ import {
 } from '@/features/scheduling/lib/diaryTime';
 import { friendlyError } from '@/lib/userError';
 import { BOOKING_CHANGEABLE_STATUSES } from '@shared/bookingChange';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { MoveBookingPanel } from './MoveBookingPanel';
+import { BookingExtras } from './BookingExtras';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { localStore } from '@/lib/browserStorage';
@@ -124,6 +126,7 @@ export function DiaryView(props: DiaryViewProps) {
   const qc = useQueryClient();
   const locale = localeFor(i18n.language);
   const isNarrow = useIsNarrowViewport();
+  const bookingMore = useIsReleased()('booking_more');
   const today = studioDate();
   const [weekStart, setWeekStart] = useState(() => weekStartOf(today));
   const [day, setDay] = useState(today);
@@ -433,6 +436,7 @@ export function DiaryView(props: DiaryViewProps) {
               {selected.row && (
                 <>
                   <div>{props.renderStatus(selected.row)}</div>
+                  {bookingMore && <BookingExtras key={selected.row.id} tenant={tenant} row={selected.row} />}
                   <div className="flex flex-wrap items-center gap-2 [&>div]:flex-row [&>div]:flex-wrap [&>div]:items-center">
                     {props.renderActions(selected.row)}
                   </div>

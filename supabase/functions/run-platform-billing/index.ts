@@ -13,6 +13,8 @@ import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer
 import { renewalReminderEmail, runRenewalReminders, type RenewalDue } from "../_shared/payments/takbull/platform-renewal-reminder.ts";
 import { runTrialEmails, trialEmail, type TrialEmailStage } from "../_shared/platform-trial-emails.ts";
 import { studioFirstPlanPrice } from "../_shared/payments/takbull/platform-billing.ts";
+import { sendFounderInvitations } from "../_shared/founder-invitations.ts";
+import { OPALSWIFT_CONTACT_EMAIL } from "../_shared/email-dist/poweredBy.js";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 
@@ -23,6 +25,8 @@ import { studioDate } from "../_shared/email-dist/studioTime.js";
  * - Daily pg_cron job (x-cron-secret / Bearer CRON_SECRET): every due studio.
  * - The platform owner (super_admin JWT) with { tenant_id }: "Charge now (testing)" in
  *   Platform → Billing, for that studio only, without waiting for its date.
+ * - The platform owner with { action: "invite_founders", place_ids }: emails founder places
+ *   (_shared/founder-invitations.ts) and answers what happened to each. Charges nothing.
  * Either way nothing is charged unless the owner switched charging on, and a month already
  * paid is never charged again. The daily run also sends the trial-end emails
  * (_shared/platform-trial-emails.ts), the yearly renewal reminders
@@ -50,7 +54,8 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
       if (!Array.isArray(profile?.role) || !profile.role.includes("super_admin")) {
         return jsonResponse({ error: "platform owner only" }, 403);
       }
-      const body = await req.json().catch(() => null) as { tenant_id?: unknown } | null;
+      const body = await req.json().catch(() => null) as { tenant_id?: unknown; action?: unknown; place_ids?: unknown } | null;
+      if (body?.action === "invite_founders") return await inviteFounders(service, body.place_ids);
       if (typeof body?.tenant_id !== "string" || !body.tenant_id) return jsonResponse({ error: "tenant_id is required" }, 400);
       tenantId = body.tenant_id;
     }
@@ -121,6 +126,18 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
   for (const s of result.studios) counts[s.result] = (counts[s.result] ?? 0) + 1;
   return jsonResponse({ ok: true, counts, studios: tenantId ? result.studios : undefined });
 }));
+
+/** "Send invitations" in Platform → Billing: each place's email, for those who agreed to our emails. */
+async function inviteFounders(service: ReturnType<typeof createServiceClient>, placeIds: unknown): Promise<Response> {
+  const ids = Array.isArray(placeIds) ? placeIds.filter((id): id is string => typeof id === "string").slice(0, 50) : [];
+  if (!ids.length) return jsonResponse({ error: "place_ids is required" }, 400);
+  const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
+  if (!from) return jsonResponse({ ok: false, code: "not_configured" }, 500);
+  const results = await sendFounderInvitations(service, ids, {
+    send: (m) => sendHtmlEmail({ ...m, from, replyTo: OPALSWIFT_CONTACT_EMAIL }),
+  });
+  return jsonResponse({ ok: true, results });
+}
 
 /** Emails each admin of the studio, from OpalSwift, in their own language. */
 async function sendDeclineEmails(service: ReturnType<typeof createServiceClient>, email: DeclineEmail): Promise<void> {

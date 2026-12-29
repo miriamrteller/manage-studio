@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import {
   buySetupLater,
+  fetchMyPrivateOffer,
+  fetchMySetupCallCredit,
   fetchMyStudioSubscription,
   setPlanCancelled,
   setPlanInterval,
@@ -15,6 +17,7 @@ import { Link } from 'react-router-dom';
 import { CardAccountPlanEnd } from '@/features/card-payments/CardAccountPlanEnd';
 import { useCardPayments } from '@/features/card-payments/useCardPayments';
 import { HelpChoice, HelpPartsLater, type HelpChoiceValue } from '@/features/settings/components/PlatformHelpChoice';
+import { PrivateCodeBox } from '@/features/settings/components/PrivateCodeBox';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { useTenant } from '@/hooks/useTenant';
 import { FEATURES } from '@shared/index';
@@ -26,10 +29,9 @@ import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { formatCalendarDay, formatCurrency, formatDate, localeFor } from '@shared/format';
 import {
   firstPaymentAgorot,
-  FOUNDING_ANNUAL_AGOROT,
-  FOUNDING_ANNUAL_PER_MONTH_AGOROT,
   joiningPriceRuns,
   launchOfferOverrideAgorot,
+  launchYearAgorot,
   savedPlanCharge,
   PLAN_INTERVALS,
   PLAN_PRICE_AGOROT,
@@ -40,6 +42,7 @@ import {
   planPaymentAgorot,
   SETUP_FEE_AGOROT,
   SETUP_FOR_SALE,
+  setupCallCreditAgorot,
   setupChargeAgorot,
   studioJoiningPrice,
   type PlanInterval,
@@ -128,7 +131,15 @@ export function useFormat() {
 function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned: ReturnType<typeof returnState> }) {
   const { t } = useTranslation();
   const f = useFormat();
+  const tenant = useTenant();
   const [chosen, setBill] = useState<PlanInterval>('year');
+  const firstPlan = !s?.had_plan_before;
+  const privateOffer = useQuery({
+    queryKey: queryKeys.myPrivateOffer(tenant?.id),
+    enabled: !!tenant?.id && firstPlan,
+    queryFn: fetchMyPrivateOffer,
+  });
+  const held = privateOffer.data ?? null;
   // The January launch offer: monthly for 3 months, or founding annual. Same amount "Pay" charges.
   const joining = studioJoiningPrice({
     today: studioDate(),
@@ -137,8 +148,15 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
     hadPlanBefore: !!s?.had_plan_before,
     monthlyAmountAgorot: s?.monthly_amount_agorot ?? null,
     joiningPriceUntil: s?.joining_price_until ?? null,
+    privateMonthlyAgorot: held?.monthly_agorot ?? null,
   });
+  const offer = held && joining?.monthlyAgorot === held.monthly_agorot ? held : null;
   const interval: PlanInterval = chosen;
+  const callPaid = useQuery({
+    queryKey: queryKeys.mySetupCallCredit(tenant?.id),
+    enabled: !!tenant?.id && firstPlan,
+    queryFn: fetchMySetupCallCredit,
+  });
   const [help, setHelp] = useState<HelpChoiceValue>({ kind: 'none', parts: [] });
   const withSetup = help.kind === 'full';
   const helpParts = help.kind === 'part' ? help.parts : [];
@@ -146,7 +164,13 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
 
   const trialEnds = s?.trial_ends_at && Date.parse(s.trial_ends_at) > Date.now() ? s.trial_ends_at : null;
   const override = launchOfferOverrideAgorot(interval, joining) ?? (s?.joining_price_until ? null : s?.monthly_amount_agorot ?? null);
-  const pay = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override, helpParts });
+  const pay = firstPaymentAgorot(interval, withSetup, {
+    overrideAgorot: override,
+    helpParts,
+    setupCallAgorot: callPaid.data,
+  });
+
+  const callOff = setupCallCreditAgorot(planPaymentAgorot(interval, { overrideAgorot: override }), callPaid.data);
 
   const start = useMutation({
     mutationFn: async () => {
@@ -167,6 +191,9 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
     return null;
   })();
 
+  // Never show the public price for a moment to a studio that holds a founder place, nor an amount
+  // that "Pay" wouldn't charge.
+  if (privateOffer.isLoading || callPaid.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>;
   return (
     <>
       {trialEnds && <p className="text-sm">{t('settings.platform_plan.trial_until', { date: f.moment(trialEnds) })}</p>}
@@ -185,12 +212,12 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
       </div>
       {joining ? (
         <div className="space-y-1">
-          <p><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t(interval === 'year' ? 'settings.platform_plan.founding_tag' : 'settings.platform_plan.joining_tag')}</span></p>
+          <p><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t(offer ? 'settings.platform_plan.private_tag' : interval === 'year' ? 'settings.platform_plan.founding_tag' : 'settings.platform_plan.joining_tag')}</span></p>
           {interval === 'year' ? (
             <>
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.founding_normal', { price: f.money(PLAN_PRICE_AGOROT.year) })}</p>
-              <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(FOUNDING_ANNUAL_PER_MONTH_AGOROT) })}</p>
-              <p className="text-sm">{t('settings.platform_plan.founding_first_year', { total: f.money(FOUNDING_ANNUAL_AGOROT) })}</p>
+              <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(launchYearAgorot(joining) / 12) })}</p>
+              <p className="text-sm">{t('settings.platform_plan.founding_first_year', { total: f.money(launchYearAgorot(joining)) })}</p>
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.founding_after', { price: f.money(PLAN_PRICE_AGOROT.year) })}</p>
             </>
@@ -200,7 +227,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
               <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(joining.monthlyAgorot) })}</p>
               <p className="text-sm">{t('settings.platform_plan.joining_first_months')}</p>
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
-              <p className="text-sm text-muted-foreground">{t('settings.platform_plan.joining_after')}</p>
+              <p className="text-sm text-muted-foreground">{offer ? t('settings.platform_plan.private_after', { normal: f.money(PLAN_PRICE_AGOROT.month) }) : t('settings.platform_plan.joining_after')}</p>
             </>
           )}
         </div>
@@ -215,8 +242,10 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.billed_monthly')}</p>
         </div>
       )}
+      {firstPlan && privateOffer.isSuccess && !held && <PrivateCodeBox />}
       {SETUP_FOR_SALE && <HelpChoice value={help} onChange={setHelp} />}
       {!PLATFORM_PRICES_LIVE && <p className="text-xs text-muted-foreground">{t('settings.platform_plan.test_amounts')}</p>}
+      {callOff > 0 && <p className="text-sm">{t('settings.platform_plan.call_credit', { amount: f.money(callOff) })}</p>}
       {status && <p className="text-sm text-muted-foreground" role="status">{status}</p>}
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
       <div className="space-y-1">

@@ -2,7 +2,13 @@ import { isStudioLoginKey, realLoginEmail } from "./email-dist/studioLogin.js";
 import { checkWordChoices } from "./email-dist/config/studio-words.js";
 import { z } from "npm:zod@4.6.7";
 import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
-import { bookingsCloseAfterTrial, PLATFORM_TRIAL_DAYS, TRIAL_LEADS_IN_HQ } from "./email-dist/platformPlan.js";
+import {
+  bookingsCloseAfterTrial,
+  parsePrivateCode,
+  PLATFORM_TRIAL_DAYS,
+  PRIVATE_OFFER_METADATA_KEY,
+  TRIAL_LEADS_IN_HQ,
+} from "./email-dist/platformPlan.js";
 import type { TrialLeadInput } from "./platform-hq-leads.ts";
 import { DEFAULT_CURRENCY } from "./email-dist/currency.js";
 
@@ -295,6 +301,8 @@ export const SelfServeStudioSchema = ProvisionStudioFields.omit({ ownerEmail: tr
    * proved its inbox (email_confirmed_at) and has one studio at most, so it goes ahead.
    */
   checkUnavailable: z.boolean().optional(),
+  /** A private offer code from the sign-up link. */
+  offerCode: z.string().max(60).optional(),
 }).refine(PAIRING_RULE.check, { message: PAIRING_RULE.message, path: PAIRING_RULE.path });
 export type SelfServeStudioInput = z.infer<typeof SelfServeStudioSchema>;
 
@@ -340,6 +348,8 @@ export interface SelfServeDeps {
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
   /** Stores the payments step's answers (best effort). */
   applyPayments?(tenantId: string, wish: PaymentsWish): Promise<void>;
+  /** Uses a private offer code for the new studio; true when it gets the offer. Required, like addTrialLead. */
+  claimOffer(tenantId: string, code: string): Promise<boolean>;
   /**
    * Adds the new trial studio as a lead in HQ (platform-hq-leads.ts). Required, so a caller that
    * forgets it fails the type check instead of skipping the lead silently (self-serve-signup-hq-lead).
@@ -350,7 +360,8 @@ export interface SelfServeDeps {
 }
 
 export type SelfServeResult =
-  | { ok: true; tenantId: string; subdomain: string }
+  /** offerApplied: only when the sign-up carried a private code. */
+  | { ok: true; tenantId: string; subdomain: string; offerApplied?: boolean }
   | { ok: false; error: SelfServeRefusal | "invalid"; message?: string };
 
 /** create_self_serve_studio / provision_studio error text → a refusal code, if it is one. */
@@ -422,7 +433,15 @@ export async function selfServeStudio(
         trialEndsAt: endsAt,
       });
     }
-    return { ok: true, tenantId, subdomain: input.subdomain };
+    // The link's code, else the one kept on the account (the email link opened on another device).
+    const code = parsePrivateCode(input.offerCode) ?? parsePrivateCode(user.user_metadata?.[PRIVATE_OFFER_METADATA_KEY]);
+    if (!code) return { ok: true, tenantId, subdomain: input.subdomain };
+    // Never blocks the sign-up: the studio can still enter its code on its plan page.
+    const offerApplied = await deps.claimOffer(tenantId, code).catch((err) => {
+      console.error("private offer code not used", tenantId, err);
+      return false;
+    });
+    return { ok: true, tenantId, subdomain: input.subdomain, offerApplied };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     const refusal = selfServeRefusalFor(message);

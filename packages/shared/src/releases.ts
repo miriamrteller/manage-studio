@@ -221,6 +221,11 @@ export const RELEASES: readonly Release[] = [
   // Card payments through the studio's own Takbull account (owner yes, 29 Dec 2026), for studios on
   // a paid plan. For every studio at once: nothing changes for one that already takes cards.
   { id: 'card_onboarding', liveOn: '2026-12-31', gated: false },
+  // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
+  // everyone"): a first and last bookable day, a video call link, a question when booking, names
+  // per language, letting an unpaid time go, free codes, codes for one email, and money back when
+  // a client cancels in time. Everything starts empty or off, so nothing studios rely on changes.
+  { id: 'booking_more', liveOn: '2026-12-31' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

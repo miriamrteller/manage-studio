@@ -657,7 +657,11 @@
         "moved": "Your booking has moved. The studio has been told.",
         "cancelled": "Your booking is cancelled. The studio has been told.",
         "too_late_one": "It is less than {{count}} hour to go. To change this booking, please contact the studio.",
-        "too_late_other": "It is less than {{count}} hours to go. To change this booking, please contact the studio."
+        "too_late_other": "It is less than {{count}} hours to go. To change this booking, please contact the studio.",
+        "cancel_question_refund": "Cancel this booking? You get back everything you paid for it.",
+        "cancelled_refunded": "Your booking is cancelled, and {{amount}} is on its way back the way you paid.",
+        "cancelled_refund_studio": "Your booking is cancelled. The studio will send your {{amount}} back.",
+        "moved_here": "Your booking has moved."
       }
     },
     "admin": {
@@ -1510,7 +1514,21 @@
       "studio_title": "Confirm payment",
       "studio_confirmed": "Payment confirmed. The enrolment is confirmed.",
       "slow_link_help": "This is taking longer than usual. You can try again or reload the page.",
-      "reload_page": "Reload the page"
+      "reload_page": "Reload the page",
+      "confirm_free": "Confirm my booking",
+      "no_card": "No card needed.",
+      "confirm_title": "Confirm your booking",
+      "gone_title": "This time isn't kept any more",
+      "gone_body": "The payment didn't come through in time, so the time went back to everyone. You're welcome to pick another one.",
+      "cancelled_title": "This booking was cancelled",
+      "cancelled_body": "You're welcome to pick another time.",
+      "booked_title": "You're booked",
+      "booked_emailed": "We've emailed you the details.",
+      "booked_when": "When",
+      "booked_where": "Where",
+      "booked_video": "Join the video call",
+      "booked_paid": "Paid",
+      "booked_prepare": "What to have ready"
     },
     "billing": {
       "account_holder_name_label": "Account holder name",
@@ -2829,7 +2847,7 @@
     "messages": "Messages"
   },
   "platform_billing": {
-    "title": "Billing (testing)",
+    "title": "Billing",
     "intro": "OpalSwift's own Takbull account, used to charge studios for their plan.",
     "keys_title": "OpalSwift's Takbull keys",
     "keys_hint": "The API key and secret of OpalSwift's own Takbull account (on dev: the sandbox keys). They are stored encrypted and never shown again.",
@@ -2881,11 +2899,74 @@
     "package_label": "Takbull package id",
     "package_save": "Save package",
     "package_saved": "Package saved.",
-    "package_failed": "Couldn't save the package. Try again."
+    "package_failed": "Couldn't save the package. Try again.",
+    "call_title": "Set-up call",
+    "call_label": "Which HQ package is the set-up call?",
+    "call_none": "None",
+    "call_hint": "New studios see it in their set-up steps while it has free times. What they pay comes off their first plan payment.",
+    "call_no_packages": "HQ has no booking package yet. Add one in HQ, in Packages, then pick it here.",
+    "call_load_failed": "Couldn't load HQ's packages. Try again.",
+    "founder_title": "Founder places",
+    "founder_load_failed": "Couldn't load the founder places. Try again.",
+    "founder_summary": "{{places}} places · {{used}} used · {{price}} a month for 3 months, or {{year}} for the first year",
+    "founder_summary_call": "{{places}} places · {{used}} used · {{price}} a month for 3 months, or {{year}} for the first year · free set-up call",
+    "founder_change": "Change",
+    "founder_no_call": "There is no free set-up call yet: pick the set-up call package above, and every founder code gets one.",
+    "founder_price": "Price a month (₪)",
+    "founder_places": "Number of places",
+    "founder_price_hint": "The first year paid at once is 12 times this price. Places you already gave keep the price they had.",
+    "founder_save": "Save price and places",
+    "founder_emails": "Email addresses, one on each line",
+    "founder_bad_email": "{{email}} isn't an email address.",
+    "founder_last_day": "Last day to use the code",
+    "founder_send": "Send invitations",
+    "founder_see": "See the email first",
+    "founder_copy_instead": "Copy a link instead",
+    "founder_links_copied_one": "Link copied. Send it to them yourself.",
+    "founder_links_copied_other": "{{count}} links copied, one on each line. Send each person their own.",
+    "founder_sent_one": "1 invitation sent.",
+    "founder_sent_other": "{{count}} invitations sent.",
+    "founder_no_consent_one": "1 person hasn't agreed to get your emails, so we didn't email them. Their code is ready below: copy the link and send it yourself.",
+    "founder_no_consent_other": "{{count}} people haven't agreed to get your emails, so we didn't email them. Their codes are ready below: copy each link and send it yourself.",
+    "founder_failed_one": "1 invitation didn't go out. Try it again below.",
+    "founder_failed_other": "{{count}} invitations didn't go out. Try them again below.",
+    "founder_consent_note": "“Send invitations” emails only people who agreed to get your emails. For anyone else, it makes the code and link, and you send it yourself.",
+    "founder_preview": "The invitation email",
+    "founder_preview_subject": "Subject: {{subject}}",
+    "founder_col_email": "Email",
+    "founder_col_code": "Code",
+    "founder_col_invitation": "Invitation",
+    "founder_col_studio": "Studio",
+    "founder_col_call": "Set-up call",
+    "founder_col_actions": "Actions",
+    "founder_ended": "Ended",
+    "founder_invited": "Sent",
+    "founder_not_invited": "Not sent",
+    "founder_until": "Until {{day}}",
+    "founder_free_again": "Place is free again",
+    "founder_studio_open": "Studio open",
+    "founder_studio_paying": "Paying",
+    "founder_call_done": "Done",
+    "founder_call_missed": "Missed",
+    "founder_call_none": "Not booked",
+    "founder_send_again": "Send again",
+    "founder_send_one": "Send",
+    "founder_copy": "Copy link",
+    "founder_copied": "Link copied",
+    "founder_end": "End it",
+    "founder_end_sure": "The code stops working and the place is free again.",
+    "founder_keep": "Keep it",
+    "founder_row_sent": "Sent",
+    "founder_row_no_consent": "They haven't agreed to get your emails. Copy the link and send it yourself.",
+    "founder_row_ended": "This place has ended.",
+    "founder_row_failed": "It didn't go out. Try again.",
+    "founder_no_places": "Every place is in use. End one below, or change the number of places.",
+    "founder_offer_not_set": "Save the price and places first.",
+    "founder_last_day_passed": "Pick a last day that is today or later."
   },
   "platform_welcome": {
-    "platform_billing": "Billing (testing)",
-    "platform_billing_hint": "OpalSwift's own Takbull account and what each studio pays.",
+    "platform_billing": "Billing",
+    "platform_billing_hint": "What each studio pays, your set-up call and the founder places.",
     "slow_title": "This is taking longer than expected",
     "slow_body": "We could not finish loading your account. Try again, or sign in again.",
     "slow_reload": "Try again",
@@ -3051,7 +3132,14 @@
       },
       "share_link": "Share your link",
       "dismiss": "Close"
-    }
+    },
+    "call_title": "Want to do it together?",
+    "call_body": "Book a {{minutes}}-minute video call. We finish one thing with you.",
+    "call_price": "{{price}}.",
+    "call_price_off": "{{price}}, taken off your first plan payment.",
+    "call_free_title": "Your {{minutes}}-minute set-up call is free",
+    "call_free_body": "It comes with your founder place. Book a {{minutes}}-minute video call. We finish one thing with you.",
+    "call_pick": "Pick a time"
   },
   "colour_presets": {
     "title": "Pick a colour set",
@@ -3089,6 +3177,9 @@
     "terms_prefix": "I accept, on behalf of the studio, the",
     "terms_and": "and",
     "free_beta_note": "14 days free, no card needed. Then from {{perMonth}} a month ({{year}} billed once a year), or {{month}} billed monthly.",
+    "offer_ended": "The offer in your link has ended or the code isn't right.",
+    "offer_saved": "Your founder price is saved. You will see it when you choose a plan.",
+    "offer_not_saved": "We couldn't use your code. It works only with the email address it was given to. You can enter it again when you choose a plan.",
     "trial_joining_note": "14 days free, no card needed. Join by {{date}} and pay {{price}} a month for your first 3 months, then the normal price, {{normal}} a month; or founding annual, {{founding}} for the first year, then {{year}} a year.",
     "error_account_has_studio": "We can't set up a studio with this email address. Please use a different email address, or write to hello@opalswift.com and we'll be happy to help.",
     "error_email_not_confirmed": "Please confirm your email first, using the link we sent you.",
@@ -3101,7 +3192,11 @@
     "signed_in_as": "Signed in as {{email}}",
     "has_studio_title": "You already have a studio",
     "unavailable_title": "Studio signup isn't open yet",
-    "unavailable_body": "Contact OpalSwift to set up a studio."
+    "unavailable_body": "Contact OpalSwift to set up a studio.",
+    "founder_saved": "Your founder place is saved",
+    "founder_note": "{{price}} a month for 3 months, or {{year}} for the first year. You choose after 14 free days, with no card needed now. About two weeks before the 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month.",
+    "founder_note_call": "{{price}} a month for 3 months, or {{year}} for the first year. Your set-up call is free. You choose after 14 free days, with no card needed now. About two weeks before the 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month.",
+    "founder_same_email": "Use the email address your code was given to."
   },
   "studio_setup": {
     "need_name": "Enter the studio's name to continue.",
@@ -3268,7 +3363,14 @@
       "manage_services": "Manage bookable services",
       "manage_services_hint": "Add and edit the 1:1 services clients can book on your booking page.",
       "availability_subtitle": "When clients can book: online booking on or off, the booking rules, your opening hours, times you are away, and your Google Calendar.",
-      "blocks_hint_requests": "Add the days you can't work. Clients sending a request won't be able to pick them."
+      "blocks_hint_requests": "Add the days you can't work. Clients sending a request won't be able to pick them.",
+      "bookable_from": "First day clients can book",
+      "bookable_until": "Last day clients can book",
+      "dates_hint": "Leave empty for no limit.",
+      "dates_wrong_order": "The last day is before the first day.",
+      "cancel_until_hours": "Clients can cancel or move until (hours before)",
+      "refund_on_cancel": "Give the money back when they cancel in time",
+      "refund_on_cancel_hint": "The refund goes to the card they paid with. You get an email."
     },
     "services": {
       "photographer_note": "Photographers don’t use bookable services. Your clients enquire, you send a quote, and they accept it online.",
@@ -3319,7 +3421,21 @@
       "pay_full_hint": "Clients pay it all when they book.",
       "pay_deposit": "A deposit, then the rest on the day",
       "pay_deposit_hint": "Clients pay the deposit when they book. The rest is a payment due on the day of the booking, and we remind them.",
-      "pay_deposit_short": "Deposit {{percent}}% when booking"
+      "pay_deposit_short": "Deposit {{percent}}% when booking",
+      "video_link": "Video call link (optional)",
+      "video_link_hint": "Only people who booked see it: on their booking page, in the email and in the reminder.",
+      "video_link_invalid": "This isn't a web link. Copy the whole link from your video call, starting with https.",
+      "ask_title": "Words on your booking page: name in each language, a question to ask, what to have ready (optional)",
+      "name_in": "Name in {{language}}",
+      "name_in_hint": "Leave empty to use the service name.",
+      "question_in": "Question in {{language}}",
+      "answers_in": "Answers in {{language}}, one on each line",
+      "answers_hint": "Clients pick one. Keep the answers in the same order in each language. You see the answer in your Diary and in the booking email.",
+      "release_unpaid": "If they don't pay in time, let the time go",
+      "release_unpaid_hint": "The booking is cancelled when the time you hold for payment ends ({{count}} minutes), and someone else can book it. When this is off, the booking is kept and we email them a link to pay.",
+      "video_short": "Video call",
+      "about_in": "A line under the name, in {{language}}",
+      "prepare_in": "What to have ready, in {{language}} (shown once they book)"
     },
     "price_display": {
       "show": "Show the price",
@@ -3400,7 +3516,19 @@
       "quote_title": "Ask for a quote",
       "quote_hint": "Send a request for these and you will get a quote back.",
       "ask_quote": "Ask for a quote",
-      "package_gone": "This package isn't offered any more. You can still send the studio a message."
+      "package_gone": "This package isn't offered any more. You can still send the studio a message.",
+      "video_call": "video call",
+      "hold_minutes": "Your time is kept for {{count}} minutes while you pay.",
+      "refund_any_time": "Cancel any time before it starts and you get everything back. If you don't come, it isn't returned.",
+      "refund_until_one": "Cancel up to {{count}} hour before and you get everything back. After that, or if you don't come, it isn't returned.",
+      "refund_until_other": "Cancel up to {{count}} hours before and you get everything back. After that, or if you don't come, it isn't returned.",
+      "continue_free": "Continue",
+      "back_to_times": "Pick another time",
+      "closed_title": "Booking is closed for now",
+      "closed_last_day": "The last bookable day was {{day}}.",
+      "taken_title": "All the times until {{day}} are taken.",
+      "no_times_message": "Send us a message and we'll tell you when new dates open.",
+      "send_message": "Send a message"
     },
     "appointments": {
       "title": "%Appointments%",
@@ -3424,7 +3552,10 @@
       "added_to_google_calendar": "In Google Calendar",
       "already_in_google_calendar": "This %appointment% is already on your Google Calendar.",
       "google_calendar_not_connected": "Connect Google Calendar further down this page to turn this on",
-      "google_calendar_status_required": "Only paid %appointments% can be synced to Google Calendar"
+      "google_calendar_status_required": "Only paid %appointments% can be synced to Google Calendar",
+      "reason_client_cancelled": "Cancelled by the client",
+      "reason_unpaid_released": "Not paid in time",
+      "reason_slot_taken_on_payment": "The time was taken before the payment came"
     },
     "integrations": {
       "google_title": "Google Calendar",
@@ -3485,7 +3616,18 @@
       "show": "Show",
       "show_all": "Everything",
       "show_class": "Classes",
-      "show_booking": "Bookings"
+      "show_booking": "Bookings",
+      "join_call": "Join the call",
+      "cancel_refund": "Cancel and refund {{amount}}",
+      "cancel_refund_confirm": "Cancel this booking and send {{amount}} back to the client?",
+      "refunded": "Cancelled, and {{amount}} was sent back.",
+      "refund_failed": "The booking is cancelled, but the money didn't go back. Please refund it from the payment on the client's page.",
+      "did_not_come": "They didn't come",
+      "free_again": "Let them book again free",
+      "free_again_confirm": "Email {{email}} a code for one free booking?",
+      "free_again_done": "Sent. {{email}} has a code for one free booking.",
+      "free_again_failed": "The email didn't go. Please try again.",
+      "free_code": "Free with a code"
     },
     "move": {
       "button": "Move",
@@ -4584,6 +4726,13 @@
       "yearly": "Yearly",
       "monthly": "Monthly",
       "per_month": "{{price}} a month",
+      "private_tag": "Founder price",
+      "have_code": "I have a code",
+      "code_label": "Your code",
+      "code_use": "Use code",
+      "code_unknown_code": "We don't know this code. Please check it and try again.",
+      "code_ended": "This offer has ended.",
+      "code_not_new": "This code is for studios that haven't had a paid plan yet.",
       "joining_tag": "January launch offer",
       "joining_normal": "Normal price: {{price}} a month",
       "joining_first_months": "for your first 3 months",
@@ -4649,7 +4798,10 @@
         "offer_appointments_hint": "Your packages with price and length, the hours clients can book in the Diary, and your booking page."
       },
       "help_cap": "You'll never pay more than {{price}} in total.",
-      "help_suggest_full_rest": "Two or more parts? Full set-up covers all three: {{amount}} more."
+      "help_suggest_full_rest": "Two or more parts? Full set-up covers all three: {{amount}} more.",
+      "code_other_email": "This code was given to another email address. Sign in with that one, or write to hello@opalswift.com.",
+      "call_credit": "{{amount}} you paid for your set-up call comes off this payment.",
+      "private_after": "About two weeks before your 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month. You can cancel before it starts."
     },
     "takbull": {
       "title": "Takbull (testing)",
@@ -5494,7 +5646,13 @@
       "duplicate_code": "You already have this code.",
       "invalid_uses": "Enter a whole number above zero, or leave it empty.",
       "general_title": "How discounts add up",
-      "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, %projects% and your shop. The client sees each discount before paying."
+      "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, %projects% and your shop. The client sees each discount before paying.",
+      "unit_free": "Free",
+      "free_hint": "The booking costs nothing, whatever your maximum discount is.",
+      "coupon_only_email": "Only for this email",
+      "coupon_only_email_hint": "Leave empty for anyone.",
+      "coupon_more_date": "Expiry date and note (optional)",
+      "invalid_email": "Check the email address."
     },
     "card_switch": {
       "label": "Card (online)",
@@ -7066,7 +7224,9 @@
     "coupon_reason_not_payable": "This is no longer waiting for payment.",
     "coupon_reason_not_class": "This code can't be used here.",
     "coupon_reason_error": "Couldn't check the code just now. You can still pay as normal.",
-    "price": "Price"
+    "price": "Price",
+    "coupon_reason_bookings_only": "This code is for booking a time, so it can't be used here.",
+    "coupon_reason_other_email": "This code belongs to another email address. Book with the email it was sent to."
   },
   "assistant": {
     "button": "Ask OpalSwift",
@@ -7703,6 +7863,10 @@
         "title": "Emails save as you type, and receipts wait for you",
         "body": "Emails on imported payments save as you type. Making a receipt sends nothing until you press Send receipt. One tick stops receipts and sign-in for a client.",
         "action": "Receipts for imported payments used to be emailed as soon as they were made. Now they wait in “made, not sent” until you press Send receipt."
+      },
+      "booking_more": {
+        "title": "More ways to take bookings",
+        "body": "Add a video call link, a question, and first and last bookable days. A code can make a booking free, and cancelling in time can give the money back."
       },
       "own_words": {
         "title": "Choose what you call your work",
