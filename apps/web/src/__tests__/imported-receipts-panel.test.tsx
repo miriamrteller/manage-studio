@@ -144,7 +144,9 @@ describe('ImportedReceipts', () => {
   it('a typed email is saved on leaving the field, and is still there when the page is opened again', async () => {
     const first = render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
-    expect(rowOf('Ron').getByRole('button', { name: MAKE })).toHaveProperty('disabled', true);
+    // Something is missing: the press goes to it and makes nothing.
+    makeRow('Ron');
+    expect(h.make).not.toHaveBeenCalled();
     fireEvent.change(emailOf('Ron'), { target: { value: 'ron@example.test' } });
     fireEvent.blur(emailOf('Ron'));
     await waitFor(() => expect(h.saveEmail).toHaveBeenCalledWith('r3', 'ron@example.test'));
@@ -173,7 +175,9 @@ describe('ImportedReceipts', () => {
     await rowOf('Ron').findByText('finance.client_email.in_use');
     expect(h.make).not.toHaveBeenCalled();
     expect(emailOf('Ron').value).toBe('noa@example.test');
-    expect(rowOf('Ron').getByRole('button', { name: MAKE })).toHaveProperty('disabled', true);
+    // Something is missing: the press goes to it and makes nothing.
+    makeRow('Ron');
+    expect(h.make).not.toHaveBeenCalled();
   });
 
   it('a service that needs no email makes the receipt without one', async () => {
