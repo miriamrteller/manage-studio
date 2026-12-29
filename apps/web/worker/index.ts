@@ -2,21 +2,22 @@
  * The `opalswift-app` Worker: serves the built app (static assets). Built files go straight to the
  * visitor without it; it runs for pages, the two icon addresses and files that don't exist.
  *
- * On a studio's own host it puts the studio's icon, name and public details into the page, without
- * holding the page back for them (worker/page.ts), and answers /favicon.ico and
+ * On a studio's own host the page carries the studio's icon and name, and asks for the studio's
+ * details itself (worker/page.ts, src/lib/pageStudio.ts). It also answers /favicon.ico and
  * /apple-touch-icon.png with the studio's logo (worker/studioIcon.ts).
  *
  * If anything about the studio lookup fails (missing settings, timeout, no logo) the visitor gets
  * the plain page with the OpalSwift icons, and the app looks the studio up itself.
  */
+import { pageStudioScript } from '../src/lib/pageStudio';
 import { apexRedirectUrl } from './apexRedirect';
-import { BUILT_FILES, missingFile, servePage, studioPage, type Assets, type PageStudioAnswer } from './page';
+import { BUILT_FILES, missingFile, servePage, studioPage, type Assets } from './page';
 import {
-  fetchStudio,
+  fetchStudioIcon,
   iconProxyResponse,
   lookupForHost,
   siteKeyFor,
-  studioIconFrom,
+  studioLookupUrl,
   type HostLookup,
   type IconEnv,
   type StudioIcon,
@@ -30,55 +31,68 @@ interface Ctx {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-/** A changed logo shows at the icon addresses within this many seconds (the app also swaps it by script). */
-const CACHE_SECONDS = 300;
+/** A remembered icon is looked up again after this many seconds. */
+const FRESH_SECONDS = 300;
+/** An older one is still sent with the page (nobody waits) while it is looked up again behind it. */
+const KEEP_SECONDS = 7 * 24 * 60 * 60;
+
+interface Remembered {
+  /** Null: there is no studio at this address. */
+  icon: StudioIcon | null;
+  at: number;
+}
 
 const iconCache = () => (caches as unknown as { default: Cache }).default;
-const iconCacheKey = (hostname: string) => new Request(`https://studio-icon-cache.invalid/${encodeURIComponent(hostname)}`);
+const iconCacheKey = (hostname: string) => new Request(`https://studio-icon-cache.invalid/2/${encodeURIComponent(hostname)}`);
 
-/** The remembered icon; null = known to have no studio; undefined = not remembered. */
-async function rememberedIcon(hostname: string): Promise<StudioIcon | null | undefined> {
-  const hit = await iconCache().match(iconCacheKey(hostname));
-  return hit ? ((await hit.json()) as StudioIcon | null) : undefined;
-}
-
-function rememberIcon(hostname: string, icon: StudioIcon | null, ctx: Ctx): void {
-  ctx.waitUntil(
-    iconCache().put(
-      iconCacheKey(hostname),
-      new Response(JSON.stringify(icon), { headers: { 'Cache-Control': `max-age=${CACHE_SECONDS}` } }),
-    ),
-  );
-}
-
-/**
- * The studio for this visit, looked up now: the app starts from it as if it had asked itself, so it
- * is never a remembered copy (a just-saved setting would look undone). Only "no studio at this
- * address" is remembered. Never rejects.
- */
-async function studioNow(lookup: HostLookup, hostname: string, env: Env, ctx: Ctx): Promise<PageStudioAnswer | null> {
+async function remembered(hostname: string): Promise<(Remembered & { fresh: boolean }) | null> {
   try {
-    if ((await rememberedIcon(hostname)) === null) return null;
-    const row = await fetchStudio(lookup, env);
-    const icon = studioIconFrom(row, env.SUPABASE_URL);
-    rememberIcon(hostname, icon, ctx);
-    return { site: siteKeyFor(lookup), row, icon };
-  } catch (err) {
-    console.warn('studio lookup: sending the plain page:', err instanceof Error ? err.message : err);
+    const hit = await iconCache().match(iconCacheKey(hostname));
+    if (!hit) return null;
+    const known = (await hit.json()) as Remembered;
+    return { ...known, fresh: Date.now() - known.at < FRESH_SECONDS * 1000 };
+  } catch {
     return null;
   }
 }
 
+/** Looks the studio's icon up now and remembers it. */
+async function lookUpIcon(lookup: HostLookup, hostname: string, env: Env, ctx: Ctx): Promise<StudioIcon | null> {
+  const icon = await fetchStudioIcon(lookup, env);
+  const known: Remembered = { icon, at: Date.now() };
+  ctx.waitUntil(
+    iconCache().put(
+      iconCacheKey(hostname),
+      new Response(JSON.stringify(known), { headers: { 'Cache-Control': `max-age=${KEEP_SECONDS}` } }),
+    ),
+  );
+  return icon;
+}
+
+/** The studio's icon for the page: at once when remembered, else the lookup under way. Never rejects. */
+async function pageIcon(
+  lookup: HostLookup,
+  hostname: string,
+  env: Env,
+  ctx: Ctx,
+): Promise<{ icon: StudioIcon | null | Promise<StudioIcon | null> }> {
+  const known = await remembered(hostname);
+  if (known?.fresh) return { icon: known.icon };
+  const asked = lookUpIcon(lookup, hostname, env, ctx).catch((err: unknown) => {
+    console.warn('studio lookup: sending the plain page:', err instanceof Error ? err.message : err);
+    return null;
+  });
+  ctx.waitUntil(asked);
+  return { icon: known ? known.icon : asked };
+}
+
 async function studioIconResponse(lookup: HostLookup, hostname: string, env: Env, ctx: Ctx): Promise<Response | null> {
   try {
-    let icon = await rememberedIcon(hostname);
-    if (icon === undefined) {
-      icon = studioIconFrom(await fetchStudio(lookup, env), env.SUPABASE_URL);
-      rememberIcon(hostname, icon, ctx);
-    }
+    const known = await remembered(hostname);
+    const icon = known?.fresh ? known.icon : await lookUpIcon(lookup, hostname, env, ctx);
     if (!icon?.iconUrl) return null;
     // No redirects: a logo that moves elsewhere is not served from the studio's address.
-    return iconProxyResponse(await fetch(icon.iconUrl, { redirect: 'manual' }), CACHE_SECONDS);
+    return iconProxyResponse(await fetch(icon.iconUrl, { redirect: 'manual' }), FRESH_SECONDS);
   } catch (err) {
     console.warn('studio icon: falling back to the default icons:', err instanceof Error ? err.message : err);
     return null;
@@ -114,11 +128,14 @@ export default {
     const wantsHtml = (request.headers.get('accept') ?? '').includes('text/html');
     if (!lookup || !wantsHtml || request.method === 'HEAD') return servePage(request, env.ASSETS);
 
-    // Both at once; the page doesn't wait for the lookup.
-    const studio = studioNow(lookup, url.hostname, env, ctx);
-    ctx.waitUntil(studio);
-    const page = await servePage(unconditional(request), env.ASSETS);
+    const lookupUrl = studioLookupUrl(lookup, env);
+    if (!lookupUrl) return servePage(request, env.ASSETS);
+
+    const [page, { icon }] = await Promise.all([
+      servePage(unconditional(request), env.ASSETS),
+      pageIcon(lookup, url.hostname, env, ctx),
+    ]);
     if (page.status !== 200 || !(page.headers.get('Content-Type') ?? '').includes('text/html')) return page;
-    return studioPage(await page.text(), page.headers, studio);
+    return studioPage(await page.text(), page.headers, pageStudioScript(siteKeyFor(lookup), lookupUrl), icon);
   },
 };

@@ -9,8 +9,6 @@
  *
  * Only a hint: if any of it fails (storage refused, say), the app loads the wording itself as before.
  */
-import { PAGE_STUDIO_ID } from '../src/lib/pageStudio';
-
 interface Chunk {
   type: string;
   fileName: string;
@@ -44,24 +42,24 @@ var n=0;try{var v=JSON.parse(sessionStorage.getItem(k)||"{}");if(Date.now()-v.at
 s=setTimeout(function(){location.reload()},w[n])},true)})(${JSON.stringify(waits)})`;
 }
 
-/** Runs in the page before anything else has loaded, so plain old JavaScript and no imports. */
+/**
+ * Runs in the page before anything else has loaded, so plain old JavaScript and no imports. On a
+ * studio's address `window.__studio` is the page's own question about the studio (src/lib/pageStudio.ts),
+ * put above this by the Worker.
+ */
 export function chosenLanguageScript(files: Record<string, string>): string {
-  return `(function(f){var d;function g(l){if(d||!Object.prototype.hasOwnProperty.call(f,l))return;d=1;var e=document.createElement("link");e.rel="modulepreload";e.href=f[l];document.head.appendChild(e)}
+  return `(function(f){var d,s=window.__studio;function g(l){if(d||!Object.prototype.hasOwnProperty.call(f,l))return;d=1;var e=document.createElement("link");e.rel="modulepreload";e.href=f[l];document.head.appendChild(e)}
 try{g((new URLSearchParams(location.search).get("lang")||"").trim().toLowerCase())}catch(e){}
 try{g(localStorage.getItem("language"))}catch(e){}
-window.__studioWording=function(){try{g(JSON.parse(document.getElementById(${JSON.stringify(PAGE_STUDIO_ID)}).textContent).row.language_default)}catch(e){}g("en");delete window.__studioWording}})(${JSON.stringify(files)})`;
+if(s&&s.asked)s.asked.then(function(r){g(r&&r[0]&&r[0].language_default);g("en")});else g("en")})(${JSON.stringify(files)})`;
 }
-
-/** At the end of the page, when the studio's details (if any) are in. */
-export const STUDIO_LANGUAGE_SCRIPT = 'window.__studioWording&&__studioWording()';
 
 export function addStartupHints(html: string, files: Record<string, string>, databaseUrl: string | undefined): string {
   const hints = [`<script>${reopenScript()}</script>`, `<script>${chosenLanguageScript(files)}</script>`];
   const origin = databaseUrl?.match(/^https:\/\/[^/\s"'<>]+/)?.[0];
   if (origin) hints.push(`<link rel="preconnect" href="${origin}" crossorigin>`);
   // After the character set and before the stylesheet: a script below a stylesheet waits for it.
-  const out = html.replace(/<meta name="viewport"[^>]*>/, (tag) => `${tag}\n    ${hints.join('\n    ')}`);
-  return out.replace(/<\/body>/, () => `  <script>${STUDIO_LANGUAGE_SCRIPT}</script>\n  </body>`);
+  return html.replace(/<meta name="viewport"[^>]*>/, (tag) => `${tag}\n    ${hints.join('\n    ')}`);
 }
 
 /** The Vite plugin. */

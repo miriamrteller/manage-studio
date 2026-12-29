@@ -34,7 +34,7 @@ concurrency:
 
 env:
   # TEMPORARY while the second speed fix is built: before the first fix, after it, and this change.
-  REFS: ${{ inputs.refs || '76fc473f 1e857f9f' }}
+  REFS: ${{ inputs.refs || format('76fc473f 1e857f9f {0}', github.sha) }}
 
 jobs:
   compare:

@@ -10,7 +10,8 @@
  *   - a built file may be kept for a year; the page is checked every time
  *   - a built file that is gone gets a plain "not found" that nobody keeps, never the app's page
  *   - pages keep their framing rules
- *   - a studio's page starts before the studio lookup has answered, and brings the studio's details
+ *   - a studio's page asks for the studio itself, and goes out whole without waiting for any lookup
+ *     (only the very first visit, with no icon remembered yet, may wait with the end of the page)
  *   - what every first visit downloads stays within a budget
  */
 import { spawn } from 'node:child_process';
@@ -97,7 +98,7 @@ async function main() {
     check(app.status === 200 && files.length > 1, `a page answers with the app (${files.length} files to start)`);
     check(/must-revalidate|no-cache/.test(app.headers['cache-control'] ?? ''), `the page is checked every time (${app.headers['cache-control']})`);
     check(app.headers['x-frame-options'] === 'DENY', 'the page may not be framed');
-    check(!app.text.includes('id="opalswift-studio"'), "OpalSwift's own page has no studio in it");
+    check(!app.text.includes('window.__studio=s'), "OpalSwift's own page asks for no studio");
 
     const file = await get(files[0], `one.${ROOT}`, '*/*');
     check(file.status === 200 && /max-age=31536000, immutable/.test(file.headers['cache-control'] ?? ''), `a built file may be kept for a year (${file.headers['cache-control']})`);
@@ -110,10 +111,14 @@ async function main() {
     const embed = await get('/embed/inquire', `one.${ROOT}`);
     check(embed.status === 200 && !embed.headers['x-frame-options'] && /frame-ancestors/.test(embed.headers['content-security-policy'] ?? ''), 'the enquiry form may be framed');
 
+    const started = await get('/admin', `one.${ROOT}`);
+    const first = started.parts[0];
+    check(first.at < LOOKUP_MS - 200 && files.every((f) => first.text.includes(f)), `a studio's very first page starts at ${first.at} ms, before the lookup answers (${LOOKUP_MS} ms)`);
     const studio = await get('/admin', `one.${ROOT}`);
-    const first = studio.parts[0];
-    check(first.at < LOOKUP_MS - 200 && files.every((f) => first.text.includes(f)), `a studio's page starts at ${first.at} ms, before the lookup answers (${LOOKUP_MS} ms)`);
-    check(studio.text.includes('id="opalswift-studio"') && studio.text.includes('"site":"one"'), "a studio's page brings the studio's details");
+    const whole = studio.parts.at(-1);
+    check(whole.at < LOOKUP_MS / 2 && studio.text.includes('id="root"'), `after that a studio's page is whole at ${whole.at} ms, with no lookup in its way`);
+    const asks = studio.text.indexOf('window.__studio=s');
+    check(asks > 0 && asks < studio.text.indexOf('/assets/') && studio.text.includes('p_subdomain=one&apikey='), 'the page asks for its studio before anything else');
     check(/no-cache/.test(studio.headers['cache-control'] ?? ''), `a studio's page is never reused (${studio.headers['cache-control']})`);
 
     const wording = /"he":"(\/assets\/[^"]+)"/.exec(app.text)?.[1];
