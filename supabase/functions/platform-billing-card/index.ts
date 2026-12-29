@@ -25,7 +25,7 @@ import { parseHelpParts, parseSetupOfferChoice, SETUP_FOR_SALE } from "../_share
  * { action: "setup_offer", answer: "accept" | "decline" | "pay", managed_alone?: boolean,
  * choice?: "full" | "cards" | "data" | "offer" } answers the set-up offer (Pay needs the choice).
  * While SETUP_FOR_SALE is off, buy_setup and buy_help answer not_for_sale and a plan payment never
- * includes set-up or help: only the set-up offer sells a session.
+ * includes set-up: the set-up offer sells a session, and the set-up call is booked in HQ.
  * Without OpalSwift's keys saved (the live site, until billing launches) it answers not_set_up.
  */
 Deno.serve(withMonitoring("platform-billing-card", async (req) => {

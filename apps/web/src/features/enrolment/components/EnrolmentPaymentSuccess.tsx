@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { AddToCalendarActions } from '@/features/scheduling/components/AddToCalendarActions';
-import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
+import { BookedDetails, type ManageBooking } from './BookedDetails';
 import { PaymentSuccessful, type PaidFacts } from '@/features/card-payments/PaymentSuccessful';
 import type { AppointmentCalendarDetails } from '@shared/checkout';
 
@@ -17,6 +17,10 @@ interface EnrolmentPaymentSuccessProps {
   paid: PaidFacts | null;
   onClose: () => void;
   closeLabel: string;
+  /** The booking's own page: the client can change or cancel it here. */
+  manage?: ManageBooking | null;
+  /** Just confirmed on this page, so the email is on its way. */
+  justConfirmed?: boolean;
 }
 
 /**
@@ -30,15 +34,17 @@ export function EnrolmentPaymentSuccess({
   paid,
   onClose,
   closeLabel,
+  manage,
+  justConfirmed = false,
 }: EnrolmentPaymentSuccessProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const calendarEvent = appointment
     ? {
         title: appointment.serviceName,
         startsAt: appointment.startsAt,
         endsAt: appointment.endsAt,
-        location: appointment.location,
+        location: [appointment.location, appointment.videoLink].filter(Boolean).join(' · ') || null,
         description: appointment.schoolName
           ? t('scheduling.book.calendar_event_description', { schoolName: appointment.schoolName })
           : undefined,
@@ -47,9 +53,7 @@ export function EnrolmentPaymentSuccess({
 
   const actions = (
     <>
-      {appointment && (
-        <p className="font-medium text-gray-800">{formatAppointmentWhen(appointment.startsAt, i18n.language)}</p>
-      )}
+      {appointment && <BookedDetails appointment={appointment} manage={manage} />}
       {calendarEvent && <AddToCalendarActions event={calendarEvent} />}
       <Button variant="primary" className="w-full" onClick={onClose}>
         {closeLabel}
@@ -61,9 +65,15 @@ export function EnrolmentPaymentSuccess({
   if (!paid) {
     return (
       <div className="max-w-lg mx-auto p-6 space-y-4 text-center">
-        <h1 className="text-2xl font-bold">{t('pages.enrol_pay.confirmed_title')}</h1>
+        <h1 className="text-2xl font-bold">
+          {appointment ? t('pages.enrol_pay.booked_title') : t('pages.enrol_pay.confirmed_title')}
+        </h1>
         <p className="text-gray-600">
-          {appointment ? t('pages.enrol_pay.appointment_confirmed') : t('pages.enrol_pay.confirmed_desc')}
+          {!appointment
+            ? t('pages.enrol_pay.confirmed_desc')
+            : justConfirmed
+              ? t('pages.enrol_pay.booked_emailed')
+              : t('pages.enrol_pay.appointment_confirmed')}
         </p>
         {actions}
       </div>

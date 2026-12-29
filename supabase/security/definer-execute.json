@@ -38,7 +38,8 @@
       "release_scheduling_hold",
       "studio_offers_coupons",
       "studio_taking_new_bookings",
-      "tenant_early_features"
+      "tenant_early_features",
+      "private_offer_by_code"
     ]
   },
   "authenticated": {
@@ -208,7 +209,18 @@
       "tenant_smugmug_status",
       "tenant_takbull_connected",
       "undo_client_import",
-      "undo_finance_import"
+      "undo_finance_import",
+      "claim_private_offer",
+      "my_private_offer",
+      "my_setup_call",
+      "my_setup_call_credit",
+      "platform_setup_call_choices",
+      "save_platform_setup_call",
+      "platform_founder_offer",
+      "save_platform_founder_offer",
+      "platform_founder_places",
+      "add_platform_founder_place",
+      "end_platform_founder_place"
     ]
   },
   "service": {
@@ -286,7 +298,11 @@
       "studio_help_paid_agorot",
       "site_bar_click_totals",
       "use_agent_link",
-      "finance_summary_for_tenant"
+      "finance_summary_for_tenant",
+      "claim_private_offer_for",
+      "private_offer_for_studio",
+      "setup_call_credit_for",
+      "marketing_optin_by_email"
     ]
   },
   "internal": {
@@ -354,7 +370,15 @@
       "studio_shop_enabled",
       "sync_profile_email_from_auth",
       "sync_teacher_role",
-      "tenant_default_features"
+      "tenant_default_features",
+      "founder_paid",
+      "founder_place_used",
+      "my_admin_tenant",
+      "platform_hq_tenant",
+      "platform_owner_only",
+      "setup_call_bookings",
+      "studio_emails",
+      "sync_founder_coupons"
     ]
   }
 }

@@ -14,6 +14,7 @@ import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BookingCalendar } from '@/features/scheduling/components/BookingCalendar';
+import { NoTimesLeft } from '@/features/scheduling/components/NoTimesLeft';
 import { SlotPicker } from '@/features/scheduling/components/SlotPicker';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { enquirePath } from '@/lib/enquirePath';
@@ -28,6 +29,9 @@ import { ShootRequestForm } from '@/features/scheduling/components/ShootRequestF
 import { friendlyError } from '@/lib/userError';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
+import { bookingQuestionIn, packageLineIn, packageNameIn } from '@shared/bookingTexts';
+import { readBookingPrefill } from '@shared/bookingLink';
+import { BookingCancelRule } from '@/features/scheduling/components/BookingCancelRule';
 
 import { queryKeys } from '@/lib/queryKeys';
 function formatWhen(slot: AvailableSlot, language: string): string {
@@ -59,7 +63,10 @@ export default function BookingPage() {
   const isNarrow = useIsNarrowViewport();
   // Pick a day, pick a time (Diary and bookings plan, phase 1). Until it reaches this studio,
   // the month calendar stays.
-  const dayPicker = useIsReleased()('easy_booking');
+  const isReleased = useIsReleased();
+  const dayPicker = isReleased('easy_booking');
+  // The question and details beside the times on a computer (owner, 29 Dec 2026, drawing 3).
+  const sideBySide = dayPicker && !isNarrow && isReleased('booking_more');
   const subdomain = tenant?.subdomain ?? '';
   const detailsRef = useRef<HTMLElement>(null);
 
@@ -71,23 +78,32 @@ export default function BookingPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  // A link made for one person (a founder place, "Let them book again free") carries their name,
+  // email and code after the #, which never reaches a server.
+  // It goes first: the code works only with that email.
+  const [prefill] = useState(() => readBookingPrefill(window.location.hash));
+  useFillWhenEmpty(prefill.name, setName);
+  useFillWhenEmpty(prefill.email, setEmail);
   // Signed in: start from what OpalSwift already knows (only empty fields; still editable).
   const known = useSignedInPrefill();
   useFillWhenEmpty(known.name, setName);
   useFillWhenEmpty(known.email, setEmail);
   useFillWhenEmpty(known.phone, setPhone);
+  // The answer belongs to the package it was picked for.
+  const [answer, setAnswer] = useState<{ offeringId: string; index: number } | null>(null);
   // The package is in the address, and the picked time may be gone by then: only the details are
-  // kept. What a signed-in client's own details filled in is not typing: it is kept as ''.
+  // kept. What a link or a signed-in client's own details filled in is not typing: it is kept as ''.
   const kept = useKeptTyping({
-    key: 'booking',
+    // Each personal link has its own: what someone typed before never replaces the email its code is for.
+    key: prefill.email ? `booking:${prefill.email}` : 'booking',
     values: {
-      name: name === known.name ? '' : name,
-      email: email === known.email ? '' : email,
+      name: name === (prefill.name || known.name) ? '' : name,
+      email: email === (prefill.email || known.email) ? '' : email,
       phone: phone === known.phone ? '' : phone,
     },
     restore: (v) => {
-      setName(v.name || known.name);
-      setEmail(v.email || known.email);
+      setName(v.name || prefill.name || known.name);
+      setEmail(v.email || prefill.email || known.email);
       setPhone(v.phone || known.phone);
     },
     thisVisitOnly: true,
@@ -104,15 +120,17 @@ export default function BookingPage() {
 
   // Each package says how clients book it (owner, 22 Dec 2026): pick a time, ask for a quote, or
   // send an enquiry. One rule, in @shared/packageBooking.
+  const reader = languageOf(i18n.language);
   const { offerings, quotable, enquireOnly } = useMemo(() => {
-    const all = offeringsQuery.data ?? [];
+    // Each package under its name in the reader's language.
+    const all = (offeringsQuery.data ?? []).map((o) => ({ ...o, name: packageNameIn(o, reader) }));
     const modeOf = (o: BookableOffering) => packageBookingMode(o, takesRequests);
     return {
       offerings: all.filter((o) => modeOf(o) === 'book'),
       quotable: all.filter((o) => modeOf(o) === 'quote'),
       enquireOnly: all.filter((o) => modeOf(o) === 'enquire'),
     };
-  }, [offeringsQuery.data, takesRequests]);
+  }, [offeringsQuery.data, takesRequests, reader]);
   // A link to a package that takes quote requests opens the request form with it chosen.
   const requestFor = offeringParam && quotable.some((o) => o.id === offeringParam) ? offeringParam : null;
   const priceText = (o: BookableOffering) =>
@@ -175,6 +193,9 @@ export default function BookingPage() {
     navigate(`/book/${id}`, { replace: true });
   }
 
+  const question = activeOffering ? bookingQuestionIn(activeOffering.booking_texts, reader) : null;
+  const answerIndex = question && answer?.offeringId === selectedOffering ? answer.index : null;
+
   // After picking a slot on a phone, bring the details form into view.
   useEffect(() => {
     if (!slot || !isNarrow || !detailsRef.current) return;
@@ -201,9 +222,10 @@ export default function BookingPage() {
         clientName: name.trim(),
         clientEmail: email.trim(),
         clientPhone: phone.trim() || null,
+        answerIndex,
       });
       kept.done();
-      navigate(prepared.redirect_path);
+      navigate(prefill.code ? `${prepared.redirect_path}&code=${encodeURIComponent(prefill.code)}` : prepared.redirect_path);
     } catch (e) {
       setError(friendlyError(e, t));
       setSubmitting(false);
@@ -261,12 +283,76 @@ export default function BookingPage() {
     );
   }
 
+  // With a code in the link there may be nothing to pay.
+  const continueLabel = t(prefill.code ? 'scheduling.book.continue_free' : 'scheduling.book.continue');
   const detailsValid = name.trim().length > 0 && email.trim().includes('@');
+  const about = activeOffering ? packageLineIn(activeOffering.booking_texts, 'about', reader) : '';
+
+  const detailsFields = (
+    <div className="space-y-3">
+      <KeptTyping kept={kept} />
+      <h2 className="text-base font-semibold sm:text-lg">{t('scheduling.book.your_details')}</h2>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium text-gray-700">{t('scheduling.book.name')}</span>
+        <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+      </label>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium text-gray-700">{t('scheduling.book.email')}</span>
+        <Input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          inputMode="email"
+        />
+      </label>
+      <EmailPurposeHint purpose="booking" className="-mt-2" />
+      <label className="block space-y-1">
+        <span className="text-sm font-medium text-gray-700">{t('scheduling.book.phone')}</span>
+        <Input
+          type="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          autoComplete="tel"
+          inputMode="tel"
+        />
+      </label>
+    </div>
+  );
+  const finish = slot && (
+    <>
+      <p className="text-sm text-gray-600">
+        {t('scheduling.book.selected_slot', { when: formatWhen(slot, i18n.language) })}
+      </p>
+      <p className="text-sm text-gray-500">
+        {activeOffering?.release_unpaid && activeOffering.hold_expiry_mins
+          ? t('scheduling.book.hold_minutes', { count: activeOffering.hold_expiry_mins })
+          : t('scheduling.book.hold_note')}
+      </p>
+      {activeOffering && (activeOffering.price_minor ?? 0) > 0 && (
+        <BookingCancelRule
+          refunds={activeOffering.refund_on_client_cancel === true}
+          lateCancelHours={activeOffering.late_cancel_hours}
+        />
+      )}
+      <PrivacyNotice purpose="booking" />
+      <Button
+        variant="primary"
+        className={cn('w-full', !sideBySide && 'sm:w-auto')}
+        isLoading={submitting}
+        disabled={!detailsValid}
+        onClick={handleSubmit}
+      >
+        {continueLabel}
+      </Button>
+    </>
+  );
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 sm:space-y-8 sm:p-6">
       <header>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t('scheduling.book.title')}</h1>
+        {/* One service: the page is about it, so its name is the heading. */}
+        <h1 className="text-2xl font-bold sm:text-3xl" dir="auto">{offerings.length === 1 ? offerings[0].name : t('scheduling.book.title')}</h1>
       </header>
 
       {error && (
@@ -283,14 +369,16 @@ export default function BookingPage() {
 
       {/* Services (capped + scroll) above calendar — pick service, then see its slots */}
       <section className="space-y-4 sm:space-y-5">
-        {/* One service: nothing to choose, so show it as a line and go straight to the times. */}
+        {/* One service: nothing to choose, so its length and price are a line, then the times. */}
         {offerings.length === 1 ? (
           <p className="text-sm text-gray-700" data-testid="single-service">
-            <span className="font-medium">{offerings[0].name}</span>
-            {offerings[0].duration_mins
-              ? ` · ${t('scheduling.book.duration_mins', { count: offerings[0].duration_mins })}`
-              : ''}
-            {priceText(offerings[0]) ? ` · ${priceText(offerings[0])}` : ''}
+            {[
+              offerings[0].duration_mins ? t('scheduling.book.duration_mins', { count: offerings[0].duration_mins }) : null,
+              priceText(offerings[0]),
+              offerings[0].has_video_link ? t('scheduling.book.video_call') : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         ) : (
         <div className="space-y-2">
@@ -331,6 +419,7 @@ export default function BookingPage() {
                       {[
                         o.duration_mins ? formatDuration(o.duration_mins, i18n.language) : null,
                         priceText(o),
+                        o.has_video_link ? t('scheduling.book.video_call') : null,
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -343,9 +432,50 @@ export default function BookingPage() {
         </div>
         )}
 
-        {selectedOffering && subdomain && dayPicker ? (
-          <div className="border-t border-gray-200 pt-4 sm:pt-5">
-            <SlotPicker subdomain={subdomain} offeringId={selectedOffering} selectedSlot={slot} onSelectSlot={setSlot} />
+        {about && <p className="text-sm text-gray-600" dir="auto">{about}</p>}
+
+        {activeOffering?.booking_closed && activeOffering.bookable_until ? (
+          <NoTimesLeft offeringId={activeOffering.id} lastDay={activeOffering.bookable_until} reason="closed" />
+        ) : selectedOffering && subdomain && dayPicker ? (
+          <div className={cn('border-t border-gray-200 pt-4 sm:pt-5', sideBySide ? 'grid grid-cols-2 gap-x-10' : 'space-y-5')}>
+            {(question || sideBySide) && (
+              <div className="space-y-6">
+                {question && (
+                  <fieldset className="max-w-2xl space-y-2" data-testid="booking-question">
+                    <legend className="mb-2 text-base font-semibold" dir="auto">{question.question}</legend>
+                    {question.answers.map((text, index) => (
+                      <label
+                        key={index}
+                        className={cn(
+                          'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border bg-white px-3 py-2.5 text-sm',
+                          answerIndex === index ? 'border-[var(--color-primary)] ring-1 ring-[var(--color-primary-ink)]' : 'border-gray-200',
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="booking-answer"
+                          checked={answerIndex === index}
+                          onChange={() => setAnswer({ offeringId: selectedOffering, index })}
+                        />
+                        <span dir="auto">{text}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+                {sideBySide && detailsFields}
+              </div>
+            )}
+            <div className="space-y-6">
+              <SlotPicker
+                subdomain={subdomain}
+                offeringId={selectedOffering}
+                selectedSlot={slot}
+                onSelectSlot={setSlot}
+                firstDay={activeOffering?.bookable_from}
+                lastDay={activeOffering?.bookable_until}
+              />
+              {sideBySide && slot && <div className="space-y-3">{finish}</div>}
+            </div>
           </div>
         ) : selectedOffering && subdomain ? (
           <div className="space-y-2 border-t border-gray-200 pt-4 sm:pt-5">
@@ -389,49 +519,10 @@ export default function BookingPage() {
         </section>
       )}
 
-      {slot && (
+      {slot && !sideBySide && (
         <section ref={detailsRef} className="mx-auto max-w-xl scroll-mt-4 space-y-3">
-          <KeptTyping kept={kept} />
-          <h2 className="text-base font-semibold sm:text-lg">{t('scheduling.book.your_details')}</h2>
-          <p className="text-sm text-gray-600">
-            {t('scheduling.book.selected_slot', { when: formatWhen(slot, i18n.language) })}
-          </p>
-          <label className="block space-y-1">
-            <span className="text-sm font-medium text-gray-700">{t('scheduling.book.name')}</span>
-            <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-          </label>
-          <label className="block space-y-1">
-            <span className="text-sm font-medium text-gray-700">{t('scheduling.book.email')}</span>
-            <Input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              inputMode="email"
-            />
-          </label>
-          <EmailPurposeHint purpose="booking" className="-mt-2" />
-          <label className="block space-y-1">
-            <span className="text-sm font-medium text-gray-700">{t('scheduling.book.phone')}</span>
-            <Input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              autoComplete="tel"
-              inputMode="tel"
-            />
-          </label>
-          <p className="text-sm text-gray-500">{t('scheduling.book.hold_note')}</p>
-          <PrivacyNotice purpose="booking" />
-          <Button
-            variant="primary"
-            className="w-full sm:w-auto"
-            isLoading={submitting}
-            disabled={!detailsValid}
-            onClick={handleSubmit}
-          >
-            {t('scheduling.book.continue')}
-          </Button>
+          {detailsFields}
+          {finish}
         </section>
       )}
 
@@ -456,7 +547,7 @@ export default function BookingPage() {
                 else detailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
             >
-              {detailsValid ? t('scheduling.book.continue') : t('scheduling.book.your_details')}
+              {detailsValid ? continueLabel : t('scheduling.book.your_details')}
             </Button>
           </div>
         </>

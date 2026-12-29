@@ -1,3 +1,4 @@
+import { FREE_COUPON_PERCENT } from '@shared/freeCoupon';
 import { amountInputFromMinor, majorToMinor } from '@shared/money';
 /**
  * Classes → Discounts: the studio's automatic class discounts (class_discount_settings),
@@ -164,14 +165,19 @@ export function clientDiscountToRow(
 
 export type CouponAppliesTo = 'first_payment' | 'every_month';
 
+/** What a coupon takes off; `free` makes one booking free (kept as 100 percent, @shared/freeCoupon). */
+export type CouponKind = DiscountUnit | 'free';
+
 /** A coupon code parents type at checkout. */
 export interface CouponInput {
   code: string;
-  unit: DiscountUnit;
+  unit: CouponKind;
   value: string;
   applies_to: CouponAppliesTo;
   valid_until: string;
   max_uses: string;
+  /** Works only for this client; empty = anyone. */
+  only_email: string;
   note: string;
 }
 
@@ -183,6 +189,7 @@ export const DEFAULT_COUPON_INPUT: CouponInput = {
   applies_to: 'every_month',
   valid_until: '',
   max_uses: '',
+  only_email: '',
   note: '',
 };
 
@@ -193,33 +200,40 @@ export interface CouponRowInput {
   applies_to: CouponAppliesTo;
   valid_until: string | null;
   max_uses: number | null;
+  only_email: string | null;
   note: string | null;
 }
+
+export type CouponField = 'code' | 'value' | 'max_uses' | 'only_email';
 
 const CODE_RE = /^[\p{L}\p{N}_-]{2,40}$/u;
 
 /** Pure: the coupon row to save (code in capitals), or the fields that need fixing. */
 export function couponToRow(
   input: CouponInput,
-): { ok: true; row: CouponRowInput } | { ok: false; invalid: Array<'code' | 'value' | 'max_uses'> } {
+): { ok: true; row: CouponRowInput } | { ok: false; invalid: CouponField[] } {
   const code = input.code.trim().toUpperCase();
-  const value = textToValue(input.unit, input.value);
+  const unit: DiscountUnit = input.unit === 'free' ? 'percent' : input.unit;
+  const value = input.unit === 'free' ? FREE_COUPON_PERCENT : textToValue(input.unit, input.value);
+  const email = input.only_email.trim().toLowerCase();
   const usesText = input.max_uses.trim();
   const uses = usesText === '' ? null : Number(usesText);
-  const invalid: Array<'code' | 'value' | 'max_uses'> = [];
+  const invalid: CouponField[] = [];
   if (!CODE_RE.test(code)) invalid.push('code');
   if (value === null) invalid.push('value');
   if (uses !== null && !(Number.isInteger(uses) && uses > 0)) invalid.push('max_uses');
+  if (email !== '' && !EMAIL_RE.test(email)) invalid.push('only_email');
   if (invalid.length > 0 || value === null) return { ok: false, invalid };
   return {
     ok: true,
     row: {
       code,
-      unit: input.unit,
+      unit,
       value,
       applies_to: input.applies_to,
       valid_until: input.valid_until.trim() || null,
       max_uses: uses,
+      only_email: email || null,
       note: input.note.trim() || null,
     },
   };
