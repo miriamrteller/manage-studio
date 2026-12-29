@@ -513,8 +513,8 @@ export function AdminEnrolStudentModal({
                 onClick={() => setShowFullLink((v) => !v)}
               >
                 {showFullLink
-                  ? t('common.hide', { defaultValue: 'Hide full link' })
-                  : t('common.show', { defaultValue: 'Show full link' })}
+                  ? t('pages.admin_enrol.hide_full_link')
+                  : t('pages.admin_enrol.show_full_link')}
               </Button>
               <Button
                 variant="outline"
@@ -536,7 +536,7 @@ export function AdminEnrolStudentModal({
                   }
                 }}
               >
-                {t('pages.admin_enrol.copy_link_action', { defaultValue: 'Copy completion link' })}
+                {t('pages.admin_enrol.copy_link_action')}
               </Button>
               {copyFeedback && <p className="text-xs text-gray-600">{copyFeedback}</p>}
             </div>
