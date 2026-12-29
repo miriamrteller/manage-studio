@@ -1,37 +1,30 @@
 {
     "quote_sent": {
-        "shoot_date_label": "Shoot date"
+        "shoot_date_label": "%client_Project% date"
     },
     "booking_confirmed": {
-        "body": "Thank you for accepting the quote. Your shoot is booked! Payment details will follow in a separate message.",
-        "shoot_date_label": "Shoot date",
-        "body_next_steps": "Thank you for accepting the quote. Your shoot is booked! To finish, please:"
+        "body": "Thank you for accepting the quote. Your %client_project% is booked! Payment details will follow in a separate message.",
+        "shoot_date_label": "%client_Project% date",
+        "body_next_steps": "Thank you for accepting the quote. Your %client_project% is booked! To finish, please:"
     },
     "shoot_reminder": {
-        "subject": "Reminder: your shoot with {schoolName}",
-        "preview": "Your shoot with {schoolName} is coming up",
-        "body": "A quick reminder that your shoot is coming up in two days.",
-        "details_heading": "Shoot details"
+        "body": "A quick reminder that your %client_project% is coming up in two days."
     },
     "shoot_thank_you": {
-        "body": "Thank you for the shoot! We are editing your photos now and will let you know as soon as your gallery is ready."
-    },
-    "shoot_cancelled": {
-        "subject": "Your shoot with {schoolName} is cancelled",
-        "preview": "Your shoot with {schoolName} is cancelled",
-        "body": "Your shoot with us has been cancelled. Any payment links we sent you for it no longer work.",
-        "details_heading": "Cancelled shoot"
+        "body": "Thank you for the %client_project%! We are editing your photos now and will let you know as soon as your gallery is ready."
     },
     "review_request": {
-        "subject": "How was your shoot with {schoolName}?",
-        "preview": "How was your shoot with {schoolName}?",
+        "subject": "How was your %client_project% with {schoolName}?",
+        "preview": "How was your %client_project% with {schoolName}?",
         "body": "We hope you're enjoying your photos! If you have a minute, a few words about your experience would mean a lot to us and help others find us."
     },
     "contract_signed_client": {
-        "shoot_date_label": "Shoot date"
+        "shoot_date_label": "%client_Project% date"
     },
-    "contract_signed_studio": {
-        "body": "{clientName} has signed the shoot contract. Download the signed PDF with the button below or from the shoot page at any time.",
-        "shoot_date_label": "Shoot date"
+    "gallery_ready": {
+        "subject": "Your gallery from {schoolName} is ready",
+        "preview": "Your gallery from {schoolName} is ready",
+        "body": "Your photos are ready! Open your gallery to choose your photos.",
+        "cta": "Open your gallery"
     }
 }

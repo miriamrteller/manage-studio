@@ -6,23 +6,23 @@
       "engagement_not_found": "לא מצאנו את ההזמנה שלכם. בדקו את הקישור בדוא\"ל או צרו איתנו קשר.",
       "no_active_template": "לא נמצא חוזה פעיל. צרו איתנו קשר.",
       "already_signed_heading": "החוזה כבר נחתם",
-      "already_signed_body": "החוזה נחתם והצילום שלכם שמור.",
-      "cancelled_heading": "הצילום בוטל",
-      "cancelled_body": "הצילום הזה בוטל, ולכן כבר לא ניתן לחתום על החוזה. לכל שאלה צרו איתנו קשר.",
+      "already_signed_body": "החוזה נחתם ו%client_the_project% שלכם %client_project:שמור|שמורה%.",
+      "cancelled_heading": "%client_the_project% %client_project:בוטל|בוטלה%",
+      "cancelled_body": "%client_the_project% %client_project:הזה בוטל|הזאת בוטלה%, ולכן כבר לא ניתן לחתום על החוזה. לכל שאלה צרו איתנו קשר.",
       "signed_heading": "החוזה נחתם — תודה!",
-      "signed_body": "החוזה נחתם והצילום שלכם שמור. מחכים לעבוד איתך!",
+      "signed_body": "החוזה נחתם ו%client_the_project% שלכם %client_project:שמור|שמורה%. מחכים לעבוד איתך!",
       "browse_classes": "לחבילות הצילום",
       "sign_prompt": "אנא קראו בעיון את החוזה וחתמו למטה כדי לאשר את ההזמנה."
     },
     "portal": {
-      "subtitle": "הצילומים, החוזה, התשלומים והגלריה שלכם — במקום אחד.",
+      "subtitle": "%client_the_projects%, החוזה, התשלומים והגלריה שלכם — במקום אחד.",
       "preferences": {
         "description": "בחרו איך לקבל מאיתנו עדכונים",
-        "notify_offering_cancellation": "שינויים וביטולים של צילומים או פגישות",
-        "notify_offering_cancellation_general": "שינויים וביטולים של צילומים או פגישות",
+        "notify_offering_cancellation": "שינויים וביטולים של %client_projects% או %client_appointments%",
+        "notify_offering_cancellation_general": "שינויים וביטולים של %client_projects% או %client_appointments%",
         "notify_announcements": "חדשות הסטודיו"
       },
-      "no_upcoming": "אין צילומים מתוכננים ב-7 הימים הקרובים."
+      "no_upcoming": "אין %client_projects% %client_project:מתוכננים|מתוכננות% ב-7 הימים הקרובים."
     },
     "waivers": {
       "title": "חוזים",
@@ -36,8 +36,8 @@
       "no_templates": "אין תבניות חוזה עדיין. צרו אחת כדי להתחיל.",
       "no_evidence": "אין חוזים חתומים עדיין.",
       "no_evidence_filtered": "לא נמצאו חוזים התואמים את הסינון.",
-      "v1_limit_note": "כל החבילות משתמשות בתבנית חוזה זו. שם הלקוח, תאריך הצילום, המיקום, החבילה והמחיר מתמלאים מפרטי כל צילום.",
-      "v1_limit_note_general": "כל החבילות משתמשות בתבנית חוזה זו. שם הלקוח, תאריך הצילום, המיקום, החבילה והמחיר מתמלאים מפרטי כל צילום.",
+      "v1_limit_note": "כל החבילות משתמשות בתבנית חוזה זו. שם הלקוח, תאריך %the_project%, המיקום, החבילה והמחיר מתמלאים מפרטי כל %project%.",
+      "v1_limit_note_general": "כל החבילות משתמשות בתבנית חוזה זו. שם הלקוח, תאריך %the_project%, המיקום, החבילה והמחיר מתמלאים מפרטי כל %project%.",
       "filter_student": "לקוח/ה",
       "filter_class": "חבילה",
       "filter_term": "תקופה",
@@ -46,14 +46,19 @@
     },
     "admin": {
       "overview": {
-        "col_name": "צילום",
+        "col_name": "%project%",
         "manage_classes": "ניהול חבילות",
-        "no_classes_today": "אין צילומים מתוכננים להיום",
+        "no_classes_today": "אין %projects% %project:מתוכננים|מתוכננות% להיום",
         "term_enrolments": "הזמנות בתקופה",
-        "todays_classes": "הצילומים של היום"
+        "todays_classes": "%the_projects% של היום"
       },
       "setup": {
         "description": "ניהול חבילות, חשבונות תשלום והגדרות הסטודיו"
+      },
+      "needs_you": {
+        "galleries_to_send_one": "גלריה אחת לשליחה",
+        "galleries_to_send_other": "גלריות לשליחה: {{count}}",
+        "galleries_to_send_two": "גלריות לשליחה: {{count}}"
       }
     },
     "billing": {
@@ -69,10 +74,7 @@
         "description": "פניות שעדיין לא הוזמנו — חתונות, אירועים, צילומי תדמית וכל מה שבצנרת. לקוחות שהזמינו נמצאים תחת לקוחות.",
         "description_general": "פניות שעדיין לא הוזמנו — חתונות, אירועים, צילומי תדמית וכל מה שבצנרת. לקוחות שהזמינו נמצאים תחת לקוחות.",
         "interest_placeholder": "למשל חתונה, צילומי משפחה",
-        "interest_placeholder_general": "למשל חתונה, צילומי משפחה",
-        "open_job": "פתיחת הצילום",
-        "shoot_request": "בקשה לצילום: {{day}}",
-        "confirm_hint": "קובע את הצילום ביום שביקשו ושולח ללקוח במייל הצעת מחיר במחיר החבילה, לאישור ולתשלום המקדמה."
+        "interest_placeholder_general": "למשל חתונה, צילומי משפחה"
       },
       "inquire": {
         "message_placeholder": "למשל חתונה במאי, צילומי משפחה…"
@@ -82,31 +84,18 @@
       "account_search_placeholder": "חיפוש לפי שם לקוח, איש קשר או אימייל",
       "class_label": "חבילה",
       "scope_all": "כל הלקוחות",
-      "groups": {
-        "projects": "צילומים"
-      },
       "family_column": "לקוח",
-      "classes_column_general": "צילומים"
+      "classes_column_general": "%Projects%"
     },
     "people": {
       "description": "ניהול הלקוחות ופרטי הקשר שלהם.",
       "edit_title": "עריכת לקוח",
-      "empty_message": "הלקוחות יופיעו כאן כשתוסיפו צילום או תמירו פנייה.",
+      "empty_message": "הלקוחות יופיעו כאן כשתוסיפו %project% או תמירו פנייה.",
       "empty_title": "אין לקוחות עדיין",
       "enrol_button": "הוספת לקוח",
       "title": "לקוחות",
       "waiver_required": "יש לאשר את החוזה כדי להמשיך.",
-      "waiver_status_label": "חוזה",
-      "projects_section": "צילומים",
-      "new_project": "צילום חדש",
-      "no_projects": "עדיין אין צילומים.",
-      "delete_client": {
-        "shoots_too": "גם הצילומים וההזמנות הקשורים יימחקו."
-      },
-      "past_projects_one": "הצגת צילום קודם אחד",
-      "past_projects_two": "הצגת 2 צילומים קודמים",
-      "past_projects_other": "הצגת {{count}} צילומים קודמים",
-      "all_projects": "הצגת כל {{count}} הצילומים"
+      "waiver_status_label": "חוזה"
     },
     "booking_flow": {
       "back_to_portal": "חזרה להזמנות שלי",
@@ -115,99 +104,73 @@
     "students": {
       "title": "לקוחות",
       "description": "צפייה וניהול של הלקוחות שלכם. הרחיבו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.",
-      "classes_column": "צילומים",
-      "enrolments_section": "צילומים",
-      "no_enrolments": "אין צילומים עדיין",
-      "no_classes": "אין צילומים עדיין",
-      "enrol_button": "צילום חדש",
+      "classes_column": "%projects%",
+      "enrolments_section": "%projects%",
+      "no_enrolments": "אין %projects% עדיין",
+      "no_classes": "אין %projects% עדיין",
+      "enrol_button": "%project% %project:חדש|חדשה%",
       "enrol_new_button": "הוספת לקוח",
       "empty_title": "לא נמצאו לקוחות",
       "empty_message": "הוסיפו לקוח כדי להתחיל, או שנו את הסינון.",
       "filter_by_enrolment_status": "סטטוס הזמנה",
-      "no_billing": "אין חשבון חיוב מקושר לצילומים"
+      "no_billing": "אין חשבון חיוב מקושר ל%projects%"
     },
     "client_portal": {
-      "title": "הצילומים שלי",
-      "subtitle": "הצילומים, החוזה, התשלומים והגלריה שלכם — במקום אחד.",
-      "shoots_heading": "הצילומים שלי",
-      "no_shoots": "עדיין אין צילום שמור. הצילום יופיע כאן ברגע שיאושר.",
-      "contract_cancelled": "הצילום בוטל"
+      "subtitle": "%client_the_projects%, החוזה, התשלומים והגלריה שלכם — במקום אחד.",
+      "no_shoots": "עדיין אין %client_project% %client_project:שמור|שמורה%. %client_the_project% %client_project:יופיע כאן ברגע שיאושר|תופיע כאן ברגע שתאושר%.",
+      "gallery_heading": "גלריה",
+      "gallery_not_ready": "הגלריה תופיע כאן ברגע שתימסר."
     },
     "jobs": {
-      "title": "צילומים",
-      "subtitle": "כל הפניות והצילומים שנקבעו, מהפנייה הראשונה ועד מסירת הגלריה.",
-      "new": "צילום חדש",
-      "empty_title": "אין צילומים עדיין",
-      "empty_message": "צרו צילום או המירו ליד כדי להתחיל.",
-      "payments": {
-        "form": {
-          "balanceDue": "יתרה לתשלום עד (מועד הצילום)"
-        }
-      },
-      "cancel": {
-        "button": "ביטול הצילום",
-        "title": "לבטל את הצילום?",
-        "confirm": "ביטול הצילום",
-        "keep": "להשאיר את הצילום",
-        "done": "הצילום בוטל.",
-        "done_emailed": "הצילום בוטל. שלחנו מייל ללקוח/ה.",
-        "done_not_emailed": "הצילום בוטל, אבל המייל ללקוח/ה לא נשלח."
-      },
-      "back": "חזרה לצילומים",
-      "not_found": "הצילום לא נמצא",
-      "payments_placeholder": "בקשות תשלום עבור הצילום הזה יופיעו כאן.",
-      "photo_shop": {
-        "filled_hint": "נלקחו מהחבילה וממחירי חנות התמונות. אפשר לשנות אותם לצילום הזה.",
-        "source": {
-          "title": "איפה התמונות של הצילום הזה?",
-          "item": {
-            "photos": {
-              "fix_empty": "עדיין אין תמונות בגלריה הזו ב-SmugMug. מוסיפים אליה את התמונות של הצילום ולוחצים על „לבדוק שוב”.",
-              "fix_videos_only": "בגלריה הזו יש רק סרטונים. החנות מוכרת תמונות, אז מוסיפים לגלריה את התמונות של הצילום ולוחצים על „לבדוק שוב”."
-            }
-          }
-        },
-        "photos": {
-          "hint": "בוחרים את התמונות של הצילום. הדפדפן יוצר עותקים קטנים עם סימן מים לפני ההעלאה, כך שהמקור נשאר במחשב שלך. הלקוח רואה רק את העותקים האלה."
-        }
-      },
-      "status_auto_hint": "הסטטוס מתעדכן מעצמו: „צולם” ביום שאחרי הצילום, ו„נמסר” כשהתמונות אצל הלקוח. אפשר תמיד לשנות אותו.",
-      "no_projects": "אין עדיין צילומים",
+      "subtitle": "כל הפניות ו%the_projects% שנקבעו, מהפנייה הראשונה ועד מסירת הגלריה.",
+      "status_auto_hint": "הסטטוס מתעדכן מעצמו: „צולם” ביום שאחרי מועד %the_project%, ו„נמסר” כשהתמונות אצל הלקוח. אפשר תמיד לשנות אותו.",
       "status_shot": "צולם",
-      "status_editing": "בעריכה"
-    },
-    "pay": {
-      "jobDate": "צילום {{date}}"
+      "status_editing": "בעריכה",
+      "send_gallery": {
+        "owing_two": "{{count}} לקוחות עדיין חייבים כסף. השליחה תפתח גם עבורם את הגלריה.",
+        "button": "שליחת הגלריה",
+        "button_again": "שליחת הגלריה שוב",
+        "button_selected": "שליחת הגלריה לכל מי שנבחר",
+        "hint": "כל לקוח/ה מקבל/ת מייל עם כפתור אחד לגלריה.",
+        "owing_one": "לקוח/ה אחד/ת עדיין חייב/ת כסף. השליחה תפתח גם עבורו/ה את הגלריה.",
+        "owing_other": "{{count}} לקוחות עדיין חייבים כסף. השליחה תפתח גם עבורם את הגלריה.",
+        "sent_single": "נשלח. הלקוח/ה קיבל/ה את המייל עם הגלריה.",
+        "message_hint": "המייל נפתח ב\"שלום\" ובשם הלקוח/ה, ואחריו ההודעה שלך וכפתור אחד לחנות התמונות. בסוף: \"מקווים שתאהבו.\" והחתימה שלך.",
+        "reason": {
+          "no_gallery": "עדיין אין גלריה או חנות תמונות",
+          "already_sent": "כבר קיבלו את המייל עם הגלריה"
+        }
+      },
+      "gallery": "גלריה",
+      "gallery_url": "קישור לגלריה",
+      "open_gallery": "פתיחת הגלריה",
+      "open_gallery_for": "פתיחת הגלריה של {{name}}",
+      "payments": {
+        "gallery": {
+          "title": "קישור לגלריה",
+          "noUrl": "עדיין אין קישור לגלריה. הדביקו אותו למעלה; הלקוח יראה אותו אחרי שהכול שולם.",
+          "releasedByAdmin": "שוחרר ידנית — הלקוח יכול לפתוח את הגלריה גם עם יתרה פתוחה.",
+          "allPaid": "כל הבקשות שולמו — הלקוח יכול לפתוח את הגלריה."
+        }
+      },
+      "client_portal": {
+        "title": "תשלומים וגלריה",
+        "openGallery": "לפתיחת הגלריה",
+        "galleryLocked": "הגלריה תהיה זמינה לאחר השלמת כל התשלומים."
+      },
+      "galleries_to_send_only": "מוצגות רק הגלריות שעוד לא נשלחו."
     },
     "quotes": {
-      "description": "הצעות מחיר ללידים ולצילומים. הלקוח בוחר תוספות ומאשר באונליין; האישור משריין את הצילום ויוצר בקשות תשלום למקדמה וליתרה.",
-      "empty_message": "אפשר ליצור הצעת מחיר מליד או מצילום.",
-      "columns": {
-        "shoot_date": "תאריך הצילום"
-      },
-      "fields": {
-        "shoot_date": "תאריך הצילום"
-      },
-      "totals": {
-        "balance": "יתרה (לתשלום ביום הצילום)"
-      },
       "automatic": {
-        "shoot_reminder": "תזכורת לצילום",
-        "shoot_reminder_hint": "יומיים לפני הצילום.",
-        "shoot_thank_you_hint": "יום אחרי הצילום."
-      },
-      "errors": {
-        "no_source": "יש לפתוח הצעת מחיר מליד או מצילום."
-      },
-      "accepted": {
-        "open_shoot": "לפתיחת הצילום"
+        "shoot_reminder_hint": "יומיים לפני %the_project%.",
+        "shoot_thank_you_hint": "יום אחרי %the_project%.",
+        "gallery_ready": "הגלריה מוכנה",
+        "gallery_ready_hint": "כשמשחררים את הגלריה.",
+        "review_request_hint": "חמישה ימים אחרי שמשחררים את הגלריה. מבקש מהלקוח לכתוב חוות דעת."
       }
     },
     "public_quote": {
-      "shoot_date": "תאריך הצילום: {{date}}",
-      "errors": {
-        "shoot_cancelled": "הצילום בוטל. אפשר ליצור קשר."
-      }
+      "shoot_date": "תאריך %client_the_project%: {{date}}"
     }
   },
   "enrolment": {
@@ -234,21 +197,18 @@
     "payments": {
       "col_class": "חבילה",
       "col_class_general": "חבילה",
-      "col_engagement": "צילום",
-      "col_engagement_general": "צילום",
+      "col_engagement": "%project%",
       "family_payment": "תשלום לקוח"
     },
     "charge_type": {
-      "initial": "תשלום צילום",
-      "initial_general": "תשלום צילום"
+      "initial": "תשלום %project%"
     }
   },
   "nav": {
     "manage_classes": "ניהול חבילות",
     "my_account": "ההזמנות שלי",
-    "jobs": "צילומים",
     "hint": {
-      "photo_shop": "מכירת התמונות של כל צילום ללקוח שלו."
+      "projects": "כל %project% עם הלקוח, הצעת המחיר, החוזה, התמונות והתשלומים."
     }
   },
   "scheduling": {
@@ -258,8 +218,10 @@
     },
     "book": {
       "photographer_note": "הסטודיו הזה לא מקבל הזמנות אונליין. שלחו פנייה והצלם/ת יחזרו אליכם עם הצעת מחיר.",
-      "request_title": "בקשה לצילום",
-      "request_message_placeholder": "למשל איפה תרצו לצלם, או שעה שנוחה לכם."
+      "request_message_placeholder": "למשל איפה תרצו לצלם, או שעה שנוחה לכם.",
+      "request_intro_generic": "בחרו חבילה ויום. לא תחויבו עכשיו. הצלם/ת יאשרו את התאריך וישלחו לכם במייל את הפרטים ואת הדרך לתשלום.",
+      "request_sent_message_generic": "תודה! לא חויבתם. הצלם/ת יאשרו את {{day}} וישלחו לכם במייל את הפרטים ואת הדרך לתשלום.",
+      "request_message": "משהו שחשוב שהצלם/ת יידעו (לא חובה)"
     },
     "appointments": {
       "service": "חבילה"
@@ -270,11 +232,8 @@
       "compliance_description": "ניהול תבניות חוזה וחוזים חתומים.",
       "compliance_title": "חוזים"
     },
-    "photo_shop": {
-      "intro": "מחירים מוצעים לחנות התמונות של כל צילום חדש. אפשר לשנות אותם בכל צילום."
-    },
     "class_discounts": {
-      "general_intro": "הנחות ללקוחות וקודי קופון יורדים מכל סוג של מכירה: הזמנות, חבילות, צילומים, חנות התמונות וחנות הבגדים. הלקוחות רואים כל הנחה לפני התשלום."
+      "general_intro": "הנחות ללקוחות וקודי קופון יורדים מכל סוג של מכירה: הזמנות, חבילות, %projects%, חנות התמונות וחנות הבגדים. הלקוחות רואים כל הנחה לפני התשלום."
     }
   },
   "person_search": {
@@ -288,90 +247,22 @@
   "form": {
     "email_placeholder": "you@example.com"
   },
-  "errors": {
-    "server": {
-      "shoot_cancelled": "הצילום הזה בוטל.",
-      "shoot_already_cancelled": "הצילום הזה כבר בוטל.",
-      "contract_no_pdf": "לחוזה החתום עדיין אין קובץ PDF. הסטודיו יכול ליצור אותו מדף הצילום.",
-      "cancel_shoot_failed": "לא הצלחנו לבטל את הצילום. נסו שוב."
-    }
-  },
   "photo_shop_admin": {
-    "intro": "התמונות של כל צילום נמכרות רק ללקוח של אותו צילום, בעמוד \"הצילומים שלי\". אף אחד אחר לא יכול לראות אותן.",
-    "overview": {
-      "private": "מוסיפים את התמונות של כל צילום בדף הצילום. גם המחירים וההזמנות שלו נמצאים שם.",
-      "shoots_link": "מעבר לצילומים"
-    },
-    "orders": {
-      "intro": "כל הזמנות התמונות מכל הצילומים שלך, מהחדשה לישנה. פתחו את הצילום כדי לשלוח את התמונות או לרשום תשלום במזומן.",
-      "open": "לצילום",
-      "shoot_unknown": "צילום"
-    },
-    "preview": {
-      "intro": "בוחרים צילום כדי לראות את חנות התמונות שלו בדיוק כמו שהלקוח רואה אותה. אפשר לבחור תמונות ולנסות את הכפתורים, ושום דבר לא מוזמן ולא מחויב.",
-      "shoot": "צילום",
-      "choose": "בחירת צילום",
-      "sample": "אלה תמונות לדוגמה עד שמוסיפים את התמונות של הצילום הזה.",
-      "no_shop": "עדיין אין תמונות לצילום הזה. פותחים את הצילום ומוסיפים תמונות בכרטיס חנות התמונות."
-    }
+    "intro": "התמונות של כל %client_project% נמכרות רק ללקוח של אותו %client_project%, בעמוד \"%client_the_projects% שלי\". אף אחד אחר לא יכול לראות אותן."
   },
   "clients_import": {
-    "field": {
-      "shoot_name": "שם הצילום",
-      "shoot_date": "תאריך הצילום"
-    },
-    "problem": {
-      "bad_shoot_date": "לא הצלחנו לקרוא את תאריך הצילום, או שהוא בעתיד, ולכן הצילום יתווסף בלעדיו"
-    },
-    "button_shoots": "ייבוא צילומים קודמים",
-    "shoots_hint": "כדי להוסיף צילומים קודמים, יש להוסיף עמודה \"צילום\" עם שם הצילום בכל שורה, ועמודה \"תאריך הצילום\" אם יש תאריכים. כל לקוח יקבל צילום אחד בסטטוס „צולם”, בחבילה בשם הזה. הסטטוס יעבור ל„נמסר” כשמשתפים את הגלריה. לקוחות שכבר נמצאים במערכת לא יתווספו שוב. לא נשלח שום מייל.",
-    "default_shoot_name": "צילום",
-    "already_clients_shoots_one": "אחד מהם כבר לקוח: הוא לא יתווסף שוב, אבל הצילום שלו יתווסף",
-    "already_clients_shoots_other": "{{count}} מהם כבר לקוחות: הם לא יתווספו שוב, אבל הצילומים שלהם יתווספו",
-    "preview_shoots_one": "יתווסף צילום קודם אחד. לקוח שכבר יש לו את הצילום הזה לא יקבל אותו פעמיים.",
-    "preview_shoots_other": "יתווספו {{count}} צילומים קודמים. לקוח שכבר יש לו את הצילום הזה לא יקבל אותו פעמיים.",
-    "import_button_shoots_one": "להוסיף צילום קודם אחד",
-    "import_button_shoots_other": "להוסיף {{count}} צילומים קודמים",
-    "done_shoots_one": "נוסף צילום קודם אחד",
-    "done_shoots_other": "נוספו {{count}} צילומים קודמים",
-    "preview_galleries_one": "נמצא ב-SmugMug שם גלריה {{found}} מתוך {{count}}. כל צילום יקבל את הגלריה שלו מיד אחרי הייבוא.",
-    "preview_galleries_other": "נמצאו ב-SmugMug {{found}} מתוך {{count}} שמות גלריות. כל צילום יקבל את הגלריה שלו מיד אחרי הייבוא.",
-    "galleries_not_connected": "SmugMug לא מחובר, ולכן אי אפשר עדיין לקשר את הגלריות. הלקוחות והצילומים ייובאו בכל זאת. אפשר לחבר את SmugMug בהגדרות ואז לייבא שוב את אותו הגיליון כדי לקשר אותן.",
-    "galleries_unreadable": "לא הצלחנו לקרוא כרגע את הגלריות ב-SmugMug. הלקוחות והצילומים ייובאו בכל זאת, ואפשר לייבא שוב את אותו הגיליון מאוחר יותר כדי לקשר את הגלריות.",
-    "gallery_several": "„{{name}}”: יש ב-SmugMug יותר מגלריה אחת בשם הזה, אז כדאי לבחור אותה בצילום",
-    "done_galleries_already_one": "לצילום אחד כבר הייתה גלריה, והיא נשארה כמו שהיא",
-    "done_galleries_already_other": "ל-{{count}} צילומים כבר הייתה גלריה, והיא נשארה כמו שהיא",
-    "done_galleries_not_found_one": "גלריה אחת לא נמצאה: אפשר לבחור אותה בצילום",
-    "done_galleries_not_found_other": "{{count}} גלריות לא נמצאו: אפשר לבחור אותן בצילום",
-    "done_galleries_failed_one": "לא הצלחנו לקשר גלריה אחת: אפשר לבחור אותה בצילום",
-    "done_galleries_failed_other": "לא הצלחנו לקשר {{count}} גלריות: אפשר לבחור אותן בצילום",
-    "already_clients_shoots_two": "שניים מהם כבר לקוחות: הם לא יתווספו שוב, אבל הצילומים שלהם יתווספו",
-    "preview_shoots_two": "יתווספו שני צילומים קודמים. לקוח שכבר יש לו את הצילום הזה לא יקבל אותו פעמיים.",
-    "import_button_shoots_two": "להוסיף שני צילומים קודמים",
-    "done_shoots_two": "נוספו שני צילומים קודמים",
-    "preview_galleries_two": "נמצאו ב-SmugMug {{found}} משני שמות הגלריות. כל צילום יקבל את הגלריה שלו מיד אחרי הייבוא.",
-    "done_galleries_already_two": "לשני צילומים כבר הייתה גלריה, והיא נשארה כמו שהיא",
-    "done_galleries_not_found_two": "שתי גלריות לא נמצאו: אפשר לבחור אותן בצילום",
-    "done_galleries_failed_two": "לא הצלחנו לקשר שתי גלריות: אפשר לבחור אותן בצילום"
-  },
-  "email_texts": {
-    "hint_contract_link": "כתבו את המילים שלכם. הפתיחה עם השם, הצילום, כפתור החתימה והקישור מתווספים לבד."
-  },
-  "legal": {
-    "blast": {
-      "service_hint_p": "צילומים, מועדים, תשלומים. נשלח לכל מי שנבחר.",
-      "service_hint_ap": "תורים, צילומים, שינויים, תשלומים. נשלח לכל מי שנבחר."
-    }
-  },
-  "notification_names": {
-    "project_reminder": "תזכורת לצילום",
-    "project_cancelled": "הצילום בוטל"
+    "shoots_hint": "כדי להוסיף %projects% %project:קודמים|קודמות%, יש להוסיף עמודה \"%project%\" עם שם %the_project% בכל שורה, ועמודה \"תאריך %the_project%\" אם יש תאריכים. כל לקוח יקבל %project% %project:אחד|אחת% בסטטוס „צולם”, בחבילה בשם הזה. הסטטוס יעבור ל„נמסר” כשמשתפים את הגלריה. לקוחות שכבר נמצאים במערכת לא יתווספו שוב. לא נשלח שום מייל."
   },
   "assistant": {
     "studio": {
-      "projects_none": "ל{{name}} אין צילומים.",
-      "projects_of": "הצילומים של {{name}}:",
-      "project": "צילום"
+      "gallery_sent": "הגלריה נשלחה ב-{{date}}",
+      "gallery_not_sent": "הגלריה עוד לא נשלחה"
     }
+  },
+  "email_texts": {
+    "hint_gallery_ready": "כתבו במילים שלכם. הפנייה בשם וכפתור הגלריה נוספים בשבילכם."
+  },
+  "notification_names": {
+    "gallery_ready": "הגלריה מוכנה"
   }
 }

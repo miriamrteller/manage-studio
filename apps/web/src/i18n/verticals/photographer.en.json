@@ -6,23 +6,23 @@
       "engagement_not_found": "We could not find your booking. Please check the link in your email or contact us.",
       "no_active_template": "No active contract found. Please contact us.",
       "already_signed_heading": "Contract already signed",
-      "already_signed_body": "Your contract is signed and your shoot is booked.",
-      "cancelled_heading": "Shoot cancelled",
-      "cancelled_body": "This shoot has been cancelled, so the contract can no longer be signed. Please contact us if you have any questions.",
+      "already_signed_body": "Your contract is signed and your %client_project% is booked.",
+      "cancelled_heading": "%client_Project% cancelled",
+      "cancelled_body": "This %client_project% has been cancelled, so the contract can no longer be signed. Please contact us if you have any questions.",
       "signed_heading": "Contract signed — thank you!",
-      "signed_body": "Your contract is signed and your shoot is booked. We're looking forward to working with you!",
+      "signed_body": "Your contract is signed and your %client_project% is booked. We're looking forward to working with you!",
       "browse_classes": "View packages",
       "sign_prompt": "Please read the contract carefully and sign below to confirm your booking."
     },
     "portal": {
-      "subtitle": "Your shoots, contract, payments and gallery in one place.",
+      "subtitle": "Your %client_projects%, contract, payments and gallery in one place.",
       "preferences": {
         "description": "Manage how you receive updates from us",
-        "notify_offering_cancellation": "Shoot or appointment changes and cancellations",
-        "notify_offering_cancellation_general": "Shoot or appointment changes and cancellations",
+        "notify_offering_cancellation": "%client_Project% or %client_appointment% changes and cancellations",
+        "notify_offering_cancellation_general": "%client_Project% or %client_appointment% changes and cancellations",
         "notify_announcements": "Studio news"
       },
-      "no_upcoming": "No shoots scheduled in the next 7 days."
+      "no_upcoming": "No %client_projects% scheduled in the next 7 days."
     },
     "waivers": {
       "title": "Contracts",
@@ -36,8 +36,8 @@
       "no_templates": "No contract templates yet. Create one to get started.",
       "no_evidence": "No signed contracts yet.",
       "no_evidence_filtered": "No contracts match the current filters.",
-      "v1_limit_note": "All packages share this contract template. Client name, shoot date, location, package and price are filled in from each shoot.",
-      "v1_limit_note_general": "All packages share this contract template. Client name, shoot date, location, package and price are filled in from each shoot.",
+      "v1_limit_note": "All packages share this contract template. Client name, %project% date, location, package and price are filled in from each %project%.",
+      "v1_limit_note_general": "All packages share this contract template. Client name, %project% date, location, package and price are filled in from each %project%.",
       "filter_student": "Client",
       "filter_class": "Package",
       "filter_term": "Period",
@@ -46,14 +46,18 @@
     },
     "admin": {
       "overview": {
-        "col_name": "Shoot",
+        "col_name": "%Project%",
         "manage_classes": "Manage packages",
-        "no_classes_today": "No shoots scheduled for today",
+        "no_classes_today": "No %projects% scheduled for today",
         "term_enrolments": "Bookings this period",
-        "todays_classes": "Today's shoots"
+        "todays_classes": "Today's %projects%"
       },
       "setup": {
         "description": "Manage packages, payment accounts and studio settings"
+      },
+      "needs_you": {
+        "galleries_to_send_one": "1 gallery to send",
+        "galleries_to_send_other": "{{count}} galleries to send"
       }
     },
     "billing": {
@@ -69,10 +73,7 @@
         "description": "Enquiries that haven't booked yet — weddings, events, portrait sessions, anything in the pipeline. Booked clients live under Clients.",
         "description_general": "Enquiries that haven't booked yet — weddings, events, portrait sessions, anything in the pipeline. Booked clients live under Clients.",
         "interest_placeholder": "e.g. wedding, family portrait session",
-        "interest_placeholder_general": "e.g. wedding, family portrait session",
-        "open_job": "Open shoot",
-        "shoot_request": "Shoot request: {{day}}",
-        "confirm_hint": "Books the shoot on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit."
+        "interest_placeholder_general": "e.g. wedding, family portrait session"
       },
       "inquire": {
         "message_placeholder": "e.g. a wedding in May, a family portrait session…"
@@ -82,30 +83,18 @@
       "account_search_placeholder": "Search by client name, contact name, or email",
       "class_label": "Package",
       "scope_all": "All clients",
-      "groups": {
-        "projects": "Shoots"
-      },
       "family_column": "Client",
-      "classes_column_general": "Shoots"
+      "classes_column_general": "%Projects%"
     },
     "people": {
       "description": "Manage your clients and their contact details.",
       "edit_title": "Edit client",
-      "empty_message": "Your clients appear here once you add a shoot or convert a lead.",
+      "empty_message": "Your clients appear here once you add %a_project% or convert a lead.",
       "empty_title": "No clients yet",
       "enrol_button": "Add client",
       "title": "Clients",
       "waiver_required": "You must accept the contract to continue.",
-      "waiver_status_label": "Contract",
-      "projects_section": "Shoots",
-      "new_project": "New shoot",
-      "no_projects": "No shoots yet.",
-      "delete_client": {
-        "shoots_too": "Their shoots and bookings are deleted too."
-      },
-      "past_projects_one": "Show 1 past shoot",
-      "past_projects_other": "Show {{count}} past shoots",
-      "all_projects": "Show all {{count}} shoots"
+      "waiver_status_label": "Contract"
     },
     "booking_flow": {
       "back_to_portal": "Back to my bookings",
@@ -114,99 +103,72 @@
     "students": {
       "title": "Clients",
       "description": "View and manage your clients. Expand a row for a quick summary, or click Details for full info.",
-      "classes_column": "Shoots",
-      "enrolments_section": "Shoots",
-      "no_enrolments": "No shoots yet",
-      "no_classes": "No shoots yet",
-      "enrol_button": "New shoot",
+      "classes_column": "%Projects%",
+      "enrolments_section": "%Projects%",
+      "no_enrolments": "No %projects% yet",
+      "no_classes": "No %projects% yet",
+      "enrol_button": "New %project%",
       "enrol_new_button": "Add client",
       "empty_title": "No clients found",
       "empty_message": "Add a client to get started, or adjust your filters.",
       "filter_by_enrolment_status": "Booking status",
-      "no_billing": "No billing account linked to any shoot"
+      "no_billing": "No billing account linked to any %project%"
     },
     "client_portal": {
-      "title": "My shoots",
-      "subtitle": "Your shoots, contract, payments and gallery in one place.",
-      "shoots_heading": "My shoots",
-      "no_shoots": "You don't have any shoots booked yet. We'll add your shoot here as soon as it's confirmed.",
-      "contract_cancelled": "Shoot cancelled"
+      "subtitle": "Your %client_projects%, contract, payments and gallery in one place.",
+      "no_shoots": "You don't have any %client_projects% booked yet. We'll add your %client_project% here as soon as it's confirmed.",
+      "gallery_heading": "Gallery",
+      "gallery_not_ready": "Your gallery will appear here once it's delivered."
     },
     "jobs": {
-      "title": "Shoots",
-      "subtitle": "Every enquiry and booked shoot, from first contact to delivered gallery.",
-      "new": "New shoot",
-      "empty_title": "No shoots yet",
-      "empty_message": "Create a shoot or convert a lead to get started.",
-      "payments": {
-        "form": {
-          "balanceDue": "Balance due (shoot date)"
-        }
-      },
-      "cancel": {
-        "button": "Cancel shoot",
-        "title": "Cancel this shoot?",
-        "confirm": "Cancel shoot",
-        "keep": "Keep shoot",
-        "done": "Shoot cancelled.",
-        "done_emailed": "Shoot cancelled. We emailed the client.",
-        "done_not_emailed": "Shoot cancelled, but the email to the client was not sent."
-      },
-      "back": "Back to shoots",
-      "not_found": "Shoot not found",
-      "payments_placeholder": "Payment requests for this shoot will appear here.",
-      "photo_shop": {
-        "filled_hint": "From the package and your Photo shop prices. You can change them for this shoot.",
-        "source": {
-          "title": "Where are this shoot's photos?",
-          "item": {
-            "photos": {
-              "fix_empty": "This gallery has no photos in SmugMug yet. Add the shoot's photos to it, then press Check again.",
-              "fix_videos_only": "This gallery only has videos. The shop sells photos, so add the shoot's photos to the gallery, then press Check again."
-            }
-          }
-        },
-        "photos": {
-          "hint": "Pick the shoot's photos. Your browser makes small watermarked copies before uploading, so your originals stay on your computer. Your client only sees these copies."
-        }
-      },
-      "status_auto_hint": "This moves on by itself: Shot the day after the shoot, and Delivered once your client has the photos. You can still change it.",
-      "no_projects": "No shoots yet",
+      "subtitle": "Every enquiry and booked %project%, from first contact to delivered gallery.",
+      "status_auto_hint": "This moves on by itself: Shot the day after the %project% date, and Delivered once your client has the photos. You can still change it.",
       "status_shot": "Shot",
-      "status_editing": "Editing"
-    },
-    "pay": {
-      "jobDate": "Shoot {{date}}"
+      "status_editing": "Editing",
+      "gallery": "Gallery",
+      "gallery_url": "Gallery link",
+      "open_gallery": "Open gallery",
+      "open_gallery_for": "Open the gallery for {{name}}",
+      "payments": {
+        "gallery": {
+          "title": "Gallery link",
+          "noUrl": "No gallery link yet. Paste it above; the client sees it once everything is paid.",
+          "releasedByAdmin": "Released manually — the client can open the gallery even with an outstanding balance.",
+          "allPaid": "All requests paid — the client can open the gallery."
+        }
+      },
+      "client_portal": {
+        "title": "Payments & gallery",
+        "openGallery": "Open your gallery",
+        "galleryLocked": "Your gallery will be available once all payments are completed."
+      },
+      "send_gallery": {
+        "button": "Send gallery",
+        "button_again": "Send gallery again",
+        "button_selected": "Send gallery to selected",
+        "hint": "Each client gets an email with one button to their gallery.",
+        "owing_one": "{{count}} of them still owes money. Sending opens the gallery for them too.",
+        "owing_other": "{{count}} of them still owe money. Sending opens the gallery for them too.",
+        "sent_single": "Sent. The client has the gallery email.",
+        "message_hint": "The email starts with \"Dear\" and the client's name, then your message and one button to their photo shop. It ends with \"We hope you love them.\" and your signature.",
+        "reason": {
+          "no_gallery": "no gallery or photo shop yet",
+          "already_sent": "already had the gallery email"
+        }
+      },
+      "galleries_to_send_only": "Showing only the galleries still to send."
     },
     "quotes": {
-      "description": "Priced proposals for leads and shoots. The client picks add-ons and accepts online; accepting books the shoot and creates the deposit and balance payment requests.",
-      "empty_message": "Create a quote from a lead or a shoot.",
-      "columns": {
-        "shoot_date": "Shoot date"
-      },
-      "fields": {
-        "shoot_date": "Shoot date"
-      },
-      "totals": {
-        "balance": "Balance (due on the shoot date)"
-      },
       "automatic": {
-        "shoot_reminder": "Shoot reminder",
-        "shoot_reminder_hint": "Two days before the shoot.",
-        "shoot_thank_you_hint": "The day after the shoot."
-      },
-      "errors": {
-        "no_source": "Open a quote from a lead or a shoot."
-      },
-      "accepted": {
-        "open_shoot": "Open the shoot"
+        "shoot_reminder_hint": "Two days before the %project%.",
+        "shoot_thank_you_hint": "The day after the %project%.",
+        "gallery_ready": "Gallery ready",
+        "gallery_ready_hint": "When you release the gallery.",
+        "review_request_hint": "Five days after you release the gallery. Asks the client for a review."
       }
     },
     "public_quote": {
-      "shoot_date": "Shoot date: {{date}}",
-      "errors": {
-        "shoot_cancelled": "This shoot was cancelled. Please get in touch."
-      }
+      "shoot_date": "%client_Project% date: {{date}}"
     }
   },
   "enrolment": {
@@ -233,21 +195,18 @@
     "payments": {
       "col_class": "Package",
       "col_class_general": "Package",
-      "col_engagement": "Shoot",
-      "col_engagement_general": "Shoot",
+      "col_engagement": "%Project%",
       "family_payment": "Client payment"
     },
     "charge_type": {
-      "initial": "Shoot payment",
-      "initial_general": "Shoot payment"
+      "initial": "%Project% payment"
     }
   },
   "nav": {
     "manage_classes": "Manage packages",
     "my_account": "My bookings",
-    "jobs": "Shoots",
     "hint": {
-      "photo_shop": "Sell each shoot’s photos to its client."
+      "projects": "Each %project% with its client, quote, contract, photos and payments."
     }
   },
   "scheduling": {
@@ -257,8 +216,10 @@
     },
     "book": {
       "photographer_note": "This studio doesn’t take online bookings. Send an enquiry instead and the photographer will reply with a quote.",
-      "request_title": "Request a shoot",
-      "request_message_placeholder": "For example where you would like the shoot, or a time that suits you."
+      "request_message_placeholder": "For example where you would like the %client_project%, or a time that suits you.",
+      "request_intro_generic": "Choose a package and a day. Nothing is charged now. The photographer will confirm the date and email you the details and how to pay.",
+      "request_sent_message_generic": "Thank you. Nothing has been charged. The photographer will confirm {{day}} and email you the details and how to pay.",
+      "request_message": "Anything the photographer should know (optional)"
     },
     "appointments": {
       "service": "Package"
@@ -269,11 +230,8 @@
       "compliance_description": "Manage contract templates and signed contracts.",
       "compliance_title": "Contracts"
     },
-    "photo_shop": {
-      "intro": "Suggested prices for each new shoot's photo shop. You can change them on any shoot."
-    },
     "class_discounts": {
-      "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, shoots, the photo shop and the clothes shop. The client sees each discount before paying."
+      "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, %projects%, the photo shop and the clothes shop. The client sees each discount before paying."
     }
   },
   "person_search": {
@@ -287,82 +245,22 @@
   "form": {
     "email_placeholder": "you@example.com"
   },
-  "errors": {
-    "server": {
-      "shoot_cancelled": "This shoot has been cancelled.",
-      "shoot_already_cancelled": "This shoot is already cancelled.",
-      "contract_no_pdf": "The signed contract has no PDF yet. The studio can create one from the shoot page.",
-      "cancel_shoot_failed": "We couldn't cancel the shoot. Please try again."
-    }
-  },
   "photo_shop_admin": {
-    "intro": "Each shoot's photos are sold privately to that shoot's own client, under \"My shoots\". Nobody else can see them.",
-    "overview": {
-      "private": "Add each shoot's photos on its shoot page. Its own prices and orders are there too.",
-      "shoots_link": "Go to Shoots"
-    },
-    "orders": {
-      "intro": "Every photo order from all your shoots, newest first. Open the shoot to send the photos or record a cash payment.",
-      "open": "Open shoot",
-      "shoot_unknown": "Shoot"
-    },
-    "preview": {
-      "intro": "Choose a shoot to see its photo shop exactly as that client sees it. You can pick photos and try the buttons; nothing is ordered or charged.",
-      "shoot": "Shoot",
-      "choose": "Choose a shoot",
-      "sample": "These are sample photos until you add this shoot's photos.",
-      "no_shop": "This shoot has no photos yet. Open the shoot and add photos in its Photo shop card."
-    }
+    "intro": "Each %client_project%'s photos are sold privately to that %client_project%'s own client, under \"My %client_projects%\". Nobody else can see them."
   },
   "clients_import": {
-    "field": {
-      "shoot_name": "Shoot name",
-      "shoot_date": "Shoot date"
-    },
-    "problem": {
-      "bad_shoot_date": "the shoot date couldn't be read or is in the future, so the shoot is added without it"
-    },
-    "button_shoots": "Import past shoots",
-    "shoots_hint": "To add past shoots, add a \"Shoot\" column with the shoot name on each row, and a \"Shoot date\" column if you have the dates. Each client gets one shoot, marked Shot, on your package with that name. It moves to Delivered once you share the gallery. Clients already here are not added again. Nothing is emailed.",
-    "default_shoot_name": "Shoot",
-    "already_clients_shoots_one": "{{count}} is already a client: not added again, but their shoot is",
-    "already_clients_shoots_other": "{{count}} are already clients: not added again, but their shoots are",
-    "preview_shoots_one": "{{count}} past shoot will be added. A client who already has it won't get it twice.",
-    "preview_shoots_other": "{{count}} past shoots will be added. A client who already has one won't get it twice.",
-    "import_button_shoots_one": "Add {{count}} past shoot",
-    "import_button_shoots_other": "Add {{count}} past shoots",
-    "done_shoots_one": "{{count}} past shoot added",
-    "done_shoots_other": "{{count}} past shoots added",
-    "preview_galleries_one": "{{found}} of {{count}} gallery name found in SmugMug. Each shoot gets its gallery straight after the import.",
-    "preview_galleries_other": "{{found}} of {{count}} gallery names found in SmugMug. Each shoot gets its gallery straight after the import.",
-    "galleries_not_connected": "SmugMug isn't connected, so the galleries can't be linked yet. The clients and shoots are still imported. Connect SmugMug in Settings, then import the same sheet again to link them.",
-    "galleries_unreadable": "We couldn't read your SmugMug galleries just now. The clients and shoots are still imported, and you can import the same sheet again later to link the galleries.",
-    "gallery_several": "\"{{name}}\": more than one SmugMug gallery has this name, so pick it on the shoot",
-    "done_galleries_already_one": "{{count}} shoot already had a gallery, left as it is",
-    "done_galleries_already_other": "{{count}} shoots already had a gallery, left as they are",
-    "done_galleries_not_found_one": "{{count}} gallery wasn't found: choose it on the shoot",
-    "done_galleries_not_found_other": "{{count}} galleries weren't found: choose them on the shoot",
-    "done_galleries_failed_one": "{{count}} gallery couldn't be linked: choose it on the shoot",
-    "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the shoot"
-  },
-  "email_texts": {
-    "hint_contract_link": "Write your own words. The greeting with their name, the shoot, the sign button and the link are added for you."
-  },
-  "legal": {
-    "blast": {
-      "service_hint_p": "Shoots, dates, payments. Sent to everyone selected.",
-      "service_hint_ap": "Appointments, shoots, changes, payments. Sent to everyone selected."
-    }
-  },
-  "notification_names": {
-    "project_reminder": "Shoot reminder",
-    "project_cancelled": "Shoot cancelled"
+    "shoots_hint": "To add past %projects%, add a \"%Project%\" column with the %project% name on each row, and a \"%Project% date\" column if you have the dates. Each client gets one %project%, marked Shot, on your package with that name. It moves to Delivered once you share the gallery. Clients already here are not added again. Nothing is emailed."
   },
   "assistant": {
     "studio": {
-      "projects_none": "{{name}} has no shoots.",
-      "projects_of": "{{name}}'s shoots:",
-      "project": "Shoot"
+      "gallery_sent": "gallery sent on {{date}}",
+      "gallery_not_sent": "gallery not sent yet"
     }
+  },
+  "email_texts": {
+    "hint_gallery_ready": "Write your own words. The greeting with their name and the Gallery button are added for you."
+  },
+  "notification_names": {
+    "gallery_ready": "Gallery ready"
   }
 }

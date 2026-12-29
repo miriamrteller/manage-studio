@@ -12,6 +12,7 @@
  *
  * Everything accept-waiver needs lives here so its own diff stays small.
  */
+import { studioWordsOf } from "../email-dist/config/studio-words.js";
 import { hmacSha256Hex, sha256Hex } from "../edge-runtime/hmac.ts";
 import type { JobContractContext } from "../job-contract.ts";
 import { canonicalJson, maskIdNumber, type SignerDetailsSnapshot } from "../email-dist/signerDetails.js";
@@ -164,6 +165,9 @@ export const NO_PDF: WaiverPdfArtifact = {
 export interface ContractPdfTenant {
   name: string;
   logo_url: string | null;
+  /** tenants.skin and tenants.labels: what the studio calls its work. */
+  skin?: string | null;
+  labels?: unknown;
 }
 
 export interface JobContractPdfInput {
@@ -230,6 +234,7 @@ export async function buildJobContractPdf(
   const logo = await deps.fetchLogo(input.tenant.logo_url);
   const bytes = await deps.render({
     language: input.language,
+    studioWords: studioWordsOf(input.tenant),
     business: { name: input.tenant.name, logo },
     title: input.template.name,
     templateVersion: input.template.version,

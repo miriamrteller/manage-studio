@@ -1,3 +1,4 @@
+import { studioWordsOf } from "./email-dist/config/studio-words.js";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { deleteEvent, getValidAccessToken, insertEvent, patchEventSummary } from "./google-calendar.ts";
 import { bookingCalendarTitle, bookingHoldsTime } from "./email-dist/bookingCalendar.js";
@@ -31,14 +32,14 @@ export async function syncBookingEventInsert(
     const [{ data: offering }, { data: person }, { data: tenant }] = await Promise.all([
       service.from("offerings").select("name").eq("id", eng.offering_id).maybeSingle(),
       service.from("people").select("name, email").eq("id", eng.person_id).maybeSingle(),
-      service.from("tenants").select("language_default").eq("id", tenantId).maybeSingle(),
+      service.from("tenants").select("language_default, skin, labels").eq("id", tenantId).maybeSingle(),
     ]);
     // The studio's own calendar: in the studio's language.
     const summary = bookingCalendarTitle(languageOf(tenant?.language_default as string | null), {
       offeringName: offering?.name as string | null,
       personName: person?.name as string | null,
       status: eng.status as string,
-    });
+    }, studioWordsOf(tenant));
 
     // Already in the calendar: keep its title true (e.g. "not paid yet" once it is paid).
     if (eng.google_event_id) {

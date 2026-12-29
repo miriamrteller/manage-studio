@@ -21,6 +21,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/en.json';
+import { GENERAL_WORDS, withStudioWords } from '@shared/config/studio-words';
 import baseline from './work-mode-wording-baseline.json';
 
 type Mode = 'classes' | 'appointments' | 'projects';
@@ -44,7 +45,8 @@ function flatten(obj: unknown, prefix = '', out: Record<string, string> = {}): R
   for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
     const key = prefix ? `${prefix}.${k}` : k;
     if (v && typeof v === 'object') flatten(v, key, out);
-    else if (typeof v === 'string') out[key] = v;
+    // %project% and %appointment% as a studio reads them (config/studio-words.ts).
+    else if (typeof v === 'string') out[key] = withStudioWords(v, GENERAL_WORDS, 'en');
   }
   return out;
 }

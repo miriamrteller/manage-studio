@@ -4512,7 +4512,7 @@ hello@opalswift.com
 [22]
 {
   "message": {
-    "en": "A quick reminder that your booking is in two days.",
+    "en": "A quick reminder that your shoot is in two days.",
     "he": "תזכורת קצרה: המועד שקבענו בעוד יומיים."
   },
   "signoff": {
@@ -4556,8 +4556,8 @@ hello@opalswift.com
 [26]
 {
   "message": {
-    "en": "Thank you for accepting the quote. Your booking is confirmed! Payment details will follow in a separate message.",
-    "he": "תודה שאישרת את הצעת המחיר. ההזמנה שלך אושרה! פרטי התשלום יישלחו בהודעה נפרדת."
+    "en": "Thank you for accepting the quote. Your shoot is confirmed! Payment details will follow in a separate message.",
+    "he": "תודה שאישרת את הצעת המחיר. הצילום שלך אושר! פרטי התשלום יישלחו בהודעה נפרדת."
   },
   "signoff": {
     "en": "",
@@ -4866,7 +4866,7 @@ hello@opalswift.com
 [22]
 {
   "message": {
-    "en": "A quick reminder that your booking is in two days.",
+    "en": "A quick reminder that your shoot is in two days.",
     "he": "תזכורת קצרה: המועד שקבענו בעוד יומיים."
   },
   "signoff": {
@@ -4910,8 +4910,8 @@ hello@opalswift.com
 [26]
 {
   "message": {
-    "en": "Thank you for accepting the quote. Your booking is confirmed! Payment details will follow in a separate message.",
-    "he": "תודה שאישרת את הצעת המחיר. ההזמנה שלך אושרה! פרטי התשלום יישלחו בהודעה נפרדת."
+    "en": "Thank you for accepting the quote. Your shoot is confirmed! Payment details will follow in a separate message.",
+    "he": "תודה שאישרת את הצעת המחיר. הצילום שלך אושר! פרטי התשלום יישלחו בהודעה נפרדת."
   },
   "signoff": {
     "en": "",

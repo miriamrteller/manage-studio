@@ -12,6 +12,7 @@ import heBase from '@/i18n/he.json';
 import enNoFamilies from '@/i18n/verticals/no-families.en.json';
 import heNoFamilies from '@/i18n/verticals/no-families.he.json';
 import enPhotographer from '@/i18n/verticals/photographer.en.json';
+import { GENERAL_WORDS, withStudioWords } from '@shared/config/studio-words';
 import i18n, { loadLanguages } from '@/i18n/i18n';
 
 // Each language loads on its own; these tests read both.
@@ -73,7 +74,7 @@ describe('overlayNamespaceFor with family accounts off', () => {
   it('keeps the vertical wording where both define a key', () => {
     const ns = overlayNamespaceFor('photographer', { familyAccounts: false })!;
     const t = i18n.getFixedT('en', ns);
-    expect(t('pages.people.empty_message')).toBe(photographer['pages.people.empty_message']);
+    expect(t('pages.people.empty_message')).toBe(withStudioWords(photographer['pages.people.empty_message'], GENERAL_WORDS, 'en'));
     expect(t('settings.offline_payments.title')).toBe(noFamilies.en['settings.offline_payments.title']);
     expect(t('pages.enrol_complete.go_to_dashboard')).toBe(base.en['pages.enrol_complete.go_to_dashboard']);
   });

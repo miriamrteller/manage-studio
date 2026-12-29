@@ -11,6 +11,7 @@
  * Notifications › Automatic emails, and uses the studio's own words when it saved some
  * (tenants.email_texts), else our standard words. Both reach a studio on its release day.
  */
+import { studioWordsOf } from "./email-dist/config/studio-words.js";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import {
   AUTOMATIC_EMAIL_TENANT_COLUMNS,
@@ -92,13 +93,13 @@ async function loadTenants(service: Service, ids: string[]): Promise<Map<string,
 
 /** The studio's words for this email in this language, else our standard words. */
 export function nudgeWords(
-  tenant: { name: string; email_texts: unknown },
+  tenant: { name: string; email_texts: unknown; skin?: string | null; labels?: unknown },
   key: typeof APPOINTMENT_REMINDER_KEY | typeof QUOTE_NUDGE_KEY,
   language: Language,
 ): { message: string; signoff: string } {
   const own = ownWordsFor(tenant.email_texts, key, language);
   return {
-    message: own.message || standardEmailWords(key, tenant.name).message[language],
+    message: own.message || standardEmailWords(key, tenant.name, studioWordsOf(tenant)).message[language],
     signoff: own.signoff,
   };
 }
@@ -185,7 +186,7 @@ export async function runAppointmentReminders(service: Service, now = new Date()
         tenant,
         key: APPOINTMENT_REMINDER_KEY,
         template: "shoot_reminder",
-        subject: copy(language, "appointment_reminder.subject", { studio: tenant.name }),
+        subject: copy(language, "appointment_reminder.subject", { studio: tenant.name }, studioWordsOf(tenant)),
         words: nudgeWords(tenant, APPOINTMENT_REMINDER_KEY, language),
         engagementId: row.engagement_id,
         to: row.recipient_email,

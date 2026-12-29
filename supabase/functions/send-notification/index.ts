@@ -1,3 +1,5 @@
+import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
+import { isPhotographerEmailKey } from "../_shared/photographer-emails/render.ts";
 import { applyBlastSelection, validPersonIds } from "./blast-selection.ts";
 import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { senderCopyAddress, senderCopyNote } from "./sender-copy.ts";
@@ -276,6 +278,11 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
                   accent_color: tenant.accent_color,
                 },
                 stringOverrides: overrides,
+                // Quotes and the other project emails: the studio's own word for its work.
+                vertical: isPhotographerEmailKey(payload.templateName)
+                  ? (tenantConfig as { skin?: string | null } | null)?.skin ?? null
+                  : null,
+                studioWords: studioWordsOf(tenantConfig as { skin?: unknown; labels?: unknown } | null),
                 variables,
               },
             });

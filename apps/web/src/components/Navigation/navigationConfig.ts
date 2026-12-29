@@ -853,8 +853,7 @@ export function subPageOwner(pathname: string): string | null {
  * The one line under an area's tabs saying what the open page is for (owner, 13 Nov 2026:
  * "very clear as to what each thing is"). Returns the key under nav.hint, or null.
  */
-export function navHintKey(item: NavItem, vertical?: string | null): string | null {
-  if (item.path === '/admin/projects' && vertical === 'photographer') return 'nav.hint.shoots';
+export function navHintKey(item: NavItem): string | null {
   if (item.path.startsWith(`${SETTINGS_PATH}?tab=`)) return `nav.hint.settings_${item.path.split('=')[1]}`;
   if (item.path === SETTINGS_PATH) {
     return item.labelKey === 'settings.tabs.overview' ? 'nav.hint.settings_overview' : `nav.hint.settings_${SETTINGS_TAB_IDS[0]}`;

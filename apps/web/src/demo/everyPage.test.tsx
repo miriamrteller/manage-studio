@@ -15,7 +15,8 @@ const SEEDS: Record<string, () => Promise<unknown>> = {
   therapist: () => import('./therapist/seed'),
   trainer: () => import('./trainer/seed'),
 };
-const BROKEN = /Something went wrong/;
+/** An error, or a place for the studio's word (%project%) that nothing filled in. */
+const BROKEN = /Something went wrong|%[a-z_]*(project|appointment)/i;
 /** Words nobody wrote: the page shows their key ("pages.notifications.family_column", seen 29 Dec 2026). */
 const BARE_KEY = /(?:(?:pages|form|settings|enrolment)\.[a-z0-9_]+|common|nav|teachers|errors)\.[a-z0-9]*[a-z0-9_]+/;
 

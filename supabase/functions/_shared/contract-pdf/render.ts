@@ -8,6 +8,7 @@
  * without the glyphs. Everything is embedded; the function has no file system
  * and no network dependency at render time.
  */
+import { GENERAL_WORDS, type StudioWords, withStudioWordsIn } from "../email-dist/config/studio-words.js";
 import { PDFDocument, type PDFFont, type PDFImage, type PDFPage, PDFString, rgb } from "npm:pdf-lib@1.17.1";
 import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
 import { ALEF_BOLD_BASE64, ALEF_REGULAR_BASE64 } from "./alef-font-data.ts";
@@ -35,6 +36,8 @@ export interface ContractPdfLogo {
 
 export interface ContractPdfInput {
   language: Language;
+  /** What the studio calls its work (studioWordsOf). */
+  studioWords?: StudioWords;
   business: { name: string; logo?: ContractPdfLogo | null };
   /** Contract title (the consent template name). */
   title: string;
@@ -76,9 +79,9 @@ export interface ContractPdfInput {
 
 const STRINGS: Record<Language, Record<string, string>> = {
   en: {
-    details: "Shoot details",
+    details: "%Project% details",
     client: "Client",
-    shoot_date: "Shoot date",
+    shoot_date: "%Project% date",
     package: "Package",
     location: "Location",
     price: "Price",
@@ -108,9 +111,9 @@ const STRINGS: Record<Language, Record<string, string>> = {
     generated_after_note: "This PDF was produced from the sealed wording after signing; its own hash is not part of the sealed record.",
   },
   he: {
-    details: "פרטי הצילום",
+    details: "פרטי %the_project%",
     client: "לקוח/ה",
-    shoot_date: "תאריך הצילום",
+    shoot_date: "תאריך %the_project%",
     package: "חבילה",
     location: "מיקום",
     price: "מחיר",
@@ -324,7 +327,7 @@ async function embedLogo(doc: PDFDocument, logo: ContractPdfLogo | null | undefi
 export async function renderContractPdf(input: ContractPdfInput): Promise<Uint8Array> {
   const language = languageOf(input.language);
   const direction: Direction = directionOf(language);
-  const s = STRINGS[language];
+  const s = withStudioWordsIn(STRINGS[language], input.studioWords ?? GENERAL_WORDS, language);
 
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
