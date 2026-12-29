@@ -25,6 +25,8 @@ export const CLIENT_LIST_KEYS = [
   queryKeys.studentsListContactPrefs,
   queryKeys.studentsListFamilies,
   queryKeys.studentsListEnrolments,
+  // The set-up checklist ticks "Bring in your clients and payments" from them.
+  queryKeys.setupGuideFacts,
 ] as const;
 
 /** Refreshes every list of the studio's clients (see CLIENT_LIST_KEYS). */

@@ -249,14 +249,14 @@ describe('menu per vertical', () => {
 
   const settingsTabs = [
     '/admin/settings', '/admin/settings?tab=profile', '/admin/settings?tab=business',
-    '/admin/settings?tab=features', '/admin/settings?tab=locale', '/admin/settings?tab=payment',
+    '/admin/settings?tab=features', '/admin/import?from=settings', '/admin/settings?tab=locale', '/admin/settings?tab=payment',
     '/admin/settings?tab=invoicing', '/admin/settings?tab=legal', '/admin/settings?tab=security',
   ];
   // Daily pages first, set-once pages last (owner, 26 Dec 2026).
   const finance = [
     '/admin/finance', '/admin/finance/owed', '/admin/finance/payments', '/admin/finance/expenses', '/admin/finance/discounts',
-    // The Import page, a tab of Clients and of Finance (owner, 27 Dec 2026); the money import stays.
-    '/admin/import?kind=money', '/admin/finance/import', '/admin/finance/expenses/categories', '/admin/finance/accounts',
+    // The Import page, a tab of Clients and of Finance (owner, 27 Dec 2026): the only import tab.
+    '/admin/import?kind=money', '/admin/finance/expenses/categories', '/admin/finance/accounts',
   ];
   const bookings = ['/admin/bookings/packages', '/admin/bookings/diary'];
 

@@ -25,7 +25,11 @@ import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { formatCalendarDay, formatCurrency, formatDate, localeFor } from '@shared/format';
 import {
   firstPaymentAgorot,
+  FOUNDING_ANNUAL_AGOROT,
+  FOUNDING_ANNUAL_PER_MONTH_AGOROT,
   joiningPriceRuns,
+  launchOfferOverrideAgorot,
+  savedPlanCharge,
   PLAN_INTERVALS,
   PLAN_PRICE_AGOROT,
   PLAN_YEARLY_PER_MONTH_AGOROT,
@@ -157,7 +161,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
     queryFn: fetchMyPrivateOffer,
   });
   const held = privateOffer.data ?? null;
-  // The joining price (owner, 26 Dec 2026): monthly only, the same amount the "Pay" handler charges.
+  // The January launch offer: monthly for 3 months, or founding annual. Same amount "Pay" charges.
   const joining = studioJoiningPrice({
     today: studioDate(),
     trialEndsAt: s?.trial_ends_at ?? null,
@@ -168,7 +172,8 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   });
   const offer = held && joining?.monthlyAgorot === held.monthly_agorot ? held : null;
   const [privateSetup, setPrivateSetup] = useState(false);
-  const interval: PlanInterval = joining ? 'month' : chosen;
+  // A private offer is monthly only; the public launch offer has a yearly price too.
+  const interval: PlanInterval = offer ? 'month' : chosen;
   const [help, setHelp] = useState<HelpChoiceValue>({ kind: 'none', parts: [] });
   const withPrivateSetup = privateSetup && offer?.setup_agorot != null;
   const withSetup = help.kind === 'full' || withPrivateSetup;
@@ -176,7 +181,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   const [error, setError] = useState<string | null>(null);
 
   const trialEnds = s?.trial_ends_at && Date.parse(s.trial_ends_at) > Date.now() ? s.trial_ends_at : null;
-  const override = joining?.monthlyAgorot ?? (s?.joining_price_until ? null : s?.monthly_amount_agorot ?? null);
+  const override = launchOfferOverrideAgorot(interval, joining) ?? (s?.joining_price_until ? null : s?.monthly_amount_agorot ?? null);
   const pay = firstPaymentAgorot(interval, withSetup, {
     overrideAgorot: override,
     helpParts,
@@ -207,14 +212,14 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   return (
     <>
       {trialEnds && <p className="text-sm">{t('settings.platform_plan.trial_until', { date: f.moment(trialEnds) })}</p>}
-      {joining ? (
+      {offer ? (
         <div className="space-y-1">
-          <p><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t(offer ? 'settings.platform_plan.private_tag' : 'settings.platform_plan.joining_tag')}</span></p>
+          <p><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t('settings.platform_plan.private_tag')}</span></p>
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.joining_normal', { price: f.money(PLAN_PRICE_AGOROT.month) })}</p>
-          <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(joining.monthlyAgorot) })}</p>
-          <p className="text-sm">{t('settings.platform_plan.joining_first_months')}</p>
+          <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(offer.monthly_agorot) })}</p>
+          <p className="text-sm">{t('settings.platform_plan.private_first_months')}</p>
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
-          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.joining_after')}</p>
+          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.private_after')}</p>
         </div>
       ) : (<>
       <div role="group" aria-label={t('settings.platform_plan.billing')} className="inline-flex rounded-full border border-gray-300 p-1">
@@ -230,7 +235,28 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
           </button>
         ))}
       </div>
-      {interval === 'year' ? (
+      {joining ? (
+        <div className="space-y-1">
+          <p><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t(interval === 'year' ? 'settings.platform_plan.founding_tag' : 'settings.platform_plan.joining_tag')}</span></p>
+          {interval === 'year' ? (
+            <>
+              <p className="text-sm text-muted-foreground">{t('settings.platform_plan.founding_normal', { price: f.money(PLAN_PRICE_AGOROT.year) })}</p>
+              <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(FOUNDING_ANNUAL_PER_MONTH_AGOROT) })}</p>
+              <p className="text-sm">{t('settings.platform_plan.founding_first_year', { total: f.money(FOUNDING_ANNUAL_AGOROT) })}</p>
+              <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
+              <p className="text-sm text-muted-foreground">{t('settings.platform_plan.founding_after', { price: f.money(PLAN_PRICE_AGOROT.year) })}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">{t('settings.platform_plan.joining_normal', { price: f.money(PLAN_PRICE_AGOROT.month) })}</p>
+              <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(joining.monthlyAgorot) })}</p>
+              <p className="text-sm">{t('settings.platform_plan.joining_first_months')}</p>
+              <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
+              <p className="text-sm text-muted-foreground">{t('settings.platform_plan.joining_after')}</p>
+            </>
+          )}
+        </div>
+      ) : interval === 'year' ? (
         <div className="space-y-1">
           <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(PLAN_YEARLY_PER_MONTH_AGOROT) })}</p>
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.billed_yearly', { total: f.money(PLAN_PRICE_AGOROT.year) })}</p>
@@ -319,8 +345,15 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
     onError,
   });
 
-  const next = planPaymentAgorot(nextInterval, { overrideAgorot: s.monthly_amount_agorot });
-  // A joining price still running: monthly only, and the day it ends (owner, 26 Dec 2026).
+  const nextChargeDay = s.next_charge_on ? s.next_charge_on.slice(0, 10) : studioDate();
+  const nextPlan = savedPlanCharge({
+    billingInterval: s.billing_interval === 'year' ? 'year' : 'month',
+    pendingInterval: s.pending_interval ?? null,
+    monthlyAmountAgorot: s.monthly_amount_agorot,
+    joiningPriceUntil: s.joining_price_until ?? null,
+  }, nextChargeDay);
+  const next = planPaymentAgorot(nextPlan.interval, { overrideAgorot: nextPlan.overrideAgorot });
+  // A launch offer still running: the day it ends, then the normal price.
   const joiningUntil = joiningPriceRuns(s.joining_price_until, studioDate()) ? s.joining_price_until as string : null;
   const cancelled = !!s.cancel_at_period_end;
   const nextDay = s.next_charge_on ? f.day(s.next_charge_on) : null;
@@ -338,7 +371,9 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
       {!cancelled && <p className="text-sm text-muted-foreground">{t(`settings.platform_plan.renews_${nextInterval}`)}</p>}
       {joiningUntil && (
         <p className="text-sm text-muted-foreground">
-          {t('settings.platform_plan.joining_until', { date: f.day(joiningUntil), price: f.money(PLAN_PRICE_AGOROT.month) })}
+          {interval === 'year'
+            ? t('settings.platform_plan.founding_until', { date: f.day(joiningUntil), price: f.money(PLAN_PRICE_AGOROT.year) })
+            : t('settings.platform_plan.joining_until', { date: f.day(joiningUntil), price: f.money(PLAN_PRICE_AGOROT.month) })}
         </p>
       )}
       {!cancelled && nextInterval === 'year' && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.no_refund_year')}</p>}

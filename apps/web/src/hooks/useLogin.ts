@@ -19,6 +19,7 @@ import { useCaptcha, type Captcha } from '@/components/captcha/useCaptcha';
 import { loginOtpOptions } from '@/lib/loginOtpOptions';
 import { isPlatformAppHost, resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { goToOwnStudioIfElsewhere } from '@/lib/ownStudio';
+import { clearSignInOffNotice } from '@/lib/signInOff';
 import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 import { askForOwnStudioLinkOnAppAddress, studioSignInEmail } from '@/lib/studioAuthEmail';
 
@@ -110,6 +111,10 @@ export function useLogin(
         type: 'error',
         text: t('pages.login.wrong_studio'),
       });
+    }
+    if (outcome === 'sign_in_off') {
+      clearSignInOffNotice();
+      setMessage({ type: 'error', text: t('pages.login.sign_in_off') });
     }
     return outcome === 'here';
   };

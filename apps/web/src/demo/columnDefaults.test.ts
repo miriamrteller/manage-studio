@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FakeSupabaseClient } from './fakeSupabase';
-import { COLUMN_DEFAULTS, hooks } from './extensions';
+import { hooks } from './extensions';
+import { TABLE_DEFAULTS } from './tableDefaults.generated';
 
 const MIGRATIONS = join(__dirname, '../../../../supabase/migrations');
 
@@ -38,13 +39,14 @@ describe('example studio inserts get the database’s column defaults', () => {
   });
 
   it('only fills in columns the migrations default', () => {
-    expect(Object.keys(COLUMN_DEFAULTS.offerings)).toContain('offering_type');
+    expect(Object.keys(TABLE_DEFAULTS.offerings)).toContain('offering_type');
   });
 
   // Bug, 28 Dec 2026: a service added and paid for in an example studio said "Awaiting form",
   // because forms became off by default in the database (20261111113000) but not here.
   it('has the same defaults as the database after every migration', () => {
-    for (const [column, value] of Object.entries(COLUMN_DEFAULTS.offerings)) {
+    for (const [column, value] of Object.entries(TABLE_DEFAULTS.offerings)) {
+      if (value === null) continue;
       expect(databaseDefault(column), column).toBe(String(value));
     }
   });

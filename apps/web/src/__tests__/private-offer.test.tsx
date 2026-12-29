@@ -30,6 +30,7 @@ import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { forgetPrivateCode, rememberAccountPrivateCode, rememberedPrivateCode, rememberPrivateCode } from '@/features/self-serve/privateOfferCode';
 import { newPrivateCode, parsePrivateCode, PLAN_PRICE_AGOROT, savedPlanCharge, studioJoiningPrice } from '@shared/platformPlan';
 import { processPlatformBillingIpn, startPlatformCardSetup } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing';
+import { trialEmail } from '../../../../supabase/functions/_shared/platform-trial-emails';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 
 const OFFER = { monthly_agorot: 5_100, setup_agorot: 6_100 };
@@ -101,8 +102,8 @@ describe('the price', () => {
   const s = { today: '2026-12-29', trialEndsAt: '2027-01-10T10:00:00Z', hadPlanBefore: false, monthlyAmountAgorot: null, joiningPriceUntil: null };
   it('beats the joining price, for a first plan only, and never raises it', () => {
     expect(studioJoiningPrice({ ...s, privateMonthlyAgorot: 5_100 }, { live: true })?.monthlyAgorot).toBe(5_100);
-    expect(studioJoiningPrice({ ...s, privateMonthlyAgorot: 5_100, hadPlanBefore: true }, { live: true })?.monthlyAgorot).toBe(9_900);
-    expect(studioJoiningPrice({ ...s, privateMonthlyAgorot: 12_000 }, { live: true })?.monthlyAgorot).toBe(9_900);
+    expect(studioJoiningPrice({ ...s, privateMonthlyAgorot: 5_100, hadPlanBefore: true }, { live: true })?.monthlyAgorot).toBe(14_900);
+    expect(studioJoiningPrice({ ...s, privateMonthlyAgorot: 16_000 }, { live: true })?.monthlyAgorot).toBe(14_900);
     // Still held when the studio pays after the last joining price has ended.
     expect(studioJoiningPrice({ ...s, today: '2027-05-01', trialEndsAt: null, privateMonthlyAgorot: 5_100 }, { live: true })?.monthlyAgorot).toBe(5_100);
   });
@@ -114,13 +115,13 @@ describe('sign-up page', () => {
     rememberPrivateCode('?offer=STREET-AB12');
     const { container } = show(<TrialPriceNote />);
     await waitFor(() => expect(container.textContent).toMatch(/₪51 a month for your first 12 months.*₪229.*₪61/));
-    expect(container.textContent).not.toMatch(/₪99/);
+    expect(container.textContent).not.toMatch(/₪149|₪1,788/);
   });
 
   it('says so when the offer has ended, and shows the public price', async () => {
     rememberPrivateCode('?offer=STREET-AB12');
     const { container } = show(<TrialPriceNote />);
-    await waitFor(() => expect(container.textContent).toMatch(/has ended.*₪99/));
+    await waitFor(() => expect(container.textContent).toMatch(/has ended.*₪149.*₪1,788/));
   });
 });
 
@@ -135,6 +136,24 @@ describe('plan page', () => {
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { interval: 'month', with_setup: true, help_parts: [] } }));
   });
 
+  it('names the private price’s own 12 months, with no yearly choice and no public offer beside it', async () => {
+    h.offer = OFFER;
+    const { container } = show(<PlatformPlanSection />);
+    await screen.findByText('Founder price');
+    expect(container.textContent).toContain('for your first 12 months');
+    expect(container.textContent).not.toMatch(/3 months|₪149|₪1,788/);
+    expect(screen.queryByRole('button', { name: 'Yearly' })).toBeNull();
+  });
+
+  it('a studio without a code sees the public launch prices', async () => {
+    const { container } = show(<PlatformPlanSection />);
+    expect(await screen.findByRole('button', { name: 'I have a code' })).toBeInTheDocument();
+    expect(container.textContent).toMatch(/₪149.*₪1,788/);
+    fireEvent.click(screen.getByRole('button', { name: 'Monthly' }));
+    expect(container.textContent).toMatch(/₪149.*for your first 3 months/);
+    expect(container.textContent).not.toMatch(/₪99(?!\d)/);
+  });
+
   it('takes a typed code, and explains one that doesn’t work', async () => {
     h.claim = 'ended';
     show(<PlatformPlanSection />);
@@ -146,6 +165,19 @@ describe('plan page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Use code' }));
     expect(await screen.findByText('Founder price')).toBeInTheDocument();
     expect(h.rpc).toHaveBeenCalledWith('claim_private_offer', { p_code: 'STREET-AB12' });
+  });
+});
+
+describe('trial-ending email', () => {
+  it('names the private price and its 12 months, not the public launch offer', () => {
+    for (const language of ['en', 'he'] as const) {
+      const { html } = trialEmail({
+        stage: 'before', language, studioName: 'Lens Studio', trialEndsAt: '2027-01-10T10:00:00Z', planUrl: 'https://x',
+        price: { ownOverride: null, joiningAgorot: 5_100, offer: OFFER },
+      });
+      expect(html).toMatch(/51[^\d].*12.*229/);
+      expect(html).not.toMatch(/149|1,788/);
+    }
   });
 });
 
@@ -174,7 +206,7 @@ describe('what is charged', () => {
   it('without a code, asking for the call adds nothing', async () => {
     const { db, client } = seed(null);
     await start(client, new MockTakbullApi(), { withPrivateSetup: true });
-    expect(db.tables.platform_payments[0]).toMatchObject({ amount_agorot: 9_900, setup_agorot: 0, private_offer: false });
+    expect(db.tables.platform_payments[0]).toMatchObject({ amount_agorot: 178_800, setup_agorot: 0, private_offer: false, billing_interval: 'year' });
   });
 
   it('once paid, the price is kept for 12 payments and the 13th is the normal price', async () => {

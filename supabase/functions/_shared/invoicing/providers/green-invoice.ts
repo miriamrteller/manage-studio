@@ -11,6 +11,7 @@ import { InvoicingProviderError } from "../types.ts";
 import { giDocumentType, giPaymentRows } from "./green-invoice-document.ts";
 import { documentKindFromGreenInvoiceType } from "../../email-dist/documentKind.js";
 import { minorToMajor } from "../../email-dist/money.js";
+import { isManualPaymentMethod } from "../../email-dist/paymentMethods.js";
 
 const TokenResponseSchema = z.object({
   token: z.string(),
@@ -26,6 +27,21 @@ const DocumentResponseSchema = z.object({
 
 function apiBase(): string {
   return Deno.env.get("GREEN_INVOICE_API_BASE") ?? "https://api.greeninvoice.co.il/api/v1";
+}
+
+/**
+ * Pure: who Green Invoice emails the document to. An address on the document is an address it
+ * is sent to, so it goes only on documents the app doesn't email itself (card payments and
+ * refunds). The receipt for money recorded by hand is emailed by the app, when the studio sends
+ * it; and a client with "No receipts or sign-in" is never emailed.
+ */
+export function greenInvoiceEmails(
+  input: Pick<CanonicalDocumentInput, "payer" | "paymentMethod" | "documentKind">,
+): string[] {
+  const email = input.payer.email?.trim();
+  const appSendsIt = input.documentKind === "sale" && isManualPaymentMethod(input.paymentMethod);
+  if (!email || input.payer.noReceipts || appSendsIt) return [];
+  return [email];
 }
 
 export class GreenInvoiceProvider implements InvoicingProvider {
@@ -63,7 +79,7 @@ export class GreenInvoiceProvider implements InvoicingProvider {
       ],
       client: {
         name: input.payer.name,
-        emails: input.payer.email ? [input.payer.email] : [],
+        emails: greenInvoiceEmails(input),
         ...(input.buyer?.businessTaxId
           ? { taxId: input.buyer.businessTaxId, add: true, self: false }
           : {}),

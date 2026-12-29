@@ -194,7 +194,7 @@ export function pagesFor(skin: string, menu: MenuPage[] | null | undefined, open
 const HOME_PATH = "/admin";
 
 /**
- * The menu name of the page a sub-page is opened from (/admin/people/import → Students), or
+ * The menu name of the page a sub-page is opened from (/admin/people/families → Students), or
  * undefined. Home is never a parent: a page that is not in the menu and not under a menu
  * area (once, Notifications at /admin/notifications) is left out rather than named "Home",
  * which sent people to the Home page to look for it.

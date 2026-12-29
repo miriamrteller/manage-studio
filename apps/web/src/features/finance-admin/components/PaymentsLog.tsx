@@ -3,7 +3,7 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
-import { useImportPath } from '@/lib/importPath';
+import { importPath } from '@/lib/importPath';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -92,7 +92,6 @@ export function PaymentsLog() {
   };
 
   const navigate = useNavigate();
-  const importPath = useImportPath();
   const importHere = useIsReleased()('easy_to_find');
 
   // To do (owner, 28 Dec 2026): who needs a receipt, and money still to record. The tab is in

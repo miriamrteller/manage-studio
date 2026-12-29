@@ -5,6 +5,7 @@
 
 export type SetupRowId =
   | 'branding'
+  | 'import'
   | 'levels'
   | 'season'
   | 'classes'
@@ -20,6 +21,10 @@ export type SetupRowId =
 /** What we know about the studio right now (from real data). */
 export interface SetupFacts {
   hasLogo: boolean;
+  /** Clients the studio has, however they got there. */
+  clients: number;
+  /** Payment and expense sheets brought in (not undone). */
+  moneyImports: number;
   levels: number;
   seasons: number;
   /** Active classes (dance) or active packages/services (everything else). */
@@ -41,6 +46,8 @@ export interface SetupFacts {
 
 export const EMPTY_FACTS: SetupFacts = {
   hasLogo: false,
+  clients: 0,
+  moneyImports: 0,
   levels: 0,
   seasons: 0,
   offerings: 0,
@@ -72,6 +79,8 @@ export function isRowDone(id: SetupRowId, f: SetupFacts): boolean {
   switch (id) {
     case 'branding':
       return f.hasLogo;
+    case 'import':
+      return f.clients > 0 || f.moneyImports > 0;
     case 'levels':
       return f.levels > 0;
     case 'season':
@@ -107,7 +116,9 @@ export interface SetupModes {
  * with Classes, packages and the first quote only with Projects, services with Appointments.
  */
 export function rowsForModes(modes: SetupModes): SetupRowId[] {
-  const rows: SetupRowId[] = ['branding'];
+  // What the studio already has comes in early, for every way of working (owner, 28 Dec 2026).
+  // A studio starting fresh presses Skip; one that already has clients sees it ticked.
+  const rows: SetupRowId[] = ['branding', 'import'];
   if (modes.classes) rows.push('levels', 'season', 'classes');
   // A class studio's classes already count as what it offers; services get their own row only without classes.
   if (modes.projects) rows.push('packages');

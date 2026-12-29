@@ -62,6 +62,12 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
     this.filters.push((r) => r[col] === v);
     return this;
   }
+  /** Case-insensitive match of the whole value (callers escape their wildcards). */
+  ilike(col: string, v: string) {
+    const want = v.replace(/\\(.)/g, '$1').toLowerCase();
+    this.filters.push((r) => String(r[col] ?? '').toLowerCase() === want);
+    return this;
+  }
   neq(col: string, v: unknown) {
     this.filters.push((r) => r[col] !== v);
     return this;

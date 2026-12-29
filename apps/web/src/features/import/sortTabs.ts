@@ -1,4 +1,5 @@
 import { cellText, findHeaderRow, guessColumns, headerNames, looksLikeClientList } from '@/features/finance-admin/import/importRows';
+import type { SavedTabMappings } from '@/features/saved-sheets/savedSheetsService';
 import type { SheetData } from '@/features/finance-admin/import/readSpreadsheet';
 
 /** Where a tab of a sheet goes. 'skip' only when the studio picks it. */
@@ -24,6 +25,14 @@ export function sortTabs(sheets: readonly SheetData[]): SortedTab[] {
     const width = sheet.rows.reduce((w, r) => Math.max(w, r.length), 0);
     const columns = guessColumns(headerNames(sheet.rows[hRow] ?? [], width));
     return [{ name: sheet.name, rows, kind: looksLikeClientList(columns) ? 'clients' : 'money' }];
+  });
+}
+
+/** Import again: each tab goes where it went last time; a tab not imported then keeps today's guess. */
+export function sortedAsLastTime(tabs: readonly SortedTab[], last: SavedTabMappings | undefined): SortedTab[] {
+  return tabs.map((tab) => {
+    const kind = last?.[tab.name]?.kind;
+    return kind === 'clients' || kind === 'money' ? { ...tab, kind } : tab;
   });
 }
 

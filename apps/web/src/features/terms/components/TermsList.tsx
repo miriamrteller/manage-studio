@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
-import { FilterMultiSelect, ListSearchInput, SortableHeader, type FilterOption } from '@/components/shared/table';
+import { PhoneList, FilterMultiSelect, ListSearchInput, SortableHeader, type FilterOption } from '@/components/shared/table';
 import { useSortState } from '@/hooks/useSortState';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
 import { useTerms } from '../hooks/useTerms';
@@ -157,7 +157,7 @@ export const TermsList = () => {
 
       {/* Table */}
       {termsData.terms.length > 0 && (
-        <div className="card overflow-x-auto">
+        <PhoneList>
           <table className="w-full text-sm">
             <thead className="border-b" style={{ borderColor: 'var(--color-border-default)' }}>
               <tr>
@@ -189,7 +189,7 @@ export const TermsList = () => {
                   currentOrder={sortOrder}
                   onSort={handleSort}
                 />
-                <th className="px-4 py-3 text-center font-medium">
+                <th data-phone="actions" className="px-4 py-3 text-center font-medium">
                   {t('common.actions')}
                 </th>
               </tr>
@@ -243,7 +243,7 @@ export const TermsList = () => {
               ))}
             </tbody>
           </table>
-        </div>
+        </PhoneList>
       )}
 
       {/* Pagination */}

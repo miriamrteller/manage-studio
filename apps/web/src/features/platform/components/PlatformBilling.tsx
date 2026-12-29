@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
@@ -353,7 +354,7 @@ function StudiosBilling() {
       <h2 id="studios-billing-title" className="text-lg font-semibold">{t('platform_billing.studios_title')}</h2>
       {rows.isError && <p role="alert" className="text-sm text-destructive">{t('platform_billing.load_failed')}</p>}
       {rows.data && (
-        <div className="overflow-x-auto">
+        <PhoneList className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-start border-b border-border">
@@ -390,7 +391,7 @@ function StudiosBilling() {
               ))}
             </tbody>
           </table>
-        </div>
+        </PhoneList>
       )}
     </section>
   );

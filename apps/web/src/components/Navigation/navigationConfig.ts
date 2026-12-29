@@ -14,7 +14,7 @@ export {
 } from '@/lib/tenantProviderRouting';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 import { YOUR_COLUMNS_PATH } from '@/features/own-columns/yourColumnsPath';
-import { IMPORT_PAGE_PATH } from '@/lib/importPath';
+import { IMPORT_FROM_SETTINGS_PATH, importPath } from '@/lib/importPath';
 
 /**
  * Navigation Configuration
@@ -138,13 +138,16 @@ export const SETTINGS_PATH = '/admin/settings';
 export const TIDY_MENUS_RELEASE = 'tidy_menus';
 
 /**
- * "All settings" (owner, 26 Dec 2026): the tabs in four groups, each group's tabs side by side.
+ * "All settings" (owner, 26 Dec 2026): the tabs in groups, each group's tabs side by side.
  * The overview page (SettingsOverview) shows the same groups, so the two always match.
- * 'waivers' is Forms to sign and 'your_columns' Your columns (their own pages, SETTINGS_PAGE_PATHS);
+ * 'waivers' is Forms to sign, 'import' the Import page and 'your_columns' Your columns (their own
+ * pages, SETTINGS_PAGE_PATHS);
  * 'plan' is Your plan.
  */
 export const SETTINGS_GROUPS = [
-  { id: 'business', tabs: ['profile', 'business', 'branding', 'locale', 'features', 'your_columns'] },
+  { id: 'business', tabs: ['profile', 'business', 'branding', 'locale', 'features'] },
+  // What the studio brings in from its own sheets (owner, 28 Dec 2026: import belongs in Settings too).
+  { id: 'data', tabs: ['import', 'your_columns'] },
   { id: 'paid', tabs: ['plan', 'payment', 'invoicing'] },
   { id: 'forms', tabs: ['waivers', 'legal'] },
   { id: 'signin', tabs: ['security'] },
@@ -155,6 +158,7 @@ export const WAIVERS_PATH = '/admin/settings/waivers';
 /** Settings tabs that are pages of their own; every other tab is /admin/settings?tab=<id>. */
 export const SETTINGS_PAGE_PATHS: Readonly<Record<string, string>> = {
   waivers: WAIVERS_PATH,
+  import: IMPORT_FROM_SETTINGS_PATH,
   your_columns: YOUR_COLUMNS_PATH,
 };
 
@@ -167,9 +171,12 @@ export const settingsTabPath = (id: string): string => SETTINGS_PAGE_PATHS[id] ?
  */
 const SETTINGS_TAB_RELEASES: Readonly<Record<string, string>> = { your_columns: 'own_columns' };
 
+/** Tabs named after the page they open, wherever else it is in the menu. */
+const SETTINGS_TAB_LABELS: Readonly<Record<string, string>> = { waivers: 'nav.waivers', import: 'import_page.nav_title' };
+
 const settingsTab = (id: string, path: string, extra: Partial<NavItem> = {}): NavItem => ({
   path,
-  labelKey: id === 'waivers' ? 'nav.waivers' : `settings.tabs.${id}`,
+  labelKey: SETTINGS_TAB_LABELS[id] ?? `settings.tabs.${id}`,
   requiredRoles: ['tenant_admin'],
   sectionKey: 'main' as const,
   area: 'settings' as const,
@@ -178,10 +185,12 @@ const settingsTab = (id: string, path: string, extra: Partial<NavItem> = {}): Na
 
 /** Until "All settings" is out for the studio: the tabs as before, opening on Look & logo. */
 const SETTINGS_TAB_ITEMS_BEFORE: NavItem[] = [
-  ...SETTINGS_TAB_IDS.map((id, index) =>
+  ...SETTINGS_TAB_IDS.flatMap((id, index) => [
     // The first tab is the page's own address, so the menu line opens it without a ?tab=.
     settingsTab(id, index === 0 ? SETTINGS_PATH : `${SETTINGS_PATH}?tab=${id}`, { retiredBy: TIDY_MENUS_RELEASE }),
-  ),
+    // Import sheets after Extra features, where the row still shows without scrolling sideways.
+    ...(id === 'features' ? [settingsTab('import', settingsTabPath('import'), { retiredBy: TIDY_MENUS_RELEASE })] : []),
+  ]),
   settingsTab('waivers', WAIVERS_PATH, { retiredBy: TIDY_MENUS_RELEASE }),
 ];
 
@@ -310,8 +319,9 @@ export const navigationConfig: NavItem[] = [
     releaseId: TIDY_MENUS_RELEASE,
   },
   {
-    // The Import page, its own place (owner, 27 Dec 2026): a tab of Clients, and of Finance below.
-    path: `${IMPORT_PAGE_PATH}?kind=clients`,
+    // The Import page (owner, 27 and 28 Dec 2026): one page, a tab of Clients, Finance and Settings,
+    // lit in the one the studio came from (?kind=, ?from=).
+    path: importPath('clients'),
     labelKey: 'import_page.nav_title',
     requiredRoles: ['tenant_admin'],
     sectionKey: 'main',
@@ -472,22 +482,13 @@ export const navigationConfig: NavItem[] = [
     area: 'finance',
   },
   {
-    // The Import page, its own place (owner, 27 Dec 2026: "where is the import page??"): a tab of
-    // Clients and of Finance, highlighted where the studio came from (?kind). The money import
-    // tab below stays.
-    path: `${IMPORT_PAGE_PATH}?kind=money`,
+    // The same Import page as in Clients: Finance's only import tab (owner, 28 Dec 2026).
+    path: importPath('money'),
     labelKey: 'import_page.nav_title',
     requiredRoles: ['tenant_admin'],
     sectionKey: 'main',
     area: 'finance',
     releaseId: 'magic_import',
-  },
-  {
-    path: '/admin/finance/import',
-    labelKey: 'finance.import.nav_title',
-    requiredRoles: ['tenant_admin'],
-    sectionKey: 'main',
-    area: 'finance',
   },
   {
     path: '/admin/finance/expenses/categories',
@@ -698,7 +699,7 @@ export function resolveActiveNavPath(pathname: string, items: NavItem[], search 
   for (const item of items) {
     const base = basePath(item.path);
     if (pathname === base || (!item.exact && pathname.startsWith(`${base}/`))) {
-      // A tie goes to the page whose ?query names this address's (Import, from Clients or Finance).
+      // A tie goes to the page whose ?query names this address's (Import, from Clients, Finance or Settings).
       if (base.length > bestLength || (base.length === bestLength && best && !queryMatches(best, search) && queryMatches(item.path, search))) {
         best = item.path;
         bestLength = base.length;
@@ -715,8 +716,9 @@ export function basePath(path: string): string {
 }
 
 /**
- * True when a menu path's ?query names this address's query (Import is a tab of Clients and of
- * Finance, `?kind=clients` / `?kind=money`): the menu shows the one the studio came from.
+ * True when a menu path's ?query names this address's query (Import is a tab of Clients, Finance
+ * and Settings, `?kind=clients` / `?kind=money` / `?from=settings`): the menu shows the one the
+ * studio came from.
  */
 export function queryMatches(path: string, search: string): boolean {
   const q = path.indexOf('?');
@@ -803,16 +805,15 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/finance/discounts': 'discounts',
   '/admin/finance/expenses': 'expenses',
   '/admin/finance/expenses/categories': 'expense_categories',
-  '/admin/finance/import': 'import',
   '/admin/finance/accounts': 'payers',
   '/admin/settings/waivers': 'forms',
   '/admin/settings/your-columns': 'your_columns',
-  [`${IMPORT_PAGE_PATH}?kind=clients`]: 'import_page',
-  [`${IMPORT_PAGE_PATH}?kind=money`]: 'import_page',
+  [importPath('clients')]: 'import_page',
+  [importPath('money')]: 'import_page',
+  [IMPORT_FROM_SETTINGS_PATH]: 'import_page',
   '/admin/settings/bundled-payments': 'payment_setup',
   '/admin/settings/payments': 'payment_setup',
   '/admin/settings/invoicing': 'payment_setup',
-  '/admin/people/import': 'import_page',
   '/admin/settings/setup-offer': 'setup_offer',
 };
 

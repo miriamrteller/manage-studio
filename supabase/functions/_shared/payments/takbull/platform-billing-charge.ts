@@ -206,7 +206,7 @@ async function chargeStudio(
 ): Promise<StudioOutcome> {
   const tenantId = sub.tenant_id;
   // The plan as it stands after this payment: a waiting switch takes effect, and a joining price
-  // whose 12 months are over gives way to the normal price (one rule, with the payment notice).
+  // whose launch-offer months are over gives way to the normal price (one rule, with the payment notice).
   const plan = planAfterCharge(sub, sub.next_charge_on as string);
   const interval: PlanInterval = plan.interval;
   const switched = plan.switched;

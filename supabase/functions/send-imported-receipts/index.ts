@@ -10,20 +10,24 @@ import {
   SendImportedReceiptsSchema,
 } from "../_shared/payments/imported-receipt.ts";
 import { currencyOf } from "../_shared/email-dist/currency.js";
+import { receiptNeedsClientEmail } from "../_shared/email-dist/paymentReceipt.js";
 import type { ManualPaymentMethod } from "../_shared/email-dist/paymentMethods.js";
 
 /**
- * Finance -> Import -> "Send receipt" (one row) or "Send receipts" (ticked rows).
+ * Finance -> Import -> "Make receipt" (one row) or "Make receipts" (ticked rows).
  * Each imported income row becomes a payment recorded by hand, paid on the row's date, and the
- * studio's invoicing service issues the receipt and it is emailed to the payer (issue-document).
- * The payer is the client with that email, or a new client with the sheet's name and email.
+ * studio's invoicing service issues the receipt. Nothing is sent: the studio sends each one with
+ * "Send receipt" (admin-resend-document) when it chooses.
+ * The payer is the client the row is joined to, else the client with that email, else a new
+ * client with the sheet's name and email. The email is optional unless the service needs one.
  * Rows with a receipt number from the old system, or already sent, are never sent again.
  */
 
 type RowResult = { income_id: string; ok: true; payment_id: string } | { income_id: string; ok: false; reason: RowRefusal | "failed" };
 
 const ROW_COLUMNS =
-  "id, tenant_id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id";
+  "id, tenant_id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, studio_method, " +
+  "person:people!imported_income_person_id_fkey(email)";
 
 Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
   const options = handleOptions(req);
@@ -72,12 +76,13 @@ Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
     .eq("tenant_id", tenantId)
     .in("id", ids);
   if (rowsError) return jsonResponse({ error: "Could not load the rows" }, 500);
-  const byId = new Map(((rows ?? []) as ImportedIncomeRow[]).map((r) => [r.id, r]));
+  const needsEmail = receiptNeedsClientEmail(tenant?.invoicing_provider as string | null | undefined);
+  const byId = new Map(((rows ?? []) as unknown as ImportedIncomeRow[]).map((r) => [r.id, r]));
 
   const results: RowResult[] = [];
   for (const request of parsed.data.rows) {
     const row = byId.get(request.income_id);
-    const plan = planImportedReceipt(row, tenantId, { email: request.email, method: request.method });
+    const plan = planImportedReceipt(row, tenantId, { email: request.email, method: request.method }, needsEmail);
     if (!plan.ok || !row) {
       results.push({ income_id: request.income_id, ok: false, reason: plan.ok ? "not_found" : plan.reason });
       continue;
@@ -109,7 +114,7 @@ async function sendOne(
     actorUserId: string;
     row: ImportedIncomeRow;
     currency: string;
-    email: string;
+    email: string | null;
     name: string;
     method: ManualPaymentMethod;
     sendAfterIssue: boolean;
@@ -121,17 +126,31 @@ async function sendOne(
   // new one with the sheet's name. A linked row never makes a second client.
   let personId: string | null = null;
   let accountId: string | null = null;
-  if (row.person_id) {
+  // Read again: the row before this one may have just made this payer's client.
+  const { data: fresh } = await service.from("imported_income").select("person_id").eq("id", row.id).maybeSingle();
+  const linkedId = (fresh?.person_id as string | null | undefined) ?? row.person_id ?? null;
+  if (linkedId) {
     const { data: linkedClient } = await service
       .from("people")
-      .select("id, account_id")
+      .select("id, account_id, email")
       .eq("tenant_id", tenantId)
-      .eq("id", row.person_id)
+      .eq("id", linkedId)
       .maybeSingle();
     personId = (linkedClient?.id as string | undefined) ?? null;
     accountId = (linkedClient?.account_id as string | null | undefined) ?? null;
+    // The receipt is made with the client's own email: one that is only on the sheet's row goes
+    // onto the client who has none (kept off when another client already has it).
+    if (personId && params.email && !(linkedClient?.email as string | null | undefined)?.trim()) {
+      const { error } = await service
+        .from("people")
+        .update({ email: params.email })
+        .eq("id", personId)
+        .eq("tenant_id", tenantId)
+        .or("email.is.null,email.eq.");
+      if (error && error.code !== "23505") throw error;
+    }
   }
-  if (!personId) {
+  if (!personId && params.email) {
     const { data: existing } = await service
       .from("people")
       .select("id, account_id")
@@ -163,6 +182,16 @@ async function sendOne(
       actor_id: params.actorUserId,
       after_state: { source: "send_imported_receipt", imported_income_id: row.id },
     });
+    // The same payer's other payments belong to this new client too, so the next one never makes
+    // a second client (rows the studio chose for itself stay as they are).
+    await service
+      .from("imported_income")
+      .update({ person_id: personId, suggested_person_id: null })
+      .eq("tenant_id", tenantId)
+      .eq("payer_name", row.payer_name ?? "")
+      .is("person_id", null)
+      .eq("person_set_by_studio", false)
+      .neq("id", row.id);
   }
 
   const { data: payment, error: insertError } = await service
@@ -190,7 +219,7 @@ async function sendOne(
   const { data: linked, error: linkError } = await service
     .from("imported_income")
     // The row is linked to the client its receipt went to, so it shows on their page.
-    .update({ payment_id: paymentId, payer_email: params.email, person_id: personId, person_set_by_studio: true })
+    .update({ payment_id: paymentId, payer_email: params.email ?? row.payer_email, person_id: personId, person_set_by_studio: true })
     .eq("id", row.id)
     .eq("tenant_id", tenantId)
     .is("payment_id", null)

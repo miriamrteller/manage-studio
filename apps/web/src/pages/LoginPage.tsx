@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { INACTIVITY_LIMIT_MINUTES, INACTIVITY_LOGIN_REASON } from '@/lib/inactiv
 import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
 import { goToPlatformSignup } from '@/lib/platformSignup';
 import { sessionStore } from '@/lib/browserStorage';
+import { clearSignInOffNotice, signInOffNoticeWaiting } from '@/lib/signInOff';
 
 /**
  * LoginPage: Light composition page
@@ -28,6 +29,9 @@ export default function LoginPage() {
   const modeParam = query.get('mode');
   const initialMode = modeParam === 'magic_link' || modeParam === 'code' ? modeParam : undefined;
   const initialEmail = query.get('email') ?? undefined;
+  // Signed out because the studio switched this client's sign-in off: said once.
+  const [signInOff] = useState(signInOffNoticeWaiting);
+  useEffect(() => clearSignInOffNotice(), []);
   // Sent here by the automatic sign-out after a period without activity.
   const signedOutForInactivity = query.get('reason') === INACTIVITY_LOGIN_REASON;
   const inactivityDuration =
@@ -119,6 +123,12 @@ export default function LoginPage() {
             className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
           >
             {t('pages.login.inactivity_notice', { duration: inactivityDuration })}
+          </p>
+        )}
+
+        {signInOff && !message && (
+          <p role="status" className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            {t('pages.login.sign_in_off')}
           </p>
         )}
 

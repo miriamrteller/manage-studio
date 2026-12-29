@@ -84,7 +84,7 @@ afterEach(async () => {
 describe('progress and levels', () => {
   it('counts the set-up wizard as done', () => {
     const fun = funProgress(setupProgress(buildSetupRows(EMPTY_FACTS, { classes: false, projects: false, appointments: false }), []));
-    expect([fun.done, fun.total, fun.percent]).toEqual([1, 6, 17]);
+    expect([fun.done, fun.total, fun.percent]).toEqual([1, 7, 14]);
     expect(fun.level).toBe('getting_started');
   });
 
@@ -129,7 +129,7 @@ describe('celebrations: once per studio', () => {
 
 describe('the checklist card', () => {
   it('the next step has a time estimate, and near the end how many are left', () => {
-    const facts = { ...EMPTY_FACTS, hasLogo: true, offerings: 1, paymentsReady: true, legalPublished: true };
+    const facts = { ...EMPTY_FACTS, hasLogo: true, clients: 1, offerings: 1, paymentsReady: true, legalPublished: true };
     wrap(<SetupGuideCard guide={guideFor(facts)} />);
     expect(screen.getByRole('link', { name: /Next: .*About 2 minutes · 1 to go/ })).toBeInTheDocument();
     expect(screen.getByText('Level: Ready for clients')).toBeInTheDocument();
@@ -158,7 +158,7 @@ describe('the checklist card', () => {
   });
 
   it('when everything is done: "Your studio is live", with the share link', () => {
-    const facts = { ...EMPTY_FACTS, hasLogo: true, offerings: 1, paymentsReady: true, legalPublished: true, leads: 1 };
+    const facts = { ...EMPTY_FACTS, hasLogo: true, clients: 1, offerings: 1, paymentsReady: true, legalPublished: true, leads: 1 };
     wrap(<SetupGuideCard guide={guideFor(facts)} />);
     expect(screen.getByText(/Your studio is live!/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Share your link' })).toHaveAttribute('href', '/admin/leads/get');
