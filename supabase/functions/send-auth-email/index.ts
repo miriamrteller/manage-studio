@@ -278,7 +278,7 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
         });
       }
     }
-    // The studio ticked "No receipts or sign-in for this client": nothing is sent.
+    // The studio ticked "No receipts sent, and no sign-in, for this client": nothing is sent.
     if (await signInEmailIsOff(supabase, { action, tenantId: studio.id, email: user.email, userId: user.id })) {
       return new Response(JSON.stringify({}), {
         status: 200,
