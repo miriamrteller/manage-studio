@@ -7,12 +7,13 @@
 import type { ReactNode } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const h = vi.hoisted(() => ({
   update: vi.fn(),
   tenant: {} as Record<string, unknown>,
-  row: { green_invoice_document_type: 320, legal_profile: {} } as Record<string, unknown>,
+  row: { green_invoice_document_type: 320, legal_profile: {}, invoicing_elsewhere: false } as Record<string, unknown>,
 }));
 vi.mock('@/lib/supabase', () => ({
   supabase: {
@@ -41,10 +42,10 @@ afterEach(() => {
   cleanup();
   h.update.mockReset();
   for (const k of Object.keys(h.tenant)) delete h.tenant[k];
-  h.row = { green_invoice_document_type: 320, legal_profile: {} };
+  h.row = { green_invoice_document_type: 320, legal_profile: {}, invoicing_elsewhere: false };
 });
 
-const wrap = (ui: ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+const wrap = (ui: ReactNode) => render(<QueryClientProvider client={new QueryClient()}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
 const LABEL = 'settings.invoicing_toggle.gi_document_label';
 
 describe('Green Invoice document type: the rules', () => {
@@ -73,7 +74,7 @@ describe('Settings -> Tax documents', () => {
     const options = Array.from((screen.getByLabelText('settings.invoicing.provider') as HTMLSelectElement).options).map(
       (o) => o.value,
     );
-    expect(options).toEqual(['ypay']);
+    expect(options).toEqual(['ypay', 'takbull']);
     expect(screen.queryByLabelText(LABEL)).toBeNull();
   });
 
@@ -101,7 +102,7 @@ describe('Settings -> Tax documents', () => {
     expect(screen.queryByText('settings.invoicing_toggle.gi_document_differs_400')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     await waitFor(() =>
-      expect(h.update).toHaveBeenCalledWith({ invoicing_provider: 'green_invoice', green_invoice_document_type: 400 }),
+      expect(h.update).toHaveBeenCalledWith({ invoicing_provider: 'green_invoice', invoicing_elsewhere: false, green_invoice_document_type: 400 }),
     );
   });
 
@@ -110,6 +111,20 @@ describe('Settings -> Tax documents', () => {
     wrap(<InvoicingToggleForm />);
     expect(screen.queryByLabelText(LABEL)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-    await waitFor(() => expect(h.update).toHaveBeenCalledWith({ invoicing_provider: 'ypay' }));
+    await waitFor(() => expect(h.update).toHaveBeenCalledWith({ invoicing_provider: 'ypay', invoicing_elsewhere: false }));
+  });
+
+  it('"I use other invoicing software": kept with Save, and says how to copy the payments into it', async () => {
+    Object.assign(h.tenant, { payment_provider: 'offline', invoicing_provider: 'none' });
+    wrap(<InvoicingToggleForm />);
+    const tick = await screen.findByRole('checkbox', { name: 'settings.invoicing_toggle.elsewhere_label' });
+    await waitFor(() => expect(tick).toBeEnabled());
+    expect(tick).not.toBeChecked();
+    fireEvent.click(tick);
+    expect(tick).toHaveAccessibleDescription(/settings.invoicing_toggle.elsewhere_hint/);
+    expect(screen.getByRole('link', { name: 'settings.invoicing_toggle.elsewhere_link' })).toHaveAttribute('href', '/admin/finance/payments');
+    expect(screen.getByText('common.saved_undo.not_saved')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+    await waitFor(() => expect(h.update).toHaveBeenCalledWith({ invoicing_provider: 'none', invoicing_elsewhere: true }));
   });
 });

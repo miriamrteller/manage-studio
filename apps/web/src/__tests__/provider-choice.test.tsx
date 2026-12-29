@@ -51,7 +51,6 @@ import {
   monthlyFeesSupported,
   paymentProviderSwitchAllowed,
 } from '@shared/providerPairing';
-import { providerForMonthlyAnswer } from '../features/settings/components/PaymentProviderChoice';
 import { monthlyFeesForFlow } from '../features/platform/lib/studioSetupForm';
 import { OfflinePaymentsSettingsForm } from '../features/settings/components/OfflinePaymentsSettingsForm';
 import { bundledProviderChoices } from '../features/settings/components/BundledPaymentsSettings';
@@ -89,11 +88,6 @@ describe('rules', () => {
     expect(monthlyFeesForFlow('recurring')).toBe(true);
     expect(monthlyFeesForFlow('project')).toBe(false);
     expect(monthlyFeesForFlow('both')).toBe(true);
-    expect(providerForMonthlyAnswer(true, 'ypay')).toBe('ypay');
-    expect(providerForMonthlyAnswer(true, 'invoice4u')).toBe('ypay');
-    expect(providerForMonthlyAnswer(true, 'grow')).toBe('grow');
-    expect(providerForMonthlyAnswer(true, 'offline')).toBe('offline');
-    expect(providerForMonthlyAnswer(false, 'ypay')).toBe('ypay');
     expect(monthlyFeesSupported('grow')).toBe(true);
     expect(monthlyFeesSupported('offline')).toBe(true);
     expect(monthlyFeesSupported('ypay')).toBe(false);

@@ -69,7 +69,6 @@ const FIXED = [
   'pages.portal.preferences.notify_offering_cancellation',
   'pages.waivers.activate_confirm',
   'pages.waivers.v1_limit_note',
-  'payment_choice.takbull_monthly_note',
   'payment_choice.ypay_monthly_note',
   'person_search.placeholder',
   'settings.offline_payments.instructions_hint',

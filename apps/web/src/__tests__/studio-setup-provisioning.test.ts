@@ -141,9 +141,18 @@ describe('provider options', () => {
     expect(migration).toMatch(/accent_color SET DEFAULT '#21D1C2'/);
   });
 
-  it('the wizard defaults to YPay with YPay documents (nothing needs connecting to finish)', () => {
+  it('the wizard starts every studio at the studio with no documents (nothing needs connecting to finish)', () => {
     const request = toSetupRequest({ ...INITIAL_FORM, name: 'X', subdomain: 'x', ownerEmail: 'a@b.co' });
-    expect(request).toMatchObject({ paymentProvider: 'ypay', invoicingProvider: 'ypay', languageDefault: 'en', currency: 'ILS' });
+    expect(request).toMatchObject({
+      paymentProvider: 'offline', invoicingProvider: 'none', languageDefault: 'en', currency: 'ILS',
+      payments: { cardsWanted: false, invoicingElsewhere: false },
+    });
+    expect(toSetupRequest({ ...INITIAL_FORM, invoicingAnswer: 'takbull', wantsCards: true })).toMatchObject({
+      paymentProvider: 'offline', invoicingProvider: 'takbull', payments: { cardsWanted: true, invoicingElsewhere: false },
+    });
+    expect(toSetupRequest({ ...INITIAL_FORM, invoicingAnswer: 'other' })).toMatchObject({
+      invoicingProvider: 'none', payments: { cardsWanted: false, invoicingElsewhere: true },
+    });
     expect(ProvisionStudioSchema.safeParse(request).success).toBe(true);
   });
 
@@ -156,6 +165,17 @@ describe('provider options', () => {
 });
 
 describe('provisionStudio', () => {
+  it('keeps the payments answers on the new studio, and a failure there never fails the sign-up', async () => {
+    const applyPayments = vi.fn(async () => {});
+    const input = ProvisionStudioSchema.parse({ ...base, paymentProvider: 'offline', invoicingProvider: 'none', payments: { cardsWanted: true, invoicingElsewhere: true } });
+    expect(await provisionStudio({ ...fakeDeps(), applyPayments }, input)).toMatchObject({ ok: true });
+    expect(applyPayments).toHaveBeenCalledWith('tenant-new', { cardsWanted: true, invoicingElsewhere: true });
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    applyPayments.mockRejectedValue(new Error('down'));
+    expect(await provisionStudio({ ...fakeDeps(), applyPayments }, input)).toMatchObject({ ok: true });
+    spy.mockRestore();
+  });
+
   it('creates an offline + no-documents studio and invites the owner as its admin', async () => {
     const deps = fakeDeps();
     const input = ProvisionStudioSchema.parse({ ...base, paymentProvider: 'offline', invoicingProvider: 'none' });

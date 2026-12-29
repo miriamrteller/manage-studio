@@ -247,7 +247,7 @@ export function accountOutcome(r: TakbullCreateAccountResult): OpenAccountResult
 
 /** What OpalSwift is told about an account it pays for: ids and codes only, never the details sent. */
 export type AccountAlert = {
-  kind: "opened" | "clearing_failed" | "payment_unclear" | "no_keys" | "unfinished" | "not_saved";
+  kind: "opened" | "clearing_failed" | "payment_unclear" | "no_keys" | "unfinished" | "not_saved" | "not_set_up";
   tenantId: string;
   merchantId?: string | null;
 };
@@ -270,22 +270,26 @@ export async function openStudioTakbullAccount(
   const { data: tenant } = await service.from("tenants").select("takbull_account_opened_at, skin, teaches_classes").eq("id", input.tenantId).single();
   if (tenant?.takbull_account_opened_at) return { ok: false, code: "already_opened" };
 
+  const alert = async (kind: AccountAlert["kind"], merchantId?: string | null) => {
+    // Telling OpalSwift must never undo or hide what happened at Takbull.
+    await deps.alert?.({ kind, tenantId: input.tenantId, merchantId }).catch((e) => console.error("takbull account alert failed", e));
+  };
   let api: TakbullApi;
   try {
     api = deps.api ?? (await takbullApiForPlatform(service));
   } catch {
+    await alert("not_set_up");
     return { ok: false, code: "not_set_up" };
   }
   const { data: settings } = await service.from("platform_billing_settings").select("takbull_child_package_id").maybeSingle();
   const packageId = typeof settings?.takbull_child_package_id === "string" ? settings.takbull_child_package_id.trim() : "";
   // Without a package Takbull opens a free account that can't take cards, while the studio is told
   // UPay is finishing it. So nothing is opened until the package is set.
-  if (!packageId) return { ok: false, code: "not_set_up" };
+  if (!packageId) {
+    await alert("not_set_up");
+    return { ok: false, code: "not_set_up" };
+  }
 
-  const alert = async (kind: AccountAlert["kind"], merchantId?: string | null) => {
-    // Telling OpalSwift must never undo or hide what happened at Takbull.
-    await deps.alert?.({ kind, tenantId: input.tenantId, merchantId }).catch((e) => console.error("takbull account alert failed", e));
-  };
   const request = buildCreateAccountRequest(
     input.fields as OpenAccountInput,
     packageId,

@@ -13,6 +13,12 @@ export type Database = {
             [_ in never]: never;
         };
         Functions: {
+            card_account_open_for: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
+            };
             graphql: {
                 Args: {
                     extensions?: Json;
@@ -4226,6 +4232,10 @@ export type Database = {
                     }
                 ];
             };
+            my_card_account_open: {
+                Args: never;
+                Returns: boolean;
+            };
             notification_log: {
                 Row: {
                     body_preview: string | null;
@@ -6348,6 +6358,15 @@ export type Database = {
                     }
                 ];
             };
+            settle_card_accounts: {
+                Args: never;
+                Returns: {
+                    change: string;
+                    merchant_id: string;
+                    name: string;
+                    tenant_id: string;
+                }[];
+            };
             shop_order_lines: {
                 Row: {
                     created_at: string;
@@ -7696,6 +7715,7 @@ export type Database = {
                     billing_policy: Json;
                     bookings_close_at: string | null;
                     business_preset: string;
+                    card_account_unpaid_since: string | null;
                     card_payments_state: string | null;
                     celebrations: Json;
                     chrome_style: string;
@@ -7727,6 +7747,7 @@ export type Database = {
                     invoicing_auth_checked_at: string | null;
                     invoicing_auth_valid_until: string | null;
                     invoicing_credentials_updated_at: string | null;
+                    invoicing_elsewhere: boolean;
                     invoicing_provider: string;
                     invoicing_secret_enc: string | null;
                     labels: Json;
@@ -7808,6 +7829,7 @@ export type Database = {
                     billing_policy?: Json;
                     bookings_close_at?: string | null;
                     business_preset?: string;
+                    card_account_unpaid_since?: string | null;
                     card_payments_state?: string | null;
                     celebrations?: Json;
                     chrome_style?: string;
@@ -7839,6 +7861,7 @@ export type Database = {
                     invoicing_auth_checked_at?: string | null;
                     invoicing_auth_valid_until?: string | null;
                     invoicing_credentials_updated_at?: string | null;
+                    invoicing_elsewhere?: boolean;
                     invoicing_provider?: string;
                     invoicing_secret_enc?: string | null;
                     labels?: Json;
@@ -7920,6 +7943,7 @@ export type Database = {
                     billing_policy?: Json;
                     bookings_close_at?: string | null;
                     business_preset?: string;
+                    card_account_unpaid_since?: string | null;
                     card_payments_state?: string | null;
                     celebrations?: Json;
                     chrome_style?: string;
@@ -7951,6 +7975,7 @@ export type Database = {
                     invoicing_auth_checked_at?: string | null;
                     invoicing_auth_valid_until?: string | null;
                     invoicing_credentials_updated_at?: string | null;
+                    invoicing_elsewhere?: boolean;
                     invoicing_provider?: string;
                     invoicing_secret_enc?: string | null;
                     labels?: Json;

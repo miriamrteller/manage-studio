@@ -12,6 +12,7 @@ import {
   businessTypeFor,
   inputProblems,
   loadOpenAccountPrefill,
+  mccFor,
   openStudioTakbullAccount,
   passwordProblems,
   splitAddress,
@@ -29,7 +30,7 @@ const GOOD: OpenAccountInput = {
   ownerFirstName: 'Dana', ownerLastName: 'Levi', ownerIdNumber: '123456782', bankCode: '12', branchCode: '345', accountNumber: '678901',
 };
 
-function seed(extra: { opened?: boolean; packageId?: string | null; testFeature?: boolean } = {}) {
+function seed(extra: { opened?: boolean; packageId?: string | null; mayOpen?: boolean } = {}) {
   const fake = makeFakeSupabase({
     tenants: [{
       id: TENANT, name: 'Lens Studio', contact_email: 'studio@lens.test',
@@ -38,11 +39,10 @@ function seed(extra: { opened?: boolean; packageId?: string | null; testFeature?
     }],
     user_profiles: [{ id: USER, person_id: 'p1' }],
     people: [{ id: 'p1', name: 'Dana Levi' }],
-    platform_billing_settings: [{ id: true, takbull_child_package_id: extra.packageId ?? null }],
-    // The platform owner's test switch (Platform → Features), on unless a test says otherwise.
-    tenant_feature_overrides: extra.testFeature === false ? [] : [{ tenant_id: TENANT, feature_key: 'billing:takbull_testing', is_enabled: true }],
+    platform_billing_settings: [{ id: true, takbull_child_package_id: extra.packageId === undefined ? 'pkg-1' : extra.packageId }],
   } as Record<string, Array<Record<string, unknown>>>);
-  const rpc = vi.fn(async () => ({ data: null, error: null }));
+  // card_account_open_for: the database's one rule (a paid plan, or the platform owner's pick).
+  const rpc = vi.fn(async (fn: string) => ({ data: fn === 'card_account_open_for' ? extra.mayOpen !== false : null, error: null }));
   (fake.client as unknown as { rpc: typeof rpc }).rpc = rpc;
   return { ...fake, rpc };
 }
@@ -77,11 +77,18 @@ describe('the request', () => {
       Email: 'owner@lens.test', SubscriptionPayer: 'Parent', PackageUniqId: 'pkg-1',
       MerchantDetails: { Name: 'Lens Studio Ltd', BusinessType: 2, IdentityNumber: '123456782', bankcode: '12', branchcode: '345', accountnumber: '678901', City: 'Tel Aviv' },
     });
-    expect(buildCreateAccountRequest(GOOD, null)).not.toHaveProperty('PackageUniqId');
+    // The studio's own line of business, or Takbull's general one.
+    expect(r.MerchantDetails.Mcc).toBe('7399');
+    expect(buildCreateAccountRequest(GOOD, 'pkg-1', mccFor({ skin: 'photographer', teachesClasses: false })).MerchantDetails.Mcc).toBe('7221');
+    expect(mccFor({ skin: 'generic', teachesClasses: true })).toBe('8299');
   });
   it('reads Takbull\'s answers', () => {
-    expect(accountOutcome({ ErrorCode: 0, MerchantId: 'm', ApiKey: 'k', ApiSecret: 's' })).toMatchObject({ ok: true, freePackage: false });
-    expect(accountOutcome({ ErrorCode: 1, ApiKey: 'k', ApiSecret: 's' })).toMatchObject({ ok: true, freePackage: true });
+    expect(accountOutcome({ ErrorCode: 0, MerchantId: 'm', ApiKey: 'k', ApiSecret: 's' })).toMatchObject({ ok: true, clearingFailed: false });
+    // UPay's part didn't finish, or a free package: the account and its keys are real, so they are kept.
+    expect(accountOutcome({ ErrorCode: 1, ApiKey: 'k', ApiSecret: 's' })).toMatchObject({ ok: true, clearingFailed: true });
+    expect(accountOutcome({ ErrorCode: 600111, ApiKey: 'k', ApiSecret: 's' })).toMatchObject({ ok: true, clearingFailed: true, apiKey: 'k' });
+    expect(accountOutcome({ ErrorCode: 600125 })).toMatchObject({ ok: false, code: 'unfinished' });
+    expect(accountOutcome({ ErrorCode: 600126 })).toMatchObject({ ok: false, code: 'payment_unclear' });
     expect(accountOutcome({ ErrorCode: 0, ApiKey: null })).toMatchObject({ ok: false, code: 'no_keys' });
     expect(accountOutcome({ ErrorCode: 600109 })).toMatchObject({ code: 'email_taken' });
     expect(accountOutcome({ ErrorCode: 600128, ErrorMessage: 'duplicate BusinessNumber' })).toMatchObject({ code: 'details_rejected', message: 'duplicate BusinessNumber' });
@@ -108,7 +115,7 @@ describe('opening the account', () => {
     const { client, rpc } = seed({ packageId: 'pkg-1' });
     const api = new MockTakbullApi();
     const r = await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api });
-    expect(r).toEqual({ ok: true, merchantId: 'mock-mid-1', freePackage: false });
+    expect(r).toEqual({ ok: true, merchantId: 'mock-mid-1', clearingFailed: false });
     expect(api.accounts[0]).toMatchObject({ SubscriptionPayer: 'Parent', PackageUniqId: 'pkg-1' });
     expect(rpc).toHaveBeenCalledWith('save_opened_takbull_account', {
       p_tenant_id: TENANT, p_actor_id: USER, p_api_key: 'mock-child-key-1', p_api_secret: 'mock-child-secret-1', p_merchant_id: 'mock-mid-1',
@@ -123,23 +130,80 @@ describe('opening the account', () => {
     const r = await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: { ...GOOD, accountNumber: '' } }, { api });
     expect(r).toEqual({ ok: false, code: 'invalid_input', fields: ['accountNumber'] });
     expect(api.accounts).toHaveLength(0);
-    expect(rpc).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalledWith('save_opened_takbull_account', expect.anything());
   });
 
-  it('before card onboarding is live, refuses a studio without the test switch and sends nothing', async () => {
-    const { client, rpc } = seed({ testFeature: false });
+  it('refuses a studio on a free trial (the database rule says no) and sends nothing', async () => {
+    const { client, rpc } = seed({ mayOpen: false });
     const api = new MockTakbullApi();
     expect(await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api }))
       .toEqual({ ok: false, code: 'not_available' });
+    expect(rpc).toHaveBeenCalledWith('card_account_open_for', { p_tenant_id: TENANT });
     expect(api.accounts).toHaveLength(0);
-    expect(rpc).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalledWith('save_opened_takbull_account', expect.anything());
   });
 
-  it('once card onboarding is live, every studio may open its account', async () => {
-    const { client } = seed({ testFeature: false });
+  it('without a package nothing is opened (it would be a free account with no cards), and OpalSwift is told', async () => {
+    const { client } = seed({ packageId: null });
     const api = new MockTakbullApi();
-    expect(await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api, live: true }))
-      .toMatchObject({ ok: true });
+    const alert = vi.fn(async () => {});
+    expect(await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api, alert }))
+      .toEqual({ ok: false, code: 'not_set_up' });
+    expect(api.accounts).toHaveLength(0);
+    expect(alert).toHaveBeenCalledWith({ kind: 'not_set_up', tenantId: TENANT, merchantId: undefined });
+  });
+
+  /** Takbull answers these in turn; the request each answered is kept. */
+  function answering(...answers: Array<Record<string, unknown>>) {
+    const sent: Array<{ mcc: string }> = [];
+    const api = { createAccount: async (r: { MerchantDetails: { Mcc: string } }) => {
+      sent.push({ mcc: r.MerchantDetails.Mcc });
+      return answers[Math.min(sent.length, answers.length) - 1];
+    } };
+    return { api: api as never, sent };
+  }
+  const KEYS = { ApiKey: 'k', ApiSecret: 's', MerchantId: 'm9' };
+
+  it('paid but unfinished (600125): the same request goes once more, then the studio is asked to try again', async () => {
+    const { client } = seed();
+    const alert = vi.fn(async () => {});
+    const once = answering({ ErrorCode: 600125 }, { ErrorCode: 0, ...KEYS });
+    expect(await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api: once.api, alert }))
+      .toEqual({ ok: true, merchantId: 'm9', clearingFailed: false });
+    expect(alert).toHaveBeenLastCalledWith({ kind: 'opened', tenantId: TENANT, merchantId: 'm9' });
+    const twice = answering({ ErrorCode: 600125 });
+    expect(await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api: twice.api, alert }))
+      .toMatchObject({ ok: false, code: 'unfinished' });
+    expect(twice.sent).toHaveLength(2);
+  });
+
+  it('a payment Takbull cannot confirm (600126) is never sent again', async () => {
+    const { client } = seed();
+    const alert = vi.fn(async () => {});
+    const t = answering({ ErrorCode: 600126 });
+    expect(await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api: t.api, alert }))
+      .toMatchObject({ ok: false, code: 'payment_unclear' });
+    expect(t.sent).toHaveLength(1);
+    expect(alert).toHaveBeenCalledWith(expect.objectContaining({ kind: 'payment_unclear' }));
+  });
+
+  it('UPay did not finish (600111): the keys are saved, the studio is told, and so is OpalSwift', async () => {
+    const { client, rpc } = seed();
+    const alert = vi.fn(async () => {});
+    const t = answering({ ErrorCode: 600111, ...KEYS });
+    expect(await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api: t.api, alert }))
+      .toEqual({ ok: true, merchantId: 'm9', clearingFailed: true });
+    expect(rpc).toHaveBeenCalledWith('save_opened_takbull_account', expect.objectContaining({ p_api_key: 'k', p_merchant_id: 'm9' }));
+    expect(alert).toHaveBeenCalledWith({ kind: 'clearing_failed', tenantId: TENANT, merchantId: 'm9' });
+  });
+
+  it('a failed alert email never hides that the account opened', async () => {
+    const { client } = seed();
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, {
+      api: new MockTakbullApi(), alert: async () => { throw new Error('mail down'); },
+    })).toMatchObject({ ok: true });
+    spy.mockRestore();
   });
 
   it('opens only one account per studio', async () => {
@@ -157,7 +221,7 @@ describe('opening the account', () => {
     rpc.mockClear();
     const again = await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api });
     expect(again).toMatchObject({ ok: false, code: 'email_taken' });
-    expect(rpc).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalledWith('save_opened_takbull_account', expect.anything());
   });
 
   it('says not set up when OpalSwift has no keys on this site', async () => {

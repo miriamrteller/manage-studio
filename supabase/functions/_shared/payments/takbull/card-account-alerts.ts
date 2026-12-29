@@ -30,7 +30,12 @@ export function cardAccountEmail(kind: CardAccountEvent, studioName: string, mer
     case "payment_unclear":
       return {
         subject: `${name}: Takbull can't confirm a payment`,
-        lines: [`Takbull couldn't confirm whether OpalSwift paid for ${name}'s account. Its support has been told.`, "The studio was asked not to try again until this is clear.", id],
+        lines: [`Takbull couldn't confirm whether OpalSwift paid for ${name}'s account. Its support has been told.`, "The studio was asked not to try again, and told you'll email it once this is clear.", id],
+      };
+    case "not_set_up":
+      return {
+        subject: `${name} tried to open its card account, and couldn't`,
+        lines: [`${name} filled in its details, but OpalSwift has no Takbull package or keys saved. Nothing was sent or charged.`, "Add them in Platform, Billing, then email the studio that it can try again: it was told you would."],
       };
     case "stop":
       return {

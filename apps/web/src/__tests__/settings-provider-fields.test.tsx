@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({ tenant: {} as Record<string, unknown> }));
 vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: { user: { id: 'user-1' } }, isLoading: false }) }));
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => h.tenant }));
-vi.mock('@/features/settings/components/PlatformPlanSection', () => ({ PlatformPlanSection: () => null }));
+vi.mock('@/features/settings/components/PlatformPlanSection', () => ({ PlatformPlanSection: () => null, useShowsPlatformPlan: () => false }));
 
 import i18n from '@/i18n/i18n';
 import { PaymentSettingsForm } from '@/features/settings/components/PaymentSettingsForm';
@@ -77,5 +77,20 @@ describe('settings provider fields', () => {
     h.tenant = { id: 't1', payment_provider: 'offline', invoicing_provider: 'icount' };
     renderIt(<InvoicingSettingsForm />);
     expect(screen.getByLabelText('API key')).toBeInTheDocument();
+  });
+
+  it('YPay for receipts only: payments stay at the studio, and its YPay details are asked for here', () => {
+    h.tenant = { id: 't1', payment_provider: 'offline', invoicing_provider: 'ypay', payment_provider_secret_configured: false };
+    renderIt(<PaymentSettingsForm />);
+    expect(screen.getAllByRole('checkbox')[0]).toBeChecked(); // pays at the studio
+    expect(screen.getByLabelText('YPay client ID')).toBeInTheDocument();
+    expect(screen.getByText('Not connected yet. Until you connect it, make your receipts yourself.')).toBeInTheDocument();
+  });
+
+  it.each(['ypay', 'takbull'])('%s receipts: the invoicing page points to where its details are kept', (slug) => {
+    h.tenant = { id: 't1', payment_provider: 'offline', invoicing_provider: slug };
+    renderIt(<InvoicingSettingsForm />);
+    expect(screen.queryByLabelText('API key')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Open Online payments' })).toHaveAttribute('href', '/admin/settings/payments');
   });
 });

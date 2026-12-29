@@ -55,7 +55,8 @@ const SERVER_NOT_OFFERING_CARD: Record<string, string> = {
 /** Web files that compare the provider to 'offline' without offering card themselves. */
 const WEB_PROVIDER_CHECKS: Record<string, string> = {
   'legal/autofill.ts': 'legal wording',
-  'features/platform/components/OperatorOnboardingWizard.tsx': 'sets up a new studio',
+  'features/card-payments/useCardPayments.ts': 'whether a card account can still be added',
+  'features/settings/components/YpaySettingsForm.tsx': 'wording for receipts only',
   'features/settings/components/PaymentSettingsForm.tsx': 'shows the provider name',
   'features/settings/components/OfflinePaymentsSettingsForm.tsx': 'the setting itself',
   'features/setup-guide/hooks/useSetupGuide.ts': 'set-up step: is a card account connected',
