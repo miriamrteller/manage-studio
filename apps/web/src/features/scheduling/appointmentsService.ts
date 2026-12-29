@@ -9,6 +9,7 @@ import {
 import type { BookingSettings } from '@/features/scheduling/bookingSettingsService';
 import { engagementDiscountFromRow } from '@shared/classCharge';
 import { bookingTotalMinor } from '@shared/packageBooking';
+import { personPhoneFromRow, type PersonPhoneRow } from '@/lib/personPhone';
 import { currencyOf } from '@shared/currency';
 
 export interface AppointmentRow {
@@ -26,6 +27,7 @@ export interface AppointmentRow {
   currency: string | null;
   client_name: string | null;
   client_email: string | null;
+  client_phone?: string | null;
   /** The client, for a link to their page. */
   person_id: string | null;
   /** Where the video call is, when the package has one. */
@@ -50,7 +52,7 @@ export class AppointmentsService extends BaseService {
       let query = supabase
         .from('engagements')
         .select(
-          'id, status, person_id, booked_starts_at, booked_ends_at, google_event_id, payment_received_at, cancellation_reason, penalty_applied_at, booking_answer, discount_minor, first_discount_minor, discount_lines, offerings(name, price_minor, currency, video_link), people(name, email)',
+          'id, status, person_id, booked_starts_at, booked_ends_at, google_event_id, payment_received_at, cancellation_reason, penalty_applied_at, booking_answer, discount_minor, first_discount_minor, discount_lines, offerings(name, price_minor, currency, video_link), people(name, email, emergency_contact_phone, contact_preferences(whatsapp_number))',
         )
         .eq('tenant_id', tenant.id)
         .not('booked_starts_at', 'is', null);
@@ -61,7 +63,7 @@ export class AppointmentsService extends BaseService {
         const offering = row.offerings as
           | { name?: string; price_minor?: number; currency?: string; video_link?: string | null }
           | null;
-        const person = row.people as { name?: string; email?: string } | null;
+        const person = row.people as (PersonPhoneRow & { name?: string; email?: string }) | null;
         return {
           id: row.id as string,
           status: row.status as string,
@@ -76,6 +78,7 @@ export class AppointmentsService extends BaseService {
           currency: offering?.currency ?? null,
           client_name: person?.name ?? null,
           client_email: person?.email ?? null,
+          client_phone: personPhoneFromRow(person),
           person_id: (row.person_id as string | null) ?? null,
           video_link: offering?.video_link ?? null,
           booking_answer: row.booking_answer ?? null,
@@ -107,6 +110,21 @@ export class AppointmentsService extends BaseService {
         }))
         .filter((p) => p.leftMinor > 0);
     }, 'AppointmentsService.refundablePayments');
+  }
+
+  /** The payments received for a booking, newest first: each has its receipt. */
+  static async receivedPayments(tenant: Tenant, engagementId: string): Promise<string[]> {
+    return this.withRetry(async () => {
+      const { data, error } = await supabase
+        .from('payments')
+        .select('id, charge_type')
+        .eq('tenant_id', tenant.id)
+        .eq('engagement_id', engagementId)
+        .in('status', ['succeeded', 'partially_refunded'])
+        .order('paid_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []).filter((p) => p.charge_type !== 'refund').map((p) => p.id as string);
+    }, 'AppointmentsService.receivedPayments');
   }
 
   /** Gives a payment back in full, through the same step as Finance's Refund button. */

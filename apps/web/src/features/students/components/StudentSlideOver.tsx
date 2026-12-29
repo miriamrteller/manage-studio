@@ -348,6 +348,12 @@ export function StudentSlideOver({
     );
   };
 
+  // Whose phone and email: a child's parent, else the client's own.
+  const parent = modes.families && guardian && guardian.id !== person?.id ? guardian : null;
+  const clientPhone = parent
+    ? parent.emergency_contact_phone
+    : contactPrefs?.whatsapp_number ?? (guardian && guardian.id === person?.id ? guardian.emergency_contact_phone : null);
+
   const sections: Array<{ id: string; ahead: boolean; filled: boolean; node: ReactNode }> = [];
   if (person && modes.projects) {
     sections.push({
@@ -420,16 +426,20 @@ export function StudentSlideOver({
       id: 'bookings',
       ahead: nextBooking.ahead,
       filled: bookings.length > 0 || bookingsFailed,
-      node: <PersonBookings bookings={bookings} failed={bookingsFailed} />,
+      node: (
+        <PersonBookings
+          bookings={bookings}
+          failed={bookingsFailed}
+          client={{
+            name: person.name,
+            email: resolveGuardianEmail({ person, guardian: guardian ?? undefined }),
+            phone: clientPhone ?? null,
+          }}
+        />
+      ),
     });
   }
   const placed = placeSections(sections);
-
-  // Whose phone and email: a child's parent, else the client's own.
-  const parent = modes.families && guardian && guardian.id !== person?.id ? guardian : null;
-  const clientPhone = parent
-    ? parent.emergency_contact_phone
-    : contactPrefs?.whatsapp_number ?? (guardian && guardian.id === person?.id ? guardian.emergency_contact_phone : null);
 
   return (
     <>

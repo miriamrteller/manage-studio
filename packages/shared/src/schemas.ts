@@ -680,6 +680,7 @@ export const PaymentLogRowSchema = z.object({
   invoice_issued_at: TimestampSchema.nullable().optional(),
   allocation_number: z.string().nullable().optional(),
   refunds_payment_id: UUIDSchema.nullable().optional(),
+  refund_amount_minor: z.number().int().nullable().optional(),
   document_queue: z.array(PaymentLogDocumentQueueSchema).optional(),
   /** Only on the accountant export: the payer's business details, when billed to a business. */
   // One object for this many-to-one embed; a one-element list is accepted too.

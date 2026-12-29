@@ -1,3 +1,7 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { personPagePath } from '@/features/people/lib/personPagePath';
+import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
 import { useTranslation } from 'react-i18next';
 import { chargeTypeKey } from './PaymentsLogTable';
 import { useWorkModes } from '@/hooks/useWorkModes';
@@ -27,6 +31,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
   const { t, i18n } = useTranslation();
   // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
   const { classes } = useWorkModes();
+  const [refunding, setRefunding] = useState(false);
   const payer = getPayerDisplay(row, t('finance.payments.family_payment'));
   const captureSource = getPaymentCaptureSource(row.provider);
   const tenant = useTenant();
@@ -39,6 +44,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
     doc.issued ? doc.kind : null,
     row.paid_at ?? row.created_at,
   );
+  const refundable = row.charge_type !== 'refund' && (row.status === 'succeeded' || row.status === 'partially_refunded');
   const originalQuery = useQuery({
     queryKey: queryKeys.paymentOriginalDocument(tenant?.id, row.refunds_payment_id),
     queryFn: async () => {
@@ -72,7 +78,15 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
       <dl className="space-y-3 text-sm">
         <div>
           <dt className="font-medium">{t('finance.payments.col_payer')}</dt>
-          <dd>{payer.label ?? '—'}</dd>
+          <dd>
+            {payer.kind === 'person' && row.person_id ? (
+              <Link to={personPagePath(row.person_id)} className="font-medium underline underline-offset-2">
+                {payer.label}
+              </Link>
+            ) : (
+              (payer.label ?? '—')
+            )}
+          </dd>
         </div>
         <div>
           <dt className="font-medium">{t(classes ? 'finance.payments.col_class' : 'finance.payments.col_class_general')}</dt>
@@ -114,6 +128,25 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
           <dd>
             <PaymentDocumentCell row={row} />
             <PaymentReceiptBox paymentId={row.id} onChanged={refreshLog} />
+            {refundable && !refunding && (
+              <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => setRefunding(true)}>
+                {t('finance.refund_payment.open')}
+              </Button>
+            )}
+            {refunding && (
+              <RefundPaymentModal
+                paymentId={row.id}
+                totalMinor={row.total_amount_minor}
+                alreadyRefundedMinor={row.refund_amount_minor ?? 0}
+                currency={row.currency}
+                provider={row.provider}
+                onRefunded={() => {
+                  refreshLog();
+                  setRefunding(false);
+                }}
+                onCancel={() => setRefunding(false)}
+              />
+            )}
           </dd>
         </div>
         {split.vatMinor !== null && (
