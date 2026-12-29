@@ -8,7 +8,7 @@ import {
   type TenantSenderInput,
 } from "../notification-from.ts";
 import { isManualPaymentMethod } from "../email-dist/paymentMethods.js";
-import { getsNoReceipts } from "../no-receipts.ts";
+import { getsNoReceipts, receiptLanguageChoiceOf } from "../no-receipts.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { directionOf, type Language } from "../email-dist/i18n/languages.js";
 import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../email-dist/receiptLanguage.js";
@@ -150,7 +150,9 @@ export async function sendPaymentDocumentClientEmail(
   const language = await resolveEmailLanguage(service, {
     tenantId: params.tenantId,
     personId: payment.person_id as string,
-    tenantDefault: receiptLanguage(tenant as { country?: string | null } | null),
+    tenantDefault: receiptLanguage(tenant as Record<string, unknown> | null, {
+      receipt_language: await receiptLanguageChoiceOf(service, payment.person_id as string),
+    }),
   });
   const studioName = (tenant?.name as string | null)?.trim() ?? "";
   const amount = formatCurrency(

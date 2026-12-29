@@ -183,7 +183,7 @@ describe('one client’s own choice', () => {
     expect(emailsClient(studio, null)).toBe(false);
     expect(emailsClient(studio, true)).toBe(true);
     expect(emailsClient(receiptSettingsOf(null), false)).toBe(false);
-    expect(receiptSettingsOf(null)).toEqual({ makeNow: false, emailClient: true, commentParts: ['title', 'shoot_date'] });
+    expect(receiptSettingsOf(null)).toEqual({ makeNow: false, emailClient: true, commentParts: ['title', 'shoot_date'], language: null });
   });
 
   it('Hebrew', async () => {

@@ -3081,6 +3081,7 @@ export type Database = {
                     receipt_comment: string | null;
                     receipt_extra: Json;
                     receipt_number: string | null;
+                    send_to_client: boolean | null;
                     studio_method: string | null;
                     suggested_person_id: string | null;
                     tenant_id: string;
@@ -3110,6 +3111,7 @@ export type Database = {
                     receipt_comment?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    send_to_client?: boolean | null;
                     studio_method?: string | null;
                     suggested_person_id?: string | null;
                     tenant_id: string;
@@ -3139,6 +3141,7 @@ export type Database = {
                     receipt_comment?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    send_to_client?: boolean | null;
                     studio_method?: string | null;
                     suggested_person_id?: string | null;
                     tenant_id?: string;
@@ -5097,6 +5100,7 @@ export type Database = {
                     no_receipts_or_sign_in: boolean;
                     photo_consent: boolean;
                     receipt_email_client: boolean | null;
+                    receipt_language: string | null;
                     referred_by_name: string | null;
                     referred_by_person_id: string | null;
                     status: string;
@@ -5124,6 +5128,7 @@ export type Database = {
                     no_receipts_or_sign_in?: boolean;
                     photo_consent?: boolean;
                     receipt_email_client?: boolean | null;
+                    receipt_language?: string | null;
                     referred_by_name?: string | null;
                     referred_by_person_id?: string | null;
                     status?: string;
@@ -5151,6 +5156,7 @@ export type Database = {
                     no_receipts_or_sign_in?: boolean;
                     photo_consent?: boolean;
                     receipt_email_client?: boolean | null;
+                    receipt_language?: string | null;
                     referred_by_name?: string | null;
                     referred_by_person_id?: string | null;
                     status?: string;
@@ -8056,6 +8062,7 @@ export type Database = {
                     receipt_comment_parts: string[];
                     receipt_email_client: boolean;
                     receipt_email_studio: boolean;
+                    receipt_language: string | null;
                     receipt_make_now: boolean;
                     require_admin_mfa: boolean;
                     review_url: string | null;
@@ -8171,6 +8178,7 @@ export type Database = {
                     receipt_comment_parts?: string[];
                     receipt_email_client?: boolean;
                     receipt_email_studio?: boolean;
+                    receipt_language?: string | null;
                     receipt_make_now?: boolean;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
@@ -8286,6 +8294,7 @@ export type Database = {
                     receipt_comment_parts?: string[];
                     receipt_email_client?: boolean;
                     receipt_email_studio?: boolean;
+                    receipt_language?: string | null;
                     receipt_make_now?: boolean;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
@@ -11537,6 +11546,13 @@ export type Database = {
                     p_method: string;
                 };
                 Returns: undefined;
+            };
+            save_imported_income_send: {
+                Args: {
+                    p_income_ids: string[];
+                    p_send: boolean;
+                };
+                Returns: number;
             };
             save_job_photo_shop: {
                 Args: {
