@@ -8,7 +8,7 @@ import { bookingWhen, latePaymentClientEmail, latePaymentStudioEmail } from "./b
 import { tenantBaseUrl } from "./tenant-url.ts";
 import { formatCurrency } from "./email-dist/format.js";
 import { currencyOf } from "./email-dist/currency.js";
-import { languageOf } from "./email-dist/i18n/languages.js";
+import { type Language, languageOf } from "./email-dist/i18n/languages.js";
 import { packageNameIn } from "./email-dist/bookingTexts.js";
 
 /**
@@ -48,7 +48,7 @@ export async function returnLatePayment(
   const pkg = { name: (offering.name as string | null) ?? "", booking_texts: offering.booking_texts };
   const starts = engagement.booked_starts_at as string;
   const ends = engagement.booked_ends_at as string;
-  const money = (language: "en" | "he") => formatCurrency(amountMinor, currencyOf(refund.currency, row.currency as string | null), language);
+  const money = (language: Language) => formatCurrency(amountMinor, currencyOf(refund.currency, row.currency as string | null), language);
   const returned = refund.leftForStudioMinor === 0;
 
   const recipient = await resolveEnrolmentNotificationRecipient(service, params.tenantId, engagement.person_id as string);

@@ -1,6 +1,8 @@
 import { type BuiltEmail } from './leadShare.js';
 /** The sign-up link for a founder code, on the platform's address. */
 export declare function founderLink(platformOrigin: string, code: string): string;
+/** What happened to one place when "Send invitations" was pressed. */
+export type InvitationResult = 'sent' | 'no_consent' | 'ended' | 'failed';
 export interface FounderInvitationInput {
     code: string;
     monthlyAgorot: number;

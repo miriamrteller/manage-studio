@@ -310,7 +310,7 @@ function PlaceRow({ place: p }: { place: FounderPlace }) {
 
   return (
     <tr className="border-b border-border">
-      <td className="py-2 pe-4"><bdi dir="ltr" className="break-all">{p.email}</bdi></td>
+      <td className="py-2 pe-4"><bdi dir="ltr" className="[overflow-wrap:anywhere]">{p.email}</bdi></td>
       <td className="py-2 pe-4"><bdi dir="ltr" className="whitespace-nowrap font-mono">{p.code}</bdi></td>
       <td className="py-2 pe-4">
         {!p.running ? (

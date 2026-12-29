@@ -1,7 +1,7 @@
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { supabase } from '@/lib/supabase';
 import { newBookingCode } from '@shared/bookingLink';
-import { founderLink } from '@shared/founderInvitation';
+import { founderLink, type InvitationResult } from '@shared/founderInvitation';
 import { FOUNDER_CODE_PREFIX } from '@shared/platformPlan';
 
 /** Founder places and the set-up call, as the platform owner sees them (Platform → Billing). */
@@ -20,7 +20,6 @@ export type FounderPlace = {
   call_at: string | null;
   free_call: boolean;
 };
-export type InvitationResult = 'sent' | 'no_consent' | 'ended' | 'failed';
 export type SetupCallChoice = { offering_id: string; name: string; booking_texts: unknown; price_minor: number; currency: string; chosen: boolean };
 
 /** Reasons the database refuses a place, each with its own words (platform_billing.founder_error_*). */

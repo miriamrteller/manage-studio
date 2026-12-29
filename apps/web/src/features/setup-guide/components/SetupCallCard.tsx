@@ -3,28 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useTenant } from '@/hooks/useTenant';
 import { studioPageUrl } from '@/lib/devStudioPicker';
 import { queryKeys } from '@/lib/queryKeys';
-import { supabase } from '@/lib/supabase';
 import { bookingLinkPath } from '@shared/bookingLink';
 import { formatCurrency } from '@shared/format';
-
-interface MySetupCall {
-  offering_id: string;
-  subdomain: string;
-  price_minor: number;
-  currency: string;
-  duration_mins: number;
-  /** The studio has a founder place whose call is free, with this code. */
-  free_code: string | null;
-  email: string | null;
-  /** No plan yet: what it pays comes off its first plan payment. */
-  comes_off_plan: boolean;
-}
-
-async function fetchMySetupCall(): Promise<MySetupCall | null> {
-  const { data, error } = await supabase.rpc('my_setup_call');
-  if (error) throw error;
-  return ((data as MySetupCall[] | null) ?? [])[0] ?? null;
-}
+import { fetchMySetupCall } from '../setupCallService';
 
 /**
  * "Want to do it together?" at the end of the set-up steps (owner, 29 Dec 2026): OpalSwift's set-up
@@ -40,7 +21,7 @@ export function SetupCallCard() {
     enabled: !!tenant?.id,
     queryFn: fetchMySetupCall,
   });
-  if (!call) return null;
+  if (!call?.offering_id) return null;
   const minutes = call.duration_mins;
   const price = formatCurrency(call.price_minor, call.currency, i18n.language);
   const href = studioPageUrl(call.subdomain, bookingLinkPath(call.offering_id, { email: call.email ?? '', code: call.free_code ?? '' }));

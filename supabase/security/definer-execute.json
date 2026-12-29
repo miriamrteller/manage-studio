@@ -28,7 +28,6 @@
       "guest_enrolment_create_family",
       "guest_enrolment_request_age_review",
       "is_active_custom_domain",
-      "private_offer_by_code",
       "is_my_studio_admin",
       "is_super_admin",
       "is_takbull_launched",
@@ -39,7 +38,8 @@
       "release_scheduling_hold",
       "studio_offers_coupons",
       "studio_taking_new_bookings",
-      "tenant_early_features"
+      "tenant_early_features",
+      "private_offer_by_code"
     ]
   },
   "authenticated": {
@@ -143,13 +143,6 @@
       "platform_billing_overview",
       "platform_billing_status",
       "platform_child_package",
-      "claim_private_offer",
-      "my_private_offer",
-      "platform_private_offer_status",
-      "platform_private_code_list",
-      "save_platform_private_offer",
-      "add_platform_private_code",
-      "set_platform_private_code_active",
       "platform_set_feature_override",
       "platform_tenant_feature_states",
       "preview_notification_blast_recipients",
@@ -215,7 +208,18 @@
       "tenant_smugmug_status",
       "tenant_takbull_connected",
       "undo_client_import",
-      "undo_finance_import"
+      "undo_finance_import",
+      "claim_private_offer",
+      "my_private_offer",
+      "my_setup_call",
+      "my_setup_call_credit",
+      "platform_setup_call_choices",
+      "save_platform_setup_call",
+      "platform_founder_offer",
+      "save_platform_founder_offer",
+      "platform_founder_places",
+      "add_platform_founder_place",
+      "end_platform_founder_place"
     ]
   },
   "service": {
@@ -284,8 +288,6 @@
       "save_studio_card_token",
       "add_studio_help_parts",
       "assign_setup_offers",
-      "claim_private_offer_for",
-      "private_offer_for_studio",
       "save_tenant_google_credentials",
       "save_tenant_smugmug_access_token",
       "set_tenant_smugmug_oauth_pending",
@@ -295,7 +297,11 @@
       "studio_help_paid_agorot",
       "site_bar_click_totals",
       "use_agent_link",
-      "finance_summary_for_tenant"
+      "finance_summary_for_tenant",
+      "claim_private_offer_for",
+      "private_offer_for_studio",
+      "setup_call_credit_for",
+      "marketing_optin_by_email"
     ]
   },
   "internal": {
@@ -303,8 +309,6 @@
     "functions": [
       "admin_open_billing_schedule",
       "allow_public_attempt",
-      "private_offer_open",
-      "private_offer_paid",
       "assert_studio_admin",
       "booking_balance_follows_booking",
       "card_onboarding_open_for",
@@ -365,7 +369,15 @@
       "studio_shop_enabled",
       "sync_profile_email_from_auth",
       "sync_teacher_role",
-      "tenant_default_features"
+      "tenant_default_features",
+      "founder_paid",
+      "founder_place_used",
+      "my_admin_tenant",
+      "platform_hq_tenant",
+      "platform_owner_only",
+      "setup_call_bookings",
+      "studio_emails",
+      "sync_founder_coupons"
     ]
   }
 }

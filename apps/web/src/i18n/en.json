@@ -7817,7 +7817,7 @@
       },
       "booking_more": {
         "title": "More ways to take bookings",
-        "body": "Add a video call link, a question to answer when booking, and first and last days for bookings. Codes can make a booking free, even for just one email. You can also give the money back by itself when a client cancels in time."
+        "body": "Add a video call link, a question, and first and last bookable days. A code can make a booking free, and cancelling in time can give the money back."
       }
     }
   },

@@ -165,6 +165,16 @@ Deno.test("what can't go back by itself is left for the studio, never called ret
   assertEquals(none.refundedMinor + none.leftForStudioMinor, 0);
 });
 
+Deno.test("a set-up call that came off a plan payment isn't given back a second time", async () => {
+  const db = world({}, {}, {
+    payments: [{ id: "call", tenant_id: T, engagement_id: E, status: "succeeded", charge_type: "initial", provider: "manual", provider_payment_ref: null, total_amount_minor: 4900, refund_amount_minor: 0, currency: "ILS" }],
+    platform_payments: [{ id: "plan", setup_call_payment_id: "call", status: "pending" }],
+  });
+  assertEquals((await refundBooking(fakeService(db), { ...ids, reason: "x" })).leftForStudioMinor, 4900);
+  db.platform_payments[0].status = "succeeded";
+  assertEquals(await refundBooking(fakeService(db), { ...ids, reason: "x" }), { refundedMinor: 0, currency: null, leftForStudioMinor: 0 });
+});
+
 Deno.test("a refund is written once, and never for more than was paid", async () => {
   const db = world({}, {}, {
     payments: [{ id: "pay", tenant_id: T, engagement_id: E, status: "succeeded", charge_type: "initial", provider: "manual", provider_payment_ref: null, total_amount_minor: 4900, refund_amount_minor: 0, currency: "ILS" }],

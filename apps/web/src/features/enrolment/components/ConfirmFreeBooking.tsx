@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/lib/supabase';
-import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
-import { isBookingLetGo } from '@shared/linkStopped';
+import { confirmFreeBooking } from '../confirmFreeBookingService';
 
 /**
  * A booking with nothing to pay (a free code, or a package at 0): one press confirms it, with no
@@ -31,14 +29,9 @@ export function ConfirmFreeBooking({
     setBusy(true);
     setError(null);
     try {
-      const { data, error: failed } = await supabase.functions.invoke('create-checkout', {
-        body: { offering_id: offeringId, engagement_id: engagementId, enrolment_token: enrolmentToken, confirm_free: true },
-        headers: { Authorization: `WaiverToken ${enrolmentToken}` },
-      });
-      const parsed = (await parseFunctionInvokeBody(data, failed)) as { alreadyPaid?: boolean; error?: string } | null;
-      if (isBookingLetGo(parsed?.error)) return onGone();
-      if (failed || parsed?.error || !parsed?.alreadyPaid) throw new Error(parsed?.error ?? 'confirm failed');
-      onConfirmed();
+      const answer = await confirmFreeBooking({ offeringId, engagementId, enrolmentToken });
+      if (answer === 'let_go') onGone();
+      else onConfirmed();
     } catch (e) {
       setError(friendlyError(e, t));
     } finally {

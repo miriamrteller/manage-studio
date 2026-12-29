@@ -1,17 +1,18 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { buildFounderInvitation, founderLink } from "./email-dist/founderInvitation.js";
+import { buildFounderInvitation, founderLink, type InvitationResult } from "./email-dist/founderInvitation.js";
 import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
 import { loadMarketingFooterContext } from "./marketing.ts";
-import { platformAppUrl, tenantBaseUrl } from "./tenant-url.ts";
+import { tenantBaseUrl } from "./tenant-url.ts";
 import { signUnsubscribeToken, type UnsubscribeTokenPayload } from "./unsubscribe-token.ts";
+
+/** Where a studio owner signs up and signs in: app.<root>. */
+const PLATFORM_APP_SUBDOMAIN = "app";
 
 /**
  * Founder invitations (Platform → Billing, owner 29 Dec 2026). Emails a founder place only to an
  * address whose owner agreed to HQ's marketing emails (Communications Law §30A); every other place
  * answers "no_consent", and the platform owner passes its link on personally.
  */
-export type InvitationResult = "sent" | "no_consent" | "ended" | "failed";
-
 export interface InvitationDeps {
   send(message: { to: string; subject: string; html: string; text: string }): Promise<{ id?: string | null }>;
   signToken?: (service: SupabaseClient, payload: UnsubscribeTokenPayload) => Promise<string>;
@@ -68,7 +69,7 @@ export async function sendFounderInvitations(
         places: Number((offer as { places: number }).places),
         freeCall: place.coupon_id != null,
         lastDay: place.last_day,
-        signUpUrl: founderLink(platformAppUrl(), place.code),
+        signUpUrl: founderLink(tenantBaseUrl(PLATFORM_APP_SUBDOMAIN), place.code),
         senderDetails: details,
         unsubscribeUrl: `${tenantBaseUrl(footer)}/unsubscribe/${token}`,
       });

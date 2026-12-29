@@ -12,6 +12,9 @@ export function founderLink(platformOrigin: string, code: string): string {
   return `${platformOrigin.replace(/\/+$/, '')}${SELF_SERVE_PATH}?${PRIVATE_OFFER_PARAM}=${encodeURIComponent(code)}`;
 }
 
+/** What happened to one place when "Send invitations" was pressed. */
+export type InvitationResult = 'sent' | 'no_consent' | 'ended' | 'failed';
+
 export interface FounderInvitationInput {
   code: string;
   monthlyAgorot: number;
