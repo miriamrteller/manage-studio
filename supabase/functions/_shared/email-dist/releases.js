@@ -168,6 +168,11 @@ export const RELEASES = [
     // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
     // Studios are told: sending now takes one more press.
     { id: 'receipts_made_then_sent', liveOn: '2026-12-29', gated: false, needsAction: true },
+    // Recording a payment and making its receipt are separate (owner, 29 Dec 2026: "needs to be
+    // separated"; first choice "Make it later"). Changes something studios rely on: a payment recorded
+    // by hand no longer gets its receipt by itself. Studios are told to pick "Make it now" once if they
+    // want that. For every studio at once.
+    { id: 'receipt_later', liveOn: '2026-12-29', gated: false, needsAction: true },
     // Forms keep what was typed until it is saved (owner yes, 29 Dec 2026), on the same device. For
     // every studio at once: it changes nothing they do.
     { id: 'typing_kept', liveOn: '2026-12-29', gated: false },

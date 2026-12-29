@@ -4841,6 +4841,7 @@ export type Database = {
                     provider_payment_ref: string | null;
                     provider_transaction_id: string | null;
                     provider_transaction_token: string | null;
+                    receipt_later: boolean;
                     receipt_link_token: string | null;
                     refund_amount_minor: number | null;
                     refunded_at: string | null;
@@ -4898,6 +4899,7 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_later?: boolean;
                     receipt_link_token?: string | null;
                     refund_amount_minor?: number | null;
                     refunded_at?: string | null;
@@ -4955,6 +4957,7 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_later?: boolean;
                     receipt_link_token?: string | null;
                     refund_amount_minor?: number | null;
                     refunded_at?: string | null;
@@ -7762,6 +7765,7 @@ export type Database = {
                     primary_color: string;
                     privacy_policy_url: string | null;
                     receipt_email_client: boolean;
+                    receipt_make_now: boolean;
                     receipt_email_studio: boolean;
                     require_admin_mfa: boolean;
                     review_url: string | null;
@@ -7873,6 +7877,7 @@ export type Database = {
                     primary_color?: string;
                     privacy_policy_url?: string | null;
                     receipt_email_client?: boolean;
+                    receipt_make_now?: boolean;
                     receipt_email_studio?: boolean;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
@@ -7984,6 +7989,7 @@ export type Database = {
                     primary_color?: string;
                     privacy_policy_url?: string | null;
                     receipt_email_client?: boolean;
+                    receipt_make_now?: boolean;
                     receipt_email_studio?: boolean;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;

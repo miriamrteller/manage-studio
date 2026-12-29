@@ -732,11 +732,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
      "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "It waits for you in Finance › Payments › Needs a receipt.",
+     "We remember your choice for next time.",
      "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "היא מחכה לכם בכספים › תשלומים › צריך קבלה.",
+     "נזכור את הבחירה לפעם הבאה.",
      "אתם תמיד מקבלים עותק:"
     ]
    },
@@ -1717,11 +1721,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
      "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "It waits for you in Finance › Payments › Needs a receipt.",
+     "We remember your choice for next time.",
      "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "היא מחכה לכם בכספים › תשלומים › צריך קבלה.",
+     "נזכור את הבחירה לפעם הבאה.",
      "אתם תמיד מקבלים עותק:"
     ]
    },
@@ -3370,11 +3378,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
      "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "It waits for you in Finance › Payments › Needs a receipt.",
+     "We remember your choice for next time.",
      "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "היא מחכה לכם בכספים › תשלומים › צריך קבלה.",
+     "נזכור את הבחירה לפעם הבאה.",
      "אתם תמיד מקבלים עותק:"
     ]
    },
@@ -3851,7 +3863,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Supplier tax ID (ח.פ.)",
      "9-digit ID from the supplier's invoice or receipt",
      "Expense date",
-     "Receipt",
      "Save expense"
     ],
     "he": [
@@ -3866,7 +3877,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מספר עוסק / ח.פ.",
      "9 ספרות מחשבונית או קבלה של הספק",
      "תאריך הוצאה",
-     "קבלה",
      "שמירת הוצאה"
     ]
    },
@@ -4265,11 +4275,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
      "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "It waits for you in Finance › Payments › Needs a receipt.",
+     "We remember your choice for next time.",
      "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "היא מחכה לכם בכספים › תשלומים › צריך קבלה.",
+     "נזכור את הבחירה לפעם הבאה.",
      "אתם תמיד מקבלים עותק:"
     ]
    },
@@ -4735,11 +4749,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
      "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "It waits for you in Finance › Payments › Needs a receipt.",
+     "We remember your choice for next time.",
      "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "היא מחכה לכם בכספים › תשלומים › צריך קבלה.",
+     "נזכור את הבחירה לפעם הבאה.",
      "אתם תמיד מקבלים עותק:"
     ]
    },
@@ -5462,11 +5480,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
      "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "It waits for you in Finance › Payments › Needs a receipt.",
+     "We remember your choice for next time.",
      "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "היא מחכה לכם בכספים › תשלומים › צריך קבלה.",
+     "נזכור את הבחירה לפעם הבאה.",
      "אתם תמיד מקבלים עותק:"
     ]
    }
@@ -6158,11 +6180,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
      "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "It waits for you in Finance › Payments › Needs a receipt.",
+     "We remember your choice for next time.",
      "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "היא מחכה לכם בכספים › תשלומים › צריך קבלה.",
+     "נזכור את הבחירה לפעם הבאה.",
      "אתם תמיד מקבלים עותק:"
     ]
    },
@@ -8772,11 +8798,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
      "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "It waits for you in Finance › Payments › Needs a receipt.",
+     "We remember your choice for next time.",
      "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "היא מחכה לכם בכספים › תשלומים › צריך קבלה.",
+     "נזכור את הבחירה לפעם הבאה.",
      "אתם תמיד מקבלים עותק:"
     ]
    },
@@ -10759,11 +10789,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
      "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "It waits for you in Finance › Payments › Needs a receipt.",
+     "We remember your choice for next time.",
      "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "היא מחכה לכם בכספים › תשלומים › צריך קבלה.",
+     "נזכור את הבחירה לפעם הבאה.",
      "אתם תמיד מקבלים עותק:"
     ]
    },
@@ -14926,7 +14960,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Due …",
      "Paid …",
      "Due",
-     "Receipt",
      "Receipt on its way",
      "Refunded",
      "We couldn't find your client details. Please contact us.",
@@ -14959,7 +14992,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עדיין לא נשלחו בקשות תשלום.",
      "לתשלום עד …",
      "שולם ב-…",
-     "קבלה",
      "הקבלה בדרך",
      "הוחזר",
      "לא מצאנו את פרטי הלקוח שלכם. צרו איתנו קשר.",
@@ -17614,11 +17646,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
      "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "It waits for you in Finance › Payments › Needs a receipt.",
+     "We remember your choice for next time.",
      "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "היא מחכה לכם בכספים › תשלומים › צריך קבלה.",
+     "נזכור את הבחירה לפעם הבאה.",
      "אתם תמיד מקבלים עותק:"
     ]
    },
