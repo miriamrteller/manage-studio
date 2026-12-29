@@ -92,7 +92,7 @@ describe('the words', () => {
 });
 
 describe('on the document, for every service', () => {
-  const canonical = (payment: Record<string, unknown>, tenant: Record<string, unknown> = {}, tables: Record<string, Array<Record<string, unknown>>> = {}) => {
+  const canonical = (payment: Record<string, unknown>, tenant: Record<string, unknown> = {}, tables: Record<string, Array<Record<string, unknown>>> = {}, down?: string) => {
     const { client } = makeFakeSupabase({
       tenants: [{ id: 't1', country: 'US', language_default: 'en', skin: 'photographer', labels: {}, payment_flow: 'project', client_booking: false, teaches_classes: false, ...tenant }],
       people: [{ id: 'c1', tenant_id: 't1', name: 'Dana', email: 'dana@example.com' }],
@@ -103,6 +103,15 @@ describe('on the document, for every service', () => {
       }],
       offerings: [], engagements: [], job_payment_requests: [], imported_income: [], quotes: [], job_details: [], ...tables,
     });
+    if (down) {
+      const from = (client as unknown as { from: (table: string) => unknown }).from;
+      const broken: Record<string, unknown> = {};
+      for (const m of ['select', 'eq', 'limit']) broken[m] = () => broken;
+      const answer = { data: null, error: new Error('connection lost') };
+      broken.maybeSingle = async () => answer;
+      broken.then = (done: (v: unknown) => unknown) => Promise.resolve(answer).then(done);
+      Object.assign(client, { from: (table: string) => (table === down ? broken : from.call(client, table)) });
+    }
     return buildCanonicalDocumentInput(client as never, { paymentId: PAYMENT, documentKind: 'sale' });
   };
 
@@ -113,6 +122,14 @@ describe('on the document, for every service', () => {
       { imported_income: [{ id: 'r1', tenant_id: 't1', payment_id: PAYMENT, extra: [{ label: 'Type of Job', value: 'Family' }] }] },
     );
     expect(input.description).toBe('Family');
+  });
+
+  it.each(['engagements', 'quotes', 'job_details', 'offerings', 'job_payment_requests'])('when %s can’t be read, it is tried again, never made without its comment', async (table) => {
+    const tables = {
+      offerings: [{ id: 'o1', tenant_id: 't1', name: 'Family Session' }],
+      engagements: [{ id: 'e1', tenant_id: 't1', offering_id: 'o1', booked_starts_at: null }],
+    };
+    await expect(canonical({ engagement_id: 'e1', billing_account_id: null }, {}, tables, table)).rejects.toMatchObject({ retryable: true });
   });
 
   it('a project payment: its quote’s title and the day it is booked; a monthly one: the class', async () => {
