@@ -6442,6 +6442,7 @@
     "checking_slow": "This is taking longer than usual. Please stay on this page: it keeps checking, and your studio opens by itself as soon as it's confirmed.",
     "checking_not_yet": "We haven't had the confirmation yet. Please refresh this page in a few minutes. If it still doesn't open, write to hello@opalswift.com.",
     "title": "Your free trial has ended",
+    "plan_title": "Your plan has ended",
     "body": "Choose a plan to open your admin pages again. Nothing has been deleted.",
     "bookings_open": "Your clients can still book online until {{date}}. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.",
     "bookings_closed": "New online bookings are paused until you choose a plan. Links to pay money already owed keep working.",
