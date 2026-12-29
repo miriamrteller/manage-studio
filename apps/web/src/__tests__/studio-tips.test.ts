@@ -295,7 +295,7 @@ describe('the hourly job', () => {
     log.mockClear();
     const send = vi.fn(async () => undefined).mockRejectedValueOnce(problem);
     expect(await run(service, send)).toEqual({ sent: 0, failed: 1 });
-    expect([...sent]).toEqual(['t-1:lead_forms']);
+    expect([...sent.keys()]).toEqual(['t-1:excel_import']);
     await run(service, send);
     expect(send).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(log.mock.calls)).not.toContain('dana@lens.test');

@@ -10,6 +10,7 @@
 --
 -- No studio's data changes here.
 -- =============================================================================
+SET lock_timeout = '10s';
 
 ALTER TABLE public.tenants
   ADD COLUMN IF NOT EXISTS setup_first TEXT

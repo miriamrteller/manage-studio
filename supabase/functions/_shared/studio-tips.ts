@@ -102,11 +102,13 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
         failed += 1;
         const why = err instanceof Error ? err.message.replace(/\S+@\S+/g, "[address]") : "unknown";
         console.error("studio emails: not sent", studio.tenant_id, why);
-        if (err instanceof EmailResultUnknownError || err instanceof EmailBouncedError) continue;
-        const { error: undoError } = await service.from("platform_studio_email_sends").delete().match(row);
-        if (undoError) console.error("studio emails: could not take back", studio.tenant_id, undoError.message);
+        // It may have gone, or never will: it stays written down.
+        if (!(err instanceof EmailResultUnknownError || err instanceof EmailBouncedError)) {
+          const { error: undoError } = await service.from("platform_studio_email_sends").delete().match(row);
+          if (undoError) console.error("studio emails: could not take back", studio.tenant_id, undoError.message);
+        }
       }
-      // One email a day. One that didn't go is tried again next hour, before any other.
+      // One email a day. One that was refused is tried again next hour, before any other.
       break;
     }
   }
