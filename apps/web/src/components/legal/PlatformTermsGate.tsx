@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { currentPlatformTermsAcceptance, platformTermsVersion, recordLegalAcceptance } from '@/legal/acceptance';
-import { useLegalLang } from '@/legal/useLegalDocument';
+import { useLegalLang } from '@/legal/useLegalLang';
 import { useFirstRunStep } from '@/lib/firstRunSteps';
 import { isDevSite } from '@/lib/devStudioPicker';
 
