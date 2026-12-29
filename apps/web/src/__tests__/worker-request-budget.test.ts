@@ -39,7 +39,7 @@ function stripJsonc(text: string): string {
   return out.replace(/,(\s*[}\]])/g, '$1');
 }
 
-const wrangler = JSON.parse(stripJsonc(read('apps/web/wrangler.jsonc'))) as { assets: { run_worker_first: unknown } };
+const wrangler = JSON.parse(stripJsonc(read('apps/web/wrangler.jsonc'))) as { assets: { run_worker_first: unknown; not_found_handling: string } };
 const runFirst = wrangler.assets.run_worker_first;
 
 describe('app Worker runs only where it must (Cloudflare daily request limit)', () => {
@@ -47,8 +47,16 @@ describe('app Worker runs only where it must (Cloudflare daily request limit)', 
     expect(Array.isArray(runFirst), 'run_worker_first: true makes every file count towards the daily limit').toBe(true);
   });
 
+  // Until 29 Dec 2026 the list was "/*" with "!/assets/*" taken out. It now names only the page and
+  // the icon addresses, so a built file is served without the Worker and a missing one still gets a
+  // proper "not found" (see public/_headers, "Built files").
   it('never runs for the built files', () => {
-    expect(runFirst).toContain('!/assets/*');
+    for (const rule of runFirst as string[]) {
+      const pattern = new RegExp(`^${rule.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
+      for (const file of ['/assets/index-abc123.js', '/assets/heebo-hebrew-400-normal-x.woff2', '/favicon-64.png', '/opalswift-gem.png']) {
+        expect(pattern.test(file), `${rule} would run the Worker for ${file}`).toBe(false);
+      }
+    }
   });
 
   it('the dev Worker uses the same rule as live', () => {
@@ -56,6 +64,13 @@ describe('app Worker runs only where it must (Cloudflare daily request limit)', 
     const m = dev.match(/run_worker_first:\s*(\[[^\]]*\]|true|false)/);
     expect(m, 'deploy-dev-web.yml must set run_worker_first').not.toBeNull();
     expect(JSON.parse(m![1])).toEqual(runFirst);
+    expect(dev, 'missing files must be answered the same way too').toContain(
+      `not_found_handling: "${wrangler.assets.not_found_handling}"`,
+    );
+  });
+
+  it('a missing built file is never answered with the app page (browsers keep /assets/ for a year)', () => {
+    expect(wrangler.assets.not_found_handling).toBe('none');
   });
 
   it('the build still puts its files under /assets', () => {

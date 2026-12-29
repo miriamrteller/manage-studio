@@ -233,6 +233,10 @@ jobs:
         env:
           WRANGLER_SEND_METRICS: "false"
         run: pnpm exec wrangler deploy --dry-run
+      # What a visitor's browser is really told: how long files may be kept, missing files, framing,
+      # the page not waiting for the studio lookup, and how much a first visit downloads.
+      - name: The app behind its Worker (wrangler dev, nothing deployed)
+        run: node scripts/ci/app-worker-check.mjs
 
   # Supabase Edge Functions (Deno). Nothing else checks these before deploy.
   edge-functions:

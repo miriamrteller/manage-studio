@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -8,11 +8,15 @@ import { isDevSite } from '@/lib/devStudioPicker';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { fetchMyStudioSubscription } from '@/services/platformPlan';
-import { downloadStudioData } from '@/services/studioDataExport';
 import { formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
 import { bookingsCloseAfterTrial, trialAccess } from '@shared/platformPlan';
-import { PlatformPlanSection, showsPlatformPlan } from '@/features/settings/components/PlatformPlanSection';
+import { showsPlatformPlan } from '@/features/settings/lib/platformPlanShown';
+
+// Every admin page goes through this gate, so what only an ended trial shows loads only then.
+const PlatformPlanSection = lazy(() =>
+  import('@/features/settings/components/PlatformPlanSection').then((m) => ({ default: m.PlatformPlanSection })),
+);
 
 /**
  * Admin pages after a free trial ended with no plan (owner, 23 Dec 2026, "Ask admins for a
@@ -98,7 +102,9 @@ function TrialEndedPage({ trialEndsAt, closed }: { trialEndsAt: string; closed: 
           {closed ? t('trial_ended.bookings_closed') : t('trial_ended.bookings_open', { date: closeDate })}
         </p>
       </div>
-      <PlatformPlanSection />
+      <Suspense fallback={null}>
+        <PlatformPlanSection />
+      </Suspense>
       <section className="space-y-2" aria-labelledby="trial-ended-download">
         <h2 id="trial-ended-download" className="text-lg font-semibold text-foreground">{t('trial_ended.download')}</h2>
         <p className="text-sm text-muted-foreground">{t('trial_ended.download_hint')}</p>
@@ -113,6 +119,7 @@ function TrialEndedPage({ trialEndsAt, closed }: { trialEndsAt: string; closed: 
             setBusy(true);
             setError(null);
             try {
+              const { downloadStudioData } = await import('@/services/studioDataExport');
               await downloadStudioData(tenant.id, tenant.subdomain ?? 'studio', studioDate());
             } catch (err) {
               setError(friendlyError(err, t, 'trial_ended.download_failed'));
