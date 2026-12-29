@@ -16,12 +16,14 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { markdownEmailLinks } from '../../../packages/shared/src/markdownEmailLinks.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
 const legal = path.resolve(root, 'docs/legal');
 const webRequire = createRequire(path.resolve(root, 'apps/web/package.json'));
-const { marked } = webRequire('marked');
+const { Marked } = webRequire('marked');
+const marked = new Marked({ gfm: true, breaks: false }, markdownEmailLinks);
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const OUT_PDF = path.join(here, 'OpalSwift-lawyer-pack.pdf');
@@ -80,7 +82,7 @@ function prepare(md) {
 }
 
 function render(md) {
-  return marked.parse(prepare(md), { gfm: true, breaks: false });
+  return marked.parse(prepare(md));
 }
 
 function read(name) {

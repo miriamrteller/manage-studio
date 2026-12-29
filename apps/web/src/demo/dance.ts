@@ -429,6 +429,18 @@ function confirmPretendCard(body: Row, ctx: DemoContext): Row {
 const DECLINED_CARD = '4580000000000000';
 
 export const danceRpcs: Record<string, RpcHandler> = {
+  /** The family of the parent with this email, so a second child joins it (20260608002200). */
+  admin_enrolment_lookup_email: (args, ctx) => {
+    requireAdmin(ctx);
+    const email = String(args.p_email ?? '').trim().toLowerCase();
+    const parent = email ? rows(ctx, 'people').find((p) => String(p.email ?? '').trim().toLowerCase() === email) : undefined;
+    const accountId =
+      parent &&
+      (rows(ctx, 'account_members').find((m) => m.person_id === parent.id && m.role === 'account_holder')?.account_id ??
+        rows(ctx, 'accounts').find((a) => a.person_id === parent.id)?.id);
+    if (!parent || !accountId) return { found: false };
+    return { found: true, guardianPersonId: parent.id, accountId, guardianName: parent.name, guardianEmail: parent.email };
+  },
   /** Saved cards on a billing account (payment_method_tokens). Pay-at-the-studio accounts have none. */
   get_billing_account_payment_method: (args, ctx) => {
     const ba = rows(ctx, 'billing_accounts').find((b) => b.id === args.p_billing_account_id);

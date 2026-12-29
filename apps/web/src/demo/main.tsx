@@ -7,6 +7,8 @@ import { goToHash, keepFramedHistoryInPlace } from './framedHistory';
 import { startEmbedReporting } from './embed';
 import { applyDemoAssistantWords } from './assistant';
 import { readLangParam } from '../lib/resolve-language';
+import { localStore } from '../lib/browserStorage';
+import { parseLiveLanguage } from '@shared/i18n/languages';
 import { RELEASES } from '../features/whats-new/releases';
 import { markSeen } from '../features/whats-new/seen';
 import React from 'react';
@@ -21,6 +23,13 @@ import '../fonts';
 import '../index.css';
 import { setInactivitySignOutEnabled } from '../lib/inactivity/config';
 import { i18nReady } from '../i18n/i18n';
+import { installStaleBuildReload } from '../lib/staleBuildReload';
+
+// Its own files are in, so the page stops watching for ones that didn't load (reopen.js, from
+// scripts/startupPreload.ts). From here on, a page file that a release took away reloads it, as
+// in the real app (src/main.tsx).
+(window as Window & { __appStarted?: boolean }).__appStarted = true;
+installStaleBuildReload();
 
 // The demo has no real sign-in: the automatic sign-out after inactivity stays off.
 setInactivitySignOutEnabled(false);
@@ -58,8 +67,9 @@ try {
 }
 
 // A ?lang= link (the website's "Try it" passes its own language) is the demo's language
-// everywhere: the example users' saved language would otherwise win after sign-in.
-const askedLanguage = readLangParam(window.location.href).lang;
+// everywhere: the example users' saved language would otherwise win after sign-in. The app takes
+// ?lang= out of the address, so a page that opened itself again goes by this browser's last choice.
+const askedLanguage = readLangParam(window.location.href).lang ?? parseLiveLanguage(localStore.getItem('language'));
 if (askedLanguage) {
   for (const profile of demoClient.db.user_profiles ?? []) profile.language = askedLanguage;
 }

@@ -13,6 +13,9 @@ import { SendLinkDialog } from './SendLinkDialog';
 import { friendlyError } from '@/lib/userError';
 import { PasteMessage, useFilledFromMessage } from '@/features/paste-message/PasteMessage';
 import type { MessageReading } from '@shared/messageReading';
+import { NO_CAME_FROM } from '@/features/client-sources/cameFromValue';
+import { ClientSourceService } from '@/features/client-sources/clientSourceService';
+import { NewClientCameFrom } from '@/features/client-sources/NewClientCameFrom';
 
 import { refreshClientLists } from '@/lib/clientLists';
 /** The girl just added, for the step after Save (e.g. the free trial). */
@@ -54,7 +57,15 @@ export function AddClientDialog({
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<(AddedClient & { existingFamily: boolean }) | null>(null);
   const [next, setNext] = useState<'trial' | 'link' | null>(null);
-  const kept = useKeptTyping({ key: 'add-client', values: form, restore: setForm });
+  const [cameFrom, setCameFrom] = useState(NO_CAME_FROM);
+  const kept = useKeptTyping({
+    key: 'add-client',
+    values: { ...form, cameFrom },
+    restore: ({ cameFrom: from, ...v }) => {
+      setForm(v);
+      setCameFrom(from ?? NO_CAME_FROM);
+    },
+  });
 
   const filled = useFilledFromMessage();
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -85,6 +96,7 @@ export function AddClientDialog({
         parent_name: form.parentName,
         parent_email: form.email || null,
         parent_phone: form.phone || null,
+        came_from: await ClientSourceService.columnsForNewClient(tenant.id, cameFrom),
       });
       const person: AddedClient = {
         personId: result.child.id,
@@ -190,6 +202,7 @@ export function AddClientDialog({
             </label>
             <Input id={`${id}-phone`} className={filled.edge('phone')} type="tel" dir="ltr" value={form.phone} onChange={set('phone')} autoComplete="off" />
           </div>
+          <NewClientCameFrom email={form.email} value={cameFrom} onChange={setCameFrom} />
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}
