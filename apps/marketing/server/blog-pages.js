@@ -20,7 +20,7 @@ export const T = {
   all: "הכול", categories: "נושאים", category: "נושא", related: "עוד מאמרים", faq: "שאלות נפוצות",
   updated: "עודכן", published: "פורסם", by: "מאת",
   ctaTitle: "רוצים לנהל את העסק בפחות זמן?", ctaText: "OpalSwift מרכז הרשמה, תשלומים, קבלות ותזכורות במקום אחד.",
-  signin: "כניסה", terms: "תנאי שימוש", privacy: "פרטיות", access: "נגישות", about: "אודות ויצירת קשר",
+  signin: "כניסה", terms: "תנאי שימוש", privacy: "פרטיות", access: "הצהרת נגישות", skip: "דילוג לתוכן הראשי", navLabel: "ראשי", shortcuts: "קיצורי דרך", about: "אודות ויצירת קשר",
   other: "English", notFound: "העמוד לא נמצא", notFoundText: "אולי הכתובת השתנתה. אפשר לחזור לבלוג.",
 };
 
@@ -79,18 +79,20 @@ export function shell({ title, description, path, head = "", body, bar = "", alt
 <link rel="preload" href="/fonts/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/blog-he.css">
 <link rel="stylesheet" href="/blog.css">
+<link rel="stylesheet" href="/base.css">
 <link rel="alternate" type="application/rss+xml" title="${esc(T.title)}" href="${SITE}/blog/rss.xml">
 ${head}<script src="/blog.js" defer></script>
 </head>
 <body>
-<header class="bar"><div class="in">
-  <a class="logo" href="/"><img src="/opalswift_color_final.svg" alt="OpalSwift logo" width="28" height="28">OpalSwift</a>
+<div class="skip-links" role="navigation" aria-label="${T.shortcuts}"><a href="#main">${T.skip}</a><a href="/accessibility">${T.access}</a></div>
+<header class="bar"><nav class="in" aria-label="${T.navLabel}">
+  <a class="logo" href="/"><img src="/opalswift_color_final.svg" alt="" width="28" height="28">OpalSwift</a>
   <a class="nav on" href="/blog">${T.blog}</a>
   <span class="sp"></span>
-  <a class="lang" href="/en/blog" hreflang="en">${T.other}</a>
+  <a class="lang" href="/en/blog" hreflang="en" lang="en">${T.other}</a>
   <a class="nav" href="https://app.opalswift.com">${T.signin}</a>
-</div></header>
-<main class="wrap">
+</nav></header>
+<main class="wrap" id="main" tabindex="-1">
 ${body}
 </main>
 <footer><div class="in">
