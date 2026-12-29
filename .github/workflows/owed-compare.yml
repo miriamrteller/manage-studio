@@ -1,0 +1,58 @@
+# What clients owe, worked out before and after this change on the same throwaway studio: the
+# answers must be the same, and it shows how long each takes (scripts/ci/owed-compare.mjs).
+name: owed-compare
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/owed-compare.yml"
+      - "scripts/ci/owed-compare.mjs"
+      - "supabase/functions/owed/index.ts"
+      - "supabase/functions/_shared/owed/**"
+      - "supabase/functions/_shared/payments/class-discount.ts"
+      - "supabase/functions/_shared/payments/enrolment-first-payment.ts"
+      - "supabase/functions/_shared/payments/month-amount.ts"
+      - "supabase/functions/_shared/payments/term-price.ts"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: owed-compare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/supabase-start
+        with:
+          exclude: studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime,mailpit
+      - name: Compare the answers and the time
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          set -euo pipefail
+          git worktree add -q /tmp/before "$BASE"
+          status="$(pnpm exec supabase status -o env 2>/dev/null)"
+          for name in API_URL ANON_KEY SERVICE_ROLE_KEY; do
+            export "$name=$(printf '%s\n' "$status" | sed -n "s/^$name=\"\(.*\)\"$/\1/p")"
+          done
+          node scripts/ci/owed-compare.mjs before=/tmp/before after=.
+      - name: Stop
+        if: always()
+        run: pnpm exec supabase stop --no-backup || true
