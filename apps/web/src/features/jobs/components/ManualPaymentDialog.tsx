@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { PayPalReferenceField } from '@/features/finance/components/PayPalReferenceField';
 import { useTranslation } from 'react-i18next';
 import { useTenant } from '@/hooks/useTenant';
@@ -104,7 +104,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
   const [reference, setReference] = useState('');
   const paypalReference = method === 'paypal' ? reference.trim() || undefined : undefined;
   const [sendConfirmation, setSendConfirmation] = useState(true);
-  const emails = useRecordedPaymentEmails({ engagementId });
+  
   const [refundAmount, setRefundAmount] = useState<RefundAmountValue>({ kind: 'full', text: '' });
   const [error, setError] = useState<string | null>(null);
   const [newAmount, setNewAmount] = useState(() =>
@@ -113,6 +113,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
 
   const request = action.kind === 'record_new' ? null : action.request;
   const isNew = action.kind === 'record_new';
+  const emails = useRecordedPaymentEmails({ engagementId, paidFor: { requestLabel: request?.label, description: note } });
   const newAmountMinor = parseAmountInput(newAmount);
   const amount = request ? formatCurrency(request.amount_minor, request.currency, language) : '';
   const isRefund = action.kind === 'refund';
@@ -130,7 +131,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
 
   const kept = useKeptTyping({
     key: request ? `payment-${action.kind}:${request.id}` : engagementId ? `payment-new:${engagementId}` : null,
-    values: { method, note, reference, refundAmount, newAmount, paidMode, partText },
+    values: { method, note, reference, refundAmount, newAmount, paidMode, partText, comment: emails.commentTyped },
     restore: (v) => {
       setMethod(v.method);
       setNote(v.note);
@@ -139,11 +140,19 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
       setNewAmount(v.newAmount);
       setPaidMode(v.paidMode);
       setPartText(v.partText);
+      emails.setComment(v.comment ?? null);
     },
   });
 
+  // From the very first click Save is off with a loader, so a quick second click is no second
+  // payment (bug 29 Dec 2026: one payment recorded twice, two receipts).
+  const pressed = useRef(false);
+  const [saving, setSaving] = useState(false);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (pressed.current) return;
+    pressed.current = true;
+    setSaving(true);
     setError(null);
     try {
       if (action.kind === 'record_new') {
@@ -174,6 +183,9 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
       onClose();
     } catch (err) {
       setError(friendlyError(err, t));
+    } finally {
+      pressed.current = false;
+      setSaving(false);
     }
   };
 
@@ -260,8 +272,8 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
             type="submit"
             variant={isRefund ? 'destructive' : 'primary'}
             size="sm"
-            isLoading={isSubmitting}
-            disabled={isRefund && refundMinor === null}
+            isLoading={isSubmitting || saving}
+            disabled={(isRefund && refundMinor === null) || saving}
           >
             {isRefund ? t('pages.jobs.payments.manual.confirmRefund') : t('pages.jobs.payments.manual.confirmPaid')}
           </Button>

@@ -187,7 +187,7 @@ export const RELEASES: readonly Release[] = [
   // Undo a client import, and "Separate them again" for a sheet row that joined a client the
   // studio had (owner, 24 Dec 2026, Magic import plan). Nothing studios rely on changes.
   { id: 'client_import_undo', liveOn: '2026-12-27' },
-  // To do on Finance > Payments (owner yes, 28 Dec 2026): Needs a receipt and Needs recording tabs,
+  // To do on Finance > Payments (owner yes, 28 Dec 2026): Receipts and Needs recording tabs,
   // Send all for receipts that are ready, and a line on Finance that opens them. Nothing studios
   // rely on changes: All payments is the page as it was, and every other box and button stays.
   // For every studio at once (owner, 29 Dec 2026: "build for everyone").
@@ -216,6 +216,10 @@ export const RELEASES: readonly Release[] = [
   // by hand no longer gets its receipt by itself. Studios are told to pick "Make it now" once if they
   // want that. For every studio at once.
   { id: 'receipt_later', liveOn: '2026-12-29', gated: false, needsAction: true },
+  // Receipts (owner, 29 Dec 2026: "prefilled editable", "build for everyone"): one tab for every
+  // receipt, the comment to check or change before it is made, and "Email me every receipt" in
+  // Finance. For every studio at once.
+  { id: 'receipts_tab', liveOn: '2026-12-29', gated: false },
   // Forms keep what was typed until it is saved (owner yes, 29 Dec 2026), on the same device. For
   // every studio at once: it changes nothing they do.
   { id: 'typing_kept', liveOn: '2026-12-29', gated: false },

@@ -15,7 +15,7 @@ export interface SendGalleryShoot {
   shop: (ShopGallery & { gallery_web_url?: string | null }) | null;
   /** The photo shop has uploaded photos (provider "upload"). */
   hasUploads: boolean;
-  /** The studio ticked "No receipts or sign-in for this client": the shop's link can't sign them in. */
+  /** The studio ticked "No receipts sent, and no sign-in, for this client": the shop's link can't sign them in. */
   signInOff?: boolean;
   /** The studio has the photo shop feature. */
   shopFeature: boolean;

@@ -171,7 +171,7 @@ describe('YpayInvoicingProvider.issueDocument — live /document call', () => {
     // v2.1 Payment Methods: 2 = bank transfer; Method = { type, total, date }.
     expect(body.methods).toEqual([{ type: 2, total: 1500, date: '2026-10-30' }]);
     // What was paid for and when, never our payment id (bug, 29 Dec 2026).
-    expect(body.details).toBe('תשלום עבור מקדמה, התקבל בתאריך 30.10.2026');
+    expect(body.details).toBe('מקדמה עבור פרויקט, התקבלה בתאריך 30.10.2026');
     expect(JSON.stringify(body)).not.toContain(PAYMENT);
     expect(body.mail).toBe(false);
     expect(body.rounding).toBe(false);
