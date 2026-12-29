@@ -3,7 +3,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { PersonSchema, type Person } from '@shared/schemas';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { PersonFormFields } from './PersonFormFields';
 import { PersonFormMessages } from './PersonFormMessages';
 import { bindFormSubmit } from '@/lib/bindFormSubmit';
@@ -13,6 +15,9 @@ import { isMinor } from '@shared/age';
 // Schema source: SPEC.md Migration 002
 // Notes: System fields (id, tenant_id, account_id, user_profile_id) are NOT in form.
 //   is_minor is read-only computed field. date_of_birth format: YYYY-MM-DD (ISO date)
+
+/** Kept until saved. Medical notes and allergies are left out: health stays off the device. */
+const KEPT_FIELDS = ['name', 'email', 'date_of_birth', 'emergency_contact_name', 'emergency_contact_phone', 'status'] as const;
 
 interface PersonFormProps {
   person?: Partial<Person>;
@@ -44,6 +49,18 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
 
   const isCreating = !person?.id;
 
+  const typed = form.watch();
+  const kept = useKeptTyping<Record<string, string>>({
+    key: `person:${person?.id ?? 'new'}`,
+    values: Object.fromEntries(KEPT_FIELDS.map((field) => [field, String(typed[field] ?? '')])),
+    restore: (v) => {
+      const now = form.getValues();
+      // An empty field stays as it is (null or not set), so Save sends the same as before.
+      const changed = KEPT_FIELDS.filter((field) => String(now[field] ?? '') !== v[field]);
+      form.reset({ ...now, ...Object.fromEntries(changed.map((field) => [field, v[field]])) }, { keepDefaultValues: true });
+    },
+  });
+
   const handleSubmit = async (data: Partial<Person>) => {
     try {
       setSubmitError(null);
@@ -58,6 +75,7 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
       }
 
       await onSubmit(data);
+      kept.done();
       setSubmitSuccess(true);
       if (!person) {
         form.reset();
@@ -74,6 +92,7 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
       onSubmit={bindFormSubmit(form.handleSubmit, handleSubmit)}
       className="space-y-4 p-4"
     >
+      <KeptTyping kept={kept} />
       <PersonFormMessages
         submitError={submitError}
         submitSuccess={submitSuccess}
@@ -118,7 +137,7 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
               {t('pages.people.waiver_required')}
             </h2>
             <p className="text-gray-700">
-              {t('pages.people.waiver_agreement_text')}
+              {t('pages.people.waiver_accept_label')}
             </p>
             <div className="flex gap-2">
               <Button
@@ -130,7 +149,7 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
                   setShowWaiverModal(false);
                 }}
               >
-                {t('common.accept')}
+                {t('common.confirm')}
               </Button>
               <Button
                 type="button"

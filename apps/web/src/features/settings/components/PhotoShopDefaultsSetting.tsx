@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { usePhotoShopEnabled, useStudioPhotoShopDefaults } from '@/features/jobs/hooks/usePhotoShop';
 import { DEFAULT_GALLERY_OPEN_DAYS } from '@/features/jobs/services/photoShopService';
 import { friendlyError } from '@/lib/userError';
@@ -41,12 +43,24 @@ function PhotoShopDefaultsForm() {
     }
   }, [defaults.data, loaded]);
 
+  const kept = useKeptTyping({
+    key: 'photo-shop-prices',
+    values: { perPhoto, allPhotos, days },
+    restore: (v) => {
+      setPerPhoto(v.perPhoto);
+      setAllPhotos(v.allPhotos);
+      setDays(v.days);
+    },
+    ready: loaded,
+  });
+
   const currency = currencyOf(tenant?.currency);
   const daysNumber = Math.min(3650, Math.max(1, Math.floor(Number(days) || DEFAULT_GALLERY_OPEN_DAYS)));
   const touch = <T,>(setter: (v: T) => void) => (v: T) => { setSaved(false); setter(v); };
 
   return (
     <section className="space-y-3" aria-labelledby={`${id}-title`}>
+      <KeptTyping kept={kept} />
       <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">
         {t('settings.photo_shop.title')}
       </h2>
@@ -94,7 +108,12 @@ function PhotoShopDefaultsForm() {
                 all_photos_price_minor: parseAmountInput(allPhotos),
                 gallery_open_days: daysNumber,
               },
-              { onSuccess: () => setSaved(true) },
+              {
+                onSuccess: () => {
+                  kept.done();
+                  setSaved(true);
+                },
+              },
             )
           }
         >

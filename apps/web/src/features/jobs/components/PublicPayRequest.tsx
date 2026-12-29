@@ -108,7 +108,7 @@ export function PublicPayRequest({ token, result }: Props) {
     return (
       <div className="space-y-3 p-6 text-center">
         <p role="alert" className="text-error">{friendlyError(query.error, t)}</p>
-        <Button variant="outline" onClick={() => void query.refetch()}>{t('common.retry')}</Button>
+        <Button variant="outline" onClick={() => void query.refetch()}>{t('common.try_again')}</Button>
       </div>
     );
   }

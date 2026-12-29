@@ -5,7 +5,7 @@
  * saved; a name in one language fills the other. EN + HE.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { PhotoProductsSetting } from '@/features/settings/components/PhotoProductsSetting';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
 
@@ -76,5 +76,22 @@ describe('PhotoProductsSetting', () => {
     expect(await screen.findByText('הדפסות ומוצרים נוספים')).toBeTruthy();
     const sizes = screen.getAllByLabelText('גודל') as HTMLInputElement[];
     expect(sizes[0].value).toBe('20x30 ס״מ');
+  });
+
+  // Bug kind (29 Dec 2026): typing that disappears.
+  it('a row that isn\'t whole stays as typed after Save, and an emptied price never deletes a saved product', async () => {
+    const saved = { id: 'p1', name_en: 'Canvas print', name_he: 'הדפסה על קנבס', size_label: '20x30 cm', price_minor: 14000, position: 0 };
+    state.products = [saved, { ...saved, id: 'p2', name_en: 'Mug', name_he: 'ספל', size_label: null, price_minor: 5000, position: 1 }];
+    renderInApp(<PhotoProductsSetting />);
+    fireEvent.change((await screen.findAllByLabelText(/^Price/))[0], { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add a product' }));
+    fireEvent.change(screen.getAllByLabelText('Name (English)')[2], { target: { value: 'Photo book' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const [sent, { onSuccess }] = state.mutate.mock.calls[0] as [Array<{ id: string; price_minor: number }>, { onSuccess: (fresh: unknown[]) => void }];
+    expect(sent.map((p) => [p.id, p.price_minor])).toEqual([['p2', 5000], ['p1', 14000]]);
+    act(() => onSuccess(sent));
+    const names = (screen.getAllByLabelText('Name (English)') as HTMLInputElement[]).map((i) => i.value);
+    expect(names).toEqual(['Mug', 'Canvas print', 'Photo book']);
+    expect((screen.getAllByLabelText(/^Price/) as HTMLInputElement[]).map((i) => i.value)).toEqual(['50', '', '']);
   });
 });

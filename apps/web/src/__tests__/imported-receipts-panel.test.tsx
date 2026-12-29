@@ -197,9 +197,30 @@ describe('ImportedReceipts', () => {
     expect(list.queryByText('Made r7')).toBeNull();
     fireEvent.click(await list.findByRole('button', { name: 'finance.made_not_sent.send' }));
     await waitFor(() => expect(h.invoke.mock.calls.map((c) => c[0])).toEqual([
-      { action: 'send', payment_id: 'p5' },
-      { action: 'send', payment_id: 'p6' },
+      { action: 'send', payment_id: 'p5', to_client: true, to_studio: false },
+      { action: 'send', payment_id: 'p6', to_client: true, to_studio: false },
     ]));
+  });
+
+  it('Search by name finds a payment by the sheet\'s name or its client\'s, whatever part of the list it is in', async () => {
+    const old = { ...base, id: 'r9', income_date: '2026-01-05', amount_minor: 30000, payer_name: 'Ron Pemberly', payment_method: 'cash', receipt_number: '1038' };
+    h.rows = [...freshRows(), old];
+    render(wrap(<ImportedReceipts />));
+    const box = await screen.findByLabelText('finance.import.receipts.search');
+    const names = () => screen.queryAllByTestId('imported-receipt-row').map((li) => li.querySelector('p')!.textContent!.trim());
+    const all = names();
+    expect(all.length).toBeGreaterThan(1);
+    expect(screen.queryByText('finance.import.receipts.found')).toBeNull();
+    fireEvent.change(box, { target: { value: ' pemberly RON ' } });
+    expect(names()).toEqual(all.filter((n) => n.includes('Ron Pemberly')));
+    // One that already has a receipt from the old system is found too, with its list open.
+    expect(screen.getByText('finance.import.receipts.old_title').closest('details')).toHaveAttribute('open');
+    expect(screen.getByText('finance.import.receipts.found')).toBeTruthy();
+    // By the client it is joined to, not only the sheet's name.
+    fireEvent.change(box, { target: { value: 'alder f' } });
+    expect(names()).toEqual(['Sam Alder']);
+    fireEvent.click(screen.getByRole('button', { name: 'common.clear' }));
+    expect(names()).toEqual(all);
   });
 
   it('shows the linked client, and saves the studio\'s own choice', async () => {

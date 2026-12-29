@@ -1,0 +1,149 @@
+// @vitest-environment jsdom
+/**
+ * "Email to client" and "Email to me" on a payment being recorded (owner, 29 Dec 2026): they start
+ * as the studio left them, on every form that records a payment, and go along with it.
+ * Run: pnpm -C apps/web test receipt-email-boxes.test.tsx
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
+
+vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
+vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
+
+const db = vi.hoisted(() => ({
+  calls: [] as Array<{ fn: string; body: Record<string, unknown> }>,
+  last: {} as Record<string, boolean>,
+  person: {} as Record<string, unknown>,
+}));
+vi.mock('@/lib/supabase', () => {
+  const from = (table: string) => {
+    const rows: Record<string, unknown> = {
+      tenants: db.last,
+      people: db.person,
+      engagements: { person_id: 'c1' },
+      user_profiles: [{ email: 'Owner@example.com' }],
+    };
+    const answer = { data: rows[table] ?? [], error: null };
+    const chain: Record<string, unknown> = {};
+    for (const m of ['select', 'eq', 'contains', 'order', 'limit', 'in', 'is', 'not', 'neq', 'gte', 'lte']) chain[m] = () => chain;
+    chain.maybeSingle = async () => answer;
+    chain.then = (done: (v: unknown) => unknown) => Promise.resolve(answer).then(done);
+    return chain;
+  };
+  return {
+    supabase: {
+      from,
+      rpc: async () => ({ data: [], error: null }),
+      functions: {
+        invoke: async (fn: string, { body }: { body: Record<string, unknown> }) => {
+          db.calls.push({ fn, body });
+          return { data: { ok: true, paymentId: 'p1' }, error: null };
+        },
+      },
+    },
+  };
+});
+
+import { RecordPaymentModal } from '@/features/finance/components/RecordPaymentModal';
+import { ManualPaymentDialog } from '@/features/jobs/components/ManualPaymentDialog';
+import { recordPaymentRequest } from '@/features/finance/components/RecordAnyPaymentForm';
+import { recordedPaymentGetsReceipt } from '@/features/receipts/receiptEmails';
+
+const record = () => renderInApp(<RecordPaymentModal engagementId="e1" onRecorded={() => {}} defaultAmountMinor={45000} currency="ILS" />);
+const boxes = async () => {
+  const group = within(await screen.findByTestId('record-payment-emails'));
+  return { client: group.getByRole('checkbox', { name: /Email to client/ }), me: group.getByRole('checkbox', { name: /Email to me/ }) };
+};
+const save = () => fireEvent.click(screen.getByRole('button', { name: 'Record payment' }));
+
+beforeEach(async () => {
+  db.calls = [];
+  db.last = { receipt_email_client: true, receipt_email_studio: true };
+  db.person = { email: 'dana@example.com', no_receipts_or_sign_in: false };
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
+  setTenant('generic', { invoicing_provider: 'ypay' });
+  await setLanguage('en');
+});
+
+describe('recording a payment', () => {
+  it('both boxes start ticked, each with its address, and go along with the payment', async () => {
+    record();
+    const { client, me } = await boxes();
+    expect(await screen.findByText('dana@example.com')).toBeInTheDocument();
+    expect(await screen.findByText('owner@example.com')).toBeInTheDocument();
+    expect(client).toBeChecked();
+    expect(me).toBeChecked();
+    fireEvent.click(client);
+    save();
+    await waitFor(() => expect(db.calls).toHaveLength(1));
+    expect(db.calls[0].body).toMatchObject({ engagement_id: 'e1', email_client: false, email_studio: true });
+    expect(db.calls[0].body).not.toHaveProperty('client_cannot_get_it');
+  });
+
+  it('they start as the studio left them', async () => {
+    db.last = { receipt_email_client: false, receipt_email_studio: false };
+    record();
+    const { client, me } = await boxes();
+    await waitFor(() => expect(client).not.toBeChecked());
+    expect(me).not.toBeChecked();
+  });
+
+  it.each([
+    [{ email: null, no_receipts_or_sign_in: false }, 'no email saved yet'],
+    [{ email: 'dana@example.com', no_receipts_or_sign_in: true }, 'gets no receipts'],
+  ])('a client who can’t be emailed: the box is off and says why, and isn’t remembered as off (%o)', async (person, why) => {
+    db.person = person;
+    record();
+    const { client } = await boxes();
+    expect(await screen.findByText(why)).toBeInTheDocument();
+    expect(client).toBeDisabled();
+    expect(client).not.toBeChecked();
+    save();
+    await waitFor(() => expect(db.calls).toHaveLength(1));
+    expect(db.calls[0].body).toMatchObject({ email_client: true, client_cannot_get_it: true });
+  });
+
+  it('no boxes where a recorded payment gets no receipt', () => {
+    expect(['ypay', 'takbull', 'green_invoice'].map(recordedPaymentGetsReceipt)).toEqual([true, true, true]);
+    expect(['none', 'grow', 'icount', 'invoice4u', 'tranzila', 'yesh', null].map(recordedPaymentGetsReceipt)).toEqual(Array(7).fill(false));
+    setTenant('generic', { invoicing_provider: 'none' });
+    record();
+    expect(screen.queryByTestId('record-payment-emails')).toBeNull();
+  });
+
+  it('a project payment has them too, and a refund doesn’t', async () => {
+    const request = { id: 'r1', label: 'Deposit', amount_minor: 50000, currency: 'ILS', payment_id: 'p9', status: 'open' } as never;
+    const onMarkPaid = vi.fn(async (..._args: unknown[]) => undefined);
+    const dialog = (kind: 'mark_paid' | 'refund') => (
+      <ManualPaymentDialog action={{ kind, request }} engagementId="e1" language="en" isSubmitting={false} onClose={() => {}} onMarkPaid={onMarkPaid} onRefund={async () => undefined} />
+    );
+    const first = renderInApp(dialog('mark_paid'));
+    fireEvent.click((await boxes()).me);
+    fireEvent.submit(first.container.ownerDocument.querySelector('form')!);
+    await waitFor(() => expect(onMarkPaid).toHaveBeenCalled());
+    expect(onMarkPaid.mock.calls[0].at(-1)).toEqual({ client: true, me: false });
+    first.unmount();
+    renderInApp(dialog('refund'));
+    expect(screen.queryByTestId('record-payment-emails')).toBeNull();
+  });
+
+  it('Record a payment in Finance sends them along for every kind of item', () => {
+    const base = { payer: { personId: 'c1', name: 'Dana' }, amountMinor: 100, method: 'cash' as const, note: '', reference: '', paidOn: '2026-12-29', today: '2026-12-29', sendConfirmation: true };
+    const items = [null, { kind: 'first', engagementId: 'e1' }, { kind: 'part', engagementId: 'e1', period: '2026-12' }, { kind: 'job', requestId: 'r1' }, { kind: 'offering', offeringId: 'o1' }];
+    for (const item of items) {
+      expect(recordPaymentRequest({ ...base, item: item as never, emails: { client: false, me: true } }).body).toMatchObject({ email_client: false, email_studio: true });
+      expect(recordPaymentRequest({ ...base, item: item as never }).body).not.toHaveProperty('email_client');
+    }
+  });
+
+  it('Hebrew', async () => {
+    await setLanguage('he');
+    record();
+    expect(await screen.findByRole('checkbox', { name: /מייל ללקוח/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /מייל אליי/ })).toBeChecked();
+    expect(screen.getByText('אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?')).toBeInTheDocument();
+  });
+});

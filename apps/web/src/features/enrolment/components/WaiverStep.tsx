@@ -285,9 +285,7 @@ function WaiverStepInner({
     }
     if (body?.error === 'guardian_confirmation_required') {
       setServerNeedsGuardian(true);
-      return t('enrolment.waiver_guardian_required', {
-        defaultValue: 'This student is a minor. Please confirm you are signing as their parent or guardian.',
-      });
+      return t('enrolment.waiver_guardian_required');
     }
     if (body?.message) return body.message;
     if (body?.error === 'studio_legal_not_ready') return t('legal.pack.signing_not_ready');

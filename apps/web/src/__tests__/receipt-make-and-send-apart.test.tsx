@@ -68,9 +68,9 @@ describe('make and send are two presses', () => {
     expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later' }]);
     expect(screen.getByText(/not sent yet/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Send receipt' }));
-    fireEvent.click(screen.getByRole('button', { name: 'By email' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     await waitFor(() => expect(db.calls).toHaveLength(2));
-    expect(db.calls[1]).toEqual({ action: 'send', payment_id: 'p1' });
+    expect(db.calls[1]).toEqual({ action: 'send', payment_id: 'p1', to_client: true, to_studio: false });
   });
 
   it('YPay needs the client’s email first: Make waits for it, and still sends nothing', async () => {
@@ -87,11 +87,18 @@ describe('make and send are two presses', () => {
     expect(db.updates).toEqual([{ email: 'dana@example.com' }]);
   });
 
-  it('a client who gets no receipts: made and opened, never sent, and the studio can change that', async () => {
+  it('a client who gets no receipts: made and opened, never sent to them, and the studio can change that', async () => {
     db.row = { ...unpaidFor, external_document_id: 'd1', external_document_number: '1042', invoice_url: 'https://x.test/1', person: { ...unpaidFor.person, no_receipts_or_sign_in: true } };
     show();
     expect(await screen.findByRole('button', { name: 'Open receipt' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /send/i })).toBeNull();
+    // Send can only email it to the studio itself.
+    fireEvent.click(screen.getByRole('button', { name: 'Send receipt' }));
+    const client = screen.getByRole('checkbox', { name: /Email to client/ });
+    expect(client).toBeDisabled();
+    expect(client).not.toBeChecked();
+    expect(screen.queryByRole('button', { name: /whatsapp/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(db.calls).toEqual([{ action: 'send', payment_id: 'p1', to_client: false, to_studio: true }]));
     expect(screen.getByText(/not sent, this client gets no receipts/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
     expect(screen.getByRole('checkbox', { name: 'No receipts or sign-in for this client' })).toBeChecked();

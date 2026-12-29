@@ -2,9 +2,11 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Tenant } from '@shared/schemas';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { ScheduleService } from '@/features/scheduling/service';
 import { blockRange, formatBlock, type BlockDraft } from '@/features/scheduling/lib/blockTimes';
 import { friendlyError } from '@/lib/userError';
@@ -28,6 +30,21 @@ export function BlockedTimesEditor({ tenant, takesRequests = false }: { tenant: 
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  // The dates start at today: left there they are kept as '', so tomorrow's start doesn't replace typed ones.
+  const kept = useKeptTyping({
+    key: 'blocked-times',
+    values: {
+      ...draft,
+      fromDate: draft.fromDate === today ? '' : draft.fromDate,
+      toDate: draft.toDate === today ? '' : draft.toDate,
+      note,
+    },
+    restore: ({ note: words, ...dates }) => {
+      setDraft({ ...dates, fromDate: dates.fromDate || today, toDate: dates.toDate || today });
+      setNote(words);
+    },
+  });
+
   const key = queryKeys.schedulingBlocks(tenant.id);
   const blocksQuery = useQuery({ queryKey: key, queryFn: () => ScheduleService.listUpcomingBlocks(tenant) });
 
@@ -38,6 +55,7 @@ export function BlockedTimesEditor({ tenant, takesRequests = false }: { tenant: 
         summary: note.trim() || t('scheduling.booking.blocks_default_summary'),
       }),
     onSuccess: async () => {
+      kept.done();
       setDraft(emptyDraft);
       setNote('');
       await qc.invalidateQueries({ queryKey: key });
@@ -74,6 +92,7 @@ export function BlockedTimesEditor({ tenant, takesRequests = false }: { tenant: 
 
   return (
     <section className="card space-y-4 border border-gray-200 p-4" data-testid="blocked-times">
+      <KeptTyping kept={kept} />
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">{t('scheduling.booking.blocks_title')}</h2>
         <p className="text-sm text-gray-500">{t(takesRequests ? 'scheduling.booking.blocks_hint_requests' : 'scheduling.booking.blocks_hint')}</p>

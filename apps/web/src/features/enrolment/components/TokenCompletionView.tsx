@@ -106,7 +106,7 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
               {t('pages.enrol_pay.slow_link_help')}
             </p>
             <Button variant="outline" className="w-full" onClick={() => void bootstrap.refetch()}>
-              {t('common.retry', { defaultValue: 'Retry' })}
+              {t('common.try_again')}
             </Button>
             <Button
               variant="outline"
@@ -158,7 +158,7 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
         </p>
         <div className="space-y-2">
           <Button variant="outline" className="w-full" onClick={() => void bootstrap.refetch()}>
-            {t('common.retry', { defaultValue: 'Retry' })}
+            {t('common.try_again')}
           </Button>
           <Button
             variant="outline"
@@ -245,7 +245,7 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
       <div className="max-w-lg mx-auto p-6 space-y-4">
         <p className="text-destructive">{t('enrolment.payment_setup_failed')}</p>
         <Button variant="outline" onClick={() => void bootstrap.refetch()}>
-          {t('common.retry', { defaultValue: 'Retry' })}
+          {t('common.try_again')}
         </Button>
       </div>
     );

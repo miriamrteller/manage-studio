@@ -1,7 +1,10 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
+import { useEditedOver } from '@/hooks/useEditedOver';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenant } from '@/hooks/useTenant';
@@ -41,19 +44,27 @@ export function ClassCardSettings() {
     queryFn: () => fetchClassCardSettings(tenantId!),
   });
 
-  const [cutoff, setCutoff] = useState('12');
-  const [extension, setExtension] = useState('3');
-  useEffect(() => {
-    if (settings.data) {
-      setCutoff(String(settings.data.cancel_cutoff_hours));
-      setExtension(String(settings.data.extension_months));
-    }
-  }, [settings.data]);
+  const { values: rules, edit, settle } = useEditedOver({
+    cutoff: String(settings.data?.cancel_cutoff_hours ?? 12),
+    extension: String(settings.data?.extension_months ?? 3),
+  });
+  const { cutoff, extension } = rules;
+  const kept = useKeptTyping({
+    key: 'class-card-rules',
+    values: { cutoff, extension },
+    restore: edit,
+    ready: Boolean(settings.data),
+  });
 
   const save = useMutation({
     mutationFn: (values: { enabled: boolean; cancel_cutoff_hours: number; extension_months: number }) =>
       saveClassCardSettings(tenantId!, values),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: KEY }),
+    onSuccess: async (_data, stored) => {
+      // The switch saves too, with the rules as they were: what is typed in them is still to save.
+      if (String(stored.cancel_cutoff_hours) === cutoff && String(stored.extension_months) === extension) kept.done();
+      await queryClient.invalidateQueries({ queryKey: KEY });
+      settle({ cutoff: String(stored.cancel_cutoff_hours), extension: String(stored.extension_months) });
+    },
   });
 
   if (!tenant || !settings.data) return null;
@@ -93,6 +104,7 @@ export function ClassCardSettings() {
       {on && (
         <>
           <section className="space-y-3" aria-labelledby={`${id}-rules`}>
+            <KeptTyping kept={kept} />
             <h3 id={`${id}-rules`} className="text-base font-semibold text-foreground">
               {t('settings.class_cards.rules_title')}
             </h3>
@@ -108,7 +120,7 @@ export function ClassCardSettings() {
                 max={168}
                 className="max-w-32"
                 value={cutoff}
-                onChange={(e) => setCutoff(e.target.value)}
+                onChange={(e) => edit({ cutoff: e.target.value })}
                 aria-describedby={`${id}-cutoff-hint`}
               />
               <p id={`${id}-cutoff-hint`} className="text-xs text-muted-foreground">
@@ -127,7 +139,7 @@ export function ClassCardSettings() {
                 max={24}
                 className="max-w-32"
                 value={extension}
-                onChange={(e) => setExtension(e.target.value)}
+                onChange={(e) => edit({ extension: e.target.value })}
                 aria-describedby={`${id}-ext-hint`}
               />
               <p id={`${id}-ext-hint`} className="text-xs text-muted-foreground">
@@ -165,7 +177,15 @@ function CardTypes({ tenantId, currency }: { tenantId: string; currency: string 
   const { t, i18n } = useTranslation();
   const id = useId();
   const locale = localeFor(i18n.language);
-  const [editing, setEditing] = useState<ClassCardType | 'new5' | 'new10' | null>(null);
+  type Opened = ClassCardType | 'new5' | 'new10';
+  const [editing, setEditing] = useState<Opened | null>(null);
+  /** Every form opened and not finished: opening another card hides this one, it never drops it. */
+  const [opened, setOpened] = useState<Opened[]>([]);
+  const keyOf = (o: Opened) => (typeof o === 'string' ? o : o.id);
+  const open = (o: Opened) => {
+    setOpened((all) => (all.some((x) => keyOf(x) === keyOf(o)) ? all : [...all, o]));
+    setEditing(o);
+  };
 
   const types = useQuery({ queryKey: [...KEY, 'types', tenantId], queryFn: () => fetchClassCardTypes(tenantId) });
   const classes = useQuery({ queryKey: [...KEY, 'classes', tenantId], queryFn: () => fetchStudioClasses(tenantId) });
@@ -200,33 +220,38 @@ function CardTypes({ tenantId, currency }: { tenantId: string; currency: string 
               <p className="text-sm font-medium">{c.name}</p>
               <p className="text-xs text-muted-foreground">{describe(c)}</p>
             </div>
-            <Button type="button" variant="outline" size="sm" onClick={() => setEditing(c)}>
+            <Button type="button" variant="outline" size="sm" onClick={() => open(c)}>
               {t('settings.class_cards.edit')}
             </Button>
           </li>
         ))}
       </ul>
 
-      {editing == null ? (
+      {editing == null && (
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => setEditing('new10')}>
+          <Button type="button" variant="outline" size="sm" onClick={() => open('new10')}>
             {t('settings.class_cards.add', { count: 10 })}
           </Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => setEditing('new5')}>
+          <Button type="button" variant="outline" size="sm" onClick={() => open('new5')}>
             {t('settings.class_cards.add', { count: 5 })}
           </Button>
         </div>
-      ) : (
-        <CardTypeForm
-          key={typeof editing === 'string' ? editing : editing.id}
-          tenantId={tenantId}
-          currency={currency}
-          classes={classes.data}
-          existing={typeof editing === 'string' ? null : editing}
-          startCount={editing === 'new5' ? 5 : 10}
-          onDone={() => setEditing(null)}
-        />
       )}
+      {opened.map((o) => (
+        <div key={keyOf(o)} hidden={editing == null || keyOf(editing) !== keyOf(o)}>
+          <CardTypeForm
+            tenantId={tenantId}
+            currency={currency}
+            classes={classes.data}
+            existing={typeof o === 'string' ? null : o}
+            startCount={o === 'new5' ? 5 : 10}
+            onDone={() => {
+              setOpened((all) => all.filter((x) => keyOf(x) !== keyOf(o)));
+              setEditing(null);
+            }}
+          />
+        </div>
+      ))}
     </section>
   );
 }
@@ -260,6 +285,24 @@ function CardTypeForm({
   const [onSale, setOnSale] = useState(existing?.is_active ?? true);
   const [covered, setCovered] = useState<string[]>(existing?.offering_ids ?? defaultCoveredClasses(classes));
 
+  const kept = useKeptTyping({
+    key: `class-card:${existing?.id ?? `new${startCount}`}`,
+    values: { count, name, nameTouched, price, neverExpires, months, useEndDate, endsOn, shareable, onSale, covered },
+    restore: (v) => {
+      setCount(v.count);
+      setName(v.name);
+      setNameTouched(v.nameTouched);
+      setPrice(v.price);
+      setNeverExpires(v.neverExpires);
+      setMonths(v.months);
+      setUseEndDate(v.useEndDate);
+      setEndsOn(v.endsOn);
+      setShareable(v.shareable);
+      setOnSale(v.onSale);
+      setCovered(v.covered);
+    },
+  });
+
   const countNum = Number(count);
   const shownName = nameTouched ? name : t('settings.class_cards.default_name', { count: countNum || startCount });
   const priceMinor = majorToMinor(Number(price));
@@ -276,6 +319,7 @@ function CardTypeForm({
   const save = useMutation({
     mutationFn: (input: ClassCardTypeInput) => saveClassCardType(tenantId, currency, input, existing?.id),
     onSuccess: async () => {
+      kept.done();
       await queryClient.invalidateQueries({ queryKey: KEY });
       onDone();
     },
@@ -302,6 +346,7 @@ function CardTypeForm({
         if (valid) submit();
       }}
     >
+      <KeptTyping kept={kept} />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <label htmlFor={`${id}-count`} className="text-sm font-medium">

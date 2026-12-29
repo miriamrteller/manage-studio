@@ -40,11 +40,13 @@ export function YourColumnsSettings() {
   const run = useMutation({
     mutationFn: (fn: () => Promise<unknown>) => fn(),
     onSuccess: async () => {
-      setPending(null);
       await queryClient.invalidateQueries({ queryKey: queryKeys.ownColumns() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.ownValues() });
     },
   });
+
+  /** For what is asked in the open box: it closes once done. A tick on the same row leaves it open. */
+  const finish = (fn: () => Promise<unknown>) => run.mutate(fn, { onSuccess: () => setPending(null) });
 
   const columns = columnsQuery.data ?? [];
   const nameOf = (columnId: string) => columns.find((c) => c.id === columnId)?.name ?? '';
@@ -58,7 +60,7 @@ export function YourColumnsSettings() {
             className="flex flex-wrap items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (mine.name.trim()) run.mutate(() => OwnColumnsService.update(c.id, { name: mine.name }));
+              if (mine.name.trim()) finish(() => OwnColumnsService.update(c.id, { name: mine.name }));
             }}
           >
             <Input
@@ -112,7 +114,11 @@ export function YourColumnsSettings() {
               type="checkbox"
               checked={c.private}
               disabled={run.isPending}
-              onChange={(e) => run.mutate(() => OwnColumnsService.update(c.id, { private: e.target.checked }))}
+              onChange={(e) => {
+                // Read now: the save starts a moment later, when the box shows the saved state again.
+                const on = e.target.checked;
+                run.mutate(() => OwnColumnsService.update(c.id, { private: on }));
+              }}
             />
             {t('own_columns.private')}
           </label>
@@ -121,7 +127,11 @@ export function YourColumnsSettings() {
               type="checkbox"
               checked={c.teachers_can_see && !c.private}
               disabled={run.isPending || c.private}
-              onChange={(e) => run.mutate(() => OwnColumnsService.update(c.id, { teachers_can_see: e.target.checked }))}
+              onChange={(e) => {
+                // Read now: the save starts a moment later, when the box shows the saved state again.
+                const on = e.target.checked;
+                run.mutate(() => OwnColumnsService.update(c.id, { teachers_can_see: on }));
+              }}
             />
             {t('own_columns.teachers_can_see')}
           </label>
@@ -152,7 +162,7 @@ export function YourColumnsSettings() {
                 size="sm"
                 variant="primary"
                 disabled={!mine.into || run.isPending}
-                onClick={() => run.mutate(() => OwnColumnsService.join(mine.into, c.id))}
+                onClick={() => finish(() => OwnColumnsService.join(mine.into, c.id))}
               >
                 {t('own_columns.join_confirm')}
               </Button>
@@ -171,7 +181,7 @@ export function YourColumnsSettings() {
                 size="sm"
                 variant="primary"
                 disabled={run.isPending}
-                onClick={() => run.mutate(() => OwnColumnsService.remove(c.id))}
+                onClick={() => finish(() => OwnColumnsService.remove(c.id))}
               >
                 {t('own_columns.delete_confirm')}
               </Button>

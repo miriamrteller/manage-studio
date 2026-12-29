@@ -10,6 +10,8 @@ import { LawyerDocumentsList, packDocumentLabelKey } from '@/components/legal/La
 import { pdfsAffectedByChange, useLawyerDocuments, type UploadableDoc } from '@/legal/lawyerDocuments';
 import { saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import {
   fieldsForVertical,
   LEGAL_FIELDS,
@@ -35,6 +37,9 @@ const SECTION_ORDER: LegalFieldSection[] = ['identity', 'contacts', 'enrolment',
 
 /** "Email on your legal pages" lives on Settings → Studio profile, under "Details we filled in for you". */
 const ON_STUDIO_PROFILE = 'email';
+
+/** Never kept on the device while unsaved: ID numbers (a sole trader's business number is their ID number). */
+const ID_NUMBERS = ['business_number', 'personal_id', 'passport_number'];
 
 /**
  * Settings → Legal: the studio's legal details. They fill the studio's
@@ -75,6 +80,23 @@ export function LegalSettingsForm() {
     () => fieldsForVertical(vertical, { teachesClasses, healthDeclarations }),
     [vertical, teachesClasses, healthDeclarations],
   );
+
+  // Only what the admin typed, over what is saved: details filled in from elsewhere arrive later.
+  const savedDetail = (key: string) => legal?.profile[key] ?? '';
+  const kept = useKeptTyping<Record<string, string>>({
+    key: 'legal-details',
+    values: Object.fromEntries(
+      fields
+        .filter((f) => f.key !== ON_STUDIO_PROFILE && !ID_NUMBERS.includes(f.key))
+        .map((f) => [f.key, touched.has(f.key) ? (values[f.key] ?? '') : savedDetail(f.key)]),
+    ),
+    restore: (v) => {
+      const typed = Object.entries(v).filter(([key, value]) => value !== savedDetail(key));
+      setTouched(new Set(typed.map(([key]) => key)));
+      setValues({ ...withLegalAutofill(legal?.profile, autofill), ...Object.fromEntries(typed) });
+    },
+    ready: !!legal,
+  });
   // Shown: what only the studio can tell us, and anything required that is still
   // empty. The rest (filled from the studio's setup, or with a sensible default)
   // waits under "Details we filled in for you".
@@ -151,6 +173,7 @@ export function LegalSettingsForm() {
       await saveTenantSettings(tenant.id, update);
     },
     onSuccess: async (_d, opts) => {
+      kept.done();
       // Lawyer-reviewed PDFs don't update with the details: say which ones to replace.
       const before = legal?.profile ?? {};
       const changed = fields.map((f) => f.key).filter((k) => (before[k] ?? '').trim() !== (values[k] ?? '').trim());
@@ -281,6 +304,7 @@ export function LegalSettingsForm() {
 
   return (
     <section className="space-y-6 max-w-2xl">
+      <KeptTyping kept={kept} />
       <div>
         <h2 className="text-lg font-semibold text-foreground">{t('legal.settings.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('legal.settings.description')}</p>
