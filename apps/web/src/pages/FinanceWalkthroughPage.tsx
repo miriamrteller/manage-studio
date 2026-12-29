@@ -113,7 +113,7 @@ export default function FinanceWalkthroughPage() {
             <li key={s.id} className="p-3">
               <p className="font-medium">{s.label}</p>
               <p className="text-xs text-gray-500">{s.flow}</p>
-              <p className="text-xs text-gray-400">{s.howTo}</p>
+              <p className="text-xs text-gray-500">{s.howTo}</p>
             </li>
           ))}
         </ul>

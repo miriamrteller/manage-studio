@@ -16,6 +16,10 @@ on:
       - ".github/workflows/deploy-marketing.yml"
       # What opens the "Try it" example studios (job example-studios).
       - "apps/web/src/demo/**"
+      # The frame every app screen sits in, and its shared parts (app-screens.spec.ts).
+      - "apps/web/src/layouts/**"
+      - "apps/web/src/components/**"
+      - "apps/web/src/index.css"
       - "apps/web/scripts/startupPreload.ts"
       - "apps/web/src/lib/staleBuildReload.ts"
       - "apps/web/src/lib/lazyPage.ts"

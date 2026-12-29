@@ -120,9 +120,9 @@ export function SetupGuideCard({
     <section aria-labelledby={titleId} className="card space-y-4 border border-gray-200">
       <header className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <h2 id={titleId} className="text-2xl font-bold text-primary">
+          <h1 id={titleId} className="text-2xl font-bold text-primary">
             {progress.complete ? t('setup_guide.done_title') : t('setup_guide.title')}
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground">
             {progress.complete ? t('setup_guide.done_body') : t('setup_guide.intro')}
           </p>

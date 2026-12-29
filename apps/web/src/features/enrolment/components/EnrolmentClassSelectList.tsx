@@ -60,7 +60,7 @@ export function EnrolmentClassSelectList<T extends EnrolmentClassPickerClass>({
   const { t } = useTranslation();
 
   return (
-    <ul className={listClassName} role="listbox" aria-label={ariaLabel}>
+    <ul className={listClassName} aria-label={ariaLabel}>
       {classes.map((cls) => {
         const isSelected = cls.id === selectedClassId;
         const availability = getClassAvailability(cls);
@@ -77,8 +77,7 @@ export function EnrolmentClassSelectList<T extends EnrolmentClassPickerClass>({
           <li key={cls.id}>
             <button
               type="button"
-              role="option"
-              aria-selected={isSelected}
+              aria-pressed={isSelected}
               aria-disabled={!availability.selectable}
               onClick={() => {
                 if (!availability.selectable) return;

@@ -140,7 +140,7 @@ export function OwnColumnsSection({ personId }: { personId: string }) {
           ))}
         </dl>
       ) : (
-        <p className="text-sm text-gray-400">{t('own_columns.none_yet')}</p>
+        <p className="text-sm text-gray-500">{t('own_columns.none_yet')}</p>
       )}
 
       {differences.length > 0 && (

@@ -13,6 +13,9 @@ import {
 } from '../components/Navigation';
 import { cn } from '../lib/utils';
 import { AreaRowShownContext } from '@/components/ui/tabs';
+import { MAIN_ID, SkipLink } from '../components/SkipLink';
+import { PageName } from '../components/PageName';
+import { FocusKeeper } from '../components/FocusKeeper';
 import { LegalFooterLinks } from '../components/LegalFooterLinks';
 import { PoweredByOpalSwift } from '../components/PoweredByOpalSwift';
 import { AssistantProvider } from '@/features/assistant/AssistantContext';
@@ -88,6 +91,9 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
         isPinned ? 'h-dvh max-h-dvh flex-row overflow-hidden' : 'min-h-screen flex-col',
       )}
     >
+      <SkipLink />
+      <PageName />
+      <FocusKeeper />
       <NavDrawer />
 
       {/* `relative` keeps absolutely placed bits of a page (e.g. the hidden file inputs on
@@ -104,6 +110,7 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
         <AppHeader />
 
         <main
+          id={MAIN_ID}
           className="flex-1 px-4 md:px-8 lg:px-12 xl:px-24 pt-6 md:pt-8 pb-6 md:pb-8"
           role="main"
         >

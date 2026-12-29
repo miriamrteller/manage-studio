@@ -127,7 +127,6 @@
       "gallery": "Gallery",
       "gallery_url": "Gallery link",
       "open_gallery": "Open gallery",
-      "open_gallery_for": "Open the gallery for {{name}}",
       "payments": {
         "gallery": {
           "title": "Gallery link",

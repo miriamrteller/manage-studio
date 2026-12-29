@@ -81,7 +81,7 @@ export function ExpandedStudentRow({
             )}
           </div>
         ) : (
-          <p className="text-gray-400">{t('pages.students.no_contact')}</p>
+          <p className="text-gray-500">{t('pages.students.no_contact')}</p>
         )}
       </div>
 
@@ -107,7 +107,7 @@ export function ExpandedStudentRow({
             )}
           </div>
         ) : (
-          <p className="text-gray-400">{t('pages.students.no_contact_prefs')}</p>
+          <p className="text-gray-500">{t('pages.students.no_contact_prefs')}</p>
         )}
       </div>
 
@@ -136,7 +136,7 @@ export function ExpandedStudentRow({
           />
         ) : (
           <div className="space-y-2">
-            <p className="text-gray-400">{t('pages.students.no_classes')}</p>
+            <p className="text-gray-500">{t('pages.students.no_classes')}</p>
             {onEnrol && (
               <Button variant="primary" size="sm" onClick={() => onEnrol(person)}>
                 {isClient ? t('pages.people.new_project') : t('pages.students.enrol_button')}

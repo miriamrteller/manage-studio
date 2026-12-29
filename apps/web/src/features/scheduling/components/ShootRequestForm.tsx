@@ -284,7 +284,7 @@ export function ShootRequestForm({ subdomain, studioName, offerings, initialOffe
                       selected
                         ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
                         : past || taken
-                          ? 'cursor-not-allowed border-transparent bg-gray-100 text-gray-400'
+                          ? 'cursor-not-allowed border-transparent bg-gray-100 text-gray-500'
                           : 'border-gray-200 bg-white hover:border-gray-400',
                       taken && !past && 'line-through',
                     )}

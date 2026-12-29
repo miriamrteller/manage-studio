@@ -272,9 +272,9 @@ export function ParentPortal() {
 
       <section aria-labelledby="portal-children-heading">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h3 id="portal-children-heading" className="text-lg font-semibold text-gray-900">
+          <h2 id="portal-children-heading" className="text-lg font-semibold text-gray-900">
             {t('pages.portal.children_heading')}
-          </h3>
+          </h2>
           <div className="flex flex-wrap items-end gap-2">
             <FilterMultiSelect
               id="portal-enrolment-status-filter"
@@ -393,9 +393,9 @@ export function ParentPortal() {
       />
 
       <section aria-labelledby="portal-payments-heading">
-        <h3 id="portal-payments-heading" className="text-lg font-semibold text-gray-900 mb-4">
+        <h2 id="portal-payments-heading" className="text-lg font-semibold text-gray-900 mb-4">
           {t('pages.portal.payments_heading')}
-        </h3>
+        </h2>
 
         {payments.length === 0 ? (
           <p className="text-sm text-gray-500">{t('pages.portal.no_payments')}</p>
@@ -451,9 +451,9 @@ export function ParentPortal() {
       </section>
       {!tidier && tenant && (guardian || (children ?? []).length > 0) && (
         <section aria-labelledby="portal-consents-heading" className="space-y-3">
-          <h3 id="portal-consents-heading" className="text-lg font-semibold text-gray-900">
+          <h2 id="portal-consents-heading" className="text-lg font-semibold text-gray-900">
             {t('legal.consents.portal_heading')}
-          </h3>
+          </h2>
           <p className="text-sm text-gray-600">{t('legal.consents.portal_hint')}</p>
           {guardian && (
             <PersonConsentPanel

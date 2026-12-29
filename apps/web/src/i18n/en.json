@@ -2134,7 +2134,6 @@
       "gallery_url": "Link to the files",
       "gallery_released_at": "Released to client",
       "open_gallery": "Open files",
-      "open_gallery_for": "Open the files for {{name}}",
       "gallery_url_invalid": "Enter a full link starting with https://",
       "gallery_visible_to_client": "Visible to the client",
       "gallery_hidden_from_client": "Not visible to the client yet",

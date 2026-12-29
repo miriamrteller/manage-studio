@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useId, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -30,7 +30,13 @@ export interface DialogProps {
   children: React.ReactNode;
 }
 
-const DialogContext = createContext<{ onOpenChange?: (open: boolean) => void }>({});
+interface DialogContextValue {
+  onOpenChange?: (open: boolean) => void;
+  titleId?: string;
+  descriptionId?: string;
+}
+
+const DialogContext = createContext<DialogContextValue>({});
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -44,8 +50,10 @@ export const Dialog = ({ open = false, onOpenChange, children }: DialogProps) =>
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, onOpenChange]);
 
+  const id = useId();
+
   return (
-    <DialogContext.Provider value={{ onOpenChange }}>
+    <DialogContext.Provider value={{ onOpenChange, titleId: `${id}-title`, descriptionId: `${id}-description` }}>
       {open ? children : null}
     </DialogContext.Provider>
   );
@@ -66,7 +74,7 @@ export const DialogContent = ({
   children: React.ReactNode;
   className?: string;
 }) => {
-  const { onOpenChange } = useContext(DialogContext);
+  const { onOpenChange, titleId, descriptionId } = useContext(DialogContext);
   const contentRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
 
@@ -123,8 +131,8 @@ export const DialogContent = ({
         ref={contentRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="dialog-title"
-        aria-describedby="dialog-description"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className={cn(
@@ -143,13 +151,13 @@ export const DialogHeader = ({ children }: { children: React.ReactNode; classNam
 );
 
 export const DialogTitle = ({ children }: { children: React.ReactNode }) => (
-  <h2 id="dialog-title" className="text-h4">
+  <h2 id={useContext(DialogContext).titleId} className="text-h4">
     {children}
   </h2>
 );
 
 export const DialogDescription = ({ children }: { children: React.ReactNode }) => (
-  <p id="dialog-description" className="text-body-sm text-[var(--color-text-secondary)]">
+  <p id={useContext(DialogContext).descriptionId} className="text-body-sm text-[var(--color-text-secondary)]">
     {children}
   </p>
 );

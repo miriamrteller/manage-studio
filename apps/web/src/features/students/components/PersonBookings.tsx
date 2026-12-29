@@ -62,7 +62,7 @@ export function PersonBookings({
       {failed ? (
         <p role="alert" className="text-sm text-destructive">{t('pages.people.load_failed')}</p>
       ) : !first ? (
-        <p className="text-sm text-gray-400">{t('pages.people.no_bookings')}</p>
+        <p className="text-sm text-gray-500">{t('pages.people.no_bookings')}</p>
       ) : (
         <div className="space-y-2 rounded border border-gray-100 bg-white px-2 py-1.5">
           <ComingUpLabel ahead={ahead} dated />
