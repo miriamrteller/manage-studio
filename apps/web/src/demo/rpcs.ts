@@ -313,7 +313,7 @@ export const baseRpcs: Record<string, RpcHandler> = {
       });
   },
 
-  /** "No receipts or sign-in for this client". Imported payments aren't in the example studios. */
+  /** "No receipts sent, and no sign-in, for this client". Imported payments aren't in the example studios. */
   set_client_no_receipts: (args, ctx) => {
     const person = rows(ctx, 'people').find((p) => p.id === args.p_person_id);
     if (!person) throw new DemoRpcError('Client not found');

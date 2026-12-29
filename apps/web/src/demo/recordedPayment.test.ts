@@ -94,7 +94,7 @@ describe('recording a payment in the example studio', () => {
     });
   }
 
-  it('never emails a client marked "No receipts or sign-in"', () => {
+  it('never emails a client marked "No receipts sent, and no sign-in"', () => {
     client().no_receipts_or_sign_in = true;
     const { payment, sentTo } = record();
     expect(sentTo).toEqual([STUDIO]);

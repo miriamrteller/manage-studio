@@ -53,7 +53,7 @@ export type ReceiptRefusal =
   | 'no_client'
   | 'no_link'
   | 'not_unsure'
-  /** The studio ticked "No receipts or sign-in for this client": it can be made and opened, never sent. */
+  /** The studio ticked "No receipts sent, and no sign-in, for this client": it can be made and opened, never sent. */
   | 'no_receipts_for_client'
   | 'not_sent';
 
