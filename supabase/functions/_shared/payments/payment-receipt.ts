@@ -243,9 +243,10 @@ export async function handleStudioReceiptAction(
       }
     }
     // The client is emailed now only when asked. The studio's own copy goes as soon as it's made, always.
+    // A payment left for later (receipt_later) is now asked for, so the queue takes it.
     await service
       .from("payments")
-      .update({ document_send_after_issue: emailIt, document_copy_to_studio: true })
+      .update({ document_send_after_issue: emailIt, document_copy_to_studio: true, receipt_later: false })
       .eq("id", payment.id)
       .eq("tenant_id", tenantId);
     // One receipt per payment: a second press finds the first one queued and adds nothing.

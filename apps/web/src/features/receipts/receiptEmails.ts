@@ -5,6 +5,11 @@ import { isImportedPayment } from '@shared/importedReceipts';
 import { supabase } from '@/lib/supabase';
 import { queryKeys } from '@/lib/queryKeys';
 import { useTenant } from '@/hooks/useTenant';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { announceReceiptLater } from './justRecorded';
+
+/** Release list id: recording a payment and making its receipt are separate (owner, 29 Dec 2026). */
+export const RECEIPT_LATER_RELEASE = 'receipt_later';
 
 /**
  * Who a receipt is emailed to (owner, 29 Dec 2026): "Email to client" and "Email to me". The same
@@ -20,6 +25,8 @@ export interface RecordedReceiptEmails {
   client: boolean;
   /** No email saved, or "No receipts or sign-in": the box is off for this payment, and not remembered as off. */
   clientCannot?: boolean;
+  /** "Make it now" (true) or "Make it later" (false). Left out: the choice wasn't shown, made now as before. */
+  makeNow?: boolean;
 }
 
 /** Sending a receipt that is made: to the client, with a copy only when asked for. */
@@ -40,7 +47,16 @@ export function receiptEmailsBody(emails: RecordedReceiptEmails | undefined): Re
   return {
     email_client: emails.client,
     ...(emails.clientCannot ? { client_cannot_get_it: true } : {}),
+    ...(emails.makeNow !== undefined ? { make_receipt: emails.makeNow } : {}),
   };
+}
+
+/**
+ * After a payment is saved: one left for later shows its receipt box straight away (JustRecorded),
+ * so Make receipt is one press. Every form that records a payment calls this with what it sent.
+ */
+export function afterPaymentRecorded(sent: RecordedReceiptEmails | undefined, result: { paymentId?: unknown } | null | undefined): void {
+  if (sent?.makeNow === false && typeof result?.paymentId === 'string') announceReceiptLater(result.paymentId);
 }
 
 /** Pure: why "Email to client" can't be ticked, if it can't. */
@@ -121,6 +137,9 @@ export interface RecordedPaymentEmails {
   client: ReceiptClient | null;
   /** What to send with the payment; undefined when the boxes aren't shown. */
   toSend: RecordedReceiptEmails | undefined;
+  /** Null: the choice isn't shown (not released yet), the receipt is made as before. */
+  makeNow: boolean | null;
+  setMakeNow: (now: boolean) => void;
 }
 
 /**
@@ -135,22 +154,37 @@ export function useRecordedPaymentEmails(who: {
 }): RecordedPaymentEmails {
   const tenant = useTenant();
   const shown = receiptForManualPaymentPossible(tenant?.invoicing_provider);
+  const choice = useIsReleased()(RECEIPT_LATER_RELEASE);
   const last = useQuery({
     queryKey: queryKeys.receiptEmailsLast(tenant?.id),
     enabled: shown && !!tenant?.id,
-    queryFn: async (): Promise<boolean> => {
+    queryFn: async (): Promise<{ client: boolean; makeNow: boolean }> => {
       const { data, error } = await supabase
         .from('tenants')
-        .select('receipt_email_client')
+        .select('receipt_email_client, receipt_make_now')
         .eq('id', tenant!.id)
         .maybeSingle();
       if (error) throw error;
-      return (data as { receipt_email_client?: boolean } | null)?.receipt_email_client !== false;
+      const row = data as { receipt_email_client?: boolean; receipt_make_now?: boolean } | null;
+      return { client: row?.receipt_email_client !== false, makeNow: row?.receipt_make_now === true };
     },
   });
   const [picked, setPicked] = useState<boolean | null>(null);
+  const [pickedNow, setMakeNow] = useState<boolean | null>(null);
   const known = useReceiptClient(who, shown);
   const client = who.typedEmail !== undefined ? { email: who.typedEmail.trim() || null, noReceipts: false } : known;
-  const value = picked ?? last.data ?? true;
-  return { shown, value, set: setPicked, client, toSend: shown ? { client: value, ...(clientCannotGetIt(client) ? { clientCannot: true } : {}) } : undefined };
+  const value = picked ?? last.data?.client ?? true;
+  // Starts on "Make it later" (owner, 29 Dec 2026), then as the studio left it.
+  const makeNow = choice ? (pickedNow ?? last.data?.makeNow ?? false) : null;
+  return {
+    shown,
+    value,
+    set: setPicked,
+    client,
+    makeNow,
+    setMakeNow,
+    toSend: shown
+      ? { client: value, ...(clientCannotGetIt(client) ? { clientCannot: true } : {}), ...(makeNow !== null ? { makeNow } : {}) }
+      : undefined,
+  };
 }

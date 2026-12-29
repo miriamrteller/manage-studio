@@ -4320,6 +4320,16 @@
       "send_other": "Send {{count}} receipts",
       "sent_one": "1 receipt sent.",
       "sent_other": "{{count}} receipts sent."
+    },
+    "receipt_later": {
+      "legend": "Receipt",
+      "later": "Make it later",
+      "later_hint": "It waits for you in Finance › Payments › Needs a receipt.",
+      "now": "Make it now",
+      "remembered": "We remember your choice for next time.",
+      "title": "Payment recorded. No receipt yet.",
+      "waits": "Make it now, or close this and find it later in Finance › Payments › Needs a receipt.",
+      "close": "Close"
     }
   },
   "enrolment": {
@@ -7741,6 +7751,11 @@
       "own_words": {
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
+      },
+      "receipt_later": {
+        "title": "Record a payment now, make its receipt when you’re ready",
+        "body": "Recording money no longer makes the receipt by itself. Press Make receipt straight after, or later from Needs a receipt.",
+        "action": "Want receipts made straight away, as before? Pick “Make it now” once on the payment form. We remember it."
       }
     }
   },

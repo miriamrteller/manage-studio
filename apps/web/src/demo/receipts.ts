@@ -75,6 +75,7 @@ export const receiptFunctions: Record<string, FunctionHandler> = {
         issued_document_kind: 'receipt',
         invoice_url: `${DEMO_INVOICE_HOST}/${String(payment.id)}`,
         document_send_after_issue: sends,
+        receipt_later: false,
       });
       if (!sends) return { ok: true, box: boxNow() };
     } else if (box.state !== 'made') {

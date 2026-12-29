@@ -78,23 +78,48 @@ function ClientBox({
 }
 
 /**
- * The box on a payment being recorded: whether the client is emailed the receipt. The studio's own
- * copy always goes (owner, 29 Dec 2026), so it is said and not asked.
+ * The box on a payment being recorded. Recording and making the receipt are separate (owner,
+ * 29 Dec 2026): "Make it later" (the first choice) or "Make it now", with "Email it to the client"
+ * under it. Remembered for next time. The studio's own copy always goes, so it is said and not asked.
  * Shows nothing where a recorded payment gets no receipt.
  */
 export function RecordedPaymentEmailBoxes({ emails, disabled = false }: { emails: RecordedPaymentEmails; disabled?: boolean }) {
   const { t } = useTranslation();
   const id = useId();
   if (!emails.shown) return null;
+  if (emails.makeNow === null) {
+    return (
+      <div role="group" aria-labelledby={id} className="space-y-2 rounded border bg-gray-50 p-3" data-testid="record-payment-emails">
+        <p id={id} className="text-sm font-medium">
+          {t('finance.receipt_emails.when_saved')}
+        </p>
+        <ClientBox on={emails.value} onChange={emails.set} client={emails.client} disabled={disabled} />
+        <StudioCopyLine />
+        <p className="text-xs text-gray-600">{t('finance.receipt_emails.hint')}</p>
+      </div>
+    );
+  }
+  const name = `${id}-when`;
   return (
-    <div role="group" aria-labelledby={id} className="space-y-2 rounded border bg-gray-50 p-3" data-testid="record-payment-emails">
-      <p id={id} className="text-sm font-medium">
-        {t('finance.receipt_emails.when_saved')}
-      </p>
-      <ClientBox on={emails.value} onChange={emails.set} client={emails.client} disabled={disabled} />
-      <StudioCopyLine />
-      <p className="text-xs text-gray-600">{t('finance.receipt_emails.hint')}</p>
-    </div>
+    <fieldset className="space-y-2 rounded border bg-gray-50 p-3" data-testid="record-payment-emails" disabled={disabled}>
+      <legend className="px-1 text-sm font-medium">{t('finance.receipt_later.legend')}</legend>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="radio" name={name} checked={!emails.makeNow} onChange={() => emails.setMakeNow(false)} />
+        {t('finance.receipt_later.later')}
+      </label>
+      {!emails.makeNow && <p className="ms-6 text-xs text-gray-600">{t('finance.receipt_later.later_hint')}</p>}
+      <label className="flex items-center gap-2 text-sm">
+        <input type="radio" name={name} checked={emails.makeNow} onChange={() => emails.setMakeNow(true)} />
+        {t('finance.receipt_later.now')}
+      </label>
+      {emails.makeNow && (
+        <div className="ms-6 space-y-1">
+          <ClientBox on={emails.value} onChange={emails.set} client={emails.client} disabled={disabled} />
+          <StudioCopyLine />
+        </div>
+      )}
+      <p className="text-xs text-gray-600">{t('finance.receipt_later.remembered')}</p>
+    </fieldset>
   );
 }
 
