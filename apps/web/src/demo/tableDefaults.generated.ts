@@ -6,7 +6,7 @@ export const TABLE_DEFAULTS: Readonly<Record<string, Readonly<Record<string, unk
   agent_links: {"created_by":null,"last_used_at":null,"reads_count":0,"reads_day":null,"show_names":false,"switched_off_at":null},
   attendance: {"attended":false,"marked_by":null,"offering_id":null,"session_date":null,"session_id":null},
   audit_log: {"actor_email":null,"actor_id":null,"after_state":null,"before_state":null,"entity_id":null,"ip_address":null,"user_agent":null},
-  auto_emails: {"created_by":null,"days":0,"enabled":true,"kind":"service","name":"","offering_id":null,"words":{}},
+  auto_emails: {"created_by":null,"days":0,"enabled":true,"gift":null,"kind":"service","name":"","offering_id":null,"starter":null,"words":{}},
   automatic_email_log: {"attempts":1,"engagement_id":null,"external_msg_id":null,"failure_reason":null,"quote_id":null,"status":"pending"},
   billing_accounts: {"account_id":null,"business_name":null,"business_tax_id":null,"person_id":null,"status":"active"},
   billing_month_adjustments: {"created_by":null,"kind":"one_off"},
