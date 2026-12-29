@@ -3072,6 +3072,7 @@ export type Database = {
                     person_set_by_studio: boolean;
                     receipt_batch_id: string | null;
                     receipt_book: string | null;
+                    receipt_comment: string | null;
                     receipt_extra: Json;
                     receipt_number: string | null;
                     studio_method: string | null;
@@ -3100,6 +3101,7 @@ export type Database = {
                     person_set_by_studio?: boolean;
                     receipt_batch_id?: string | null;
                     receipt_book?: string | null;
+                    receipt_comment?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
                     studio_method?: string | null;
@@ -3128,6 +3130,7 @@ export type Database = {
                     person_set_by_studio?: boolean;
                     receipt_batch_id?: string | null;
                     receipt_book?: string | null;
+                    receipt_comment?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
                     studio_method?: string | null;
@@ -4827,6 +4830,7 @@ export type Database = {
                     created_by: string | null;
                     currency: string;
                     description: string | null;
+                    document_comment: string | null;
                     document_copy_to_studio: boolean;
                     document_name: string | null;
                     document_pdf_path: string | null;
@@ -4886,6 +4890,7 @@ export type Database = {
                     created_by?: string | null;
                     currency?: string;
                     description?: string | null;
+                    document_comment?: string | null;
                     document_copy_to_studio?: boolean;
                     document_name?: string | null;
                     document_pdf_path?: string | null;
@@ -4945,6 +4950,7 @@ export type Database = {
                     created_by?: string | null;
                     currency?: string;
                     description?: string | null;
+                    document_comment?: string | null;
                     document_copy_to_studio?: boolean;
                     document_name?: string | null;
                     document_pdf_path?: string | null;
@@ -7886,6 +7892,7 @@ export type Database = {
                     currency: string;
                     custom_domain: string | null;
                     early_features: boolean;
+                    email_every_receipt: boolean;
                     email_texts: Json;
                     family_accounts: boolean;
                     font_pair: string | null;
@@ -7997,6 +8004,7 @@ export type Database = {
                     currency?: string;
                     custom_domain?: string | null;
                     early_features?: boolean;
+                    email_every_receipt?: boolean;
                     email_texts?: Json;
                     family_accounts?: boolean;
                     font_pair?: string | null;
@@ -8108,6 +8116,7 @@ export type Database = {
                     currency?: string;
                     custom_domain?: string | null;
                     early_features?: boolean;
+                    email_every_receipt?: boolean;
                     email_texts?: Json;
                     family_accounts?: boolean;
                     font_pair?: string | null;
@@ -11333,6 +11342,13 @@ export type Database = {
                     p_size_bytes: number;
                 };
                 Returns: Json;
+            };
+            save_imported_income_comment: {
+                Args: {
+                    p_comment: string;
+                    p_income_id: string;
+                };
+                Returns: undefined;
             };
             save_imported_income_email: {
                 Args: {

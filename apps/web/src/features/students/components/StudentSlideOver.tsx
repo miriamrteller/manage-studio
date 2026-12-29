@@ -32,7 +32,6 @@ import { engagementDiscountFromRow, hasDiscount, parseDiscountLines, savedEnrolm
 import { parseTermPriceSnapshot } from '@shared/termPricing';
 import { MonthlyPlanSection } from '@/features/finance/components/MonthlyPlanSection';
 import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
-import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
 import { PersonPayments } from '@/features/people/components/PersonPayments';
 import { PersonStatusChip } from '@/features/people/components/PersonStatusChip';
 import { ClientContactLine } from '@/features/people/components/ClientContactLine';
@@ -573,15 +572,6 @@ export function StudentSlideOver({
                       )}
                     </dl>
                   )}
-                  {!isEditingPerson && (
-                    <div className="border-t pt-3">
-                      {/* For a child it is the parent's: theirs is the email, and theirs the sign-in. */}
-                      <NoReceiptsTick
-                        target={{ personId: parent?.id ?? person.id }}
-                        on={(parent ?? person).no_receipts_or_sign_in === true}
-                      />
-                    </div>
-                  )}
                   {cameFromReleased && !isEditingPerson && <ClientCameFromSection personId={personId} />}
                   {ownColumnsReleased && !isEditingPerson && <OwnColumnsSection personId={personId} />}
                   {importUndoReleased && !isEditingPerson && <JoinedRowsSection personId={personId} />}
@@ -625,6 +615,8 @@ export function StudentSlideOver({
               {/* ── The newest payment with its receipt; the rest with one press ── */}
               <PersonPayments
                 client={{ id: person.id, email: person.email ?? null }}
+                // For a child it is the parent's: theirs is the email, and theirs the sign-in.
+                noReceipts={{ personId: parent?.id ?? person.id, on: (parent ?? person).no_receipts_or_sign_in === true }}
                 payments={payments}
                 importedIncome={importedIncome}
                 loading={paymentsLoading}

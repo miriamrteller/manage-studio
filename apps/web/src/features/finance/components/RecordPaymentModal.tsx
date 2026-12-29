@@ -117,12 +117,12 @@ export function RecordPaymentModal({
   const [note, setNote] = useState('');
   const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
-  const emails = useRecordedPaymentEmails({ engagementId });
+  const emails = useRecordedPaymentEmails({ engagementId, paidFor: { description: note } });
   const [message, setMessage] = useState<string | null>(null);
 
   const kept = useKeptTyping({
     key: `record-payment:${engagementId}:${kind}`,
-    values: { amountText, paidMode, partText, method: pickedMethod, note, reference },
+    values: { amountText, paidMode, partText, method: pickedMethod, note, reference, comment: emails.commentTyped },
     restore: (v) => {
       setAmountText(v.amountText);
       setPaidMode(v.paidMode);
@@ -130,6 +130,7 @@ export function RecordPaymentModal({
       setMethod(v.method);
       setNote(v.note);
       setReference(v.reference);
+      emails.setComment(v.comment ?? null);
     },
   });
 
@@ -247,6 +248,7 @@ export function RecordPaymentModal({
           variant="secondary"
           onClick={() => {
             once.recordAnother();
+            emails.setComment(null); // the next payment starts with its own comment, never the last one's
             setMessage(null);
           }}
         >

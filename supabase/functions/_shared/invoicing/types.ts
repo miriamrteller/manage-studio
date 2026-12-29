@@ -20,7 +20,7 @@ export interface CanonicalDocumentInput {
     name: string;
     email?: string;
     /**
-     * The service must not email them: the studio ticked "No receipts or sign-in for this client", or
+     * The service must not email them: the studio ticked "No receipts sent, and no sign-in, for this client", or
      * made this receipt to send itself ("Email to client" unticked, Make receipt).
      */
     noReceipts?: boolean;

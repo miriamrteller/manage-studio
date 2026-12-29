@@ -1,5 +1,5 @@
 /**
- * "No receipts or sign-in for this client" (owner, 29 Dec 2026): the studio ticks it on the
+ * "No receipts sent, and no sign-in, for this client" (owner, 29 Dec 2026): the studio ticks it on the
  * client's page or on an imported payment (people.no_receipts_or_sign_in). A ticked client gets
  * no email or link about a receipt and can't sign in to the studio's page. Payment links, quote
  * links and booking emails still work: they aren't about receipts.

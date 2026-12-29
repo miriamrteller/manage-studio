@@ -81,9 +81,11 @@ describe('bug 29 Dec 2026: one Save, one payment, one receipt', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'pick:finance.record_payment.any.client' }));
     fireEvent.change(screen.getByLabelText(/finance.record_payment.amount/), { target: { value: '1535' } });
+    fireEvent.change(screen.getByLabelText(/receipt_comment|comment\.label/), { target: { value: 'Deposit for the album' } });
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() => expect(h.invoke).toHaveBeenCalledTimes(1));
     const first = keyOf(0);
+    expect(JSON.stringify(h.invoke.mock.calls[0][1])).toContain('Deposit for the album');
     expect(first).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 
     // Recorded: the filled form no longer offers Save, so it can't be recorded again by mistake.
@@ -95,6 +97,8 @@ describe('bug 29 Dec 2026: one Save, one payment, one receipt', () => {
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() => expect(h.invoke).toHaveBeenCalledTimes(2));
     expect(keyOf(1)).not.toBe(first);
+    // …and its own comment: what was typed for the last receipt never lands on this one.
+    expect(JSON.stringify(h.invoke.mock.calls[1][1])).not.toContain('Deposit for the album');
   });
 
   it('Save is off with a loader from the very first click: a quick second click records nothing', async () => {

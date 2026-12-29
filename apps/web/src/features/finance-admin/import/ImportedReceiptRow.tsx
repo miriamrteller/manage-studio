@@ -8,6 +8,8 @@ import { SavedMark } from '@/components/ui/saved-mark';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
+import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
+import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
 import { IncomeClientSelect } from './IncomeClientSelect';
@@ -26,6 +28,8 @@ export interface RowState {
   ready: boolean;
   /** Saves an email still being typed. False when it can't be (then no receipt is made). */
   save: () => Promise<boolean>;
+  /** The comment its receipt is made with, as shown. */
+  comment: string;
 }
 
 /**
@@ -71,6 +75,9 @@ export function ImportedReceiptRow({
   const savedEmail = prefilledEmail(row, clients);
   const method = importedRowMethod(row);
   const [email, setEmail] = useState<EmailFieldState | null>(null);
+  const [comment, setComment] = useState<CommentFieldState | null>(null);
+  const { startWith } = useReceiptCommentStart();
+  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
 
   const refresh = () =>
     Promise.all(
@@ -94,12 +101,22 @@ export function ImportedReceiptRow({
   const usable = !email || !['incomplete', 'refused', 'failed'].includes(email.status);
   const ready = usable && importedRowReady(row, text, method, needsEmail);
 
-  const save = email?.save;
+  const saveEmail = email?.save;
+  const saveComment = comment?.save;
+  const commentText = comment?.text ?? (row.receipt_comment || startComment);
   const tell = useRef(onState);
   tell.current = onState;
   useEffect(() => {
-    tell.current(row.id, { ready, save: save ?? (async () => true) });
-  }, [row.id, ready, save]);
+    tell.current(row.id, {
+      ready,
+      comment: commentText,
+      // The comment goes with the receipt as shown, so one that couldn't be saved stops nothing.
+      save: async () => {
+        await saveComment?.();
+        return saveEmail ? saveEmail() : true;
+      },
+    });
+  }, [row.id, ready, saveEmail, saveComment, commentText]);
 
   return (
     <li className="space-y-3 rounded border p-3" data-testid="imported-receipt-row">
@@ -121,6 +138,11 @@ export function ImportedReceiptRow({
           <p className="text-gray-600" dir="auto">
             {facts}
           </p>
+          {row.description?.trim() && (
+            <p className="mt-1 text-gray-600" data-testid="sheet-note">
+              {t('finance.receipt_comment.sheet_note')} <bdi>{row.description.trim()}</bdi>
+            </p>
+          )}
         </div>
         {!receiptsOff && (
           <Button type="button" variant="outline" size="sm" disabled={!ready || busy} isLoading={making} onClick={onMake}>
@@ -182,6 +204,21 @@ export function ImportedReceiptRow({
           <NoReceiptsTick target={{ incomeId: row.id }} on={importedRowNoReceipts(row)} disabled={busy} />
         </div>
       </div>
+
+      {!receiptsOff && (
+        <SavedCommentField
+          stored={row.receipt_comment}
+          start={startComment}
+          draftKey={`imported-comment:${tenant?.id ?? ''}:${row.id}`}
+          disabled={busy}
+          onSave={async (value) => {
+            await ImportedReceiptsService.saveComment(row.id, value);
+            await queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
+            await queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailImportedIncome() });
+          }}
+          onState={setComment}
+        />
+      )}
 
       {refusal && (
         <p className="text-destructive" role="alert">

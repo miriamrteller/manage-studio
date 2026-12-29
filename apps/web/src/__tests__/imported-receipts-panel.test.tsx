@@ -33,7 +33,7 @@ const h = vi.hoisted(() => ({
   payments: {} as Record<string, Record<string, unknown>>,
   tenant: { invoicing_provider: 'ypay' } as Record<string, unknown>,
 }));
-vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', currency: 'ILS', ...h.tenant }) }));
+vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', currency: 'ILS', language_default: 'en', ...h.tenant }) }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string | string[]) => (Array.isArray(k) ? k[0] : k), i18n: { language: 'en' } }),
 }));
@@ -119,7 +119,7 @@ describe('ImportedReceipts', () => {
     render(wrap(<ImportedReceipts />));
     await screen.findByDisplayValue('k@example.test');
     fireEvent.click(rowOf('Sam Alder').getByRole('button', { name: MAKE }));
-    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r1' }]));
+    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r1', comment: expect.stringContaining('4 March 2026') }]));
     expect(h.invoke).not.toHaveBeenCalled();
     // Only open rows have the button; the old-receipt row is listed apart.
     expect(screen.getAllByRole('button', { name: MAKE })).toHaveLength(2);
@@ -167,7 +167,7 @@ describe('ImportedReceipts', () => {
     render(wrap(<ImportedReceipts />));
     await screen.findByDisplayValue('k@example.test');
     fireEvent.click(rowOf('Ron').getByRole('button', { name: MAKE }));
-    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r3' }]));
+    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r3', comment: expect.stringContaining('6 March 2026') }]));
   });
 
   it('how it was paid and the tick are saved the moment they change', async () => {
@@ -214,7 +214,7 @@ describe('ImportedReceipts', () => {
     fireEvent.change(box, { target: { value: ' pemberly RON ' } });
     expect(names()).toEqual(all.filter((n) => n.includes('Ron Pemberly')));
     // One that already has a receipt from the old system is found too, with its list open.
-    expect(screen.getByText('finance.import.receipts.old_title').closest('details')).toHaveAttribute('open');
+    expect(screen.getByRole('heading', { name: 'finance.import.receipts.old_title' })).toBeVisible();
     expect(screen.getByText('finance.import.receipts.found')).toBeTruthy();
     // By the client it is joined to, not only the sheet's name.
     fireEvent.change(box, { target: { value: 'alder f' } });
@@ -225,8 +225,9 @@ describe('ImportedReceipts', () => {
 
   it('shows the linked client, and saves the studio\'s own choice', async () => {
     render(wrap(<ImportedReceipts />));
-    const select = (await screen.findAllByLabelText('finance.import.receipts.client'))[0] as HTMLSelectElement;
-    expect(select.value).toBe('c1');
+    await screen.findByDisplayValue('k@example.test');
+    const select = rowOf('Sam Alder').getByLabelText('finance.import.receipts.client') as HTMLSelectElement;
+    await waitFor(() => expect(select.value).toBe('c1'));
     fireEvent.change(select, { target: { value: 'c2' } });
     await waitFor(() => expect(h.setClient).toHaveBeenCalledWith('r1', 'c2'));
     // One choice covers the payer's other payments, and the screen says how many.
