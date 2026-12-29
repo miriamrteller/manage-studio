@@ -22,6 +22,7 @@ import { ADMIN_USER_ID, CLIENT_USER_ID, DEMO_HOME, DEMO_STUDIO_ID, TENANT_ID } f
 import '../fonts';
 import '../index.css';
 import { setInactivitySignOutEnabled } from '../lib/inactivity/config';
+import { i18nReady } from '../i18n/i18n';
 import { installStaleBuildReload } from '../lib/staleBuildReload';
 
 // Its own files are in, so the page stops watching for ones that didn't load (reopen.js, from
@@ -88,10 +89,16 @@ if (tour) installTour(tour);
 // Ask OpalSwift says its answers are examples, with no AI (demo/assistant.ts).
 applyDemoAssistantWords();
 
-ReactDOM.createRoot(rootElement).render(
-  <React.StrictMode>
-    <DemoBar />
-    <App />
-    <TourLayer />
-  </React.StrictMode>,
-);
+// Drawn once the first language's wording is in, as in the real app (src/main.tsx), so no bare
+// keys flash up. If the wording doesn't load, the example still opens.
+void i18nReady
+  .catch(() => undefined)
+  .then(() =>
+    ReactDOM.createRoot(rootElement).render(
+      <React.StrictMode>
+        <DemoBar />
+        <App />
+        <TourLayer />
+      </React.StrictMode>,
+    ),
+  );
