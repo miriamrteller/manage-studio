@@ -237,6 +237,17 @@ export const RELEASES = [
     // A gift in news-and-offers automatic emails: a discount (each client's own one-use code) or an
     // offer (owner, 29 Dec 2026). Off until a studio adds one.
     { id: 'email_gifts', liveOn: '2026-12-29' },
+    // Why a receipt can't be made (owner yes, 29 Dec 2026: "there needs to be a clear error/warning
+    // why"): on the payment before anything is pressed, at the top for all of them, and after making
+    // several. For every studio at once.
+    { id: 'receipt_reasons', liveOn: '2026-12-29', gated: false },
+    // The enquiry form takes a phone number or an email, not always an email (owner yes, 29 Dec 2026).
+    // For every studio at once: the form and the server that takes it follow one rule, and the lead
+    // forms email (next line) tells studios to send the form to people who only want to give a number.
+    { id: 'lead_form_phone_or_email', liveOn: '2026-12-30', gated: false },
+    // Short how-to emails from OpalSwift to its studios (owner yes, 29 Dec 2026): Settings > Features
+    // switches them off. Not held to the 1st: a new studio gets its first one 3 days after joining.
+    { id: 'studio_tips', liveOn: '2026-12-30', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

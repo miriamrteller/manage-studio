@@ -285,6 +285,10 @@ export const RELEASES: readonly Release[] = [
   // A gift in news-and-offers automatic emails: a discount (each client's own one-use code) or an
   // offer (owner, 29 Dec 2026). Off until a studio adds one.
   { id: 'email_gifts', liveOn: '2026-12-29' },
+  // Why a receipt can't be made (owner yes, 29 Dec 2026: "there needs to be a clear error/warning
+  // why"): on the payment before anything is pressed, at the top for all of them, and after making
+  // several. For every studio at once.
+  { id: 'receipt_reasons', liveOn: '2026-12-29', gated: false },
   // The enquiry form takes a phone number or an email, not always an email (owner yes, 29 Dec 2026).
   // For every studio at once: the form and the server that takes it follow one rule, and the lead
   // forms email (next line) tells studios to send the form to people who only want to give a number.

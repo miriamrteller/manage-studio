@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Switch } from '@/components/ui/switch';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
-import { supabase } from '@/lib/supabase';
+import { fetchStudioTips, saveStudioTips } from '../services/studioTipsService';
 
 /**
  * Settings > Features: "Tips from OpalSwift by email" (owner, 29 Dec 2026). On by default; the
@@ -16,21 +16,9 @@ export function StudioTipsSetting() {
   const id = useId();
   const qc = useQueryClient();
   const queryKey = queryKeys.studioTips(tenant?.id);
-  const tips = useQuery({
-    queryKey,
-    enabled: Boolean(tenant?.id),
-    queryFn: async (): Promise<boolean> => {
-      const { data, error } = await supabase.from('tenants').select('studio_tips').eq('id', tenant!.id).single();
-      if (error) throw error;
-      return data.studio_tips;
-    },
-  });
+  const tips = useQuery({ queryKey, enabled: Boolean(tenant?.id), queryFn: () => fetchStudioTips(tenant!.id) });
   const save = useMutation({
-    mutationFn: async (on: boolean) => {
-      const { error } = await supabase.rpc('set_studio_tips', { p_tenant_id: tenant!.id, p_on: on });
-      if (error) throw error;
-      return on;
-    },
+    mutationFn: (on: boolean) => saveStudioTips(tenant!.id, on),
     onSuccess: (on) => qc.setQueryData(queryKey, on),
   });
 

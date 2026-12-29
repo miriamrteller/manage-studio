@@ -8,6 +8,7 @@ import {
   MAX_CUSTOM_QUESTIONS,
   MAX_FORM_TEXT_LENGTH,
   builtinSetting,
+  moveField,
   orderedFields,
   presetKeysFor,
   PRESET_QUESTIONS,
@@ -235,19 +236,8 @@ export function LeadFormSettings({
     return !def || config.presets[key as PresetKey]?.enabled === true;
   };
 
-  /** Swap a line with the next listed line above or below it. */
-  const move = (key: string, delta: number) =>
-    setOrder((current) => {
-      const listed = current.filter(isListed);
-      const at = listed.indexOf(key);
-      const other = listed[at + delta];
-      if (at < 0 || other === undefined) return current;
-      const next = [...current];
-      const from = next.indexOf(key);
-      const to = next.indexOf(other);
-      [next[from], next[to]] = [next[to], next[from]];
-      return next;
-    });
+  /** Move a line past the listed one above or below it (phone and email go together). */
+  const move = (key: string, delta: 1 | -1) => setOrder((current) => moveField(current, key, delta, isListed));
 
   const add = () => {
     if (config.custom.length >= MAX_CUSTOM_QUESTIONS) return;

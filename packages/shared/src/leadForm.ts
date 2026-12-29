@@ -454,7 +454,8 @@ export function formText(config: Pick<LeadFormConfig, 'texts'>, key: FormTextKey
  * Every field the form shows, in the studio's order: shown built-in fields and the given
  * question keys. Keys in `order` come first in that order; anything not listed (a new
  * question, or a studio that never reordered) keeps its usual place: built-in fields first,
- * then the questions, each after the field it followed before.
+ * then the questions, each after the field it followed before. Phone and email always stand
+ * together, where the first of them comes: one of the two is enough.
  */
 export function orderedFields(config: Pick<LeadFormConfig, 'builtins' | 'order'>, questionKeys: readonly string[]): string[] {
   const shownBuiltins = BUILTIN_FIELDS.filter((f) => builtinSetting(config, f).enabled);
@@ -470,7 +471,43 @@ export function orderedFields(config: Pick<LeadFormConfig, 'builtins' | 'order'>
     const at = before ? out.indexOf(before) + 1 : 0;
     out.splice(at, 0, key);
   });
-  return out;
+  return withReachTogether(out);
+}
+
+/** The two fields that say how to reach the person. */
+const REACH: readonly string[] = ['phone', 'email'];
+
+function withReachTogether(order: string[]): string[] {
+  const reach = order.filter((k) => REACH.includes(k));
+  if (reach.length < 2) return order;
+  return order.flatMap((k) => (k === reach[0] ? reach : k === reach[1] ? [] : [k]));
+}
+
+/**
+ * The order after moving a field one place up (-1) or down (1) among the listed ones. Phone and
+ * email move together, and anything else moves past both; between themselves they swap.
+ */
+export function moveField(order: readonly string[], key: string, delta: 1 | -1, isListed: (key: string) => boolean): string[] {
+  const listed = order.filter(isListed);
+  const at = listed.indexOf(key);
+  if (at < 0) return [...order];
+  const blockOf = (k: string) => (REACH.includes(k) ? listed.filter((l) => REACH.includes(l)) : [k]);
+  let moving = blockOf(key);
+  let other: string[];
+  if (moving.includes(listed[at + delta] ?? '')) {
+    moving = [key];
+    other = [listed[at + delta]];
+  } else {
+    const next = listed[delta < 0 ? listed.indexOf(moving[0]) - 1 : listed.indexOf(moving[moving.length - 1]) + 1];
+    if (next === undefined) return [...order];
+    other = blockOf(next);
+  }
+  const start = Math.min(listed.indexOf(moving[0]), listed.indexOf(other[0]));
+  const moved = [...listed];
+  moved.splice(start, moving.length + other.length, ...(delta < 0 ? [...moving, ...other] : [...other, ...moving]));
+  // Fields that aren't listed keep their place.
+  const queue = [...moved];
+  return order.map((k) => (isListed(k) ? (queue.shift() ?? k) : k));
 }
 
 /**

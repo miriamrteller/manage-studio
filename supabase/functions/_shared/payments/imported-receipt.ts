@@ -5,6 +5,8 @@ import {
   type ManualPaymentMethod,
 } from "../email-dist/paymentMethods.js";
 import { RECEIPT_COMMENT } from "./receipt-emails.ts";
+import type { ReceiptBox } from "../email-dist/paymentReceipt.js";
+import type { ReceiptProblem } from "../email-dist/receiptProblems.js";
 import { IMPORTED_PAYMENT_REF, MAX_RECEIPTS_PER_REQUEST } from "../email-dist/importedReceipts.js";
 
 /**
@@ -66,7 +68,19 @@ export type RowRefusal =
   | "not_positive"
   | "no_name"
   | "no_email"
+  /** The client has no email, and the one on the row belongs to someone else. */
+  | "email_in_use"
   | "no_method";
+
+/** Its receipt was asked for, and this is where the invoicing service left it. */
+export type NotMadeReason = "refused" | "unsure" | "retrying";
+
+/** Pure: what the invoicing service did with a receipt just asked for; null when it made it or hasn't answered yet. */
+export function notMadeReason(box: ReceiptBox): NotMadeReason | null {
+  if (box.state === "can_create") return "refused";
+  if (box.state === "unsure") return "unsure";
+  return box.state === "making" && box.retrying ? "retrying" : null;
+}
 
 /** Pure: what this row would be sent with, or why it can't be sent. */
 export function planImportedReceipt(
@@ -89,6 +103,21 @@ export function planImportedReceipt(
   if (!method) return { ok: false, reason: "no_method" };
   return { ok: true, email, method, name };
 }
+
+/** What a press on Make receipt did for one row. */
+export type RowResult =
+  | { income_id: string; ok: true; payment_id: string }
+  | {
+    income_id: string;
+    ok: false;
+    reason: RowRefusal | NotMadeReason | "failed";
+    /** email_in_use: whose email it is. */
+    name?: string | null;
+    /** refused: why, and the invoicing service's own answer. The payment is recorded, so Make receipt tries again. */
+    problem?: ReceiptProblem;
+    answer?: string | null;
+    payment_id?: string;
+  };
 
 /** Pure: noon UTC on the day the money arrived, so the date never shifts in Israel. */
 export function paidAtForIncomeDate(incomeDate: string): string {

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { PhoneList } from '@/components/shared/table';
 import { fetchStudioEmails, type StudioEmailsData } from '@/features/platform/services/studioEmailService';
 import { queryKeys } from '@/lib/queryKeys';
 import { formatDate, formatTime } from '@shared/format';
@@ -30,7 +31,7 @@ export function StudioEmails() {
       {emails.isError && <p role="alert" className="text-destructive">{t('platform_emails.load_failed')}</p>}
       {emails.data && (
         <>
-          <div className="overflow-x-auto">
+          <PhoneList className="overflow-x-auto">
             <table className="w-full text-sm">
               <caption className="sr-only">{t('platform_emails.title')}</caption>
               <thead>
@@ -38,7 +39,7 @@ export function StudioEmails() {
                   <th scope="col" className={head}>{t('platform_emails.col_email')}</th>
                   <th scope="col" className={head}>{t('platform_emails.col_when')}</th>
                   <th scope="col" className={head}>{t('platform_emails.col_skipped')}</th>
-                  <th scope="col" className={head}><span className="sr-only">{t('platform_emails.see')}</span></th>
+                  <th scope="col" className={head} data-phone="actions"><span className="sr-only">{t('platform_emails.see')}</span></th>
                   <th scope="col" className={head}>{t('platform_emails.col_on')}</th>
                 </tr>
               </thead>
@@ -46,7 +47,7 @@ export function StudioEmails() {
                 {STUDIO_TIPS.map((tip) => <StudioEmailRow key={tip} tip={tip} setting={emails.data.settings[tip]} />)}
               </tbody>
             </table>
-          </div>
+          </PhoneList>
           {studioDate() <= OPEN_STUDIOS_DAY && <section className="space-y-1 rounded-lg border border-border p-4" aria-labelledby="open-studios-title">
             <h2 id="open-studios-title" className="font-semibold">{t('platform_emails.open_title')}</h2>
             <p className="text-sm text-muted-foreground">
@@ -82,7 +83,7 @@ function WhoGetsIt({ tip, data }: { tip: StudioTip; data: StudioEmailsData }) {
       {data.studios.length === 0 ? (
         <p className="text-sm">{t('platform_emails.no_studios')}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <PhoneList className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b">
@@ -106,7 +107,7 @@ function WhoGetsIt({ tip, data }: { tip: StudioTip; data: StudioEmailsData }) {
               })}
             </tbody>
           </table>
-        </div>
+        </PhoneList>
       )}
     </section>
   );

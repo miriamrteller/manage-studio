@@ -187,9 +187,15 @@ export declare function formText(config: Pick<LeadFormConfig, 'texts'>, key: For
  * Every field the form shows, in the studio's order: shown built-in fields and the given
  * question keys. Keys in `order` come first in that order; anything not listed (a new
  * question, or a studio that never reordered) keeps its usual place: built-in fields first,
- * then the questions, each after the field it followed before.
+ * then the questions, each after the field it followed before. Phone and email always stand
+ * together, where the first of them comes: one of the two is enough.
  */
 export declare function orderedFields(config: Pick<LeadFormConfig, 'builtins' | 'order'>, questionKeys: readonly string[]): string[];
+/**
+ * The order after moving a field one place up (-1) or down (1) among the listed ones. Phone and
+ * email move together, and anything else moves past both; between themselves they swap.
+ */
+export declare function moveField(order: readonly string[], key: string, delta: 1 | -1, isListed: (key: string) => boolean): string[];
 /**
  * Built-in fields the studio made required but were left empty (crm-lead-capture refuses
  * these with invalid_answers, like a required question). The name and how to reach the person
