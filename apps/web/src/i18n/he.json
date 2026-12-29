@@ -7649,7 +7649,9 @@
       "group_label": "יצירת קשר עם {{name}}",
       "call": "התקשרות",
       "call_named": "התקשרות אל {{name}}",
-      "email_named": "מייל אל {{name}}"
+      "email_named": "מייל אל {{name}}",
+      "whatsapp": "הודעה ב־WhatsApp",
+      "whatsapp_named": "WhatsApp אל {{name}}"
     },
     "selection_label": "פעולות לשורות המסומנות",
     "selected_one": "סומן {{count}}",

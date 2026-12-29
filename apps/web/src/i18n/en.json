@@ -7490,7 +7490,9 @@
       "group_label": "Contact {{name}}",
       "call": "Call",
       "call_named": "Call {{name}}",
-      "email_named": "Email {{name}}"
+      "email_named": "Email {{name}}",
+      "whatsapp": "Message on WhatsApp",
+      "whatsapp_named": "WhatsApp {{name}}"
     },
     "selection_label": "Actions for the ticked rows",
     "selected_one": "{{count}} ticked",
