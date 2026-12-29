@@ -2,6 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { enqueueDocument } from "../enqueue-document.ts";
 import { executeProviderRefund, ManualRefundRequiredError, refundDocumentIssuedWithRefund } from "./refund-provider.ts";
 import { planRefund } from "./refund-amounts.ts";
+import { isRequestKeyClash, requestKeyColumn } from "./record-request-key.ts";
 
 /**
  * Gives a payment back, whole or in part: the provider's refund, the refund row, the audit line and
@@ -11,7 +12,7 @@ import { planRefund } from "./refund-amounts.ts";
  */
 export type RefundPaymentResult =
   | { ok: true; refundPaymentId: string; amountMinor: number; currency: string }
-  | { ok: false; error: "not_refundable" | "invalid_amount" }
+  | { ok: false; error: "not_refundable" | "invalid_amount" | "already_recorded" }
   | { ok: false; error: "manual_required"; message: string; code: string; provider: string }
   | { ok: false; error: "provider" | "failed"; message: string };
 
@@ -32,6 +33,8 @@ export async function refundPayment(
     manual?: boolean;
     /** Who pressed it; null when OpalSwift does it by itself. */
     actorUserId: string | null;
+    /** The refund form's key: the same key again is the same refund (record-request-key.ts). */
+    requestKey?: string;
   },
 ): Promise<RefundPaymentResult> {
   if (!(REFUNDABLE_PAYMENT_STATUSES as readonly string[]).includes(original.status as string)) {
@@ -98,10 +101,14 @@ export async function refundPayment(
       description: input.reason ?? "Refund",
       created_by: input.actorUserId,
       approved_by: input.actorUserId,
+      ...requestKeyColumn(input.requestKey),
     })
     .select("id")
     .single();
 
+  // Two presses at the same moment: the other one recorded this refund. Both set the payment's
+  // refunded amount from the same starting point, so it is counted once.
+  if (isRequestKeyClash(refundInsertError)) return { ok: false, error: "already_recorded" };
   if (refundInsertError || !refundRow) {
     return { ok: false, error: "failed", message: refundInsertError?.message ?? "Refund insert failed" };
   }

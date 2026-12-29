@@ -12,6 +12,11 @@ import {
 import { z } from 'zod';
 import type { Tenant } from '@shared/schemas';
 import { resolveGuardianProfile } from './lib/resolveGuardianProfile';
+import { ClientSourceService } from '@/features/client-sources/clientSourceService';
+import type { ClientCameFromColumns } from '@shared/clientSources';
+
+/** Where a new client came from (clientColumnsFor); null or left out: not answered. */
+const CameFromColumnsSchema = z.custom<ClientCameFromColumns>().nullable().optional();
 
 export const NewMinorOnboardingInputSchema = z.object({
   student_name: z.string().min(1, 'Student name required'),
@@ -21,6 +26,8 @@ export const NewMinorOnboardingInputSchema = z.object({
   guardian_email: z.string().email('Invalid email').optional(),
   guardian_phone: z.string().optional(),
   guardian_role: z.enum(['account_holder', 'member']).default('account_holder'),
+  /** The guardian's: they are the studio's client. */
+  came_from: CameFromColumnsSchema,
   user_profile_id: z.string().guid().optional(),
 });
 
@@ -40,6 +47,7 @@ export const NewAdultOnboardingInputSchema = z.object({
   gender: z.enum(['male', 'female', 'other']).optional(),
   date_of_birth: z.string().date('Invalid date format').optional(),
   phone: z.string().optional(),
+  came_from: CameFromColumnsSchema,
 });
 
 export type NewAdultOnboardingInput = z.infer<typeof NewAdultOnboardingInputSchema>;
@@ -277,6 +285,7 @@ export class EnrolmentOnboardingService extends BaseService {
     if (validated.guardian_email) {
       const existing = await this.lookupGuardianAccountByEmail(tenant, validated.guardian_email);
       if (existing) {
+        if (validated.came_from) await ClientSourceService.fillForClient(existing.guardianPersonId, validated.came_from);
         return this.createChildForAccount(tenant, existing.accountId, {
           student_name: validated.student_name,
           student_date_of_birth: validated.student_date_of_birth,
@@ -303,6 +312,7 @@ export class EnrolmentOnboardingService extends BaseService {
       email: validated.guardian_email ?? null,
       emergency_contact_phone: validated.guardian_phone ?? null,
       status: 'active' as const,
+      ...validated.came_from,
     };
     const { data: guardianData, error: guardianError } = await TenantDB.insert('people', tenant, guardianPayload)
       .select()
@@ -369,6 +379,7 @@ export class EnrolmentOnboardingService extends BaseService {
       parent_name: string;
       parent_email?: string | null;
       parent_phone?: string | null;
+      came_from?: ClientCameFromColumns | null;
     },
   ): Promise<{ child: Person; accountId: string; existingFamily: boolean }> {
     const childName = input.child_name.trim();
@@ -383,6 +394,8 @@ export class EnrolmentOnboardingService extends BaseService {
     if (email) {
       const existing = await this.lookupGuardianAccountByEmail(tenant, email);
       if (existing) {
+        // First: if it can't be saved nothing is, and Save can be pressed again.
+        if (input.came_from) await ClientSourceService.fillForClient(existing.guardianPersonId, input.came_from);
         accountId = existing.accountId;
         existingFamily = true;
       }
@@ -393,6 +406,7 @@ export class EnrolmentOnboardingService extends BaseService {
         email,
         emergency_contact_phone: phone,
         status: 'active' as const,
+        ...input.came_from,
       })
         .select()
         .single();
@@ -441,11 +455,12 @@ export class EnrolmentOnboardingService extends BaseService {
     input: NewAdultOnboardingInput,
   ): Promise<AdultOnboardingResult> {
     const validated = NewAdultOnboardingInputSchema.parse(input);
-    const { phone, ...personFields } = validated;
+    const { phone, came_from, ...personFields } = validated;
 
     const { data, error } = await TenantDB.insert('people', tenant, {
       ...personFields,
       ...(phone ? { emergency_contact_phone: phone } : {}),
+      ...came_from,
       status: 'active' as const,
     })
       .select()

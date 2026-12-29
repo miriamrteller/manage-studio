@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePersonSearch } from '@/hooks/usePersonSearch';
 import { SENT_BY_NAME_MAX, type SentBy } from '@shared/clientSources';
@@ -19,7 +19,8 @@ interface Props {
 export function WhoSentThemInput({ value, clientName, onChange, excludePersonId }: Props) {
   const { t } = useTranslation();
   const id = useId();
-  const [text, setText] = useState(value.person_id ? '' : value.name ?? '');
+  // What the form holds, so a name put back after a reload shows here too. Trimmed when saved.
+  const text = value.person_id ? '' : value.name ?? '';
   const { results } = usePersonSearch(text, !value.person_id && text.trim().length > 1);
   const suggestions = results.filter((r) => r.person.id !== excludePersonId).slice(0, 5);
 
@@ -34,10 +35,7 @@ export function WhoSentThemInput({ value, clientName, onChange, excludePersonId 
           <button
             type="button"
             className="text-primary underline"
-            onClick={() => {
-              setText('');
-              onChange({ person_id: null, name: null }, null);
-            }}
+            onClick={() => onChange({ person_id: null, name: null }, null)}
           >
             {t('client_sources.who_change')}
           </button>
@@ -57,10 +55,7 @@ export function WhoSentThemInput({ value, clientName, onChange, excludePersonId 
         value={text}
         maxLength={SENT_BY_NAME_MAX}
         autoComplete="off"
-        onChange={(e) => {
-          setText(e.target.value);
-          onChange({ person_id: null, name: e.target.value.trim() || null }, null);
-        }}
+        onChange={(e) => onChange({ person_id: null, name: e.target.value || null }, null)}
       />
       {suggestions.length > 0 && (
         <ul className="mt-1 rounded border text-sm" aria-label={t('client_sources.who_suggestions')}>
