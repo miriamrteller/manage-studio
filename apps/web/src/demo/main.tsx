@@ -20,6 +20,13 @@ import { ADMIN_USER_ID, CLIENT_USER_ID, DEMO_HOME, DEMO_STUDIO_ID, TENANT_ID } f
 import '../fonts';
 import '../index.css';
 import { setInactivitySignOutEnabled } from '../lib/inactivity/config';
+import { installStaleBuildReload } from '../lib/staleBuildReload';
+
+// Its own files are in, so the page stops watching for ones that didn't load (reopen.js, from
+// scripts/startupPreload.ts). From here on, a page file that a release took away reloads it, as
+// in the real app (src/main.tsx).
+(window as Window & { __appStarted?: boolean }).__appStarted = true;
+installStaleBuildReload();
 
 // The demo has no real sign-in: the automatic sign-out after inactivity stays off.
 setInactivitySignOutEnabled(false);

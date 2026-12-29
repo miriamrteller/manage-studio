@@ -252,6 +252,13 @@ jobs:
           echo "release ${SHA::7} live: $([ $live = 1 ] && echo yes || echo NO)"
           [ $live = 1 ] || { echo "::error::$SITE/release.txt does not carry $SHA — the deploy went to a preview, or is not served yet."; ok=0; }
 
+          # A file an example studio doesn't have must be a real 404 that nobody keeps. Answered
+          # with the home page, a visitor who opened one as a release went out stayed on a blank page.
+          code=$(curl -s -D missing.headers -o /dev/null -w '%{http_code}' "$SITE/try/dance/assets/not-there-$RANDOM.js" || echo 000)
+          kept=$(grep -i '^cache-control:' missing.headers | tr -d '\r' || true)
+          echo "missing example studio file → $code, ${kept:-no cache-control}"
+          if [ "$code" != 404 ] || ! grep -qi 'no-store' <<<"$kept"; then echo "::error::A missing file under /try/ must answer 404 with no-store (apps/marketing/public/try/404.html)."; ok=0; fi
+
           # An empty POST makes the function answer with JSON (it fails before
           # reading any data, so no lead is created). 405 means it is gone.
           code=$(curl -s -X POST -o contact.out -w '%{http_code}' "$SITE/api/contact" || echo 000)
