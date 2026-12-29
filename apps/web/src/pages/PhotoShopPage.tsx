@@ -39,10 +39,11 @@ export default function PhotoShopPage() {
   const go = (next: string) => setParams(next === 'overview' ? {} : { tab: next }, { replace: true });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <div className="space-y-1">
-        <h1 className="text-3xl font-bold">{t('photo_shop_admin.title')}</h1>
-        <p className="text-sm text-gray-600">{t('photo_shop_admin.intro')}</p>
+    // Title, its one line, then the tabs from the page edge, as on every page (owner, 29 Dec 2026).
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-semibold text-[--text-primary]">{t('photo_shop_admin.title')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t('photo_shop_admin.intro')}</p>
       </div>
       <Tabs value={tab} onValueChange={go}>
         <TabsList>
@@ -50,13 +51,13 @@ export default function PhotoShopPage() {
             <TabsTrigger key={k} value={k} data-tour={`photo-shop-tab-${k}`}>{t(`photo_shop_admin.tabs.${k}`)}</TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value="overview" className="pt-4">
+        <TabsContent value="overview" className="max-w-4xl pt-4">
           {tab === 'overview' && <Overview onGo={go} />}
         </TabsContent>
-        <TabsContent value="orders" className="pt-4">
+        <TabsContent value="orders" className="max-w-4xl pt-4">
           {tab === 'orders' && <OrdersTab />}
         </TabsContent>
-        <TabsContent value="prices" className="pt-4">
+        <TabsContent value="prices" className="max-w-4xl pt-4">
           {tab === 'prices' && (
             <div className="space-y-8">
               <PhotoShopDefaultsSetting />
@@ -64,10 +65,10 @@ export default function PhotoShopPage() {
             </div>
           )}
         </TabsContent>
-        <TabsContent value="smugmug" className="pt-4">
+        <TabsContent value="smugmug" className="max-w-4xl pt-4">
           {tab === 'smugmug' && <SmugMugSetting />}
         </TabsContent>
-        <TabsContent value="preview" className="pt-4">
+        <TabsContent value="preview" className="max-w-4xl pt-4">
           {tab === 'preview' && (
             <PreviewTab
               shootId={params.get('shoot') ?? ''}

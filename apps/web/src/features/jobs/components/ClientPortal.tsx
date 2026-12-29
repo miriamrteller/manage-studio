@@ -2,8 +2,7 @@ import { StillToPayBar } from '@/components/shared/StillToPayBar';
 import { PersonConsentPanel } from '@/components/legal/PersonConsentPanel';
 import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Tabs } from '@base-ui/react/tabs';
-import { DirectionProvider } from '@base-ui/react/direction-provider';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -163,9 +162,6 @@ export function ClientPortal() {
     next.set('tab', String(value));
     setSearchParams(next, { replace: true });
   };
-  // DocumentLanguageSync keeps <html dir> in step with the chosen language.
-  const direction =
-    typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
 
   return (
     <div className="space-y-8">
@@ -185,26 +181,20 @@ export function ClientPortal() {
         <ToPayNotice requests={requests} currency={currency} onSeeAll={() => selectTab('payments')} />
       )}
 
-      <DirectionProvider direction={direction}>
-        <Tabs.Root value={activeTab} onValueChange={selectTab}>
-          <Tabs.List className="flex flex-wrap gap-1 border-b border-gray-200">
-            {tabs.map((tab) => (
-              <Tabs.Tab
-                key={tab.value}
-                value={tab.value}
-                className="-mb-px rounded-none border-b-2 border-transparent px-4 py-2 font-medium text-gray-600 transition-colors hover:border-gray-300 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-primary-ink)] data-[active]:border-[var(--color-primary-ink)] data-[active]:text-[var(--color-primary-ink)]"
-              >
-                {tab.label}
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
+      <Tabs value={activeTab} onValueChange={selectTab}>
+        <TabsList>
           {tabs.map((tab) => (
-            <Tabs.Panel key={tab.value} value={tab.value} className="space-y-8 pt-6">
-              {tab.panel}
-            </Tabs.Panel>
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
+            </TabsTrigger>
           ))}
-        </Tabs.Root>
-      </DirectionProvider>
+        </TabsList>
+        {tabs.map((tab) => (
+          <TabsContent key={tab.value} value={tab.value} className="space-y-8 pt-6">
+            {tab.panel}
+          </TabsContent>
+        ))}
+      </Tabs>
     </div>
   );
 }
