@@ -5,7 +5,7 @@ Generate prompt: `pnpm finance-admin:prompt f1` (… `f6`).
 **Every session:**
 
 1. Attach `@docs/plans/admin-dashboard-finance/CONTRACTS.md` (mandatory).
-2. Attach `@.cursor/rules/admin-finance-stages.mdc`.
+2. Attach `@CLAUDE.md`.
 3. Implement **one** stage only.
 4. Post **completion report** (template at bottom).
 5. **Stop** — do not start the next stage.
@@ -22,8 +22,7 @@ Implement Stage F1 only.
 @docs/plans/admin-dashboard-finance/CONTRACTS.md
 @docs/plans/admin-dashboard-finance/00-overview.md
 @docs/plans/admin-dashboard-finance/stage-f1-shell.md
-@.cursor/rules/admin-finance-stages.mdc
-@.instructions.md
+@CLAUDE.md
 @apps/web/src/router.tsx
 @apps/web/src/components/Navigation/navigationConfig.ts
 @apps/web/src/layouts/RouteGuards.tsx
@@ -47,8 +46,7 @@ Implement Stage F2 only.
 @docs/plans/admin-dashboard-finance/CONTRACTS.md
 @docs/plans/admin-dashboard-finance/00-overview.md
 @docs/plans/admin-dashboard-finance/stage-f2-payments-log.md
-@.cursor/rules/admin-finance-stages.mdc
-@.instructions.md
+@CLAUDE.md
 @packages/shared/src/schemas.ts
 @apps/web/src/features/students/components/StudentsList.tsx
 @apps/web/src/lib/db.ts
@@ -73,8 +71,7 @@ Implement Stage F3 only.
 @docs/plans/admin-dashboard-finance/CONTRACTS.md
 @docs/plans/admin-dashboard-finance/00-overview.md
 @docs/plans/admin-dashboard-finance/stage-f3-overview-metrics.md
-@.cursor/rules/admin-finance-stages.mdc
-@.instructions.md
+@CLAUDE.md
 @apps/web/src/lib/constants.ts
 @apps/web/src/lib/utils.ts
 @supabase/migrations/20260608000500_offerings.sql
@@ -100,8 +97,7 @@ Implement Stage F4 only.
 @docs/plans/admin-dashboard-finance/CONTRACTS.md
 @docs/plans/admin-dashboard-finance/00-overview.md
 @docs/plans/admin-dashboard-finance/stage-f4-expenses-schema.md
-@.cursor/rules/admin-finance-stages.mdc
-@.instructions.md
+@CLAUDE.md
 @SPEC.md
 @supabase/migrations/20260608000600_communications.sql
 @supabase/migrations/20260608001700_storage.sql
@@ -129,8 +125,7 @@ Implement Stage F5 only.
 @docs/plans/admin-dashboard-finance/CONTRACTS.md
 @docs/plans/admin-dashboard-finance/00-overview.md
 @docs/plans/admin-dashboard-finance/stage-f5-expenses-ui.md
-@.cursor/rules/admin-finance-stages.mdc
-@.instructions.md
+@CLAUDE.md
 @apps/web/src/services/base.service.ts
 @apps/web/src/features/people/service.ts
 @packages/shared/src/pricing.ts
@@ -154,8 +149,7 @@ Implement Stage F6 only.
 @docs/plans/admin-dashboard-finance/CONTRACTS.md
 @docs/plans/admin-dashboard-finance/00-overview.md
 @docs/plans/admin-dashboard-finance/stage-f6-pl-polish.md
-@.cursor/rules/admin-finance-stages.mdc
-@.instructions.md
+@CLAUDE.md
 @docs/IMPLEMENTATION_STATUS.md
 @apps/web/src/components/Dashboard/AdminPanel.tsx
 

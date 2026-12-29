@@ -23,7 +23,7 @@ See overview defaults table:
 
 ## Date / timezone rule
 
-All billing due comparisons use **`Asia/Jerusalem`** calendar date/time (`.instructions.md`).
+All billing due comparisons use **`Asia/Jerusalem`** calendar date/time (`CLAUDE.md`).
 Implement `todayInJerusalem(): Date` / `nowInJerusalem(): DateTime` in shared billing helper.
 
 ## Flow B — recurring initial (in `finalise-payment`)
