@@ -30,5 +30,8 @@ jobs:
           await b.close();
           J
           node probe.mjs
-          curl -sD- -o /dev/null https://opalswift.com/try/dance/ | head -30
-          curl -s https://opalswift.com/try/dance/ | head -c 2500
+          for id in dance photographer appointments therapist trainer; do
+            for f in $(curl -s https://opalswift.com/try/$id/ | grep -o 'assets/[A-Za-z0-9_.-]*\.js' | sort -u); do
+              curl -sD h -o b "https://opalswift.com/try/$id/$f"; echo "$id $(head -1 h | cut -c1-12) $(grep -i '^content-type' h | tr -d '\r') | $(grep -i '^cache-control' h | tr -d '\r') | $(grep -i '^cf-cache-status' h | tr -d '\r') | $(grep -i '^age' h | tr -d '\r') | $(wc -c < b) $f"
+            done
+          done | tee all.txt | grep -v javascript; echo "files: $(wc -l < all.txt)"; head -6 all.txt
