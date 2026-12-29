@@ -5583,6 +5583,8 @@ export type Database = {
           period_start: string | null
           private_offer: boolean
           setup_agorot: number
+          setup_call_agorot: number
+          setup_call_payment_id: string | null
           status: string
           takbull_order_ref: string | null
           takbull_transaction_id: string | null
@@ -5606,6 +5608,8 @@ export type Database = {
           period_start?: string | null
           private_offer?: boolean
           setup_agorot?: number
+          setup_call_agorot?: number
+          setup_call_payment_id?: string | null
           status?: string
           takbull_order_ref?: string | null
           takbull_transaction_id?: string | null
@@ -5629,6 +5633,8 @@ export type Database = {
           period_start?: string | null
           private_offer?: boolean
           setup_agorot?: number
+          setup_call_agorot?: number
+          setup_call_payment_id?: string | null
           status?: string
           takbull_order_ref?: string | null
           takbull_transaction_id?: string | null
@@ -5650,31 +5656,25 @@ export type Database = {
           claimed_at: string
           code_id: string
           held_until: string
-          monthly_agorot: number
-          setup_agorot: number | null
           tenant_id: string
         }
         Insert: {
           claimed_at?: string
           code_id: string
           held_until: string
-          monthly_agorot: number
-          setup_agorot?: number | null
           tenant_id: string
         }
         Update: {
           claimed_at?: string
           code_id?: string
           held_until?: string
-          monthly_agorot?: number
-          setup_agorot?: number | null
           tenant_id?: string
         }
         Relationships: [
           {
             foreignKeyName: "platform_private_claims_code_id_fkey"
             columns: ["code_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "platform_private_codes"
             referencedColumns: ["id"]
           },
@@ -5689,54 +5689,94 @@ export type Database = {
       }
       platform_private_codes: {
         Row: {
-          active: boolean
           code: string
+          coupon_id: string | null
           created_at: string
+          email: string
+          ended_at: string | null
           id: string
-          label: string
+          invited_at: string | null
+          last_day: string
+          monthly_agorot: number
         }
         Insert: {
-          active?: boolean
           code: string
+          coupon_id?: string | null
           created_at?: string
+          email: string
+          ended_at?: string | null
           id?: string
-          label: string
+          invited_at?: string | null
+          last_day: string
+          monthly_agorot: number
         }
         Update: {
-          active?: boolean
           code?: string
+          coupon_id?: string | null
           created_at?: string
+          email?: string
+          ended_at?: string | null
           id?: string
-          label?: string
+          invited_at?: string | null
+          last_day?: string
+          monthly_agorot?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "platform_private_codes_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "class_discount_coupons"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       platform_private_offer: {
         Row: {
-          last_day: string
           monthly_agorot: number
           places: number
-          setup_agorot: number | null
           singleton: boolean
           updated_at: string
         }
         Insert: {
-          last_day: string
           monthly_agorot: number
           places: number
-          setup_agorot?: number | null
           singleton?: boolean
           updated_at?: string
         }
         Update: {
-          last_day?: string
           monthly_agorot?: number
           places?: number
-          setup_agorot?: number | null
           singleton?: boolean
           updated_at?: string
         }
         Relationships: []
+      }
+      platform_setup_calls: {
+        Row: {
+          chosen_at: string
+          current: boolean
+          offering_id: string
+        }
+        Insert: {
+          chosen_at?: string
+          current?: boolean
+          offering_id: string
+        }
+        Update: {
+          chosen_at?: string
+          current?: boolean
+          offering_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_setup_calls_offering_id_fkey"
+            columns: ["offering_id"]
+            isOneToOne: true
+            referencedRelation: "offerings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       platform_setup_offers: {
         Row: {
@@ -8809,9 +8849,9 @@ export type Database = {
         Args: { p_engagement_id: string; p_photos: Json }
         Returns: Json
       }
-      add_platform_private_code: {
-        Args: { p_code: string; p_label: string }
-        Returns: undefined
+      add_platform_founder_place: {
+        Args: { p_code: string; p_email: string; p_last_day: string }
+        Returns: string
       }
       add_studio_help_parts: {
         Args: { p_parts: string[]; p_tenant_id: string }
@@ -9272,6 +9312,7 @@ export type Database = {
       }
       disconnect_tenant_smugmug: { Args: never; Returns: undefined }
       dismiss_payment_screenshot: { Args: { p_id: string }; Returns: undefined }
+      end_platform_founder_place: { Args: { p_id: string }; Returns: undefined }
       engagement_age_at_season_start: {
         Args: { p_offering_id: string; p_person_id: string }
         Returns: number
@@ -10061,6 +10102,13 @@ export type Database = {
         Args: { p_quote_id: string; p_via: string }
         Returns: Json
       }
+      marketing_optin_by_email: {
+        Args: { p_email: string; p_tenant_id: string }
+        Returns: {
+          lead_id: string
+          person_id: string
+        }[]
+      }
       marketing_optins: {
         Args: { p_kind: string; p_person_ids: string[]; p_tenant_id: string }
         Returns: string[]
@@ -10078,9 +10126,24 @@ export type Database = {
         Args: never
         Returns: {
           monthly_agorot: number
-          setup_agorot: number
         }[]
       }
+      my_setup_call: {
+        Args: never
+        Returns: {
+          booking_texts: Json
+          comes_off_plan: boolean
+          currency: string
+          duration_mins: number
+          email: string
+          free_code: string
+          name: string
+          offering_id: string
+          price_minor: number
+          subdomain: string
+        }[]
+      }
+      my_setup_call_credit: { Args: never; Returns: number }
       my_setup_offer: {
         Args: never
         Returns: {
@@ -10245,25 +10308,29 @@ export type Database = {
         }[]
       }
       platform_child_package: { Args: never; Returns: string }
-      platform_private_code_list: {
+      platform_founder_offer: {
         Args: never
         Returns: {
-          active: boolean
-          code: string
-          id: string
-          joined: number
-          label: string
-          paid: number
-        }[]
-      }
-      platform_private_offer_status: {
-        Args: never
-        Returns: {
-          last_day: string
+          free_call: boolean
           monthly_agorot: number
           places: number
-          setup_agorot: number
-          taken: number
+          used: number
+        }[]
+      }
+      platform_founder_places: {
+        Args: never
+        Returns: {
+          call: string
+          call_at: string
+          code: string
+          email: string
+          free_call: boolean
+          id: string
+          invited_at: string
+          last_day: string
+          running: boolean
+          studio: string
+          studio_name: string
         }[]
       }
       platform_set_feature_override: {
@@ -10274,6 +10341,17 @@ export type Database = {
           p_tenant_id: string
         }
         Returns: undefined
+      }
+      platform_setup_call_choices: {
+        Args: never
+        Returns: {
+          booking_texts: Json
+          chosen: boolean
+          currency: string
+          name: string
+          offering_id: string
+          price_minor: number
+        }[]
       }
       platform_support_auth_user_id: {
         Args: { p_email: string }
@@ -10325,19 +10403,16 @@ export type Database = {
       private_offer_by_code: {
         Args: { p_code: string }
         Returns: {
+          free_call: boolean
           monthly_agorot: number
-          setup_agorot: number
         }[]
       }
       private_offer_for_studio: {
         Args: { p_tenant_id: string }
         Returns: {
           monthly_agorot: number
-          setup_agorot: number
         }[]
       }
-      private_offer_open: { Args: never; Returns: boolean }
-      private_offer_paid: { Args: { p_tenant_id: string }; Returns: boolean }
       provision_studio: {
         Args: {
           p_accent_color?: string
@@ -10622,13 +10697,12 @@ export type Database = {
         }
         Returns: undefined
       }
-      save_platform_private_offer: {
-        Args: {
-          p_last_day: string
-          p_monthly_agorot: number
-          p_places: number
-          p_setup_agorot: number
-        }
+      save_platform_founder_offer: {
+        Args: { p_monthly_agorot: number; p_places: number }
+        Returns: undefined
+      }
+      save_platform_setup_call: {
+        Args: { p_offering_id: string }
         Returns: undefined
       }
       save_platform_takbull_credentials: {
@@ -10881,10 +10955,6 @@ export type Database = {
         Args: { p_package_id: string }
         Returns: undefined
       }
-      set_platform_private_code_active: {
-        Args: { p_active: boolean; p_id: string }
-        Returns: undefined
-      }
       set_shop_order_status: {
         Args: { p_order_id: string; p_status: string }
         Returns: string
@@ -10900,6 +10970,13 @@ export type Database = {
       set_tenant_smugmug_oauth_pending: {
         Args: { p_pending: string; p_tenant_id: string }
         Returns: undefined
+      }
+      setup_call_credit_for: {
+        Args: { p_tenant_id: string }
+        Returns: {
+          amount_agorot: number
+          payment_id: string
+        }[]
       }
       sign_waiver: {
         Args: {

@@ -70,7 +70,7 @@ function shell(lang: Language, body: string): string {
   );
 }
 
-function button(href: string, label: string, colour: string): string {
+export function emailButtonHtml(href: string, label: string, colour: string): string {
   return (
     `<p><a href="${escapeHtml(href)}" style="display:inline-block;background:${colour};color:#ffffff;` +
     `text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">${escapeHtml(label)}</a></p>`
@@ -135,7 +135,7 @@ export function formLinkEmail(input: {
   const reply = t('lead_share.form_reply');
   const html = shell(
     lang,
-    `<p>${escapeHtml(greeting)}</p>${emailWordsHtml(line)}${button(formUrl, cta, colour)}` +
+    `<p>${escapeHtml(greeting)}</p>${emailWordsHtml(line)}${emailButtonHtml(formUrl, cta, colour)}` +
       `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(formUrl)}</p>${signoffHtml(signoff)}<p>${escapeHtml(reply)}</p>`,
   );
   const text = [greeting, line, formUrl, signoff, reply].filter(Boolean).join('\n\n') + '\n';
@@ -210,7 +210,7 @@ export function studioLinkEmail(input: {
   const block = (p: typeof en, dir: 'ltr' | 'rtl') =>
     `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${emailWordsHtml(p.line)}` +
     (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
-    `${button(p.link, p.cta, colour)}` +
+    `${emailButtonHtml(p.link, p.cta, colour)}` +
     `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p>${signoffHtml(p.signoff)}<p>${escapeHtml(p.reply)}</p></div>`;
   const html = shell(
     'en',
@@ -332,7 +332,7 @@ export function enrolReminderEmail(input: {
     (p.forLine ? `<p><b>${escapeHtml(p.forLine)}</b></p>` : '') +
     (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
     (p.nextLine ? `<p>${escapeHtml(p.nextLine)}</p>` : '') +
-    `${button(p.link, p.cta, colour)}` +
+    `${emailButtonHtml(p.link, p.cta, colour)}` +
     `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p>${signoffHtml(p.signoff)}<p>${escapeHtml(p.reply)}</p>` +
     (p.stopLine && stopUrl
       ? `<p style="font-size:12px;color:#6B7280">${escapeHtml(p.stopLine)} <a href="${escapeHtml(stopUrl)}" style="color:#6B7280">${escapeHtml(stopUrl)}</a></p>`

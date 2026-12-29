@@ -41,7 +41,7 @@ function shell(lang, body) {
     return (`<!doctype html><html lang="${lang}" dir="${dir}"><body style="font-family:Arial,Helvetica,sans-serif;` +
         `font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px">${body}</body></html>`);
 }
-function button(href, label, colour) {
+export function emailButtonHtml(href, label, colour) {
     return (`<p><a href="${escapeHtml(href)}" style="display:inline-block;background:${colour};color:#ffffff;` +
         `text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">${escapeHtml(label)}</a></p>`);
 }
@@ -87,7 +87,7 @@ export function formLinkEmail(input) {
     const signoff = ownWords(input.words, 'signoff', he);
     const cta = t('lead_share.form_cta');
     const reply = t('lead_share.form_reply');
-    const html = shell(lang, `<p>${escapeHtml(greeting)}</p>${emailWordsHtml(line)}${button(formUrl, cta, colour)}` +
+    const html = shell(lang, `<p>${escapeHtml(greeting)}</p>${emailWordsHtml(line)}${emailButtonHtml(formUrl, cta, colour)}` +
         `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(formUrl)}</p>${signoffHtml(signoff)}<p>${escapeHtml(reply)}</p>`);
     const text = [greeting, line, formUrl, signoff, reply].filter(Boolean).join('\n\n') + '\n';
     return { subject, html, text };
@@ -141,7 +141,7 @@ export function studioLinkEmail(input) {
     const he = part(true);
     const block = (p, dir) => `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${emailWordsHtml(p.line)}` +
         (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
-        `${button(p.link, p.cta, colour)}` +
+        `${emailButtonHtml(p.link, p.cta, colour)}` +
         `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p>${signoffHtml(p.signoff)}<p>${escapeHtml(p.reply)}</p></div>`;
     const html = shell('en', `<p dir="rtl" style="font-size:13px;color:#4B5563">${escapeHtml(HEBREW_BELOW)}</p>` +
         block(en, 'ltr') +
@@ -231,7 +231,7 @@ export function enrolReminderEmail(input) {
         (p.forLine ? `<p><b>${escapeHtml(p.forLine)}</b></p>` : '') +
         (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
         (p.nextLine ? `<p>${escapeHtml(p.nextLine)}</p>` : '') +
-        `${button(p.link, p.cta, colour)}` +
+        `${emailButtonHtml(p.link, p.cta, colour)}` +
         `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p>${signoffHtml(p.signoff)}<p>${escapeHtml(p.reply)}</p>` +
         (p.stopLine && stopUrl
             ? `<p style="font-size:12px;color:#6B7280">${escapeHtml(p.stopLine)} <a href="${escapeHtml(stopUrl)}" style="color:#6B7280">${escapeHtml(stopUrl)}</a></p>`

@@ -156,15 +156,22 @@ export declare function planPaymentAgorot(interval: PlanInterval, opts?: {
     overrideAgorot?: number | null;
 }): number;
 /**
- * The first payment: the plan's price plus the set-up fee, or the help parts, when chosen.
- * `setupOverrideAgorot`: a private offer's price for the set-up call.
+ * The first payment: the plan's price plus the set-up fee, or the help parts, when chosen, less
+ * what the studio already paid for its set-up call (`setupCallAgorot`, setupCallCreditAgorot).
  */
 export declare function firstPaymentAgorot(interval: PlanInterval, withSetup: boolean, opts?: {
     live?: boolean;
     overrideAgorot?: number | null;
     helpParts?: readonly HelpPart[];
-    setupOverrideAgorot?: number | null;
+    setupCallAgorot?: number | null;
 }): number;
+/** A first plan payment never goes below this, however much was paid for the set-up call. */
+export declare const LEAST_PLAN_PAYMENT_AGOROT = 500;
+/**
+ * What comes off the first plan payment for a set-up call the studio paid for: all of it, unless
+ * the plan costs less (setup_call_credit_for says what was paid and is still kept).
+ */
+export declare function setupCallCreditAgorot(planAgorot: number, paidAgorot: number | null | undefined): number;
 /** "YYYY-MM-DD" plus whole months, kept on the same day of the month (31 Jan + 1 → 28/29 Feb). */
 export declare function addMonthsToDay(day: string, months: number): string;
 /** "YYYY-MM-DD" plus days. */
@@ -212,6 +219,8 @@ export interface JoiningPriceStep {
     lastDay: string;
     /** The monthly price, in agorot. */
     monthlyAgorot: number;
+    /** The first year paid at once, in agorot. Left out: founding annual (FOUNDING_ANNUAL_AGOROT). */
+    yearAgorot?: number;
 }
 export declare const JOINING_PRICES: readonly JoiningPriceStep[];
 /** First 3 monthly payments at the launch price, then the normal monthly price. */
@@ -242,15 +251,13 @@ export declare function joiningPriceDay(s: {
  * on for founding annual.
  */
 export declare function joiningPriceEndsOn(firstPeriodStart: string, interval?: PlanInterval): string;
-/** How long a private offer's monthly price is kept: its own length, not the public launch offer's. */
-export declare const PRIVATE_OFFER_MONTHS = 12;
-/** The first normal payment after a private offer. */
-export declare function privatePriceEndsOn(firstPeriodStart: string): string;
 /**
- * The first-payment override for a studio on the launch offer: monthly launch price, or founding
- * annual for a yearly plan. Null when the studio is not on the offer.
+ * The first-payment override for a studio on the launch offer or with a founder place: its monthly
+ * price, or its first year at once for a yearly plan. Null when the studio is not on the offer.
  */
 export declare function launchOfferOverrideAgorot(interval: PlanInterval, joining: JoiningPriceStep | null): number | null;
+/** The first year at once on this price: a founder place's own, or founding annual. */
+export declare function launchYearAgorot(joining: JoiningPriceStep): number;
 /**
  * What a studio's saved plan charges on `chargeDay`: the interval and the price set for that
  * studio. A launch offer runs until `joiningPriceUntil` (monthly launch or founding annual);
@@ -277,7 +284,7 @@ export declare function studioJoiningPrice(s: {
     hadPlanBefore: boolean;
     monthlyAmountAgorot: number | null;
     joiningPriceUntil: string | null;
-    /** The monthly price of a private offer this studio holds (PrivateOffer). */
+    /** The monthly price of the founder place this studio holds (PrivateOffer). */
     privateMonthlyAgorot?: number | null;
 }, opts?: {
     live?: boolean;
@@ -286,21 +293,26 @@ export declare function studioJoiningPrice(s: {
 /** A launch offer still running on `today` (yyyy-mm-dd). */
 export declare function joiningPriceRuns(joiningPriceUntil: string | null | undefined, today: string): boolean;
 /**
- * What a private code gives: a monthly price that works like a joining price (PRIVATE_OFFER_MONTHS,
- * monthly only, then the normal price) and, when `setup_agorot` is set, the set-up call at that
- * price with the first payment. The prices are the platform owner's data (Platform → Billing),
- * read with private_offer_by_code, my_private_offer and private_offer_for_studio: never in code.
+ * What a founder code gives: a lower price that works like a joining price (JOINING_PRICE_MONTHS
+ * monthly payments, or the whole first year at once, then the normal price). The code belongs to
+ * one email address. The price is the platform owner's data (Platform → Billing), read with
+ * private_offer_by_code, my_private_offer and private_offer_for_studio: never in code.
  */
 export interface PrivateOffer {
     monthly_agorot: number;
-    setup_agorot: number | null;
+    /** Sign-up page only: the place includes a free set-up call. */
+    free_call?: boolean;
 }
+/** The first year at once with a founder place: 12 times its monthly price. */
+export declare function founderYearAgorot(monthlyAgorot: number): number;
 /** The sign-up link's parameter that carries a private code: /create-studio?offer=CODE. */
 export declare const PRIVATE_OFFER_PARAM = "offer";
 /** The code kept on a new sign-up's account, for an email link opened on another device. */
 export declare const PRIVATE_OFFER_METADATA_KEY = "private_offer_code";
 /** A typed or linked code in the form it is stored in, or null when it can't be one. */
 export declare function parsePrivateCode(value: unknown): string | null;
-/** A group's new code: its name in Latin letters (or OFFER) and four characters nobody can guess. */
-export declare function newPrivateCode(label: string, random: () => number): string;
+/** A new founder code starts with this (newBookingCode in bookingLink.ts). */
+export declare const FOUNDER_CODE_PREFIX = "FOUNDER";
+/** How long a founder code can be used for, unless the owner picks another last day. */
+export declare const FOUNDER_CODE_DAYS = 14;
 //# sourceMappingURL=platformPlan.d.ts.map

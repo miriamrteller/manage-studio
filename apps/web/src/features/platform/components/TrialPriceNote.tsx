@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
+  founderYearAgorot,
   FOUNDING_ANNUAL_AGOROT,
   PLAN_PRICE_AGOROT,
   PLAN_YEARLY_PER_MONTH_AGOROT,
@@ -43,10 +44,15 @@ function PrivatePriceNote({ code }: { code: string }) {
     );
   }
   return (
-    <>
-      {t('self_serve.offer_note', { price: money(offer.data.monthly_agorot), normal: money(PLAN_PRICE_AGOROT.month) })}
-      {offer.data.setup_agorot ? <> {t('self_serve.offer_setup_note', { price: money(offer.data.setup_agorot) })}</> : null}
-    </>
+    <span className="block rounded-lg bg-green-50 p-3 text-start text-green-900">
+      <strong className="block">✓ {t('self_serve.founder_saved')}</strong>
+      {t(offer.data.free_call ? 'self_serve.founder_note_call' : 'self_serve.founder_note', {
+        price: money(offer.data.monthly_agorot),
+        year: money(founderYearAgorot(offer.data.monthly_agorot)),
+        normal: money(PLAN_PRICE_AGOROT.month),
+      })}{' '}
+      {t('self_serve.founder_same_email')}
+    </span>
   );
 }
 

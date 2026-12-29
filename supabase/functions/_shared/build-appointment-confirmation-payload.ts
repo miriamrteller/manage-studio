@@ -16,7 +16,7 @@ import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 import { currencyOf } from "./email-dist/currency.js";
 import { ownWordsFor } from "./email-dist/emailTexts.js";
-import { bookingAnswerIn, packageNameIn } from "./email-dist/bookingTexts.js";
+import { bookingAnswerIn, packageNameIn, packageLineIn } from "./email-dist/bookingTexts.js";
 
 export interface AppointmentConfirmationPayload {
   language: Language;
@@ -47,6 +47,8 @@ export interface AppointmentConfirmationPayload {
   /** The package's question and what the client picked, in each reader's language. */
   answer?: { question: string; answer: string };
   tenantAnswer?: { question: string; answer: string };
+  /** What the studio asks them to have ready. */
+  prepare?: string;
   /** The package's name in the studio's language (serviceName is in the client's). */
   tenantServiceName: string;
   /** The booking's own page (change or cancel), when the client has no sign-in button. */
@@ -253,6 +255,7 @@ export async function buildAppointmentConfirmationPayload(
   const locationRaw = typeof offeringRow.location === "string" ? offeringRow.location.trim() : "";
   const pkg = { name: (offeringRow.name as string | null) ?? "", booking_texts: offeringRow.booking_texts };
   const answer = bookingAnswerIn(engagement.booking_answer, language);
+  const prepare = packageLineIn(offeringRow.booking_texts, "prepare", language);
   const tenantAnswer = bookingAnswerIn(engagement.booking_answer, tenantLanguage);
   const clientPhoneRaw = typeof hold?.client_phone === "string" ? hold.client_phone.trim() : "";
 
@@ -270,6 +273,7 @@ export async function buildAppointmentConfirmationPayload(
     tenantServiceName: packageNameIn(pkg, tenantLanguage),
     ...(typeof offeringRow.video_link === "string" ? { videoLink: offeringRow.video_link } : {}),
     ...(answer ? { answer } : {}),
+    ...(prepare ? { prepare } : {}),
     ...(tenantAnswer ? { tenantAnswer } : {}),
     endsAt,
     whenFormatted: formatAppointmentWhen(startsAt, endsAt, language),

@@ -26,7 +26,7 @@ import { ShootRequestForm } from '@/features/scheduling/components/ShootRequestF
 import { friendlyError } from '@/lib/userError';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
-import { bookingQuestionIn, packageNameIn } from '@shared/bookingTexts';
+import { bookingQuestionIn, packageLineIn, packageNameIn } from '@shared/bookingTexts';
 import { readBookingPrefill } from '@shared/bookingLink';
 import { BookingCancelRule } from '@/features/scheduling/components/BookingCancelRule';
 
@@ -60,7 +60,10 @@ export default function BookingPage() {
   const isNarrow = useIsNarrowViewport();
   // Pick a day, pick a time (Diary and bookings plan, phase 1). Until it reaches this studio,
   // the month calendar stays.
-  const dayPicker = useIsReleased()('easy_booking');
+  const isReleased = useIsReleased();
+  const dayPicker = isReleased('easy_booking');
+  // The question and details beside the times on a computer (owner, 29 Dec 2026, drawing 3).
+  const sideBySide = dayPicker && !isNarrow && isReleased('booking_more');
   const subdomain = tenant?.subdomain ?? '';
   const detailsRef = useRef<HTMLElement>(null);
 
@@ -259,11 +262,72 @@ export default function BookingPage() {
   }
 
   const detailsValid = name.trim().length > 0 && email.trim().includes('@');
+  const about = activeOffering ? packageLineIn(activeOffering.booking_texts, 'about', reader) : '';
+
+  const detailsFields = (
+    <div className="space-y-3">
+      <h2 className="text-base font-semibold sm:text-lg">{t('scheduling.book.your_details')}</h2>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium text-gray-700">{t('scheduling.book.name')}</span>
+        <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+      </label>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium text-gray-700">{t('scheduling.book.email')}</span>
+        <Input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          inputMode="email"
+        />
+      </label>
+      <EmailPurposeHint purpose="booking" className="-mt-2" />
+      <label className="block space-y-1">
+        <span className="text-sm font-medium text-gray-700">{t('scheduling.book.phone')}</span>
+        <Input
+          type="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          autoComplete="tel"
+          inputMode="tel"
+        />
+      </label>
+    </div>
+  );
+  const finish = slot && (
+    <>
+      <p className="text-sm text-gray-600">
+        {t('scheduling.book.selected_slot', { when: formatWhen(slot, i18n.language) })}
+      </p>
+      <p className="text-sm text-gray-500">
+        {activeOffering?.release_unpaid && activeOffering.hold_expiry_mins
+          ? t('scheduling.book.hold_minutes', { count: activeOffering.hold_expiry_mins })
+          : t('scheduling.book.hold_note')}
+      </p>
+      {activeOffering && (activeOffering.price_minor ?? 0) > 0 && (
+        <BookingCancelRule
+          refunds={activeOffering.refund_on_client_cancel === true}
+          lateCancelHours={activeOffering.late_cancel_hours}
+        />
+      )}
+      <PrivacyNotice purpose="booking" />
+      <Button
+        variant="primary"
+        className={cn('w-full', !sideBySide && 'sm:w-auto')}
+        isLoading={submitting}
+        disabled={!detailsValid}
+        onClick={handleSubmit}
+      >
+        {t('scheduling.book.continue')}
+      </Button>
+    </>
+  );
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 sm:space-y-8 sm:p-6">
       <header>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t('scheduling.book.title')}</h1>
+        {/* One service: the page is about it, so its name is the heading. */}
+        <h1 className="text-2xl font-bold sm:text-3xl" dir="auto">{offerings.length === 1 ? offerings[0].name : t('scheduling.book.title')}</h1>
       </header>
 
       {error && (
@@ -280,15 +344,16 @@ export default function BookingPage() {
 
       {/* Services (capped + scroll) above calendar — pick service, then see its slots */}
       <section className="space-y-4 sm:space-y-5">
-        {/* One service: nothing to choose, so show it as a line and go straight to the times. */}
+        {/* One service: nothing to choose, so its length and price are a line, then the times. */}
         {offerings.length === 1 ? (
           <p className="text-sm text-gray-700" data-testid="single-service">
-            <span className="font-medium">{offerings[0].name}</span>
-            {offerings[0].duration_mins
-              ? ` · ${t('scheduling.book.duration_mins', { count: offerings[0].duration_mins })}`
-              : ''}
-            {priceText(offerings[0]) ? ` · ${priceText(offerings[0])}` : ''}
-            {offerings[0].has_video_link ? ` · ${t('scheduling.book.video_call')}` : ''}
+            {[
+              offerings[0].duration_mins ? t('scheduling.book.duration_mins', { count: offerings[0].duration_mins }) : null,
+              priceText(offerings[0]),
+              offerings[0].has_video_link ? t('scheduling.book.video_call') : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         ) : (
         <div className="space-y-2">
@@ -342,31 +407,41 @@ export default function BookingPage() {
         </div>
         )}
 
+        {about && <p className="text-sm text-gray-600" dir="auto">{about}</p>}
+
         {selectedOffering && subdomain && dayPicker ? (
-          <div className="space-y-5 border-t border-gray-200 pt-4 sm:pt-5">
-            {question && (
-              <fieldset className="max-w-2xl space-y-2" data-testid="booking-question">
-                <legend className="mb-2 text-base font-semibold" dir="auto">{question.question}</legend>
-                {question.answers.map((text, index) => (
-                  <label
-                    key={index}
-                    className={cn(
-                      'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border bg-white px-3 py-2.5 text-sm',
-                      answerIndex === index ? 'border-[var(--color-primary)] ring-1 ring-[var(--color-primary-ink)]' : 'border-gray-200',
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="booking-answer"
-                      checked={answerIndex === index}
-                      onChange={() => setAnswer({ offeringId: selectedOffering, index })}
-                    />
-                    <span dir="auto">{text}</span>
-                  </label>
-                ))}
-              </fieldset>
+          <div className={cn('border-t border-gray-200 pt-4 sm:pt-5', sideBySide ? 'grid grid-cols-2 gap-x-10' : 'space-y-5')}>
+            {(question || sideBySide) && (
+              <div className="space-y-6">
+                {question && (
+                  <fieldset className="max-w-2xl space-y-2" data-testid="booking-question">
+                    <legend className="mb-2 text-base font-semibold" dir="auto">{question.question}</legend>
+                    {question.answers.map((text, index) => (
+                      <label
+                        key={index}
+                        className={cn(
+                          'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border bg-white px-3 py-2.5 text-sm',
+                          answerIndex === index ? 'border-[var(--color-primary)] ring-1 ring-[var(--color-primary-ink)]' : 'border-gray-200',
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="booking-answer"
+                          checked={answerIndex === index}
+                          onChange={() => setAnswer({ offeringId: selectedOffering, index })}
+                        />
+                        <span dir="auto">{text}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+                {sideBySide && detailsFields}
+              </div>
             )}
-            <SlotPicker subdomain={subdomain} offeringId={selectedOffering} selectedSlot={slot} onSelectSlot={setSlot} />
+            <div className="space-y-6">
+              <SlotPicker subdomain={subdomain} offeringId={selectedOffering} selectedSlot={slot} onSelectSlot={setSlot} />
+              {sideBySide && slot && <div className="space-y-3">{finish}</div>}
+            </div>
           </div>
         ) : selectedOffering && subdomain ? (
           <div className="space-y-2 border-t border-gray-200 pt-4 sm:pt-5">
@@ -410,58 +485,10 @@ export default function BookingPage() {
         </section>
       )}
 
-      {slot && (
+      {slot && !sideBySide && (
         <section ref={detailsRef} className="mx-auto max-w-xl scroll-mt-4 space-y-3">
-          <h2 className="text-base font-semibold sm:text-lg">{t('scheduling.book.your_details')}</h2>
-          <p className="text-sm text-gray-600">
-            {t('scheduling.book.selected_slot', { when: formatWhen(slot, i18n.language) })}
-          </p>
-          <label className="block space-y-1">
-            <span className="text-sm font-medium text-gray-700">{t('scheduling.book.name')}</span>
-            <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-          </label>
-          <label className="block space-y-1">
-            <span className="text-sm font-medium text-gray-700">{t('scheduling.book.email')}</span>
-            <Input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              inputMode="email"
-            />
-          </label>
-          <EmailPurposeHint purpose="booking" className="-mt-2" />
-          <label className="block space-y-1">
-            <span className="text-sm font-medium text-gray-700">{t('scheduling.book.phone')}</span>
-            <Input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              autoComplete="tel"
-              inputMode="tel"
-            />
-          </label>
-          <p className="text-sm text-gray-500">
-            {activeOffering?.release_unpaid && activeOffering.hold_expiry_mins
-              ? t('scheduling.book.hold_minutes', { count: activeOffering.hold_expiry_mins })
-              : t('scheduling.book.hold_note')}
-          </p>
-          {activeOffering && (activeOffering.price_minor ?? 0) > 0 && (
-            <BookingCancelRule
-              refunds={activeOffering.refund_on_client_cancel === true}
-              lateCancelHours={activeOffering.late_cancel_hours}
-            />
-          )}
-          <PrivacyNotice purpose="booking" />
-          <Button
-            variant="primary"
-            className="w-full sm:w-auto"
-            isLoading={submitting}
-            disabled={!detailsValid}
-            onClick={handleSubmit}
-          >
-            {t('scheduling.book.continue')}
-          </Button>
+          {detailsFields}
+          {finish}
         </section>
       )}
 

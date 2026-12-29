@@ -79,6 +79,8 @@ export interface AppointmentCalendarDetails {
         question: string;
         answer: string;
     } | null;
+    /** What the studio asks them to have ready. Only once the booking is confirmed. */
+    prepare?: string | null;
     /** The last moment the client can move or cancel online; null = they can't. */
     changeUntil?: string | null;
     /** Cancelling before changeUntil gives the money back by itself. */

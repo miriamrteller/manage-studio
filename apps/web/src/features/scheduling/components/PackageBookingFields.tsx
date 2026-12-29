@@ -16,16 +16,20 @@ import {
 export interface PackageBookingForm {
   video_link: string;
   names: LocalText;
+  abouts: LocalText;
   questions: LocalText;
   answers: LocalText;
+  prepares: LocalText;
   release_unpaid: boolean;
 }
 
 export const EMPTY_PACKAGE_BOOKING: PackageBookingForm = {
   video_link: '',
   names: {},
+  abouts: {},
   questions: {},
   answers: {},
+  prepares: {},
   release_unpaid: false,
 };
 
@@ -45,8 +49,10 @@ export function packageBookingToForm(pkg: {
   return {
     video_link: pkg.video_link ?? '',
     names: texts.name ?? {},
+    abouts: texts.about ?? {},
     questions: texts.question ?? {},
     answers,
+    prepares: texts.prepare ?? {},
     release_unpaid: pkg.release_unpaid === true,
   };
 }
@@ -60,12 +66,13 @@ export function packageTextsFromForm(form: PackageBookingForm): BookingTexts | n
     for (const { language, list } of lines) if (list[i]?.trim()) answer[language] = list[i].trim();
     return answer;
   });
-  return bookingTextsToSave({ name: form.names, question: form.questions, answers });
+  return bookingTextsToSave({ name: form.names, about: form.abouts, question: form.questions, answers, prepare: form.prepares });
 }
 
 /**
  * The parts of a package clients book at a time (owner, 29 Dec 2026, for every studio): where the
- * video call is, one question with answers to pick, names per language, and letting an unpaid time
+ * video call is, words per language (name, a line about it, a question with answers to pick, what to
+ * have ready), and letting an unpaid time
  * go. All optional and empty until the studio uses them.
  */
 export function PackageBookingFields({
@@ -83,8 +90,19 @@ export function PackageBookingFields({
   const reader = languageOf(i18n.language);
   const nameOf = (language: Language) => new Intl.DisplayNames([languageInfo(reader).locale], { type: 'language' }).of(language) ?? language;
   const hasWords = packageTextsFromForm(form) !== null;
-  const setText = (field: 'names' | 'questions' | 'answers', language: Language, value: string) =>
+  const setText = (field: 'names' | 'abouts' | 'questions' | 'answers' | 'prepares', language: Language, value: string) =>
     onChange({ [field]: { ...form[field], [language]: value } });
+  const line = (field: 'names' | 'abouts' | 'questions' | 'prepares', label: string, language: Language) => (
+    <label className="block space-y-1">
+      <span className="text-sm font-medium text-gray-700">{t(`scheduling.services.${label}`, { language: nameOf(language) })}</span>
+      <Input
+        dir={languageInfo(language).direction}
+        maxLength={BOOKING_TEXT_MAX}
+        value={form[field][language] ?? ''}
+        onChange={(e) => setText(field, language, e.target.value)}
+      />
+    </label>
+  );
 
   return (
     <div className="space-y-4" data-testid="package-booking-fields">
@@ -110,37 +128,21 @@ export function PackageBookingFields({
         <summary className="cursor-pointer text-sm font-medium">{t('scheduling.services.ask_title')}</summary>
         <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {LIVE_LANGUAGES.map((language) => {
-            const dir = languageInfo(language).direction;
-            const vars = { language: nameOf(language) };
             return (
               <div key={language} className="space-y-3">
+                {line('names', 'name_in', language)}
+                {line('abouts', 'about_in', language)}
+                {line('questions', 'question_in', language)}
                 <label className="block space-y-1">
-                  <span className="text-sm font-medium text-gray-700">{t('scheduling.services.name_in', vars)}</span>
-                  <Input
-                    dir={dir}
-                    maxLength={BOOKING_TEXT_MAX}
-                    value={form.names[language] ?? ''}
-                    onChange={(e) => setText('names', language, e.target.value)}
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="text-sm font-medium text-gray-700">{t('scheduling.services.question_in', vars)}</span>
-                  <Input
-                    dir={dir}
-                    maxLength={BOOKING_TEXT_MAX}
-                    value={form.questions[language] ?? ''}
-                    onChange={(e) => setText('questions', language, e.target.value)}
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="text-sm font-medium text-gray-700">{t('scheduling.services.answers_in', vars)}</span>
+                  <span className="text-sm font-medium text-gray-700">{t('scheduling.services.answers_in', { language: nameOf(language) })}</span>
                   <Textarea
-                    dir={dir}
+                    dir={languageInfo(language).direction}
                     rows={4}
                     value={form.answers[language] ?? ''}
                     onChange={(e) => setText('answers', language, e.target.value)}
                   />
                 </label>
+                {line('prepares', 'prepare_in', language)}
               </div>
             );
           })}

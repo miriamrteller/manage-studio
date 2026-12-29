@@ -65,7 +65,7 @@ function renderShell(params: {
   paymentHeading?: string;
   paymentRows?: string;
   waiverBlock?: string;
-  /** The video call button, straight under the details. */
+  /** The video call button and what to have ready, straight under the details. */
   videoBlock?: string;
   signInBlock?: string;
   footerNote?: string;
@@ -142,9 +142,14 @@ export function renderAppointmentClientConfirmationHtml(
       color: brand.fill,
     })
     : "";
-  const videoBlock = isHttpLink(payload.videoLink)
-    ? linkButtonHtml({ cta: str(strings.video_cta) ?? "Join the video call", url: payload.videoLink, color: brand.fill })
-    : "";
+  const videoBlock = [
+    isHttpLink(payload.videoLink)
+      ? linkButtonHtml({ cta: str(strings.video_cta) ?? "Join the video call", url: payload.videoLink, color: brand.fill })
+      : "",
+    payload.prepare
+      ? `<p style="margin:16px 0 0;color:#374151;${WRAP}"><b>${escapeHtml(str(strings.prepare_label) ?? "What to have ready")}</b><br>${escapeHtml(payload.prepare)}</p>`
+      : "",
+  ].join("");
 
   return renderShell({
     language,

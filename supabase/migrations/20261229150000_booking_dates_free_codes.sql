@@ -54,7 +54,7 @@ ALTER TABLE class_discount_coupons
 COMMENT ON COLUMN class_discount_coupons.only_email IS
   'The code works only for the client with this email (their own, or a parent''s). NULL = anyone.';
 
--- "Free" is kept as 100 percent. Written once here and in packages/shared/src/couponFree.ts.
+-- "Free" is kept as 100 percent. Written once here and in packages/shared/src/freeCoupon.ts.
 CREATE OR REPLACE FUNCTION private.coupon_is_free(p_unit TEXT, p_value INT)
 RETURNS BOOLEAN LANGUAGE sql IMMUTABLE AS $$ SELECT p_unit = 'percent' AND p_value = 100 $$;
 REVOKE ALL ON FUNCTION private.coupon_is_free(TEXT, INT) FROM PUBLIC, anon, authenticated;

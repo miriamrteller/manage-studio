@@ -6,7 +6,7 @@ import { studioDate } from "./email-dist/studioTime.js";
 import { resolveAllowedTokenRecipientEmails } from "./token-recipient.ts";
 import { pickActiveConsentTemplate } from "./studio-legal.ts";
 import type { AppointmentCalendarDetails, EnrolmentCompletionContext, TermPriceView } from "./email-dist/checkout.js";
-import { bookingAnswerIn, packageNameIn } from "./email-dist/bookingTexts.js";
+import { bookingAnswerIn, packageNameIn, packageLineIn } from "./email-dist/bookingTexts.js";
 import { clientChangeUntil, UNPAID_RELEASED } from "./email-dist/bookingChange.js";
 import { BOOKING_CANCELLED_ERROR, BOOKING_LET_GO_ERROR } from "./email-dist/linkStopped.js";
 import { loadTermPrice, savedTermPrice } from "./payments/term-price.ts";
@@ -308,6 +308,7 @@ async function bookingExtras(
     isVideo: video !== null,
     ...(confirmed && video ? { videoLink: video } : {}),
     answer: bookingAnswerIn(engagement.booking_answer, input.language),
+    ...(confirmed ? { prepare: packageLineIn(offering.booking_texts, "prepare", input.language) || null } : {}),
     changeUntil: job ? null : clientChangeUntil(engagement.booked_starts_at as string, settings?.late_cancel_hours as number | null),
     refundOnCancel: settings?.refund_on_client_cancel === true,
     ...(hold?.expires_at ? { heldUntil: hold.expires_at as string } : {}),

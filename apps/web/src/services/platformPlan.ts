@@ -38,7 +38,14 @@ export async function fetchMyStudioSubscription(): Promise<MyStudioSubscription 
   return ((data as MyStudioSubscription[] | null) ?? [])[0] ?? null;
 }
 
-/** The private offer this studio holds for its first plan, or null. */
+/** What this studio paid for its set-up call, still to come off its first plan payment (agorot). */
+export async function fetchMySetupCallCredit(): Promise<number> {
+  const { data, error } = await supabase.rpc('my_setup_call_credit');
+  if (error) throw error;
+  return Number(data) || 0;
+}
+
+/** The founder place this studio holds for its first plan, or null. */
 export async function fetchMyPrivateOffer(): Promise<PrivateOffer | null> {
   const { data, error } = await supabase.rpc('my_private_offer');
   if (error) throw error;

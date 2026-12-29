@@ -22,6 +22,7 @@ export interface BuiltEmail {
     text: string;
 }
 declare function shell(lang: Language, body: string): string;
+export declare function emailButtonHtml(href: string, label: string, colour: string): string;
 /** The plain email page every built email uses (also the studio's own automatic emails). */
 export declare const emailPageShell: typeof shell;
 /** A studio colour for buttons and links, or OpalSwift's blue when it isn't a full #rrggbb. */

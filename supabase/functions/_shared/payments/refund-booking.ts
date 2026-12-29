@@ -12,7 +12,8 @@ export interface BookingRefund {
 /**
  * Gives back everything paid for a booking. What can't go back by itself (money recorded by hand,
  * a provider with no refunds, a refused refund) is counted, so the studio is told to do it: never
- * said to be returned when it wasn't.
+ * said to be returned when it wasn't. A set-up call that already came off an OpalSwift plan payment
+ * has been given back that way, so it isn't given back again.
  */
 export async function refundBooking(
   service: SupabaseClient,
@@ -26,7 +27,14 @@ export async function refundBooking(
     .in("status", [...REFUNDABLE_PAYMENT_STATUSES])
     .neq("charge_type", "refund");
   const out: BookingRefund = { refundedMinor: 0, currency: null, leftForStudioMinor: 0 };
+  const { data: cameOff } = await service
+    .from("platform_payments")
+    .select("setup_call_payment_id")
+    .in("setup_call_payment_id", (data ?? []).map((row) => row.id as string))
+    .eq("status", "succeeded");
+  const usedForPlan = new Set((cameOff ?? []).map((row) => row.setup_call_payment_id as string));
   for (const row of data ?? []) {
+    if (usedForPlan.has(row.id as string)) continue;
     const left = Number(row.total_amount_minor ?? 0) - Number(row.refund_amount_minor ?? 0);
     if (left <= 0) continue;
     out.currency = (row.currency as string | null) ?? out.currency;

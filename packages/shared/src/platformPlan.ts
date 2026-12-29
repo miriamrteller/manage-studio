@@ -220,18 +220,30 @@ export function planPaymentAgorot(
 }
 
 /**
- * The first payment: the plan's price plus the set-up fee, or the help parts, when chosen.
- * `setupOverrideAgorot`: a private offer's price for the set-up call.
+ * The first payment: the plan's price plus the set-up fee, or the help parts, when chosen, less
+ * what the studio already paid for its set-up call (`setupCallAgorot`, setupCallCreditAgorot).
  */
 export function firstPaymentAgorot(
   interval: PlanInterval,
   withSetup: boolean,
-  opts: { live?: boolean; overrideAgorot?: number | null; helpParts?: readonly HelpPart[]; setupOverrideAgorot?: number | null } = {},
+  opts: { live?: boolean; overrideAgorot?: number | null; helpParts?: readonly HelpPart[]; setupCallAgorot?: number | null } = {},
 ): number {
   const live = opts.live ?? PLATFORM_PRICES_LIVE;
-  const setup = setupCharged(interval, withSetup) ? (live ? opts.setupOverrideAgorot ?? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
+  const setup = setupCharged(interval, withSetup) ? (live ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
   const help = withSetup ? 0 : helpPartsChargeAgorot(opts.helpParts ?? [], { live });
-  return planPaymentAgorot(interval, opts) + setup + help;
+  const plan = planPaymentAgorot(interval, opts);
+  return plan - setupCallCreditAgorot(plan, opts.setupCallAgorot) + setup + help;
+}
+
+/** A first plan payment never goes below this, however much was paid for the set-up call. */
+export const LEAST_PLAN_PAYMENT_AGOROT = 500;
+
+/**
+ * What comes off the first plan payment for a set-up call the studio paid for: all of it, unless
+ * the plan costs less (setup_call_credit_for says what was paid and is still kept).
+ */
+export function setupCallCreditAgorot(planAgorot: number, paidAgorot: number | null | undefined): number {
+  return Math.min(Math.max(0, Number(paidAgorot) || 0), Math.max(0, planAgorot - LEAST_PLAN_PAYMENT_AGOROT));
 }
 
 function parseDay(day: string): [number, number, number] {
@@ -330,6 +342,8 @@ export interface JoiningPriceStep {
   lastDay: string;
   /** The monthly price, in agorot. */
   monthlyAgorot: number;
+  /** The first year paid at once, in agorot. Left out: founding annual (FOUNDING_ANNUAL_AGOROT). */
+  yearAgorot?: number;
 }
 
 export const JOINING_PRICES: readonly JoiningPriceStep[] = [
@@ -384,21 +398,18 @@ export function joiningPriceEndsOn(firstPeriodStart: string, interval: PlanInter
   return addMonthsToDay(firstPeriodStart, interval === 'year' ? 12 : JOINING_PRICE_MONTHS);
 }
 
-/** How long a private offer's monthly price is kept: its own length, not the public launch offer's. */
-export const PRIVATE_OFFER_MONTHS = 12;
-
-/** The first normal payment after a private offer. */
-export function privatePriceEndsOn(firstPeriodStart: string): string {
-  return addMonthsToDay(firstPeriodStart, PRIVATE_OFFER_MONTHS);
-}
-
 /**
- * The first-payment override for a studio on the launch offer: monthly launch price, or founding
- * annual for a yearly plan. Null when the studio is not on the offer.
+ * The first-payment override for a studio on the launch offer or with a founder place: its monthly
+ * price, or its first year at once for a yearly plan. Null when the studio is not on the offer.
  */
 export function launchOfferOverrideAgorot(interval: PlanInterval, joining: JoiningPriceStep | null): number | null {
   if (!joining) return null;
-  return interval === 'year' ? FOUNDING_ANNUAL_AGOROT : joining.monthlyAgorot;
+  return interval === 'year' ? launchYearAgorot(joining) : joining.monthlyAgorot;
+}
+
+/** The first year at once on this price: a founder place's own, or founding annual. */
+export function launchYearAgorot(joining: JoiningPriceStep): number {
+  return joining.yearAgorot ?? FOUNDING_ANNUAL_AGOROT;
 }
 
 /**
@@ -435,7 +446,7 @@ export function studioJoiningPrice(
     hadPlanBefore: boolean;
     monthlyAmountAgorot: number | null;
     joiningPriceUntil: string | null;
-    /** The monthly price of a private offer this studio holds (PrivateOffer). */
+    /** The monthly price of the founder place this studio holds (PrivateOffer). */
     privateMonthlyAgorot?: number | null;
   },
   opts: { live?: boolean; steps?: readonly JoiningPriceStep[] } = {},
@@ -444,9 +455,9 @@ export function studioJoiningPrice(
   if (!s.joiningPriceUntil && Number(s.monthlyAmountAgorot) > 0) return null;
   const joining = joiningPriceOn(joiningPriceDay(s), opts.steps);
   const own = Number(s.privateMonthlyAgorot);
-  // A private price is a joining price of its own: first plan only, and never dearer than the public one.
+  // A founder price is a joining price of its own: first plan only, and never dearer than the public one.
   if (own > 0 && !s.hadPlanBefore && own < (joining?.monthlyAgorot ?? PLAN_PRICE_AGOROT.month)) {
-    return { lastDay: s.today, monthlyAgorot: own };
+    return { lastDay: s.today, monthlyAgorot: own, yearAgorot: founderYearAgorot(own) };
   }
   return joining;
 }
@@ -456,17 +467,23 @@ export function joiningPriceRuns(joiningPriceUntil: string | null | undefined, t
   return !!joiningPriceUntil && today < joiningPriceUntil;
 }
 
-// ── Private offer codes (owner, 28 Dec 2026) ─────────────────────────────────────────────────
+// ── Founder places (owner, 28 and 29 Dec 2026) ──────────────────────────────────────────────
 
 /**
- * What a private code gives: a monthly price that works like a joining price (PRIVATE_OFFER_MONTHS,
- * monthly only, then the normal price) and, when `setup_agorot` is set, the set-up call at that
- * price with the first payment. The prices are the platform owner's data (Platform → Billing),
- * read with private_offer_by_code, my_private_offer and private_offer_for_studio: never in code.
+ * What a founder code gives: a lower price that works like a joining price (JOINING_PRICE_MONTHS
+ * monthly payments, or the whole first year at once, then the normal price). The code belongs to
+ * one email address. The price is the platform owner's data (Platform → Billing), read with
+ * private_offer_by_code, my_private_offer and private_offer_for_studio: never in code.
  */
 export interface PrivateOffer {
   monthly_agorot: number;
-  setup_agorot: number | null;
+  /** Sign-up page only: the place includes a free set-up call. */
+  free_call?: boolean;
+}
+
+/** The first year at once with a founder place: 12 times its monthly price. */
+export function founderYearAgorot(monthlyAgorot: number): number {
+  return monthlyAgorot * 12;
 }
 
 /** The sign-up link's parameter that carries a private code: /create-studio?offer=CODE. */
@@ -481,10 +498,8 @@ export function parsePrivateCode(value: unknown): string | null {
   return code.length >= 6 && code.length <= 40 && /^[A-Z0-9]+(-[A-Z0-9]+)*$/.test(code) ? code : null;
 }
 
-/** A group's new code: its name in Latin letters (or OFFER) and four characters nobody can guess. */
-export function newPrivateCode(label: string, random: () => number): string {
-  const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  const name = label.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 14) || 'OFFER';
-  const tail = Array.from({ length: 4 }, () => letters[Math.floor(random() * letters.length)]).join('');
-  return `${name}-${tail}`;
-}
+/** A new founder code starts with this (newBookingCode in bookingLink.ts). */
+export const FOUNDER_CODE_PREFIX = 'FOUNDER';
+
+/** How long a founder code can be used for, unless the owner picks another last day. */
+export const FOUNDER_CODE_DAYS = 14;

@@ -54,6 +54,12 @@ export function BookedDetails({ appointment, manage }: { appointment: Appointmen
           </div>
         )}
       </dl>
+      {appointment.prepare && (
+        <div className="space-y-0.5 rounded-lg bg-muted p-4 text-sm">
+          <p className="font-semibold">{t('pages.enrol_pay.booked_prepare')}</p>
+          <p dir="auto">{appointment.prepare}</p>
+        </div>
+      )}
       {manage && appointment.changeUntil && tenant?.subdomain && (
         <div className="text-sm">
           <ClientBookingChange
