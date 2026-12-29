@@ -140,8 +140,9 @@ export function SetupGuideCard({
         </div>
       )}
 
-      {!guide.isLoading && !progress.complete && (
-        <SetupFirstQuestion first={guide.first} modes={guide.modes} facts={guide.facts} failed={guide.saveFailed} onAnswer={guide.setFirst} />
+      {guide.saveFailed && <p role="alert" className="text-sm text-destructive">{t('setup_guide.first.failed')}</p>}
+      {!guide.isLoading && guide.isKnown && !progress.complete && (
+        <SetupFirstQuestion first={guide.first} modes={guide.modes} facts={guide.facts} onAnswer={guide.setFirst} />
       )}
 
       {progress.next && (

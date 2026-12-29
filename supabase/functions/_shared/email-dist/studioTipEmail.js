@@ -21,7 +21,7 @@ function tipLinks(base) {
         lead_forms: `${base}/admin/leads/get`,
         import: `${base}/admin/import`,
         import_guide: `${base}/admin/help#help-import`,
-        setup_guide: `${base}/admin`,
+        setup_guide: `${base}/admin?guide=open`,
     };
 }
 /** "What's left to set up" names this many steps; the rest wait in the guide. */

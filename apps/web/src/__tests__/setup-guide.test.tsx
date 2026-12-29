@@ -23,7 +23,7 @@ const h = vi.hoisted(() => ({
   /** The studio's saved choices (tenants.setup_first, setup_skipped), and whether saving works. */
   choices: { setup_first: null as string | null, setup_skipped: null as string[] | null },
   saves: [] as unknown[],
-  saveFails: false,
+  saveFails: false as boolean | ((step: string) => boolean),
 }));
 
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => h.tenant }));
@@ -43,10 +43,13 @@ vi.mock('@/lib/supabase', () => {
       from,
       rpc: async (name: string, args: Record<string, unknown>) => {
         if (name === 'get_tenant_legal_profile') return { data: [{ legal_pages_published: h.legalPublished }], error: null };
-        h.saves.push([name, args.p_first ?? args.p_skipped]);
-        if (h.saveFails) return { data: null, error: new Error('offline') };
+        h.saves.push([name, args.p_first ?? args.p_step]);
+        if (typeof h.saveFails === 'function' ? h.saveFails(String(args.p_step)) : h.saveFails) return { data: null, error: new Error('offline') };
         if (name === 'set_setup_first') h.choices.setup_first = args.p_first as string;
-        if (name === 'set_setup_skipped') h.choices.setup_skipped = args.p_skipped as string[];
+        if (name === 'set_setup_step_skipped') {
+          const others = (h.choices.setup_skipped ?? []).filter((id) => id !== args.p_step);
+          h.choices.setup_skipped = args.p_skipped ? [...others, args.p_step as string] : others;
+        }
         return { data: null, error: null };
       },
     },
@@ -317,12 +320,58 @@ describe('"What would help you most first?" (owner, 29 Dec 2026)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent("That choice wasn't saved. Please try again.");
     expect(screen.getByRole('button', { name: 'Get more leads' })).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: 'Skip' })[0]);
-    await waitFor(() => expect(h.saves.at(-1)).toEqual(['set_setup_skipped', ['branding']]));
-    expect(JSON.parse(window.localStorage.getItem('setup-guide:t1')!).skipped).toEqual(['branding']);
+    await waitFor(() => expect(h.saves.at(-1)).toEqual(['set_setup_step_skipped', 'branding']));
+    expect(JSON.parse(window.localStorage.getItem('setup-guide:t1')!).unsaved).toEqual({ branding: true });
     cleanup();
     h.saveFails = false;
     renderHarness();
     await screen.findByText("You're 22% there");
     await waitFor(() => expect(h.choices.setup_skipped).toEqual(['branding']));
+  });
+
+  it('a skip on another device is kept, and steps skipped in the browser long ago reach the studio once', async () => {
+    window.localStorage.setItem('setup-guide:t1', JSON.stringify({ skipped: ['import'], closed: false }));
+    renderHarness();
+    await screen.findByText("You're 22% there");
+    await waitFor(() => expect(h.saves).toEqual([['set_setup_step_skipped', 'import']]));
+    h.choices.setup_skipped = ['import', 'payments']; // the other device, meanwhile
+    fireEvent.click(screen.getAllByRole('button', { name: 'Skip' })[0]);
+    await waitFor(() => expect(h.choices.setup_skipped).toEqual(['import', 'payments', 'branding']));
+    expect(h.saves).toHaveLength(2);
+    expect(JSON.parse(window.localStorage.getItem('setup-guide:t1')!).unsaved).toEqual({});
+  });
+
+  it('two quick taps are saved one after the other, and the one that failed is not lost', async () => {
+    h.saveFails = (step) => step === 'import';
+    renderHarness();
+    const skips = await screen.findAllByRole('button', { name: 'Skip' });
+    fireEvent.click(skips[0]);
+    fireEvent.click(skips[1]);
+    expect(await screen.findByRole('alert')).toHaveTextContent("That choice wasn't saved.");
+    expect(h.saves.map((x) => (x as string[])[1])).toEqual(['branding', 'import']);
+    expect(h.choices.setup_skipped).toEqual(['branding']);
+    // Both still show as skipped, and the second one waits for the next visit.
+    expect(screen.getAllByRole('button', { name: 'Undo skip' })).toHaveLength(2);
+    expect(JSON.parse(window.localStorage.getItem('setup-guide:t1')!).unsaved).toEqual({ import: true });
+  });
+
+  it('choosing what was skipped earlier brings it back, and the keyboard stays at the question', async () => {
+    h.choices.setup_skipped = ['import'];
+    renderHarness();
+    const button = await screen.findByRole('button', { name: 'Bring in my clients' });
+    button.focus();
+    fireEvent.click(button);
+    expect(await screen.findByRole('link', { name: /^Next: Bring in your clients/ })).toBeInTheDocument();
+    await waitFor(() => expect(h.choices).toEqual({ setup_first: 'clients', setup_skipped: [] }));
+    expect(document.activeElement).toContainElement(screen.getByText(/Starting with:/));
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    expect(document.activeElement).toContainElement(screen.getByText('What would help you most first?'));
+  });
+
+  it('an answer about work the studio no longer does is not shown', async () => {
+    h.choices.setup_first = 'quotes';
+    renderHarness();
+    await screen.findByRole('link', { name: /^Next:/ });
+    expect(screen.queryByText(/Starting with:/)).toBeNull();
   });
 });

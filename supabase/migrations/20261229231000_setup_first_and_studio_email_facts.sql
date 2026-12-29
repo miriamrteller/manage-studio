@@ -20,7 +20,7 @@ ALTER TABLE public.tenants
 COMMENT ON COLUMN public.tenants.setup_first IS
   '"What would help you most first?" in the setup guide. Changed through set_setup_first.';
 COMMENT ON COLUMN public.tenants.setup_skipped IS
-  'Setup guide steps the studio skipped. NULL: none saved yet. Changed through set_setup_skipped.';
+  'Setup guide steps the studio skipped. NULL: none saved yet. Changed through set_setup_step_skipped.';
 GRANT SELECT (setup_first, setup_skipped) ON TABLE public.tenants TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.set_setup_first(p_tenant_id UUID, p_first TEXT)
@@ -37,7 +37,8 @@ $$;
 REVOKE ALL ON FUNCTION public.set_setup_first(UUID, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.set_setup_first(UUID, TEXT) TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.set_setup_skipped(p_tenant_id UUID, p_skipped TEXT[])
+-- One step at a time, so two devices (or two quick taps) never undo each other.
+CREATE OR REPLACE FUNCTION public.set_setup_step_skipped(p_tenant_id UUID, p_step TEXT, p_skipped BOOLEAN)
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -45,11 +46,16 @@ SET search_path = public
 AS $$
 BEGIN
   PERFORM private.assert_studio_admin(p_tenant_id);
-  UPDATE tenants SET setup_skipped = coalesce(p_skipped, '{}') WHERE id = p_tenant_id;
+  IF p_step IS NULL OR p_step !~ '^[a-z_]{2,40}$' OR p_skipped IS NULL THEN
+    RAISE EXCEPTION 'Unknown setup step' USING ERRCODE = 'check_violation';
+  END IF;
+  UPDATE tenants
+     SET setup_skipped = array_remove(coalesce(setup_skipped, '{}'), p_step) || CASE WHEN p_skipped THEN ARRAY[p_step] ELSE '{}' END
+   WHERE id = p_tenant_id;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.set_setup_skipped(UUID, TEXT[]) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.set_setup_skipped(UUID, TEXT[]) TO authenticated;
+REVOKE ALL ON FUNCTION public.set_setup_step_skipped(UUID, TEXT, BOOLEAN) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.set_setup_step_skipped(UUID, TEXT, BOOLEAN) TO authenticated;
 
 -- ── What the emails need to know ─────────────────────────────────────────────
 -- The setup guide's own facts (useSetupFacts in the app), for one studio. The studio shop's hidden
@@ -95,7 +101,7 @@ CREATE FUNCTION private.studio_email_rows()
 RETURNS TABLE (
   tenant_id UUID, name TEXT, subdomain TEXT, custom_domain TEXT, joined_at TIMESTAMPTZ,
   admin_email TEXT, admin_name TEXT, language TEXT, tips_on BOOLEAN, is_open BOOLEAN,
-  shared_lead BOOLEAN, sent JSONB, setup JSONB
+  shared_lead BOOLEAN, sent JSONB, not_delivered JSONB, setup JSONB
 )
 LANGUAGE sql
 STABLE
@@ -117,6 +123,7 @@ AS $$
               AND l.channel IN ('email', 'whatsapp', 'linkedin', 'instagram', 'facebook', 'google', 'sms', 'flyer')
          ),
          coalesce((SELECT jsonb_object_agg(e.tip, e.sent_at) FROM platform_studio_email_sends e WHERE e.tenant_id = t.id), '{}'::jsonb),
+         coalesce((SELECT jsonb_object_agg(e.tip, e.outcome) FROM platform_studio_email_sends e WHERE e.tenant_id = t.id AND e.outcome <> 'sent'), '{}'::jsonb),
          private.studio_setup_facts(t.id)
     FROM tenants t
     CROSS JOIN LATERAL (SELECT private.studio_plan_ended_on(t.id) AS last_day) p
@@ -141,7 +148,7 @@ CREATE FUNCTION public.studio_email_facts()
 RETURNS TABLE (
   tenant_id UUID, name TEXT, subdomain TEXT, custom_domain TEXT, joined_at TIMESTAMPTZ,
   admin_email TEXT, admin_name TEXT, language TEXT, tips_on BOOLEAN, is_open BOOLEAN,
-  shared_lead BOOLEAN, sent JSONB, setup JSONB
+  shared_lead BOOLEAN, sent JSONB, not_delivered JSONB, setup JSONB
 )
 LANGUAGE sql
 STABLE

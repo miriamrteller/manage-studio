@@ -5969,16 +5969,19 @@ export type Database = {
       }
       platform_studio_email_sends: {
         Row: {
+          outcome: string
           sent_at: string
           tenant_id: string
           tip: string
         }
         Insert: {
+          outcome?: string
           sent_at?: string
           tenant_id: string
           tip: string
         }
         Update: {
+          outcome?: string
           sent_at?: string
           tenant_id?: string
           tip?: string
@@ -9603,11 +9606,7 @@ export type Database = {
         }[]
       }
       find_lead_by_phone: {
-        Args: {
-          p_phone: string
-          p_tenant_id: string
-          p_without_email?: boolean
-        }
+        Args: { p_name: string; p_phone: string; p_tenant_id: string }
         Returns: string
       }
       get_admin_dashboard_overview: { Args: never; Returns: Json }
@@ -11243,8 +11242,8 @@ export type Database = {
         Args: { p_first: string; p_tenant_id: string }
         Returns: undefined
       }
-      set_setup_skipped: {
-        Args: { p_skipped: string[]; p_tenant_id: string }
+      set_setup_step_skipped: {
+        Args: { p_skipped: boolean; p_step: string; p_tenant_id: string }
         Returns: undefined
       }
       set_shop_order_status: {
@@ -11331,6 +11330,7 @@ export type Database = {
           joined_at: string
           language: string
           name: string
+          not_delivered: Json
           sent: Json
           setup: Json
           shared_lead: boolean

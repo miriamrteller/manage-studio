@@ -57,6 +57,8 @@ export declare const SETUP_FIRST: readonly ["clients", "leads", "paid", "quotes"
 export type SetupFirst = (typeof SETUP_FIRST)[number];
 export type SetupFirstAnswer = SetupFirst | 'not_now';
 export declare function parseSetupFirst(value: unknown): SetupFirstAnswer | null;
+/** The steps an answer is about. */
+export declare function setupFirstSteps(first: SetupFirstAnswer): readonly SetupRowId[];
 /** Everything the answer is about is already done. */
 export declare function isFirstDone(first: SetupFirst, facts: SetupFacts): boolean;
 /** The answers to offer: three for everyone and one for how the studio works, never one that's done. */

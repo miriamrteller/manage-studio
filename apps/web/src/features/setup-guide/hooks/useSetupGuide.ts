@@ -6,6 +6,7 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import {
   buildSetupRows,
   EMPTY_FACTS,
+  setupFirstSteps,
   setupProgress,
   type SetupFacts,
   type SetupProgress,
@@ -120,6 +121,8 @@ export interface SetupGuide {
   first: SetupFirstAnswer | null;
   setFirst: (first: SetupFirstAnswer) => void;
   saveFailed: boolean;
+  /** The studio's own choices have loaded. */
+  isKnown: boolean;
   skipped: string[];
   progress: SetupProgress;
   closed: boolean;
@@ -157,12 +160,14 @@ export function useSetupGuide(): SetupGuide {
     facts,
     modes,
     first: choices.first,
-    setFirst: choices.setFirst,
+    setFirst: (first) => choices.setFirst(first, setupFirstSteps(first)),
     saveFailed: choices.failed,
     skipped: choices.skipped,
     progress,
     closed: choices.closed,
-    visible: pinned || (!choices.closed && !progress.complete),
+    isKnown: choices.isKnown,
+    // Also while a choice wasn't saved, so that is seen even when it finished the list.
+    visible: pinned || (!choices.closed && (!progress.complete || choices.failed)),
     isLoading: isLoading || choices.isLoading,
     skip: choices.skip,
     unskip: choices.unskip,

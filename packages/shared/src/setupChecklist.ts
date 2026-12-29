@@ -153,6 +153,11 @@ const FIRST_ROWS: Record<SetupFirst, readonly SetupRowId[]> = {
   bookings: ['offerings'],
 };
 
+/** The steps an answer is about. */
+export function setupFirstSteps(first: SetupFirstAnswer): readonly SetupRowId[] {
+  return first === 'not_now' ? [] : FIRST_ROWS[first];
+}
+
 /** The rows an answer is about in this studio (connecting payments only with online payment). */
 function rowsOfFirst(first: SetupFirst, facts: SetupFacts): SetupRowId[] {
   return FIRST_ROWS[first].filter((id) => id !== 'connect_payments' || facts.onlinePayments);

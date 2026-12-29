@@ -51,6 +51,7 @@ function guideFor(facts = EMPTY_FACTS, skipped: string[] = []): SetupGuide {
     first: null,
     setFirst: vi.fn(),
     saveFailed: false,
+    isKnown: true,
     skipped,
     progress: setupProgress(rows, skipped),
     closed: false,
@@ -145,7 +146,7 @@ describe('the checklist card', () => {
   it('a row that ticks itself gets a short cheer (not with Fewer celebrations)', () => {
     window.localStorage.setItem('setup-guide-done:t1', JSON.stringify([]));
     wrap(<SetupGuideCard guide={guideFor({ ...EMPTY_FACTS, hasLogo: true })} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Looking good! Your studio is starting to look like yours.');
+    expect(screen.getByText('Looking good! Your studio is starting to look like yours.').closest('[role=status]')).not.toBeNull();
     cleanup();
     window.localStorage.setItem('setup-guide-done:t1', JSON.stringify([]));
     wrap(<SetupGuideCard guide={guideFor({ ...EMPTY_FACTS, hasLogo: true })} fewer onFewerChange={() => {}} />);

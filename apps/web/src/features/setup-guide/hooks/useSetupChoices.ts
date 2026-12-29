@@ -3,27 +3,29 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { localStore } from '@/lib/browserStorage';
 import { queryKeys } from '@/lib/queryKeys';
 import type { SetupFirstAnswer } from '@shared/setupChecklist';
-import { fetchSetupChoices, saveSetupFirst, saveSetupSkipped, type SetupChoices } from '../setupChoicesService';
+import { fetchSetupChoices, saveSetupFirst, saveSetupStep, type SetupChoices } from '../setupChoicesService';
 
-/** This device's copy: whether the guide is closed here, and skips the studio doesn't have yet. */
+/** This device's copy: whether the guide is closed here, and steps the studio doesn't have yet. */
 interface Local {
-  skipped: string[];
+  /** Step by step: true to skip it, false to take the skip back. */
+  unsaved: Record<string, boolean>;
   closed: boolean;
 }
 
+const EMPTY: Local = { unsaved: {}, closed: false };
 const storageKey = (tenantId: string) => `setup-guide:${tenantId}`;
 
 function load(tenantId: string | undefined): Local {
-  if (!tenantId) return { skipped: [], closed: false };
+  if (!tenantId) return EMPTY;
   try {
-    const parsed = JSON.parse(localStore.getItem(storageKey(tenantId)) ?? '{}') as Partial<Local>;
-    return {
-      skipped: Array.isArray(parsed.skipped) ? parsed.skipped.filter((s) => typeof s === 'string') : [],
-      closed: parsed.closed === true,
-    };
+    const parsed = JSON.parse(localStore.getItem(storageKey(tenantId)) ?? '{}') as { unsaved?: unknown; skipped?: unknown; closed?: unknown };
+    // `skipped`: steps skipped here before they were kept on the studio.
+    const older = Array.isArray(parsed.skipped) ? parsed.skipped.filter((id): id is string => typeof id === 'string') : [];
+    const unsaved = Object.entries((parsed.unsaved as Record<string, unknown> | undefined) ?? {}).filter((e): e is [string, boolean] => typeof e[1] === 'boolean');
+    return { unsaved: { ...Object.fromEntries(older.map((id) => [id, true])), ...Object.fromEntries(unsaved) }, closed: parsed.closed === true };
   } catch {
     /* private window or blocked storage: start fresh */
-    return { skipped: [], closed: false };
+    return EMPTY;
   }
 }
 
@@ -35,10 +37,16 @@ function keep(tenantId: string, value: Local) {
   }
 }
 
+/** Pure: the studio's skipped steps with this device's changes on top. */
+export function withUnsaved(saved: readonly string[], unsaved: Record<string, boolean>): string[] {
+  return [...saved.filter((id) => unsaved[id] !== false), ...Object.keys(unsaved).filter((id) => unsaved[id] && !saved.includes(id))];
+}
+
 /**
  * The studio's setup choices: its answer to "What would help you most first?" and the steps it
- * skipped, saved on the studio (they used to be in one browser only). A choice shows at once and
- * stays in this browser until the studio has it, so nothing chosen is lost.
+ * skipped, saved on the studio (they used to be in one browser only). A choice shows at once.
+ * Steps are saved one at a time and one after another, and stay in this browser until the studio
+ * has them, so a failed save, two quick taps or a second device never lose one.
  */
 export function useSetupChoices(tenantId: string | undefined) {
   const qc = useQueryClient();
@@ -50,78 +58,92 @@ export function useSetupChoices(tenantId: string | undefined) {
     queryFn: () => fetchSetupChoices(tenantId!),
   });
   const [local, setLocal] = useState<Local>(() => load(tenantId));
+  const latest = useRef(local);
+  const [answer, setAnswer] = useState<{ first: SetupFirstAnswer } | null>(null);
   const [failed, setFailed] = useState(false);
+  const queue = useRef<Promise<void>>(Promise.resolve());
 
-  useEffect(() => {
-    setLocal(load(tenantId));
-  }, [tenantId]);
-
-  const skipped = [...new Set([...(saved.data?.skipped ?? []), ...local.skipped])];
-
-  const put = useCallback(
-    async (next: Partial<SetupChoices>, send: () => Promise<void>) => {
-      const before = qc.getQueryData<SetupChoices>(queryKey);
-      qc.setQueryData<SetupChoices>(queryKey, (old) => ({ first: null, skipped: null, ...old, ...next }));
-      try {
-        await send();
-        setFailed(false);
-        return true;
-      } catch {
-        qc.setQueryData(queryKey, before);
-        setFailed(true);
-        return false;
-      }
+  const update = useCallback(
+    (change: (old: Local) => Local) => {
+      latest.current = change(latest.current);
+      setLocal(latest.current);
+      if (tenantId) keep(tenantId, latest.current);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- queryKey is made from tenantId
+    [tenantId],
+  );
+
+  /** One save after another. `then` runs only when the studio has it. */
+  const save = useCallback(
+    (send: () => Promise<void>, change: (old: SetupChoices) => SetupChoices, then: () => void, otherwise?: () => void) => {
+      queue.current = queue.current.then(async () => {
+        try {
+          await send();
+          // A read that started before this save would bring the old choice back.
+          await qc.cancelQueries({ queryKey: queryKeys.setupChoices(tenantId) });
+          qc.setQueryData<SetupChoices>(queryKeys.setupChoices(tenantId), (old) => old && change(old));
+          setFailed(false);
+          then();
+        } catch {
+          setFailed(true);
+          otherwise?.();
+        }
+      });
+    },
     [qc, tenantId],
   );
 
-  const setSkipped = useCallback(
-    async (next: string[]) => {
+  const sendStep = useCallback(
+    (id: string, skip: boolean) => {
       if (!tenantId) return;
-      const closed = load(tenantId).closed;
-      // Kept here until the studio has it.
-      setLocal({ skipped: next, closed });
-      keep(tenantId, { skipped: next, closed });
-      if (await put({ skipped: next }, () => saveSetupSkipped(tenantId, next))) {
-        const now = load(tenantId).closed;
-        setLocal({ skipped: [], closed: now });
-        keep(tenantId, { skipped: [], closed: now });
-      }
+      save(
+        () => saveSetupStep(tenantId, id, skip),
+        (old) => ({ ...old, skipped: withUnsaved(old.skipped, { [id]: skip }) }),
+        // Unless it was changed again since, or the studio's own list hasn't loaded to show it.
+        () => {
+          if (latest.current.unsaved[id] !== skip || !qc.getQueryData(queryKeys.setupChoices(tenantId))) return;
+          update((old) => ({ ...old, unsaved: Object.fromEntries(Object.entries(old.unsaved).filter(([key]) => key !== id)) }));
+        },
+      );
     },
-    [put, tenantId],
+    [qc, save, tenantId, update],
   );
 
-  // Steps skipped before they were saved on the studio, or that didn't get through: save them now.
-  const sentOlder = useRef(false);
-  const { isSuccess } = saved;
-  useEffect(() => {
-    if (!isSuccess || sentOlder.current || local.skipped.length === 0) return;
-    sentOlder.current = true;
-    void setSkipped(skipped);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per visit, when the studio's own list has loaded
-  }, [isSuccess, local.skipped.length]);
+  const setStep = (id: string, skip: boolean) => {
+    update((old) => ({ ...old, unsaved: { ...old.unsaved, [id]: skip } }));
+    sendStep(id, skip);
+  };
 
+  // Another studio, or the next visit: what the studio doesn't have yet is sent now.
+  useEffect(() => {
+    latest.current = load(tenantId);
+    setLocal(latest.current);
+    setAnswer(null);
+    for (const [id, skip] of Object.entries(latest.current.unsaved)) sendStep(id, skip);
+  }, [sendStep, tenantId]);
+
+  const setFirst = (first: SetupFirstAnswer, steps: readonly string[]) => {
+    if (!tenantId) return;
+    const mine = { first };
+    setAnswer(mine);
+    const done = () => setAnswer((now) => (now === mine ? null : now));
+    save(() => saveSetupFirst(tenantId, first), (old) => ({ ...old, first }), done, done);
+    // What they now want first is no longer skipped.
+    for (const id of steps) if (skipped.includes(id)) setStep(id, false);
+  };
+
+  const skipped = withUnsaved(saved.data?.skipped ?? [], local.unsaved);
   return {
-    first: saved.data?.first ?? null,
+    first: answer ? answer.first : (saved.data?.first ?? null),
     skipped,
     closed: local.closed,
     isLoading: !!tenantId && saved.isLoading,
+    /** The studio's own choices are known, so the question can be asked. */
+    isKnown: saved.data !== undefined,
     /** The last choice wasn't saved. */
     failed,
-    setFirst: (first: SetupFirstAnswer) => {
-      if (tenantId) void put({ first }, () => saveSetupFirst(tenantId, first));
-    },
-    skip: (id: string) => void setSkipped(skipped.includes(id) ? skipped : [...skipped, id]),
-    unskip: (id: string) => void setSkipped(skipped.filter((x) => x !== id)),
-    setClosed: useCallback(
-      (closed: boolean) => {
-        if (!tenantId) return;
-        const next = { ...load(tenantId), closed };
-        setLocal(next);
-        keep(tenantId, next);
-      },
-      [tenantId],
-    ),
+    setFirst,
+    skip: (id: string) => setStep(id, true),
+    unskip: (id: string) => setStep(id, false),
+    setClosed: useCallback((closed: boolean) => update((old) => ({ ...old, closed })), [update]),
   };
 }

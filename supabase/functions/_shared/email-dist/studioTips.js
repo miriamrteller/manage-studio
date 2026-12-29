@@ -93,8 +93,10 @@ export function nextStudioEmailDay(day) {
 /** Pure: where one studio stands with one email at this moment. */
 export function studioEmailState(tip, setting, studio, now) {
     const sentAt = studio.sent[tip];
-    if (sentAt)
-        return { state: 'sent', day: studioDate(new Date(sentAt)) };
+    if (sentAt) {
+        const ended = studio.not_delivered[tip];
+        return { state: !ended ? 'sent' : ended === 'bounced' ? 'bounced' : 'unsure', day: studioDate(new Date(sentAt)) };
+    }
     if (!setting.enabled)
         return { state: 'off' };
     if (!studio.tips_on)
@@ -111,7 +113,9 @@ export function studioEmailState(tip, setting, studio, now) {
     const days = (answer && DAYS_BY_ANSWER[answer]?.[tip]) ?? setting.days;
     const day = nextStudioEmailDay(openAlready ? OPEN_STUDIOS_DAYS[tip] : addStudioDays(joined, days));
     const { date: today, hour } = studioDateAndHour(now);
-    if (today > addStudioDays(day, LATE_AFTER_DAYS))
+    // An answer given later than its own day still gets the email by the usual day.
+    const usualDay = openAlready ? day : nextStudioEmailDay(addStudioDays(joined, setting.days));
+    if (today > addStudioDays(usualDay > day ? usualDay : day, LATE_AFTER_DAYS))
         return { state: 'late' };
     if (today < day)
         return { state: 'waiting', day };

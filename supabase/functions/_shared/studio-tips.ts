@@ -61,6 +61,12 @@ export async function sendStudioTip(
   await (deps.send ?? sendHtmlEmail)({ to: input.to, from: STUDIO_TIPS_FROM, replyTo: OPALSWIFT_CONTACT_EMAIL, ...email });
 }
 
+/** How it ended, for the owner's page. Not saved: the page says it isn't sure the email arrived. */
+async function noteOutcome(service: SupabaseClient, row: { tenant_id: string; tip: StudioTip }, outcome: "sent" | "bounced" | "unknown") {
+  const { error } = await service.from("platform_studio_email_sends").update({ outcome }).match(row);
+  if (error) console.error("studio emails: outcome not saved", row.tenant_id, error.message);
+}
+
 export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDeps = {}): Promise<{ sent: number; failed: number }> {
   const now = deps.now?.() ?? new Date();
   const [settingsRes, factsRes] = await Promise.all([
@@ -98,12 +104,14 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
           stepsLeft: setupStepsLeft(studio.setup),
         }, deps);
         sent += 1;
+        await noteOutcome(service, row, "sent");
       } catch (err) {
         failed += 1;
         const why = err instanceof Error ? err.message.replace(/\S+@\S+/g, "[address]") : "unknown";
         console.error("studio emails: not sent", studio.tenant_id, why);
-        // It may have gone, or never will: it stays written down.
-        if (!(err instanceof EmailResultUnknownError || err instanceof EmailBouncedError)) {
+        if (err instanceof EmailResultUnknownError || err instanceof EmailBouncedError) {
+          await noteOutcome(service, row, err instanceof EmailBouncedError ? "bounced" : "unknown");
+        } else {
           const { error: undoError } = await service.from("platform_studio_email_sends").delete().match(row);
           if (undoError) console.error("studio emails: could not take back", studio.tenant_id, undoError.message);
         }

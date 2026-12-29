@@ -230,7 +230,7 @@
       "platform_studio_emails",
       "save_platform_studio_email",
       "set_setup_first",
-      "set_setup_skipped"
+      "set_setup_step_skipped"
     ]
   },
   "service": {

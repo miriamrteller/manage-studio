@@ -259,6 +259,11 @@ describe('when the provider does not take the email', () => {
     expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 
+  it('an error on the provider\'s side says nothing about whether it went', async () => {
+    fetchMock.mockImplementationOnce(() => Promise.resolve({ ok: false, status: 502, json: () => Promise.resolve(null) } as unknown as Response));
+    await expect(sendHtmlEmail(base)).rejects.toBeInstanceOf(EmailResultUnknownError);
+  });
+
   it('a bounce is told apart from an email that can be tried again', async () => {
     fetchMock.mockImplementationOnce(() => ok({ delivered: [], queued: [], permanent_bounces: ['a@b.test'] }));
     await expect(sendHtmlEmail(base)).rejects.toBeInstanceOf(EmailBouncedError);

@@ -314,6 +314,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "You're …% there",
      "Setup progress",
      "Your studio is live! Share your link so clients can find you.",
+     "That choice wasn't saved. Please try again.",
      "Next: …",
      "done",
      "skipped",
@@ -332,6 +333,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הגעתם ל-…%",
      "התקדמות ההגדרה",
      "הסטודיו שלכם באוויר! כדאי לשתף את הקישור כדי שלקוחות ימצאו אתכם.",
+     "הבחירה לא נשמרה. נסו שוב.",
      "הצעד הבא: …",
      "הושלם",
      "דולג",
@@ -645,13 +647,11 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Setup first question",
     "en": [
-     "That choice wasn't saved. Please try again.",
      "Starting with:",
      "What would help you most first?",
      "One tap, and your guide starts there."
     ],
     "he": [
-     "הבחירה לא נשמרה. נסו שוב.",
      "מתחילים עם:",
      "מה הכי יעזור לכם קודם?",
      "לחיצה אחת, והמדריך יתחיל משם."
