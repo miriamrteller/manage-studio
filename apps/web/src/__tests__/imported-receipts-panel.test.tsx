@@ -32,12 +32,14 @@ const h = vi.hoisted(() => ({
   rows: [] as Array<Record<string, unknown>>,
   payments: {} as Record<string, Record<string, unknown>>,
   tenant: { invoicing_provider: 'ypay' } as Record<string, unknown>,
+  /** Finance › Old payment receipts is out (the list moves to its own tab). */
+  oldTab: false,
 }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', currency: 'ILS', language_default: 'en', ...h.tenant }) }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string | string[]) => (Array.isArray(k) ? k[0] : k), i18n: { language: 'en' } }),
 }));
-vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => (id: string) => id !== 'old_payments_tab' || h.oldTab }));
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     rpc: async (name: string, args: Record<string, unknown>) => {
@@ -86,7 +88,7 @@ vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => {
   };
 });
 
-import { ImportedReceipts } from '@/features/finance-admin/import/ImportedReceipts';
+import { ImportedReceipts, ImportedReceiptsList } from '@/features/finance-admin/import/ImportedReceipts';
 import { ReceiptsList } from '@/features/finance-admin/todo/ReceiptsList';
 import { useReceiptRecords } from '@/features/finance-admin/todo/useReceiptLists';
 
@@ -282,5 +284,21 @@ describe('ImportedReceipts', () => {
     fireEvent.change(emailOf('Ron'), { target: { value: 'ron@example.test' } });
     fireEvent.blur(emailOf('Ron'));
     await waitFor(() => expect(h.saveEmail).toHaveBeenCalledWith('r3', 'ron@example.test'));
+  });
+
+  // Owner, 29 Dec 2026: "a new tab next to import sheets, not stuck at the bottom under all the imports".
+  it('once old payments have their own tab, leaves nothing at the bottom of the Import page', async () => {
+    h.oldTab = true;
+    const { container } = render(wrap(<ImportedReceipts />));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(container.textContent).toBe('');
+    h.oldTab = false;
+  });
+
+  it('the tab is the same list, with where to switch receipts on when they are off', async () => {
+    h.tenant = { invoicing_provider: 'none' };
+    render(wrap(<ImportedReceiptsList />));
+    await waitFor(() => expect(screen.getByText('finance.import.receipts.off_link')).toBeTruthy());
+    expect((await screen.findAllByTestId('imported-receipt-row')).length).toBeGreaterThan(0);
   });
 });
