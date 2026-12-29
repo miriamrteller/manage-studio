@@ -653,7 +653,11 @@
         "moved": "Your booking has moved. The studio has been told.",
         "cancelled": "Your booking is cancelled. The studio has been told.",
         "too_late_one": "It is less than {{count}} hour to go. To change this booking, please contact the studio.",
-        "too_late_other": "It is less than {{count}} hours to go. To change this booking, please contact the studio."
+        "too_late_other": "It is less than {{count}} hours to go. To change this booking, please contact the studio.",
+        "cancel_question_refund": "Cancel this booking? You get back everything you paid for it.",
+        "cancelled_refunded": "Your booking is cancelled, and {{amount}} is on its way back the way you paid.",
+        "cancelled_refund_studio": "Your booking is cancelled. The studio will send your {{amount}} back.",
+        "moved_here": "Your booking has moved."
       }
     },
     "admin": {
@@ -1495,7 +1499,20 @@
       "studio_title": "Confirm payment",
       "studio_confirmed": "Payment confirmed. The enrolment is confirmed.",
       "slow_link_help": "This is taking longer than usual. You can try again or reload the page.",
-      "reload_page": "Reload the page"
+      "reload_page": "Reload the page",
+      "confirm_free": "Confirm my booking",
+      "no_card": "No card needed.",
+      "confirm_title": "Confirm your booking",
+      "gone_title": "This time isn't kept any more",
+      "gone_body": "The payment didn't come through in time, so the time went back to everyone. You're welcome to pick another one.",
+      "cancelled_title": "This booking was cancelled",
+      "cancelled_body": "You're welcome to pick another time.",
+      "booked_title": "You're booked",
+      "booked_emailed": "We've emailed you the details.",
+      "booked_when": "When",
+      "booked_where": "Where",
+      "booked_video": "Join the video call",
+      "booked_paid": "Paid"
     },
     "billing": {
       "account_holder_name_label": "Account holder name",
@@ -3338,7 +3355,19 @@
       "pay_full_hint": "Clients pay it all when they book.",
       "pay_deposit": "A deposit, then the rest on the day",
       "pay_deposit_hint": "Clients pay the deposit when they book. The rest is a payment due on the day of the booking, and we remind them.",
-      "pay_deposit_short": "Deposit {{percent}}% when booking"
+      "pay_deposit_short": "Deposit {{percent}}% when booking",
+      "video_link": "Video call link (optional)",
+      "video_link_hint": "Only people who booked see it: on their booking page, in the email and in the reminder.",
+      "video_link_invalid": "This isn't a web link. Copy the whole link from your video call, starting with https.",
+      "ask_title": "Ask a question when they book, and names in each language (optional)",
+      "name_in": "Name in {{language}}",
+      "name_in_hint": "Leave empty to use the service name.",
+      "question_in": "Question in {{language}}",
+      "answers_in": "Answers in {{language}}, one on each line",
+      "answers_hint": "Clients pick one. Keep the answers in the same order in each language. You see the answer in your Diary and in the booking email.",
+      "release_unpaid": "If they don't pay in time, let the time go",
+      "release_unpaid_hint": "The booking is cancelled when the time you hold for payment ends ({{count}} minutes), and someone else can book it. When this is off, the booking is kept and we email them a link to pay.",
+      "video_short": "Video call"
     },
     "price_display": {
       "show": "Show the price",
@@ -3419,7 +3448,14 @@
       "quote_title": "Ask for a quote",
       "quote_hint": "Send a request for these and you will get a quote back.",
       "ask_quote": "Ask for a quote",
-      "package_gone": "This package isn't offered any more. You can still send the studio a message."
+      "package_gone": "This package isn't offered any more. You can still send the studio a message.",
+      "video_call": "video call",
+      "hold_minutes": "Your time is kept for {{count}} minutes while you pay.",
+      "refund_any_time": "Cancel any time before it starts and you get everything back. If you don't come, it isn't returned.",
+      "refund_until_one": "Cancel up to {{count}} hour before and you get everything back. After that, or if you don't come, it isn't returned.",
+      "refund_until_other": "Cancel up to {{count}} hours before and you get everything back. After that, or if you don't come, it isn't returned.",
+      "continue_free": "Continue",
+      "back_to_times": "Pick another time"
     },
     "appointments": {
       "title": "Appointments",
@@ -3443,7 +3479,10 @@
       "added_to_google_calendar": "In Google Calendar",
       "already_in_google_calendar": "This appointment is already on your Google Calendar.",
       "google_calendar_not_connected": "Connect Google Calendar further down this page to turn this on",
-      "google_calendar_status_required": "Only paid appointments can be synced to Google Calendar"
+      "google_calendar_status_required": "Only paid appointments can be synced to Google Calendar",
+      "reason_client_cancelled": "Cancelled by the client",
+      "reason_unpaid_released": "Not paid in time",
+      "reason_slot_taken_on_payment": "The time was taken before the payment came"
     },
     "integrations": {
       "google_title": "Google Calendar",
@@ -3504,7 +3543,18 @@
       "show": "Show",
       "show_all": "Everything",
       "show_class": "Classes",
-      "show_booking": "Bookings"
+      "show_booking": "Bookings",
+      "join_call": "Join the call",
+      "cancel_refund": "Cancel and refund {{amount}}",
+      "cancel_refund_confirm": "Cancel this booking and send {{amount}} back to the client?",
+      "refunded": "Cancelled, and {{amount}} was sent back.",
+      "refund_failed": "The booking is cancelled, but the money didn't go back. Please refund it from the payment on the client's page.",
+      "did_not_come": "They didn't come",
+      "free_again": "Let them book again free",
+      "free_again_confirm": "Email {{email}} a code for one free booking?",
+      "free_again_done": "Sent. {{email}} has a code for one free booking.",
+      "free_again_failed": "The email didn't go. Please try again.",
+      "free_code": "Free with a code"
     },
     "move": {
       "button": "Move",
@@ -7075,7 +7125,9 @@
     "coupon_reason_not_payable": "This is no longer waiting for payment.",
     "coupon_reason_not_class": "This code can't be used here.",
     "coupon_reason_error": "Couldn't check the code just now. You can still pay as normal.",
-    "price": "Price"
+    "price": "Price",
+    "coupon_reason_bookings_only": "This code is for booking a time, so it can't be used here.",
+    "coupon_reason_other_email": "This code belongs to another email address. Book with the email it was sent to."
   },
   "assistant": {
     "button": "Ask OpalSwift",
@@ -7704,6 +7756,10 @@
         "title": "Emails save as you type, and receipts wait for you",
         "body": "Emails on imported payments save as you type. Making a receipt sends nothing until you press Send receipt. One tick stops receipts and sign-in for a client.",
         "action": "Receipts for imported payments used to be emailed as soon as they were made. Now they wait in “made, not sent” until you press Send receipt."
+      },
+      "booking_more": {
+        "title": "More ways to take bookings",
+        "body": "Add a video call link, a question to answer when booking, and first and last days for bookings. Codes can make a booking free, even for just one email. You can also give the money back by itself when a client cancels in time."
       }
     }
   },

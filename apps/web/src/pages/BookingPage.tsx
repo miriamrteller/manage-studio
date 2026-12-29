@@ -26,6 +26,9 @@ import { ShootRequestForm } from '@/features/scheduling/components/ShootRequestF
 import { friendlyError } from '@/lib/userError';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
+import { bookingQuestionIn, packageNameIn } from '@shared/bookingTexts';
+import { readBookingPrefill } from '@/features/scheduling/lib/bookingPrefill';
+import { BookingCancelRule } from '@/features/scheduling/components/BookingCancelRule';
 
 import { queryKeys } from '@/lib/queryKeys';
 function formatWhen(slot: AvailableSlot, language: string): string {
@@ -74,6 +77,13 @@ export default function BookingPage() {
   useFillWhenEmpty(known.name, setName);
   useFillWhenEmpty(known.email, setEmail);
   useFillWhenEmpty(known.phone, setPhone);
+  // A link made for one person (a founder place, "Let them book again free") carries their name,
+  // email and code after the #, which never reaches a server.
+  const [prefill] = useState(() => readBookingPrefill(window.location.hash));
+  useFillWhenEmpty(prefill.name, setName);
+  useFillWhenEmpty(prefill.email, setEmail);
+  // The answer belongs to the package it was picked for.
+  const [answer, setAnswer] = useState<{ offeringId: string; index: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [invalidDeepLink, setInvalidDeepLink] = useState(false);
@@ -86,15 +96,17 @@ export default function BookingPage() {
 
   // Each package says how clients book it (owner, 22 Dec 2026): pick a time, ask for a quote, or
   // send an enquiry. One rule, in @shared/packageBooking.
+  const reader = languageOf(i18n.language);
   const { offerings, quotable, enquireOnly } = useMemo(() => {
-    const all = offeringsQuery.data ?? [];
+    // Each package under its name in the reader's language.
+    const all = (offeringsQuery.data ?? []).map((o) => ({ ...o, name: packageNameIn(o, reader) }));
     const modeOf = (o: BookableOffering) => packageBookingMode(o, takesRequests);
     return {
       offerings: all.filter((o) => modeOf(o) === 'book'),
       quotable: all.filter((o) => modeOf(o) === 'quote'),
       enquireOnly: all.filter((o) => modeOf(o) === 'enquire'),
     };
-  }, [offeringsQuery.data, takesRequests]);
+  }, [offeringsQuery.data, takesRequests, reader]);
   // A link to a package that takes quote requests opens the request form with it chosen.
   const requestFor = offeringParam && quotable.some((o) => o.id === offeringParam) ? offeringParam : null;
   const priceText = (o: BookableOffering) =>
@@ -157,6 +169,9 @@ export default function BookingPage() {
     navigate(`/book/${id}`, { replace: true });
   }
 
+  const question = activeOffering ? bookingQuestionIn(activeOffering.booking_texts, reader) : null;
+  const answerIndex = question && answer?.offeringId === selectedOffering ? answer.index : null;
+
   // After picking a slot on a phone, bring the details form into view.
   useEffect(() => {
     if (!slot || !isNarrow || !detailsRef.current) return;
@@ -183,8 +198,9 @@ export default function BookingPage() {
         clientName: name.trim(),
         clientEmail: email.trim(),
         clientPhone: phone.trim() || null,
+        answerIndex,
       });
-      navigate(prepared.redirect_path);
+      navigate(prefill.code ? `${prepared.redirect_path}&code=${encodeURIComponent(prefill.code)}` : prepared.redirect_path);
     } catch (e) {
       setError(friendlyError(e, t));
       setSubmitting(false);
@@ -272,6 +288,7 @@ export default function BookingPage() {
               ? ` · ${t('scheduling.book.duration_mins', { count: offerings[0].duration_mins })}`
               : ''}
             {priceText(offerings[0]) ? ` · ${priceText(offerings[0])}` : ''}
+            {offerings[0].has_video_link ? ` · ${t('scheduling.book.video_call')}` : ''}
           </p>
         ) : (
         <div className="space-y-2">
@@ -312,6 +329,7 @@ export default function BookingPage() {
                       {[
                         o.duration_mins ? formatDuration(o.duration_mins, i18n.language) : null,
                         priceText(o),
+                        o.has_video_link ? t('scheduling.book.video_call') : null,
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -325,7 +343,29 @@ export default function BookingPage() {
         )}
 
         {selectedOffering && subdomain && dayPicker ? (
-          <div className="border-t border-gray-200 pt-4 sm:pt-5">
+          <div className="space-y-5 border-t border-gray-200 pt-4 sm:pt-5">
+            {question && (
+              <fieldset className="max-w-2xl space-y-2" data-testid="booking-question">
+                <legend className="mb-2 text-base font-semibold" dir="auto">{question.question}</legend>
+                {question.answers.map((text, index) => (
+                  <label
+                    key={index}
+                    className={cn(
+                      'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border bg-white px-3 py-2.5 text-sm',
+                      answerIndex === index ? 'border-[var(--color-primary)] ring-1 ring-[var(--color-primary-ink)]' : 'border-gray-200',
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="booking-answer"
+                      checked={answerIndex === index}
+                      onChange={() => setAnswer({ offeringId: selectedOffering, index })}
+                    />
+                    <span dir="auto">{text}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
             <SlotPicker subdomain={subdomain} offeringId={selectedOffering} selectedSlot={slot} onSelectSlot={setSlot} />
           </div>
         ) : selectedOffering && subdomain ? (
@@ -401,7 +441,17 @@ export default function BookingPage() {
               inputMode="tel"
             />
           </label>
-          <p className="text-sm text-gray-500">{t('scheduling.book.hold_note')}</p>
+          <p className="text-sm text-gray-500">
+            {activeOffering?.release_unpaid && activeOffering.hold_expiry_mins
+              ? t('scheduling.book.hold_minutes', { count: activeOffering.hold_expiry_mins })
+              : t('scheduling.book.hold_note')}
+          </p>
+          {activeOffering && (activeOffering.price_minor ?? 0) > 0 && (
+            <BookingCancelRule
+              refunds={activeOffering.refund_on_client_cancel === true}
+              lateCancelHours={activeOffering.late_cancel_hours}
+            />
+          )}
           <PrivacyNotice purpose="booking" />
           <Button
             variant="primary"

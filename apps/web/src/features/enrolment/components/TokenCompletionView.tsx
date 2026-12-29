@@ -16,10 +16,14 @@ import { TermPriceSummary } from '@/features/enrolment/components/TermPriceSumma
 import { ClassDiscountLines } from './ClassDiscountLines';
 import { BookingLaterNote } from './BookingLaterNote';
 import { ClassCouponBox } from './ClassCouponBox';
-import type { CheckoutChargePayload } from '@shared/checkout';
+import type { AppointmentCalendarDetails, CheckoutChargePayload } from '@shared/checkout';
+import { ConfirmFreeBooking } from './ConfirmFreeBooking';
+import { BookingGoneBox } from './BookingGoneBox';
+import { BookingCancelRule } from '@/features/scheduling/components/BookingCancelRule';
+import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
 import type { PayPlan } from '@shared/termPricing';
 import { friendlyError } from '@/lib/userError';
-import { isEnrolmentLinkStopped } from '@shared/linkStopped';
+import { isBookingCancelled, isBookingLetGo, isEnrolmentLinkStopped } from '@shared/linkStopped';
 import { LinkStoppedBox } from '@/components/shared/LinkStoppedBox';
 import { resendEnrolmentLink } from '@/features/enrolment/lib/enrolmentLinkResend';
 import { keepPayLinkToken } from '@/features/enrolment/lib/payLinkToken';
@@ -35,6 +39,9 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useCurrentUser();
   const [paid, setPaid] = useState(false);
+  const [confirmedFree, setConfirmedFree] = useState(false);
+  const [gone, setGone] = useState(false);
+  const [cancelledHere, setCancelledHere] = useState(false);
   const [waiverComplete, setWaiverComplete] = useState(false);
   const [tokenStripped, setTokenStripped] = useState(false);
   const [showSlowLoadingHelp, setShowSlowLoadingHelp] = useState(false);
@@ -134,6 +141,10 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
     );
   }
 
+  // The time was let go (not paid in time) or the booking was cancelled: pick another one.
+  if (gone || isBookingLetGo(bootstrap.loadError)) return <BookingGoneBox why="gone" />;
+  if (!cancelledHere && isBookingCancelled(bootstrap.loadError)) return <BookingGoneBox why="cancelled" />;
+
   // The link has run out or doesn't match: the polite box, with a fresh link one tap away.
   if (isEnrolmentLinkStopped(bootstrap.loadError)) {
     return (
@@ -205,13 +216,34 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
     );
   }
 
-  const alreadyPaid = context.alreadyComplete || paid;
+  // Paid or confirmed: read the booking again, now with the video link and what can be changed.
+  const finished = () => {
+    if (context.appointment) void bootstrap.refetch();
+  };
+  const alreadyPaid = context.alreadyComplete || paid || confirmedFree;
   if (alreadyPaid) {
     return (
       <EnrolmentPaymentSuccess
         appointment={context.appointment}
         what={context.className}
-        paid={paidFacts({ justPaid: paid, context, charge })}
+        paid={confirmedFree ? null : paidFacts({ justPaid: paid, context, charge })}
+        justConfirmed={confirmedFree}
+        manage={
+          context.appointment
+            ? {
+                engagementId: context.engagementId,
+                offeringId: context.offeringId,
+                // Just paid here: confirmed, even while the page reads it again.
+                status: paid || confirmedFree ? 'active' : context.status,
+                token: effectiveToken,
+                onChanged: (result) => {
+                  if (result === 'moved') return bootstrap.refetch();
+                  // Stay on "Your booking is cancelled", with what happens to the money.
+                  setCancelledHere(true);
+                },
+              }
+            : null
+        }
         onClose={() => navigate('/classes')}
         closeLabel={t('common.close')}
       />
@@ -253,7 +285,12 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
 
   return (
     <div className="max-w-lg mx-auto space-y-6">
-      <h1 className="text-2xl font-bold">{t('pages.enrol_pay.title')}</h1>
+      <h1 className="text-2xl font-bold">
+        {charge.freeToConfirm ? t('pages.enrol_pay.confirm_title') : t('pages.enrol_pay.title')}
+      </h1>
+      {context.appointment && (
+        <p className="font-medium">{formatAppointmentWhen(context.appointment.startsAt, i18n.language)}</p>
+      )}
 
       {context.termPrice ? (
         <TermPriceSummary
@@ -299,20 +336,45 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
         <ClassCouponBox
           classId={context.offeringId}
           engagementId={context.engagementId}
-            enrolmentToken={effectiveToken}
+          enrolmentToken={effectiveToken}
+          initialCode={searchParams.get('code') ?? ''}
           onCharge={setCouponCharge}
         />
       )}
 
+      {charge.freeToConfirm ? (
+        <ConfirmFreeBooking
+          offeringId={context.offeringId}
+          engagementId={context.engagementId}
+          enrolmentToken={effectiveToken}
+          onConfirmed={() => {
+            setConfirmedFree(true);
+            finished();
+          }}
+          onGone={() => setGone(true)}
+        />
+      ) : (
       <CheckoutPaymentShell
         key={`${context.termPrice?.plan ?? 'price'}-${charge.amountMinor ?? 'none'}`}
         classId={context.offeringId}
         engagementId={context.engagementId}
         enrolmentToken={effectiveToken}
         charge={charge}
-        onPaid={() => setPaid(true)}
+        onPaid={() => {
+          setPaid(true);
+          finished();
+        }}
         onPrevious={() => navigate('/classes')}
       />
+      )}
+      {context.appointment?.changeUntil && (charge.amountMinor ?? 0) > 0 && (
+        <BookingCancelRule refunds={context.appointment.refundOnCancel === true} lateCancelHours={cancelHours(context.appointment)} />
+      )}
     </div>
   );
+}
+
+function cancelHours(a: AppointmentCalendarDetails): number {
+  if (!a.changeUntil) return 0;
+  return Math.max(0, Math.round((new Date(a.startsAt).getTime() - new Date(a.changeUntil).getTime()) / 3_600_000));
 }
