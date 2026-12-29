@@ -52,3 +52,13 @@ test("the contact form answers on the page, not in a pop-up", () => {
   assert.match(html, /id="form-error" role="alert"/);
   assert.match(html, /id="form-success" tabindex="-1"/);
 });
+
+test("a wide table in the blog can be scrolled with the keyboard, and an empty corner isn't a heading", async () => {
+  const { renderArticle } = await import("../server/blog-markdown.js");
+  for (const [lang, name] of [["en", "Table, scrolls sideways"], ["he", "טבלה, אפשר לגלול לצדדים"]]) {
+    const out = renderArticle("|  | A |\n|---|---|\n| b | 1 |\n", { lang });
+    const html = typeof out === "string" ? out : out.html;
+    assert.ok(html.includes(`<div class="tw" role="group" tabindex="0" aria-label="${name}"><table>`), html);
+    assert.ok(html.includes('<tr><td></td><th scope="col">A</th></tr>'), html);
+  }
+});

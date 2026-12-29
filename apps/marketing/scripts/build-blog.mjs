@@ -43,6 +43,7 @@ import { Marked } from "marked";
 import { markdownEmailLinks } from "../../../packages/shared/src/markdownEmailLinks.ts";
 import { AUTHORS } from "../blog/authors.mjs";
 import { SITE } from "./seo-source.mjs";
+import { tableBox } from "../server/blog-markdown.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const BLOG = resolve(here, "../blog");
@@ -344,7 +345,7 @@ function articlePage(lang, p, related = []) {
   ].join("\n");
   const html = marked.parse(body)
     .replace(/<a href="(https:\/\/[^"]+)"/g, '<a href="$1" rel="noopener"')
-    .replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, "</table></div>");
+    .replace(/<table>[\s\S]*?<\/table>/g, (table) => tableBox(table, lang));
   return shell({
     lang, title: `${meta.title} | OpalSwift`, description: meta.description, path, other, head,
     body: `<article class="art">
