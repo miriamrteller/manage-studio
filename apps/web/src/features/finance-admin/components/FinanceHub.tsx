@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { ClientMoneyButtons } from '@/features/client-actions/ClientMoneyButtons';
+import { personPagePath } from '@/features/people/lib/personPagePath';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
@@ -166,11 +168,17 @@ export function FinanceHub() {
               <tbody>
                 {engagements.map((row) => (
                   <tr key={row.id}>
-                    <td className="px-3 py-2">{row.person?.name ?? '—'}</td>
+                    <td className="px-3 py-2">
+                      {row.person ? (
+                        <Link to={personPagePath(row.person.id)} className="underline underline-offset-2">{row.person.name}</Link>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
                     <td className="px-3 py-2">{row.offering?.name ?? '—'}</td>
                     <td className="px-3 py-2 space-x-2">
                       <Link to={`/enrol/pay/${row.id}`}>{t('finance.hub.link_pay')}</Link>
-                      <Link to="/admin/people">{t('finance.hub.link_students')}</Link>
+                      {row.person && <ClientMoneyButtons person={row.person} engagementId={row.id} />}
                     </td>
                   </tr>
                 ))}

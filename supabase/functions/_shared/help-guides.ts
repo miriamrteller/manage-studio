@@ -58,7 +58,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "summary": "Each %project% has its payments: usually a deposit and a balance due on the %project% date.",
       "steps": [
         "Open the %project%. Payments shows what is paid and what is still owed.",
-        "To ask for money, press Add payment request, choose a deposit and balance or a single amount, then send the pay link.",
+        "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
         "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
         "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt on the payment, check the comment, then press Make the receipt.",
         "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
@@ -413,7 +413,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "summary": "לכל %project% יש תשלומים %project:משלו|משלה%: בדרך כלל מקדמה ויתרה שמועד התשלום שלה הוא יום %the_project%.",
       "steps": [
         "פותחים את %the_project%. בתשלומים רואים מה שולם ומה עוד פתוח.",
-        "כדי לבקש כסף לוחצים על הוספת בקשת תשלום, בוחרים מקדמה ויתרה או סכום אחד, ושולחים את הקישור לתשלום.",
+        "כדי לבקש תשלום עכשיו לוחצים על בקשת תשלום: מה שנשאר לשלם כבר מלא, והלקוח מקבל קישור לתשלום. כדי לתכנן עם תאריכים לוחצים על קביעת מקדמה ויתרה, ושולחים כל קישור לתשלום בזמנו.",
         "שילמו במזומן או בהעברה בנקאית? לוחצים על רישום תשלום ליד הבקשה. הסכום כבר ממולא, ואפשר לשנות אותו אם שולם סכום אחר.",
         "הקבלה מחכה לכם, אלא אם בהגדרות קבלות בחרתם להפיק אותה מיד. לוחצים על הפקת קבלה ליד התשלום, בודקים את ההערה ולוחצים על להפיק את הקבלה.",
         "אחרי שהקבלה הופקה, לוחצים על שליחת קבלה כדי לשלוח אותה במייל, או על וואטסאפ כדי לפתוח הודעה מוכנה איתה.",

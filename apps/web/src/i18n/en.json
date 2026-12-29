@@ -854,6 +854,7 @@
       "open_family": "Open family",
       "bookings_section": "Bookings",
       "open_calendar": "Calendar",
+      "book_button": "New booking",
       "no_bookings": "No bookings yet.",
       "projects_section": "%Projects%",
       "new_project": "New %project%",
@@ -951,6 +952,8 @@
         "converted": "Converted",
         "last_contacted": "Last contacted",
         "follow_up": "Follow-up",
+        "follow_up_for": "When to get back to {{name}}",
+        "follow_up_saved": "Saved",
         "copied": "Copied!",
         "capture_title": "Lead capture links",
         "capture_hint": "Share these anywhere — every inquiry lands here automatically. The links tag where the lead came from.",
@@ -2049,8 +2052,8 @@
       "payments": {
         "title": "Payments",
         "summary": "Paid: {{paid}} · Outstanding: {{outstanding}}",
-        "empty": "No payment requests yet. Add a deposit and balance to send the client a pay link.",
-        "add": "Add payment request",
+        "empty": "Nothing asked for yet. Ask for a payment now, or set a deposit and balance with dates.",
+        "add": "Set a deposit and balance",
         "deposit": "Deposit",
         "balance": "Balance",
         "dueOn": "Due {{date}}",
@@ -3620,6 +3623,7 @@
       "request": "Request",
       "waiting_payment": "Waiting for payment",
       "nothing_on_day": "Nothing on this day.",
+      "open_project": "Open the %project%",
       "pick_event": "Tap anything in the Diary to see it here.",
       "take_register": "Take attendance",
       "remove_block": "Remove this block",
@@ -6592,6 +6596,7 @@
       "nobody": "No students are enrolled in this class yet.",
       "summary": "{{here}} here · {{away}} not here · {{unmarked}} not marked",
       "everyone_here": "Mark the rest as here",
+      "email_class": "Email everyone in the class",
       "here": "Here",
       "not_here": "Not here",
       "mark_for": "Attendance for {{name}}",
@@ -7015,7 +7020,7 @@
         "summary": "Each %project% has its payments: usually a deposit and a balance due on the %project% date.",
         "steps": [
           "Open the %project%. Payments shows what is paid and what is still owed.",
-          "To ask for money, press Add payment request, choose a deposit and balance or a single amount, then send the pay link.",
+          "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
           "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
           "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt on the payment, check the comment, then press Make the receipt.",
           "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
@@ -7525,6 +7530,12 @@
   },
   "client_actions": {
     "group_label": "Actions for this client",
+    "contact": {
+      "group_label": "Contact {{name}}",
+      "call": "Call",
+      "call_named": "Call {{name}}",
+      "email_named": "Email {{name}}"
+    },
     "selection_label": "Actions for the ticked rows",
     "selected_one": "{{count}} ticked",
     "selected_other": "{{count}} ticked",
@@ -8046,6 +8057,10 @@
       "own_words": {
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
+      },
+      "actions_everywhere": {
+        "title": "Every action where you'd look for it",
+        "body": "A client's name opens their page. Call, WhatsApp, email, ask for or record a payment, and refund, right where you are: diary, leads, payments and Home."
       },
       "receipt_later": {
         "title": "Record a payment now, make its receipt when you’re ready",

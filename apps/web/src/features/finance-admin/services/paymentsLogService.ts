@@ -39,7 +39,7 @@ export class PaymentsLogService extends BaseService {
         .select(
           `
           id, person_id, account_id, offering_id, engagement_id,
-          pretax_amount_minor, vat_amount_minor, total_amount_minor, currency,
+          pretax_amount_minor, vat_amount_minor, total_amount_minor, refund_amount_minor, currency,
           status, charge_type, provider, payment_method,
           paid_at, created_at, external_document_number, invoice_url, document_pdf_path,
           document_sent_at, document_send_after_issue,
@@ -47,7 +47,7 @@ export class PaymentsLogService extends BaseService {
           document_queue(status, document_kind, created_at),
           person:people!payments_person_id_fkey(id, name),
           offering:offerings!payments_offering_id_fkey(id, name),
-          engagement:engagements!payments_engagement_id_fkey(id, status)${
+          engagement:engagements!payments_engagement_id_fkey(id, status, booked_starts_at, job_details(engagement_id))${
             forExport
               ? ', billing_account:billing_accounts!payments_billing_account_id_fkey(business_name, business_tax_id)'
               : ''

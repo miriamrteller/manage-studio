@@ -14,6 +14,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useNamedForms } from '../hooks/useNamedForms';
 import { answerText, FEATURES, leadInterestText } from '@shared/index';
 import { answerFilterOptions, filterByAnswer } from '../lib/leadAnswers';
+import { ContactButtons } from '@/features/client-actions/ContactButtons';
+import { personPagePath } from '@/features/people/lib/personPagePath';
+import { LeadFollowUp } from './LeadFollowUp';
 import { useTranslation } from 'react-i18next';
 import { PhoneList } from '@/components/shared/table';
 import { KeptTyping } from '@/components/shared/KeptTyping';
@@ -216,6 +219,7 @@ export function LeadsList() {
     isCreating,
     createError,
     updateStage,
+    saveFollowUp,
     isUpdatingStage,
     enrolmentsById,
     linkToEnrolment,
@@ -403,6 +407,10 @@ export function LeadsList() {
       },
     );
   };
+
+  /** The client a lead became, once it did. */
+  const clientOf = (lead: Lead) =>
+    (lead.converted_engagement_id ? enrolmentsById.get(lead.converted_engagement_id)?.person_id : null) ?? null;
 
   return (
     <div className="space-y-6">
@@ -796,7 +804,13 @@ export function LeadsList() {
                     />
                   </td>
                   <td className="px-3 py-2 font-medium">
-                    {lead.name}
+                    {clientOf(lead) ? (
+                      <Link to={personPagePath(clientOf(lead)!)} className="underline underline-offset-2">
+                        {lead.name}
+                      </Link>
+                    ) : (
+                      lead.name
+                    )}
                     {lead.converted_account_id && (
                       <span className="ms-2 text-xs text-muted-foreground">
                         {t('pages.crm.leads.converted')}
@@ -843,6 +857,7 @@ export function LeadsList() {
                       {lead.phone && <div dir="ltr">{lead.phone}</div>}
                       {!lead.email && !lead.phone && '—'}
                     </div>
+                    <ContactButtons iconsOnly name={lead.name} phone={lead.phone} email={lead.email} />
                   </td>
                   <td className="px-3 py-2">
                     {labelOf(leadCameFrom(lead)) ?? t(`pages.crm.leads.channel_${lead.channel}`)}
@@ -883,7 +898,11 @@ export function LeadsList() {
                   </td>
                   <td className="px-3 py-2">{formatDate(lead.last_contacted_at, i18n.language)}</td>
                   <td className="px-3 py-2">
-                    {formatDate(lead.next_follow_up_at, i18n.language)}
+                    {lead.converted_account_id || lead.stage === 'won' || lead.stage === 'lost' ? (
+                      formatDate(lead.next_follow_up_at, i18n.language)
+                    ) : (
+                      <LeadFollowUp lead={lead} save={(day) => saveFollowUp({ id: lead.id, day })} />
+                    )}
                     {followUpState(lead, today) === 'overdue' && (
                       <span className="block text-xs font-medium text-red-700">{t('pages.crm.leads.overdue')}</span>
                     )}

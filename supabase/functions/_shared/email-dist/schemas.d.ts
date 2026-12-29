@@ -639,6 +639,7 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     invoice_issued_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     allocation_number: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     refunds_payment_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    refund_amount_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     document_queue: z.ZodOptional<z.ZodArray<z.ZodObject<{
         status: z.ZodString;
         document_kind: z.ZodString;
@@ -659,6 +660,8 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     engagement: z.ZodOptional<z.ZodNullable<z.ZodObject<{
         id: z.ZodString;
         status: z.ZodString;
+        booked_starts_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        job_details: z.ZodOptional<z.ZodUnknown>;
     }, z.core.$strip>>>;
 }, z.core.$strip>;
 export type PaymentLogRow = z.infer<typeof PaymentLogRowSchema>;
