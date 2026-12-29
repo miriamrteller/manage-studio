@@ -13,7 +13,7 @@ Implement Stage G0 only, per docs/plans/finance/stage-g0-test-harness.md.
 
 @docs/plans/finance/00-overview.md
 @docs/plans/finance/stage-g0-test-harness.md
-@.instructions.md
+@CLAUDE.md
 @supabase/functions/create-checkout/index.ts
 @supabase/functions/_shared/payments/providers/mock.ts
 @supabase/functions/_shared/enqueue-document.ts
@@ -40,7 +40,7 @@ Implement Stage G1 only, per docs/plans/finance/stage-g1-admin-finance.md.
 
 @docs/plans/finance/00-overview.md
 @docs/plans/finance/stage-g1-admin-finance.md
-@.instructions.md
+@CLAUDE.md
 @apps/web/src/features/enrolment/lib/adminEnrolmentService.ts
 @supabase/functions/record-payment/index.ts
 @supabase/functions/process-refund/index.ts
@@ -65,7 +65,7 @@ Implement Stage G2 only, per docs/plans/finance/stage-g2-walkthrough.md.
 
 @docs/plans/finance/00-overview.md
 @docs/plans/finance/stage-g2-walkthrough.md
-@.instructions.md
+@CLAUDE.md
 @apps/web/src/features/enrolment/components/EnrolmentPaymentForm.tsx
 @supabase/seed-finance.sql
 
@@ -88,7 +88,7 @@ Implement Stage G3 only, per docs/plans/finance/stage-g3-grow-registry.md.
 
 @docs/plans/finance/00-overview.md
 @docs/plans/finance/stage-g3-grow-registry.md
-@.instructions.md
+@CLAUDE.md
 @supabase/functions/_shared/payments/registry.ts
 @supabase/functions/_shared/invoicing/registry.ts
 @supabase/functions/_shared/payments/types.ts
@@ -113,7 +113,7 @@ Implement Stage G4 only, per docs/plans/finance/stage-g4-grow-backend.md.
 
 @docs/plans/finance/00-overview.md
 @docs/plans/finance/stage-g4-grow-backend.md
-@.instructions.md
+@CLAUDE.md
 @supabase/functions/_shared/payments/providers/grow.ts
 @supabase/functions/handle-payment-event/index.ts
 @supabase/functions/create-checkout/index.ts
@@ -137,7 +137,7 @@ Implement Stage G5 only, per docs/plans/finance/stage-g5-grow-frontend.md.
 
 @docs/plans/finance/00-overview.md
 @docs/plans/finance/stage-g5-grow-frontend.md
-@.instructions.md
+@CLAUDE.md
 @apps/web/src/features/enrolment/components/EnrolmentPaymentForm.tsx
 @supabase/functions/create-checkout/index.ts
 
@@ -159,7 +159,7 @@ Implement Stage G6 only, per docs/plans/finance/stage-g6-recurring-refunds.md.
 
 @docs/plans/finance/00-overview.md
 @docs/plans/finance/stage-g6-recurring-refunds.md
-@.instructions.md
+@CLAUDE.md
 @supabase/functions/run-monthly-billing/index.ts
 @supabase/functions/process-refund/index.ts
 @supabase/functions/_shared/payments/providers/grow.ts
@@ -181,7 +181,7 @@ Implement Stage G7 only, per docs/plans/finance/stage-g7-settings-cleanup.md.
 
 @docs/plans/finance/00-overview.md
 @docs/plans/finance/stage-g7-settings-cleanup.md
-@.instructions.md
+@CLAUDE.md
 @apps/web/src/features/settings/components/TenantSettingsHub.tsx
 @apps/web/src/features/finance/components/FinanceHealthCard.tsx
 

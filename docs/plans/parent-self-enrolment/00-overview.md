@@ -9,10 +9,10 @@
 
 1. Read [CONTRACTS.md](CONTRACTS.md) (mandatory).
 2. Read this file + active `stage-pN-*.md`.
-3. Read `.instructions.md`.
+3. Read `CLAUDE.md`.
 4. Run `pnpm parent-self-enrolment:prompt pN` and paste into Agent.
 
-Rule file: `.cursor/rules/parent-self-enrolment.mdc`.
+Rule file: `CLAUDE.md`.
 
 ## Problem summary
 
