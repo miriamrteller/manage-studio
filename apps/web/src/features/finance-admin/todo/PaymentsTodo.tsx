@@ -6,6 +6,7 @@ import { PayDirectService } from '@/features/pay-direct/payDirectService';
 import { ScreenshotsToMatch } from '@/features/pay-direct/ScreenshotsToMatch';
 import { OwedItemRow } from '../components/OwedItemRow';
 import { CashToConfirm } from '../components/CashToConfirm';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { PaymentsTodoTab } from './paymentsTodo';
 import { usePaymentsTodo } from './usePaymentsTodo';
 
@@ -30,36 +31,17 @@ export function PaymentsTodoTabs({
     ...(todo.receiptsOn ? [{ id: 'receipts' as const, label: t('finance.todo.tab_receipts'), count: todo.receiptCount }] : []),
     { id: 'record', label: t('finance.todo.tab_record'), count: todo.recordCount },
   ];
+  // The second level inside a page: round buttons from the one shared tabs piece (owner, 29 Dec 2026).
   return (
-    <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('finance.todo.tabs_label')}>
-      {tabs.map((x) => {
-        const on = x.id === tab;
-        return (
-          <button
-            key={x.id}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            data-testid={`todo-tab-${x.id}`}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${
-              on ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:bg-muted'
-            }`}
-            onClick={() => onChange(x.id)}
-          >
+    <Tabs value={tab} onValueChange={(next) => onChange(next as PaymentsTodoTab)}>
+      <TabsList level="inner" aria-label={t('finance.todo.tabs_label')}>
+        {tabs.map((x) => (
+          <TabsTrigger key={x.id} value={x.id} count={x.count} data-testid={`todo-tab-${x.id}`}>
             {x.label}
-            {x.count !== undefined && x.count > 0 && (
-              <span
-                className={`rounded-full px-2 text-xs font-semibold ${
-                  on ? 'bg-background text-primary' : 'bg-primary/10 text-primary'
-                }`}
-              >
-                {x.count}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }
 
