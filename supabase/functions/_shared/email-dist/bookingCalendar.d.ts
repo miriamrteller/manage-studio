@@ -6,6 +6,7 @@
  * time, so it is in the calendar too, marked "not paid yet" until it is paid.
  */
 import type { Language } from './i18n/languages.js';
+import type { StudioWords } from './config/studio-words.js';
 /** Booking statuses that take the time. The SQL rules list the same ones (guarded by a test). */
 export declare const BOOKING_HOLDS_TIME_STATUSES: readonly ["pending_payment", "active", "pending_waiver"];
 /** True when a booking in this status has taken its time (and so belongs in Google Calendar). */
@@ -17,5 +18,5 @@ export declare function bookingCalendarTitle(language: Language, input: {
     offeringName: string | null | undefined;
     personName: string | null | undefined;
     status: string | null | undefined;
-}): string;
+}, studioWords?: StudioWords): string;
 //# sourceMappingURL=bookingCalendar.d.ts.map

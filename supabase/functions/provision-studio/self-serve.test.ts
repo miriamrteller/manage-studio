@@ -4,6 +4,7 @@
  */
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
+  BusinessProfileSchema,
   parsePrivateEmails,
   SelfServeStudioSchema,
   selfServeRefusalFor,
@@ -47,6 +48,17 @@ Deno.test("creates the studio for a confirmed account (address lower-cased, Engl
   assertEquals(await selfServeStudio(d, confirmed, input), { ok: true, tenantId: "t-new", subdomain: "harbour-yoga" });
   assertEquals(d.calls, ["u-1"]);
   assertEquals([input.languageDefault, input.primaryColor, input.accentColor], ["en", "#5B6CFF", "#21D1C2"]);
+});
+
+Deno.test("the words the studio picked arrive with its request; a wrong shape is refused; none picked is fine", () => {
+  const own = { en: { one: "gig", many: "gigs" }, he: { one: "הופעה", many: "הופעות", gender: "f" as const } };
+  const words = { project: { own }, appointment: { word: "treatments" as const } };
+  assertEquals(BusinessProfileSchema.parse({ words }).words, words);
+  assertEquals(SelfServeStudioSchema.parse({ ...input, profile: { words } }).profile?.words, words);
+  assertEquals(BusinessProfileSchema.parse({}).words, undefined);
+  for (const bad of [{ project: { word: "<b>" } }, { project: { own: { en: own.en } } }, { project: "jobs" }]) {
+    assertEquals(BusinessProfileSchema.safeParse({ words: bad }).success, false);
+  }
 });
 
 Deno.test("a new self-serve studio starts on a 14-day free trial; bookings pause 5 days after it ends", async () => {

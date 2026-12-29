@@ -30,11 +30,12 @@
  * "Check gallery" has not passed, and shoots with no gallery and no photo shop
  * (_shared/photo-shop/send-gallery.ts).
  */
+import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { requireFeature } from "../_shared/feature-gate.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { EMAIL_TEMPLATE_NAMES, getEmailStrings } from "../_shared/email-dist/i18n/email.js";
+import { EMAIL_TEMPLATE_NAMES, getStudioEmailStrings } from "../_shared/email-dist/i18n/email.js";
 import {
   AUTOMATIC_EMAIL_TENANT_COLUMNS,
   type AutomaticEmailTenant,
@@ -118,15 +119,17 @@ Deno.serve(withMonitoring("send-shoot-gallery", async (req) => {
   }
   const tenant = tenantRow.data as unknown as AutomaticEmailTenant;
   const language = languageOf(tenant.language_default);
+  const galleryStrings = (lang: Language) =>
+    getStudioEmailStrings(lang, EMAIL_TEMPLATE_NAMES.GALLERY_READY, tenant.skin, null, studioWordsOf(tenant));
   // The box was prefilled with the standard body in the email's language.
-  const standardBody = String(getEmailStrings(language, EMAIL_TEMPLATE_NAMES.GALLERY_READY).body ?? "");
+  const standardBody = String(galleryStrings(language).body ?? "");
   const message = cleanGalleryMessage(body?.message, standardBody);
   const photoUrl = galleryEmailPhotoUrl(body?.photoUrl, Deno.env.get("SUPABASE_URL") ?? "", tenantId);
   const photo = photoUrl ? { url: photoUrl, alt: cleanPhotoAlt(body?.photoAlt, tenant.name) } : null;
   // Each client gets the email in their own language. An unchanged box means the standard
   // wording, so it comes in the client's language too; a message she typed goes as typed.
   const wordingFor = (lang: Language) => {
-    const strings = getEmailStrings(lang, EMAIL_TEMPLATE_NAMES.GALLERY_READY);
+    const strings = galleryStrings(lang);
     return {
       body: String(strings.body ?? ""),
       closing: typeof strings.closing === "string" ? strings.closing : "",

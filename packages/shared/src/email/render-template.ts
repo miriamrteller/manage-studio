@@ -29,6 +29,7 @@ import { EMAIL_TEMPLATE_NAMES, type EmailTemplateName, getEmailFooterStrings, ge
 import { deepMergeStrings } from './merge-strings.js';
 import { normalizeEmailColors } from './normalize-colors.js';
 import type { Language } from '../i18n/languages.js';
+import type { StudioWords } from '../config/studio-words.js';
 
 export type { EmailTemplateName, Language };
 export { EMAIL_TEMPLATE_NAMES };
@@ -57,6 +58,11 @@ export interface RenderEmailTemplateInput {
   vertical?: string | null;
   /** tenants.health_declaration: the studio's own Forms to sign setting (NULL: its skin's default). */
   healthDeclarations?: boolean | null;
+  /**
+   * What the studio calls its work (studioWordsOf); missing = its field's word. null leaves the
+   * places open, for the shells built ahead of time.
+   */
+  studioWords?: StudioWords | null;
   /** Template-specific fields (snake_case from edge payloads) */
   variables?: Record<string, unknown>;
   subject?: string;
@@ -97,8 +103,9 @@ function mergeTemplateStrings(
   overrides: Record<string, unknown> | null | undefined,
   vertical?: string | null,
   healthDeclarations?: boolean | null,
+  studioWords?: StudioWords | null,
 ): Record<string, unknown> {
-  const base = getStudioEmailStrings(language, templateName, vertical, healthDeclarations);
+  const base = getStudioEmailStrings(language, templateName, vertical, healthDeclarations, studioWords);
   return deepMergeStrings(base, overrides ?? undefined);
 }
 
@@ -396,6 +403,7 @@ export async function renderEmailTemplate(
     input.stringOverrides,
     input.vertical,
     input.healthDeclarations,
+    input.studioWords,
   );
 
   const rawColors = input.tenantColors

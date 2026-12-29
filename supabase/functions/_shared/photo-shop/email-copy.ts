@@ -1,4 +1,5 @@
 /** Photo shop emails. Pure text only, so tests and any function can use it. Wording: photo_shop in packages/shared/src/i18n/copy-*.json. */
+import type { StudioWords } from "../email-dist/config/studio-words.js";
 import type { Language } from "../email-dist/i18n/languages.js";
 import { copyIn } from "../email-dist/i18n/copy.js";
 import { proofReminderEnding } from "../pay-direct/email-copy.ts";
@@ -129,9 +130,9 @@ function withSignoff(body: string, words: OwnWords | undefined): string {
 
 /** "Email shop link to client": the shoot's photos are ready to view and order. */
 export function buildClientShopLinkEmail(
-  i: { language: Language; studioName: string; url: string; days: number; words?: OwnWords },
+  i: { language: Language; studioName: string; url: string; days: number; words?: OwnWords; studioWords?: StudioWords },
 ): { subject: string; body: string } {
-  const t = copyIn(i.language);
+  const t = copyIn(i.language, i.studioWords);
   const opening = ownMessage(i.words) || t("photo_shop.shop_link.ready", { studio: i.studioName });
   return {
     subject: t("photo_shop.shop_link.subject"),

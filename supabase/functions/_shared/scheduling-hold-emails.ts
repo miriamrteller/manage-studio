@@ -3,6 +3,7 @@
  * before the hold ends, the pay-later note, and the "time is free again" note.
  * Wording: booking_hold.* in the translation files (copy-<language>.json).
  */
+import type { StudioWords } from "./email-dist/config/studio-words.js";
 import { localeFor } from "./email-dist/format.js";
 import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
 import { directionOf, type Language } from "./email-dist/i18n/languages.js";
@@ -47,14 +48,14 @@ export function releasedHtml(lang: Language, schoolName: string, name: string | 
   return holdEmail("released", lang, schoolName, name, startsAt, bookUrl);
 }
 
-export function reminderSubject(lang: Language, schoolName: string): string {
-  return copyIn(lang)("booking_hold.reminder_subject", { studio: schoolName });
+export function reminderSubject(lang: Language, schoolName: string, studioWords?: StudioWords): string {
+  return copyIn(lang, studioWords)("booking_hold.reminder_subject", { studio: schoolName });
 }
 
 export function payLaterSubject(lang: Language): string {
   return copyIn(lang)("booking_hold.pay_later_subject");
 }
 
-export function releasedSubject(lang: Language, schoolName: string): string {
-  return copyIn(lang)("booking_hold.released_subject", { studio: schoolName });
+export function releasedSubject(lang: Language, schoolName: string, studioWords?: StudioWords): string {
+  return copyIn(lang, studioWords)("booking_hold.released_subject", { studio: schoolName });
 }

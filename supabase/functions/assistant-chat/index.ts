@@ -1,3 +1,4 @@
+import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
 import { AI_MODEL } from "../_shared/ai-model.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.13.0";
 import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
@@ -80,8 +81,9 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
     return jsonResponse({ error: "Invalid payload" }, 400);
   }
 
-  const { data: tenant } = await service.from("tenants").select("skin, assistant_studio_data, subdomain").eq("id", tenantId).single();
+  const { data: tenant } = await service.from("tenants").select("skin, labels, assistant_studio_data, subdomain").eq("id", tenantId).single();
   const skin = (tenant?.skin as string | undefined) ?? "";
+  const studioWords = studioWordsOf(tenant);
   // "Ask about your studio": on in the app and on for this studio (its admin's own switch).
   const studioData = body.studio_data === true && tenant?.assistant_studio_data === true;
   // The lookups that fit what this studio works with (the app sends them; unknown ones are dropped).
@@ -123,7 +125,7 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   // New features reach a studio on monthly updates on the 1st: Ask OpalSwift waits for them too.
   const { data: earlyOn } = await service.rpc("tenant_early_features", { p_tenant_id: tenantId });
   const open = gatesFor(features as string[], { switchOn: earlyOn === true, subdomain: tenant?.subdomain as string | undefined });
-  const pages = findPages(`${body.question} ${lastQuestion}`, language, skin, body.menu, body.route, open);
+  const pages = findPages(`${body.question} ${lastQuestion}`, language, skin, body.menu, body.route, open, studioWords);
 
   // The "[person N]" the app put in for names it recognised, in the question and the chat.
   const personNumbers = studioData
@@ -137,7 +139,7 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
       model: MODEL,
       // Answers are about 120 words; this caps the cost of a runaway reply.
       max_tokens: MAX_REPLY_TOKENS,
-      system: [{ type: "text", text: buildSystemPrompt(language, skin, studioData, lookups), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: buildSystemPrompt(language, skin, studioData, lookups, studioWords), cache_control: { type: "ephemeral" } }],
       messages: [...history, { role: "user", content: buildUserContent(body.question, body.route, pages) }],
       output_config: {
         effort: "low",

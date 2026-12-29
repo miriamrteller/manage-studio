@@ -1,3 +1,4 @@
+import { studioWordsOf } from "../email-dist/config/studio-words.js";
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { buildClientDeliveredEmail, buildClientShopLinkEmail, buildStudioOrderEmail } from "./email-copy.ts";
 
@@ -50,7 +51,10 @@ Deno.test("shop link email: the link, how long it works, in the studio's languag
   assert(en.body.includes("Light Studio"));
   assert(en.body.includes("https://studio.example/shop/abc"));
   assert(en.body.includes("3 days"));
-  const he = buildClientShopLinkEmail({ language: "he", studioName: "Light Studio", url: "https://studio.example/shop/abc", days: 3 });
+  const shoots = studioWordsOf({ skin: "photographer" });
+  const he = buildClientShopLinkEmail({ language: "he", studioName: "Light Studio", url: "https://studio.example/shop/abc", days: 3, studioWords: shoots });
   assertEquals(he.subject, "התמונות מהצילום מוכנות");
+  const event = studioWordsOf({ skin: "photographer", labels: { words: { project: { word: "events" } } } });
+  assertEquals(buildClientShopLinkEmail({ language: "he", studioName: "Light Studio", url: "https://x.example", days: 3, studioWords: event }).subject, "התמונות מהאירוע מוכנות");
   assert(he.body.includes("https://studio.example/shop/abc"));
 });

@@ -159,6 +159,10 @@ export const RELEASES = [
     // coming up, the newest payment with its receipt, then the rest. For every studio at once.
     // Studios are told where Edit, Delete and Payment history went.
     { id: 'client_page_order', liveOn: '2026-12-29', gated: false, needsAction: true },
+    // The studio's own words (owner yes, 29 Dec 2026): a list in the set-up and in Settings › How you
+    // work to choose Projects, Shoots, Jobs, Appointments or a typed word, used by every page and
+    // email in both languages (config/studio-words.ts). For every studio at once.
+    { id: 'own_words', liveOn: '2026-12-29', gated: false, tour: 'own_words' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

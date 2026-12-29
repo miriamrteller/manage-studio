@@ -186,7 +186,7 @@ describe('wizard "Your field"', () => {
     wrap(<OperatorOnboardingWizard />);
     await toTypeStep();
     expect(await screen.findByRole('radio', { name: /Swim coach/ })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Dance studio/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Classes and activities/ })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /Yoga teacher/ })).not.toBeInTheDocument();
   });
 
@@ -211,7 +211,7 @@ describe('/platform/skins', () => {
   it('lists every skin with its status and studio count', async () => {
     wrap(<SkinsPage />);
     const table = await screen.findByRole('table', { name: 'Skins' });
-    const row = within(table).getByRole('row', { name: /Dance studio/ });
+    const row = within(table).getByRole('row', { name: /Classes and activities/ });
     expect(within(row).getByText('Live')).toBeInTheDocument();
     await waitFor(() => expect(within(row).getByText('2')).toBeInTheDocument());
     expect(within(within(table).getByRole('row', { name: /Yoga teacher/ })).getByText('Draft')).toBeInTheDocument();
@@ -233,7 +233,7 @@ describe('/platform/skins', () => {
   it('a built-in skin\'s words are not editable', async () => {
     wrap(<SkinsPage />);
     await screen.findByRole('table', { name: 'Skins' });
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Dance studio' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Classes and activities (chugim)' }));
     expect(screen.getByText(/Built-in skins keep the words built into the app/)).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Person (client): English, one' })).not.toBeInTheDocument();
   });

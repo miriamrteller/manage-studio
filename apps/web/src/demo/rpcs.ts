@@ -229,6 +229,7 @@ export const baseRpcs: Record<string, RpcHandler> = {
       ['p_sports_fitness', 'sports_fitness'],
     ];
     for (const [arg, column] of columns) if (args[arg] != null) tenant[column] = args[arg];
+    if (args.p_words != null) tenant.labels = { ...(tenant.labels as object), words: args.p_words };
     return Object.fromEntries(columns.map(([, column]) => [column, tenant[column] ?? null]));
   },
 

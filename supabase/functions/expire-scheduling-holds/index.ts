@@ -29,6 +29,7 @@
  * Refuses every request when CRON_SECRET is not set.
  */
 
+import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
 import { jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { remindPhotoOrderProofs } from "../_shared/photo-shop/emails.ts";
 import { remindClientPaymentProofs } from "../_shared/pay-direct/reminders.ts";
@@ -118,7 +119,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
     if (tenantCache.has(tenantId)) return tenantCache.get(tenantId)!;
     const { data } = await service
       .from("tenants")
-      .select(`id, name, language_default, ${TENANT_SENDER_COLUMNS}`)
+      .select(`id, name, language_default, skin, labels, ${TENANT_SENDER_COLUMNS}`)
       .eq("id", tenantId)
       .maybeSingle();
     if (data) tenantCache.set(tenantId, data as TenantInfo);
@@ -169,7 +170,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
             to: hold.client_email,
             from: sender.from,
             replyTo: sender.replyTo,
-            subject: reminderSubject(lang, tenant?.name ?? ""),
+            subject: reminderSubject(lang, tenant?.name ?? "", studioWordsOf(tenant)),
             html: reminderHtml(
               lang,
               tenant?.name ?? "",
@@ -267,7 +268,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
             to: hold.client_email,
             from: releasedSender.from,
             replyTo: releasedSender.replyTo,
-            subject: releasedSubject(lang, tenant.name ?? ""),
+            subject: releasedSubject(lang, tenant.name ?? "", studioWordsOf(tenant)),
             html: releasedHtml(lang, tenant.name ?? "", hold.client_name, hold.starts_at, `${tenantBaseUrl(tenant)}/book`),
           });
         } catch (e) {
