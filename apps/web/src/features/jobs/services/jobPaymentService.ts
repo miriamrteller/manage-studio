@@ -1,4 +1,4 @@
-import { receiptEmailsBody, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
+import { afterPaymentRecorded, receiptEmailsBody, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
 import { BaseService } from '@/services/base.service';
 import { referenceBody } from '@/features/finance/lib/payerReference';
 import type { ClassCouponResult } from '@shared/checkout';
@@ -154,7 +154,7 @@ export class JobPaymentService extends BaseService {
     /** Who is emailed the receipt once it is made. */
     emails?: RecordedReceiptEmails,
   ): Promise<{ paymentId: string; leftMinor?: number }> {
-    return invoke(
+    const result = await invoke<{ paymentId: string; leftMinor?: number }>(
       'record-job-payment',
       {
         request_id: id,
@@ -167,6 +167,8 @@ export class JobPaymentService extends BaseService {
       },
       'Could not record the payment',
     );
+    afterPaymentRecorded(emails, result);
+    return result;
   }
 
   /** amountMinor: a partial refund; omitted = refund what is left. */

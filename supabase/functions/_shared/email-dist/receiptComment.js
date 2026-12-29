@@ -64,13 +64,65 @@ export function receiptCommentFor(what, paidOn, language, part = 'payment') {
     const room = RECEIPT_COMMENT_MAX - text.replace('{what}', '').length;
     return text.replace('{what}', () => clean(what).slice(0, room).trim());
 }
-/** Pure: the comment a payment starts with. */
-export function receiptComment(facts, studio, language) {
-    return receiptCommentFor(receiptWhatFor(facts, studio, language), facts.paidOn, language, receiptPartOf(facts));
+/**
+ * Receipt settings (owner, 29 Dec 2026: "the default comment that selects the data we have for the
+ * shoot"): the studio picks which details a receipt's comment starts with, in this order. A detail
+ * the payment doesn't have is left out, never guessed; with none, the comment is blank (the
+ * invoicing service's line then says "Payment"). Never the studio's own notes on a project: a
+ * receipt goes to the client.
+ */
+export const RECEIPT_COMMENT_PARTS = ['title', 'payment_name', 'shoot_date', 'location', 'quote_notes', 'paid_on'];
+/** What a studio starts with (owner, 29 Dec 2026: "shoot date and shoot title"). */
+export const DEFAULT_RECEIPT_COMMENT_PARTS = ['title', 'shoot_date'];
+/** Pure: a studio's saved details, in the fixed order, unknown ones dropped. Never saved: the default. */
+export function receiptCommentParts(saved) {
+    const list = saved ?? DEFAULT_RECEIPT_COMMENT_PARTS;
+    return RECEIPT_COMMENT_PARTS.filter((part) => list.includes(part));
+}
+/** Pure: what it was for, only from what is known (the quote's title, the package, what was typed or the sheet says). */
+export function receiptTitleOf(facts) {
+    const typed = clean(facts.typed);
+    const known = clean(facts.title) ||
+        clean(facts.offeringName) ||
+        (typed && !PARTS.some((part) => isOnly(typed, part)) ? typed : '') ||
+        clean(facts.sheetKind);
+    return known || null;
+}
+/** Pure: the comment a payment starts with, from the details the studio chose. Blank when none is known. */
+export function receiptComment(facts, parts, language) {
+    const words = {
+        title: () => receiptTitleOf(facts),
+        payment_name: () => clean(facts.label) || null,
+        shoot_date: () => dayText(facts.shootDate, language),
+        location: () => clean(facts.location) || null,
+        quote_notes: () => clean(facts.quoteNotes) || null,
+        paid_on: () => {
+            const day = dayText(facts.paidOn, language);
+            return day ? RECEIPT_WORDING[language].received.replace('{date}', day) : null;
+        },
+    };
+    const text = receiptCommentParts(parts)
+        .map((part) => words[part]())
+        .filter((w) => !!w)
+        .join(', ');
+    return text.slice(0, RECEIPT_COMMENT_MAX).trim();
+}
+/** Pure: the quote a shoot's receipts speak of: the accepted one, else the newest. */
+export function quoteOfShoot(quotes) {
+    if (!quotes?.length)
+        return null;
+    const newest = [...quotes].sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')));
+    return newest.find((q) => q.status === 'accepted') ?? newest[0];
 }
 /** Pure: the facts a payment's comment is made from. */
 export function paymentCommentFacts(payment, language) {
+    const quote = quoteOfShoot(payment.quotes);
     return {
+        title: quote?.title,
+        shootDate: payment.shootStartsAt || quote?.shoot_date,
+        location: payment.location,
+        // "Notes for the client" on the quote. Never the project's own Notes (the studio's).
+        quoteNotes: quote?.notes,
         offeringName: payment.offeringName,
         label: clean(payment.requestLabel) || receiptMonth(payment.paid_for_period, language),
         typed: payment.imported ? null : typedWhatFor(payment.description),

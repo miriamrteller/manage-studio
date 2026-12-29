@@ -6,10 +6,13 @@ import { formatCalendarDay, formatCurrency, formatDate, localeFor } from '@share
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 import { receiptBox } from '@shared/paymentReceipt';
+import { RECEIPT_COMMENT_MAX } from '@shared/receiptComment';
 import { Button } from '@/components/ui/button';
+import { KeptTyping } from '@/components/shared/KeptTyping';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { useTenant } from '@/hooks/useTenant';
 import { Badge } from '@/components/ui/badge';
 import { ShowMore } from '@/components/ui/show-more';
-import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { MadeNotSent } from '@/features/receipts/MadeNotSent';
@@ -59,7 +62,6 @@ export function ReceiptsList({
   const [shown, setShown] = useState(PAGE);
   const [search, setSearch] = useState('');
   const searchId = useId();
-  const { withDate } = useReceiptCommentStart();
   const searching = search.trim() !== '';
 
   const onState = useCallback((id: string, state: RowState) => {
@@ -102,8 +104,10 @@ export function ReceiptsList({
     return box.state === 'can_create' && !box.needsEmail;
   };
 
+  // Make N receipts opens its panel; the press in it makes them (owner, 29 Dec 2026: two presses).
+  const [bulkOpen, setBulkOpen] = useState(false);
   const make = useMutation({
-    mutationFn: async (list: ReceiptLine[]) => {
+    mutationFn: async ({ list, comment }: { list: ReceiptLine[]; comment?: string }) => {
       const done: string[] = [];
       const failed: Record<string, string> = {};
       const sheet: Array<Extract<ReceiptLine, { kind: 'imported' }>> = [];
@@ -114,7 +118,7 @@ export function ReceiptsList({
         else sheet.push(line);
       }
       if (sheet.length > 0) {
-        const results = await ImportedReceiptsService.make(sheet.map((r) => ({ income_id: r.income.id, comment: states[r.income.id]?.comment })));
+        const results = await ImportedReceiptsService.make(sheet.map((r) => ({ income_id: r.income.id, comment: comment || states[r.income.id]?.comment })));
         for (const res of results) {
           if (res.ok) done.push(`i:${res.income_id}`);
           else failed[`i:${res.income_id}`] = t(`finance.import.receipts.refusal.${res.reason}`);
@@ -124,7 +128,8 @@ export function ReceiptsList({
       for (const line of list) {
         if (line.kind !== 'payment') continue;
         try {
-          await PaymentReceiptService.create(line.paymentId, 'later');
+          // Left empty: each gets its own comment, as its own box shows it (the server makes the same).
+          await PaymentReceiptService.create(line.paymentId, 'later', comment || undefined);
           done.push(line.key);
         } catch (err) {
           const reason = (err as { reason?: string }).reason;
@@ -142,20 +147,9 @@ export function ReceiptsList({
       setMadeNow((prev) => new Set([...prev, ...done]));
       setSummary({ made: done.length, failed: Object.keys(failed).length });
       setSelected(new Set());
+      setBulkOpen(false);
     },
     // Also after a failure part of the way: some receipts may have been made.
-    onSettled: () => refresh(),
-  });
-
-  // One wording on every ticked receipt, each with its own day. Saved on each like a typed one.
-  const putComment = useMutation({
-    mutationFn: async ({ what, list }: { what: string; list: ReceiptLine[] }) => {
-      for (const line of list) {
-        const comment = withDate(what, line.date);
-        if (line.kind === 'imported') await ImportedReceiptsService.saveComment(line.income.id, comment);
-        else await PaymentReceiptService.saveComment(line.paymentId, comment);
-      }
-    },
     onSettled: () => refresh(),
   });
 
@@ -185,7 +179,7 @@ export function ReceiptsList({
   const chosen = readyLines.filter((r) => selected.has(r.key));
   const allChosen = readyLines.length > 0 && chosen.length === readyLines.length;
   const busy = make.isPending;
-  const makingOne = (line: ReceiptLine) => busy && make.variables?.length === 1 && make.variables[0].key === line.key;
+  const makingOne = (line: ReceiptLine) => busy && make.variables?.list.length === 1 && make.variables.list[0].key === line.key;
   const toggle = (key: string, on: boolean) =>
     setSelected((prev) => {
       const next = new Set(prev);
@@ -289,19 +283,19 @@ export function ReceiptsList({
                 variant="primary"
                 size="sm"
                 disabled={chosen.length === 0 || busy}
-                isLoading={busy && (make.variables?.length ?? 0) > 1}
-                onClick={() => make.mutate(chosen)}
+                aria-expanded={bulkOpen}
+                onClick={() => setBulkOpen(true)}
               >
                 {t('finance.import.receipts.make_selected', { count: chosen.length })}
               </Button>
             </div>
           )}
-          {chosen.length > 1 && (
-            <SameComment
+          {bulkOpen && chosen.length > 0 && (
+            <MakeManyPanel
               count={chosen.length}
-              busy={busy || putComment.isPending}
-              failed={putComment.isError}
-              onUse={(what) => putComment.mutateAsync({ what, list: chosen }).then(() => undefined, () => undefined)}
+              busy={busy}
+              onMake={(comment) => make.mutate({ list: chosen, comment })}
+              onCancel={() => setBulkOpen(false)}
             />
           )}
           <ul className="space-y-2 text-sm">
@@ -319,7 +313,7 @@ export function ReceiptsList({
                   making={makingOne(line)}
                   refusal={refusals[line.key]}
                   onSelect={(on) => toggle(line.key, on)}
-                  onMake={() => make.mutate([line])}
+                  onMake={() => make.mutate({ list: [line] })}
                   onState={onState}
                 />
               ) : (
@@ -389,31 +383,47 @@ export function ReceiptsList({
   );
 }
 
-/** "Same comment for these": typed once, put on every ticked receipt with each one's own day. */
-function SameComment({ count, busy, failed, onUse }: { count: number; busy: boolean; failed: boolean; onUse: (what: string) => Promise<void> }) {
+/**
+ * Making several receipts at once (owner, 29 Dec 2026: "the popup only has the optional comment to
+ * apply to all, and says that the comment otherwise has the default"): one optional comment, in
+ * the page under the button, and the press that makes them.
+ */
+function MakeManyPanel({ count, busy, onMake, onCancel }: { count: number; busy: boolean; onMake: (comment?: string) => void; onCancel: () => void }) {
   const { t } = useTranslation();
+  const tenant = useTenant();
   const id = useId();
-  const [what, setWhat] = useState('');
+  const [comment, setComment] = useState('');
+  const kept = useKeptTyping({ key: tenant?.id ? `receipts-comment-for-all:${tenant.id}` : null, values: comment, restore: setComment });
+  const typed = comment.replace(/\s+/g, ' ').trim();
   return (
-    <div className="space-y-1 rounded border bg-gray-50 p-3 text-sm" data-testid="same-comment">
-      <label htmlFor={id}>{t('finance.receipt_comment.same', { count })}</label>
+    <div className="space-y-2 rounded border bg-gray-50 p-3 text-sm" role="group" aria-labelledby={id} data-testid="make-many-panel">
+      <KeptTyping kept={kept} />
+      <label id={id} htmlFor={`${id}-comment`} className="font-medium">
+        {t('finance.receipt_comment.for_all', { count })}
+      </label>
+      <textarea
+        id={`${id}-comment`}
+        rows={2}
+        dir="auto"
+        autoComplete="off"
+        maxLength={RECEIPT_COMMENT_MAX}
+        className="form-input block w-full resize-none"
+        value={comment}
+        disabled={busy}
+        onChange={(e) => setComment(e.target.value.replace(/\s*\n\s*/g, ' '))}
+      />
+      <p className="text-xs text-gray-600">{t('finance.receipt_comment.for_all_hint')}</p>
       <div className="flex flex-wrap gap-2">
-        <input
-          id={id}
-          dir="auto"
-          autoComplete="off"
-          maxLength={120}
-          className="form-input min-w-[12rem] flex-1"
-          placeholder={t('finance.receipt_comment.same_placeholder')}
-          value={what}
-          onChange={(e) => setWhat(e.target.value)}
-        />
-        <Button type="button" variant="outline" size="sm" disabled={busy || !what.trim()} onClick={() => void onUse(what)}>
-          {t('finance.receipt_comment.use', { count })}
+        <Button type="button" variant="primary" size="sm" disabled={busy} isLoading={busy} onClick={() => {
+            kept.done();
+            onMake(typed || undefined);
+          }}>
+          {t('finance.import.receipts.make_confirm', { count })}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onCancel}>
+          {t('finance.receipt_box.cancel')}
         </Button>
       </div>
-      <p className="text-xs text-gray-600">{t('finance.receipt_comment.same_hint')}</p>
-      {failed && <p className="text-xs text-destructive" role="alert">{t('common.saveFailed')}</p>}
     </div>
   );
 }

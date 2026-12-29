@@ -16,7 +16,7 @@ vi.mock('../../../../supabase/functions/_shared/email-client.ts', () => ({
 import { handleStudioReceiptAction, PaymentReceiptRequestSchema } from '../../../../supabase/functions/_shared/payments/payment-receipt.ts';
 import { sendPaymentDocumentAdminEmail } from '../../../../supabase/functions/_shared/payments/send-payment-document-admin-email.ts';
 import { sendPaymentDocumentClientEmail } from '../../../../supabase/functions/_shared/payments/send-payment-document-client-email.ts';
-import { receiptEmailColumns, rememberReceiptEmails } from '../../../../supabase/functions/_shared/payments/receipt-emails.ts';
+import { receiptEmailColumns } from '../../../../supabase/functions/_shared/payments/receipt-emails.ts';
 import { standalonePaymentRow, StandalonePaymentSchema } from '../../../../supabase/functions/_shared/payments/record-standalone-payment.ts';
 import { isImportedPayment } from '@shared/importedReceipts';
 import { importedPaymentRow } from '../../../../supabase/functions/_shared/payments/imported-receipt.ts';
@@ -151,15 +151,9 @@ describe('a recorded payment, once its receipt is made', () => {
     expect(sentTo()).toEqual([STUDIO]);
   });
 
-  it('the tick is remembered; a client who can’t be emailed doesn’t change it', async () => {
-    const fake = seed();
-    const tenant = () => fake.db.tables.tenants[0];
-    await rememberReceiptEmails(fake.client as never, TENANT, {});
-    expect(tenant()).toMatchObject({ receipt_email_client: true, receipt_email_studio: true });
-    await rememberReceiptEmails(fake.client as never, TENANT, { email_client: true, client_cannot_get_it: true });
-    expect(tenant()).toMatchObject({ receipt_email_client: true, receipt_email_studio: true });
-    await rememberReceiptEmails(fake.client as never, TENANT, { email_client: false, email_studio: false });
-    expect(tenant()).toMatchObject({ receipt_email_client: false, receipt_email_studio: true });
+  it('the form no longer remembers ticks: Finance › Receipt settings keeps where they start (owner, 29 Dec 2026)', () => {
+    const shared = readFileSync(resolve(__dirname, '../../../../supabase/functions/_shared/payments/receipt-emails.ts'), 'utf8');
+    expect(shared).not.toMatch(/from\("tenants"\)\s*\.update/);
   });
 
   it('a standalone payment is saved with them', () => {
@@ -240,7 +234,7 @@ describe('a recorded payment, once its receipt is made', () => {
     expect(setsIt.filter((x) => !/: (true|boolean)$/.test(x))).toEqual(['_shared/payments/send-payment-document-admin-email.ts: false']);
   });
 
-  it('every way a payment is recorded by hand saves the ticks and remembers them', () => {
+  it('every way a payment is recorded by hand saves the ticks with it', () => {
     const read = (f: string) => readFileSync(resolve(__dirname, '../../../../supabase/functions', f), 'utf8');
     const inserts = (s: string) => [...s.matchAll(/\.from\("payments"\)\s*\.insert\(\{/g)].length;
     const record = read('record-payment/index.ts');
@@ -250,10 +244,6 @@ describe('a recorded payment, once its receipt is made', () => {
     const job = read('record-job-payment/index.ts');
     // One insert, and one payment saved by record_job_request_part.
     expect([...job.matchAll(/receiptEmailColumns\(body\)/g)]).toHaveLength(inserts(job) + 1);
-    for (const source of [record, job]) {
-      const confirms = [...source.matchAll(/await confirmToPayer\(/g)].length;
-      expect([...source.matchAll(/await rememberReceiptEmails\(/g)]).toHaveLength(confirms);
-    }
     expect(read('_shared/payments/record-manual-renewal.ts')).toContain('...receiptEmailColumns(input.receiptEmails ?? {})');
   });
 });
