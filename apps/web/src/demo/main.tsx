@@ -7,6 +7,8 @@ import { goToHash, keepFramedHistoryInPlace } from './framedHistory';
 import { startEmbedReporting } from './embed';
 import { applyDemoAssistantWords } from './assistant';
 import { readLangParam } from '../lib/resolve-language';
+import { localStore } from '../lib/browserStorage';
+import { parseLiveLanguage } from '@shared/i18n/languages';
 import { RELEASES } from '../features/whats-new/releases';
 import { markSeen } from '../features/whats-new/seen';
 import React from 'react';
@@ -64,8 +66,9 @@ try {
 }
 
 // A ?lang= link (the website's "Try it" passes its own language) is the demo's language
-// everywhere: the example users' saved language would otherwise win after sign-in.
-const askedLanguage = readLangParam(window.location.href).lang;
+// everywhere: the example users' saved language would otherwise win after sign-in. The app takes
+// ?lang= out of the address, so a page that opened itself again goes by this browser's last choice.
+const askedLanguage = readLangParam(window.location.href).lang ?? parseLiveLanguage(localStore.getItem('language'));
 if (askedLanguage) {
   for (const profile of demoClient.db.user_profiles ?? []) profile.language = askedLanguage;
 }

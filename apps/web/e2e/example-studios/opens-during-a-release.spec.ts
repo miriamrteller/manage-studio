@@ -49,8 +49,10 @@ async function openExample(page: Page, id: string, lang: string) {
 async function isOpen(page: Page, lang: string) {
   await expect(page.locator('.try-loading')).toBeHidden({ timeout: 45_000 });
   const example = page.frameLocator('.try-frame');
-  await expect(example.locator('html')).toHaveAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
   await expect(example.locator('#root main').first()).toContainText(lang === 'he' ? /[\u0590-\u05FF]{3}/ : /[A-Za-z]{3}/, { timeout: 30_000 });
+  // The example signs its user in after the first drawing, and could change language then.
+  await page.waitForTimeout(1000);
+  await expect(example.locator('html')).toHaveAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
 }
 
 test('a file an example studio does not have is a real 404 that nobody keeps', async ({ request }) => {
