@@ -488,3 +488,98 @@ export function newPrivateCode(label: string, random: () => number): string {
   const tail = Array.from({ length: 4 }, () => letters[Math.floor(random() * letters.length)]).join('');
   return `${name}-${tail}`;
 }
+
+// ── A founder's next price (owner, 29 Dec 2026: "decide near the end, offer soft step up") ─────
+
+/** Days before a founder price ends that the platform owner is asked to choose the next price. */
+export const FOUNDER_OWNER_REMINDER_DAYS = 30;
+
+/**
+ * The soft step used when the owner hasn't chosen by the time the founder must be told, and the
+ * Founders page has no step saved: the public launch monthly price, for JOINING_PRICE_MONTHS.
+ */
+export const FOUNDER_SOFT_STEP_DEFAULT = {
+  agorot: JOINING_PRICES[0].monthlyAgorot,
+  months: JOINING_PRICE_MONTHS,
+} as const;
+
+/** What comes after a founder price. agorot null: the normal price from then on. */
+export interface FounderNextPrice {
+  agorot: number | null;
+  months: number | null;
+  /** After `months`, ask the owner again instead of moving to the normal price. */
+  ask: boolean;
+}
+
+/**
+ * A next price as it may be charged: never above the normal monthly price (what founders are
+ * told when they join), and a price with no length or at the normal price is just the normal price.
+ */
+export function founderNextPrice(p: FounderNextPrice): FounderNextPrice {
+  const agorot = Number(p.agorot);
+  const months = Number(p.months);
+  if (!(agorot > 0) || agorot >= PLAN_PRICE_AGOROT.month || !(months >= 1)) return { agorot: null, months: null, ask: false };
+  return { agorot, months, ask: p.ask === true };
+}
+
+/** The soft step: the owner's saved step, else FOUNDER_SOFT_STEP_DEFAULT; then the normal price. */
+export function founderSoftStep(saved: { step_agorot: number | null; step_months: number | null } | null): FounderNextPrice {
+  return founderNextPrice({
+    agorot: saved?.step_agorot ?? FOUNDER_SOFT_STEP_DEFAULT.agorot,
+    months: saved?.step_months ?? FOUNDER_SOFT_STEP_DEFAULT.months,
+    ask: false,
+  });
+}
+
+/** Once a founder was told a next price, a new one is allowed only if it is lower (or the same for longer). */
+export function founderPriceChangeAllowed(told: FounderNextPrice | null, next: FounderNextPrice): boolean {
+  if (!told) return true;
+  const was = founderNextPrice(told);
+  const now = founderNextPrice(next);
+  const price = (p: FounderNextPrice) => p.agorot ?? PLAN_PRICE_AGOROT.month;
+  if (price(now) !== price(was)) return price(now) < price(was);
+  return now.agorot != null && Number(now.months) >= Number(was.months);
+}
+
+export interface FounderPriceState {
+  monthlyAmountAgorot: number | null;
+  joiningPriceUntil: string | null;
+  founderPriceAsk: boolean;
+  nextPrice: FounderNextPrice;
+  /** The joining_price_until the founder was emailed their next price for. */
+  nextPriceToldFor: string | null;
+}
+
+/**
+ * Pure: a founder's price at a monthly charge on or after their founder price ends, or null when
+ * it isn't a founder price ending (the joining price rule applies). Never a price they weren't told:
+ * - told: the next price starts (for its months, then the normal price or another choice), or the
+ *   normal price;
+ * - not told (the email didn't go): the current price runs one more month and the email goes first.
+ */
+export function founderPriceAtCharge(
+  s: FounderPriceState,
+  chargeDay: string,
+): { overrideAgorot: number | null; joiningPriceUntil: string | null; monthlyAmountAgorot: number | null; founderPriceAsk: boolean; clearNext: boolean } | null {
+  if (!s.founderPriceAsk || !s.joiningPriceUntil || chargeDay < s.joiningPriceUntil) return null;
+  if (s.nextPriceToldFor !== s.joiningPriceUntil) {
+    return {
+      overrideAgorot: s.monthlyAmountAgorot,
+      monthlyAmountAgorot: s.monthlyAmountAgorot,
+      joiningPriceUntil: addMonthsToDay(s.joiningPriceUntil, 1),
+      founderPriceAsk: true,
+      clearNext: false,
+    };
+  }
+  const next = founderNextPrice(s.nextPrice);
+  if (next.agorot == null) {
+    return { overrideAgorot: null, monthlyAmountAgorot: null, joiningPriceUntil: null, founderPriceAsk: false, clearNext: true };
+  }
+  return {
+    overrideAgorot: next.agorot,
+    monthlyAmountAgorot: next.agorot,
+    joiningPriceUntil: addMonthsToDay(s.joiningPriceUntil, Number(next.months)),
+    founderPriceAsk: next.ask,
+    clearNext: true,
+  };
+}

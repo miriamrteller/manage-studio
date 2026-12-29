@@ -155,6 +155,8 @@ export const queryKeys = {
   privateOfferByCode: key('private-offer-by-code'),
   platformPrivateCodes: key('platform-private-codes'),
   platformPrivateOffer: key('platform-private-offer'),
+  platformFounderPrices: key('platform-founder-prices'),
+  platformFounderStep: key('platform-founder-step'),
   platformTermsAcceptance: key('platform-terms-acceptance'),
   platformTermsNotice: key('platform-terms-notice'),
   projectRequests: key('project-requests'),

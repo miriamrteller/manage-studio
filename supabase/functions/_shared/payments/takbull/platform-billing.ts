@@ -4,7 +4,7 @@ import { takbullApiForPlatform } from "./index.ts";
 import type { TakbullIpn } from "./ipn.ts";
 import { processCardCheckIpn, type RefundAlert } from "./platform-card-check.ts";
 import { recordHqPayment } from "./platform-hq-ledger.ts";
-import { planAfterCharge, PLATFORM_ORDER_PREFIX, settleSavedPlanCharge } from "./platform-billing-settle.ts";
+import { PLAN_AFTER_CHARGE_COLUMNS, planAfterCharge, PLATFORM_ORDER_PREFIX, settleSavedPlanCharge } from "./platform-billing-settle.ts";
 import { takbullOrderIsOurs, takbullOutcome } from "./process-ipn.ts";
 import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
 import { copy } from "../../email-dist/i18n/copy.js";
@@ -479,8 +479,10 @@ export async function processPlatformBillingIpn(
     ? {
       monthly_amount_agorot: joiningAgorot,
       joining_price_until: row.private_offer ? privatePriceEndsOn(firstDay) : joiningPriceEndsOn(firstDay, row.billing_interval ?? "month"),
+      // A monthly founder price ends with the owner's choice of the next price (platform-founder-price.ts).
+      founder_price_ask: row.private_offer === true && (row.billing_interval ?? "month") === "month",
     }
-    : { monthly_amount_agorot: null, joining_price_until: null };
+    : { monthly_amount_agorot: null, joining_price_until: null, founder_price_ask: false };
   let update = service.from("studio_subscriptions").update({ ...joining, updated_at: nowIso }).eq("tenant_id", row.tenant_id);
   if (!joiningAgorot) update = update.not("joining_price_until", "is", null);
   const { error: joiningError } = await update;
@@ -603,7 +605,7 @@ async function processSavedChargeIpn(
   const periodStart = row.period_start ?? row.period_month;
   const { data: sub } = await service
     .from("studio_subscriptions")
-    .select("billing_interval, pending_interval, monthly_amount_agorot, joining_price_until")
+    .select(PLAN_AFTER_CHARGE_COLUMNS)
     .eq("tenant_id", row.tenant_id)
     .maybeSingle();
   const settled = await settleSavedPlanCharge(service, {

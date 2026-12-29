@@ -5696,6 +5696,8 @@ export type Database = {
                     places: number;
                     setup_agorot: number | null;
                     singleton: boolean;
+                    step_agorot: number | null;
+                    step_months: number | null;
                     updated_at: string;
                 };
                 Insert: {
@@ -5704,6 +5706,8 @@ export type Database = {
                     places: number;
                     setup_agorot?: number | null;
                     singleton?: boolean;
+                    step_agorot?: number | null;
+                    step_months?: number | null;
                     updated_at?: string;
                 };
                 Update: {
@@ -5712,6 +5716,8 @@ export type Database = {
                     places?: number;
                     setup_agorot?: number | null;
                     singleton?: boolean;
+                    step_agorot?: number | null;
+                    step_months?: number | null;
                     updated_at?: string;
                 };
                 Relationships: [];
@@ -6949,12 +6955,20 @@ export type Database = {
                     created_at: string;
                     failed_attempts: number;
                     founder: boolean;
+                    founder_price_ask: boolean;
                     free_until: string | null;
                     help_parts: string[];
                     joining_price_until: string | null;
                     last_failed_at: string | null;
                     monthly_amount_agorot: number | null;
                     next_charge_on: string | null;
+                    next_price_agorot: number | null;
+                    next_price_ask: boolean;
+                    next_price_months: number | null;
+                    next_price_resend: boolean;
+                    next_price_set: boolean;
+                    next_price_told_for: string | null;
+                    owner_asked_for: string | null;
                     paid_through: string | null;
                     pending_interval: string | null;
                     renewal_reminder_for: string | null;
@@ -6972,12 +6986,20 @@ export type Database = {
                     created_at?: string;
                     failed_attempts?: number;
                     founder?: boolean;
+                    founder_price_ask?: boolean;
                     free_until?: string | null;
                     help_parts?: string[];
                     joining_price_until?: string | null;
                     last_failed_at?: string | null;
                     monthly_amount_agorot?: number | null;
                     next_charge_on?: string | null;
+                    next_price_agorot?: number | null;
+                    next_price_ask?: boolean;
+                    next_price_months?: number | null;
+                    next_price_resend?: boolean;
+                    next_price_set?: boolean;
+                    next_price_told_for?: string | null;
+                    owner_asked_for?: string | null;
                     paid_through?: string | null;
                     pending_interval?: string | null;
                     renewal_reminder_for?: string | null;
@@ -6995,12 +7017,20 @@ export type Database = {
                     created_at?: string;
                     failed_attempts?: number;
                     founder?: boolean;
+                    founder_price_ask?: boolean;
                     free_until?: string | null;
                     help_parts?: string[];
                     joining_price_until?: string | null;
                     last_failed_at?: string | null;
                     monthly_amount_agorot?: number | null;
                     next_charge_on?: string | null;
+                    next_price_agorot?: number | null;
+                    next_price_ask?: boolean;
+                    next_price_months?: number | null;
+                    next_price_resend?: boolean;
+                    next_price_set?: boolean;
+                    next_price_told_for?: string | null;
+                    owner_asked_for?: string | null;
                     paid_through?: string | null;
                     pending_interval?: string | null;
                     renewal_reminder_for?: string | null;
@@ -10756,6 +10786,27 @@ export type Database = {
                 Args: never;
                 Returns: string;
             };
+            platform_founder_prices: {
+                Args: never;
+                Returns: {
+                    chosen: boolean;
+                    ends_on: string;
+                    monthly_agorot: number;
+                    next_agorot: number;
+                    next_ask: boolean;
+                    next_months: number;
+                    studio: string;
+                    tenant_id: string;
+                    told: boolean;
+                }[];
+            };
+            platform_founder_step: {
+                Args: never;
+                Returns: {
+                    step_agorot: number;
+                    step_months: number;
+                }[];
+            };
             platform_private_code_list: {
                 Args: never;
                 Returns: {
@@ -11228,6 +11279,13 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            save_platform_founder_step: {
+                Args: {
+                    p_step_agorot: number;
+                    p_step_months: number;
+                };
+                Returns: undefined;
+            };
             save_platform_private_offer: {
                 Args: {
                     p_last_day: string;
@@ -11522,6 +11580,15 @@ export type Database = {
                     p_tenant_id: string;
                 };
                 Returns: undefined;
+            };
+            set_founder_next_price: {
+                Args: {
+                    p_agorot: number;
+                    p_ask: boolean;
+                    p_months: number;
+                    p_tenant_id: string;
+                };
+                Returns: string;
             };
             set_imported_income_client: {
                 Args: {

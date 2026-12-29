@@ -219,7 +219,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
           <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(offer.monthly_agorot) })}</p>
           <p className="text-sm">{t('settings.platform_plan.private_first_months')}</p>
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
-          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.private_after')}</p>
+          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.private_after', { normal: f.money(PLAN_PRICE_AGOROT.month) })}</p>
         </div>
       ) : (<>
       <div role="group" aria-label={t('settings.platform_plan.billing')} className="inline-flex rounded-full border border-gray-300 p-1">

@@ -9,6 +9,7 @@ import { isDevSite } from '@/lib/devStudioPicker';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
 import { PrivateOfferSettings } from '@/features/platform/components/PrivateOfferSettings';
+import { FounderPrices } from '@/features/platform/components/FounderPrices';
 import { PLATFORM_PRICES_LIVE } from '@shared/platformPlan';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -31,6 +32,7 @@ export function PlatformBilling() {
       <PlatformKeys />
       <ChildPackage />
       <PrivateOfferSettings />
+      <FounderPrices />
       <StudiosBilling />
     </div>
   );

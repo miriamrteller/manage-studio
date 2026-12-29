@@ -60,7 +60,7 @@ describe('yearly renewal reminder', () => {
 });
 
 describe('joining price ending (owner, 26 Dec 2026: "We email you before it changes")', () => {
-  const MONTHLY = { ...YEAR, billing_interval: 'month', monthly_amount_agorot: 14_900 };
+  const MONTHLY = { ...YEAR, billing_interval: 'month', monthly_amount_agorot: 14_900, founder_price_ask: false };
 
   it('goes 14 days before the 3 months end, once, with the normal monthly price', async () => {
     const r = run([

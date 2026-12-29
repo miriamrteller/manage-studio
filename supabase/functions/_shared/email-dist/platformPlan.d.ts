@@ -303,4 +303,55 @@ export declare const PRIVATE_OFFER_METADATA_KEY = "private_offer_code";
 export declare function parsePrivateCode(value: unknown): string | null;
 /** A group's new code: its name in Latin letters (or OFFER) and four characters nobody can guess. */
 export declare function newPrivateCode(label: string, random: () => number): string;
+/** Days before a founder price ends that the platform owner is asked to choose the next price. */
+export declare const FOUNDER_OWNER_REMINDER_DAYS = 30;
+/**
+ * The soft step used when the owner hasn't chosen by the time the founder must be told, and the
+ * Founders page has no step saved: the public launch monthly price, for JOINING_PRICE_MONTHS.
+ */
+export declare const FOUNDER_SOFT_STEP_DEFAULT: {
+    readonly agorot: number;
+    readonly months: 3;
+};
+/** What comes after a founder price. agorot null: the normal price from then on. */
+export interface FounderNextPrice {
+    agorot: number | null;
+    months: number | null;
+    /** After `months`, ask the owner again instead of moving to the normal price. */
+    ask: boolean;
+}
+/**
+ * A next price as it may be charged: never above the normal monthly price (what founders are
+ * told when they join), and a price with no length or at the normal price is just the normal price.
+ */
+export declare function founderNextPrice(p: FounderNextPrice): FounderNextPrice;
+/** The soft step: the owner's saved step, else FOUNDER_SOFT_STEP_DEFAULT; then the normal price. */
+export declare function founderSoftStep(saved: {
+    step_agorot: number | null;
+    step_months: number | null;
+} | null): FounderNextPrice;
+/** Once a founder was told a next price, a new one is allowed only if it is lower (or the same for longer). */
+export declare function founderPriceChangeAllowed(told: FounderNextPrice | null, next: FounderNextPrice): boolean;
+export interface FounderPriceState {
+    monthlyAmountAgorot: number | null;
+    joiningPriceUntil: string | null;
+    founderPriceAsk: boolean;
+    nextPrice: FounderNextPrice;
+    /** The joining_price_until the founder was emailed their next price for. */
+    nextPriceToldFor: string | null;
+}
+/**
+ * Pure: a founder's price at a monthly charge on or after their founder price ends, or null when
+ * it isn't a founder price ending (the joining price rule applies). Never a price they weren't told:
+ * - told: the next price starts (for its months, then the normal price or another choice), or the
+ *   normal price;
+ * - not told (the email didn't go): the current price runs one more month and the email goes first.
+ */
+export declare function founderPriceAtCharge(s: FounderPriceState, chargeDay: string): {
+    overrideAgorot: number | null;
+    joiningPriceUntil: string | null;
+    monthlyAmountAgorot: number | null;
+    founderPriceAsk: boolean;
+    clearNext: boolean;
+} | null;
 //# sourceMappingURL=platformPlan.d.ts.map
