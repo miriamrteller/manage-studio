@@ -21,7 +21,6 @@ const NOT_CLIENT_LISTS = new Set<string>([
   'client-payment-proofs',
   'client-photo-shop',
   'client-portal',
-  'client-sources', // the studio's channel names
   'enrolled-person-ids',
   'enrolment-guardian',
   'family',

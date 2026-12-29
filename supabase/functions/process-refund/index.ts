@@ -3,6 +3,7 @@ import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runt
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { refundPayment } from "../_shared/payments/refund-payment.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { alreadyRecorded, REQUEST_KEY_SHAPE } from "../_shared/payments/record-request-key.ts";
 
 const ProcessRefundBodySchema = z.object({
   payment_id: z.string().guid(),
@@ -14,6 +15,7 @@ const ProcessRefundBodySchema = z.object({
    * refund ledger row, audit_log (approved_by) and queues the credit note.
    */
   manual: z.boolean().optional(),
+  ...REQUEST_KEY_SHAPE,
 });
 
 Deno.serve(withMonitoring("process-refund", async (req) => {
@@ -49,6 +51,11 @@ Deno.serve(withMonitoring("process-refund", async (req) => {
 
   const tenantId = profile.tenant_id as string;
 
+  // The refund button pressed again for the same refund (or a retry): the refund already made,
+  // never a second refund and credit note. Two part refunds started on purpose have their own keys.
+  const earlier = await alreadyRecorded(service, tenantId, body.request_key);
+  if (earlier) return jsonResponse({ ok: true, refundPaymentId: earlier, alreadyRecorded: true });
+
   const { data: original, error: paymentError } = await service
     .from("payments")
     .select("*")
@@ -65,8 +72,12 @@ Deno.serve(withMonitoring("process-refund", async (req) => {
     reason: body.reason ?? null,
     manual: body.manual === true,
     actorUserId: auth.user.id,
+    requestKey: body.request_key,
   });
   if (!result.ok) {
+    if (result.error === "already_recorded") {
+      return jsonResponse({ ok: true, refundPaymentId: await alreadyRecorded(service, tenantId, body.request_key), alreadyRecorded: true });
+    }
     if (result.error === "not_refundable") return jsonResponse({ error: "Payment is not refundable" }, 409);
     if (result.error === "invalid_amount") return jsonResponse({ error: "Invalid refund amount" }, 400);
     // No refund API for this provider: tell the modal to offer "record a refund made in the

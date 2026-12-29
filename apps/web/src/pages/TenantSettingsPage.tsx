@@ -17,14 +17,19 @@ import { LocaleSettingsForm } from '@/features/settings/components/LocaleSetting
 import { PaymentSettingsForm } from '@/features/settings/components/PaymentSettingsForm';
 import { InvoicingSettingsForm } from '@/features/settings/components/InvoicingSettingsForm';
 import { InvoicingToggleForm } from '@/features/settings/components/InvoicingToggleForm';
+import { EmailMeEveryReceipt } from '@/features/receipts/EmailMeEveryReceipt';
+import { recordedPaymentGetsReceipt } from '@/features/receipts/receiptEmails';
+import { useTenant } from '@/hooks/useTenant';
 import { LegalSettingsForm } from '@/features/settings/components/LegalSettingsForm';
 import { SecuritySettingsForm } from '@/features/settings/components/SecuritySettingsForm';
 
 /** Tax documents on/off and the invoicing service first, then that service's credentials. */
 function InvoicingSection() {
+  const makesReceipts = recordedPaymentGetsReceipt(useTenant()?.invoicing_provider);
   return (
     <div className="space-y-10">
       <InvoicingToggleForm />
+      {makesReceipts && <EmailMeEveryReceipt />}
       <hr className="border-gray-200" />
       <InvoicingSettingsForm />
     </div>

@@ -11,6 +11,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { paidAtFor } from '../../../../supabase/functions/_shared/payments/paid-on';
 import {
   StandalonePaymentSchema,
+  recordStandalonePayment,
   standalonePaymentRow,
 } from '../../../../supabase/functions/_shared/payments/record-standalone-payment';
 import { openItemsFrom } from '@/features/finance/hooks/usePayableItems';
@@ -187,7 +188,7 @@ describe('the form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() =>
       expect(h.invoke).toHaveBeenCalledWith('record-payment', {
-        body: { new_person: { name: 'Noa' }, amount_minor: 12000, method: 'bank_transfer' },
+        body: { new_person: { name: 'Noa' }, amount_minor: 12000, method: 'bank_transfer', request_key: expect.any(String) },
       }),
     );
   });
@@ -211,8 +212,66 @@ describe('the form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() =>
       expect(h.invoke).toHaveBeenCalledWith('record-payment', {
-        body: { engagement_id: 'e1', amount_minor: 25000, method: 'cash' },
+        body: { engagement_id: 'e1', amount_minor: 25000, method: 'cash', request_key: expect.any(String) },
       }),
     );
+  });
+});
+
+// "new client form is missing where it came from" (owner, 29 Dec 2026): someone not in the list is
+// saved with the answer; an email that is already a client's used to fail (one client per email).
+describe('the server: someone not in the list', () => {
+  const answer = { came_from_channel: 'phone', came_from_source_id: null, referred_by_person_id: null, referred_by_name: 'Rena' };
+  const parse = (new_person: Record<string, unknown>) =>
+    StandalonePaymentSchema.parse({ new_person, amount_minor: 12000, method: 'cash' });
+
+  function service(known: { id: string; account_id: string | null } | null, fillError: { message: string } | null = null) {
+    const inserted: Record<string, Record<string, unknown>[]> = {};
+    const rpc = vi.fn(async () => ({ data: null, error: fillError }));
+    const from = (table: string) => {
+      const q: Record<string, unknown> = {};
+      for (const m of ['select', 'eq', 'limit', 'ilike']) q[m] = vi.fn(() => q);
+      q.insert = vi.fn((row: Record<string, unknown>) => {
+        (inserted[table] ??= []).push(row);
+        return q;
+      });
+      q.maybeSingle = async () => ({ data: table === 'people' ? known : null, error: null });
+      q.single = async () => ({ data: table === 'tenants' ? { currency: 'ILS' } : { id: `${table}-new` }, error: null });
+      return q;
+    };
+    return { client: { from, rpc } as never, inserted, rpc };
+  }
+  const record = (s: ReturnType<typeof service>, new_person: Record<string, unknown>) =>
+    recordStandalonePayment(s.client, { tenantId: 't1', actorUserId: 'u1', body: parse(new_person), paidAt: '2026-12-29T10:00:00Z' });
+
+  it('is added with where they came from', async () => {
+    const s = service(null);
+    expect(await record(s, { name: 'Noa', email: 'Noa@Example.test', came_from: answer })).toMatchObject({ ok: true, personId: 'people-new' });
+    expect(s.inserted.people).toEqual([{ tenant_id: 't1', name: 'Noa', email: 'noa@example.test', ...answer }]);
+    expect(s.rpc).not.toHaveBeenCalled();
+  });
+
+  it('is added without an answer too, as before', async () => {
+    const s = service(null);
+    await record(s, { name: 'Noa' });
+    expect(s.inserted.people).toEqual([{ tenant_id: 't1', name: 'Noa', email: null }]);
+  });
+
+  it("with a client's email: the payment is theirs, no second client, and only empty answers are filled", async () => {
+    const s = service({ id: 'p1', account_id: 'a1' });
+    expect(await record(s, { name: 'Noa', email: 'noa@example.test', came_from: answer })).toMatchObject({ ok: true, personId: 'p1' });
+    expect(s.inserted.people).toBeUndefined();
+    expect(s.rpc).toHaveBeenCalledWith('client_came_from_fill', { p_tenant_id: 't1', p_person_id: 'p1', p_came_from: answer });
+    expect(s.inserted.payments[0]).toMatchObject({ person_id: 'p1', account_id: 'a1' });
+  });
+
+  it("if the answer can't be saved, no payment is recorded, so pressing again is safe", async () => {
+    const s = service({ id: 'p1', account_id: null }, { message: 'no' });
+    expect(await record(s, { name: 'Noa', email: 'noa@example.test', came_from: answer })).toMatchObject({ ok: false, status: 500 });
+    expect(s.inserted.payments).toBeUndefined();
+  });
+
+  it('a made-up channel is refused', () => {
+    expect(() => parse({ name: 'Noa', came_from: { ...answer, came_from_channel: 'telepathy' } })).toThrow();
   });
 });

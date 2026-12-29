@@ -315,7 +315,6 @@
     document.body.appendChild(dlg);
     frame = dlg.querySelector('.try-frame');
     stepsEls = dlg.querySelectorAll('.try-steps');
-    frame.addEventListener('load', function () { dlg.querySelector('.try-loading').hidden = true; });
     dlg.addEventListener('click', function (e) {
       var t = e.target.closest('[data-act]');
       if (!t) return;
@@ -415,6 +414,9 @@
     var p = e.data;
     if (p && p.type === 'opalswift-tour' && p.tour === 'join') { close(true); location.href = signupUrl(); return; }
     if (!p || p.type !== 'opalswift-demo' || !Array.isArray(p.actions) || !Array.isArray(p.opened)) return;
+    // It has started: only now does "Opening the example studio…" go away. A page whose files
+    // haven't arrived yet loads too, but blank, and opens itself again (reopen.js in the example).
+    dlg.querySelector('.try-loading').hidden = true;
     var tourBefore = JSON.stringify(state.tour);
     state.tour = validTour(p.tour) ? p.tour : null;
     if (p.view === 'client') state.client = true;

@@ -63,6 +63,8 @@ export interface StudentImportedIncome {
   payment_method: string | null;
   studio_method?: string | null;
   payer_email: string | null;
+  extra?: unknown;
+  receipt_comment?: string | null;
   receipt_book: string | null;
   receipt_number: string | null;
   /** The payment its receipt was made on, once made. */
@@ -289,6 +291,8 @@ export function useStudentDetail(personId: string | null) {
     person: personQuery.data,
     family: familyQuery.data ?? null,
     guardian: guardianQuery.data ?? null,
+    /** Whose client page it is (the child's parent) isn't known yet. */
+    guardianLoading: familyQuery.isLoading || guardianQuery.isLoading,
     members: membersWithNames,
     contactPrefs: contactPrefsQuery.data ?? null,
     enrolments: enrolmentsWithDetails,

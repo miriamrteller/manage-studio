@@ -38,6 +38,16 @@ export declare function leadColumnsFor(cameFrom: CameFrom): {
     channel: LeadChannel;
     source_id: string | null;
 };
+/** The columns a client (people) stores for where they came from and who sent them. */
+export interface ClientCameFromColumns {
+    came_from_channel: LeadChannel | null;
+    came_from_source_id: string | null;
+    referred_by_person_id: string | null;
+    referred_by_name: string | null;
+}
+export declare function clientColumnsFor(cameFrom: CameFrom, sentBy: SentBy): ClientCameFromColumns;
+/** Whether a client's columns say anything about where they came from. */
+export declare function hasCameFrom(columns: ClientCameFromColumns): boolean;
 /** One key per "came from" choice, for lists, filters and counts. */
 export declare function cameFromKey(cameFrom: CameFrom): string | null;
 export declare function cameFromFromKey(key: string): CameFrom;

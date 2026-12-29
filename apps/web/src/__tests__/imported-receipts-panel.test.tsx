@@ -33,7 +33,7 @@ const h = vi.hoisted(() => ({
   payments: {} as Record<string, Record<string, unknown>>,
   tenant: { invoicing_provider: 'ypay' } as Record<string, unknown>,
 }));
-vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', currency: 'ILS', ...h.tenant }) }));
+vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', currency: 'ILS', language_default: 'en', ...h.tenant }) }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string | string[]) => (Array.isArray(k) ? k[0] : k), i18n: { language: 'en' } }),
 }));
@@ -87,6 +87,8 @@ vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => {
 });
 
 import { ImportedReceipts } from '@/features/finance-admin/import/ImportedReceipts';
+import { ReceiptsList } from '@/features/finance-admin/todo/ReceiptsList';
+import { useReceiptRecords } from '@/features/finance-admin/todo/useReceiptLists';
 
 function wrap(ui: ReactNode) {
   return (
@@ -94,6 +96,10 @@ function wrap(ui: ReactNode) {
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>
     </MemoryRouter>
   );
+}
+/** The list of imported payments, as in Finance > Payments > Receipts. */
+function List() {
+  return useReceiptRecords(true).imported.length > 0 ? <ReceiptsList importedOnly /> : null;
 }
 const MAKE = 'finance.receipt_box.make';
 /** The box of one payer's payment. */
@@ -105,6 +111,8 @@ beforeEach(() => {
   h.rows = freshRows();
   h.payments = {};
   window.localStorage.clear();
+  // Its line is open, as it stays once a studio opens it.
+  window.localStorage.setItem('folds', JSON.stringify({ 'import.receipts': true }));
 });
 afterEach(() => {
   cleanup();
@@ -116,10 +124,10 @@ afterEach(() => {
 
 describe('ImportedReceipts', () => {
   it('Make receipt makes the row\'s receipt with what is saved, and sends nothing', async () => {
-    render(wrap(<ImportedReceipts />));
+    render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
     fireEvent.click(rowOf('Sam Alder').getByRole('button', { name: MAKE }));
-    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r1' }]));
+    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r1', comment: expect.stringContaining('4 March 2026') }]));
     expect(h.invoke).not.toHaveBeenCalled();
     // Only open rows have the button; the old-receipt row is listed apart.
     expect(screen.getAllByRole('button', { name: MAKE })).toHaveLength(2);
@@ -128,7 +136,7 @@ describe('ImportedReceipts', () => {
 
   // Bug (28 Dec 2026): a studio typed 19 clients' emails here, left the page, and they were gone.
   it('a typed email is saved on leaving the field, and is still there when the page is opened again', async () => {
-    const first = render(wrap(<ImportedReceipts />));
+    const first = render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
     expect(rowOf('Ron').getByRole('button', { name: MAKE })).toHaveProperty('disabled', true);
     fireEvent.change(emailOf('Ron'), { target: { value: 'ron@example.test' } });
@@ -138,12 +146,12 @@ describe('ImportedReceipts', () => {
     expect(h.make).not.toHaveBeenCalled();
     expect(h.invoke).not.toHaveBeenCalled();
     first.unmount();
-    render(wrap(<ImportedReceipts />));
+    render(wrap(<List />));
     await screen.findByDisplayValue('ron@example.test');
   });
 
   it('Make pressed straight after typing saves the email first', async () => {
-    render(wrap(<ImportedReceipts />));
+    render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
     fireEvent.change(emailOf('Ron'), { target: { value: 'ron@example.test' } });
     fireEvent.click(rowOf('Ron').getByRole('button', { name: MAKE }));
@@ -152,7 +160,7 @@ describe('ImportedReceipts', () => {
 
   it('an email another client has isn\'t used: no receipt, the reason, and the text stays', async () => {
     h.saveEmail.mockResolvedValue({ ok: false, reason: 'in_use', name: 'Noa Barak' });
-    render(wrap(<ImportedReceipts />));
+    render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
     fireEvent.change(emailOf('Ron'), { target: { value: 'noa@example.test' } });
     fireEvent.click(rowOf('Ron').getByRole('button', { name: MAKE }));
@@ -164,14 +172,14 @@ describe('ImportedReceipts', () => {
 
   it('a service that needs no email makes the receipt without one', async () => {
     h.tenant = { invoicing_provider: 'takbull' };
-    render(wrap(<ImportedReceipts />));
+    render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
     fireEvent.click(rowOf('Ron').getByRole('button', { name: MAKE }));
-    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r3' }]));
+    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r3', comment: expect.stringContaining('6 March 2026') }]));
   });
 
   it('how it was paid and the tick are saved the moment they change', async () => {
-    render(wrap(<ImportedReceipts />));
+    render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
     fireEvent.change(rowOf('Ron').getByLabelText(/finance.import.receipts.method/), { target: { value: 'bank_transfer' } });
     await waitFor(() => expect(h.saveMethod).toHaveBeenCalledWith('r3', 'bank_transfer'));
@@ -191,7 +199,7 @@ describe('ImportedReceipts', () => {
       payment: { external_document_number: '10', invoice_url: 'https://x.test', document_sent_at: null, document_send_after_issue: false, paid_at: '2026-02-01T12:00:00Z' },
     });
     h.rows = [...freshRows(), madeRow('r5', 'p5'), madeRow('r6', 'p6'), madeRow('r7', 'p7', true)];
-    render(wrap(<ImportedReceipts />));
+    render(wrap(<List />));
     const list = within(await screen.findByTestId('made-not-sent'));
     expect(list.getByText('Made r5')).toBeTruthy();
     expect(list.queryByText('Made r7')).toBeNull();
@@ -205,7 +213,7 @@ describe('ImportedReceipts', () => {
   it('Search by name finds a payment by the sheet\'s name or its client\'s, whatever part of the list it is in', async () => {
     const old = { ...base, id: 'r9', income_date: '2026-01-05', amount_minor: 30000, payer_name: 'Ron Pemberly', payment_method: 'cash', receipt_number: '1038' };
     h.rows = [...freshRows(), old];
-    render(wrap(<ImportedReceipts />));
+    render(wrap(<List />));
     const box = await screen.findByLabelText('finance.import.receipts.search');
     const names = () => screen.queryAllByTestId('imported-receipt-row').map((li) => li.querySelector('p')!.textContent!.trim());
     const all = names();
@@ -214,7 +222,7 @@ describe('ImportedReceipts', () => {
     fireEvent.change(box, { target: { value: ' pemberly RON ' } });
     expect(names()).toEqual(all.filter((n) => n.includes('Ron Pemberly')));
     // One that already has a receipt from the old system is found too, with its list open.
-    expect(screen.getByText('finance.import.receipts.old_title').closest('details')).toHaveAttribute('open');
+    expect(screen.getByRole('heading', { name: 'finance.import.receipts.old_title' })).toBeVisible();
     expect(screen.getByText('finance.import.receipts.found')).toBeTruthy();
     // By the client it is joined to, not only the sheet's name.
     fireEvent.change(box, { target: { value: 'alder f' } });
@@ -224,9 +232,10 @@ describe('ImportedReceipts', () => {
   });
 
   it('shows the linked client, and saves the studio\'s own choice', async () => {
-    render(wrap(<ImportedReceipts />));
-    const select = (await screen.findAllByLabelText('finance.import.receipts.client'))[0] as HTMLSelectElement;
-    expect(select.value).toBe('c1');
+    render(wrap(<List />));
+    await screen.findByDisplayValue('k@example.test');
+    const select = rowOf('Sam Alder').getByLabelText('finance.import.receipts.client') as HTMLSelectElement;
+    await waitFor(() => expect(select.value).toBe('c1'));
     fireEvent.change(select, { target: { value: 'c2' } });
     await waitFor(() => expect(h.setClient).toHaveBeenCalledWith('r1', 'c2'));
     // One choice covers the payer's other payments, and the screen says how many.
@@ -234,7 +243,7 @@ describe('ImportedReceipts', () => {
   });
 
   it('a suggested client fills nothing in until the studio says yes, in one tap', async () => {
-    render(wrap(<ImportedReceipts />));
+    render(wrap(<List />));
     await screen.findByText('finance.import.receipts.client_suggested');
     // Only r1's linked email is filled in; r3's suggestion leaves its email blank.
     await waitFor(() => expect(screen.getAllByDisplayValue('k@example.test')).toHaveLength(1));
@@ -249,6 +258,14 @@ describe('ImportedReceipts', () => {
     expect(screen.getByText('finance.import.receipts.suggest_no_email')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'finance.import.receipts.client_confirm' }));
     await waitFor(() => expect(h.setClient).toHaveBeenCalledWith('r3', 'c2'));
+  });
+
+  // Owner, 29 Dec 2026: on the Import page they are one line, and the list is in Finance.
+  it('on the Import page is one line that leads to the same list in Finance', async () => {
+    render(wrap(<ImportedReceipts />));
+    const link = await screen.findByRole('link', { name: 'import_page.in_finance' });
+    expect(link.getAttribute('href')).toBe('/admin/finance/payments?todo=receipts&from=import');
+    expect(screen.queryByTestId('imported-receipt-row')).toBeNull();
   });
 
   it('with receipts off, shows where to switch them on and offers no button; emails still save', async () => {
