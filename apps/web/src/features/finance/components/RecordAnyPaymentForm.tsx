@@ -510,6 +510,7 @@ export function RecordAnyPaymentForm({
           variant="secondary"
           onClick={() => {
             once.recordAnother();
+            emails.setComment(null); // the next payment starts with its own comment, never the last one's
             setMessage(null);
           }}
         >
