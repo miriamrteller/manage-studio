@@ -7630,7 +7630,7 @@
       },
       "own_pay_ways": {
         "title": "Your own ways to be paid, such as Zelle",
-        "body": "Add any way you are paid, such as Zelle, Venmo or Wise, in Settings › Online payments. Give it a name and write what clients need. Clients see it next to your other ways and can send you a screenshot."
+        "body": "Add any way you are paid, such as Zelle or Venmo, in Settings › Online payments. Clients see it next to your other ways."
       },
       "paypal": {
         "title": "Clients can pay you by PayPal",
