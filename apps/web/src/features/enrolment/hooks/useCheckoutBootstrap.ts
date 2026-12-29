@@ -8,6 +8,7 @@ import type {
   PrepareEnrolmentCheckoutBody,
 } from '@shared/checkout';
 import type { PayPlan } from '@shared/termPricing';
+import { languageOf } from '@shared/i18n/languages';
 
 import { queryKeys } from '@/lib/queryKeys';
 export function useCheckoutBootstrap(params: {
@@ -25,7 +26,7 @@ export function useCheckoutBootstrap(params: {
   payPlan?: PayPlan | null;
   enabled: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const body: PrepareEnrolmentCheckoutBody | null =
     params.mode === 'existing_engagement' && params.engagementId
@@ -36,6 +37,7 @@ export function useCheckoutBootstrap(params: {
           ...(params.offeringId ? { offering_id: params.offeringId } : {}),
           ...(params.enrolmentToken ? { enrolment_token: params.enrolmentToken } : {}),
           ...(params.payPlan ? { pay_plan: params.payPlan } : {}),
+          language: languageOf(i18n.language),
         }
       : params.mode === 'create_engagement' &&
           params.personId &&

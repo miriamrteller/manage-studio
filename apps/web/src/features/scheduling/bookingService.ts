@@ -14,6 +14,21 @@ export interface BookableOffering {
   price_display: 'show' | 'from' | 'on_request';
   /** Clients ask for a quote (true), or not (false); null = follow the studio's ticks. */
   quote_request?: boolean | null;
+  /** Names, a question and its answers per language (@shared/bookingTexts). */
+  booking_texts?: unknown;
+  /** It is a video call; the link comes only after booking. */
+  has_video_link?: boolean;
+  /** The time is let go when it isn't paid within hold_expiry_mins. */
+  release_unpaid?: boolean;
+  hold_expiry_mins?: number | null;
+  /** The studio's first and last bookable day (Israel dates); null = no limit. */
+  bookable_from?: string | null;
+  bookable_until?: string | null;
+  /** The last bookable day has passed. */
+  booking_closed?: boolean;
+  /** A client who cancels in time gets the money back, and until how many hours before. */
+  refund_on_client_cancel?: boolean | null;
+  late_cancel_hours?: number | null;
 }
 
 export interface AvailableSlot {
@@ -134,6 +149,8 @@ export const BookingService = {
     clientName: string;
     clientEmail: string;
     clientPhone?: string | null;
+    /** The answer picked to the package's question. */
+    answerIndex?: number | null;
   }): Promise<PrepareBookingResult> {
     const { data, error } = await supabase.functions.invoke('prepare-booking-checkout', {
       body: {
@@ -143,6 +160,7 @@ export const BookingService = {
         client_email: params.clientEmail,
         client_phone: params.clientPhone ?? null,
         client_language: currentClientLanguage(),
+        ...(params.answerIndex != null ? { answer_index: params.answerIndex } : {}),
       },
     });
     if (error) throw error;

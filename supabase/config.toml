@@ -606,7 +606,7 @@ entrypoint = "./functions/cancel-job/index.ts"
 
 [functions.change-booking]
 enabled = true
-# Sign-in checked in-function (requireAuthUser / auth.getUser).
+# Sign-in, or the booking's own signed link (WaiverToken), checked in-function.
 verify_jwt = false
 entrypoint = "./functions/change-booking/index.ts"
 
