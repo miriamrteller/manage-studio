@@ -289,6 +289,13 @@ export const RELEASES: readonly Release[] = [
   // why"): on the payment before anything is pressed, at the top for all of them, and after making
   // several. For every studio at once.
   { id: 'receipt_reasons', liveOn: '2026-12-29', gated: false },
+  // "Send to me", "Send to client", "Send to both", each one press, and when it was last sent (owner, 29
+  // Dec 2026). Old payments start as "don't send to the client": the studio unticks them to send, so
+  // it is told. For every studio at once.
+  { id: 'receipt_send_buttons', liveOn: '2026-12-29', gated: false, needsAction: true },
+  // Receipts in Hebrew or English: one choice for the studio, and one for a client (owner, 29 Dec 2026).
+  // Nothing changes until a studio picks another language.
+  { id: 'receipt_language', liveOn: '2026-12-29', gated: false },
   // The enquiry form takes a phone number or an email, not always an email (owner yes, 29 Dec 2026).
   // For every studio at once: the form and the server that takes it follow one rule, and the lead
   // forms email (next line) tells studios to send the form to people who only want to give a number.

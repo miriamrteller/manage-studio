@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { RECEIPT_LANGUAGE_CLIENT_COLUMNS, type ReceiptLanguageClient } from '@shared/receiptLanguage';
 import { receiptCommentParts, type ReceiptCommentPart } from '@shared/receiptComment';
+import { parseLanguage, type Language } from '@shared/i18n/languages';
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { queryKeys } from '@/lib/queryKeys';
@@ -19,12 +21,14 @@ export interface ReceiptSettings {
   emailClient: boolean;
   /** The details a receipt's comment starts with. */
   commentParts: ReceiptCommentPart[];
+  /** The language receipts are made in; null: not chosen (receiptLanguage decides). */
+  language: Language | null;
 }
 
 export const RECEIPT_SETTINGS_RELEASE = 'receipt_settings';
 export const RECEIPT_SETTINGS_PATH = '/admin/finance/receipt-settings';
 
-const COLUMNS = { makeNow: 'receipt_make_now', emailClient: 'receipt_email_client', commentParts: 'receipt_comment_parts' } as const;
+const COLUMNS = { makeNow: 'receipt_make_now', emailClient: 'receipt_email_client', commentParts: 'receipt_comment_parts', language: 'receipt_language' } as const;
 
 /** Pure: a studio row as its settings (missing columns: their defaults). */
 export function receiptSettingsOf(row: Record<string, unknown> | null | undefined): ReceiptSettings {
@@ -32,6 +36,7 @@ export function receiptSettingsOf(row: Record<string, unknown> | null | undefine
     makeNow: row?.receipt_make_now === true,
     emailClient: row?.receipt_email_client !== false,
     commentParts: receiptCommentParts(Array.isArray(row?.receipt_comment_parts) ? (row.receipt_comment_parts as string[]) : null),
+    language: parseLanguage(row?.receipt_language) ?? null,
   };
 }
 
@@ -79,6 +84,25 @@ export async function loadClientReceiptEmail(tenantId: string, personId: string)
   const { data, error } = await supabase.from('people').select('receipt_email_client').eq('tenant_id', tenantId).eq('id', personId).maybeSingle();
   if (error) throw error;
   return (data as { receipt_email_client?: boolean | null } | null)?.receipt_email_client ?? null;
+}
+
+/** This client's own receipt language; null: the studio's (owner, 29 Dec 2026). */
+export async function loadClientReceiptLanguage(tenantId: string, personId: string): Promise<Language | null> {
+  const { data, error } = await supabase.from('people').select('receipt_language').eq('tenant_id', tenantId).eq('id', personId).maybeSingle();
+  if (error) throw error;
+  return parseLanguage((data as { receipt_language?: string | null } | null)?.receipt_language) ?? null;
+}
+
+/** The same with their parent's, for the wording a comment starts with. */
+export async function loadReceiptLanguageClient(tenantId: string, personId: string): Promise<ReceiptLanguageClient | null> {
+  const { data, error } = await supabase.from('people').select(RECEIPT_LANGUAGE_CLIENT_COLUMNS).eq('tenant_id', tenantId).eq('id', personId).maybeSingle();
+  if (error) throw error;
+  return data as unknown as ReceiptLanguageClient | null;
+}
+
+export async function saveClientReceiptLanguage(tenantId: string, personId: string, language: Language | null): Promise<void> {
+  const { error } = await supabase.from('people').update({ receipt_language: language }).eq('tenant_id', tenantId).eq('id', personId);
+  if (error) throw error;
 }
 
 export interface ClientWithOwnChoice {

@@ -35,7 +35,9 @@ export declare const RECEIPT_QUEUE_HOLDS: readonly ["pending", "processing", "un
 /** Why a press on the receipt box was refused (the app words each one, EN and HE). */
 export type ReceiptRefusal = 'not_found' | 'not_possible' | 'email_needed' | 'email_in_use' | 'no_client' | 'no_link' | 'not_unsure'
 /** The studio ticked "No receipts sent, and no sign-in, for this client": it can be made and opened, never sent. */
- | 'no_receipts_for_client' | 'not_sent';
+ | 'no_receipts_for_client'
+/** From the studio's old system and marked "Don't send this receipt to the client". */
+ | 'marked_not_to_send' | 'not_sent';
 export interface ReceiptQueueRow {
     status: string;
     document_kind: string;
