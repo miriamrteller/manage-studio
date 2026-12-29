@@ -144,15 +144,24 @@ describe.each(['en', 'he'] as const)('actions where people look for them, in %s'
     }
   });
 
-  it('Payments received › Receipts: the names open their pages too', async () => {
-    renderInApp(<ReceiptsList source="here" onSource={() => {}} />);
-    await screen.findByTestId('receipts-list');
-    const names = new Map(db().people.map((p) => [String(p.name), String(p.id)]));
-    // The lists that start folded are opened by a search for one of their clients.
-    const payer = db().people.find((p) => db().payments.some((x) => x.person_id === p.id && x.status === 'succeeded' && x.external_document_number))!;
-    fireEvent.change(screen.getByPlaceholderText(t('finance.import.receipts.search')), { target: { value: String(payer.name) } });
-    const links = await screen.findAllByRole('link', { name: String(payer.name) });
-    for (const link of links) expect(link).toHaveAttribute('href', `/admin/people/${names.get(String(payer.name))}`);
+  it('Payments received › Receipts: with a receipt, sent or not, or none yet, the names open their pages', async () => {
+    const paid = db().payments.filter((p) => p.status === 'succeeded' && p.external_document_number).slice(0, 2);
+    const before = paid.map((p) => ({ ...p }));
+    // Money recorded by hand: one with its receipt, one still without.
+    Object.assign(paid[0], { provider: 'manual' });
+    Object.assign(paid[1], { provider: 'manual', external_document_id: null, external_document_number: null, external_document_url: null });
+    try {
+      renderInApp(<ReceiptsList source="here" onSource={() => {}} />);
+      for (const p of paid) {
+        const payer = db().people.find((x) => x.id === p.person_id)!;
+        // A search also opens the folded lists.
+        fireEvent.change(await screen.findByPlaceholderText(t('finance.import.receipts.search')), { target: { value: String(payer.name) } });
+        const links = await screen.findAllByRole('link', { name: String(payer.name) });
+        for (const link of links) expect(link).toHaveAttribute('href', `/admin/people/${payer.id}`);
+      }
+    } finally {
+      paid.forEach((p, n) => Object.assign(p, before[n]));
+    }
   });
 
   it('leads: contact buttons, and a new follow-up day is saved and says so', async () => {
