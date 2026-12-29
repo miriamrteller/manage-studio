@@ -43,7 +43,8 @@ import { processPlatformBillingIpn, startPlatformCardSetup } from '../../../../s
 import { trialEmail } from '../../../../supabase/functions/_shared/platform-trial-emails';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 
-const OFFER = { monthly_agorot: 5_100, free_call: true };
+// The soft step is not the public launch price here, so ₪149 never showing still proves no public price shows.
+const OFFER = { monthly_agorot: 5_100, free_call: true, step_agorot: 13_900, step_months: 3 };
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
 const NOW = new Date('2026-12-29T10:00:00Z');
 
@@ -140,8 +141,8 @@ describe('sign-up page', () => {
     h.offer = OFFER;
     rememberPrivateCode('?offer=FOUNDER-AB12');
     for (const [language, words] of [
-      ['en', /Your founder place is saved.*₪51 a month for 3 months, or ₪612 for the first year.*call is free.*₪229.*email address/],
-      ['he', /מקום המייסדים שלכם שמור.*51.*612.*שיחת ההקמה בחינם.*229.*כתובת המייל/],
+      ['en', /Your founder place is saved.*₪51 a month for your first 3 months, then ₪139 a month for 3 months, then the normal price, ₪229 a month.*₪612 for your first year, then the normal ₪2,388 a year.*call is free.*email address/],
+      ['he', /מקום המייסדים שלכם שמור.*51.*139.*229.*612.*2,388.*שיחת ההקמה בחינם.*כתובת המייל/],
     ] as const) {
       await i18n.changeLanguage(language);
       const { container, unmount } = show(<TrialPriceNote />);
@@ -165,7 +166,7 @@ describe('plan page', () => {
     expect(await screen.findByText('Founder price')).toBeInTheDocument();
     expect(container.textContent).toMatch(/₪51.*₪612.*₪2,388/);
     fireEvent.click(screen.getByRole('button', { name: 'Monthly' }));
-    expect(container.textContent).toMatch(/₪51.*for your first 3 months.*never more than the normal price, ₪229/);
+    expect(container.textContent).toMatch(/₪51.*for your first 3 months.*Then ₪139 a month for 3 months, then the normal price, ₪229 a month/);
     expect(container.textContent).not.toMatch(/₪149|₪1,788/);
     fireEvent.click(screen.getByRole('button', { name: /^Pay ₪51(\.00)?$/ }));
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { interval: 'month', with_setup: false, help_parts: [] } }));
@@ -221,7 +222,8 @@ describe('trial-ending email', () => {
         price: { ownOverride: null, joining: { lastDay: '2026-12-29', monthlyAgorot: 5_100, yearAgorot: 61_200 }, offer: OFFER },
       });
       expect(html).toMatch(/51[^\d].*3.*229.*612/);
-      expect(html).toMatch(/never more than the normal price|לא יותר מהמחיר הרגיל/);
+      // founder-price-transparent: the soft step, then the normal monthly and yearly prices.
+      expect(html).toMatch(/139.*229.*612.*2,388/);
       expect(html).not.toMatch(/149|1,788/);
     }
   });
@@ -415,14 +417,14 @@ describe('Platform → Billing', () => {
 describe('the invitation email', () => {
   it('is marked as an advertisement, in both languages, with the price, the code, the link and a way to stop', () => {
     const email = buildFounderInvitation({
-      code: 'FOUNDER-7K2M9Q', monthlyAgorot: 5_100, freeCall: true, lastDay: '2027-01-14',
+      code: 'FOUNDER-7K2M9Q', monthlyAgorot: 5_100, step: { step_agorot: 13_900, step_months: 3 }, freeCall: true, lastDay: '2027-01-14',
       signUpUrl: founderLink('https://app.example.test/', 'FOUNDER-7K2M9Q'), senderDetails: 'OpalSwift, 1 Example St', unsubscribeUrl: 'https://hq.example.test/unsubscribe/x',
     });
     expect(email.subject).toMatch(/^פרסומת: Your founder place at OpalSwift \| מקום המייסדים שלכם/);
     for (const body of [email.html, email.text]) {
       expect(body).toMatch(/You have a founder place at OpalSwift/);
       expect(body).toMatch(/יש לכם מקום מייסדים ב־OpalSwift/);
-      expect(body).toMatch(/₪51.*never more than the normal price, ₪229.*₪612/);
+      expect(body).toMatch(/₪51.*then ₪139 a month for 3 months, then the normal price, ₪229.*₪612.*then the normal ₪2,388 a year/);
       expect(body).toContain('FOUNDER-7K2M9Q');
       expect(body).toContain('https://app.example.test/create-studio?offer=FOUNDER-7K2M9Q');
       expect(body.split('https://hq.example.test/unsubscribe/x').length).toBeGreaterThan(2);

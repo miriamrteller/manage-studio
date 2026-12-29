@@ -641,7 +641,7 @@
         "founder": {
             "subject": "Your founder place at OpalSwift",
             "title": "You have a founder place at OpalSwift",
-            "price": "{price} a month for your first 3 months. About two weeks before they end, we email you your price from then on: never more than the normal price, {normal} a month. Or {year} for your whole first year, paid in one go.",
+            "price": "{price} a month for your first 3 months, then {step} a month for {stepMonths}, then the normal price, {normal} a month. Or {year} for your whole first year, paid in one go, then the normal {yearNormal} a year.",
             "call": "A free 20-minute set-up call.",
             "code": "Your code",
             "use_by": "Use it by {day}, with this email address. No card is needed to start.",
@@ -665,7 +665,7 @@
             "bookings_pause_1": "Hello, {name}'s free trial of OpalSwift ended on {end}.",
             "bookings_pause_2": "From {close}, your clients can't book online until you choose a plan. Nothing has been deleted, and links to pay money already owed keep working.",
             "button": "Choose a plan",
-            "before_2_private_year": "To keep going, choose the plan: {price} a month for your first 3 months, then never more than the normal price, {monthly} a month (we email you that price about two weeks ahead); or {founding} for the whole first year, paid at once, then {yearTotal} a year."
+            "before_2_private_year": "To keep going, choose the plan: {price} a month for your first 3 months, then {step} a month for {stepMonths}, then the normal price, {monthly} a month; or {founding} for the whole first year, paid at once, then the normal {yearTotal} a year."
         },
         "declined": {
             "subject": "We couldn't charge your card for your OpalSwift plan",
@@ -686,6 +686,23 @@
             "subject": "Your OpalSwift starting price ends on {date}",
             "line": "Hello, {studio}'s first 3 months at the starting price end on {date}. From then, the plan is the normal price, {amount} a month{card}.",
             "cancel": "If you're staying, there's nothing to do. To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before {date}."
+        },
+        "founder_next": {
+            "subject": "Your OpalSwift price from {date}",
+            "thanks": "Hello, thank you for being one of OpalSwift's first studios. {studio}'s price of {current} a month ends on {date}.",
+            "step": "From then, you'll pay {amount} a month{card} for {months}. From {normal_on}, it's the normal price, {normal} a month.",
+            "step_ask": "From then, you'll pay {amount} a month{card} for {months}. Before that ends, we'll email you your price from then on, at least two weeks ahead. It's never more than the normal price, {normal} a month.",
+            "normal": "From then, it's the normal price, {normal} a month{card}.",
+            "cancel": "If you're staying, there's nothing to do. To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before {date}.",
+            "months_one": "1 month",
+            "months_other": "{count} months"
+        },
+        "founder_owner": {
+            "subject": "Choose {studio}'s next OpalSwift price",
+            "line": "{studio}'s founder price, {current} a month, ends on {date}. We'll email them their next price on {tell_on}.",
+            "ready": "If you don't choose by then, they get the soft step: {amount} a month for {months}, then {normal}.",
+            "use": "Use this price",
+            "other": "Choose another"
         }
     },
     "waiver_reminder": {

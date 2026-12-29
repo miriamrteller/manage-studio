@@ -10,6 +10,7 @@ import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parse
 import { friendlyError } from '@/lib/userError';
 import { FounderPlaces } from '@/features/platform/components/FounderPlaces';
 import { SetupCallSettings } from '@/features/platform/components/SetupCallSettings';
+import { FounderPrices } from '@/features/platform/components/FounderPrices';
 import { PLATFORM_PRICES_LIVE } from '@shared/platformPlan';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -33,6 +34,7 @@ export function PlatformBilling() {
       <ChildPackage />
       <SetupCallSettings />
       <FounderPlaces />
+      <FounderPrices />
       <StudiosBilling />
     </div>
   );

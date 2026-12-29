@@ -5732,6 +5732,8 @@ export type Database = {
           invited_at: string | null
           last_day: string
           monthly_agorot: number
+          step_agorot: number | null
+          step_months: number | null
         }
         Insert: {
           code: string
@@ -5743,6 +5745,8 @@ export type Database = {
           invited_at?: string | null
           last_day: string
           monthly_agorot: number
+          step_agorot?: number | null
+          step_months?: number | null
         }
         Update: {
           code?: string
@@ -5754,6 +5758,8 @@ export type Database = {
           invited_at?: string | null
           last_day?: string
           monthly_agorot?: number
+          step_agorot?: number | null
+          step_months?: number | null
         }
         Relationships: [
           {
@@ -5770,18 +5776,24 @@ export type Database = {
           monthly_agorot: number
           places: number
           singleton: boolean
+          step_agorot: number | null
+          step_months: number | null
           updated_at: string
         }
         Insert: {
           monthly_agorot: number
           places: number
           singleton?: boolean
+          step_agorot?: number | null
+          step_months?: number | null
           updated_at?: string
         }
         Update: {
           monthly_agorot?: number
           places?: number
           singleton?: boolean
+          step_agorot?: number | null
+          step_months?: number | null
           updated_at?: string
         }
         Relationships: []
@@ -7097,16 +7109,26 @@ export type Database = {
           created_at: string
           failed_attempts: number
           founder: boolean
+          founder_price_ask: boolean
           free_until: string | null
           help_parts: string[]
           joining_price_until: string | null
           last_failed_at: string | null
           monthly_amount_agorot: number | null
           next_charge_on: string | null
+          next_price_agorot: number | null
+          next_price_ask: boolean
+          next_price_months: number | null
+          next_price_resend: boolean
+          next_price_set: boolean
+          next_price_told_for: string | null
+          owner_asked_for: string | null
           paid_through: string | null
           pending_interval: string | null
           renewal_reminder_for: string | null
           setup_included: boolean
+          shown_step_agorot: number | null
+          shown_step_months: number | null
           tenant_id: string
           updated_at: string
         }
@@ -7120,16 +7142,26 @@ export type Database = {
           created_at?: string
           failed_attempts?: number
           founder?: boolean
+          founder_price_ask?: boolean
           free_until?: string | null
           help_parts?: string[]
           joining_price_until?: string | null
           last_failed_at?: string | null
           monthly_amount_agorot?: number | null
           next_charge_on?: string | null
+          next_price_agorot?: number | null
+          next_price_ask?: boolean
+          next_price_months?: number | null
+          next_price_resend?: boolean
+          next_price_set?: boolean
+          next_price_told_for?: string | null
+          owner_asked_for?: string | null
           paid_through?: string | null
           pending_interval?: string | null
           renewal_reminder_for?: string | null
           setup_included?: boolean
+          shown_step_agorot?: number | null
+          shown_step_months?: number | null
           tenant_id: string
           updated_at?: string
         }
@@ -7143,16 +7175,26 @@ export type Database = {
           created_at?: string
           failed_attempts?: number
           founder?: boolean
+          founder_price_ask?: boolean
           free_until?: string | null
           help_parts?: string[]
           joining_price_until?: string | null
           last_failed_at?: string | null
           monthly_amount_agorot?: number | null
           next_charge_on?: string | null
+          next_price_agorot?: number | null
+          next_price_ask?: boolean
+          next_price_months?: number | null
+          next_price_resend?: boolean
+          next_price_set?: boolean
+          next_price_told_for?: string | null
+          owner_asked_for?: string | null
           paid_through?: string | null
           pending_interval?: string | null
           renewal_reminder_for?: string | null
           setup_included?: boolean
+          shown_step_agorot?: number | null
+          shown_step_months?: number | null
           tenant_id?: string
           updated_at?: string
         }
@@ -10244,6 +10286,8 @@ export type Database = {
         Args: never
         Returns: {
           monthly_agorot: number
+          step_agorot: number
+          step_months: number
         }[]
       }
       my_setup_call: {
@@ -10451,6 +10495,29 @@ export type Database = {
           studio_name: string
         }[]
       }
+      platform_founder_prices: {
+        Args: never
+        Returns: {
+          chosen: boolean
+          ends_on: string
+          monthly_agorot: number
+          next_agorot: number
+          next_ask: boolean
+          next_months: number
+          shown_agorot: number
+          shown_months: number
+          studio: string
+          tenant_id: string
+          told: boolean
+        }[]
+      }
+      platform_founder_step: {
+        Args: never
+        Returns: {
+          step_agorot: number
+          step_months: number
+        }[]
+      }
       platform_set_feature_override: {
         Args: {
           p_enabled: boolean
@@ -10523,12 +10590,16 @@ export type Database = {
         Returns: {
           free_call: boolean
           monthly_agorot: number
+          step_agorot: number
+          step_months: number
         }[]
       }
       private_offer_for_studio: {
         Args: { p_tenant_id: string }
         Returns: {
           monthly_agorot: number
+          step_agorot: number
+          step_months: number
         }[]
       }
       provision_studio: {
@@ -10823,6 +10894,10 @@ export type Database = {
         Args: { p_monthly_agorot: number; p_places: number }
         Returns: undefined
       }
+      save_platform_founder_step: {
+        Args: { p_step_agorot: number; p_step_months: number }
+        Returns: undefined
+      }
       save_platform_setup_call: {
         Args: { p_offering_id: string }
         Returns: undefined
@@ -11054,6 +11129,15 @@ export type Database = {
       set_feature_optout: {
         Args: { p_feature_key: string; p_off: boolean; p_tenant_id: string }
         Returns: undefined
+      }
+      set_founder_next_price: {
+        Args: {
+          p_agorot: number
+          p_ask: boolean
+          p_months: number
+          p_tenant_id: string
+        }
+        Returns: string
       }
       set_imported_income_client: {
         Args: { p_income_id: string; p_person_id: string }

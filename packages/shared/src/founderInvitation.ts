@@ -3,7 +3,7 @@ import { formatCalendarDay, formatCurrency, localeFor } from './format.js';
 import { copyIn } from './i18n/copy.js';
 import { directionOf, SUPPORTED_LANGUAGES } from './i18n/languages.js';
 import { emailButtonHtml, emailColour, emailPageShell, escapeHtml, type BuiltEmail } from './leadShare.js';
-import { founderYearAgorot, PLAN_PRICE_AGOROT, PRIVATE_OFFER_PARAM } from './platformPlan.js';
+import { founderShownStep, founderYearAgorot, PLAN_PRICE_AGOROT, PRIVATE_OFFER_PARAM } from './platformPlan.js';
 import { OPALSWIFT_CONTACT_EMAIL } from './poweredBy.js';
 import { SELF_SERVE_PATH } from './selfServeSignup.js';
 
@@ -18,6 +18,8 @@ export type InvitationResult = 'sent' | 'no_consent' | 'ended' | 'failed';
 export interface FounderInvitationInput {
   code: string;
   monthlyAgorot: number;
+  /** The soft step this place was given with (platform_private_codes.step_*); null: the default step. */
+  step?: { step_agorot: number | null; step_months: number | null } | null;
   /** The place includes a free set-up call. */
   freeCall: boolean;
   /** yyyy-mm-dd: the last day the code can be used. */
@@ -36,6 +38,8 @@ export interface FounderInvitationInput {
  */
 export function buildFounderInvitation(input: FounderInvitationInput): BuiltEmail {
   const colour = emailColour(null);
+  // The whole path is shown (owner, 29 Dec 2026: "real price needs to be transparent").
+  const step = founderShownStep(input.step ?? null);
   const parts = SUPPORTED_LANGUAGES.map((lang) => {
     const t = copyIn(lang);
     const money = (agorot: number) => formatCurrency(agorot, 'ILS', lang);
@@ -43,8 +47,11 @@ export function buildFounderInvitation(input: FounderInvitationInput): BuiltEmai
     const points = [
       t('platform.founder.price', {
         price: money(input.monthlyAgorot),
+        step: money(step.agorot ?? PLAN_PRICE_AGOROT.month),
+        stepMonths: t('platform.founder_next.months', { count: Number(step.months) || 0 }),
         normal: money(PLAN_PRICE_AGOROT.month),
         year: money(founderYearAgorot(input.monthlyAgorot)),
+        yearNormal: money(PLAN_PRICE_AGOROT.year),
       }),
       ...(input.freeCall ? [t('platform.founder.call')] : []),
     ];
