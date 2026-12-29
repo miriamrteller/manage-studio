@@ -48,8 +48,8 @@ export interface ImportedIncomeRow {
   payment_id: string | null;
   /** The client the row is linked to (link_imported_income or the studio), if any. */
   person_id?: string | null;
-  /** That client's own email. */
-  person?: { email: string | null } | null;
+  /** That client's own email and name. */
+  person?: { email: string | null; name?: string | null } | null;
   /** How it was paid, chosen by the studio (save_imported_income_method). */
   studio_method?: string | null;
 }
@@ -75,7 +75,8 @@ export function planImportedReceipt(
   if (row.payment_id) return { ok: false, reason: "already_sent" };
   if (row.receipt_number || row.receipt_book) return { ok: false, reason: "has_old_receipt" };
   if (!(row.amount_minor > 0)) return { ok: false, reason: "not_positive" };
-  const name = row.payer_name?.trim();
+  // A row with no payer's name, joined to a client: the client's own name.
+  const name = row.payer_name?.trim() || row.person?.name?.trim();
   if (!name) return { ok: false, reason: "no_name" };
   const email = (overrides.email || row.person?.email || row.payer_email || "").trim().toLowerCase() || null;
   if (!email && needsEmail) return { ok: false, reason: "no_email" };
@@ -99,7 +100,7 @@ export function importedPaymentRow(input: {
   method: ManualPaymentMethod;
   currency: string;
   actorUserId: string;
-  /** False: made now, emailed only when the studio presses "Send receipt". */
+  /** False: made now, emailed to the client only when the studio presses "Send receipt". */
   sendAfterIssue?: boolean;
 }) {
   return {
@@ -126,7 +127,7 @@ export function importedPaymentRow(input: {
     created_by: input.actorUserId,
     approved_by: input.actorUserId,
     document_send_after_issue: input.sendAfterIssue ?? true,
-    // Made now, sent when the studio says: its own copy waits too.
-    document_copy_to_studio: input.sendAfterIssue ?? true,
+    // The studio's own copy never waits: it goes as soon as the receipt is made.
+    document_copy_to_studio: true,
   };
 }

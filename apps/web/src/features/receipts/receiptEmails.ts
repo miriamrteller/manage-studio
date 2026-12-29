@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { documentRouteFor } from '@shared/documentRoute';
+import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { supabase } from '@/lib/supabase';
 import { queryKeys } from '@/lib/queryKeys';
 import { useTenant } from '@/hooks/useTenant';
@@ -14,8 +14,9 @@ export interface ReceiptEmails {
   me: boolean;
 }
 
-/** The ticks on a payment being recorded, and whether this client can get the email at all. */
-export interface RecordedReceiptEmails extends ReceiptEmails {
+/** The tick on a payment being recorded (the studio always gets its own copy), and whether this client can get the email at all. */
+export interface RecordedReceiptEmails {
+  client: boolean;
   /** No email saved, or "No receipts or sign-in": the box is off for this payment, and not remembered as off. */
   clientCannot?: boolean;
 }
@@ -28,7 +29,6 @@ export function receiptEmailsBody(emails: RecordedReceiptEmails | undefined): Re
   if (!emails) return {};
   return {
     email_client: emails.client,
-    email_studio: emails.me,
     ...(emails.clientCannot ? { client_cannot_get_it: true } : {}),
   };
 }
@@ -41,10 +41,7 @@ export function clientCannotGetIt(client: (ReceiptClient & { typing?: boolean })
 }
 
 /** Whether a payment recorded by hand gets a receipt from the studio's invoicing service. */
-export function recordedPaymentGetsReceipt(invoicingProvider: string | null | undefined): boolean {
-  if (!invoicingProvider) return false;
-  return documentRouteFor({ invoicingProvider, paymentProvider: 'manual', documentKind: 'sale' }).route === 'queue';
-}
+export { receiptForManualPaymentPossible as recordedPaymentGetsReceipt } from '@shared/paymentReceipt';
 
 /** Where "Email to me" goes: the studio's own managers (resolveTenantAdminNotificationEmails on the server). */
 export function useStudioAddresses(): string[] {
@@ -107,8 +104,9 @@ function useReceiptClient(who: { personId?: string | null; engagementId?: string
 export interface RecordedPaymentEmails {
   /** False: this studio's recorded payments get no receipt, so there is nothing to choose. */
   shown: boolean;
-  value: ReceiptEmails;
-  set: (value: ReceiptEmails) => void;
+  /** "Email to client". */
+  value: boolean;
+  set: (value: boolean) => void;
   /** Null until who paid is known. */
   client: ReceiptClient | null;
   /** What to send with the payment; undefined when the boxes aren't shown. */
@@ -116,8 +114,8 @@ export interface RecordedPaymentEmails {
 }
 
 /**
- * The boxes on a payment being recorded: as the studio left them the last time (tenants.
- * receipt_email_client / receipt_email_studio, on any device), both ticked until it changes them.
+ * "Email to client" on a payment being recorded: as the studio left it the last time (tenants.
+ * receipt_email_client, on any device), ticked until it changes it.
  */
 export function useRecordedPaymentEmails(who: {
   personId?: string | null;
@@ -126,24 +124,23 @@ export function useRecordedPaymentEmails(who: {
   typedEmail?: string;
 }): RecordedPaymentEmails {
   const tenant = useTenant();
-  const shown = recordedPaymentGetsReceipt(tenant?.invoicing_provider);
+  const shown = receiptForManualPaymentPossible(tenant?.invoicing_provider);
   const last = useQuery({
     queryKey: queryKeys.receiptEmailsLast(tenant?.id),
     enabled: shown && !!tenant?.id,
-    queryFn: async (): Promise<ReceiptEmails> => {
+    queryFn: async (): Promise<boolean> => {
       const { data, error } = await supabase
         .from('tenants')
-        .select('receipt_email_client, receipt_email_studio')
+        .select('receipt_email_client')
         .eq('id', tenant!.id)
         .maybeSingle();
       if (error) throw error;
-      const row = data as { receipt_email_client?: boolean; receipt_email_studio?: boolean } | null;
-      return { client: row?.receipt_email_client !== false, me: row?.receipt_email_studio !== false };
+      return (data as { receipt_email_client?: boolean } | null)?.receipt_email_client !== false;
     },
   });
-  const [picked, setPicked] = useState<ReceiptEmails | null>(null);
+  const [picked, setPicked] = useState<boolean | null>(null);
   const known = useReceiptClient(who, shown);
   const client = who.typedEmail !== undefined ? { email: who.typedEmail.trim() || null, noReceipts: false } : known;
-  const value = picked ?? last.data ?? { client: true, me: true };
-  return { shown, value, set: setPicked, client, toSend: shown ? { ...value, ...(clientCannotGetIt(client) ? { clientCannot: true } : {}) } : undefined };
+  const value = picked ?? last.data ?? true;
+  return { shown, value, set: setPicked, client, toSend: shown ? { client: value, ...(clientCannotGetIt(client) ? { clientCannot: true } : {}) } : undefined };
 }

@@ -27,7 +27,7 @@ type RowResult = { income_id: string; ok: true; payment_id: string } | { income_
 
 const ROW_COLUMNS =
   "id, tenant_id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, studio_method, " +
-  "person:people!imported_income_person_id_fkey(email)";
+  "person:people!imported_income_person_id_fkey(email, name)";
 
 Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
   const options = handleOptions(req);

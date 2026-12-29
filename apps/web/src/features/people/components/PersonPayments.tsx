@@ -8,6 +8,7 @@ import { ShowMore } from '@/components/ui/show-more';
 import { useTenant } from '@/hooks/useTenant';
 import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
+import { ImportedPaymentReceipt } from '@/features/finance-admin/import/ImportedPaymentReceipt';
 import type { StudentImportedIncome, StudentPayment } from '@/features/students/hooks/useStudentDetail';
 import { newestPaymentFirst, type PaidRow } from '../lib/newestPayment';
 
@@ -24,12 +25,14 @@ type Row = PaidRow & { key: string } & (
  * studio's own sheet included.
  */
 export function PersonPayments({
+  client,
   payments,
   importedIncome,
   loading,
   failed,
   onRefunded,
 }: {
+  client: { id: string; email: string | null };
   payments: StudentPayment[];
   importedIncome: StudentImportedIncome[];
   loading: boolean;
@@ -42,6 +45,9 @@ export function PersonPayments({
   const locale = localeFor(i18n.language);
   const [refundingId, setRefundingId] = useState<string | null>(null);
 
+  // An imported payment whose receipt was made is also a payment here: shown once, as that payment.
+  const shownAsPayment = new Set(payments.map((p) => p.id));
+  const fromSheet = new Set(importedIncome.map((r) => r.payment_id).filter(Boolean));
   const rows = newestPaymentFirst<Row>([
     ...payments.map((payment) => ({
       key: `p:${payment.id}`,
@@ -49,7 +55,9 @@ export function PersonPayments({
       paidIn: payment.charge_type !== 'refund' && PAID_IN.has(payment.status),
       payment,
     })),
-    ...importedIncome.map((imported) => ({ key: `i:${imported.id}`, date: imported.income_date, paidIn: true, imported })),
+    ...importedIncome
+      .filter((r) => !r.payment_id || !shownAsPayment.has(r.payment_id))
+      .map((imported) => ({ key: `i:${imported.id}`, date: imported.income_date, paidIn: true, imported })),
   ]);
 
   const line = (amount: string, status: string, about: Array<string | null | undefined>, below?: ReactNode, paid = false) => (
@@ -77,6 +85,7 @@ export function PersonPayments({
       t(`finance.payment_status.${p.status}`, { defaultValue: p.status }),
       [
         p.description,
+        fromSheet.has(p.id) ? t('finance.payment_history.from_spreadsheet') : null,
         p.payment_method ? t(`finance.payment_method.${p.payment_method}`, { defaultValue: '' }) : null,
         p.paid_at ? formatDate(p.paid_at, locale, { month: 'short', timeZone: STUDIO_TIME_ZONE }) : null,
       ],
@@ -113,7 +122,7 @@ export function PersonPayments({
       formatCurrency(r.amount_minor, currencyOf(tenant?.currency), i18n.language),
       t('finance.payment_status.succeeded'),
       [r.job_name ?? r.description, t('finance.payment_history.from_spreadsheet'), formatCalendarDay(r.income_date, locale)],
-      undefined,
+      <ImportedPaymentReceipt row={r} client={client} onChanged={onRefunded} />,
       true,
     );
 
