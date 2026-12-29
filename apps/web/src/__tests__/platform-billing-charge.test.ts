@@ -224,7 +224,7 @@ describe('the charge', () => {
 });
 
 describe('the joining price (owner, 26 Dec 2026)', () => {
-  it('charges the joining price for its 12 months, monthly only', async () => {
+  it('charges the joining price for its 3 months, monthly only', async () => {
     const { client, sub } = seed({ sub: { monthly_amount_agorot: 9_900, joining_price_until: '2027-06-01', billing_interval: 'month', pending_interval: 'year' } });
     const api = new MockTakbullApi();
     await runPlatformBilling(client as never, {}, { api, now: () => NOW });
