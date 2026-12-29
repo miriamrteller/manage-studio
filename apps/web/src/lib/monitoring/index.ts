@@ -10,6 +10,7 @@
 import { prepareScreenshot } from '@/lib/paymentScreenshot';
 import type * as SentryNS from './sdk';
 import { resolveTenantSite } from '../resolveTenantSubdomain';
+import { isLiveSupabaseUrl } from '@shared/supabaseProjects';
 import type { ErrorEvent } from '@sentry/react';
 import { scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } from './scrub';
 
@@ -34,6 +35,8 @@ function environment(): string {
   const explicit = import.meta.env.VITE_SENTRY_ENVIRONMENT as string | undefined;
   if (explicit) return explicit;
   if (import.meta.env.DEV) return 'development';
+  // A build that talks to another Supabase project (dev) is never production, whatever its host (#283).
+  if (!isLiveSupabaseUrl(import.meta.env.VITE_SUPABASE_URL as string | undefined)) return 'development';
   const root = import.meta.env.VITE_APP_ROOT_DOMAIN as string | undefined;
   if (root && window.location.hostname.endsWith(root)) return 'production';
   // A studio's custom domain (e.g. app.creativeballetacademy.com) is production too.
