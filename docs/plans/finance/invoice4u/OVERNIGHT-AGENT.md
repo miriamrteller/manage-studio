@@ -23,7 +23,7 @@ Commit **once per stage** on this branch (message: `feat(invoice4u): stage UN â€
 
 ## Required reading (in order)
 
-1. `.instructions.md`
+1. `CLAUDE.md`
 2. `docs/plans/finance/invoice4u/00-overview.md`
 3. `docs/plans/finance/invoice4u/PLAN-READINESS.md`
 4. `docs/plans/finance/invoice4u/GAP-ANALYSIS.md`
