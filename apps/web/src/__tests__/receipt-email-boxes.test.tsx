@@ -99,7 +99,7 @@ describe('recording a payment', () => {
 
   it.each([
     [{ email: null, no_receipts_or_sign_in: false }, 'no email saved yet'],
-    [{ email: 'dana@example.com', no_receipts_or_sign_in: true }, 'gets no receipts'],
+    [{ email: 'dana@example.com', no_receipts_or_sign_in: true }, "isn't sent receipts"],
   ])('a client who can’t be emailed: the box is off and says why, and isn’t remembered as off (%o)', async (person, why) => {
     db.person = person;
     record();

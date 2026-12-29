@@ -8,7 +8,7 @@ import { clientCannotGetIt, useStudioAddresses, type ReceiptClient, type Recorde
 
 /**
  * "Email to client" and "Email to me" (owner, 29 Dec 2026), each with the address it goes to.
- * A client with no email, or with "No receipts or sign-in", can't be ticked, and the box says why.
+ * A client with no email, or with "No receipts sent, and no sign-in", can't be ticked, and the box says why.
  */
 export function ReceiptEmailBoxes({
   value,

@@ -17,6 +17,7 @@ import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { currencyOf } from '@shared/currency';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { useRecordRequestKey } from '../hooks/useRecordRequestKey';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaidAmountChoice, paidAmountMinor, type PaidMode } from './PaidAmountChoice';
@@ -132,6 +133,9 @@ export function RecordPaymentModal({
     },
   });
 
+  // One press of Save records one payment: the same key until the form says something else.
+  const once = useRecordRequestKey({ engagementId, method, note, reference, amountMinor });
+
   const mutation = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.functions.invoke('record-payment', {
@@ -144,6 +148,7 @@ export function RecordPaymentModal({
           // Only an untick is sent: the server's default is to confirm.
           ...(sendConfirmation ? {} : { send_confirmation: false }),
           ...receiptEmailsBody(emails.toSend),
+          request_key: once.key,
         },
       });
       if (error) throw error;
@@ -152,6 +157,7 @@ export function RecordPaymentModal({
     },
     onSuccess: (data) => {
       kept.done();
+      once.markRecorded();
       const done =
         monthly && data.period
           ? t('finance.record_payment.monthly_success', { month: formatPeriod(data.period, i18n.language) })
@@ -235,17 +241,31 @@ export function RecordPaymentModal({
           {message}
         </p>
       )}
-      <Button
-        type="button"
-        variant="primary"
-        disabled={mutation.isPending || amountMinor == null}
-        isLoading={mutation.isPending}
-        onClick={() => mutation.mutate()}
-      >
-        {confirming
-          ? t('finance.record_payment.confirm_submit')
-          : t('finance.record_payment.submit', { defaultValue: 'Record payment' })}
-      </Button>
+      {once.recorded ? (
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            once.recordAnother();
+            emails.setComment(null); // the next payment starts with its own comment, never the last one's
+            setMessage(null);
+          }}
+        >
+          {t('finance.record_payment.record_another')}
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="primary"
+          disabled={once.saving || mutation.isPending || amountMinor == null}
+          isLoading={once.saving || mutation.isPending}
+          onClick={() => once.press(() => mutation.mutateAsync())}
+        >
+          {confirming
+            ? t('finance.record_payment.confirm_submit')
+            : t('finance.record_payment.submit', { defaultValue: 'Record payment' })}
+        </Button>
+      )}
     </div>
   );
 }

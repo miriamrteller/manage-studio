@@ -31,7 +31,7 @@ export interface ReceiptPayment extends ReceiptPaymentFacts {
     id: string;
     name: string | null;
     email: string | null;
-    /** "No receipts or sign-in for this client": made and opened, never sent. */
+    /** "No receipts sent, and no sign-in, for this client": made and opened, never sent. */
     no_receipts_or_sign_in?: boolean;
     /** This client's own choice for receipt emails: null = Receipt settings. */
     receipt_email_client?: boolean | null;

@@ -36,7 +36,7 @@ export function PersonPayments({
   onRefunded,
 }: {
   client: { id: string; email: string | null };
-  /** Whose "No receipts or sign-in" tick it is, and whether it is on. */
+  /** Whose "No receipts sent, and no sign-in" tick it is, and whether it is on. */
   noReceipts: { personId: string; on: boolean };
   payments: StudentPayment[];
   importedIncome: StudentImportedIncome[];

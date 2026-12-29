@@ -27,7 +27,7 @@ export interface ReceiptEmails {
 /** The tick on a payment being recorded (the studio always gets its own copy), and whether this client can get the email at all. */
 export interface RecordedReceiptEmails {
   client: boolean;
-  /** No email saved, or "No receipts or sign-in": the box is off for this payment, and not remembered as off. */
+  /** No email saved, or "No receipts sent, and no sign-in": the box is off for this payment, and not remembered as off. */
   clientCannot?: boolean;
   /** "Make it now" (true) or "Make it later" (false). Left out: the choice wasn't shown, made now as before. */
   makeNow?: boolean;
@@ -101,7 +101,7 @@ export function useStudioAddresses(): string[] {
 export interface ReceiptClient {
   /** Null: none is saved. */
   email: string | null;
-  /** "No receipts or sign-in for this client". */
+  /** "No receipts sent, and no sign-in, for this client". */
   noReceipts: boolean;
 }
 

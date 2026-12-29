@@ -39,7 +39,7 @@ export function useReceiptBoxOn(): boolean {
  * and Send receipt sends that same one by email or WhatsApp, as often as needed. A payment never
  * gets a second receipt. The words follow what was issued: receipt, invoice, or document.
  * Send shows two boxes, "Email to client" (unticked for a payment from the studio's sheet) and "Email to me". An email typed here saves itself on the
- * client. A client with "No receipts or sign-in" is never sent one; the studio can still email it to itself.
+ * client. A client with "No receipts sent, and no sign-in" is never sent one; the studio can still email it to itself.
  * Same box on the client page, Finance > Payments, projects and Finance > Import.
  */
 export function PaymentReceiptBox({
