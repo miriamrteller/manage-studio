@@ -12,6 +12,8 @@ import {
   type MyStudioSubscription,
 } from '@/services/platformPlan';
 import { Link } from 'react-router-dom';
+import { CardAccountPlanEnd } from '@/features/card-payments/CardAccountPlanEnd';
+import { useCardPayments } from '@/features/card-payments/useCardPayments';
 import { HelpChoice, HelpPartsLater, type HelpChoiceValue } from '@/features/settings/components/PlatformHelpChoice';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { useTenant } from '@/hooks/useTenant';
@@ -275,7 +277,17 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
   const refresh = () => qc.invalidateQueries({ queryKey: queryKeys.myStudioSubscription(tenant?.id) });
   const onError = (err: Error) => setError(friendlyError(err, t));
 
-  const cancel = useMutation({ mutationFn: setPlanCancelled, onSuccess: refresh, onError });
+  // A card account OpalSwift pays for: cancelling first says what happens to it.
+  const cards = useCardPayments();
+  const [askingToCancel, setAskingToCancel] = useState(false);
+  const cancel = useMutation({
+    mutationFn: setPlanCancelled,
+    onSuccess: async () => {
+      setAskingToCancel(false);
+      await refresh();
+    },
+    onError,
+  });
   const switchPlan = useMutation({ mutationFn: setPlanInterval, onSuccess: refresh, onError });
   const changeCard = useMutation({
     mutationFn: async () => {
@@ -417,6 +429,17 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
       </div>
 
       <div className="border-t border-gray-200 pt-3">
+        {askingToCancel && !cancelled ? (
+          <CardAccountPlanEnd
+            day={nextDay ?? f.day(nextChargeDay)}
+            busy={cancel.isPending}
+            onKeep={() => setAskingToCancel(false)}
+            onCancelPlan={() => {
+              setError(null);
+              cancel.mutate(true);
+            }}
+          />
+        ) : (
         <Button
           type="button"
           variant={cancelled ? 'primary' : 'outline'}
@@ -424,11 +447,13 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
           isLoading={cancel.isPending}
           onClick={() => {
             setError(null);
-            cancel.mutate(!cancelled);
+            if (!cancelled && cards.accountOpen) setAskingToCancel(true);
+            else cancel.mutate(!cancelled);
           }}
         >
           {cancelled ? t('settings.platform_plan.keep') : t('settings.platform_plan.cancel')}
         </Button>
+        )}
       </div>
     </>
   );

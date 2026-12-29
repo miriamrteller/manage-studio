@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CHOICE_LEGEND } from '@/features/settings/components/choiceStyles';
 import { PoweredByTakbull } from './PoweredByTakbull';
@@ -7,7 +8,16 @@ import { PoweredByTakbull } from './PoweredByTakbull';
  * included (a label, not a tick), and one tick asks for card payments too. The tick only
  * remembers the wish: the card account's details are filled in once the studio exists.
  */
-export function CardPaymentsWayChoice({ wantsCards, onChange }: { wantsCards: boolean; onChange: (wants: boolean) => void }) {
+export function CardPaymentsWayChoice({
+  wantsCards,
+  onChange,
+  children,
+}: {
+  wantsCards: boolean;
+  onChange: (wants: boolean) => void;
+  /** Asked between the ways to pay and the closing note (the invoicing question). */
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
     <fieldset className="space-y-3">
@@ -31,6 +41,7 @@ export function CardPaymentsWayChoice({ wantsCards, onChange }: { wantsCards: bo
         <span className="min-w-0">{t('card_payments.want_cards')}</span>
       </label>
       <p id="ss-cards-hint" className="-mt-1 ps-12 text-sm text-muted-foreground">{t('card_payments.want_cards_hint')}</p>
+      {children}
       <p className="text-sm text-muted-foreground">{t('card_payments.needs_registered')}</p>
       <PoweredByTakbull />
     </fieldset>
