@@ -7,6 +7,7 @@ import { formatCurrency, localeFor } from '@shared/format';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payByText } from '@/features/jobs/lib/payDirectLabel';
 import { PayDirectService } from './payDirectService';
+import { useStudioPayDirectWays } from './useStudioPayWays';
 import { currencyOf } from '@shared/currency';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -21,6 +22,7 @@ export function PaymentScreenshots() {
   const { t, i18n } = useTranslation();
   const id = useId();
   const list = useQuery({ queryKey: queryKeys.clientPaymentProofs(), queryFn: () => PayDirectService.listProofs(30) });
+  const studioWays = useStudioPayDirectWays();
   const rows = list.data ?? [];
   if (rows.length === 0) return null;
   const locale = localeFor(i18n.language);
@@ -40,7 +42,7 @@ export function PaymentScreenshots() {
               <p className="text-muted-foreground">
                 {[
                   r.what,
-                  r.pay_method ? payByText(t, r.pay_method) : null,
+                  r.pay_method ? payByText(t, r.pay_method, studioWays) : null,
                   formatDueDate(r.proof_sent_at ?? r.updated_at, i18n.language),
                 ].filter(Boolean).join(' · ')}
               </p>

@@ -22,7 +22,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useStudentDetail } from '../hooks/useStudentDetail';
 import { AdminEnrolStudentModal } from '@/features/enrolment/components/AdminEnrolStudentModal';
 import { resolveGuardianEmail } from '@/features/enrolment/lib/resolveGuardianEmail';
-import { formatPersonAgeLabel, formatPersonDateOfBirthDisplay } from '@/lib/personAge';
+import { formatPersonAgeLabel, formatPersonBirthday, formatPersonDateOfBirthDisplay } from '@/lib/personAge';
 import { EnrolmentRowActions, canCancelActiveEnrolment, canShowCancelEnrolment } from './EnrolmentRowActions';
 import { AgeReviewAdminPanel } from './AgeReviewAdminPanel';
 import { CancelEnrolmentDialog } from './CancelEnrolmentDialog';
@@ -105,6 +105,7 @@ export function StudentSlideOver({
   const cameFromReleased = useIsReleased()('came_from');
   const ownColumnsReleased = useIsReleased()('own_columns');
   const importUndoReleased = useIsReleased()('client_import_undo');
+  const birthdayShown = useIsReleased()('birthday_every_studio');
   const { jobs, isLoading: jobsLoading, error: jobsError } = useJobs({ enabled: modes.projects });
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
@@ -566,6 +567,13 @@ export function StudentSlideOver({
                         <div>
                           <dt className="text-gray-500">{t('pages.people.email_label')}</dt>
                           <dd className="[overflow-wrap:anywhere]">{person.email}</dd>
+                        </div>
+                      )}
+                      {/* Class studios see the age by the name; every other studio sees the birthday here. */}
+                      {birthdayShown && !modes.classes && person.date_of_birth && (
+                        <div>
+                          <dt className="text-gray-500">{t('pages.people.birthday_label')}</dt>
+                          <dd>{formatPersonBirthday(person.date_of_birth, i18n.language)}</dd>
                         </div>
                       )}
                       {person.emergency_contact_name && (

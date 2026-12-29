@@ -7,13 +7,18 @@ import { amountInputFromMinor } from './money.js';
 /**
  * Recorded by hand with "Record a payment" or from an imported sheet. Bit / PayBox is one way.
  * PayPal (27 Dec 2026): offered where the studio has PayPal switched on (Settings › Online payments).
+ * 'other' (29 Dec 2026): one of the studio's own ways (Zelle, Venmo …), recorded with the way's
+ * name in payments.payment_method_name. Offered only for the studio's own ways that are on.
  */
-export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit', 'paypal'];
+export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit', 'paypal', 'other'];
 /**
  * Every value payments.payment_method may hold, the same list as the database check
  * (payments_payment_method_check). Everything that reads a stored payment uses this list.
  */
-export const PAYMENT_METHODS = ['card', ...MANUAL_PAYMENT_METHODS, 'other'];
+export const PAYMENT_METHODS = ['card', ...MANUAL_PAYMENT_METHODS];
+export function isPaymentMethod(value) {
+    return typeof value === 'string' && PAYMENT_METHODS.includes(value);
+}
 export function isManualPaymentMethod(value) {
     return MANUAL_PAYMENT_METHODS.includes(value ?? '');
 }
@@ -31,6 +36,10 @@ export function manualPaymentMethodFromText(value) {
     if (/\b(bank|transfer|wire)\b|העברה|בנק/.test(text))
         return 'bank_transfer';
     return null;
+}
+/** Pure: the request fields for a recorded method. */
+export function recordMethodBody(method) {
+    return isOwnWayMethod(method) ? { method: 'other', own_way: method.slice(4) } : { method };
 }
 /** The PayPal reference a studio may add when it records a PayPal payment, like the database check. */
 export const PAYER_REFERENCE_MAX = 100;
@@ -50,11 +59,38 @@ export function payerReferenceFor(method, raw) {
  * PayPal (owner yes, 24 Dec 2026): the studio's own PayPal.Me link, opened with the amount.
  */
 export const PAY_DIRECT_METHODS = ['bit', 'paypal', 'bank', 'cash', 'cheque'];
+export const OWN_WAY_ID_PATTERN = /^[a-z0-9]{1,12}$/;
+export const OWN_WAYS_MAX = 5;
+export const OWN_WAY_NAME_MAX = 40;
+export function isOwnWayMethod(value) {
+    return typeof value === 'string' && value.startsWith('own:') && OWN_WAY_ID_PATTERN.test(value.slice(4));
+}
+export function ownWayMethod(id) {
+    return `own:${id}`;
+}
 export function isPayDirectMethod(value) {
-    return typeof value === 'string' && PAY_DIRECT_METHODS.includes(value);
+    return (typeof value === 'string' && PAY_DIRECT_METHODS.includes(value)) || isOwnWayMethod(value);
 }
 /** Bit, PayPal and bank transfer ask for a payment screenshot; cash and cheque just confirm. */
 export const PROOF_METHODS = ['bit', 'paypal', 'bank'];
+/**
+ * Pure: does this way ask for a payment screenshot? Bit, PayPal and bank transfer always do;
+ * a studio's own way does when the studio ticked "Ask for a payment screenshot". The one rule
+ * for every page, Edge Function and reminder.
+ */
+export function methodAsksForProof(method, ways) {
+    if (!method)
+        return false;
+    if (isOwnWayMethod(method))
+        return ways?.find((w) => w.method === method)?.proof === true;
+    return PROOF_METHODS.includes(method);
+}
+/** Pure: the name a studio gave its own way ("Zelle"), from the ways on offer; null for the others. */
+export function ownWayName(method, ways) {
+    if (!isOwnWayMethod(method))
+        return null;
+    return ways?.find((w) => w.method === method)?.name ?? null;
+}
 export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
 /**
  * Payment screenshots are shrunk in the browser before they are sent (owner, 24 Dec 2026:
@@ -72,6 +108,49 @@ export const PROOF_KEEP_BELOW_BYTES = 1500000;
 export const PROOF_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 export function isProofImageType(type) {
     return PROOF_IMAGE_TYPES.includes(type);
+}
+/** Pure: one line of plain text, no control characters, at most `max` long. */
+function oneLine(raw, max) {
+    if (typeof raw !== 'string')
+        return null;
+    // eslint-disable-next-line no-control-regex
+    const text = raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return text ? text.slice(0, max).trim() : null;
+}
+/** Pure: an own way's name as kept and shown ("Zelle"), else null. */
+export function ownWayNameText(raw) {
+    return oneLine(raw, OWN_WAY_NAME_MAX);
+}
+/**
+ * Pure: the studio's own ways from the stored value, safe to show: at most OWN_WAYS_MAX, each
+ * with a valid id and a name, ids unique. Anything else is left out.
+ */
+export function cleanOwnWays(raw) {
+    if (!Array.isArray(raw))
+        return [];
+    const seen = new Set();
+    const ways = [];
+    for (const item of raw) {
+        if (!item || typeof item !== 'object')
+            continue;
+        const r = item;
+        const id = typeof r.id === 'string' && OWN_WAY_ID_PATTERN.test(r.id) ? r.id : null;
+        const name = ownWayNameText(r.name);
+        if (!id || !name || seen.has(id))
+            continue;
+        seen.add(id);
+        ways.push({ id, name, details: cleanDetails(r.details), proof: r.proof === true });
+        if (ways.length >= OWN_WAYS_MAX)
+            break;
+    }
+    return ways;
+}
+/** Pure: a new id for an own way, not used by the others ("w1", "w2" …). */
+export function newOwnWayId(taken) {
+    const ids = new Set(taken.map((w) => w.id));
+    for (let n = 1;; n++)
+        if (!ids.has(`w${n}`))
+            return `w${n}`;
 }
 export const BIT_PHONE_MAX = 30;
 /** Bank details and cash / cheque instructions, like the database check. */
@@ -143,7 +222,7 @@ export function cleanDetails(raw) {
     return text || null;
 }
 /** The tenant_pay_ways columns the app and the Edge Functions read, in one place. */
-export const PAY_WAYS_COLUMNS = 'accepts_bit, bit_phone, accepts_paypal, paypal_me, accepts_bank, bank_details, accepts_cash, cash_instructions, accepts_cheque, cheque_instructions';
+export const PAY_WAYS_COLUMNS = 'accepts_bit, bit_phone, accepts_paypal, paypal_me, accepts_bank, bank_details, accepts_cash, cash_instructions, accepts_cheque, cheque_instructions, accepts_own, own_ways';
 /** Pure: the ways clients see, from the studio's settings row; null when none is on. */
 export function payDirectFromSettings(row) {
     if (!row)
@@ -162,9 +241,14 @@ export function payDirectFromSettings(row) {
         ways.push({ method: 'cash', details: cleanDetails(row.cash_instructions) });
     if (row.accepts_cheque === true)
         ways.push({ method: 'cheque', details: cleanDetails(row.cheque_instructions) });
+    if (row.accepts_own === true) {
+        for (const own of cleanOwnWays(row.own_ways)) {
+            ways.push({ method: ownWayMethod(own.id), details: own.details, name: own.name, proof: own.proof });
+        }
+    }
     return ways.length ? { ways } : null;
 }
-/** Pure: does any way on offer ask for a payment screenshot (Bit, PayPal, bank transfer)? */
+/** Pure: does any way on offer ask for a payment screenshot (Bit, PayPal, bank transfer, an own way with the tick)? */
 export function asksForProof(pay) {
-    return Boolean(pay?.ways.some((w) => PROOF_METHODS.includes(w.method)));
+    return Boolean(pay?.ways.some((w) => methodAsksForProof(w.method, pay.ways)));
 }

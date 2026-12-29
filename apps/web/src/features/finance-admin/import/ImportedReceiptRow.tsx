@@ -10,6 +10,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
 import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
+import { PersonName } from '@/features/people/components/PersonName';
 import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
 import { IncomeClientSelect } from './IncomeClientSelect';
@@ -76,7 +77,6 @@ export function ImportedReceiptRow({
   const method = importedRowMethod(row);
   const [email, setEmail] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
-  const [confirming, setConfirming] = useState(false);
   const { startWith } = useReceiptCommentStart();
   const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
 
@@ -134,7 +134,7 @@ export function ImportedReceiptRow({
         )}
         <div className="min-w-[8rem] flex-1">
           <p className="font-medium" dir="auto">
-            {row.payer_name ?? t('finance.import.receipts.no_name')} {badge}
+            <PersonName personId={row.person_id}>{row.payer_name ?? t('finance.import.receipts.no_name')}</PersonName> {badge}
           </p>
           <p className="text-gray-600" dir="auto">
             {facts}
@@ -145,22 +145,12 @@ export function ImportedReceiptRow({
             </p>
           )}
         </div>
-        {!receiptsOff &&
-          (confirming && ready ? (
-            // The details are all on the row: the second press, named for what it does, makes it.
-            <span className="inline-flex flex-wrap gap-2" data-testid="make-receipt-confirm">
-              <Button type="button" variant="primary" size="sm" disabled={busy} isLoading={making} onClick={onMake}>
-                {t('finance.receipt_box.make_confirm')}
-              </Button>
-              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setConfirming(false)}>
-                {t('finance.receipt_box.cancel')}
-              </Button>
-            </span>
-          ) : (
-            <Button type="button" variant="outline" size="sm" disabled={!ready || busy} onClick={() => setConfirming(true)}>
-              {t('finance.receipt_box.make')}
-            </Button>
-          ))}
+        {!receiptsOff && (
+          // One press makes it, and sends nothing (owner, 29 Dec 2026).
+          <Button type="button" variant="outline" size="sm" disabled={!ready || busy} isLoading={making} onClick={onMake}>
+            {t('finance.receipt_box.make')}
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_2fr]">
@@ -179,7 +169,8 @@ export function ImportedReceiptRow({
             {!shownMethod && (
               <option value="">{t('finance.import.receipts.method_choose', { value: row.payment_method ?? '' })}</option>
             )}
-            {MANUAL_PAYMENT_METHODS.map((m) => (
+            {/* 'other' is one of the studio's own ways, chosen by name in Record a payment. */}
+            {MANUAL_PAYMENT_METHODS.filter((m) => m !== 'other').map((m) => (
               <option key={m} value={m}>
                 {t(`finance.import.receipts.methods.${m}`)}
               </option>

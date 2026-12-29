@@ -1,6 +1,6 @@
 import type { RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import type { RecordMethod } from '@shared/paymentMethods';
 import { useTenant } from '@/hooks/useTenant';
 import {
   JobPaymentService,
@@ -62,7 +62,7 @@ export function useJobPaymentRequests(engagementId: string | undefined) {
   });
 
   const recordManualPayment = useMutation({
-    mutationFn: (params: { id: string; method: ManualPaymentMethod; note?: string; sendConfirmation?: boolean; amountMinor?: number; reference?: string; emails?: RecordedReceiptEmails }) =>
+    mutationFn: (params: { id: string; method: RecordMethod; note?: string; sendConfirmation?: boolean; amountMinor?: number; reference?: string; emails?: RecordedReceiptEmails }) =>
       JobPaymentService.recordManualPayment(params.id, params.method, params.note, params.sendConfirmation, params.amountMinor, params.reference, params.emails),
     onSuccess: invalidate,
   });

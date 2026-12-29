@@ -55,12 +55,7 @@ const show = (rows: StudentImportedIncome[], { email = 'dana@example.com' as str
   );
 };
 const made = () => h.calls.filter(([name]) => name === 'send-imported-receipts');
-/** Make receipt opens its panel; "Make the receipt" in it makes it (owner, 29 Dec 2026: two presses). */
-const makeButton = () => {
-  const first = screen.queryByRole('button', { name: 'Make receipt' });
-  if (first) fireEvent.click(first);
-  return screen.getByRole('button', { name: 'Make the receipt' });
-};
+const makeButton = () => screen.getByRole('button', { name: 'Make receipt' });
 
 beforeEach(async () => {
   h.calls = [];
@@ -72,9 +67,13 @@ beforeEach(async () => {
 });
 
 describe('an imported payment on the client’s page', () => {
-  it.each(['photographer', 'generic', 'beautician', 'dance'] as FakeTenantKind[])('%s: Make receipt makes it, and sends the client nothing', async (kind) => {
+  it.each(['photographer', 'generic', 'beautician', 'dance'] as FakeTenantKind[])('%s: one press on Make receipt makes it, once, and sends the client nothing', async (kind) => {
     show([imported()], { kind });
-    fireEvent.click(makeButton());
+    // The comment is there to check before the press.
+    expect(screen.getByRole('textbox', { name: 'Comment on the receipt' })).toHaveValue('Family');
+    const make = makeButton();
+    fireEvent.click(make);
+    fireEvent.click(make);
     await waitFor(() => expect(made()).toHaveLength(1));
     expect(made()[0][1]).toEqual({ rows: [{ income_id: 'i1', comment: 'Family' }], create_only: true });
     await waitFor(() => expect(changed).toHaveBeenCalled());

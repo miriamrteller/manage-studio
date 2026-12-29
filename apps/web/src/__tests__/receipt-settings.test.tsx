@@ -6,10 +6,11 @@
  * English and Hebrew.
  * Run: pnpm -C apps/web test receipt-settings.test.tsx
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import i18n from '@/i18n/i18n';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
 
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
@@ -65,16 +66,42 @@ describe('Receipt settings', () => {
     expect(screen.getByRole('checkbox', { name: /^Title/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'The day it is booked for' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Location' })).not.toBeChecked();
-    expect(screen.getByTestId('receipt-comment-example')).toHaveTextContent('For example: Family Session, 12 July 2026');
+    expect(screen.getByTestId('receipt-comment-example')).toHaveTextContent('For example: צילומי משפחה, 12.7.2026');
     expect(screen.getByTestId('email-me-every-receipt')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('radio', { name: 'Make it now' }));
     await waitFor(() => expect(h.saved).toEqual([{ receipt_make_now: true }]));
     fireEvent.click(await screen.findByRole('checkbox', { name: 'Location' }));
     await waitFor(() => expect(h.saved.at(-1)).toEqual({ receipt_comment_parts: ['title', 'shoot_date', 'location'] }));
-    expect(await screen.findByTestId('receipt-comment-example')).toHaveTextContent('Family Session, 12 July 2026, Tel Aviv');
+    expect(await screen.findByTestId('receipt-comment-example')).toHaveTextContent('צילומי משפחה, 12.7.2026, תל אביב');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Email it to the client' }));
     await waitFor(() => expect(h.saved.at(-1)).toEqual({ receipt_email_client: false }));
+  });
+
+  // Bug (29 Dec 2026): on the live site an English screen loads only English, so the Hebrew example
+  // showed "finance.receipt_settings.example_details.title".
+  it('the example waits for the receipt language’s words, and never shows a code', async () => {
+    const words = i18n.getResourceBundle('he', 'translation');
+    i18n.removeResourceBundle('he', 'translation');
+    try {
+      renderInApp(<ReceiptSettings />);
+      expect(await screen.findByTestId('receipt-comment-example')).not.toHaveTextContent('example_details');
+    } finally {
+      i18n.addResourceBundle('he', 'translation', words);
+    }
+  });
+
+  it('every screen that writes in another language loads its words first', () => {
+    const root = resolve(process.cwd(), 'src');
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+        d.isDirectory() ? (['__tests__', 'demo', 'i18n'].includes(d.name) ? [] : files(resolve(dir, d.name))) : /\.tsx?$/.test(d.name) ? [resolve(dir, d.name)] : [],
+      );
+    const missing = files(root).filter((f) => {
+      const code = readFileSync(f, 'utf8');
+      return /\bt\([^\n]*\{ lng: /.test(code) && !/useLanguagesLoaded\(|loadLanguages\(/.test(code);
+    });
+    expect(missing).toEqual([]);
   });
 
   it('nothing ticked: the example says the comment is empty', async () => {

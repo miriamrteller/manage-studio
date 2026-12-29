@@ -281,3 +281,26 @@ export function websiteInstructionsEmail(input) {
     const text = `${intro}\n\n${iframe}\n\n${stepsTitle}\n\n${textSteps}\n\n${outro}\n`;
     return { subject, html, text };
 }
+/**
+ * "Send a test email to me" (owner, 29 Dec 2026: "every email should have a test button"). One
+ * email the studio can edit, in one language, with the words exactly as typed (saved or not), to
+ * the signed-in admin only. Its subject starts with "[Test]" and a note says it is a test: the
+ * client's name, details, links and buttons are added only in the real email, so nothing is made.
+ */
+export function emailTextTestEmail(input) {
+    const { key, studio, lang, exampleUrl } = input;
+    const t = copyIn(lang, input.studioWords);
+    const subject = t('email_test.subject', { name: t(`email_test.name.${key}`), studio });
+    const greeting = greetingFor(lang, input.recipientName?.trim());
+    const line = cleanEmailText(input.words?.message?.[lang], emailSlotMax('message')) || standardEmailWords(key, studio, input.studioWords).message[lang];
+    const signoff = cleanEmailText(input.words?.signoff?.[lang], emailSlotMax('signoff'));
+    const note = t('email_test.note');
+    const button = t('email_test.button');
+    const colour = emailColour(input.colour);
+    const html = shell(lang, `<p style="background:#FEF3C7;border-radius:6px;padding:8px 10px;font-size:13px">${escapeHtml(note)}</p>` +
+        `<p>${escapeHtml(greeting)}</p>${emailWordsHtml(line)}` +
+        `${emailButtonHtml(exampleUrl, button, colour)}` +
+        `<p style="font-size:13px;color:#4B5563">${escapeHtml(t('email_test.link', { url: exampleUrl }))}</p>${signoffHtml(signoff)}`);
+    const text = [note, greeting, line, t('email_test.link', { url: exampleUrl }), signoff].filter(Boolean).join('\n\n') + '\n';
+    return { subject, html, text };
+}

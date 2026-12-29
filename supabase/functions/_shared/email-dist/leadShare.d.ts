@@ -130,5 +130,22 @@ export declare function websiteInstructionsEmail(input: {
     formOrigin: string;
     lang: Language;
 }): BuiltEmail;
+/**
+ * "Send a test email to me" (owner, 29 Dec 2026: "every email should have a test button"). One
+ * email the studio can edit, in one language, with the words exactly as typed (saved or not), to
+ * the signed-in admin only. Its subject starts with "[Test]" and a note says it is a test: the
+ * client's name, details, links and buttons are added only in the real email, so nothing is made.
+ */
+export declare function emailTextTestEmail(input: {
+    key: EmailTextKey;
+    studio: string;
+    recipientName?: string | null;
+    words: Partial<EmailTextSet> | null;
+    lang: Language;
+    colour?: string | null;
+    studioWords?: StudioWords;
+    /** The studio's own page: the example button and link open it (owner, 29 Dec 2026). */
+    exampleUrl: string;
+}): BuiltEmail;
 export {};
 //# sourceMappingURL=leadShare.d.ts.map

@@ -12,6 +12,8 @@
  *   last_visit   enrolments that ended that day, or appointments and projects that day, with
  *                nothing booked or enrolled since
  *   booking      appointments and projects on that day
+ *   first_booking  a client's first appointment or project, booked that day
+ *   anniversary  appointments and projects a year before that day
  *
  * One email per family, rule and event day, naming every child it is about. Each person (or
  * enquiry) is claimed first in notification_log (unique dunning_key), so a later run never
@@ -28,6 +30,9 @@ import {
   AUTO_EMAIL_TEMPLATE,
   autoEmailKey,
   autoEmailSendDaysFor,
+  anniversaryBookingDays,
+  autoEmailBirthdayForPupils,
+  autoEmailGiftCode,
   autoEmailWordsReady,
   birthdayIn,
   buildAutoEmail,
@@ -56,6 +61,9 @@ export interface AutoEmailTenant extends Record<string, unknown> {
   name: string;
   primary_color: string | null;
   class_reminders: unknown;
+  /** Settings › Business › Classes. */
+  teaches_classes?: boolean | null;
+  currency?: string | null;
 }
 
 type Service = SupabaseClient;
@@ -246,16 +254,22 @@ export async function findDue(
     }
 
     case "birthday": {
-      // Current pupils (enrolled now), in the chosen class when there is one.
-      let q = service.from("engagements").select("person_id, offering_id").eq("tenant_id", tenantId).in("status", ENROLLED);
-      if (only) q = q.eq("offering_id", only);
-      const { data, error } = await q;
-      if (error) throw error;
-      const enrolled = (data ?? []) as Array<{ person_id: string; offering_id: string }>;
-      const personIds = [...new Set(enrolled.map((e) => e.person_id))];
-      if (personIds.length === 0) return [];
-      const { data: people, error: peopleError } = await service.from("people").select("id, date_of_birth")
-        .eq("tenant_id", tenantId).in("id", personIds).not("date_of_birth", "is", null);
+      // Class studios: current pupils (enrolled now), in the chosen class when there is one.
+      // Every other studio: each client with a birthday saved (owner, 29 Dec 2026). Clients
+      // marked inactive are left out when sending, as for every other event.
+      let peopleQ = service.from("people").select("id, date_of_birth").eq("tenant_id", tenantId)
+        .not("date_of_birth", "is", null);
+      if (autoEmailBirthdayForPupils(tenant.teaches_classes)) {
+        let q = service.from("engagements").select("person_id, offering_id").eq("tenant_id", tenantId).in("status", ENROLLED);
+        if (only) q = q.eq("offering_id", only);
+        const { data, error } = await q;
+        if (error) throw error;
+        const enrolled = (data ?? []) as Array<{ person_id: string; offering_id: string }>;
+        const personIds = [...new Set(enrolled.map((e) => e.person_id))];
+        if (personIds.length === 0) return [];
+        peopleQ = peopleQ.in("id", personIds);
+      }
+      const { data: people, error: peopleError } = await peopleQ;
       if (peopleError) throw peopleError;
       const year = Number(eventDay.slice(0, 4));
       return ((people ?? []) as Array<{ id: string; date_of_birth: string }>)
@@ -325,6 +339,66 @@ export async function findDue(
         about: dayAndTime(offerings.get(e.offering_id)?.name ?? "", eventDay, studioTimeOfDay(new Date(e.booked_starts_at!))),
       }));
     }
+
+    case "first_booking": {
+      // Appointments and projects booked that day by a client with no earlier one.
+      const r = roughRange(eventDay);
+      let q = service.from("engagements").select(ENGAGEMENT_COLUMNS).eq("tenant_id", tenantId).in("status", ENROLLED)
+        .gte("created_at", r.from).lt("created_at", r.to);
+      if (only) q = q.eq("offering_id", only);
+      const { data, error } = await q;
+      if (error) throw error;
+      const dayRows = ((data ?? []) as EngagementRow[]).filter((e) => studioDate(new Date(e.created_at)) === eventDay);
+      const offerings = await loadOfferings(service, tenantId, [...new Set(dayRows.map((e) => e.offering_id))]);
+      const rows = dayRows.filter((e) => !isClass(offerings.get(e.offering_id)));
+      const people = [...new Set(rows.map((e) => e.person_id))];
+      if (people.length === 0) return [];
+      // Any appointment or project of theirs made before that day (cancelled ones too; never the
+      // hidden shop records) means this was not their first.
+      const { data: earlierRows, error: earlierError } = await service.from("engagements")
+        .select("person_id, offering_id, status, created_at").eq("tenant_id", tenantId).in("person_id", people)
+        .lt("created_at", r.from);
+      if (earlierError) throw earlierError;
+      const earlier = ((earlierRows ?? []) as Array<{ person_id: string; offering_id: string; status: string }>)
+        .filter((e) => e.status !== "shop");
+      const earlierOfferings = await loadOfferings(service, tenantId, [...new Set(earlier.map((e) => e.offering_id))]);
+      const booked = new Set(earlier.filter((e) => !isClass(earlierOfferings.get(e.offering_id))).map((e) => e.person_id));
+      const firstOf = new Map<string, EngagementRow>();
+      for (const e of rows) if (!booked.has(e.person_id) && !firstOf.has(e.person_id)) firstOf.set(e.person_id, e);
+      return [...firstOf.values()].map((e) => ({
+        // One welcome per client, whatever they booked first.
+        subjectId: e.person_id,
+        eventDay,
+        personId: e.person_id,
+        offeringId: e.offering_id,
+        about: { en: offerings.get(e.offering_id)!.name, he: offerings.get(e.offering_id)!.name },
+      }));
+    }
+
+    case "anniversary": {
+      // Appointments and projects a year before that day (still booked, not cancelled).
+      const rows: EngagementRow[] = [];
+      for (const day of anniversaryBookingDays(eventDay)) {
+        const r = roughRange(day);
+        let q = service.from("engagements").select(ENGAGEMENT_COLUMNS).eq("tenant_id", tenantId).in("status", ENROLLED)
+          .gte("booked_starts_at", r.from).lt("booked_starts_at", r.to);
+        if (only) q = q.eq("offering_id", only);
+        const { data, error } = await q;
+        if (error) throw error;
+        rows.push(...((data ?? []) as EngagementRow[]).filter((e) =>
+          e.booked_starts_at && studioDate(new Date(e.booked_starts_at)) === day
+        ));
+      }
+      const offerings = await loadOfferings(service, tenantId, [...new Set(rows.map((e) => e.offering_id))]);
+      return rows.filter((e) => !isClass(offerings.get(e.offering_id))).map((e) => ({
+        // One email per appointment or project.
+        subjectId: e.id,
+        eventDay,
+        personId: e.person_id,
+        offeringId: e.offering_id,
+        about: { en: offerings.get(e.offering_id)?.name ?? "", he: offerings.get(e.offering_id)?.name ?? "" },
+      }));
+    }
   }
 }
 
@@ -391,9 +465,42 @@ function firstNameOf(name: string | null | undefined): string {
 export interface AutoEmailDeps {
   send: typeof sendHtmlEmail;
   signToken: typeof signUnsubscribeToken;
+  makeGiftCode?: typeof makeGiftCode;
 }
 
-const DEFAULT_DEPS: AutoEmailDeps = { send: sendHtmlEmail, signToken: signUnsubscribeToken };
+const DEFAULT_DEPS: AutoEmailDeps = { send: sendHtmlEmail, signToken: signUnsubscribeToken, makeGiftCode };
+
+/**
+ * A client's own gift code (owner, 29 Dec 2026): a studio coupon for their email only, used
+ * once, working until `lastDay`, so it is taken wherever the studio's coupons are. A code that
+ * is already taken is tried again with new letters.
+ */
+export async function makeGiftCode(
+  service: Service,
+  tenantId: string,
+  rule: AutoEmailRule,
+  email: string,
+  lastDay: string,
+): Promise<string> {
+  if (rule.gift?.type !== "discount") throw new Error("not a discount gift");
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const code = autoEmailGiftCode(Math.random);
+    const { error } = await service.from("class_discount_coupons").insert({
+      tenant_id: tenantId,
+      code,
+      unit: rule.gift.unit,
+      value: rule.gift.value,
+      applies_to: "first_payment",
+      max_uses: 1,
+      only_email: email.trim().toLowerCase(),
+      valid_until: lastDay,
+      note: `Gift: ${rule.name}`.slice(0, 200),
+    });
+    if (!error) return code;
+    if (error.code !== "23505") throw error;
+  }
+  throw new Error("no free gift code");
+}
 
 /** One studio: every switched-on own email for today's run. Throws only on a failed read. */
 export async function runAutoEmails(
@@ -531,7 +638,21 @@ export async function runAutoEmails(
           .map((id) => firstNameOf(nameOf.get(id)))
           .filter(Boolean);
         const abouts = [...new Map(claimed.map((c) => c.due.about).filter((a): a is { en: string; he: string } => !!a).map((a) => [a.en, a])).values()];
+        // A gift (news and offers only): a discount is this client's own code, for their email, used once.
+        const gift = marketing && rule.gift
+          ? {
+            gift: rule.gift,
+            code: rule.gift.type === "discount"
+              ? await (deps.makeGiftCode ?? makeGiftCode)(service, tenant.id, rule, recipient.email, addDays(today, rule.gift.days))
+              : null,
+            lastDay: addDays(today, rule.gift.days),
+            currency: tenant.currency ?? null,
+            url: origin,
+            birthday: rule.event === "birthday",
+          }
+          : null;
         const built = buildAutoEmail({
+          gift,
           studio: tenant.name,
           recipientName: recipient.name,
           words: rule.words,

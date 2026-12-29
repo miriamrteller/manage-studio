@@ -24,7 +24,8 @@ import {
 import { finalisePayment } from "../finalise-payment.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { minorToMajor } from "../../email-dist/money.js";
-import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
+import type { Language } from "../../email-dist/i18n/languages.js";
+import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../../email-dist/receiptLanguage.js";
 
 type Env = { get(k: string): string | undefined };
 const env = (): Env | undefined => (globalThis as { Deno?: { env: Env } }).Deno?.env;
@@ -267,7 +268,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
 
     const { data: tenant } = await this.service
       .from("tenants")
-      .select("language_default, takbull_document_type")
+      .select(`${RECEIPT_LANGUAGE_COLUMNS}, takbull_document_type`)
       .eq("id", metadata.tenant_id)
       .single();
     const payer = await loadPayer(this.service, metadata.billing_account_id);
@@ -287,7 +288,8 @@ export class TakbullPaymentProvider implements PaymentProvider {
       paymentId,
       amountMinor: params.amountMinor,
       currency: params.currency,
-      language: languageOf(tenant?.language_default, "he"),
+      // Takbull has one language for its payment page and the receipt it makes.
+      language: receiptLanguage(tenant as { country?: string | null } | null),
       documentType: Number(tenant?.takbull_document_type) === 400 ? 400 : 320,
       payer,
       lineName: params.lineItem.name,
@@ -338,7 +340,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
 
     const { data: tenant } = await this.service
       .from("tenants")
-      .select("language_default, takbull_document_type")
+      .select(`${RECEIPT_LANGUAGE_COLUMNS}, takbull_document_type`)
       .eq("id", metadata.tenant_id)
       .single();
     const payer = await loadPayer(this.service, metadata.billing_account_id);
@@ -351,7 +353,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       chargeKey: params.idempotencyKey,
       paidForPeriod: period,
     });
-    const language = languageOf(tenant?.language_default, "he");
+    const language = receiptLanguage(tenant as { country?: string | null } | null);
 
     const request = buildTakbullTokenCharge({
       paymentId,

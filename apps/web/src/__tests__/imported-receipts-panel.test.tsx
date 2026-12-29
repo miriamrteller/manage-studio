@@ -107,10 +107,9 @@ const MAKE = 'finance.receipt_box.make';
 /** The box of one payer's payment. */
 const rowOf = (name: string) =>
   within(screen.getAllByTestId('imported-receipt-row').find((li) => li.querySelector('p')!.textContent!.includes(name))!);
-/** Make receipt, then "Make the receipt" (owner, 29 Dec 2026: two presses). */
+/** One press on Make receipt (owner, 29 Dec 2026). */
 const makeRow = (name: string) => {
   fireEvent.click(rowOf(name).getByRole('button', { name: MAKE }));
-  fireEvent.click(rowOf(name).getByRole('button', { name: 'finance.receipt_box.make_confirm' }));
 };
 const emailOf = (name: string) => rowOf(name).getByLabelText('finance.receipt_box.client_email') as HTMLInputElement;
 

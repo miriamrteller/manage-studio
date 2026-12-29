@@ -594,6 +594,8 @@
         "by_bank": "by bank transfer",
         "by_cash": "in cash",
         "by_cheque": "by cheque",
+        "by_own": "by {{name}}",
+        "by_own_gone": "another way",
         "payment_confirm": "Confirm: I'll pay this way",
         "payment_confirmed": "Thank you. The studio knows you will {{how}}.",
         "pay_direct_next": "Next you choose how to pay: {{how}}.",
@@ -891,7 +893,8 @@
       "past_classes_other": "Show {{count}} past classes",
       "payments_receipts": "Payments and receipts",
       "all_payments": "Show all {{count}} payments",
-      "load_failed": "We couldn't load this. Could you refresh the page?"
+      "load_failed": "We couldn't load this. Could you refresh the page?",
+      "birthday_label": "Birthday"
     },
     "families": {
       "email_family": "Email this family",
@@ -2976,7 +2979,35 @@
     "founder_row_failed": "It didn't go out. Try again.",
     "founder_no_places": "Every place is in use. End one below, or change the number of places.",
     "founder_offer_not_set": "Save the price and places first.",
-    "founder_last_day_passed": "Pick a last day that is today or later."
+    "founder_last_day_passed": "Pick a last day that is today or later.",
+    "founders_title": "Founders: what they pay next",
+    "founders_hint": "We email you 30 days before a founder's price ends, and the founder 14 days before. Founders see the soft step before they pay, so you can only keep it or be kinder.",
+    "founders_none": "No founder price is ending yet.",
+    "founders_now": "{{price}} a month until {{date}}",
+    "founders_next": "Next: {{next}}",
+    "founders_step_one": "{{price}} a month for 1 month, then {{normal}}",
+    "founders_step_other": "{{price}} a month for {{count}} months, then {{normal}}",
+    "founders_step_ask_one": "{{price}} a month for 1 month, then you choose again",
+    "founders_step_ask_other": "{{price}} a month for {{count}} months, then you choose again",
+    "founders_normal": "the normal price, {{normal}} a month",
+    "founders_not_chosen": "Not chosen yet. The soft step goes on by itself on {{date}}.",
+    "founders_chosen": "Chosen. We'll email the founder on {{date}}.",
+    "founders_told": "The founder has been told. You can only lower it now.",
+    "founders_choose": "Choose the next price",
+    "founders_choose_for": "Next price for {{studio}}",
+    "founders_only_lower": "The founder has already been told this price, so you can only lower it.",
+    "founders_opt_step": "Soft step: {{next}} (suggested)",
+    "founders_opt_keep_one": "Keep {{price}} for 1 more month, then ask me again",
+    "founders_opt_keep_other": "Keep {{price}} for {{count}} more months, then ask me again",
+    "founders_opt_normal": "The normal price, {{normal}} a month",
+    "founders_opt_other": "Another price…",
+    "founders_price": "Price a month (₪)",
+    "founders_months": "For how many months",
+    "founders_too_high": "That's the normal price or more. Choose the normal price, {{normal}}, instead.",
+    "founders_save": "Save",
+    "founders_soft_title": "Soft step, if you haven't chosen in time",
+    "founders_soft_then": "Then the normal price, {{normal}} a month.",
+    "founders_shown_limit": "The founder saw this step before paying, so you can only choose it or something lower."
   },
   "platform_welcome": {
     "platform_billing": "Billing",
@@ -3209,9 +3240,11 @@
     "unavailable_title": "Studio signup isn't open yet",
     "unavailable_body": "Contact OpalSwift to set up a studio.",
     "founder_saved": "Your founder place is saved",
-    "founder_note": "{{price}} a month for 3 months, or {{year}} for the first year. You choose after 14 free days, with no card needed now. About two weeks before the 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month.",
-    "founder_note_call": "{{price}} a month for 3 months, or {{year}} for the first year. Your set-up call is free. You choose after 14 free days, with no card needed now. About two weeks before the 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month.",
-    "founder_same_email": "Use the email address your code was given to."
+    "founder_note": "{{price}} a month for your first 3 months, then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. Or {{year}} for your first year, then the normal {{yearNormal}} a year. You choose after 14 free days, with no card needed now. We email you two weeks before any price change.",
+    "founder_note_call": "{{price}} a month for your first 3 months, then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. Or {{year}} for your first year, then the normal {{yearNormal}} a year. Your set-up call is free. You choose after 14 free days, with no card needed now. We email you two weeks before any price change.",
+    "founder_same_email": "Use the email address your code was given to.",
+    "months_one": "1 month",
+    "months_other": "{{count}} months"
   },
   "studio_setup": {
     "need_name": "Enter the studio's name to continue.",
@@ -3868,9 +3901,7 @@
         "made_title_other": "{{count}} receipts made",
         "make_selected_one": "Make 1 receipt",
         "make_selected_other": "Make {{count}} receipts",
-        "old_line": "Receipt {{number}}, from your old system",
-        "make_confirm_one": "Make this receipt",
-        "make_confirm_other": "Make these {{count}} receipts"
+        "old_line": "Receipt {{number}}, from your old system"
       }
     },
     "no_document": {
@@ -4362,7 +4393,6 @@
         "whatsapp_message": "Hello, here is your document {{number}} from {{studio}}: {{url}}",
         "open_failed": "We couldn't open this document. Could you try again in a moment?"
       },
-      "make_confirm": "Make the receipt",
       "make_sends_nothing": "Your client isn’t sent it. You send it when you’re ready."
     },
     "receipts_download": {
@@ -4971,7 +5001,7 @@
       "help_suggest_full_rest": "Two or more parts? Full set-up covers all three: {{amount}} more.",
       "code_other_email": "This code was given to another email address. Sign in with that one, or write to hello@opalswift.com.",
       "call_credit": "{{amount}} you paid for your set-up call comes off this payment.",
-      "private_after": "About two weeks before your 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month. You can cancel before it starts."
+      "private_after": "Then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. We email you two weeks before each change, and you can cancel before it starts."
     },
     "takbull": {
       "title": "Takbull (testing)",
@@ -5626,6 +5656,18 @@
       "cheque_hint": "Clients pay you by cheque.",
       "accepts_paypal": "PayPal",
       "paypal_hint": "Clients open your PayPal link with the amount already filled in, pay, then send you a screenshot.",
+      "own_ways": "Your own ways",
+      "own_ways_hint": "Another way you are paid, such as Zelle, Venmo or Wise. Give it a name and tell clients how to pay.",
+      "own_way_n": "Way {{n}}",
+      "own_way_name": "Name",
+      "own_way_name_placeholder": "For example Zelle",
+      "own_way_name_missing": "Add a name so clients can see this way.",
+      "own_way_details": "What clients need to pay you",
+      "own_way_details_placeholder": "For example: Send to payments@yourstudio.com and write your name in the note.",
+      "own_way_proof": "Ask for a payment screenshot",
+      "own_way_remove": "Remove",
+      "own_way_add": "Add another way",
+      "own_ways_full": "You can add up to {{n}} of your own ways.",
       "paypal_me": "Your PayPal.Me link",
       "paypal_placeholder": "paypal.me/yourname",
       "paypal_note": "Find it in PayPal under Profile. PayPal takes a fee from each payment you receive.",
@@ -6879,7 +6921,8 @@
       "came_from": "Came from",
       "referred_by": "Who sent them",
       "skip": "Leave out",
-      "own": "Keep as “{{name}}”"
+      "own": "Keep as “{{name}}”",
+      "birthday": "Birthday"
     },
     "check_title": "Check and import",
     "checking": "Checking who is already a client…",
@@ -6902,7 +6945,8 @@
       "bad_email": "the email doesn't look right, so the client is added without it",
       "repeat": "the same person as an earlier row, so it is left out",
       "bad_dob": "the date of birth couldn't be read, so the student is added without it",
-      "bad_shoot_date": "the %project% date couldn't be read or is in the future, so the %project% is added without it"
+      "bad_shoot_date": "the %project% date couldn't be read or is in the future, so the %project% is added without it",
+      "bad_birthday": "the birthday couldn't be read, so the client is added without it"
     },
     "done_clients_one": "{{count}} client added",
     "done_clients_other": "{{count}} clients added",
@@ -7054,7 +7098,7 @@
           "Open the %project%. Payments shows what is paid and what is still owed.",
           "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
           "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
-          "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt on the payment, check the comment, then press Make the receipt.",
+          "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment on the payment, then press Make receipt. Making it never sends it to your client.",
           "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
           "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings.",
           "Gave money back? Press Record refund on the payment, after you have refunded the client."
@@ -7144,7 +7188,10 @@
         "steps": [
           "Open Quotes and scroll to the automatic emails.",
           "They cover: quote sent, booking confirmed, a reminder two days before the %project%, gallery ready, and a review request five days after the gallery.",
-          "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent."
+          "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent.",
+          "Press Send a test email to me beside Edit email text to see any email in your own inbox first. It goes only to you, with an example link.",
+          "Your own automatic emails are under Clients › Notifications › Automatic emails. A thank-you after a client's first booking and a one-year anniversary email are ready there, switched off: press Edit to change the words, then switch them on. Add an automatic email adds others, such as Happy birthday.",
+          "In a news and offers email (such as Happy birthday) you can add a gift under the message: a discount, where each client gets their own one-use code, or an offer in your own words."
         ]
       },
       "seasons": {
@@ -7214,7 +7261,7 @@
           "Press Record a payment.",
           "Choose who paid and what it's for. The amount is filled in from the price; change it if a different amount was paid.",
           "Choose the method (cash or bank transfer) and press Record payment.",
-          "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt, check the comment, then press Make the receipt.",
+          "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment, then press Make receipt. Making it never sends it to your client.",
           "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
           "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings."
         ]
@@ -7284,7 +7331,9 @@
           "Open Students, then the Notifications tab, then the Automatic emails tab.",
           "Tick Morning-of reminder and write what to wear, in English and Hebrew.",
           "Holidays are skipped by themselves. For another day off, choose the date under Add a date and press Add.",
-          "Press Save."
+          "Press Save.",
+          "Your own automatic emails are at the top of the same tab: press Add an automatic email for a welcome, a happy birthday or a we miss you email, and change the words as you like.",
+          "In a news and offers email (such as Happy birthday) you can add a gift under the message: a discount, where each client gets their own one-use code, or an offer in your own words."
         ]
       },
       "client_notifications": {
@@ -7812,7 +7861,14 @@
     "hint_no_class": "Write your own words. The greeting, the class, the day and the names are added for you.",
     "hint_confirmation": "Your words go in place of \"Please contact us if you have any questions.\" The booking details, the payment and the form button are added for you.",
     "hint_form_reminder": "Write your own words. The greeting, the class, the deadline, the Sign button and the \"Already signed?\" line are added for you.",
-    "hint_form_reminder_general": "Write your own words. The greeting, what the form is for, the deadline, the Sign button and the \"Already signed?\" line are added for you."
+    "hint_form_reminder_general": "Write your own words. The greeting, what the form is for, the deadline, the Sign button and the \"Already signed?\" line are added for you.",
+    "test": {
+      "button": "Send a test email to me",
+      "note": "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+      "sent": "Test email sent to you at {{email}}. Please check your inbox.",
+      "failed": "The test email couldn't be sent just now. Please try again.",
+      "limit": "That's the most test emails for today. You can send more tomorrow."
+    }
   },
   "whats_new": {
     "title": "What's new",
@@ -7970,6 +8026,10 @@
         "body": "A reply to a payment email with a screenshot is saved on that payment, ready to confirm. Got one on WhatsApp? Forward it to your payments address.",
         "action": "Replies to payment emails now reach your inbox through OpalSwift (\"name via OpalSwift\"). Pressing Reply still answers the client. An inbox rule that sorts mail by the client's address won't catch these, but a rule on the subject will."
       },
+      "own_pay_ways": {
+        "title": "Your own ways to be paid, such as Zelle",
+        "body": "Add any way you are paid, such as Zelle or Venmo, in Settings › Online payments. Clients see it next to your other ways."
+      },
       "paypal": {
         "title": "Clients can pay you by PayPal",
         "body": "Add your PayPal.Me link in Settings › Online payments. Clients open it with the amount already filled in, pay, then send you a screenshot, as with Bit."
@@ -8100,6 +8160,10 @@
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
       },
+      "birthday_every_studio": {
+        "title": "Birthday emails for every studio",
+        "body": "Add a “Happy birthday” email in Notifications › Automatic emails. Birthdays show on the client's page and come in with an import."
+      },
       "actions_everywhere": {
         "title": "Every action where you'd look for it",
         "body": "A client's name opens their page. Call, WhatsApp, email, ask for or record a payment, and refund, right where you are: diary, leads, payments and Home."
@@ -8123,7 +8187,7 @@
       },
       "receipt_settings": {
         "title": "Receipt settings, in Finance",
-        "body": "Choose when receipts are made, who is emailed them and what their comment says. Make receipt now opens a short panel to check it first.",
+        "body": "Choose when receipts are made, who is emailed them and what their comment says. Make receipt makes it in one press and never sends it.",
         "action": "Open Finance › Receipt settings"
       },
       "old_payments_tab": {
@@ -8137,6 +8201,18 @@
       "receipts_page": {
         "title": "Receipts, all in one tab",
         "body": "Finance › Receipts lists every receipt you made. Search by name, choose dates or sent and not sent, then download just those in one file."
+      },
+      "email_test_button": {
+        "title": "A test email for every email",
+        "body": "“Send a test email to me” beside “Edit email text”: see your words in your own inbox first. It goes only to you."
+      },
+      "ready_made_auto_emails": {
+        "title": "Ready-made thank-you and one-year emails",
+        "body": "In Notifications › Automatic emails: a thank-you after a client's first booking, and a one-year email. Both start off. Edit and switch on."
+      },
+      "email_gifts": {
+        "title": "Add a gift to news and offers emails",
+        "body": "A discount (each client gets their own one-use code) or an offer, in birthday and other news-and-offers automatic emails."
       }
     }
   },
@@ -8292,7 +8368,9 @@
       "before_first": "Before the first class",
       "birthday": "Happy birthday",
       "miss_you": "We miss you",
-      "blank": "Blank"
+      "blank": "Blank",
+      "first_booking": "Thank you for booking",
+      "anniversary": "A year already"
     },
     "start_hint": "Everything is filled in from the start you pick. You only check the words.",
     "name_label": "Name (only you see it)",
@@ -8321,7 +8399,14 @@
       "last_visit_ca": "their last class or %appointment%",
       "last_visit_cp": "their last class or %project%",
       "last_visit_ap": "their last %appointment% or %project%",
-      "last_visit_cap": "their last class, %appointment% or %project%"
+      "last_visit_cap": "their last class, %appointment% or %project%",
+      "birthday_general": "each client's birthday",
+      "first_booking_a": "their first booking",
+      "first_booking_p": "their first booking",
+      "first_booking_ap": "their first booking",
+      "anniversary_a": "the one-year anniversary of their %appointment%",
+      "anniversary_p": "the one-year anniversary of their %project%",
+      "anniversary_ap": "the one-year anniversary of their %appointment% or %project%"
     },
     "summary_on": "On the day of {{event}}",
     "summary_before_one": "1 day before {{event}}",
@@ -8361,7 +8446,30 @@
     "words_needed": "Add a subject and a message first.",
     "cancel": "Cancel",
     "off": "Off",
-    "left_note": "Also goes to people you marked Inactive or Withdrawn."
+    "left_note": "Also goes to people you marked Inactive or Withdrawn.",
+    "birthday_hint_general": "Clients with a birthday on their details. Clients marked inactive are left out.",
+    "no_birthdays": "None of your clients has a birthday saved yet. You can add it on a client's page (Details, Edit), or bring it in with a spreadsheet import (a \"Birthday\" column).",
+    "no_birthdays_ok": "Got it",
+    "ready_made_label": "Ready-made emails, switched off",
+    "ready_made_note": "Ready-made and switched off. Change the words with Edit, then switch it on.",
+    "gift": {
+      "legend": "Add a gift",
+      "legend_birthday": "Add a birthday gift",
+      "type_none": "No gift",
+      "type_discount": "Discount",
+      "type_offer": "An offer",
+      "value_label": "How much off",
+      "unit_label": "Percent or amount",
+      "value_percent_problem": "Could you put a whole number from 1 to 90?",
+      "value_amount_problem": "Could you put an amount, like 50?",
+      "text_label": "What they get",
+      "text_placeholder": "A free mini session with any booking",
+      "text_problem": "Could you say what they get?",
+      "days_label": "Good for (days)",
+      "days_problem": "Could you put a number of days from 1 to 365?",
+      "discount_hint": "Each client gets their own code, for their email only and used once. It works wherever clients pay: links, bookings and the shop.",
+      "offer_hint": "There is no code: the client shows the email or replies to it."
+    }
   },
   "card_payments": {
     "wizard_question": "How will clients pay you?",

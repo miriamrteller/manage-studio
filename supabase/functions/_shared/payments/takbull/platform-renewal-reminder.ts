@@ -105,6 +105,8 @@ export async function runRenewalReminders(
     .select("tenant_id, cancel_at_period_end, joining_price_until, renewal_reminder_for, card_last4")
     .eq("billing_interval", "month")
     .eq("cancel_at_period_end", false)
+    // A founder price has its own email with the next price (platform-founder-price.ts).
+    .eq("founder_price_ask", false)
     .gt("joining_price_until", today)
     .lte("joining_price_until", joiningUntil);
   if (joiningError) throw new Error(joiningError.message);

@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
 import { receiptBox } from '@shared/paymentReceipt';
 import { Button } from '@/components/ui/button';
+import { useOnePress } from '@/hooks/useOnePress';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
+import { PersonName } from '@/features/people/components/PersonName';
 import { PaymentReceiptBox } from './PaymentReceiptBox';
 import { ReceiptEmailBoxes } from './ReceiptEmailBoxes';
 import { sendStartsWith, type ReceiptEmails } from './receiptEmails';
@@ -12,6 +14,8 @@ import { PaymentReceiptService, ReceiptActionError } from './paymentReceiptServi
 
 export interface MadeReceipt {
   paymentId: string;
+  /** The client, whose page the name opens. */
+  personId?: string | null;
   name: string;
   /** Date and amount, as the list shows them. */
   facts: string;
@@ -75,6 +79,8 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
     },
   });
 
+  const press = useOnePress((list: MadeReceipt[]) => sendAll.mutateAsync(list));
+
   if (items.length === 0 && !sendAll.data) return null;
 
   return (
@@ -97,7 +103,7 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
                 className="ms-auto"
                 isLoading={sendAll.isPending}
                 disabled={sendAll.isPending || canSend.length === 0 || (!to.client && !to.me)}
-                onClick={() => sendAll.mutate(canSend)}
+                onClick={() => void press(canSend)}
               >
                 {t('finance.made_not_sent.send', { count: canSend.length })}
               </Button>
@@ -120,7 +126,7 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
           <li key={item.paymentId} className="flex flex-wrap items-center gap-3 rounded border p-3">
             <div className="min-w-[10rem] flex-1">
               <p className="font-medium" dir="auto">
-                {item.name}
+                <PersonName personId={item.personId}>{item.name}</PersonName>
               </p>
               <p className="text-gray-600" dir="auto">
                 {item.facts}

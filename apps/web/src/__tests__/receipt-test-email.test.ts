@@ -66,7 +66,9 @@ describe('Test email with an old receipt', () => {
     expect(email.html).toContain('This is a test email with an old receipt (number 1042)');
     expect(email.html).toContain('Nothing was sent to your client, and no new receipt was made.');
     expect(email.html).toContain('https://x.test/1042');
-    expect(email.html).toContain('Hi Dana,');
+    // The email itself as clients get it: in Israel, in Hebrew; the note about the test in the studio's language.
+    expect(email.subject).toContain('קבלה 1042');
+    expect(email.html).toContain('Dana');
     // Read only: the payments are as they were, nothing queued, one audit row for the daily limit.
     expect(fake.db.tables.payments).toEqual(before);
     expect(fake.db.tables.document_queue).toEqual([]);

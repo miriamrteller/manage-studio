@@ -84,6 +84,19 @@ export const ON_PURPOSE = {
     email_client: FROM_THE_CLIENT,
     call_or_whatsapp: FROM_THE_CLIENT,
   },
+  '/admin/finance/old-payments': {
+    ask_payment: "from the studio's own sheets, already paid",
+    record_payment: "from the studio's own sheets, already paid",
+    email_client: FROM_THE_CLIENT,
+    call_or_whatsapp: FROM_THE_CLIENT,
+    refund: 'taken before OpalSwift, so given back outside it; the payment itself is under Payments',
+  },
+  '/admin/finance/receipts': {
+    ask_payment: 'these are already paid; Owed to you has it',
+    record_payment: 'these are already paid',
+    email_client: FROM_THE_CLIENT,
+    call_or_whatsapp: FROM_THE_CLIENT,
+  },
   '/admin/finance/discounts': {
     ask_payment: FROM_THE_CLIENT,
     record_payment: FROM_THE_CLIENT,
@@ -96,7 +109,7 @@ export const ON_PURPOSE = {
 const NAME_SHOWN =
   /(?:(?<!<option[^>]*)>|\})\s*\{\[?(?:\w+\??\.)*(?:client_name|clientName|personName|person_name|payer_name|ordered_by_name|(?:lead|family|person|payer|student|s|p|c)\??\.(?:name|label))\b/;
 /** …and the file knows which client it is (a product or a supplier has a name too). */
-const KNOWS_CLIENT = /\b(?:person_?id|student_?id|client_?id|lead_?id|famil(?:y|ies)|client_name|payer_name|person_name|personPagePath)\b/i;
+const KNOWS_CLIENT = /\b(?:person\??\.name|person_?id|student_?id|client_?id|lead_?id|famil(?:y|ies)|client_name|payer_name|person_name|personPagePath)\b/i;
 export const showsClient = (text) => NAME_SHOWN.test(text) && KNOWS_CLIENT.test(text);
 /** Building blocks that print whatever name they are given. */
 const NOT_A_SCREEN_PART = /(?:^|\/)components\/ui\/|Combobox|\/demo\//;

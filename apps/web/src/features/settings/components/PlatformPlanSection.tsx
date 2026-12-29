@@ -33,6 +33,7 @@ import {
   savedPlanCharge,
   PLAN_INTERVALS,
   PLAN_PRICE_AGOROT,
+  founderShownStep,
   PLAN_YEARLY_PER_MONTH_AGOROT,
   parseHelpParts,
   PLATFORM_PRICES_LIVE,
@@ -226,7 +227,13 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
               <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(joining.monthlyAgorot) })}</p>
               <p className="text-sm">{t('settings.platform_plan.joining_first_months')}</p>
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
-              <p className="text-sm text-muted-foreground">{offer ? t('settings.platform_plan.private_after', { normal: f.money(PLAN_PRICE_AGOROT.month) }) : t('settings.platform_plan.joining_after')}</p>
+              <p className="text-sm text-muted-foreground">{offer
+                ? t('settings.platform_plan.private_after', {
+                  step: f.money(founderShownStep(offer).agorot ?? PLAN_PRICE_AGOROT.month),
+                  stepMonths: t('self_serve.months', { count: Number(founderShownStep(offer).months) || 0 }),
+                  normal: f.money(PLAN_PRICE_AGOROT.month),
+                })
+                : t('settings.platform_plan.joining_after')}</p>
             </>
           )}
         </div>

@@ -1,10 +1,12 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { CanonicalDocumentInput, DocumentKind } from "./types.ts";
 import { InvoicingProviderError } from "./types.ts";
-import { type Language, languageOf } from "../email-dist/i18n/languages.js";
+import type { Language } from "../email-dist/i18n/languages.js";
+import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../email-dist/receiptLanguage.js";
 import { getsNoReceipts } from "../no-receipts.ts";
 import { paymentCommentFacts, type QuoteForComment, receiptComment, typedWhatFor } from "../email-dist/receiptComment.js";
 import { isImportedPayment } from "../email-dist/importedReceipts.js";
+import { isPaymentMethod } from "../email-dist/paymentMethods.js";
 
 interface BuildParams {
   paymentId: string;
@@ -25,6 +27,7 @@ interface PaymentRow {
   refunds_payment_id: string | null;
   payment_method: string | null;
   payer_reference: string | null;
+  payment_method_name: string | null;
   paid_at: string | null;
   description: string | null;
   offering_id: string | null;
@@ -40,17 +43,7 @@ interface PaymentRow {
 }
 
 function parsePaymentMethod(value: string | null): CanonicalDocumentInput["paymentMethod"] {
-  switch (value) {
-    case "card":
-    case "cash":
-    case "bank_transfer":
-    case "bit":
-    case "paypal":
-    case "other":
-      return value;
-    default:
-      return null;
-  }
+  return isPaymentMethod(value) ? value : null;
 }
 
 /**
@@ -113,7 +106,7 @@ export async function buildCanonicalDocumentInput(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, paid_at, description, offering_id, job_payment_request_id, paid_for_period, provider_payment_ref, document_name, document_comment, document_send_after_issue",
+      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, payment_method_name, paid_at, description, offering_id, job_payment_request_id, paid_for_period, provider_payment_ref, document_name, document_comment, document_send_after_issue",
     )
     .eq("id", params.paymentId)
     .single();
@@ -169,7 +162,7 @@ export async function buildCanonicalDocumentInput(
 
   const { data: tenant, error: tenantError } = await service
     .from("tenants")
-    .select("language_default, receipt_comment_parts")
+    .select(`${RECEIPT_LANGUAGE_COLUMNS}, receipt_comment_parts`)
     .eq("id", row.tenant_id)
     .single();
 
@@ -188,7 +181,7 @@ export async function buildCanonicalDocumentInput(
       (original?.external_document_id as string | null) ?? undefined;
   }
 
-  const language = languageOf(tenant.language_default, "he");
+  const language = receiptLanguage(tenant as { country?: string | null });
   return {
     tenantId: row.tenant_id,
     paymentId: row.id,
@@ -208,6 +201,7 @@ export async function buildCanonicalDocumentInput(
     originalExternalDocumentId,
     paymentMethod: parsePaymentMethod(row.payment_method),
     payerReference: row.payer_reference,
+    paymentMethodName: row.payment_method_name,
     paidAt: row.paid_at,
     description: params.documentKind === "refund" ? typedWhatFor(row.description) : await saleComment(service, row, tenant as Record<string, unknown>, language),
   };

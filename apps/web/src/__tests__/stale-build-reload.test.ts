@@ -94,8 +94,10 @@ describe('stale build reload', () => {
     await expect(loadOrReload(() => Promise.reject(new Error('boom')))).rejects.toThrow('boom');
     reloadForStaleBuild(stale, { storage: memory(), reload: vi.fn() });
     const settled = vi.fn();
-    // What the router sees once Vite's event was dealt with: a module that is undefined.
+    // What the router sees once Vite's event was dealt with: a module that is undefined. A page with a
+    // named export then fails to read it; a page with a default export just gets it (29 Dec 2026, 17:53 UTC).
     void loadOrReload(() => Promise.reject(new TypeError("Cannot read properties of undefined (reading 'HomePage')"))).then(settled, settled);
+    void loadOrReload(() => Promise.resolve(undefined)).then(settled, settled);
     await vi.advanceTimersByTimeAsync(20_000);
     expect(settled).not.toHaveBeenCalled();
   });

@@ -1,3 +1,5 @@
+import type { Language } from "../../email-dist/i18n/languages.js";
+import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../../email-dist/receiptLanguage.js";
 import { ManualRefundRequiredError } from "../refund-errors.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { getYpayAccessToken, ypayPost, ypayVerifyAccessToken, YpayApiError } from "../ypay/client.ts";
@@ -48,9 +50,10 @@ function resolveAppUrl(path: string): string {
 }
 
 /** tenants.ypay_document_type (108 receipt / 109 invoice-receipt); null when unreadable → 109. */
-async function loadTenantDocumentType(service: SupabaseClient, tenantId: string): Promise<number | null> {
-  const { data } = await service.from("tenants").select("ypay_document_type").eq("id", tenantId).maybeSingle();
-  return data?.ypay_document_type == null ? null : Number(data.ypay_document_type);
+async function loadTenantReceipt(service: SupabaseClient, tenantId: string): Promise<{ documentType: number | null; language: Language }> {
+  const { data } = await service.from("tenants").select(`ypay_document_type, ${RECEIPT_LANGUAGE_COLUMNS}`).eq("id", tenantId).maybeSingle();
+  const row = data as { ypay_document_type?: number | string | null; country?: string | null } | null;
+  return { documentType: row?.ypay_document_type == null ? null : Number(row.ypay_document_type), language: receiptLanguage(row) };
 }
 
 export class YpayPaymentProvider implements PaymentProvider {
@@ -69,7 +72,8 @@ export class YpayPaymentProvider implements PaymentProvider {
     const credentials = await getYpayCredentials(this.service, metadata.tenant_id);
     const token = await getYpayAccessToken(this.service, metadata.tenant_id, credentials);
     const customer = await resolveYpayCustomer(this.service, metadata.billing_account_id);
-    const docType = ypayDocTypeFor(await loadTenantDocumentType(this.service, metadata.tenant_id));
+    const tenant = await loadTenantReceipt(this.service, metadata.tenant_id);
+    const docType = ypayDocTypeFor(tenant.documentType);
 
     // chargeIdentifier must be unique per charge (YPay error 4001 otherwise).
     const chargeIdentifier = crypto.randomUUID();
@@ -90,7 +94,7 @@ export class YpayPaymentProvider implements PaymentProvider {
       // (YPay's docs: false sends no email). The address itself stays: YPay requires one.
       mail: !customer.noReceipts,
       signDoc: true,
-      lang: "he",
+      lang: tenant.language,
       currency: params.currency.toUpperCase(),
       contact: {
         email: customer.email,

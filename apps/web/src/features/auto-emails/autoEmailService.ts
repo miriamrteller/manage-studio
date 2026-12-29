@@ -2,11 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AUTO_EMAIL_EVENT_RULES,
   parseAutoEmailRule,
+  autoEmailGiftAllowed,
   type AutoEmailDirection,
+  type AutoEmailGift,
   type AutoEmailEvent,
   type AutoEmailKind,
   type AutoEmailModes,
   type AutoEmailRule,
+  type AutoEmailStarterId,
   type AutoEmailWords,
 } from '@shared/index';
 import { supabase } from '@/lib/supabase';
@@ -28,9 +31,11 @@ export interface AutoEmailDraft {
   offering_id: string | null;
   kind: AutoEmailKind;
   words: AutoEmailWords;
+  /** A gift (news and offers only); null for none. */
+  gift?: AutoEmailGift | null;
 }
 
-const COLUMNS = 'id, name, event, direction, days, offering_id, kind, words, enabled, enabled_since, created_at';
+const COLUMNS = 'id, name, event, direction, days, offering_id, kind, words, enabled, enabled_since, starter, gift, created_at';
 
 export function useAutoEmails() {
   const tenant = useTenant();
@@ -62,11 +67,24 @@ export function useAutoEmailMutations() {
     offering_id: AUTO_EMAIL_EVENT_RULES[d.event].narrows ? d.offering_id : null,
     kind: d.kind,
     words: d.words as never,
+    gift: (autoEmailGiftAllowed(d.kind) ? (d.gift ?? null) : null) as never,
     updated_at: new Date().toISOString(),
   });
 
   const save = useMutation({
-    mutationFn: async ({ id, draft }: { id: string | null; draft: AutoEmailDraft }) => {
+    mutationFn: async ({
+      id,
+      draft,
+      starter = null,
+      enabled = true,
+    }: {
+      id: string | null;
+      draft: AutoEmailDraft;
+      /** Saving a ready-made email (READY_MADE_AUTO_EMAILS) for the first time. */
+      starter?: AutoEmailStarterId | null;
+      /** A ready-made email stays off until the studio switches it on. */
+      enabled?: boolean;
+    }) => {
       if (!tenant?.id) throw new Error('No studio');
       if (id) {
         const { error } = await supabase.from('auto_emails').update(row(draft)).eq('id', id).eq('tenant_id', tenant.id);
@@ -76,7 +94,7 @@ export function useAutoEmailMutations() {
       const { data: auth } = await supabase.auth.getUser();
       const { error } = await supabase
         .from('auto_emails')
-        .insert({ ...row(draft), tenant_id: tenant.id, enabled: true, created_by: auth.user?.id ?? null });
+        .insert({ ...row(draft), tenant_id: tenant.id, enabled, starter, created_by: auth.user?.id ?? null });
       if (error) throw error;
     },
     onSuccess: refresh,
@@ -116,6 +134,28 @@ export interface OfferingChoice {
   isClass: boolean;
   /** Cancelled: offered only where it is already chosen, marked as cancelled. */
   cancelled: boolean;
+}
+
+/**
+ * Whether any client of the studio has a birthday saved, for the note in the Add window when
+ * the email follows birthdays. Only asked while it is needed.
+ */
+export function useHasBirthdays(enabled: boolean) {
+  const tenant = useTenant();
+  return useQuery({
+    queryKey: [AUTO_EMAILS_QUERY_KEY, 'has-birthdays', tenant?.id],
+    enabled: enabled && Boolean(tenant?.id),
+    queryFn: async (): Promise<boolean> => {
+      const { data, error } = await supabase
+        .from('people')
+        .select('id')
+        .eq('tenant_id', tenant!.id)
+        .not('date_of_birth', 'is', null)
+        .limit(1);
+      if (error) throw error;
+      return (data ?? []).length > 0;
+    },
+  });
 }
 
 export function useOfferingChoices() {
@@ -165,16 +205,23 @@ export function offeringsForEvent(
 
 /** The i18n key of an event's words, by what the studio does (appointments, projects, classes). */
 export function eventKey(event: AutoEmailEvent, modes: AutoEmailModes): string {
-  if (event === 'booking') {
+  if (event === 'booking' || event === 'first_booking' || event === 'anniversary') {
     const k = `${modes.appointments ? 'a' : ''}${modes.projects ? 'p' : ''}` || 'a';
-    return `auto_emails.event.booking_${k}`;
+    return `auto_emails.event.${event}_${k}`;
   }
   if (event === 'last_visit') {
     const k = `${modes.classes ? 'c' : ''}${modes.appointments ? 'a' : ''}${modes.projects ? 'p' : ''}` || 'c';
     return `auto_emails.event.last_visit_${k}`;
   }
+  if (event === 'birthday' && !modes.classes) return 'auto_emails.event.birthday_general';
   return `auto_emails.event.${event}`;
 }
+
+/** Birthday emails for studios without classes (owner, 29 Dec 2026); class studios always had them. */
+export const BIRTHDAY_EVERY_STUDIO_RELEASE = 'birthday_every_studio';
+
+/** A gift (discount code or offer) in news-and-offers emails (owner, 29 Dec 2026). */
+export const EMAIL_GIFTS_RELEASE = 'email_gifts';
 
 export type TestResult = { ok: true; to: string } | { ok: false; reason: 'daily_limit' | 'failed' };
 
@@ -183,6 +230,8 @@ export async function sendAutoEmailTest(input: {
   words: AutoEmailWords;
   kind: AutoEmailKind;
   offering_id: string | null;
+  gift?: AutoEmailGift | null;
+  event?: AutoEmailEvent;
 }): Promise<TestResult> {
   try {
     const { data, error } = await supabase.functions.invoke('send-auto-email-test', { body: input });

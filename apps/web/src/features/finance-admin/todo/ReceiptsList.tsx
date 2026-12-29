@@ -9,12 +9,14 @@ import { RECEIPT_COMMENT_MAX } from '@shared/receiptComment';
 import { Button } from '@/components/ui/button';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { useOnePress } from '@/hooks/useOnePress';
 import { useTenant } from '@/hooks/useTenant';
 import { Badge } from '@/components/ui/badge';
 import { ShowMore } from '@/components/ui/show-more';
 import { ListSearchInput, NoSearchMatches } from '@/components/shared/table';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
+import { PersonName } from '@/features/people/components/PersonName';
 import { MadeNotSent } from '@/features/receipts/MadeNotSent';
 import { WhoGetsReceipts } from '@/features/receipts/WhoGetsReceipts';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
@@ -104,8 +106,6 @@ export function ReceiptsList({
     return box.state === 'can_create' && !box.needsEmail;
   };
 
-  // Make N receipts opens its panel; the press in it makes them (owner, 29 Dec 2026: two presses).
-  const [bulkOpen, setBulkOpen] = useState(false);
   const make = useMutation({
     mutationFn: async ({ list, comment }: { list: ReceiptLine[]; comment?: string }) => {
       const done: string[] = [];
@@ -147,11 +147,12 @@ export function ReceiptsList({
       setMadeNow((prev) => new Set([...prev, ...done]));
       setSummary({ made: done.length, failed: Object.keys(failed).length });
       setSelected(new Set());
-      setBulkOpen(false);
     },
     // Also after a failure part of the way: some receipts may have been made.
     onSettled: () => refresh(),
   });
+
+  const press = useOnePress((what: { list: ReceiptLine[]; comment?: string }) => make.mutateAsync(what));
 
   if (records.isLoading) return <p role="status">{t('common.loading')}</p>;
   if (records.error) return <div className="alert-error" role="alert">{friendlyError(records.error, t)}</div>;
@@ -159,6 +160,7 @@ export function ReceiptsList({
   const money = (minor: number, cur?: string) => formatCurrency(minor, cur ? currencyOf(cur) : currency, i18n.language);
   const day = (iso: string) =>
     iso.length === 10 ? formatCalendarDay(iso, locale) : formatDate(iso, locale, { timeZone: STUDIO_TIME_ZONE });
+  const personOf = (line: ReceiptLine) => (line.kind === 'imported' ? line.income.person_id : line.payment.person?.id);
   const nameOf = (line: ReceiptLine) => line.name ?? t('finance.import.receipts.no_name');
   const methodOf = (line: ReceiptLine) =>
     line.kind === 'payment' && line.payment.payment_method
@@ -241,7 +243,7 @@ export function ReceiptsList({
       <NoSearchMatches query={search} found={lists.shown} onClear={() => setSearch('')} />
 
       <MadeNotSent
-        items={notSent.map((line) => ({ paymentId: line.paymentId!, name: nameOf(line), facts: factsOf(line) }))}
+        items={notSent.map((line) => ({ paymentId: line.paymentId!, personId: personOf(line), name: nameOf(line), facts: factsOf(line) }))}
         onChanged={() => void refresh()}
       />
 
@@ -265,25 +267,8 @@ export function ReceiptsList({
                 />
                 {t('finance.import.receipts.select_all', { count: readyLines.length })}
               </label>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                disabled={chosen.length === 0 || busy}
-                aria-expanded={bulkOpen}
-                onClick={() => setBulkOpen(true)}
-              >
-                {t('finance.import.receipts.make_selected', { count: chosen.length })}
-              </Button>
+              <MakeMany count={chosen.length} busy={busy} onMake={(comment) => press({ list: chosen, comment })} />
             </div>
-          )}
-          {bulkOpen && chosen.length > 0 && (
-            <MakeManyPanel
-              count={chosen.length}
-              busy={busy}
-              onMake={(comment) => make.mutate({ list: chosen, comment })}
-              onCancel={() => setBulkOpen(false)}
-            />
           )}
           <ul className="space-y-2 text-sm">
             {visible.map((line) =>
@@ -300,7 +285,7 @@ export function ReceiptsList({
                   making={makingOne(line)}
                   refusal={refusals[line.key]}
                   onSelect={(on) => toggle(line.key, on)}
-                  onMake={() => make.mutate({ list: [line] })}
+                  onMake={() => void press({ list: [line] })}
                   onState={onState}
                 />
               ) : (
@@ -315,7 +300,9 @@ export function ReceiptsList({
                       onChange={(e) => toggle(line.key, e.target.checked)}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium" dir="auto">{nameOf(line)}</p>
+                      <p className="font-medium" dir="auto">
+                        <PersonName personId={personOf(line)}>{nameOf(line)}</PersonName>
+                      </p>
                       <p className="text-gray-600" dir="auto">{factsOf(line)}</p>
                       <PaymentReceiptBox
                         paymentId={line.paymentId}
@@ -341,7 +328,7 @@ export function ReceiptsList({
         <Fold key={`done-${searching}`} open={searching} label={t('finance.import.receipts.made_title', { count: done.length })} lines={done}>
           {(line) => (
             <>
-              <LineFacts name={nameOf(line)} facts={factsOf(line)} />
+              <LineFacts personId={personOf(line)} name={nameOf(line)} facts={factsOf(line)} />
               {line.kind === 'imported' && <IncomeClientSelect row={line.income} clients={clients} />}
               {line.paymentId && <PaymentReceiptBox paymentId={line.paymentId} onChanged={() => void refresh()} />}
             </>
@@ -355,6 +342,7 @@ export function ReceiptsList({
             line.kind === 'imported' && (
               <>
                 <LineFacts
+                  personId={personOf(line)}
                   name={nameOf(line)}
                   facts={`${factsOf(line)} · ${t('finance.import.receipts.old_number', {
                     number: [line.income.receipt_book, line.income.receipt_number].filter(Boolean).join('/'),
@@ -371,54 +359,57 @@ export function ReceiptsList({
 }
 
 /**
- * Making several receipts at once (owner, 29 Dec 2026: "the popup only has the optional comment to
- * apply to all, and says that the comment otherwise has the default"): one optional comment, in
- * the page under the button, and the press that makes them.
+ * Making several receipts at once: one press makes them, and sends nothing (owner, 29 Dec 2026). With
+ * two or more ticked, one optional comment for all of them is beside it ("only has the optional
+ * comment to apply to all, and says that the comment otherwise has the default").
  */
-function MakeManyPanel({ count, busy, onMake, onCancel }: { count: number; busy: boolean; onMake: (comment?: string) => void; onCancel: () => void }) {
+function MakeMany({ count, busy, onMake }: { count: number; busy: boolean; onMake: (comment?: string) => Promise<boolean> }) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const id = useId();
   const [comment, setComment] = useState('');
   const kept = useKeptTyping({ key: tenant?.id ? `receipts-comment-for-all:${tenant.id}` : null, values: comment, restore: setComment });
-  const typed = comment.replace(/\s+/g, ' ').trim();
+  const several = count > 1;
+  const typed = several ? comment.replace(/\s+/g, ' ').trim() : '';
+  const press = async () => {
+    // When it failed, why is said at the top of the list, and the comment stays.
+    if (!(await onMake(typed || undefined))) return;
+    kept.done();
+    setComment('');
+  };
   return (
-    <div className="space-y-2 rounded border bg-gray-50 p-3 text-sm" role="group" aria-labelledby={id} data-testid="make-many-panel">
-      <KeptTyping kept={kept} />
-      <label id={id} htmlFor={`${id}-comment`} className="font-medium">
-        {t('finance.receipt_comment.for_all', { count })}
-      </label>
-      <textarea
-        id={`${id}-comment`}
-        rows={2}
-        dir="auto"
-        autoComplete="off"
-        maxLength={RECEIPT_COMMENT_MAX}
-        className="form-input block w-full resize-none"
-        value={comment}
-        disabled={busy}
-        onChange={(e) => setComment(e.target.value.replace(/\s*\n\s*/g, ' '))}
-      />
-      <p className="text-xs text-gray-600">{t('finance.receipt_comment.for_all_hint')}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="primary" size="sm" disabled={busy} isLoading={busy} onClick={() => {
-            kept.done();
-            onMake(typed || undefined);
-          }}>
-          {t('finance.import.receipts.make_confirm', { count })}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onCancel}>
-          {t('finance.receipt_box.cancel')}
-        </Button>
-      </div>
-    </div>
+    <>
+      {several && (
+        <div className="w-full space-y-2 text-sm" data-testid="comment-for-all">
+          <KeptTyping kept={kept} />
+          <label htmlFor={id} className="font-medium">
+            {t('finance.receipt_comment.for_all', { count })}
+          </label>
+          <textarea
+            id={id}
+            rows={2}
+            dir="auto"
+            autoComplete="off"
+            maxLength={RECEIPT_COMMENT_MAX}
+            className="form-input block w-full resize-none"
+            value={comment}
+            disabled={busy}
+            onChange={(e) => setComment(e.target.value.replace(/\s*\n\s*/g, ' '))}
+          />
+          <p className="text-xs text-gray-600">{t('finance.receipt_comment.for_all_hint')}</p>
+        </div>
+      )}
+      <Button type="button" variant="primary" size="sm" disabled={count === 0 || busy} isLoading={busy} onClick={() => void press()}>
+        {t('finance.import.receipts.make_selected', { count })}
+      </Button>
+    </>
   );
 }
 
-function LineFacts({ name, facts }: { name: string; facts: string }) {
+function LineFacts({ personId, name, facts }: { personId?: string | null; name: string; facts: string }) {
   return (
     <p dir="auto">
-      <span className="font-medium">{name}</span> · <span className="text-gray-600">{facts}</span>
+      <span className="font-medium"><PersonName personId={personId}>{name}</PersonName></span> · <span className="text-gray-600">{facts}</span>
     </p>
   );
 }

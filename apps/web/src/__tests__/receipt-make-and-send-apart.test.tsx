@@ -58,15 +58,15 @@ beforeEach(async () => {
   await setLanguage('en');
 });
 
-describe('make and send are two presses', () => {
+describe('one press makes it, and sending is a press of its own', () => {
   it('Make receipt makes it and sends nothing; only then can it be opened or sent', async () => {
     show();
     const make = await screen.findByRole('button', { name: 'Make receipt' });
     expect(screen.queryByRole('button', { name: /send/i })).toBeNull();
+    // Bug (owner, 29 Dec 2026): "the make receipt button needs to be pressed twice". One press makes
+    // it; pressed again meanwhile, still one receipt.
     fireEvent.click(make);
-    // The first press opens its panel and makes nothing (owner, 29 Dec 2026: two presses).
-    expect(db.calls).toEqual([]);
-    fireEvent.click(screen.getByRole('button', { name: 'Make the receipt' }));
+    fireEvent.click(make);
     expect(await screen.findByRole('button', { name: 'Open receipt' })).toBeInTheDocument();
     expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later' }]);
     expect(screen.getByText(/not sent yet/)).toBeInTheDocument();
@@ -80,8 +80,7 @@ describe('make and send are two presses', () => {
     setTenant('generic', { invoicing_provider: 'ypay' });
     db.row = { ...unpaidFor, person: { id: 'c1', name: 'Dana', email: null } };
     show();
-    fireEvent.click(await screen.findByRole('button', { name: 'Make receipt' }));
-    const make = screen.getByRole('button', { name: 'Make the receipt' });
+    const make = await screen.findByRole('button', { name: 'Make receipt' });
     expect(make).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Client's email"), { target: { value: 'dana@example.com' } });
     expect(make).toBeEnabled();

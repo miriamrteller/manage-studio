@@ -288,9 +288,9 @@ export declare const OfferingSchema: z.ZodObject<{
     early_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     min_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
+        full: "full";
         active: "active";
         cancelled: "cancelled";
-        full: "full";
     }>>;
     waiver_required: z.ZodDefault<z.ZodBoolean>;
     location: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -623,6 +623,7 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
         bit: "bit";
         paypal: "paypal";
     }>>>;
+    payment_method_name: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     paid_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodString;
     external_document_number: z.ZodOptional<z.ZodNullable<z.ZodString>>;
