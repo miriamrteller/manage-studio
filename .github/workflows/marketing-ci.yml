@@ -1,15 +1,15 @@
-# Temporary: replays a returning visit to the public website's example studios. Not for merging.
+# Temporary: opens the public website's example studios during an update. Not for merging.
 name: marketing-ci
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  probe:
+  watch:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p /tmp/p && cd /tmp/p && cp "$GITHUB_WORKSPACE/probe/"*.mjs . && npm init -y >/dev/null && npm i playwright@1.59.1 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-          node compare.mjs & node visit.mjs; wait
+          MINUTES=7 node watch.mjs
