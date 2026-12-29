@@ -15,11 +15,14 @@ export function AutomaticEmailWords({ emailKey, hint }: { emailKey: EmailTextKey
   const { t } = useTranslation();
   const ed = useEditableEmail(emailKey);
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  /** The words as they were last saved here: Save stays in view, even folded, until they are. */
+  const [savedWords, setSavedWords] = useState<string | null>(null);
+  const unsaved = ed.edited && JSON.stringify(ed.words) !== savedWords;
 
   return (
     <div className="mt-1 space-y-2">
       <EditEmailSection ed={ed} hint={hint} disabled={state === 'saving'} note={t('email_texts.automatic_note')} />
-      {ed.editing && ed.edited && (
+      {(unsaved || (ed.editing && ed.edited)) && (
         <div className="flex items-center gap-2">
           <Button
             type="button"
@@ -29,12 +32,14 @@ export function AutomaticEmailWords({ emailKey, hint }: { emailKey: EmailTextKey
             disabled={state === 'saving' || ed.critical}
             onClick={async () => {
               setState('saving');
-              setState((await ed.save()) ? 'saved' : 'error');
+              const ok = await ed.save();
+              if (ok) setSavedWords(JSON.stringify(ed.words));
+              setState(ok ? 'saved' : 'error');
             }}
           >
             {t('common.save')}
           </Button>
-          {state === 'saved' && <p className="text-xs" role="status">{t('common.saved')}</p>}
+          {state === 'saved' && !unsaved && <p className="text-xs" role="status">{t('common.saved')}</p>}
           {state === 'error' && (
             <p className="text-xs text-destructive" role="alert">
               {t('email_texts.save_error')}

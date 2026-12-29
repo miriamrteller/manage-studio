@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { formatPersonDateOfBirthDisplay } from '@/lib/personAge';
 import {
@@ -19,6 +20,7 @@ import {
   notifyParentAgeReviewDeclined,
 } from '@/features/enrolment/lib/sendAgeReviewNotifications';
 import { resolveGuardianEmail } from '@/features/enrolment/lib/resolveGuardianEmail';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import type { Engagement, Person } from '@shared/schemas';
 
@@ -49,6 +51,16 @@ export function AgeReviewAdminPanel({
   const [declineOpen, setDeclineOpen] = useState(false);
   const [adminReason, setAdminReason] = useState('');
   const [declineReason, setDeclineReason] = useState('');
+  const keptApprove = useKeptTyping({
+    key: `age-review-approve:${engagement.id}`,
+    values: { adminReason },
+    restore: (v) => setAdminReason(v.adminReason),
+  });
+  const keptDecline = useKeptTyping({
+    key: `age-review-decline:${engagement.id}`,
+    values: { declineReason },
+    restore: (v) => setDeclineReason(v.declineReason),
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
 
@@ -58,6 +70,7 @@ export function AgeReviewAdminPanel({
     setErrorKey(null);
     try {
       await approveAgeReviewEngagement(engagement.id, adminReason.trim() || undefined);
+      keptApprove.done();
 
       const guardianEmail = resolveGuardianEmail({
         person: student,
@@ -90,6 +103,7 @@ export function AgeReviewAdminPanel({
     setErrorKey(null);
     try {
       await declineAgeReviewEngagement(engagement.id, declineReason.trim() || undefined);
+      keptDecline.done();
 
       const guardianEmail = resolveGuardianEmail({
         person: student,
@@ -176,6 +190,7 @@ export function AgeReviewAdminPanel({
             <DialogTitle>{t('pages.enrolment.age_review_approve')}</DialogTitle>
             <DialogDescription>{className}</DialogDescription>
           </DialogHeader>
+          <KeptTyping kept={keptApprove} />
           <textarea
             className="form-input w-full"
             rows={3}
@@ -207,6 +222,7 @@ export function AgeReviewAdminPanel({
             <DialogTitle>{t('pages.enrolment.age_review_decline')}</DialogTitle>
             <DialogDescription>{t('pages.enrolment.age_review_decline_confirm')}</DialogDescription>
           </DialogHeader>
+          <KeptTyping kept={keptDecline} />
           <textarea
             className="form-input w-full"
             rows={3}

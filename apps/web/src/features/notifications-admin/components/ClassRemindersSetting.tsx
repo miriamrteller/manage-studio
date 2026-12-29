@@ -1,9 +1,11 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { FormTextarea } from '@/components/ui/form';
 import { readTenantSetting, saveTenantSettings } from '@/services/tenantSettings';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
@@ -79,6 +81,16 @@ export function ClassRemindersSetting() {
     if (saved.data) setDraft(saved.data);
   }, [saved.data]);
 
+  const kept = useKeptTyping({
+    key: 'class-reminders',
+    values: { ...draft, newDate },
+    restore: ({ newDate: date, ...typed }) => {
+      setDraft((d) => d && { ...d, ...typed });
+      setNewDate(date);
+    },
+    ready: draft !== null,
+  });
+
   const save = useMutation({
     mutationFn: async (next: ClassReminders) => {
       // Keep settings this page does not show (e.g. the free trial dates, class_reminders.trial).
@@ -87,6 +99,7 @@ export function ClassRemindersSetting() {
       if (!(await enrolEd.save())) throw new Error('enrol words not saved');
     },
     onSuccess: async () => {
+      kept.done();
       setMessage(t('pages.notifications.reminders.saved'));
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.classReminders() }),
@@ -102,10 +115,18 @@ export function ClassRemindersSetting() {
     setMessage(null);
     setDraft({ ...draft, ...patch });
   };
+  const withNewDate = (): ClassReminders =>
+    ISO_DATE.test(newDate)
+      ? { ...draft, closed_dates: [...new Set([...draft.closed_dates, newDate])].sort() }
+      : draft;
   const addDate = () => {
-    if (!ISO_DATE.test(newDate)) return;
-    update({ closed_dates: [...new Set([...draft.closed_dates, newDate])].sort() });
+    update(withNewDate());
     setNewDate('');
+  };
+  /** A date picked but not added yet counts too: Save never says "Saved" with it left out. */
+  const saveAll = () => {
+    save.mutate(withNewDate());
+    addDate();
   };
   const dayLabel = (iso: string) =>
     new Intl.DateTimeFormat(localeFor(i18n.language), {
@@ -118,6 +139,7 @@ export function ClassRemindersSetting() {
 
   return (
     <section className="space-y-4" aria-labelledby={`${id}-title`}>
+      <KeptTyping kept={kept} />
       <div className="space-y-1">
         <h4 id={`${id}-title`} className="text-sm font-medium text-foreground">
           {t('pages.notifications.reminders.title')}
@@ -246,7 +268,7 @@ export function ClassRemindersSetting() {
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="primary" onClick={() => save.mutate(draft)} disabled={save.isPending}>
+        <Button variant="primary" onClick={saveAll} disabled={save.isPending}>
           {t('common.save')}
         </Button>
         {message && (

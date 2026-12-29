@@ -463,7 +463,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
      "UPay phone",
      "Sunday to Thursday 08:30 to 17:00.",
-     "WhatsApp",
      "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
      "Message UPay on WhatsApp",
      "Opens WhatsApp with a message about your application. You can read and change it before sending.",
@@ -479,7 +478,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
      "הטלפון של UPay",
      "א׳–ה׳ 08:30–17:00.",
-     "וואטסאפ",
      "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
      "הודעה ל־UPay בוואטסאפ",
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
@@ -757,6 +755,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Class register",
     "shared": true,
     "en": [
@@ -851,6 +859,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Receipt email boxes",
+    "shared": true,
+    "en": [
+     "When it’s saved, the receipt is made. Send it now?",
+     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+    ],
+    "he": [
+     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
     ]
    },
    {
@@ -1449,6 +1469,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Convert lead panel",
     "en": [
      "Send quote",
@@ -1815,6 +1845,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Receipt email boxes",
+    "shared": true,
+    "en": [
+     "When it’s saved, the receipt is made. Send it now?",
+     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+    ],
+    "he": [
+     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+    ]
+   },
+   {
     "part": "Paid amount choice",
     "shared": true,
     "en": [
@@ -2143,9 +2185,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search this list",
      "Name or email",
      "Filters the list below so you can find people to include or exclude. It does not change who is eligible — use the checkboxes.",
+     "Search by name or email.",
      "No one in this list matches your search.",
      "Showing … of …",
-     "Select all recipients"
+     "Select all recipients",
+     "Family",
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -2153,9 +2198,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיפוש ברשימה",
      "שם או אימייל",
      "מסנן את הרשימה למטה כדי למצוא אנשים לכלול או להוציא. זה לא משנה מי זכאי לקבל. השתמשו בתיבות הסימון.",
+     "אפשר לחפש לפי שם או אימייל.",
      "אף אחד ברשימה לא תואם את החיפוש.",
      "מציג … מתוך …",
-     "בחירת כל הנמענים"
+     "בחירת כל הנמענים",
+     "משפחה",
+     "שיעורים",
+     "הוזמן"
     ]
    },
    {
@@ -2304,6 +2353,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Booking penalty settings fields",
     "en": [
      "Late cancellation window (hours before start)",
@@ -2401,6 +2460,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תמונות כלולות בחבילה",
      "להציג בעמוד ההזמנות",
      "שמירת השירות"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    }
   ]
@@ -2673,6 +2742,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Class age range form",
     "en": [
      "Currently …–… years",
@@ -2859,6 +2938,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קודם מוסיפים שיעור, ואז בוחרים אותו כאן.",
      "שמירת הכרטיסייה"
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -2996,6 +3085,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בארכיון",
      "יצירה"
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -3049,6 +3148,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עריכת פרטי מורה",
      "איך … נכנס/ת",
      "להסיר את …? השיעורים יישארו בלי מורה, והכניסה כמורה תיחסם."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    }
   ]
@@ -3221,6 +3330,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client gets no receipts",
@@ -3232,11 +3342,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's in …",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Send again",
-     "By email",
-     "By WhatsApp"
+     "Send again"
     ],
     "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, הלקוח הזה לא מקבל קבלות",
@@ -3248,9 +3357,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא מופיעה ב־…",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "שליחה שוב",
-     "במייל",
-     "בוואטסאפ"
+     "שליחה שוב"
     ]
    },
    {
@@ -3386,6 +3493,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלום משפחה",
      "מסמך שהפיק …",
      "(המקור ללא מסמך)"
+    ]
+   },
+   {
+    "part": "Receipt email boxes",
+    "shared": true,
+    "en": [
+     "When it’s saved, the receipt is made. Send it now?",
+     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+    ],
+    "he": [
+     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
     ]
    },
    {
@@ -3547,6 +3666,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
      "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -3774,6 +3903,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש להזין מספר שלם גדול מאפס, או להשאיר ריק.",
      "הקוד הזה כבר קיים."
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -3830,6 +3969,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Expense form",
     "en": [
+     "Choose a category, or press Add beside the new one.",
      "The VAT must be less than the amount.",
      "Reading your receipt…",
      "This takes a few seconds. You can start filling in the form meanwhile.",
@@ -3844,6 +3984,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Save expense"
     ],
     "he": [
+     "צריך לבחור קטגוריה, או ללחוץ על הוספה ליד החדשה.",
      "המע\"מ צריך להיות קטן מהסכום.",
      "קוראים את הקבלה…",
      "זה לוקח כמה שניות. אפשר להתחיל למלא בינתיים.",
@@ -3904,6 +4045,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ייצוא",
      "איזה קובץ",
      "הורדה"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -4192,6 +4343,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Person search combobox",
     "shared": true,
     "en": [
@@ -4225,6 +4386,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Receipt email boxes",
+    "shared": true,
+    "en": [
+     "When it’s saved, the receipt is made. Send it now?",
+     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+    ],
+    "he": [
+     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
     ]
    },
    {
@@ -4598,6 +4771,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client gets no receipts",
@@ -4609,10 +4783,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's in …",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Send again",
-     "By WhatsApp"
+     "Send again"
     ],
     "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, הלקוח הזה לא מקבל קבלות",
@@ -4624,8 +4798,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא מופיעה ב־…",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "שליחה שוב",
-     "בוואטסאפ"
+     "שליחה שוב"
     ]
    },
    {
@@ -4660,6 +4833,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "No document confirmation option",
     "shared": true,
     "en": [
@@ -4671,6 +4854,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Receipt email boxes",
+    "shared": true,
+    "en": [
+     "When it’s saved, the receipt is made. Send it now?",
+     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+    ],
+    "he": [
+     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
     ]
    },
    {
@@ -5166,6 +5361,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Receipts are off, so none can be made from here.",
      "Turn them on in Settings > Receipts & invoices",
      "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
+     "Search by name",
      "Every imported payment has a receipt.",
      "No name in the sheet",
      "receipt …"
@@ -5176,6 +5372,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הפקת קבלות כבויה, ולכן אי אפשר להפיק קבלות מכאן.",
      "אפשר להפעיל אותה בהגדרות > קבלות וחשבוניות",
      "שירות החשבוניות שלך לא מפיק קבלות על תשלומים שנרשמו ידנית. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
+     "חיפוש לפי שם",
      "לכל התשלומים המיובאים יש קבלה.",
      "אין שם בגיליון",
      "קבלה …"
@@ -5257,6 +5454,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client gets no receipts",
@@ -5268,11 +5466,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's in …",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Send again",
-     "By email",
-     "By WhatsApp"
+     "Send again"
     ],
     "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, הלקוח הזה לא מקבל קבלות",
@@ -5284,9 +5481,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא מופיעה ב־…",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "שליחה שוב",
-     "במייל",
-     "בוואטסאפ"
+     "שליחה שוב"
     ]
    },
    {
@@ -5335,6 +5530,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Saved email field",
     "shared": true,
     "en": [
@@ -5374,6 +5579,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בלי קבלות ובלי כניסה ללקוח הזה",
      "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
      "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
+    ]
+   },
+   {
+    "part": "Receipt email boxes",
+    "shared": true,
+    "en": [
+     "When it’s saved, the receipt is made. Send it now?",
+     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+    ],
+    "he": [
+     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
     ]
    }
   ]
@@ -5542,6 +5759,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מאיפה מגיעים הלידים שלך (השנה)",
      "…: …",
      "לחיצה מציגה את הלידים האלה."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -6049,6 +6276,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Receipt email boxes",
+    "shared": true,
+    "en": [
+     "When it’s saved, the receipt is made. Send it now?",
+     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+    ],
+    "he": [
+     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+    ]
+   },
+   {
     "part": "Record payment modal",
     "shared": true,
     "en": [
@@ -6107,9 +6346,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search this list",
      "Name or email",
      "Filters the list below so you can find people to include or exclude. It does not change who is eligible — use the checkboxes.",
+     "Search by name or email.",
      "No one in this list matches your search.",
      "Showing … of …",
-     "Select all recipients"
+     "Select all recipients",
+     "Family",
+     "Classes",
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -6117,9 +6360,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיפוש ברשימה",
      "שם או אימייל",
      "מסנן את הרשימה למטה כדי למצוא אנשים לכלול או להוציא. זה לא משנה מי זכאי לקבל. השתמשו בתיבות הסימון.",
+     "אפשר לחפש לפי שם או אימייל.",
      "אף אחד ברשימה לא תואם את החיפוש.",
      "מציג … מתוך …",
-     "בחירת כל הנמענים"
+     "בחירת כל הנמענים",
+     "משפחה",
+     "שיעורים",
+     "הוזמן"
     ]
    },
    {
@@ -6267,6 +6514,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שומר...",
      "לראות את הטופס"
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -6348,6 +6605,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין עדיין שאלות נוספות. הוסיפו אותן בהגדרות ← שאלות בטופס הפנייה.",
      "הטופס פעיל",
      "שומר..."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -6697,6 +6964,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Edit email section",
     "shared": true,
     "en": [
@@ -6929,6 +7206,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הסתרה",
      "מקור מוסתר נשאר בלידים ובלקוחות שכבר משויכים אליו."
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -7122,8 +7409,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrol and email the pay link to …",
      "Other ways to pay",
      "Completion link",
+     "Hide full link",
+     "Show full link",
      "Link copied to clipboard.",
-     "Could not copy automatically. Select and copy the link manually."
+     "Could not copy automatically. Select and copy the link manually.",
+     "Copy completion link"
     ],
     "he": [
      "קישור השלמה נשלח ל-…. ההרשמה ממתינה לחתימה על הטופס ולהשלמת התשלום.",
@@ -7139,8 +7429,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום ושליחת קישור לתשלום ל-…",
      "דרכי תשלום אחרות",
      "קישור השלמה",
+     "הסתרת הקישור המלא",
+     "הצגת הקישור המלא",
      "הקישור הועתק ללוח.",
-     "לא ניתן להעתיק אוטומטית. בחרו והעתיקו את הקישור ידנית."
+     "לא ניתן להעתיק אוטומטית. בחרו והעתיקו את הקישור ידנית.",
+     "העתקת קישור ההשלמה"
     ]
    },
    {
@@ -7386,14 +7679,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Person form",
     "en": [
      "Create",
-     "You must accept the form to continue."
+     "You must accept the form to continue.",
+     "I have read and accept the release of liability",
+     "Confirm"
     ],
     "he": [
      "יצירה",
-     "יש לאשר את הטופס כדי להמשיך."
+     "יש לאשר את הטופס כדי להמשיך.",
+     "אני קורא וקבל את הצהרת השחרור",
+     "אישור"
     ]
    },
    {
@@ -7427,7 +7734,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך לידה",
      "גילאים",
      "ספרו לנו מדוע התלמיד/ה צריך/ה להיבחן",
-     "אישור",
      "דחייה",
      "הערה אופציונלית לעקיפה זו",
      "לדחות את בקשת בדיקת הגיל?",
@@ -8454,6 +8760,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client gets no receipts",
@@ -8465,11 +8772,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's in …",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Send again",
-     "By email",
-     "By WhatsApp"
+     "Send again"
     ],
     "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, הלקוח הזה לא מקבל קבלות",
@@ -8481,9 +8787,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא מופיעה ב־…",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "שליחה שוב",
-     "במייל",
-     "בוואטסאפ"
+     "שליחה שוב"
     ]
    },
    {
@@ -8565,6 +8869,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
      "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "Receipt email boxes",
+    "shared": true,
+    "en": [
+     "When it’s saved, the receipt is made. Send it now?",
+     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+    ],
+    "he": [
+     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
     ]
    },
    {
@@ -8851,8 +9167,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search this list",
      "Name or email",
      "Filters the list below so you can find people to include or exclude. It does not change who is eligible — use the checkboxes.",
+     "Search by name or email.",
      "No one in this list matches your search.",
-     "Select all recipients"
+     "Select all recipients",
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -8860,8 +9178,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיפוש ברשימה",
      "שם או אימייל",
      "מסנן את הרשימה למטה כדי למצוא אנשים לכלול או להוציא. זה לא משנה מי זכאי לקבל. השתמשו בתיבות הסימון.",
+     "אפשר לחפש לפי שם או אימייל.",
      "אף אחד ברשימה לא תואם את החיפוש.",
-     "בחירת כל הנמענים"
+     "בחירת כל הנמענים",
+     "שיעורים",
+     "הוזמן"
     ]
    },
    {
@@ -9129,6 +9450,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Billing account detail",
     "en": [
      "Something went wrong on our side. Try again in a minute.",
@@ -9221,8 +9552,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search this list",
      "Name or email",
      "Filters the list below so you can find people to include or exclude. It does not change who is eligible — use the checkboxes.",
+     "Search by name or email.",
      "No one in this list matches your search.",
-     "Select all recipients"
+     "Select all recipients",
+     "Family",
+     "Classes",
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -9230,8 +9565,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיפוש ברשימה",
      "שם או אימייל",
      "מסנן את הרשימה למטה כדי למצוא אנשים לכלול או להוציא. זה לא משנה מי זכאי לקבל. השתמשו בתיבות הסימון.",
+     "אפשר לחפש לפי שם או אימייל.",
      "אף אחד ברשימה לא תואם את החיפוש.",
-     "בחירת כל הנמענים"
+     "בחירת כל הנמענים",
+     "משפחה",
+     "שיעורים",
+     "הוזמן"
     ]
    },
    {
@@ -9289,7 +9628,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Name, email, or phone",
      "Channel",
      "All channels",
-     "WhatsApp",
      "All statuses",
      "Sent",
      "Delivered",
@@ -9306,7 +9644,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שם, אימייל או טלפון",
      "ערוץ",
      "כל הערוצים",
-     "וואטסאפ",
      "כל הסטטוסים",
      "נשלח",
      "נמסר",
@@ -9465,6 +9802,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Recipient preview table",
     "shared": true,
     "en": [
@@ -9473,9 +9820,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search this list",
      "Name or email",
      "Filters the list below so you can find people to include or exclude. It does not change who is eligible — use the checkboxes.",
+     "Search by name or email.",
      "No one in this list matches your search.",
      "Showing … of …",
-     "Select all recipients"
+     "Select all recipients",
+     "Family",
+     "Classes",
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -9483,9 +9834,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיפוש ברשימה",
      "שם או אימייל",
      "מסנן את הרשימה למטה כדי למצוא אנשים לכלול או להוציא. זה לא משנה מי זכאי לקבל. השתמשו בתיבות הסימון.",
+     "אפשר לחפש לפי שם או אימייל.",
      "אף אחד ברשימה לא תואם את החיפוש.",
      "מציג … מתוך …",
-     "בחירת כל הנמענים"
+     "בחירת כל הנמענים",
+     "משפחה",
+     "שיעורים",
+     "הוזמן"
     ]
    },
    {
@@ -9977,7 +10332,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Link for …, works until …:",
      "Copied",
      "Copy link",
-     "WhatsApp",
      "No payment screenshot yet. The client gets a reminder email 1, 3 and 7 days after ordering.",
      "Payment screenshot sent",
      "View screenshot",
@@ -10030,7 +10384,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קישור עבור …, פעיל עד …:",
      "הועתק",
      "העתקת הקישור",
-     "WhatsApp",
      "עדיין אין צילום מסך של התשלום. הלקוח/ה יקבל/תקבל מייל תזכורת יום, 3 ימים ו-7 ימים אחרי ההזמנה.",
      "נשלח צילום מסך של התשלום",
      "לצפייה בצילום המסך",
@@ -10189,6 +10542,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
      "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -10412,6 +10775,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client gets no receipts",
@@ -10423,11 +10787,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's in …",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Send again",
-     "By email",
-     "By WhatsApp"
+     "Send again"
     ],
     "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, הלקוח הזה לא מקבל קבלות",
@@ -10439,9 +10802,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא מופיעה ב־…",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "שליחה שוב",
-     "במייל",
-     "בוואטסאפ"
+     "שליחה שוב"
     ]
    },
    {
@@ -10493,6 +10854,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Receipt email boxes",
+    "shared": true,
+    "en": [
+     "When it’s saved, the receipt is made. Send it now?",
+     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+    ],
+    "he": [
+     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
     ]
    },
    {
@@ -10647,12 +11020,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Quote editor",
     "en": [
      "Check the quote: each line needs a description and a valid price, and there must be at least one line.",
+     "Could not save your words. Please try again.",
      "Write your own words. The greeting with their name, the quote details, prices and the button are added for you.",
      "Save quote",
      "Save and email quote"
     ],
     "he": [
      "יש לבדוק את ההצעה: לכל שורה נדרשים תיאור ומחיר תקין, ונדרשת לפחות שורה אחת.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
      "כתבו את המילים שלכם. הפתיחה עם השם, פרטי ההצעה, המחירים והכפתור מתווספים לבד.",
      "שמירת ההצעה",
      "שמירה ושליחה במייל"
@@ -10661,7 +11036,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Quote send panel",
     "en": [
-     "Could not save your words. Please try again.",
      "Quote emailed.",
      "Hi …, here is your quote: …",
      "Quote marked as sent.",
@@ -10672,7 +11046,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The “Quote sent” email is switched off below."
     ],
     "he": [
-     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
      "ההצעה נשלחה במייל.",
      "שלום …, זו הצעת המחיר שלך: …",
      "ההצעה סומנה כנשלחה.",
@@ -10717,6 +11090,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "המקום שבו לקוחות כותבים חוות דעת, למשל הקישור לביקורות שלכם בגוגל. בלי קישור, המייל הזה לא נשלח.",
      "יש להזין קישור מלא שמתחיל ב-https://",
      "נשמר!"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -10886,6 +11269,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "בחרו סט צבעים",
      "נקודת התחלה בלבד. אפשר לכוונן את הצבעים המדויקים למטה."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -11299,6 +11692,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הטקסט מתחיל מהטיוטה הנוכחית: ערכו אותו או הדביקו את הטקסט שנבדק. כותרת אפשר להתחיל ב-#, וטקסט מודגש כותבים **כך**.",
      "הפריטים המודגשים הם פרטי הסטודיו. הם נלקחים מהגדרות ← משפטי ומתעדכנים אוטומטית; אפשר להזיז או למחוק אותם, אבל לא להקליד אותם מחדש.",
      "שמירת הגרסה"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -11807,6 +12210,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Payment provider choice",
     "en": [
      "By card online, through Takbull",
@@ -11880,7 +12293,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
      "UPay phone",
      "Sunday to Thursday 08:30 to 17:00.",
-     "WhatsApp",
      "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
      "Message UPay on WhatsApp",
      "Opens WhatsApp with a message about your application. You can read and change it before sending.",
@@ -11896,7 +12308,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
      "הטלפון של UPay",
      "א׳–ה׳ 08:30–17:00.",
-     "וואטסאפ",
      "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
      "הודעה ל־UPay בוואטסאפ",
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
@@ -12094,6 +12505,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פרטים שמילאנו בשבילך",
      "עדכון העמודים המשפטיים",
      "לא עכשיו"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -12910,6 +13331,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Payment provider choice",
     "en": [
      "By card online, through Takbull",
@@ -12983,7 +13414,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
      "UPay phone",
      "Sunday to Thursday 08:30 to 17:00.",
-     "WhatsApp",
      "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
      "Message UPay on WhatsApp",
      "Opens WhatsApp with a message about your application. You can read and change it before sending.",
@@ -12999,7 +13429,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
      "הטלפון של UPay",
      "א׳–ה׳ 08:30–17:00.",
-     "וואטסאפ",
      "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
      "הודעה ל־UPay בוואטסאפ",
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
@@ -13291,6 +13720,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כל מה שאתם מציעים משתמש כרגע באותו טופס. בחירת טופס שונה לכל אחד תגיע בהמשך.",
      "לא הצלחנו לטעון את הטפסים. רעננו את הדף כדי לנסות שוב.",
      "אין עדיין טפסים. צרו טופס כדי להתחיל."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -13692,6 +14131,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מחובר ל-SmugMug מאז ….",
      "כדי לפתוח את החנות, צריך לחבר את SmugMug."
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -13808,6 +14257,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Shop order total",
     "en": [
      "… discount"
@@ -13921,6 +14380,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -13935,6 +14395,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -13949,6 +14410,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "These details are correct",
      "A parent or guardian must sign",
@@ -13972,6 +14434,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -14065,6 +14528,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אפשר לשאול על אלה",
      "את אלה אי אפשר להזמין אונליין. שלחו פנייה ונחזור אליכם.",
      "לפנייה"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -14273,6 +14746,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -14287,6 +14761,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -14301,6 +14776,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -14325,6 +14801,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -14655,7 +15132,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "In E.164 format (e.g., +972123456789)",
      "Preferred contact method",
      "Primary way to contact you",
-     "WhatsApp",
      "WhatsApp (disabled)",
      "Save your number, then contact the studio to verify WhatsApp.",
      "Saving...",
@@ -14674,7 +15150,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בפורמט E.164 (לדוגמה, +972123456789)",
      "שיטת יצירת קשר מועדפת",
      "דרך ראשית ליצור קשר אתך",
-     "WhatsApp",
      "WhatsApp (מושבת)",
      "שמרו את המספר, ולאחר מכן פנו לסטודיו לאימות WhatsApp.",
      "שומר...",
@@ -15003,11 +15478,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Person form",
     "en": [
      "Create",
-     "You must accept the form to continue."
+     "You must accept the form to continue.",
+     "I have read and accept the release of liability",
+     "Confirm"
     ],
     "he": [
      "יצירה",
-     "יש לאשר את הטופס כדי להמשיך."
+     "יש לאשר את הטופס כדי להמשיך.",
+     "אני קורא וקבל את הצהרת השחרור",
+     "אישור"
     ]
    },
    {
@@ -15115,6 +15594,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Person form fields",
     "en": [
      "Emergency contact information is always required.",
@@ -15160,6 +15649,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The form link was created but email delivery failed for …. Copy the link below and send it manually.",
      "Send form link — …",
      "Form link",
+     "Hide full link",
+     "Show full link",
      "Link copied to clipboard.",
      "Could not copy automatically. Select and copy the link manually.",
      "Copy form link",
@@ -15176,6 +15667,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקישור נוצר אך שליחת האימייל ל-… נכשלה. העתיקו את הקישור למטה ושלחו ידנית.",
      "שליחת קישור לחתימה על הטופס — …",
      "קישור לחתימה",
+     "הסתרת הקישור המלא",
+     "הצגת הקישור המלא",
      "הקישור הועתק ללוח.",
      "לא ניתן להעתיק אוטומטית. בחרו והעתיקו את הקישור ידנית.",
      "העתקת קישור לחתימה",
@@ -15374,6 +15867,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -15388,6 +15882,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -15402,6 +15897,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "These details are correct",
      "A parent or guardian must sign",
@@ -15425,6 +15921,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
@@ -15649,10 +16146,14 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Step confirmation",
     "en": [
+     "The enrolment is not final yet. It becomes final once the form is signed and the payment is made.",
      "Enrolment complete",
+     "The email was not sent.",
+     "Completion link sent. The enrolment is still waiting.",
      "Completion link",
      "Link copied to clipboard.",
      "Could not copy automatically. Select and copy the link manually.",
+     "Copy completion link",
      "Payment received — form required",
      "Enrolment Successful!",
      "Your payment has been processed, but your enrolment is NOT yet active.",
@@ -15663,10 +16164,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We will email … with a link to access your family portal."
     ],
     "he": [
+     "ההרשמה עדיין לא סופית. היא תהיה סופית אחרי חתימה על הטופס ותשלום.",
      "ההרשמה הושלמה",
+     "המייל לא נשלח.",
+     "קישור ההשלמה נשלח. ההרשמה עדיין ממתינה.",
      "קישור השלמה",
      "הקישור הועתק ללוח.",
      "לא ניתן להעתיק אוטומטית. בחרו והעתיקו את הקישור ידנית.",
+     "העתקת קישור ההשלמה",
      "התשלום התקבל — נדרשת חתימה על טופס",
      "ההרשמה הושלמה בהצלחה!",
      "תשלומך עובד, אך ההרשמה שלך עדיין אינה פעילה.",
@@ -15771,9 +16276,11 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Use checkout preparation",
     "en": [
+     "Please sign the form before paying.",
      "We couldn't start the payment. Please try again."
     ],
     "he": [
+     "יש לחתום על הטופס לפני התשלום.",
      "לא הצלחנו להתחיל את התשלום. נסו שוב."
     ]
    },
@@ -15888,11 +16395,17 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "New adult form",
     "en": [
      "Enter your details to enrol. No account needed yet — you will receive portal access by email after payment.",
-     "An adult solo record will be created. No family is required."
+     "An adult solo record will be created. No family is required.",
+     "Under 18: a parent or guardian is needed",
+     "Adult: no guardian needed",
+     "This student is under 18. Please add the parent or guardian’s details."
     ],
     "he": [
      "הזינו את פרטיכם להרשמה. אין צורך בחשבון כעת — גישה לפורטל תישלח בדוא\"ל לאחר התשלום.",
-     "תיווצר רשומת תלמיד מבוגר עצמאי. אין צורך במשפחה."
+     "תיווצר רשומת תלמיד מבוגר עצמאי. אין צורך במשפחה.",
+     "מתחת לגיל 18: נדרש הורה או אפוטרופוס",
+     "מבוגר/ת: אין צורך באפוטרופוס",
+     "התלמיד/ה מתחת לגיל 18. יש להוסיף פרטי הורה או אפוטרופוס."
     ]
    },
    {
@@ -16080,6 +16593,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "These details are correct",
      "A parent or guardian must sign",
@@ -16103,6 +16617,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
@@ -16191,6 +16706,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "רשום/ה ב: …",
      "לא שייך/ת למשפחה שנבחרה"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -16584,6 +17109,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -16606,6 +17132,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
@@ -16875,6 +17402,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -16899,6 +17427,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -17181,6 +17710,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Receipt email boxes",
+    "shared": true,
+    "en": [
+     "When it’s saved, the receipt is made. Send it now?",
+     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+    ],
+    "he": [
+     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Paid amount choice",
     "shared": true,
     "en": [
@@ -17339,6 +17890,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Powered by opal swift",
     "shared": true,
     "en": [
@@ -17387,6 +17948,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -17401,6 +17963,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -17415,6 +17978,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -17439,6 +18003,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -17537,6 +18102,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Powered by opal swift",
     "shared": true,
     "en": [
@@ -17585,6 +18160,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -17599,6 +18175,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -17613,6 +18190,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -17637,6 +18215,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -18403,6 +18982,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -18515,6 +19104,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התחברות",
      "קניית התמונות שלך",
      "פותחים את התמונות שלך…"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -18646,6 +19245,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -18660,6 +19260,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -18674,6 +19275,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -18698,6 +19300,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -19041,6 +19644,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -19055,6 +19659,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -19069,6 +19674,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -19093,6 +19699,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -19148,6 +19755,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Enquiries that haven't become clients yet, and anything else still in the pipeline.": "Enquiries that haven't booked yet — weddings, events, portrait sessions, anything in the pipeline. Booked clients live under Clients.",
    "e.g. birthday party, trial class": "e.g. wedding, family portrait session",
    "e.g. what they asked about": "e.g. wedding, family portrait session",
+   "Family": "Client",
    "Search by family name, contact name, or email": "Search by client name, contact name, or email",
    "No active season — outstanding enrolments are not shown.": "No active period — outstanding bookings are not shown.",
    "Outstanding enrolments": "Outstanding bookings",
@@ -19255,6 +19863,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "פניות שעדיין לא הפכו ללקוחות, וכל מה שעוד בצנרת.": "פניות שעדיין לא הוזמנו — חתונות, אירועים, צילומי תדמית וכל מה שבצנרת. לקוחות שהזמינו נמצאים תחת לקוחות.",
    "למשל יום הולדת, שיעור ניסיון": "למשל חתונה, צילומי משפחה",
    "למשל על מה שאלו": "למשל חתונה, צילומי משפחה",
+   "משפחה": "לקוח",
    "חיפוש לפי שם משפחה, איש קשר או אימייל": "חיפוש לפי שם לקוח, איש קשר או אימייל",
    "אין עונה פעילה, ולכן הרשמות שממתינות לתשלום לא מוצגות.": "אין תקופה פעילה — הזמנות ממתינות לתשלום לא מוצגות.",
    "הרשמות ממתינות לתשלום": "הזמנות ממתינות לתשלום",

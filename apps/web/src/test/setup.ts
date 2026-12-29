@@ -5,6 +5,7 @@ import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { localStore, sessionStore } from '@/lib/browserStorage';
 import { BASE_NAMESPACE } from '@/i18n/verticalNamespace';
 
 /**
@@ -38,6 +39,10 @@ process.env.PLATFORM_EMAIL_DOMAIN ??= 'opalswift.test';
 /** Shared jsdom across files (e.g. --threads false) must not leak rendered trees. */
 afterEach(() => {
   cleanup();
+  // Forms keep unsaved typing on the device (useKeptTyping): one test's is not the next one's.
+  for (const store of [localStore, sessionStore]) {
+    for (const key of store.keys()) if (key.startsWith('draft:')) store.removeItem(key);
+  }
 });
 
 /**

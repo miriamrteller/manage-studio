@@ -1,9 +1,11 @@
 import { realLoginEmail } from '@shared/studioLogin';
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { endSwitchedOffSession } from '../lib/signInOff';
 import { useAuthSession } from './useAuth';
 import { AUTH_WAIT_MS, withTimeout } from '../lib/withTimeout';
+import { keptTypingBelongsTo } from './useKeptTyping';
 import type { UserProfile } from '../types/auth';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -31,6 +33,12 @@ export function useCurrentUser(): {
 } {
   const { session, isLoading: sessionLoading } = useAuthSession();
   const profileQueryEnabled = !!session?.user.id && !sessionLoading;
+
+  // Text someone else typed on this device before they signed out is cleared, never shown.
+  const signedInAs = session?.user.id;
+  useEffect(() => {
+    if (signedInAs) keptTypingBelongsTo(signedInAs);
+  }, [signedInAs]);
 
   const {
     data: userProfile,

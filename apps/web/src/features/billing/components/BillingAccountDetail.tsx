@@ -26,7 +26,8 @@ export function BillingAccountDetail({ id, onClose }: BillingAccountDetailProps)
   const { data: account, isLoading, error } = useBillingAccount(id);
 
   if (isLoading) return <p className="p-4" role="status">{t('common.loading')}</p>;
-  if (error) {
+  // Only when there is nothing to show: a failed refresh in the background must not close the form.
+  if (error && !account) {
     return (
       <div role="alert" className="p-4 bg-red-50 border border-red-200 rounded">
         <p className="text-red-700">{t('errors.server_error')}</p>

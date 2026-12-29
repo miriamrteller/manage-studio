@@ -8,7 +8,9 @@ import { useTenant } from '@/hooks/useTenant';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
 import { languageOf } from '@shared/i18n/languages';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BookingCalendar } from '@/features/scheduling/components/BookingCalendar';
@@ -74,6 +76,22 @@ export default function BookingPage() {
   useFillWhenEmpty(known.name, setName);
   useFillWhenEmpty(known.email, setEmail);
   useFillWhenEmpty(known.phone, setPhone);
+  // The package is in the address, and the picked time may be gone by then: only the details are
+  // kept. What a signed-in client's own details filled in is not typing: it is kept as ''.
+  const kept = useKeptTyping({
+    key: 'booking',
+    values: {
+      name: name === known.name ? '' : name,
+      email: email === known.email ? '' : email,
+      phone: phone === known.phone ? '' : phone,
+    },
+    restore: (v) => {
+      setName(v.name || known.name);
+      setEmail(v.email || known.email);
+      setPhone(v.phone || known.phone);
+    },
+    thisVisitOnly: true,
+  });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [invalidDeepLink, setInvalidDeepLink] = useState(false);
@@ -184,6 +202,7 @@ export default function BookingPage() {
         clientEmail: email.trim(),
         clientPhone: phone.trim() || null,
       });
+      kept.done();
       navigate(prepared.redirect_path);
     } catch (e) {
       setError(friendlyError(e, t));
@@ -372,6 +391,7 @@ export default function BookingPage() {
 
       {slot && (
         <section ref={detailsRef} className="mx-auto max-w-xl scroll-mt-4 space-y-3">
+          <KeptTyping kept={kept} />
           <h2 className="text-base font-semibold sm:text-lg">{t('scheduling.book.your_details')}</h2>
           <p className="text-sm text-gray-600">
             {t('scheduling.book.selected_slot', { when: formatWhen(slot, i18n.language) })}

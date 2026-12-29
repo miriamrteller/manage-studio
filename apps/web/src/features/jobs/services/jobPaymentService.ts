@@ -1,3 +1,4 @@
+import { receiptEmailsBody, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
 import { BaseService } from '@/services/base.service';
 import { referenceBody } from '@/features/finance/lib/payerReference';
 import type { ClassCouponResult } from '@shared/checkout';
@@ -150,6 +151,8 @@ export class JobPaymentService extends BaseService {
     amountMinor?: number,
     /** PayPal only: the reference the studio typed (optional). */
     reference?: string,
+    /** Who is emailed the receipt once it is made. */
+    emails?: RecordedReceiptEmails,
   ): Promise<{ paymentId: string; leftMinor?: number }> {
     return invoke(
       'record-job-payment',
@@ -159,6 +162,7 @@ export class JobPaymentService extends BaseService {
         note,
         ...referenceBody(method, reference ?? ''),
         ...(sendConfirmation === false ? { send_confirmation: false } : {}),
+        ...receiptEmailsBody(emails),
         ...(amountMinor !== undefined ? { amount_minor: amountMinor } : {}),
       },
       'Could not record the payment',

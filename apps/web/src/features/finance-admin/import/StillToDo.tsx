@@ -7,6 +7,8 @@ import { currencyOf } from '@shared/currency';
 import { studioDate } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { friendlyError } from '@/lib/userError';
 import { queryKeys } from '@/lib/queryKeys';
 import { FinanceImportService, type WaitingFill, type WaitingRow } from './financeImportService';
@@ -75,6 +77,15 @@ export function StillToDo() {
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [bulk, setBulk] = useState<Draft>({});
 
+  const kept = useKeptTyping({
+    key: 'import-still-to-do',
+    values: drafts,
+    restore: setDrafts,
+    ready: rowsQuery.isSuccess,
+  });
+  const forget = (ids: string[]) =>
+    setDrafts((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !ids.includes(id))));
+
   const refresh = () => {
     setTicked(new Set());
     void queryClient.invalidateQueries({ queryKey: queryKeys.importWaitingRows(tenant?.id) });
@@ -91,17 +102,16 @@ export function StillToDo() {
         fills.map((f) => (f.kind === 'expense' ? { ...f, category_name: t('finance.import.other_category') } : f)),
       ),
     onSuccess: (_, fills) => {
-      setDrafts((prev) => {
-        const next = { ...prev };
-        for (const f of fills) delete next[f.id];
-        return next;
-      });
+      forget(fills.map((f) => f.id));
       refresh();
     },
   });
   const leaveOutMutation = useMutation({
     mutationFn: (ids: string[]) => FinanceImportService.leaveOutWaiting(ids),
-    onSuccess: refresh,
+    onSuccess: (_, ids) => {
+      forget(ids);
+      refresh();
+    },
   });
 
   if (rows.length === 0) return null;
@@ -146,6 +156,7 @@ export function StillToDo() {
         {t('finance.import.waiting.title', { count: rows.length })}
       </h2>
       <p className="text-sm text-gray-600">{t('finance.import.waiting.intro')}</p>
+      <KeptTyping kept={kept} />
       <ul className="flex flex-wrap gap-2 text-sm">
         {(['date', 'amount', 'type'] as const)
           .filter((n) => counts[n] > 0)

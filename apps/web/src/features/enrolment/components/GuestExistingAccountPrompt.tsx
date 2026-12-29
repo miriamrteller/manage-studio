@@ -69,7 +69,7 @@ export function GuestExistingAccountPrompt({
           disabled={state === 'sending' || Boolean(emailLinkMissing)}
           onClick={() => void send()}
         >
-          {state === 'sending' ? t('common.sending', { defaultValue: 'Sending…' }) : t('pages.enrolment.known_email_send')}
+          {state === 'sending' ? t('common.sending') : t('pages.enrolment.known_email_send')}
         </Button>
         <Button type="button" variant="outline" size="sm" onClick={onSignIn}>
           {t('pages.enrolment.guest_sign_in_action')}

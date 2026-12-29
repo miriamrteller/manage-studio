@@ -94,10 +94,13 @@
       "undo_failed": "Saved. That couldn't be undone, please try again.",
       "not_saved": "Not saved yet. Press Save to keep this change."
     },
+    "sending": "Sending…",
     "saved_mark": "Saved",
     "save_field": "Save: {{field}}",
     "save_later": "Not saved yet. It's kept here, and you can press the tick to try again.",
-    "email_incomplete": "Not a full email yet, but we keep it."
+    "email_incomplete": "Not a full email yet, but we keep it.",
+    "kept_typing": "Not saved yet. We kept what you typed last time.",
+    "start_again": "Start again"
   },
   "person_search": {
     "label": "Search people",
@@ -1240,7 +1243,8 @@
         "booked_title": "Your free trial class is booked",
         "booked_body": "Thank you. The form is signed and your free trial class is booked.",
         "link_expired": "This link has expired or is not valid. Please send the enquiry form again.",
-        "error": "Something went wrong. Please try again, or use the link in the email we sent you."
+        "error": "Something went wrong. Please try again, or use the link in the email we sent you.",
+        "start_failed": "Your details are still here, but we couldn't go on. Please try again."
       }
     },
     "notifications": {
@@ -1380,7 +1384,11 @@
         "projects": "%Projects%",
         "payments": "Payments and forms"
       },
-      "scope_leads_general": "Leads (not booked yet)"
+      "scope_leads_general": "Leads (not booked yet)",
+      "family_column": "Family",
+      "classes_column": "Classes",
+      "recipient_list_search_id_rejected": "Search by name or email.",
+      "classes_column_general": "Booked"
     },
     "students": {
       "title": "Students",
@@ -1480,7 +1488,13 @@
       "other_ways_to_pay": "Other ways to pay",
       "link_not_emailed": "The pay link was made but the email did not go out. Copy the link below and send it yourself.",
       "waiting_for_payment": "{{name}} already has a place in this class, waiting for payment. Once the money is in, confirm the payment here.",
-      "payment_confirmed": "Payment confirmed. {{name}}'s enrolment is confirmed."
+      "payment_confirmed": "Payment confirmed. {{name}}'s enrolment is confirmed.",
+      "show_full_link": "Show full link",
+      "hide_full_link": "Hide full link",
+      "copy_link_action": "Copy completion link",
+      "pending_finalization_notice": "The enrolment is not final yet. It becomes final once the form is signed and the payment is made.",
+      "email_not_sent_heading": "The email was not sent.",
+      "email_sent_pending_heading": "Completion link sent. The enrolment is still waiting."
     },
     "enrol_pay": {
       "title": "Complete payment",
@@ -1734,7 +1748,10 @@
       "location_label": "Location",
       "status_label": "Status",
       "date_label": "Date",
-      "waiting_for_payment_class": "Waiting for payment"
+      "waiting_for_payment_class": "Waiting for payment",
+      "status_minor": "Under 18: a parent or guardian is needed",
+      "status_adult": "Adult: no guardian needed",
+      "minor_requires_guardian": "This student is under 18. Please add the parent or guardian’s details."
     },
     "levels_terms": {
       "title": "Levels & seasons",
@@ -3641,6 +3658,9 @@
       "receipts": {
         "title": "Receipts for imported payments",
         "intro": "Emails save by themselves as you type. Making a receipt sends nothing. You choose when to send each one.",
+        "search": "Search by name",
+        "found_one": "{{shown}} of 1 payment",
+        "found_other": "{{shown}} of {{count}} payments",
         "off_note": "Receipts are off, so none can be made from here.",
         "off_link": "Turn them on in Settings > Receipts & invoices",
         "unavailable": "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
@@ -3961,7 +3981,8 @@
       "receipt_reading": "Reading your receipt…",
       "receipt_reading_sub": "This takes a few seconds. You can start filling in the form meanwhile.",
       "receipt_filled": "Filled in from your receipt by AI. Check it and save.",
-      "receipt_failed": "We couldn't read this receipt. It is attached; please fill in the rest."
+      "receipt_failed": "We couldn't read this receipt. It is attached; please fill in the rest.",
+      "category_needed": "Choose a category, or press Add beside the new one."
     },
     "categories": {
       "title": "Expense categories",
@@ -4131,8 +4152,7 @@
       "send": "Send receipt",
       "send_again": "Send again",
       "not_sent_yet": "not sent yet",
-      "by_email": "By email",
-      "by_whatsapp": "By WhatsApp",
+      "by_whatsapp": "WhatsApp",
       "cancel": "Cancel",
       "sent_to": "Sent to {{email}}.",
       "whatsapp_message": "Hello, here is your receipt {{number}} from {{studio}}: {{url}}",
@@ -4279,6 +4299,16 @@
       "card_service": "If they pay by card and type an email on {{provider}}'s page, {{provider}} may email them its own receipt.",
       "not_sent": "not sent, this client gets no receipts",
       "change": "Change"
+    },
+    "receipt_emails": {
+      "client": "Email to client",
+      "me": "Email to me",
+      "send": "Send",
+      "no_email": "no email saved yet",
+      "no_receipts": "gets no receipts",
+      "when_saved": "When it’s saved, the receipt is made. Send it now?",
+      "hint": "Untick both to keep the receipt and send it later. Your ticks are remembered for next time.",
+      "copy_failed": "The copy to you didn't go out. Could you try again in a minute?"
     },
     "made_not_sent": {
       "title_one": "1 receipt made, not sent",
@@ -4440,7 +4470,9 @@
       "trial": "Your trial class ({{amount}}) is taken off this payment.",
       "pay_now": "To pay now: {{amount}}"
     },
-    "booking_later": "The rest, {{amount}}, is due on {{date}}. We’ll send you a reminder."
+    "booking_later": "The rest, {{amount}}, is due on {{date}}. We’ll send you a reminder.",
+    "waiver_guardian_required": "This student is under 18. Please confirm you are signing as their parent or guardian.",
+    "waiver_required_before_checkout": "Please sign the form before paying."
   },
   "settings": {
     "custom_domain": {
@@ -7690,6 +7722,14 @@
         "title": "Each client's page starts with what you need",
         "body": "Phone and email are under the name, then what's coming up, then the newest payment with its receipt. Everything older opens with one press.",
         "action": "Edit and Delete are now under All details, next to the client's phone and email. Payment history moved up from the bottom."
+      },
+      "receipt_email_boxes": {
+        "title": "Choose who gets each receipt",
+        "body": "Tick “Email to client”, “Email to me” or neither when you send a receipt or record a payment. Search by name on the import page finds any payment."
+      },
+      "typing_kept": {
+        "title": "What you type is kept until you save it",
+        "body": "Close a form or leave the page before you save, and your text is there when you open it again on the same device. “Start again” clears it."
       },
       "receipts_made_then_sent": {
         "title": "Emails save as you type, and receipts wait for you",

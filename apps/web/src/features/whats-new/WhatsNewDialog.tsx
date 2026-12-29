@@ -1,7 +1,9 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { sendFeedback } from '@/lib/monitoring/sendFeedback';
 import type { Release } from './releases';
 import { monthName } from './availability';
@@ -28,6 +30,7 @@ export function WhatsNewDialog({ open, onClose, months, mode, tenantId, onShowMe
   const [feedback, setFeedback] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const language = languageOf(i18n.language);
+  const kept = useKeptTyping({ key: 'whats-new-feedback', values: { feedback }, restore: (v) => setFeedback(v.feedback) });
 
   const title =
     mode === 'popup' && months[0]
@@ -40,7 +43,10 @@ export function WhatsNewDialog({ open, onClose, months, mode, tenantId, onShowMe
     setStatus('sending');
     const ok = await sendFeedback({ kind: 'idea', message: `What's new: ${text}`, tenantId });
     setStatus(ok ? 'sent' : 'failed');
-    if (ok) setFeedback('');
+    if (ok) {
+      kept.done();
+      setFeedback('');
+    }
   };
 
   const showMe = (guideId: string) => {
@@ -92,6 +98,7 @@ export function WhatsNewDialog({ open, onClose, months, mode, tenantId, onShowMe
         ))}
 
         <div className="mt-2 space-y-2">
+          <KeptTyping kept={kept} />
           <label htmlFor={`${id}-feedback`} className="block text-sm font-medium">
             {t('whats_new.feedback_label')}
           </label>

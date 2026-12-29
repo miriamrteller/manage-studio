@@ -5,6 +5,7 @@ import { leftAfter, periodPaid } from "./period-paid.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
 import type { FinalisePaymentParams } from "./types.ts";
 import { currencyOf } from "../email-dist/currency.js";
+import { receiptEmailColumns, type ReceiptEmailsInput } from "./receipt-emails.ts";
 
 /**
  * A monthly fee paid at the studio (cash or bank transfer) for an ACTIVE enrolment, recorded
@@ -33,6 +34,8 @@ export interface ManualRenewalInput {
   /** When the money was received (ISO); defaults to now. */
   paidAt?: string;
   actorUserId: string;
+  /** Who is emailed the receipt once it is made. */
+  receiptEmails?: ReceiptEmailsInput;
 }
 
 export interface ManualRenewalDeps {
@@ -146,6 +149,7 @@ export async function recordManualRenewal(
         ].filter(Boolean).join(" — "),
       created_by: input.actorUserId,
       approved_by: input.actorUserId,
+      ...receiptEmailColumns(input.receiptEmails ?? {}),
     })
     .select("id, engagement_id, charge_type")
     .single();

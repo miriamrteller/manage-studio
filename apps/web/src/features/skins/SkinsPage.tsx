@@ -2,6 +2,8 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import {
   emptySkin,
   isBuiltInSkin,
@@ -140,9 +142,19 @@ function SkinEditor({ initial, isNew, wasLive, studios, takenIds, onDone, onCanc
   const { t, i18n } = useTranslation();
   const uid = useId();
   const [skin, setSkin] = useState<Skin>(initial);
+  /** The marketing pages box while it is being typed in. */
+  const [pagesText, setPagesText] = useState<string | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const save = useSaveSkin();
+  const kept = useKeptTyping({
+    key: isNew ? 'skin:new' : `skin:${initial.id}`,
+    values: skin,
+    restore: (v) => {
+      setSkin(v);
+      setPagesText(null);
+    },
+  });
   const builtIn = isBuiltInSkin(skin.id) && !isNew;
 
   const errors = skinErrors(skin);
@@ -173,6 +185,7 @@ function SkinEditor({ initial, isNew, wasLive, studios, takenIds, onDone, onCanc
     }
     try {
       await save.mutateAsync({ skin, isNew });
+      kept.done();
       onDone(skinName(skin, i18n.language));
     } catch (err) {
       const message = err instanceof Error ? err.message : '';
@@ -188,6 +201,7 @@ function SkinEditor({ initial, isNew, wasLive, studios, takenIds, onDone, onCanc
 
   return (
     <form onSubmit={submit} className="space-y-6" noValidate>
+      <KeptTyping kept={kept} />
       <h1 className="text-2xl font-semibold">
         {isNew ? t('skins.new') : t('skins.edit_named', { name: skinName(initial, i18n.language) })}
       </h1>
@@ -257,16 +271,19 @@ function SkinEditor({ initial, isNew, wasLive, studios, takenIds, onDone, onCanc
             id={field('pages')}
             className="form-input w-full"
             dir="ltr"
-            value={skin.marketingPages.join(', ')}
-            onChange={(e) =>
+            value={pagesText ?? skin.marketingPages.join(', ')}
+            onBlur={() => setPagesText(null)}
+            onChange={(e) => {
+              // The text as typed, so a comma stays; the list is what it says.
+              setPagesText(e.target.value);
               set(
                 'marketingPages',
                 e.target.value
                   .split(',')
                   .map((p) => p.trim().toLowerCase())
                   .filter(Boolean),
-              )
-            }
+              );
+            }}
             aria-describedby={field('pages-hint')}
           />
           <p id={field('pages-hint')} className="text-sm text-gray-700">{t('skins.marketing_pages_hint')}</p>

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EMAIL_TEXT_SLOTS, emailSlotMax, type EmailTextSlot } from '@shared/index';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { FormTextarea } from '@/components/ui/form';
 import type { EditableEmail } from './useEditableEmail';
@@ -42,6 +43,7 @@ export function EditEmailSection({
       </Button>
       {ed.editing && (
         <div className="space-y-4 rounded-md border p-3">
+          <KeptTyping kept={ed.kept} />
           <p className="text-xs text-muted-foreground">{hint ?? t('email_texts.hint')}</p>
           {EMAIL_TEXT_SLOTS.map((slot) => {
             const notes = ed.warnings[slot];

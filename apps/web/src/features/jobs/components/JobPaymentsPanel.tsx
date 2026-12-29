@@ -12,6 +12,7 @@ import type { JobPaymentRequest } from '../services/jobPaymentService';
 import { JobPaymentRequestForm } from './JobPaymentRequestForm';
 import { JobPaymentRequestRow } from './JobPaymentRequestRow';
 import { ManualPaymentDialog, type ManualAction } from './ManualPaymentDialog';
+import type { RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
@@ -76,12 +77,13 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
     note?: string,
     sendConfirmation?: boolean,
     reference?: string,
+    emails?: RecordedReceiptEmails,
   ) => {
     const [made] = await create.mutateAsync([
       { label: t('pages.jobs.payments.form.defaultLabel'), amount_minor: amountMinor, due_date: null, max_installments: 1 },
     ]);
     if (!made) throw new Error(t('errors.generic'));
-    await recordManualPayment.mutateAsync({ id: made.id, method, note, sendConfirmation, reference });
+    await recordManualPayment.mutateAsync({ id: made.id, method, note, sendConfirmation, reference, emails });
   };
 
   const handleSend = async (r: JobPaymentRequest) => {
@@ -135,6 +137,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
         {notice && <p aria-live="polite" className="text-sm">{notice}</p>}
         {showForm ? (
           <JobPaymentRequestForm
+            engagementId={engagementId}
             currency={currency}
             jobDate={contactQuery.data?.bookedStartsAt ? studioDate(new Date(contactQuery.data.bookedStartsAt)) : null}
             defaultTotalMinor={defaultRequestTotalMinor(packagePriceMinor, requests)}
@@ -161,11 +164,12 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
       </CardContent>
       <ManualPaymentDialog
         action={manual}
+        engagementId={engagementId}
         language={language}
         isSubmitting={create.isPending || recordManualPayment.isPending || recordManualRefund.isPending}
         onClose={() => setManual(null)}
-        onMarkPaid={(id, method, note, sendConfirmation, amountMinor, reference) =>
-          recordManualPayment.mutateAsync({ id, method, note, sendConfirmation, amountMinor, reference })
+        onMarkPaid={(id, method, note, sendConfirmation, amountMinor, reference, emails) =>
+          recordManualPayment.mutateAsync({ id, method, note, sendConfirmation, amountMinor, reference, emails })
         }
         onRefund={(paymentId, reason, amountMinor) => recordManualRefund.mutateAsync({ paymentId, reason, amountMinor })}
         onRecordNew={recordNewPayment}

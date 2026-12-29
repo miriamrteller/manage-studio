@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { PersonSearchCombobox } from '@/components/shared';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { sendShootRequestQuote } from '@/features/quotes/services/sendShootRequestQuote';
 import { useJobPackages, useJobs } from '../hooks/useJobs';
@@ -90,6 +92,45 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
     if (suggested && !endTouched) setEndsAt(suggested);
   }, [startsAt, packageMinutes, endTouched]);
 
+  // Started from a client or from Ask OpalSwift: kept apart from an ordinary new project, so one
+  // client's details never mix with another's.
+  const startedFrom =
+    prefill && Object.keys(prefill).some((field) => field !== 'clientMode')
+      ? `:${prefill.personId ?? prefill.clientName ?? 'filled'}`
+      : '';
+  // The package, its place and the end time are filled in above: left like that they are kept as
+  // '', so they never pass for typing.
+  const kept = useKeptTyping({
+    key: `new-project${startedFrom}`,
+    values: {
+      mode,
+      person: { id: personId, name: personLabel },
+      clientName,
+      clientEmail,
+      clientPhone,
+      offeringId: offeringId === firstPackageId ? '' : offeringId,
+      location: location === packageLocation ? '' : location,
+      startsAt,
+      endsAt: endTouched ? endsAt : '',
+      notes,
+    },
+    restore: (v) => {
+      const packageId = v.offeringId || firstPackageId;
+      setMode(v.mode);
+      setPersonId(v.person.id);
+      setPersonLabel(v.person.name);
+      setClientName(v.clientName);
+      setClientEmail(v.clientEmail);
+      setClientPhone(v.clientPhone);
+      setOfferingId(packageId);
+      setLocation(v.location || ((packagesQuery.data ?? []).find((p) => p.id === packageId)?.location ?? ''));
+      setStartsAt(v.startsAt);
+      setEndsAt(v.endsAt);
+      setEndTouched(v.endsAt !== '');
+      setNotes(v.notes);
+    },
+  });
+
   // Paste a message: fill what the message says, keep what it doesn't. A date with no time
   // can't go in the start box without guessing a time, so it goes in Notes with anything else.
   const filled = useFilledFromMessage();
@@ -141,6 +182,7 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
         location: location || null,
         notes: notes || null,
       });
+      kept.done();
       const done = (path: string) => {
         onCreated?.(engagementId);
         navigate(path);
@@ -176,6 +218,7 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
 
   return (
     <form onSubmit={handleSubmit} className="card p-4 space-y-4" aria-label={t('pages.jobs.new')}>
+      <KeptTyping kept={kept} />
       <h2 className="font-semibold">{t('pages.jobs.new')}</h2>
       <PasteMessage form="project" choices={packageChoices} onReading={fillFromMessage} />
 
