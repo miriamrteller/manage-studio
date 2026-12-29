@@ -2846,7 +2846,7 @@
     "messages": "Messages"
   },
   "platform_billing": {
-    "title": "Billing (testing)",
+    "title": "Billing",
     "intro": "OpalSwift's own Takbull account, used to charge studios for their plan.",
     "keys_title": "OpalSwift's Takbull keys",
     "keys_hint": "The API key and secret of OpalSwift's own Takbull account (on dev: the sandbox keys). They are stored encrypted and never shown again.",
@@ -2964,8 +2964,8 @@
     "founder_last_day_passed": "Pick a last day that is today or later."
   },
   "platform_welcome": {
-    "platform_billing": "Billing (testing)",
-    "platform_billing_hint": "OpalSwift's own Takbull account and what each studio pays. Dev website only.",
+    "platform_billing": "Billing",
+    "platform_billing_hint": "What each studio pays, your set-up call and the founder places.",
     "slow_title": "This is taking longer than expected",
     "slow_body": "We could not finish loading your account. Try again, or sign in again.",
     "slow_reload": "Try again",

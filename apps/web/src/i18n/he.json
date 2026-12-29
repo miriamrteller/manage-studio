@@ -2883,7 +2883,7 @@
     "messages": "הודעות"
   },
   "platform_billing": {
-    "title": "חיוב (בדיקה)",
+    "title": "חיוב",
     "intro": "חשבון Takbull של OpalSwift, שבו מחייבים סטודיואים על המסלול שלהם.",
     "keys_title": "מפתחות Takbull של OpalSwift",
     "keys_hint": "מפתח ה-API והסוד של חשבון Takbull של OpalSwift (בפיתוח: מפתחות ה-sandbox). הם נשמרים מוצפנים ולא מוצגים שוב.",
@@ -3006,8 +3006,8 @@
     "founder_last_day_passed": "צריך לבחור יום אחרון מהיום והלאה."
   },
   "platform_welcome": {
-    "platform_billing": "חיוב (בדיקה)",
-    "platform_billing_hint": "חשבון Takbull של OpalSwift ומה כל סטודיו משלם. באתר הפיתוח בלבד.",
+    "platform_billing": "חיוב",
+    "platform_billing_hint": "מה כל סטודיו משלם, שיחת ההקמה שלכם ומקומות המייסדים.",
     "slow_title": "הטעינה לוקחת יותר זמן מהצפוי",
     "slow_body": "לא הצלחנו לסיים לטעון את החשבון שלך. נסו שוב, או היכנסו מחדש.",
     "slow_reload": "ניסיון חוזר",
