@@ -25,7 +25,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const RUNS = Number(process.env.SPEED_RUNS || 5);
+const RUNS = Number(process.env.SPEED_RUNS || 9);
 const DB = process.env.SPEED_DB_URL || 'http://127.0.0.1:54321';
 /** What the builds were given as VITE_SUPABASE_URL. */
 export const DB_PROXY_PORT = 54399;
@@ -45,6 +45,7 @@ export const median = (values) => {
 /** Requests the front has passed on and not had a full answer to. */
 const waiting = new Map();
 let asked = 0;
+const tally = {};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Passes requests on to the database after a wait; the Worker (not a browser) waits longer. */
@@ -150,6 +151,12 @@ function watchForContent(loading) {
 
 async function open(context, profile) {
   const page = await context.newPage();
+  const open_ = new Map();
+  page.stillOpen = open_;
+  page.on('request', (q) => open_.set(q, Date.now()));
+  page.on('requestfinished', (q) => open_.delete(q));
+  page.on('requestfailed', (q) => { open_.delete(q); console.log(`failed: ${q.url()} ${q.failure()?.errorText}`); });
+  page.on('pageerror', (e) => console.log(`page error: ${e.message}`));
   const cdp = await context.newCDPSession(page);
   await cdp.send('Network.enable');
   await cdp.send('Network.emulateNetworkConditions', { offline: false, ...profile.net });
@@ -158,28 +165,28 @@ async function open(context, profile) {
   return page;
 }
 
-/** Waits until everything on the page is in; gives when its heading came, and when the last of it did. */
 async function whenReady(page) {
-  await page.waitForFunction(
-    () => {
-      const w = window.__watch;
-      return w.heading !== undefined && performance.now() - Math.max(w.heading, w.changed, w.busy ?? 0) > 700;
-    },
-    undefined, { timeout: 12_000, polling: 50 },
-  ).catch(async (err) => {
-    const seen = await page.evaluate((loading) => ({
-      address: location.href,
-      started: window.__appStarted ?? false,
-      page: document.documentElement.outerHTML.length,
-      studio: window.__studio?.rows === undefined ? 'no answer yet' : 'answered',
+  const version = new URL(page.url()).port;
+  const t = (tally[version] ??= { ok: 0, late: 0, never: 0 });
+  const ready = (ms) => page.waitForFunction(() => {
+    const w = window.__watch;
+    return w.heading !== undefined && performance.now() - Math.max(w.heading, w.changed, w.busy ?? 0) > 700;
+  }, undefined, { timeout: ms, polling: 50 }).then(() => true, () => false);
+  if (await ready(12_000)) t.ok += 1;
+  else {
+    const seen = await page.evaluate(() => ({
+      address: location.href, now: performance.now(), started: window.__appStarted ?? false, state: document.readyState,
+      page: document.documentElement.outerHTML.length, tail: document.documentElement.outerHTML.slice(-160),
+      loaded: performance.getEntriesByType('resource').map((r) => `${r.name.replace(/^.*\//, '').slice(0, 40)} ${Math.round(r.startTime)}-${Math.round(r.responseEnd)} ${r.responseStatus} ${r.transferSize}`),
+      scripts: [...document.querySelectorAll('script[src],link[rel=modulepreload],link[rel=stylesheet]')].map((e) => (e.src || e.href).replace(/^.*\//, '')),
       watch: window.__watch,
-      now: performance.now(),
-      loading: [...document.querySelectorAll(loading)].filter((el) => el.getClientRects().length).map((el) => el.outerHTML.slice(0, 160)).slice(0, 5),
-      text: document.body.innerText.slice(0, 300).replace(/\s+/g, ' '),
-    }), LOADING);
-    console.log(`Never ready: ${JSON.stringify(seen, null, 1)}`);
-    throw err;
-  });
+    }));
+    console.log(`NEVER ${JSON.stringify(seen)}`);
+    console.log(`NEVER the browser still waits for ${JSON.stringify([...page.stillOpen].map(([q, at]) => `${q.url()} ${Date.now() - at}`))}`);
+    console.log(`NEVER the front still holds ${JSON.stringify([...waiting.values()].map((w) => ({ ...w, ms: Date.now() - w.at })))}`);
+    if (await ready(40_000)) { t.late += 1; console.log(`NEVER, but it came after ${Math.round(await page.evaluate(() => performance.now()))} ms`); }
+    else { t.never += 1; console.log('NEVER, also not after 52 seconds'); return { heading: NaN, all: NaN }; }
+  }
   return page.evaluate(() => {
     const w = window.__watch;
     return { heading: w.heading - w.from, all: Math.max(w.heading, w.changed) - w.from };
@@ -200,34 +207,27 @@ async function calls(page, since = 0) {
   }, since);
 }
 
-async function publicPages(browser, builds) {
-  const tally = {};
-  for (let run = 0; run < Number(process.env.OPENS || 60); run++) {
-    for (const [device, profile] of Object.entries(PROFILES)) {
-      for (const build of run % 2 ? [...builds].reverse() : builds) {
-        const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.isMobile });
-        for (const visit of ['first', 'repeat']) {
-          const page = await open(context, profile);
-          const open_ = new Map();
-          page.on('request', (q) => open_.set(q, Date.now()));
-          page.on('requestfinished', (q) => open_.delete(q));
-          page.on('requestfailed', (q) => { open_.delete(q); console.log(`failed: ${q.url()} ${q.failure()?.errorText}`); });
-          page.on('pageerror', (e) => console.log(`page error: ${e.message}`));
-          const key = `${build.name} ${device} ${visit}`;
-          tally[key] ??= { ok: 0, never: 0 };
-          await page.goto(build.address('app') + '/login', { waitUntil: 'commit' });
-          try { await whenReady(page); tally[key].ok += 1; } catch {
-            tally[key].never += 1;
-            console.log(`NEVER ${key} run ${run}: the browser still waits for ${JSON.stringify([...open_.keys()].map((q) => q.url()))}`);
-            console.log(`NEVER the front still holds ${JSON.stringify([...waiting.values()].map((w) => ({ ...w, ms: Date.now() - w.at })))}`);
+async function publicPages(browser, builds, results, note) {
+  const pages = [['studio home', STUDIO, '/'], ['studio login', STUDIO, '/login'], ['OpalSwift login', 'app', '/login']];
+  for (const [device, profile] of Object.entries(PROFILES)) {
+    for (const [label, host, path] of pages) {
+      for (let run = 0; run < RUNS; run++) {
+        // Taking turns, and not always in the same order.
+        const turn = run % 2 ? [...builds].reverse() : builds;
+        for (const build of turn) {
+          const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.isMobile });
+          for (const visit of ['first', 'repeat']) {
+            const page = await open(context, profile);
+            await page.goto(build.address(host) + path, { waitUntil: 'commit' });
+            const { heading } = await whenReady(page);
+            note(results, `${label}, ${device}, ${visit} visit`, build.name, heading);
+            await page.close();
           }
-          await page.close();
+          await context.close();
         }
-        await context.close();
       }
     }
   }
-  console.log(`TALLY ${JSON.stringify(tally, null, 1)}`);
 }
 
 async function signIn(browser, build) {
@@ -337,6 +337,7 @@ async function main() {
     if (parts.includes('signed-in')) await signedIn(browser, builds, results, note, process.env.SPEED_PERSON, traces);
     if (parts.includes('public')) await publicPages(browser, builds, results, note);
   } finally {
+    console.log(`TALLY ${JSON.stringify(tally)}`);
     await browser?.close();
     for (const b of builds) b.stop();
     database.close();

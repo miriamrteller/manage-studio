@@ -27,7 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [public]
+        part: [public, signed-in]
+        copy: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
