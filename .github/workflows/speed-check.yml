@@ -1,0 +1,61 @@
+# How long the live app takes to open: phone and computer, first and repeat visit.
+# Public pages only. It signs in nowhere, changes nothing and blocks nothing.
+#
+# Run it from Actions → speed-check before and after a release that touches loading.
+# It also runs on a PR that changes the check itself.
+name: speed-check
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "Addresses to time, separated by spaces (empty: the usual ones)"
+        type: string
+        default: ""
+  pull_request:
+    paths:
+      - ".github/workflows/speed-check.yml"
+      - "scripts/ci/speed-check.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speed-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04 # Playwright cannot install browsers on ubuntu-latest (26.04)
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      # The first answer after a quiet spell also shows how long the studio lookup holds the page.
+      - name: The page's own address, three times in a row
+        env:
+          HOSTS: "https://app.opalswift.com https://creativeballet.opalswift.com https://app.creativeballetacademy.com"
+        run: |
+          for host in $HOSTS; do
+            for i in 1 2 3; do
+              curl -s -o /dev/null -H 'Accept: text/html' --max-time 30 -w "$host/login #$i: %{http_code}, first byte %{time_starttransfer}s\n" "$host/login" || true
+            done
+          done
+      - name: How long the browser may keep a built file
+        run: |
+          file=$(curl -s -H 'Accept: text/html' https://app.opalswift.com/ | grep -o '/assets/[^"]*\.js' | head -1)
+          echo "$file"
+          curl -s -o /dev/null -D - --compressed "https://app.opalswift.com$file" | grep -iE '^(HTTP|cache-control|cf-cache-status|content-encoding|etag|age)' || true
+      - name: Time the pages
+        env:
+          URLS: ${{ inputs.urls }}
+          USUAL: "https://app.opalswift.com/ https://app.opalswift.com/login https://creativeballet.opalswift.com/ https://creativeballet.opalswift.com/login"
+        run: |
+          # shellcheck disable=SC2086
+          node scripts/ci/speed-check.mjs ${URLS:-$USUAL}
