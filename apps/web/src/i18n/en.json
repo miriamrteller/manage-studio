@@ -4483,7 +4483,7 @@
     "who_gets": {
       "title": "Who gets the receipts",
       "client": "Your client:",
-      "client_when": "only when you press Send receipt.",
+      "client_when": "only when you tick “Email to client” or press Send receipt.",
       "nobody": "A client who shouldn't get any:",
       "nobody_how": "tick “No receipts or sign-in” beside their email."
     },

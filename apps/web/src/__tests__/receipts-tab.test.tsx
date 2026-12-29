@@ -158,9 +158,9 @@ describe('who gets the receipts', () => {
     await waitFor(() => expect(h.saved.at(-1)).toEqual({ email_every_receipt: true }));
   });
 
-  it('says a client gets one only by Send', async () => {
+  it('says when a client gets one: ticked while recording a payment, or by Send', async () => {
     show();
-    expect(await screen.findByTestId('who-gets-receipts')).toHaveTextContent('only when you press Send receipt');
+    expect(await screen.findByTestId('who-gets-receipts')).toHaveTextContent('Your client: only when you tick “Email to client” or press Send receipt.');
   });
 });
 

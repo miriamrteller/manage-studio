@@ -4977,14 +4977,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Who gets the receipts",
      "Your client:",
-     "only when you press Send receipt.",
+     "only when you tick “Email to client” or press Send receipt.",
      "A client who shouldn't get any:",
      "tick “No receipts or sign-in” beside their email."
     ],
     "he": [
      "מי מקבל את הקבלות",
      "הלקוח:",
-     "רק כשלוחצים על שליחת קבלה.",
+     "רק כשמסמנים „מייל ללקוח” או לוחצים על שליחת קבלה.",
      "לקוח שלא אמור לקבל:",
      "מסמנים „בלי קבלות ובלי כניסה” ליד המייל שלו."
     ]
@@ -5533,14 +5533,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Who gets the receipts",
      "Your client:",
-     "only when you press Send receipt.",
+     "only when you tick “Email to client” or press Send receipt.",
      "A client who shouldn't get any:",
      "tick “No receipts or sign-in” beside their email."
     ],
     "he": [
      "מי מקבל את הקבלות",
      "הלקוח:",
-     "רק כשלוחצים על שליחת קבלה.",
+     "רק כשמסמנים „מייל ללקוח” או לוחצים על שליחת קבלה.",
      "לקוח שלא אמור לקבל:",
      "מסמנים „בלי קבלות ובלי כניסה” ליד המייל שלו."
     ]
