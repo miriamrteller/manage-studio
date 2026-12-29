@@ -45,7 +45,7 @@ concurrency:
 
 env:
   SUPABASE_TELEMETRY_DISABLED: "1"
-  CHECKS_FROM: "2026-12-30T00:00:00Z"
+  CHECKS_FROM: "2026-12-29T23:30:00Z"
 
 jobs:
   checks:
