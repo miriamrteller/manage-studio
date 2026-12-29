@@ -107,6 +107,7 @@ export function PublicPayRequest({ token, result }: Props) {
   if (query.error && !isPayLinkStopped(query.error.message)) {
     return (
       <div className="space-y-3 p-6 text-center">
+        <h1 className="sr-only">{t('pages.enrol_pay.title')}</h1>
         <p role="alert" className="text-error">{friendlyError(query.error, t)}</p>
         <Button variant="outline" onClick={() => void query.refetch()}>{t('common.try_again')}</Button>
       </div>
@@ -114,9 +115,9 @@ export function PublicPayRequest({ token, result }: Props) {
   }
   if (!request) {
     return (
-      <main className="p-4">
+      <div className="p-4">
         <LinkStoppedBox />
-      </main>
+      </div>
     );
   }
 
@@ -132,7 +133,7 @@ export function PublicPayRequest({ token, result }: Props) {
   if (request.status === 'paid' || (awaitingWebhook && polls < POLL_LIMIT)) {
     const paidNow = result === 'success';
     return (
-      <main className="mx-auto max-w-md space-y-3 p-4" lang={language}>
+      <div className="mx-auto max-w-md space-y-3 p-4" lang={language}>
         <p className="text-center text-sm font-medium text-muted-foreground">{request.studio.name}</p>
         {request.status === 'paid' ? (
           <PaymentSuccessful
@@ -150,7 +151,7 @@ export function PublicPayRequest({ token, result }: Props) {
         ) : (
           <PaymentSuccessful state="checking" />
         )}
-      </main>
+      </div>
     );
   }
 
@@ -159,16 +160,16 @@ export function PublicPayRequest({ token, result }: Props) {
   const onlineAvailable = request.onlinePaymentAvailable !== false;
 
   return (
-    <main className="mx-auto max-w-md p-4" lang={language}>
+    <div className="mx-auto max-w-md p-4" lang={language}>
       <Card>
         <CardHeader>
           <CardTitle>{request.studio.name}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-lg font-medium">
+          <h1 className="text-lg font-medium">
             {/* The studio's own words, in the studio's language. */}
             <bdi lang={request.studio.language}>{request.label}</bdi>
-          </p>
+          </h1>
           <ClassDiscountLines
             listAmountMinor={request.listAmountMinor}
             discounts={request.discounts}
@@ -256,6 +257,6 @@ export function PublicPayRequest({ token, result }: Props) {
           {!awaitingWebhook && <BackToPortalButton asLink />}
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

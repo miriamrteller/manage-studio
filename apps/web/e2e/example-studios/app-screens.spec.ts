@@ -19,7 +19,7 @@ const SCREENS: Record<string, string[]> = {
 const CLIENT_SCREENS: Record<string, string[]> = {
   dance: ['/', '/classes', '/enrol', '/inquire', '/login', '/dashboard/portal'],
   appointments: ['/', '/book', '/inquire', '/dashboard/portal'],
-  photographer: ['/', '/inquire', '/shop', '/dashboard/portal'],
+  photographer: ['/', '/inquire', '/shop', '/dashboard/portal', '/pay/demo001031token', '/enrol/pay/d0000000-0000-4000-8000-000000000703'],
 };
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 

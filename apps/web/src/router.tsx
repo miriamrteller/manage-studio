@@ -206,7 +206,7 @@ const routes: RouteObject[] = [
   },
   {
     path: '/platform-owner',
-    element: <Page><PlatformOwnerNotice /></Page>,
+    element: <Page><main><PlatformOwnerNotice /></main></Page>,
   },
   {
     path: '/',

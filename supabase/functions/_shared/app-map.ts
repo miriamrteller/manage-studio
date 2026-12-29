@@ -22159,6 +22159,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Public pay request",
     "en": [
      "The payment page didn't open. Please try again.",
+     "Complete payment",
      "Sign the contract",
      "now or later, whichever suits you",
      "Price",
@@ -22177,6 +22178,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "דף התשלום לא נפתח. נסו שוב.",
+     "השלמת תשלום",
      "לחתימה על החוזה",
      "עכשיו או אחר כך, מה שנוח",
      "מחיר",
@@ -22471,10 +22473,12 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Client shoot photos page",
     "en": [
+     "Buy your photos",
      "This gallery isn't open yet. The studio will let you know when it is.",
      "Go to my page"
     ],
     "he": [
+     "קניית התמונות שלך",
      "הגלריה הזו עוד לא פתוחה. הסטודיו יעדכן אותך כשהיא תיפתח.",
      "לעמוד שלי"
     ]
@@ -22494,7 +22498,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Order sent. Pay the studio directly by cash, bank transfer or another way they accept. They will prepare your photos.",
      "Digital …",
      "Digital file",
-     "Buy your photos",
      "… per photo",
      "you can buy until …",
      "buying has closed",
@@ -22550,7 +22553,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ההזמנה נשלחה. התשלום ישירות לסטודיו, במזומן, בהעברה בנקאית או בכל דרך אחרת שהסטודיו מקבל. הסטודיו יכין את התמונות.",
      "דיגיטלי …",
      "קובץ דיגיטלי",
-     "קניית התמונות שלך",
      "… לתמונה",
      "אפשר לקנות עד …",
      "הקנייה נסגרה",
@@ -22774,10 +22776,12 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Receipt link page",
     "en": [
+     "Open receipt",
      "This receipt link doesn't open any more. Please ask the studio to send it again.",
      "Opening your receipt…"
     ],
     "he": [
+     "פתיחת הקבלה",
      "הקישור לקבלה כבר לא נפתח. אפשר לבקש מהעסק לשלוח אותו שוב.",
      "פותחים את הקבלה…"
     ]

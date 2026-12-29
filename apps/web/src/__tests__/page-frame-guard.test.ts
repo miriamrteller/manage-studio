@@ -22,6 +22,25 @@ function files(dir: string): string[] {
   });
 }
 
+/** Screens that stand alone, outside AppLayout, which draws the one <main> of every other page. */
+const STANDS_ALONE = new Set([
+  'layouts/AppLayout.tsx',
+  'components/OpalSwiftShell.tsx',
+  'components/ErrorBoundary.tsx',
+  'components/DevStudioPicker.tsx',
+  'pages/EmbedInquirePage.tsx',
+  'pages/LegalPackPrintPage.tsx',
+  'router.tsx',
+]);
+
+it('no page draws a second <main> inside the app frame', () => {
+  const second = files(SRC)
+    .filter((path) => /^\s*(?:return \(\s*)?<main[ >]/m.test(readFileSync(path, 'utf8')))
+    .map((path) => relative(SRC, path))
+    .filter((name) => !STANDS_ALONE.has(name));
+  expect(second, 'Use a <div>: AppLayout has the <main>').toEqual([]);
+});
+
 describe('pop-up boxes', () => {
   it('no pop-up is a plain box on a dark layer', () => {
     const plain = files(SRC)
