@@ -4505,7 +4505,6 @@
     },
     "receipts_page": {
       "title": "Receipts",
-      "intro": "Every receipt you have made. Find, open and download them.",
       "show": "Which receipts",
       "all": "All receipts",
       "to_make": "To make",

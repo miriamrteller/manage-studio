@@ -74,7 +74,8 @@ export function ReceiptsPage() {
         }),
       ),
   });
-  const receipts = useMemo(() => receiptsOnly(rowsQuery.data ?? [], tenant), [rowsQuery.data, tenant]);
+  // Newest first on screen; the file keeps the same receipts.
+  const receipts = useMemo(() => receiptsOnly(rowsQuery.data ?? [], tenant).reverse(), [rowsQuery.data, tenant]);
   const shown = useMemo(() => filterReceipts(receipts, { search, sent, kind }), [receipts, search, sent, kind]);
   const chosen = toDownload(shown, ticked);
   const tickedShown = shown.filter((r) => ticked.has(r.id)).length;
@@ -132,7 +133,6 @@ export function ReceiptsPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-3xl font-bold">{k('title')}</h1>
-        <p className="text-sm text-muted-foreground">{k('intro')}</p>
       </div>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={k('show')}>
@@ -254,7 +254,7 @@ export function ReceiptsPage() {
                   />
                   <div className="min-w-0 flex-1 sm:grid sm:grid-cols-[5rem_5rem_1fr_6rem_8rem] sm:items-center sm:gap-3">
                     <span className="font-semibold sm:font-normal">#{r.external_document_number ?? ''}</span>
-                    <span className="text-muted-foreground sm:text-foreground"> · {dayName(r.paid_at)}</span>
+                    <span className="text-muted-foreground sm:text-foreground"><span className="sm:hidden"> · </span>{dayName(r.paid_at)}</span>
                     <span className="block truncate font-semibold sm:font-normal" dir="auto">
                       {r.person?.name ?? ''}
                       {r.offering?.name ? <span className="text-muted-foreground"> · {r.offering.name}</span> : null}
