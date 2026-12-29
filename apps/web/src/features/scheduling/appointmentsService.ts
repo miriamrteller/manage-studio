@@ -30,6 +30,8 @@ export interface AppointmentRow {
   client_phone?: string | null;
   /** The client, for a link to their page. */
   person_id: string | null;
+  /** It is a project (a shoot): it has its own page. */
+  is_project?: boolean;
   /** Where the video call is, when the package has one. */
   video_link: string | null;
   /** What the client picked when booking (@shared/bookingTexts). */
@@ -52,7 +54,7 @@ export class AppointmentsService extends BaseService {
       let query = supabase
         .from('engagements')
         .select(
-          'id, status, person_id, booked_starts_at, booked_ends_at, google_event_id, payment_received_at, cancellation_reason, penalty_applied_at, booking_answer, discount_minor, first_discount_minor, discount_lines, offerings(name, price_minor, currency, video_link), people(name, email, emergency_contact_phone, contact_preferences(whatsapp_number))',
+          'id, status, person_id, booked_starts_at, booked_ends_at, google_event_id, payment_received_at, cancellation_reason, penalty_applied_at, booking_answer, discount_minor, first_discount_minor, discount_lines, offerings(name, price_minor, currency, video_link), people(name, email, emergency_contact_phone, contact_preferences(whatsapp_number)), job_details(engagement_id)',
         )
         .eq('tenant_id', tenant.id)
         .not('booked_starts_at', 'is', null);
@@ -80,6 +82,7 @@ export class AppointmentsService extends BaseService {
           client_email: person?.email ?? null,
           client_phone: personPhoneFromRow(person),
           person_id: (row.person_id as string | null) ?? null,
+          is_project: [row.job_details].flat().some(Boolean),
           video_link: offering?.video_link ?? null,
           booking_answer: row.booking_answer ?? null,
           free_with_code:

@@ -18,6 +18,7 @@ import {
 import { paymentDocumentStatus } from '../lib/paymentDocuments';
 import { vatSplitFromDocument } from '@shared/vat';
 import { getProviderLabelKey, PaymentsLogService } from '../services/paymentsLogService';
+import { PaidForLink, paidForPath } from './PaidForLink';
 import { PaymentDocumentCell } from './PaymentDocumentCell';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 
@@ -172,14 +173,16 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
             </dd>
           </div>
         )}
-        <div>
-          <dt className="font-medium">{t(classes ? 'finance.payments.col_engagement' : 'finance.payments.col_engagement_general')}</dt>
-          <dd>{row.engagement_id ?? '—'}</dd>
-        </div>
-        <div>
-          <dt className="font-medium">{t('finance.accountant_export.col.payment_id')}</dt>
-          <dd>{row.id}</dd>
-        </div>
+        {/* What it was for opens with one press; codes nobody reads stay out (owner, 29 Dec 2026).
+            The payment's own code is still in the export for the accountant. */}
+        {paidForPath(row.engagement) && (
+          <div>
+            <dt className="font-medium">{t('finance.payments.col_engagement_general')}</dt>
+            <dd>
+              <PaidForLink engagement={row.engagement} />
+            </dd>
+          </div>
+        )}
       </dl>
     </aside>
   </>

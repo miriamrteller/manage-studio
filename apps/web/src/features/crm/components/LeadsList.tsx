@@ -219,6 +219,7 @@ export function LeadsList() {
     isCreating,
     createError,
     updateStage,
+    saveFollowUp,
     isUpdatingStage,
     enrolmentsById,
     linkToEnrolment,
@@ -900,7 +901,7 @@ export function LeadsList() {
                     {lead.converted_account_id || lead.stage === 'won' || lead.stage === 'lost' ? (
                       formatDate(lead.next_follow_up_at, i18n.language)
                     ) : (
-                      <LeadFollowUp lead={lead} onSaved={() => void invalidateLeads?.()} />
+                      <LeadFollowUp lead={lead} save={(day) => saveFollowUp({ id: lead.id, day })} />
                     )}
                     {followUpState(lead, today) === 'overdue' && (
                       <span className="block text-xs font-medium text-red-700">{t('pages.crm.leads.overdue')}</span>

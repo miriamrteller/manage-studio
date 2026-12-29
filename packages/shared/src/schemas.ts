@@ -633,6 +633,9 @@ const PaymentLogOfferingSchema = z.object({ id: UUIDSchema, name: z.string() }).
 const PaymentLogEngagementSchema = z.object({
   id: UUIDSchema,
   status: z.string(),
+  booked_starts_at: z.string().nullable().optional(),
+  /** Set for a project (a shoot), which has its own page. */
+  job_details: z.unknown().optional(),
 }).nullable();
 
 /**

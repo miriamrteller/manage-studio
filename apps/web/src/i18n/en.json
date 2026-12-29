@@ -2052,8 +2052,8 @@
       "payments": {
         "title": "Payments",
         "summary": "Paid: {{paid}} · Outstanding: {{outstanding}}",
-        "empty": "No payment requests yet. Add a deposit and balance to send the client a pay link.",
-        "add": "Add payment request",
+        "empty": "Nothing asked for yet. Ask for a payment now, or set a deposit and balance with dates.",
+        "add": "Set a deposit and balance",
         "deposit": "Deposit",
         "balance": "Balance",
         "dueOn": "Due {{date}}",
@@ -6916,7 +6916,7 @@
         "summary": "Each %project% has its payments: usually a deposit and a balance due on the %project% date.",
         "steps": [
           "Open the %project%. Payments shows what is paid and what is still owed.",
-          "To ask for money, press Add payment request, choose a deposit and balance or a single amount, then send the pay link.",
+          "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
           "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
           "Gave money back? Press Record refund on the payment, after you have refunded the client."
         ]
@@ -7947,6 +7947,10 @@
       "own_words": {
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
+      },
+      "actions_everywhere": {
+        "title": "Fewer steps: every action where you'd look for it",
+        "body": "Press a client's name anywhere to open their page. Call, WhatsApp, email, ask for a payment, record one or refund, right where you are: the diary, %projects%, leads, payments and Home."
       },
       "import_folds": {
         "title": "Importing a sheet with many tabs is shorter",

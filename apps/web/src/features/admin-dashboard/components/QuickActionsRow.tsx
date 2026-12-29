@@ -4,10 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { managePackagesPath } from '@/features/classes/lib/managePackagesPath';
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { Modal } from '@/components/ui/modal';
-import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPaymentForm';
-import { queryKeys } from '@/lib/queryKeys';
+import { RecordPaymentDialog } from '@/features/client-actions/RecordPaymentDialog';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { AskForPaymentDialog } from '@/features/ask-payment/AskForPaymentDialog';
 import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
@@ -27,7 +24,6 @@ export const QuickActionsRow = ({
 }: QuickActionsRowProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { classes: teachesClasses } = useWorkModes();
   const isReleased = useIsReleased();
   // Calmer look (owner, 26 Dec 2026): every studio's Home starts with the same quick buttons, led by
@@ -69,11 +65,7 @@ export const QuickActionsRow = ({
           {t('pages.admin.overview.send_notification')}
         </Button>
       </div>
-      {recording && (
-        <Modal isOpen title={t('pages.admin.overview.record_payment')} onClose={() => setRecording(false)} size="xl">
-          <RecordAnyPaymentForm onRecorded={() => void queryClient.invalidateQueries({ queryKey: queryKeys.paymentsLog() })} />
-        </Modal>
-      )}
+      {recording && <RecordPaymentDialog onClose={() => setRecording(false)} />}
       {asking && <AskForPaymentDialog person={null} onClose={() => setAsking(false)} />}
     </div>
   );

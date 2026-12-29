@@ -46,7 +46,7 @@ export class PaymentsLogService extends BaseService {
           document_queue(status, document_kind, created_at),
           person:people!payments_person_id_fkey(id, name),
           offering:offerings!payments_offering_id_fkey(id, name),
-          engagement:engagements!payments_engagement_id_fkey(id, status)${
+          engagement:engagements!payments_engagement_id_fkey(id, status, booked_starts_at, job_details(engagement_id))${
             forExport
               ? ', billing_account:billing_accounts!payments_billing_account_id_fkey(business_name, business_tax_id)'
               : ''

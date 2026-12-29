@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Tenant } from '@shared/schemas';
-import { useWorkModes } from '@/hooks/useWorkModes';
 import { ClientMoneyButtons } from '@/features/client-actions/ClientMoneyButtons';
 import { ContactButtons } from '@/features/client-actions/ContactButtons';
 import { personPagePath } from '@/features/people/lib/personPagePath';
@@ -17,7 +16,6 @@ import { queryKeys } from '@/lib/queryKeys';
  */
 export function BookingClient({ tenant, row }: { tenant: Tenant; row: AppointmentRow }) {
   const { t } = useTranslation();
-  const { projects } = useWorkModes();
   const name = row.client_name ?? '';
   const { data: paid = [] } = useQuery({
     queryKey: queryKeys.bookingPayments(tenant.id, row.id),
@@ -33,7 +31,7 @@ export function BookingClient({ tenant, row }: { tenant: Tenant; row: Appointmen
         ) : (
           <span dir="auto">{name || '—'}</span>
         )}
-        {projects && (
+        {row.is_project && (
           <Link to={`/admin/projects/${row.id}`} className="underline underline-offset-2">
             {t('scheduling.diary2.open_project')}
           </Link>

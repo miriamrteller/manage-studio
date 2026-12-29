@@ -69,7 +69,7 @@ export function AskForPaymentDialog({
   const label = isOther ? words.trim() : (picked?.label ?? '');
 
   const kept = useKeptTyping({
-    key: `ask-payment:${startPerson?.id ?? 'new'}`,
+    key: `ask-payment:${startPerson?.id ?? 'new'}${engagementId ? `:${engagementId}` : ''}`,
     values: { person: startPerson ? null : person, pickedKey, words, amountText },
     restore: (v) => {
       if (!startPerson) setPerson(v.person);
