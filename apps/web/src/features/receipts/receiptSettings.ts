@@ -100,7 +100,7 @@ export async function loadClientsWithOwnChoice(tenantId: string): Promise<Client
   return (data ?? []) as ClientWithOwnChoice[];
 }
 
-export type ReceiptTestResult =
+export type ReceiptTestOutcome =
   | { ok: true; to: string; oldReceipt: string | null }
   | { ok: false; reason: 'daily_limit' | 'failed' };
 
@@ -109,7 +109,7 @@ export type ReceiptTestResult =
  * newest receipt, sent only to the signed-in admin (admin-resend-document, action test_email).
  * It only reads: no receipt is made and nothing goes to a client.
  */
-export async function sendReceiptTestEmail(): Promise<ReceiptTestResult> {
+export async function sendReceiptTestEmail(): Promise<ReceiptTestOutcome> {
   try {
     const { data, error } = await supabase.functions.invoke('admin-resend-document', { body: { action: 'test_email' } });
     const body = (await parseFunctionInvokeBody(data, error)) as
