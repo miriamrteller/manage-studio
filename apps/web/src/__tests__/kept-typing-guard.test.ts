@@ -26,6 +26,7 @@ const NOT_NEEDED: Record<string, string> = {
   'features/quotes/components/QuoteLineRow.tsx': 'part of QuoteEditor, which keeps it',
   'features/quotes/components/QuoteTermsFields.tsx': 'part of QuoteEditor, which keeps it',
   'features/scheduling/components/PackageBookingFields.tsx': 'part of BookingServicesPage, which keeps it',
+  'features/finance-admin/receipts/ReceiptsPage.tsx': 'a search and filters over a list; nothing is saved',
   'features/receipts/ReceiptEmailBoxes.tsx': 'the comment is part of the forms that record a payment, which keep it',
   'features/settings/components/OfflinePaymentsSettingsForm.tsx': 'holds bank account details, which are never kept',
   'features/settings/components/WebsiteFormSettings.tsx': 'only builds code to copy; nothing is saved',

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { formatCurrency, localeFor } from '@shared/format';
-import { studioDate } from '@shared/studioTime';
+import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTenant } from '@/hooks/useTenant';
@@ -58,7 +58,7 @@ export function ReceiptsPage() {
   const monthName = (ym: string) =>
     new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ym}-15T12:00:00Z`));
   const dayName = (iso: string | null | undefined) =>
-    iso ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'Asia/Jerusalem' }).format(new Date(iso)) : '';
+    iso ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: STUDIO_TIME_ZONE }).format(new Date(iso)) : '';
   const periodLabel =
     period.mode === 'month' ? monthName(period.value) : period.mode === 'year' ? period.value : `${period.from} – ${period.to}`;
 
