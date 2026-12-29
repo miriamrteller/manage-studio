@@ -183,6 +183,11 @@ export const RELEASES = [
     // folds and the next opens, and a tab of totals starts left out. For every studio at once; nothing
     // moves to another page, so studios have nothing to do.
     { id: 'import_folds', liveOn: '2026-12-29', gated: false },
+    // Old payments in their own tab (owner, 29 Dec 2026: "not stuck at the bottom under all the
+    // imports"): Finance › Old payment receipts, beside Import sheets, shown while a studio has imported
+    // payments waiting for a receipt. The same list as before; the Import page and Payments › Receipts still lead to it.
+    // For every studio at once: nothing moves away, so studios have nothing to do.
+    { id: 'old_payments_tab', liveOn: '2026-12-29', gated: false },
     // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
     // everyone"): a first and last bookable day, a video call link, a question when booking, names
     // per language, letting an unpaid time go, free codes, codes for one email, and money back when

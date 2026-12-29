@@ -87,7 +87,7 @@ export interface NavItem {
   retiredBy?: string;
   /** Show only to a studio that sees its OpalSwift plan (Settings > Your plan). */
   platformPlan?: boolean;
-  /** Show only when the studio has these records (useVisibleNav reads them): e.g. imported payments. */
+  /** Show only while the studio has these records to deal with (useVisibleNav): imported payments waiting for a receipt. */
   onlyWith?: 'imported_payments';
   /** Show only when there is no studio (app.opalswift.com): e.g. the platform home at "/". */
   withoutStudioOnly?: boolean;
@@ -494,8 +494,8 @@ export const navigationConfig: NavItem[] = [
   },
   {
     // Old payments in their own tab, beside Import sheets (owner, 29 Dec 2026): receipts for the
-    // payments from the studio's sheets, the same list as Payments › Receipts › Imported. Only for
-    // studios with imported payments; the number still waiting shows on the tab.
+    // payments from the studio's sheets, the same list as Payments › Receipts › Imported. Shown
+    // while imported payments wait for a receipt, with that number on it; the address always works.
     path: '/admin/finance/old-payments',
     labelKey: 'nav.tab.old_payments',
     requiredRoles: ['tenant_admin'],

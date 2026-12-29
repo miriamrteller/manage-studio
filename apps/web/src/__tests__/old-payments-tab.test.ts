@@ -14,7 +14,7 @@ import he from '@/i18n/he.json';
 describe('Finance › Old payment receipts', () => {
   const finance = navigationConfig.filter((item) => item.area === 'finance');
 
-  it('is the tab straight after Import sheets, only for studios with imported payments', () => {
+  it('is the tab straight after Import sheets, shown while imported payments wait for a receipt', () => {
     const at = finance.findIndex((item) => item.path === OLD_PAYMENTS_PATH);
     expect(at).toBeGreaterThan(0);
     expect(finance[at - 1].path).toBe(importPath('money'));

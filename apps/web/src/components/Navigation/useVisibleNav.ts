@@ -26,12 +26,13 @@ export function useVisibleNav() {
   // New features show once they are out for this studio (CLAUDE.md, "New features").
   const isReleased = useIsReleased();
   const showsPlan = useShowsPlatformPlan(user?.role?.includes('tenant_admin') ?? false);
-  // Pages shown only when the studio has the records they list (Old payment receipts).
+  // Pages shown only while they have something to do (owner, 29 Dec 2026: Old payment receipts
+  // shows while imported payments wait for a receipt; its address works at any time).
   const oldPayments = useOldPaymentsSummary();
-  const hasImportedPayments = oldPayments.total > 0;
+  const oldPaymentsWaiting = oldPayments.waiting > 0;
   const hasRecords = useCallback(
-    (what: NonNullable<NavItem['onlyWith']>) => what !== 'imported_payments' || hasImportedPayments,
-    [hasImportedPayments],
+    (what: NonNullable<NavItem['onlyWith']>) => what !== 'imported_payments' || oldPaymentsWaiting,
+    [oldPaymentsWaiting],
   );
 
   const { sections: rawSections, isAuthenticated } = useNavItems({
