@@ -101,7 +101,6 @@ describe('the comment on a receipt, before it is made', () => {
     // The name beside the sheet's "deposit" never gets in.
     expect(await commentOf('Noa Thornby')).toHaveValue('Bar Mitzvah');
     const recorded = within(await screen.findByTestId('todo-receipt-row'));
-    fireEvent.click(await recorded.findByRole('button', { name: 'Make receipt' }));
     expect(await recorded.findByRole('textbox', { name: LABEL })).toHaveValue('Family shoot');
   });
 
@@ -117,8 +116,6 @@ describe('the comment on a receipt, before it is made', () => {
     fireEvent.blur(await commentOf('Dana Marlow'));
     await waitFor(() => expect(h.comments).toEqual([['i1', 'Family photos in the park']]));
     fireEvent.click((await imported('Dana Marlow')).getByRole('button', { name: 'Make receipt' }));
-    expect(h.made).toEqual([]);
-    fireEvent.click((await imported('Dana Marlow')).getByRole('button', { name: 'Make the receipt' }));
     await waitFor(() => expect(h.made).toEqual([{ income_id: 'i1', comment: 'Family photos in the park' }]));
   });
 
@@ -126,23 +123,23 @@ describe('the comment on a receipt, before it is made', () => {
     show();
     const box = await commentOf('Dana Marlow');
     fireEvent.click((await imported('Dana Marlow')).getByRole('button', { name: 'Make receipt' }));
-    fireEvent.click((await imported('Dana Marlow')).getByRole('button', { name: 'Make the receipt' }));
     await waitFor(() => expect(h.made).toEqual([{ income_id: 'i1', comment: box.value }]));
   });
 
   // Owner, 29 Dec 2026: "when doing bulk - the popup only has the optional comment to apply to all,
   // and says that the comment otherwise has the default".
-  it('several at once: one optional comment for all, else each its own; nothing is made until the second press', async () => {
+  it('several at once: one optional comment for all, else each its own; one press makes them', async () => {
     show();
     await commentOf('Dana Marlow');
+    expect(screen.queryByTestId('comment-for-all')).toBeNull();
     fireEvent.click(await screen.findByRole('checkbox', { name: /^Select all/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Make 3 receipts' }));
-    const panel = within(await screen.findByTestId('make-many-panel'));
+    const panel = within(await screen.findByTestId('comment-for-all'));
     expect(panel.getByText(/each receipt gets its own comment/)).toBeInTheDocument();
     expect(h.made).toEqual([]);
     expect(h.created).toEqual([]);
     fireEvent.change(panel.getByRole('textbox', { name: /One comment for all 3 receipts/ }), { target: { value: 'family photos' } });
-    fireEvent.click(panel.getByRole('button', { name: 'Make these 3 receipts' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Make 3 receipts' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Make 3 receipts' }));
     await waitFor(() => expect(h.created).toEqual([{ id: 'p1', comment: 'family photos' }]));
     expect(h.made).toEqual([{ income_id: 'i1', comment: 'family photos' }, { income_id: 'i2', comment: 'family photos' }]);
   });
@@ -152,7 +149,6 @@ describe('the comment on a receipt, before it is made', () => {
     await commentOf('Dana Marlow');
     fireEvent.click(await screen.findByRole('checkbox', { name: /^Select all/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Make 3 receipts' }));
-    fireEvent.click(within(await screen.findByTestId('make-many-panel')).getByRole('button', { name: 'Make these 3 receipts' }));
     await waitFor(() => expect(h.created).toEqual([{ id: 'p1', comment: undefined }]));
     expect(h.made).toEqual([{ income_id: 'i1', comment: 'Family' }, { income_id: 'i2', comment: 'Bar Mitzvah' }]);
   });

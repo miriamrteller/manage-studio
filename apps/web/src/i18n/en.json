@@ -3897,9 +3897,7 @@
         "made_title_other": "{{count}} receipts made",
         "make_selected_one": "Make 1 receipt",
         "make_selected_other": "Make {{count}} receipts",
-        "old_line": "Receipt {{number}}, from your old system",
-        "make_confirm_one": "Make this receipt",
-        "make_confirm_other": "Make these {{count}} receipts"
+        "old_line": "Receipt {{number}}, from your old system"
       }
     },
     "no_document": {
@@ -4391,7 +4389,6 @@
         "whatsapp_message": "Hello, here is your document {{number}} from {{studio}}: {{url}}",
         "open_failed": "We couldn't open this document. Could you try again in a moment?"
       },
-      "make_confirm": "Make the receipt",
       "make_sends_nothing": "Your client isn’t sent it. You send it when you’re ready."
     },
     "receipts_download": {
@@ -7084,7 +7081,7 @@
           "Open the %project%. Payments shows what is paid and what is still owed.",
           "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
           "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
-          "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt on the payment, check the comment, then press Make the receipt.",
+          "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment on the payment, then press Make receipt. Making it never sends it to your client.",
           "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
           "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings.",
           "Gave money back? Press Record refund on the payment, after you have refunded the client."
@@ -7247,7 +7244,7 @@
           "Press Record a payment.",
           "Choose who paid and what it's for. The amount is filled in from the price; change it if a different amount was paid.",
           "Choose the method (cash or bank transfer) and press Record payment.",
-          "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt, check the comment, then press Make the receipt.",
+          "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment, then press Make receipt. Making it never sends it to your client.",
           "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
           "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings."
         ]

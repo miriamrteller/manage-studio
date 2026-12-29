@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
 import { receiptBox } from '@shared/paymentReceipt';
 import { Button } from '@/components/ui/button';
+import { useOnePress } from '@/hooks/useOnePress';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { PersonName } from '@/features/people/components/PersonName';
@@ -78,6 +79,8 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
     },
   });
 
+  const press = useOnePress((list: MadeReceipt[]) => sendAll.mutateAsync(list));
+
   if (items.length === 0 && !sendAll.data) return null;
 
   return (
@@ -100,7 +103,7 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
                 className="ms-auto"
                 isLoading={sendAll.isPending}
                 disabled={sendAll.isPending || canSend.length === 0 || (!to.client && !to.me)}
-                onClick={() => sendAll.mutate(canSend)}
+                onClick={() => void press(canSend)}
               >
                 {t('finance.made_not_sent.send', { count: canSend.length })}
               </Button>
