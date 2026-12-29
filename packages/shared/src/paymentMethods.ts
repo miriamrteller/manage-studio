@@ -19,6 +19,10 @@ export type ManualPaymentMethod = (typeof MANUAL_PAYMENT_METHODS)[number];
 export const PAYMENT_METHODS = ['card', ...MANUAL_PAYMENT_METHODS, 'other'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
+export function isPaymentMethod(value: unknown): value is PaymentMethod {
+  return typeof value === 'string' && (PAYMENT_METHODS as readonly string[]).includes(value);
+}
+
 export function isManualPaymentMethod(value: string | null | undefined): value is ManualPaymentMethod {
   return (MANUAL_PAYMENT_METHODS as readonly string[]).includes(value ?? '');
 }

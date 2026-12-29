@@ -6,6 +6,7 @@ import { getsNoReceipts } from "../no-receipts.ts";
 import { studioWordsOf } from "../email-dist/config/studio-words.js";
 import { paymentCommentFacts, receiptComment, receiptWorkOf, typedWhatFor } from "../email-dist/receiptComment.js";
 import { isImportedPayment } from "../email-dist/importedReceipts.js";
+import { isPaymentMethod } from "../email-dist/paymentMethods.js";
 
 interface BuildParams {
   paymentId: string;
@@ -41,17 +42,7 @@ interface PaymentRow {
 }
 
 function parsePaymentMethod(value: string | null): CanonicalDocumentInput["paymentMethod"] {
-  switch (value) {
-    case "card":
-    case "cash":
-    case "bank_transfer":
-    case "bit":
-    case "paypal":
-    case "other":
-      return value;
-    default:
-      return null;
-  }
+  return isPaymentMethod(value) ? value : null;
 }
 
 /**
