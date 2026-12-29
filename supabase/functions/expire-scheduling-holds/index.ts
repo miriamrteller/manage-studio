@@ -11,7 +11,11 @@
  *      turned into a booking (engagement linked) is never cancelled for being
  *      unpaid (owner rule: nothing blocks payment): the booking keeps its time
  *      and the client is emailed a link to pay when ready. The studio can still
- *      cancel it herself.
+ *      cancel it herself. The studio can choose otherwise for one package (owner, 29 Dec
+ *      2026: offerings.release_unpaid): then the unpaid booking is cancelled, its time is
+ *      free again and the client is told. Never when the client says they paid another way
+ *      (a payment screenshot, cash), and a card payment that comes just after brings it back.
+ *      A booking with nothing to pay (a free code) is confirmed instead.
  *   3. Holds with no booking: optional "slot released" email when the tenant
  *      has reminders enabled.
  *   4. Studio shop: unpaid card orders older than 48 hours give their stock back
@@ -43,6 +47,8 @@ import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { buildEnrolmentPayUrl } from "../_shared/enrolment-pay-url.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { confirmFreeBooking } from "../_shared/confirm-free-booking.ts";
+import { letUnpaidTimeGo } from "../_shared/let-unpaid-time-go.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import type { Language } from "../_shared/email-dist/i18n/languages.js";
 import {
@@ -98,6 +104,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
   let remindersSent = 0;
   let expired = 0;
   let bookingsKept = 0;
+  let bookingsLetGo = 0;
 
   // Collect tenant helpers lazily.
   const settingsCache = new Map<string, TenantSettings>();
@@ -228,6 +235,27 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
       .is("released_at", null);
     expired++;
 
+    let letGo = false;
+    if (keptBooking) {
+      try {
+        letGo = await letUnpaidTimeGo(service, { tenantId: hold.tenant_id, engagementId: hold.engagement_id as string });
+        // A free code was put on and only the last press is missing: nobody owes anything.
+        if (!letGo) {
+          const free = await confirmFreeBooking(service, {
+            tenantId: hold.tenant_id,
+            engagementId: hold.engagement_id as string,
+          });
+          if (free === "confirmed" || free === "already") continue;
+        }
+      } catch (e) {
+        console.error("[expire-scheduling-holds] unpaid time", hold.id, String(e));
+      }
+      if (letGo) {
+        keptBooking = false;
+        bookingsLetGo++;
+      }
+    }
+
     if (keptBooking) {
       bookingsKept++;
       const tenant = hold.client_email ? await getTenant(hold.tenant_id) : null;
@@ -257,7 +285,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
 
     // Optional slot-released email (tenant opted into reminders)
     const settings = await getSettings(hold.tenant_id);
-    if (settings?.expiry_reminder_mins && hold.client_email) {
+    if ((settings?.expiry_reminder_mins || letGo) && hold.client_email) {
       const tenant = await getTenant(hold.tenant_id);
       const releasedSender = tenant ? resolveTenantSender(tenant as unknown as TenantSenderInput) : null;
       if (tenant && releasedSender) {
@@ -340,7 +368,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
   }
 
   return jsonResponse({
-    ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn, receiptCopiesPlaced,
+    ok: true, remindersSent, expired, bookingsKept, bookingsLetGo, shopOrdersReleased, proofRemindersSent, repliesPassedOn, receiptCopiesPlaced,
     calendarSynced, calendarRemoved, savedSheetsRemoved,
   });
 }));

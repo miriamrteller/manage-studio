@@ -5,8 +5,9 @@ import {
   interpolateTemplate,
 } from "./email-dist/i18n/email.js";
 import type { AppointmentConfirmationPayload } from "./build-appointment-confirmation-payload.ts";
-import { isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
+import { isHttpLink, linkButtonHtml, signInBlockHtml } from "./sign-in-email-block.ts";
 import { isolate } from "./bidi.ts";
+import { copy } from "./email-dist/i18n/copy.js";
 import { directionOf, languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 function str(value: unknown): string | undefined {
@@ -30,6 +31,25 @@ function detailRow(label: string, value: string | undefined): string {
     + `<td style="padding:8px 12px;color:#1f2937;${WRAP}">${escapeHtml(isolate(value))}</td></tr>`;
 }
 
+/** A row whose label is the studio's own question: it may be long, so it wraps. */
+function answerRow(answer: { question: string; answer: string } | undefined): string {
+  if (!answer) return "";
+  return `<tr><td style="padding:8px 12px;color:#6b7280;vertical-align:top;${WRAP}">${escapeHtml(isolate(answer.question))}</td>`
+    + `<td style="padding:8px 12px;color:#1f2937;${WRAP}">${escapeHtml(isolate(answer.answer))}</td></tr>`;
+}
+
+type PaymentSummary = AppointmentConfirmationPayload["paymentSummary"];
+
+/** The payment part; empty when nothing was paid. */
+function paymentPart(strings: Record<string, unknown>, summary: PaymentSummary): string {
+  if (!summary) return "";
+  return [
+    detailRow(str(strings.amount_paid_label) ?? "Amount paid", summary.amountFormatted),
+    detailRow(str(strings.paid_on_label) ?? "Paid on", summary.paidOnFormatted),
+    detailRow(str(strings.payment_method_label) ?? "Payment method", summary.paymentMethodLabel),
+  ].join("");
+}
+
 function renderDetailsTable(rows: string): string {
   if (!rows) return "";
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:16px 0;">${rows}</table>`;
@@ -45,6 +65,8 @@ function renderShell(params: {
   paymentHeading?: string;
   paymentRows?: string;
   waiverBlock?: string;
+  /** The video call button, straight under the details. */
+  videoBlock?: string;
   signInBlock?: string;
   footerNote?: string;
   primaryColor: string;
@@ -59,6 +81,7 @@ function renderShell(params: {
   <p style="margin:0 0 16px;font-size:16px;font-weight:bold;line-height:1.4;color:#111827;${WRAP}">${escapeHtml(params.headline)}</p>
   <h2 style="margin:24px 0 8px;font-size:14px;color:#374151;text-transform:uppercase;letter-spacing:0.05em;">${escapeHtml(params.detailsHeading)}</h2>
   ${renderDetailsTable(params.detailsRows)}
+  ${params.videoBlock ?? ""}
   ${params.paymentHeading && params.paymentRows ? `<h2 style="margin:24px 0 8px;font-size:14px;color:#374151;text-transform:uppercase;letter-spacing:0.05em;">${escapeHtml(params.paymentHeading)}</h2>${renderDetailsTable(params.paymentRows)}` : ""}
   ${params.waiverBlock ?? ""}
   ${params.signInBlock ?? ""}
@@ -84,13 +107,10 @@ export function renderAppointmentClientConfirmationHtml(
     detailRow(str(strings.service_label) ?? "Service", payload.serviceName),
     detailRow(str(strings.when_label) ?? "When", payload.whenFormatted),
     detailRow(str(strings.location_label) ?? "Location", payload.location),
+    answerRow(payload.answer),
   ].join("");
 
-  const paymentRows = [
-    detailRow(str(strings.amount_paid_label) ?? "Amount paid", payload.paymentSummary.amountFormatted),
-    detailRow(str(strings.paid_on_label) ?? "Paid on", payload.paymentSummary.paidOnFormatted),
-    detailRow(str(strings.payment_method_label) ?? "Payment method", payload.paymentSummary.paymentMethodLabel),
-  ].join("");
+  const paymentRows = paymentPart(strings as Record<string, unknown>, payload.paymentSummary);
 
   // The waiver button: gradient with a solid bgcolor fallback; white text AA on both.
   const brand = deriveEmailBrand(primaryColor, primaryColor);
@@ -113,11 +133,23 @@ export function renderAppointmentClientConfirmationHtml(
   const signInCta = str(strings.sign_in_cta);
   const signInBlock = isHttpLink(payload.signInUrl) && signInBody && signInCta
     ? signInBlockHtml({ body: signInBody, cta: signInCta, url: payload.signInUrl, color: brand.fill })
+    : isHttpLink(payload.bookingUrl)
+    // No login to sign in to (the email has one at another studio): the booking's own page.
+    ? signInBlockHtml({
+      body: copy(language, "appointment_reminder.sign_in_body"),
+      cta: copy(language, "appointment_reminder.sign_in_cta"),
+      url: payload.bookingUrl,
+      color: brand.fill,
+    })
+    : "";
+  const videoBlock = isHttpLink(payload.videoLink)
+    ? linkButtonHtml({ cta: str(strings.video_cta) ?? "Join the video call", url: payload.videoLink, color: brand.fill })
     : "";
 
   return renderShell({
     language,
     schoolName: payload.schoolName,
+    videoBlock,
     greeting,
     headline,
     detailsHeading: str(strings.details_heading) ?? "Appointment details",
@@ -159,19 +191,17 @@ export function renderAppointmentTenantNotificationHtml(
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_TENANT_NOTIFICATION);
 
   const detailsRows = [
-    detailRow(str(strings.service_label) ?? "Service", payload.serviceName),
+    detailRow(str(strings.service_label) ?? "Service", payload.tenantServiceName),
     detailRow(str(strings.when_label) ?? "When", payload.tenantWhenFormatted),
     detailRow(str(strings.location_label) ?? "Location", payload.location),
+    detailRow(str(strings.video_label) ?? "Video call", payload.videoLink),
     detailRow(str(strings.client_label) ?? "Client", payload.clientName),
     detailRow(str(strings.email_label) ?? "Email", payload.clientEmail),
     detailRow(str(strings.phone_label) ?? "Phone", payload.clientPhone),
+    answerRow(payload.tenantAnswer),
   ].join("");
 
-  const paymentRows = [
-    detailRow(str(strings.amount_paid_label) ?? "Amount paid", payload.paymentSummary.amountFormatted),
-    detailRow(str(strings.paid_on_label) ?? "Paid on", payload.paymentSummary.paidOnFormatted),
-    detailRow(str(strings.payment_method_label) ?? "Payment method", payload.paymentSummary.paymentMethodLabel),
-  ].join("");
+  const paymentRows = paymentPart(strings as Record<string, unknown>, payload.paymentSummary);
 
   return renderShell({
     language,
@@ -192,6 +222,6 @@ export function buildAppointmentTenantSubject(
   const language = languageOf(payload.tenantLanguage);
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_TENANT_NOTIFICATION);
   return interpolateTemplate(str(strings.subject) ?? "New appointment — {serviceName}", {
-    serviceName: payload.serviceName,
+    serviceName: payload.tenantServiceName,
   });
 }

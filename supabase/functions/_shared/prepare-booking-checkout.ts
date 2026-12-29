@@ -6,6 +6,7 @@ import { signWaiverToken } from "./waiver-token.ts";
 import { ensureClientLogin } from "./client-login.ts";
 import { rememberClientLanguage } from "./resolve-email-language.ts";
 import { parseLanguage, type Language } from "./email-dist/i18n/languages.js";
+import { bookingAnswerAt } from "./email-dist/bookingTexts.js";
 
 export interface PrepareBookingCheckoutBody {
   subdomain: string;
@@ -15,6 +16,8 @@ export interface PrepareBookingCheckoutBody {
   client_phone?: string | null;
   /** The language the client's browser was in; every later email to them uses it. */
   client_language?: Language | null;
+  /** The answer picked to the package's question: its place in the list. */
+  answer_index?: number | null;
 }
 
 export interface PrepareBookingCheckoutResponse {
@@ -36,13 +39,14 @@ export function parsePrepareBookingCheckoutBody(
   const client_email = typeof b.client_email === "string" ? b.client_email.trim().toLowerCase() : "";
   const client_phone = typeof b.client_phone === "string" ? b.client_phone.trim() : null;
   const client_language = parseLanguage(b.client_language);
+  const answer_index = typeof b.answer_index === "number" && Number.isInteger(b.answer_index) ? b.answer_index : null;
 
   if (!subdomain) return { ok: false, error: "subdomain is required" };
   if (!hold_id) return { ok: false, error: "hold_id is required" };
   if (!client_name) return { ok: false, error: "client_name is required" };
   if (!client_email || !client_email.includes("@")) return { ok: false, error: "valid client_email is required" };
 
-  return { ok: true, body: { subdomain, hold_id, client_name, client_email, client_phone, client_language } };
+  return { ok: true, body: { subdomain, hold_id, client_name, client_email, client_phone, client_language, answer_index } };
 }
 
 export async function prepareBookingCheckout(
@@ -139,6 +143,10 @@ export async function prepareBookingCheckout(
 
   const billingAccountId = await ensureBillingAccountForStudent(service, tenantId, personId);
 
+  // What they picked, kept as it reads now. A studio that asks nothing keeps nothing.
+  const { data: asked } = await service.from("offerings").select("booking_texts").eq("id", offeringId).maybeSingle();
+  const answer = bookingAnswerAt(asked?.booking_texts, body.answer_index);
+
   const { data: engagement, error: engErr } = await service
     .from("engagements")
     .insert({
@@ -150,6 +158,7 @@ export async function prepareBookingCheckout(
       booked_starts_at: hold.starts_at,
       booked_ends_at: hold.ends_at,
       scheduling_hold_id: hold.id,
+      ...(answer ? { booking_answer: answer } : {}),
     })
     .select("id")
     .single();

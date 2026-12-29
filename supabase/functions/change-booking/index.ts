@@ -13,7 +13,13 @@ import {
   movedEndsAt,
 } from "../_shared/email-dist/bookingChange.js";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
-import { languageOf } from "../_shared/email-dist/i18n/languages.js";
+import { type Language, languageOf } from "../_shared/email-dist/i18n/languages.js";
+import { packageNameIn } from "../_shared/email-dist/bookingTexts.js";
+import { formatCurrency } from "../_shared/email-dist/format.js";
+import { currencyOf } from "../_shared/email-dist/currency.js";
+import { extractWaiverToken, verifyWaiverToken } from "../_shared/waiver-token.ts";
+import { resolveAllowedTokenRecipientEmails } from "../_shared/token-recipient.ts";
+import { refundBooking } from "../_shared/payments/refund-booking.ts";
 import { TENANT_SENDER_COLUMNS } from "../_shared/notification-from.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { bookingChangedStudioEmail, bookingMovedClientEmail, bookingWhen } from "../_shared/booking-change.ts";
@@ -27,7 +33,11 @@ import { withMonitoring } from "../_shared/monitoring.ts";
  *    email the client the new time (in the client's language, with the studio's own words).
  *  - A client can move or cancel their own booking up to the studio's late-cancel time. A move
  *    must be to a free time the Book page offers. The studio gets a short note.
- *  - Payments are never touched. Google Calendar follows (best effort, never undoes the change).
+ *  - A move never touches payments. A client's cancel in time gives everything they paid back by
+ *    itself when the studio ticked "Give the money back when they cancel in time" (owner, 29 Dec
+ *    2026); otherwise payments are not touched. Google Calendar follows (best effort).
+ *  - A client is signed in, or opens the booking's own secure link (WaiverToken), which works for
+ *    that one booking only.
  *
  * "rules" returns the studio's late-cancel time for My bookings.
  *
@@ -56,9 +66,6 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
   if (options) return options;
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
 
-  const auth = await requireAuthUser(req);
-  if ("error" in auth) return jsonResponse({ error: auth.error }, auth.status);
-
   let body: z.infer<typeof BodySchema>;
   try {
     body = BodySchema.parse(await req.json());
@@ -67,18 +74,15 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
   }
 
   const service = createServiceClient();
-  const { data: profile } = await service
-    .from("user_profiles")
-    .select("tenant_id, role, email")
-    .eq("id", auth.user.id)
-    .single();
-  const tenantId = profile?.tenant_id as string | undefined;
-  if (!tenantId) return jsonResponse({ error: "Unauthorized" }, 401);
-  const roles = (profile?.role as string[] | null) ?? [];
-  const isAdmin = roles.includes("tenant_admin") || roles.includes("super_admin");
+  const who = await whoIsChanging(service, req, body.action === "rules" ? null : body.engagement_id);
+  if ("error" in who) return jsonResponse({ error: who.error }, who.status);
+  const { tenantId, isAdmin, userId } = who;
 
   if (body.action === "rules") {
-    return jsonResponse({ late_cancel_hours: await lateCancelHoursOf(service, tenantId) });
+    return jsonResponse({
+      late_cancel_hours: await lateCancelHoursOf(service, tenantId),
+      refund_on_client_cancel: await refundsOnClientCancel(service, tenantId),
+    });
   }
 
   const { data: engagement } = await service
@@ -91,12 +95,21 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
     return jsonResponse({ error: "Booking not found" }, 404);
   }
 
-  const allowed = await assertCanCreateEngagement(service, {
-    authUserId: auth.user.id,
-    tenantId,
-    personId: engagement.person_id as string,
-  });
-  if (!allowed.ok) return jsonResponse({ error: allowed.error }, allowed.status);
+  if (userId) {
+    const allowed = await assertCanCreateEngagement(service, {
+      authUserId: userId,
+      tenantId,
+      personId: engagement.person_id as string,
+    });
+    if (!allowed.ok) return jsonResponse({ error: allowed.error }, allowed.status);
+  } else {
+    const emails = await resolveAllowedTokenRecipientEmails(service, {
+      tenantId,
+      engagementId: engagement.id as string,
+      personId: engagement.person_id as string,
+    });
+    if (!who.email || !emails.has(who.email)) return jsonResponse({ error: "Unauthorized" }, 403);
+  }
 
   // Clients change appointments only; a shoot is agreed with the studio.
   if (!isAdmin) {
@@ -125,37 +138,51 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`id, name, subdomain, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
+    .select(`id, name, subdomain, currency, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", tenantId)
     .single();
   if (!tenant) return jsonResponse({ error: "Studio not found" }, 404);
 
   const [{ data: offering }, { data: person }] = await Promise.all([
-    service.from("offerings").select("name, location").eq("id", engagement.offering_id).maybeSingle(),
+    service.from("offerings").select("name, location, booking_texts").eq("id", engagement.offering_id).maybeSingle(),
     service.from("people").select("name").eq("id", engagement.person_id).eq("tenant_id", tenantId).maybeSingle(),
   ]);
-  const serviceName = (offering?.name as string | null) ?? null;
   const clientName = (person?.name as string | null) ?? null;
   const studioLang = languageOf(tenant.language_default, "he");
+  const serviceIn = (lang: Language) =>
+    offering ? packageNameIn({ name: (offering.name as string | null) ?? "", booking_texts: offering.booking_texts }, lang) : null;
+  const serviceName = serviceIn(studioLang);
   const now = new Date().toISOString();
 
   if (body.action === "cancel") {
-    const { error } = await service
+    const refunds = await refundsOnClientCancel(service, tenantId);
+    const { data: cancelled, error } = await service
       .from("engagements")
       .update({ status: "cancelled", cancelled_at: now, cancellation_reason: "client_cancelled", updated_at: now })
       .eq("id", engagement.id)
       .eq("tenant_id", tenantId)
-      .in("status", HOLDING);
+      .in("status", HOLDING)
+      .select("id");
     if (error) return jsonResponse({ error: "Could not cancel the booking" }, 500);
+    // Pressed twice, or the studio cancelled it a moment ago: cancelled once, refunded once.
+    if ((cancelled ?? []).length === 0) return jsonResponse({ error: "not_changeable" }, 409);
+    const refund = refunds
+      ? await refundBooking(service, { tenantId, engagementId: engagement.id as string, reason: "Client cancelled in time" })
+      : null;
+    const refundMinor = refund ? refund.refundedMinor + refund.leftForStudioMinor : 0;
     await syncBookingEventDelete(service, tenantId, engagement.id as string);
     await service.from("audit_log").insert({
       tenant_id: tenantId,
-      actor_id: auth.user.id,
+      actor_id: userId,
       action: "client.booking_cancelled",
       entity_type: "engagement",
       entity_id: engagement.id,
       before_state: { status: engagement.status, booked_starts_at: oldStart },
-      after_state: { status: "cancelled", cancellation_reason: "client_cancelled" },
+      after_state: {
+        status: "cancelled",
+        cancellation_reason: "client_cancelled",
+        ...(refund ? { refunded_minor: refund.refundedMinor, left_for_studio_minor: refund.leftForStudioMinor } : {}),
+      },
     });
     await notifyStudio(service, tenant, tenantId, {
       key: `booking_cancelled:${engagement.id}`,
@@ -165,9 +192,28 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
         clientName,
         service: serviceName,
         oldWhen: bookingWhen(oldStart, oldEnd, studioLang),
+        ...(refund && refundMinor > 0
+          ? {
+            refund: {
+              amount: formatCurrency(refundMinor, currencyOf(refund.currency, tenant.currency as string | null), studioLang),
+              returned: refund.leftForStudioMinor === 0,
+            },
+          }
+          : {}),
       }),
     });
-    return jsonResponse({ ok: true });
+    return jsonResponse({
+      ok: true,
+      ...(refund && refundMinor > 0
+        ? {
+          refund: {
+            amount_minor: refundMinor,
+            currency: currencyOf(refund.currency, tenant.currency as string | null),
+            returned: refund.leftForStudioMinor === 0,
+          },
+        }
+        : {}),
+    });
   }
 
   // Move.
@@ -228,8 +274,8 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
 
   await service.from("audit_log").insert({
     tenant_id: tenantId,
-    actor_id: auth.user.id,
-    actor_email: isAdmin ? ((profile?.email as string | null) ?? null) : null,
+    actor_id: userId,
+    actor_email: isAdmin ? who.email : null,
     action: isAdmin ? "admin.booking_moved" : "client.booking_moved",
     entity_type: "engagement",
     entity_id: engagement.id,
@@ -250,7 +296,7 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
         const email = bookingMovedClientEmail({
           lang,
           clientName: recipient.name,
-          service: serviceName,
+          service: serviceIn(lang),
           studio: tenant.name as string,
           oldWhen: bookingWhen(oldStart, oldEnd, lang),
           newWhen: bookingWhen(newStart, newEnd, lang),
@@ -291,6 +337,49 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
 
   return jsonResponse({ ok: true, starts_at: newStart, ends_at: newEnd, emailed });
 }));
+
+type Who =
+  | { tenantId: string; isAdmin: boolean; userId: string | null; email: string | null }
+  | { error: string; status: number };
+
+/** The signed-in studio or client, or the client who opened this booking's own secure link. */
+async function whoIsChanging(
+  service: ReturnType<typeof createServiceClient>,
+  req: Request,
+  engagementId: string | null,
+): Promise<Who> {
+  const rawToken = extractWaiverToken(req.headers.get("Authorization"));
+  if (rawToken) {
+    const token = await verifyWaiverToken(service, rawToken);
+    if (!token || !engagementId || token.eid !== engagementId) return { error: "Unauthorized", status: 401 };
+    return { tenantId: token.tid, isAdmin: false, userId: null, email: token.em.trim().toLowerCase() };
+  }
+  const auth = await requireAuthUser(req);
+  if ("error" in auth) return { error: auth.error ?? "Unauthorized", status: auth.status ?? 401 };
+  const { data: profile } = await service
+    .from("user_profiles")
+    .select("tenant_id, role, email")
+    .eq("id", auth.user.id)
+    .single();
+  if (!profile?.tenant_id) return { error: "Unauthorized", status: 401 };
+  const roles = (profile.role as string[] | null) ?? [];
+  return {
+    tenantId: profile.tenant_id as string,
+    isAdmin: roles.includes("tenant_admin") || roles.includes("super_admin"),
+    userId: auth.user.id,
+    email: (profile.email as string | null) ?? null,
+  };
+}
+
+/** The studio ticked "Give the money back when they cancel in time". */
+async function refundsOnClientCancel(service: ReturnType<typeof createServiceClient>, tenantId: string): Promise<boolean> {
+  const { data } = await service
+    .from("tenant_scheduling_settings")
+    .select("refund_on_client_cancel")
+    .eq("tenant_id", tenantId)
+    .maybeSingle();
+  return data?.refund_on_client_cancel === true;
+}
 
 /** The studio's note about a client's change. Best effort: never undoes the change. */
 async function notifyStudio(

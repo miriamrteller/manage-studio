@@ -5,11 +5,14 @@ import { bookingPayment } from "./email-dist/packageBooking.js";
 import { studioDate } from "./email-dist/studioTime.js";
 import { resolveAllowedTokenRecipientEmails } from "./token-recipient.ts";
 import { pickActiveConsentTemplate } from "./studio-legal.ts";
-import type { EnrolmentCompletionContext, TermPriceView } from "./email-dist/checkout.js";
+import type { AppointmentCalendarDetails, EnrolmentCompletionContext, TermPriceView } from "./email-dist/checkout.js";
+import { bookingAnswerIn, packageNameIn } from "./email-dist/bookingTexts.js";
+import { clientChangeUntil, UNPAID_RELEASED } from "./email-dist/bookingChange.js";
+import { BOOKING_CANCELLED_ERROR, BOOKING_LET_GO_ERROR } from "./email-dist/linkStopped.js";
 import { loadTermPrice, savedTermPrice } from "./payments/term-price.ts";
 import type { TermPriceSnapshot } from "./email-dist/termPricing.js";
 import { resolveEnrolmentWaiverGateFromRows } from "./email-dist/enrolmentWaiverGate.js";
-import type { Language } from "./email-dist/i18n/languages.js";
+import { type Language, languageOf } from "./email-dist/i18n/languages.js";
 import { currencyOf } from "./email-dist/currency.js";
 
 interface WaiverTemplateRow {
@@ -63,7 +66,7 @@ export async function loadEnrolmentCompletionContext(
 
   const { data: engagement, error: engagementError } = await service
     .from("engagements")
-    .select("id, tenant_id, person_id, offering_id, status, waiver_evidence_id, booked_starts_at, booked_ends_at, discount_minor, first_discount_minor, discount_lines")
+    .select("id, tenant_id, person_id, offering_id, status, waiver_evidence_id, booked_starts_at, booked_ends_at, booking_answer, cancellation_reason, scheduling_hold_id, discount_minor, first_discount_minor, discount_lines")
     .eq("id", engagementId)
     .eq("tenant_id", tenantId)
     .single();
@@ -72,6 +75,12 @@ export async function loadEnrolmentCompletionContext(
     return { ok: false, error: "Engagement not found", status: 404 };
   }
 
+  if (engagement.status === "cancelled" && engagement.cancellation_reason === UNPAID_RELEASED) {
+    return { ok: false, error: BOOKING_LET_GO_ERROR, status: 409 };
+  }
+  if (engagement.status === "cancelled" && engagement.booked_starts_at) {
+    return { ok: false, error: BOOKING_CANCELLED_ERROR, status: 409 };
+  }
   if (!["pending_payment", "active", "pending_waiver"].includes(engagement.status as string)) {
     return { ok: false, error: "Engagement is not eligible for completion", status: 409 };
   }
@@ -100,7 +109,7 @@ export async function loadEnrolmentCompletionContext(
 
   const { data: offering } = await service
     .from("offerings")
-    .select("id, name, currency, price_minor, waiver_required, location, billing_mode, billing_interval, offering_type, booking_deposit, deposit_percent")
+    .select("id, name, currency, price_minor, waiver_required, location, billing_mode, billing_interval, offering_type, booking_deposit, deposit_percent, video_link, booking_texts, release_unpaid")
     .eq("id", engagement.offering_id)
     .eq("tenant_id", tenantId)
     .single();
@@ -111,13 +120,16 @@ export async function loadEnrolmentCompletionContext(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select("id, currency, name")
+    .select("id, currency, name, language_default")
     .eq("id", tenantId)
     .single();
 
   if (!tenant) {
     return { ok: false, error: "Tenant not found", status: 404 };
   }
+
+  // The studio's own words are shown in the reader's language, else the studio's.
+  const language = params.language ?? languageOf(tenant.language_default as string | null, "he");
 
   // Term pricing: the calculation the family sees, for the plan picked so far (monthly by default).
   let termPrice: TermPriceView | null = null;
@@ -203,9 +215,10 @@ export async function loadEnrolmentCompletionContext(
   const bookedEndsAt = engagement.booked_ends_at as string | null;
   const appointment = bookedStartsAt && bookedEndsAt
     ? {
+      ...(await bookingExtras(service, { tenantId, engagement, offering, language })),
       startsAt: bookedStartsAt,
       endsAt: bookedEndsAt,
-      serviceName: offering.name as string,
+      serviceName: packageNameIn({ name: offering.name as string, booking_texts: offering.booking_texts }, language),
       location: (offering.location as string | null) ?? null,
       schoolName: tenant.name as string,
     }
@@ -239,7 +252,7 @@ export async function loadEnrolmentCompletionContext(
       status: engagement.status as string,
       alreadyComplete: engagement.status === "active",
       studentName: student.name as string,
-      className: offering.name as string,
+      className: packageNameIn({ name: offering.name as string, booking_texts: offering.booking_texts }, language),
       waiverRequired: Boolean(offering.waiver_required && template),
       waiverAlreadySigned,
       waiverEvidenceId,
@@ -259,6 +272,45 @@ export async function loadEnrolmentCompletionContext(
       termPrice,
       paid,
     },
+  };
+}
+
+/**
+ * What a booking's own page shows besides the time: the video call (only once it is confirmed),
+ * what the client picked, until when they can move or cancel, and whether the time is let go.
+ */
+async function bookingExtras(
+  service: SupabaseClient,
+  input: {
+    tenantId: string;
+    engagement: Record<string, unknown>;
+    offering: Record<string, unknown>;
+    language: Language;
+  },
+): Promise<Partial<AppointmentCalendarDetails>> {
+  const { engagement, offering } = input;
+  const confirmed = engagement.status === "active" || engagement.status === "pending_waiver";
+  const waiting = engagement.status === "pending_payment";
+  const [{ data: settings }, { data: job }, { data: hold }] = await Promise.all([
+    service
+      .from("tenant_scheduling_settings")
+      .select("late_cancel_hours, refund_on_client_cancel")
+      .eq("tenant_id", input.tenantId)
+      .maybeSingle(),
+    // A shoot is changed with the studio, never here.
+    service.from("job_details").select("engagement_id").eq("engagement_id", engagement.id).maybeSingle(),
+    waiting && offering.release_unpaid === true && engagement.scheduling_hold_id
+      ? service.from("scheduling_holds").select("expires_at").eq("id", engagement.scheduling_hold_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  const video = (offering.video_link as string | null) ?? null;
+  return {
+    isVideo: video !== null,
+    ...(confirmed && video ? { videoLink: video } : {}),
+    answer: bookingAnswerIn(engagement.booking_answer, input.language),
+    changeUntil: job ? null : clientChangeUntil(engagement.booked_starts_at as string, settings?.late_cancel_hours as number | null),
+    refundOnCancel: settings?.refund_on_client_cancel === true,
+    ...(hold?.expires_at ? { heldUntil: hold.expires_at as string } : {}),
   };
 }
 

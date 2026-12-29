@@ -28,6 +28,8 @@ export * from './checkout.js';
 export * from './paymentMethods.js';
 export * from './shopCart.js';
 export * from './bookingChange.js';
+export * from './bookingTexts.js';
+export * from './freeCoupon.js';
 export * from './packageBooking.js';
 export * from './platformPlan.js';
 export * from './bookingCalendar.js';

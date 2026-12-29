@@ -81,6 +81,8 @@ export function bookingChangedStudioEmail(input: {
   service: string | null;
   oldWhen: string;
   newWhen?: string | null;
+  /** Cancelled in time at a studio that gives the money back: what went back, or still has to. */
+  refund?: { amount: string; returned: boolean } | null;
 }): EmailText {
   const t = copyIn(input.lang);
   const client = input.clientName?.trim() ?? "";
@@ -90,9 +92,70 @@ export function bookingChangedStudioEmail(input: {
     what: service ? ` (${isolateIn(input.lang, service)})` : "",
     when: input.oldWhen,
     new: input.newWhen ?? "",
+    amount: input.refund?.amount ?? "",
   };
+  const body = input.action === "cancelled" && input.refund
+    ? (input.refund.returned ? "cancelled_body_refunded" : "cancelled_body_refund_yours")
+    : `${input.action}_body`;
   return {
     subject: t(`booking_change.${input.action}_subject`, { client: client || anyone }),
-    body: t(`booking_change.${input.action}_body`, { ...vars, client: client ? isolateIn(input.lang, client) : anyone }),
+    body: t(`booking_change.${body}`, { ...vars, client: client ? isolateIn(input.lang, client) : anyone }),
+  };
+}
+
+/** To the client: their payment came after the time was let go and taken. */
+export function latePaymentClientEmail(input: {
+  lang: Language;
+  clientName: string | null;
+  service: string | null;
+  studio: string;
+  when: string;
+  amount: string;
+  /** False: the studio still has to give it back itself. */
+  returned: boolean;
+  bookUrl: string;
+}): EmailText {
+  const { lang } = input;
+  const t = copyIn(lang);
+  const name = firstName(input.clientName);
+  return {
+    subject: t("booking_change.late_payment_subject", { studio: input.studio }),
+    body: [
+      name ? t("booking_change.greeting_named", { name: isolateIn(lang, name) }) : t("booking_change.greeting"),
+      "",
+      t("booking_change.late_payment_body", { when: input.when }),
+      t(input.returned ? "booking_change.late_payment_returned" : "booking_change.late_payment_return_coming", {
+        amount: input.amount,
+        studio: isolateIn(lang, input.studio),
+      }),
+      "",
+      t("booking_change.late_payment_pick", { url: input.bookUrl }),
+      "",
+      input.studio,
+    ].join("\n"),
+  };
+}
+
+/** To the studio: the same, and whether it still has to give the money back. */
+export function latePaymentStudioEmail(input: {
+  lang: Language;
+  clientName: string | null;
+  service: string | null;
+  when: string;
+  amount: string;
+  returned: boolean;
+}): EmailText {
+  const t = copyIn(input.lang);
+  const client = input.clientName?.trim() || "";
+  const service = input.service?.trim() ?? "";
+  const anyone = t("booking_change.a_client");
+  return {
+    subject: t("booking_change.late_payment_studio_subject", { client: client || anyone }),
+    body: t(input.returned ? "booking_change.late_payment_studio_body" : "booking_change.late_payment_studio_body_yours", {
+      client: client ? isolateIn(input.lang, client) : anyone,
+      what: service ? ` (${isolateIn(input.lang, service)})` : "",
+      when: input.when,
+      amount: input.amount,
+    }),
   };
 }

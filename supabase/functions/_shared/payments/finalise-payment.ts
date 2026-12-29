@@ -21,6 +21,8 @@ import { ensureBookingBalance, recordBookingBalanceFailure } from "./booking-bal
 import { tenantBaseUrlFor } from "../tenant-url.ts";
 import { clientSignInUrlFor } from "../client-login.ts";
 import type { FinalisePaymentParams } from "./types.ts";
+import { UNPAID_RELEASED } from "../email-dist/bookingChange.js";
+import { returnLatePayment } from "../booking-late-payment.ts";
 
 async function auditExists(
   service: SupabaseClient,
@@ -226,14 +228,23 @@ async function sendConfirmationEmail(
   }
 }
 
-async function activateInitialEngagement(
+/** What happened to a booking or enrolment whose first payment (or free confirmation) came in. */
+export interface ActivatedEngagement {
+  status: string;
+  waiverDeadline: string | null;
+  skipped: boolean;
+  /** A paid booking whose time is no longer free: the money should go back. */
+  timeGone?: boolean;
+}
+
+export async function activateInitialEngagement(
   service: SupabaseClient,
   tenantId: string,
   engagementId: string,
-): Promise<{ status: string; waiverDeadline: string | null; skipped: boolean }> {
+): Promise<ActivatedEngagement> {
   const { data: engagement } = await service
     .from("engagements")
-    .select("status, payment_received_at, offering_id, booked_starts_at, booked_ends_at")
+    .select("status, payment_received_at, offering_id, booked_starts_at, booked_ends_at, cancellation_reason")
     .eq("id", engagementId)
     .single();
 
@@ -244,8 +255,12 @@ async function activateInitialEngagement(
     return { status: engagement.status as string, waiverDeadline: null, skipped: false };
   }
 
+  // The package lets an unpaid time go, and the client's payment came just after: the booking
+  // comes back when its time is still free (and still ahead). Otherwise the money goes back.
+  const letGo = engagement?.status === "cancelled" && engagement.cancellation_reason === UNPAID_RELEASED;
+
   // Late payment after hold expiry (or withdraw) must not revive the booking.
-  if (engagement?.status === "cancelled" || engagement?.status === "withdrawn") {
+  if ((engagement?.status === "cancelled" && !letGo) || engagement?.status === "withdrawn") {
     if (!(await auditExists(service, tenantId, "payment_activation_skipped", engagementId))) {
       await service.from("audit_log").insert({
         tenant_id: tenantId,
@@ -261,7 +276,7 @@ async function activateInitialEngagement(
     return { status: engagement.status as string, waiverDeadline: null, skipped: true };
   }
 
-  if (engagement?.status !== "pending_payment") {
+  if (engagement?.status !== "pending_payment" && !letGo) {
     if (!(await auditExists(service, tenantId, "payment_activation_skipped", engagementId))) {
       await service.from("audit_log").insert({
         tenant_id: tenantId,
@@ -282,7 +297,7 @@ async function activateInitialEngagement(
   }
 
   // Appointment: refuse activation if another booking already owns the slot.
-  if (engagement.booked_starts_at && engagement.booked_ends_at) {
+  if (engagement?.booked_starts_at && engagement.booked_ends_at) {
     const { data: conflicts } = await service
       .from("engagements")
       .select("id")
@@ -294,7 +309,21 @@ async function activateInitialEngagement(
       .gt("booked_ends_at", engagement.booked_starts_at)
       .limit(1);
 
-    if (conflicts && conflicts.length > 0) {
+    // Someone else may be paying for a time that was let go: their hold counts too.
+    const { data: holds } = letGo
+      ? await service
+        .from("scheduling_holds")
+        .select("id")
+        .eq("tenant_id", tenantId)
+        .is("released_at", null)
+        .gt("expires_at", new Date().toISOString())
+        .lt("starts_at", engagement.booked_ends_at)
+        .gt("ends_at", engagement.booked_starts_at)
+        .limit(1)
+      : { data: null };
+    const past = letGo && new Date(engagement.booked_starts_at as string).getTime() <= Date.now();
+
+    if ((conflicts && conflicts.length > 0) || (holds && holds.length > 0) || past) {
       await service
         .from("engagements")
         .update({
@@ -313,11 +342,11 @@ async function activateInitialEngagement(
           entity_id: engagementId,
           after_state: {
             reason: "slot_taken",
-            conflicting_engagement_id: conflicts[0].id,
+            conflicting_engagement_id: conflicts?.[0]?.id ?? null,
           },
         });
       }
-      return { status: "cancelled", waiverDeadline: null, skipped: true };
+      return { status: "cancelled", waiverDeadline: null, skipped: true, timeGone: true };
     }
   }
 
@@ -349,9 +378,10 @@ async function activateInitialEngagement(
       payment_dunning_attempt_count: 0,
       payment_dunning_next_at: null,
       ...(waiverDeadline ? { waiver_deadline: waiverDeadline } : {}),
+      ...(letGo ? { cancelled_at: null, cancellation_reason: null } : {}),
     })
     .eq("id", engagementId)
-    .eq("status", "pending_payment");
+    .eq("status", letGo ? "cancelled" : "pending_payment");
 
   return { status: engagementStatus, waiverDeadline, skipped: false };
 }
@@ -446,11 +476,19 @@ export async function finalisePayment(
       });
     }
   } else {
-    const { status, waiverDeadline, skipped } = await activateInitialEngagement(
+    const { status, waiverDeadline, skipped, timeGone } = await activateInitialEngagement(
       service,
       params.tenantId,
       params.engagementId,
     );
+
+    // Paid for a time that went to someone else, at a package that lets unpaid time go: the money
+    // goes back by itself and both sides are told. Other packages: the studio decides, as before.
+    if (timeGone) {
+      await returnLatePayment(service, { tenantId: params.tenantId, engagementId: params.engagementId }).catch((err) =>
+        console.error("[finalise-payment] late payment:", err instanceof Error ? err.message : err)
+      );
+    }
 
     if (!skipped) {
       const { data: engagement } = await service
