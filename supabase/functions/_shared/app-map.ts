@@ -701,6 +701,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Just recorded receipt",
+    "shared": true,
+    "en": [
+     "Payment recorded. No receipt yet.",
+     "Make it now, or close this and find it later in Finance › Payments › Receipts."
+    ],
+    "he": [
+     "התשלום נרשם. עוד אין קבלה.",
+     "אפשר להפיק עכשיו, או לסגור ולמצוא אותה אחר כך בכספים › תשלומים › קבלות."
+    ]
+   },
+   {
     "part": "Person search combobox",
     "shared": true,
     "en": [
@@ -935,6 +947,34 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
+     "The receipt is being made. Nothing is sent until you press Send.",
+     "Something went wrong. Could you try again in a minute?",
+     "not sent, this client isn't sent receipts",
+     "… needs an email to make a receipt. Nothing is sent to it.",
+     "Your client isn’t sent it. You send it when you’re ready.",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "Opens WhatsApp with the message ready. It goes when you press send there."
+    ],
+    "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
+     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+    ]
+   },
+   {
     "part": "Job payment format",
     "shared": true,
     "en": [
@@ -1022,6 +1062,46 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור לפחות אדם אחד לשליחה.",
      "יותר מדי נמענים (מקסימום …). צמצם את הבחירה ורענן את הרשימה.",
      "לשלוח ל-… נמענים?"
+    ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it."
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
+    ]
+   },
+   {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts sent, and no sign-in, for this client",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי שליחת קבלות ובלי כניסה ללקוח הזה",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
     ]
    },
    {
@@ -2130,17 +2210,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
-     "Client's email",
      "… needs an email to make a receipt. Nothing is sent to it.",
-     "Make receipt",
      "Your client isn’t sent it. You send it when you’re ready.",
-     "Make the receipt",
-     "Making the receipt…",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
-     "It's in …",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Send again",
      "Opens WhatsApp with the message ready. It goes when you press send there."
     ],
     "he": [
@@ -2148,17 +2222,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
-     "המייל של הלקוח",
      "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
-     "הפקת קבלה",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
-     "להפיק את הקבלה",
-     "מפיקים את הקבלה…",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
-     "היא מופיעה ב־…",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "שליחה שוב",
      "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
     ]
    },
@@ -2352,13 +2420,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Not saved yet. It's kept here, and you can press the tick to try again.",
-     "Not a full email yet, but we keep it.",
-     "Save: …"
+     "Not a full email yet, but we keep it."
     ],
     "he": [
      "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
-     "המייל עוד לא שלם, אבל הוא נשמר כאן.",
-     "שמירה: …"
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
     ]
    },
    {
@@ -2411,6 +2477,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מתחיל במחיר של מה שבחרתם. שנו אם שולם סכום אחר.",
      "עבור מה (לא חובה)",
      "בחרו מי שילם, או הוסיפו מישהו שלא ברשימה."
+    ]
+   },
+   {
+    "part": "Just recorded receipt",
+    "shared": true,
+    "en": [
+     "Payment recorded. No receipt yet.",
+     "Make it now, or close this and find it later in Finance › Payments › Receipts."
+    ],
+    "he": [
+     "התשלום נרשם. עוד אין קבלה.",
+     "אפשר להפיק עכשיו, או לסגור ולמצוא אותה אחר כך בכספים › תשלומים › קבלות."
     ]
    },
    {
@@ -3332,6 +3410,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Just recorded receipt",
+    "shared": true,
+    "en": [
+     "Payment recorded. No receipt yet.",
+     "Make it now, or close this and find it later in Finance › Payments › Receipts."
+    ],
+    "he": [
+     "התשלום נרשם. עוד אין קבלה.",
+     "אפשר להפיק עכשיו, או לסגור ולמצוא אותה אחר כך בכספים › תשלומים › קבלות."
+    ]
+   },
+   {
     "part": "Recipient preview table",
     "shared": true,
     "en": [
@@ -3476,6 +3566,34 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
+     "The receipt is being made. Nothing is sent until you press Send.",
+     "Something went wrong. Could you try again in a minute?",
+     "not sent, this client isn't sent receipts",
+     "… needs an email to make a receipt. Nothing is sent to it.",
+     "Your client isn’t sent it. You send it when you’re ready.",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "Opens WhatsApp with the message ready. It goes when you press send there."
+    ],
+    "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
+     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+    ]
+   },
+   {
     "part": "Email me every receipt",
     "shared": true,
     "en": [
@@ -3505,6 +3623,46 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מאיפה הגיעו?",
      "+ להוסיף חדש…",
      "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it."
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
+    ]
+   },
+   {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts sent, and no sign-in, for this client",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי שליחת קבלות ובלי כניסה ללקוח הזה",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
     ]
    },
    {
@@ -4196,6 +4354,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Just recorded receipt",
+    "shared": true,
+    "en": [
+     "Payment recorded. No receipt yet.",
+     "Make it now, or close this and find it later in Finance › Payments › Receipts."
+    ],
+    "he": [
+     "התשלום נרשם. עוד אין קבלה.",
+     "אפשר להפיק עכשיו, או לסגור ולמצוא אותה אחר כך בכספים › תשלומים › קבלות."
+    ]
+   },
+   {
     "part": "Record payment modal",
     "shared": true,
     "en": [
@@ -4312,6 +4482,34 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
+     "The receipt is being made. Nothing is sent until you press Send.",
+     "Something went wrong. Could you try again in a minute?",
+     "not sent, this client isn't sent receipts",
+     "… needs an email to make a receipt. Nothing is sent to it.",
+     "Your client isn’t sent it. You send it when you’re ready.",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "Opens WhatsApp with the message ready. It goes when you press send there."
+    ],
+    "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
+     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+    ]
+   },
+   {
     "part": "Email me every receipt",
     "shared": true,
     "en": [
@@ -4343,6 +4541,46 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מאיפה הגיעו?",
      "+ להוסיף חדש…",
      "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it."
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
+    ]
+   },
+   {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts sent, and no sign-in, for this client",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי שליחת קבלות ובלי כניסה ללקוח הזה",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
     ]
    },
    {
@@ -5546,17 +5784,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
-     "Client's email",
      "… needs an email to make a receipt. Nothing is sent to it.",
-     "Make receipt",
      "Your client isn’t sent it. You send it when you’re ready.",
-     "Make the receipt",
-     "Making the receipt…",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
-     "It's in …",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Send again",
      "Opens WhatsApp with the message ready. It goes when you press send there."
     ],
     "he": [
@@ -5564,17 +5796,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
-     "המייל של הלקוח",
      "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
-     "הפקת קבלה",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
-     "להפיק את הקבלה",
-     "מפיקים את הקבלה…",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
-     "היא מופיעה ב־…",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "שליחה שוב",
      "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
     ]
    },
@@ -5865,13 +6091,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Not saved yet. It's kept here, and you can press the tick to try again.",
-     "Not a full email yet, but we keep it.",
-     "Save: …"
+     "Not a full email yet, but we keep it."
     ],
     "he": [
      "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
-     "המייל עוד לא שלם, אבל הוא נשמר כאן.",
-     "שמירה: …"
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
     ]
    },
    {
@@ -6500,17 +6724,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
-     "Client's email",
      "… needs an email to make a receipt. Nothing is sent to it.",
-     "Make receipt",
      "Your client isn’t sent it. You send it when you’re ready.",
-     "Make the receipt",
-     "Making the receipt…",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
-     "It's in …",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Send again",
      "Opens WhatsApp with the message ready. It goes when you press send there."
     ],
     "he": [
@@ -6518,17 +6736,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
-     "המייל של הלקוח",
      "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
-     "הפקת קבלה",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
-     "להפיק את הקבלה",
-     "מפיקים את הקבלה…",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
-     "היא מופיעה ב־…",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "שליחה שוב",
      "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
     ]
    },
@@ -6611,13 +6823,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Not saved yet. It's kept here, and you can press the tick to try again.",
-     "Not a full email yet, but we keep it.",
-     "Save: …"
+     "Not a full email yet, but we keep it."
     ],
     "he": [
      "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
-     "המייל עוד לא שלם, אבל הוא נשמר כאן.",
-     "שמירה: …"
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
     ]
    },
    {
@@ -7292,6 +7502,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Just recorded receipt",
+    "shared": true,
+    "en": [
+     "Payment recorded. No receipt yet.",
+     "Make it now, or close this and find it later in Finance › Payments › Receipts."
+    ],
+    "he": [
+     "התשלום נרשם. עוד אין קבלה.",
+     "אפשר להפיק עכשיו, או לסגור ולמצוא אותה אחר כך בכספים › תשלומים › קבלות."
+    ]
+   },
+   {
     "part": "Person search combobox",
     "shared": true,
     "en": [
@@ -7436,6 +7658,34 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
+     "The receipt is being made. Nothing is sent until you press Send.",
+     "Something went wrong. Could you try again in a minute?",
+     "not sent, this client isn't sent receipts",
+     "… needs an email to make a receipt. Nothing is sent to it.",
+     "Your client isn’t sent it. You send it when you’re ready.",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "Opens WhatsApp with the message ready. It goes when you press send there."
+    ],
+    "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
+     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+    ]
+   },
+   {
     "part": "Job payment format",
     "shared": true,
     "en": [
@@ -7477,6 +7727,46 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לשמור. נסו שוב.",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
+    ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it."
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
+    ]
+   },
+   {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts sent, and no sign-in, for this client",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי שליחת קבלות ובלי כניסה ללקוח הזה",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
     ]
    }
   ]
@@ -9775,17 +10065,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
-     "Client's email",
      "… needs an email to make a receipt. Nothing is sent to it.",
-     "Make receipt",
      "Your client isn’t sent it. You send it when you’re ready.",
-     "Make the receipt",
-     "Making the receipt…",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
-     "It's in …",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Send again",
      "Opens WhatsApp with the message ready. It goes when you press send there."
     ],
     "he": [
@@ -9793,17 +10077,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
-     "המייל של הלקוח",
      "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
-     "הפקת קבלה",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
-     "להפיק את הקבלה",
-     "מפיקים את הקבלה…",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
-     "היא מופיעה ב־…",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "שליחה שוב",
      "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
     ]
    },
@@ -9988,6 +10266,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Just recorded receipt",
+    "shared": true,
+    "en": [
+     "Payment recorded. No receipt yet.",
+     "Make it now, or close this and find it later in Finance › Payments › Receipts."
+    ],
+    "he": [
+     "התשלום נרשם. עוד אין קבלה.",
+     "אפשר להפיק עכשיו, או לסגור ולמצוא אותה אחר כך בכספים › תשלומים › קבלות."
+    ]
+   },
+   {
     "part": "Send form section",
     "shared": true,
     "en": [
@@ -10169,13 +10459,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Not saved yet. It's kept here, and you can press the tick to try again.",
-     "Not a full email yet, but we keep it.",
-     "Save: …"
+     "Not a full email yet, but we keep it."
     ],
     "he": [
      "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
-     "המייל עוד לא שלם, אבל הוא נשמר כאן.",
-     "שמירה: …"
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
     ]
    },
    {
@@ -10750,6 +11038,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Just recorded receipt",
+    "shared": true,
+    "en": [
+     "Payment recorded. No receipt yet.",
+     "Make it now, or close this and find it later in Finance › Payments › Receipts."
+    ],
+    "he": [
+     "התשלום נרשם. עוד אין קבלה.",
+     "אפשר להפיק עכשיו, או לסגור ולמצוא אותה אחר כך בכספים › תשלומים › קבלות."
+    ]
+   },
+   {
     "part": "Recipient preview table",
     "shared": true,
     "en": [
@@ -10894,6 +11194,34 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
+     "The receipt is being made. Nothing is sent until you press Send.",
+     "Something went wrong. Could you try again in a minute?",
+     "not sent, this client isn't sent receipts",
+     "… needs an email to make a receipt. Nothing is sent to it.",
+     "Your client isn’t sent it. You send it when you’re ready.",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "Opens WhatsApp with the message ready. It goes when you press send there."
+    ],
+    "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
+     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+    ]
+   },
+   {
     "part": "Email me every receipt",
     "shared": true,
     "en": [
@@ -10925,6 +11253,46 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מאיפה הגיעו?",
      "+ להוסיף חדש…",
      "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it."
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
+    ]
+   },
+   {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts sent, and no sign-in, for this client",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי שליחת קבלות ובלי כניסה ללקוח הזה",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
     ]
    },
    {
@@ -12257,17 +12625,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
-     "Client's email",
      "… needs an email to make a receipt. Nothing is sent to it.",
-     "Make receipt",
      "Your client isn’t sent it. You send it when you’re ready.",
-     "Make the receipt",
-     "Making the receipt…",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
-     "It's in …",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Send again",
      "Opens WhatsApp with the message ready. It goes when you press send there."
     ],
     "he": [
@@ -12275,17 +12637,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
-     "המייל של הלקוח",
      "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
-     "הפקת קבלה",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
-     "להפיק את הקבלה",
-     "מפיקים את הקבלה…",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
-     "היא מופיעה ב־…",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "שליחה שוב",
      "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
     ]
    },
@@ -12476,17 +12832,27 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Just recorded receipt",
+    "shared": true,
+    "en": [
+     "Payment recorded. No receipt yet.",
+     "Make it now, or close this and find it later in Finance › Payments › Receipts."
+    ],
+    "he": [
+     "התשלום נרשם. עוד אין קבלה.",
+     "אפשר להפיק עכשיו, או לסגור ולמצוא אותה אחר כך בכספים › תשלומים › קבלות."
+    ]
+   },
+   {
     "part": "Saved email field",
     "shared": true,
     "en": [
      "Not saved yet. It's kept here, and you can press the tick to try again.",
-     "Not a full email yet, but we keep it.",
-     "Save: …"
+     "Not a full email yet, but we keep it."
     ],
     "he": [
      "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
-     "המייל עוד לא שלם, אבל הוא נשמר כאן.",
-     "שמירה: …"
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
     ]
    },
    {
@@ -22064,6 +22430,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Just recorded receipt",
+    "shared": true,
+    "en": [
+     "Payment recorded. No receipt yet.",
+     "Make it now, or close this and find it later in Finance › Payments › Receipts."
+    ],
+    "he": [
+     "התשלום נרשם. עוד אין קבלה.",
+     "אפשר להפיק עכשיו, או לסגור ולמצוא אותה אחר כך בכספים › תשלומים › קבלות."
+    ]
+   },
+   {
     "part": "Recipient preview table",
     "shared": true,
     "en": [
@@ -22210,6 +22588,34 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "The copy to you didn't go out. Could you try again in a minute?",
+     "The receipt is being made. Nothing is sent until you press Send.",
+     "Something went wrong. Could you try again in a minute?",
+     "not sent, this client isn't sent receipts",
+     "… needs an email to make a receipt. Nothing is sent to it.",
+     "Your client isn’t sent it. You send it when you’re ready.",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "Opens WhatsApp with the message ready. It goes when you press send there."
+    ],
+    "he": [
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
+     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+    ]
+   },
+   {
     "part": "Email me every receipt",
     "shared": true,
     "en": [
@@ -22239,6 +22645,46 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מאיפה הגיעו?",
      "+ להוסיף חדש…",
      "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it."
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן."
+    ]
+   },
+   {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts sent, and no sign-in, for this client",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי שליחת קבלות ובלי כניסה ללקוח הזה",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
     ]
    },
    {
