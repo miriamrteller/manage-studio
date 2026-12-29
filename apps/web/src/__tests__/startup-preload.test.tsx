@@ -3,8 +3,8 @@
  * the main script had run. They now start with it, and the page picks the same language as the app.
  */
 import { lazy } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addStartupHints, chosenLanguageScript, STUDIO_LANGUAGE_SCRIPT, wordingFiles } from '../../scripts/startupPreload';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { addStartupHints, chosenLanguageScript, reopenScript, STUDIO_LANGUAGE_SCRIPT, wordingFiles } from '../../scripts/startupPreload';
 import { pageStudioTag, PAGE_STUDIO_ID } from '../lib/pageStudio';
 import { lazyPage, preloadPages } from '../lib/lazyPage';
 
@@ -63,6 +63,55 @@ describe('the built page', () => {
     expect(html.indexOf('bundles.he-2.js')).toBeLessThan(html.indexOf('stylesheet'));
     expect(html).toContain('<link rel="preconnect" href="https://p.supabase.co" crossorigin>');
     expect(html).toContain(`<script>${STUDIO_LANGUAGE_SCRIPT}</script>\n  </body>`);
+  });
+});
+
+// Blank page during a release (29 Dec 2026, 09:46 UTC): the page was new and its files not there yet.
+describe('a startup file that does not load', () => {
+  const reload = vi.fn();
+  beforeEach(() => {
+    vi.useFakeTimers();
+    sessionStorage.clear();
+    reload.mockClear();
+    delete (window as { __appStarted?: boolean }).__appStarted;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    delete (window as { __appStarted?: boolean }).__appStarted;
+  });
+
+  /** Opens the page (a fresh set of listeners each time) and says a file of this kind failed. */
+  function openAndFail(tag: string, attributes: Record<string, string>) {
+    const listeners: ((e: { target: unknown }) => void)[] = [];
+    new Function('addEventListener', 'location', reopenScript([1000, 2000]))(
+      (_type: string, listener: (e: { target: unknown }) => void) => listeners.push(listener),
+      { reload },
+    );
+    const el = Object.assign(document.createElement(tag), attributes);
+    listeners.forEach((listener) => { listener({ target: el }); listener({ target: el }); });
+  }
+
+  it('opens the page again after a moment, a few times, then stops', () => {
+    openAndFail('script', { type: 'module' });
+    vi.advanceTimersByTime(999);
+    expect(reload).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(reload).toHaveBeenCalledTimes(1);
+    openAndFail('link', { rel: 'stylesheet' });
+    vi.advanceTimersByTime(2000);
+    expect(reload).toHaveBeenCalledTimes(2);
+    openAndFail('script', { type: 'module' });
+    vi.advanceTimersByTime(60_000);
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves pictures, early hints and a running app alone', () => {
+    openAndFail('img', {});
+    openAndFail('link', { rel: 'modulepreload' });
+    (window as { __appStarted?: boolean }).__appStarted = true;
+    openAndFail('script', { type: 'module' });
+    vi.advanceTimersByTime(60_000);
+    expect(reload).not.toHaveBeenCalled();
   });
 });
 

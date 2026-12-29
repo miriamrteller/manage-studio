@@ -28,6 +28,22 @@ export function wordingFiles(bundle: Record<string, Chunk | { type: string; file
   return files;
 }
 
+/** Waits between tries, in ms: about half a minute in all, which covers a release going out. */
+export const RELOAD_WAITS_MS = [1000, 2000, 3000, 5000, 8000, 13000];
+
+/**
+ * A release reaches Cloudflare's locations over several seconds. A visit in that moment can get the
+ * new page from one place and be told by another that its files don't exist, and nothing in the app
+ * could deal with it because the app itself never started: a blank page that stayed blank (seen live
+ * on 29 Dec 2026 at 09:46 UTC, two seconds after a release). So the page itself watches for a
+ * startup file that doesn't load and opens itself again, a few times, then leaves it.
+ */
+export function reopenScript(waits: number[] = RELOAD_WAITS_MS): string {
+  return `(function(w){var k="opalswift:reopen",s;addEventListener("error",function(e){var t=e.target;if(s||window.__appStarted||!t||!(t.tagName==="SCRIPT"&&t.type==="module"||t.tagName==="LINK"&&t.rel==="stylesheet"))return;
+var n=0;try{var v=JSON.parse(sessionStorage.getItem(k)||"{}");if(Date.now()-v.at<60000)n=v.n;if(n>=w.length)return;sessionStorage.setItem(k,JSON.stringify({n:n+1,at:Date.now()}))}catch(x){return}
+s=setTimeout(function(){location.reload()},w[n])},true)})(${JSON.stringify(waits)})`;
+}
+
 /** Runs in the page before anything else has loaded, so plain old JavaScript and no imports. */
 export function chosenLanguageScript(files: Record<string, string>): string {
   return `(function(f){var d;function g(l){if(d||!Object.prototype.hasOwnProperty.call(f,l))return;d=1;var e=document.createElement("link");e.rel="modulepreload";e.href=f[l];document.head.appendChild(e)}
@@ -40,7 +56,7 @@ window.__studioWording=function(){try{g(JSON.parse(document.getElementById(${JSO
 export const STUDIO_LANGUAGE_SCRIPT = 'window.__studioWording&&__studioWording()';
 
 export function addStartupHints(html: string, files: Record<string, string>, databaseUrl: string | undefined): string {
-  const hints = [`<script>${chosenLanguageScript(files)}</script>`];
+  const hints = [`<script>${reopenScript()}</script>`, `<script>${chosenLanguageScript(files)}</script>`];
   const origin = databaseUrl?.match(/^https:\/\/[^/\s"'<>]+/)?.[0];
   if (origin) hints.push(`<link rel="preconnect" href="${origin}" crossorigin>`);
   // After the character set and before the stylesheet: a script below a stylesheet waits for it.

@@ -1,6 +1,5 @@
 import { isValidElement, lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyComponent = ComponentType<any>;
 
 /** A page that loads on demand and can also be asked to start downloading before it is drawn. */

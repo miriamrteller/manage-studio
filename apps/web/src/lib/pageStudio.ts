@@ -14,7 +14,6 @@
 export const PAGE_STUDIO_ID = 'opalswift-studio';
 
 /** One row of get_tenant_config_by_subdomain / _by_host, as the database returns it. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type StudioConfigRow = Record<string, any>;
 
 interface PageStudio {

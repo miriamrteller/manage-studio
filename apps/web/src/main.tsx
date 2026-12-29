@@ -14,6 +14,9 @@ import { i18nReady } from './i18n/i18n'
 import { preloadPageAt } from './router'
 import { localStore } from './lib/browserStorage'
 
+// The page stops watching for startup files that didn't load (scripts/startupPreload.ts, reopenScript).
+;(window as Window & { __appStarted?: boolean }).__appStarted = true
+
 initMonitoring()
 installStaleBuildReload()
 

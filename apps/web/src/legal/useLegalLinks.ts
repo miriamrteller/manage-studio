@@ -1,6 +1,6 @@
 import { useTenant } from '@/hooks/useTenant';
 import { resolveLegalLinks, type LegalLinks } from '@/lib/legalLinks';
-import { legalHasEnrolmentTerms, useTenantLegalProfile } from './useLegalDocument';
+import { legalHasEnrolmentTerms, useTenantLegalProfile } from './tenantLegalProfile';
 
 /** Legal links for the current site (studio's own URL → its published in-app page → platform on root). */
 export function useLegalLinks(): LegalLinks & { isTenant: boolean } {

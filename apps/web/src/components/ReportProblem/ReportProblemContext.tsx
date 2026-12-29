@@ -1,8 +1,10 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, lazy, Suspense, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { canReportProblems } from '@/lib/monitoring';
 import type { FeedbackKind } from '@shared/feedback';
-import { ReportProblemDialog } from './ReportProblemDialog';
+
+// In every page's layout, but only ever needed once someone opens it.
+const ReportProblemDialog = lazy(() => import('./ReportProblemDialog').then((m) => ({ default: m.ReportProblemDialog })));
 
 type ReportProblemValue = {
   /** False for clients, students and anyone without a studio. */
@@ -22,23 +24,28 @@ export function ReportProblemProvider({ children }: { children: ReactNode }) {
   const tenantId = user?.tenant_id ?? null;
   const canReport = canReportProblems(user?.role, tenantId);
   const [isOpen, setIsOpen] = useState(false);
+  // Stays mounted once opened, so closing it doesn't drop what was typed.
+  const [wasOpened, setWasOpened] = useState(false);
   const [initialKind, setInitialKind] = useState<FeedbackKind | null>(null);
   const openReportProblem = useCallback((kind?: FeedbackKind) => {
     setInitialKind(kind ?? null);
     setIsOpen(true);
+    setWasOpened(true);
   }, []);
   const value = useMemo(() => ({ canReport, openReportProblem }), [canReport, openReportProblem]);
 
   return (
     <ReportProblemContext.Provider value={value}>
       {children}
-      {canReport && tenantId && (
-        <ReportProblemDialog
-          isOpen={isOpen}
-          onClose={() => setIsOpen(false)}
-          tenantId={tenantId}
-          initialKind={initialKind}
-        />
+      {canReport && tenantId && wasOpened && (
+        <Suspense fallback={null}>
+          <ReportProblemDialog
+            isOpen={isOpen}
+            onClose={() => setIsOpen(false)}
+            tenantId={tenantId}
+            initialKind={initialKind}
+          />
+        </Suspense>
       )}
     </ReportProblemContext.Provider>
   );

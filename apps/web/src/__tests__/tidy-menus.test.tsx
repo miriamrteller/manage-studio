@@ -27,10 +27,8 @@ const state = vi.hoisted(() => ({ released: true, showsPlan: true }));
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({
   useIsReleased: () => (id: string) => (id === 'tidy_menus' ? state.released : true),
 }));
-vi.mock('@/features/settings/components/PlatformPlanSection', () => ({
-  useShowsPlatformPlan: () => state.showsPlan,
-  PlatformPlanSection: () => null,
-}));
+vi.mock('@/features/settings/lib/platformPlanShown', () => ({ useShowsPlatformPlan: () => state.showsPlan }));
+vi.mock('@/features/settings/components/PlatformPlanSection', () => ({ PlatformPlanSection: () => null }));
 
 import { AreaTabs } from '@/components/Navigation/AreaTabs';
 import { NavDrawer } from '@/components/Navigation/NavDrawer';
