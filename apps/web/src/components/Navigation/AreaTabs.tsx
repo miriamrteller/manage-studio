@@ -4,18 +4,12 @@ import { cn } from '@/lib/utils';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { basePath, groupNavEntries, queryMatches, navHintKey, ownPageHintKey, pageBelongsToTab, resolveActiveTab, SETTINGS_PATH, TIDY_MENUS_RELEASE } from './navigationConfig';
 import { useVisibleNav } from './useVisibleNav';
+import { TOP_TAB_LIST_CLASS, TOP_TAB_STICKY_CLASS, topTabClass } from '@/components/ui/tabs';
 
-/**
- * The tabs along the top of an area's pages (owner, 13 Nov 2026: no submenus; each area is one
- * menu line and its pages are tabs). Shows only when the area has two or more pages for this
- * studio. Each tab is a link to its own page, so it can be bookmarked and opened in a new tab.
- */
-export function AreaTabs() {
-  const { t } = useTranslation();
+/** The open page's menu area and tab, when that area shows a row of tabs (two or more pages). */
+function useOpenArea() {
   const { pathname, search } = useLocation();
-  const { sections, navLabel, entryLabel } = useVisibleNav();
-  const tidyMenus = useIsReleased()(TIDY_MENUS_RELEASE);
-
+  const { sections } = useVisibleNav();
   const entries = sections.flatMap((section) => groupNavEntries(section.items)).filter((e) => e.area);
   let found: { entry: (typeof entries)[number]; activePath: string } | null = null;
   for (const entry of entries) {
@@ -32,7 +26,26 @@ export function AreaTabs() {
       found = { entry, activePath: tab.path };
     }
   }
-  if (!found || found.entry.items.length < 2) return null;
+  return found && found.entry.items.length >= 2 ? found : null;
+}
+
+/** True when the open page's menu area shows its row of tabs (AppLayout passes it to pages' Tabs). */
+export function useAreaRowShown(): boolean {
+  return useOpenArea() !== null;
+}
+
+/**
+ * The tabs along the top of an area's pages (owner, 13 Nov 2026: no submenus; each area is one
+ * menu line and its pages are tabs). Shows only when the area has two or more pages for this
+ * studio. Each tab is a link to its own page, so it can be bookmarked and opened in a new tab.
+ */
+export function AreaTabs() {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const { navLabel, entryLabel } = useVisibleNav();
+  const tidyMenus = useIsReleased()(TIDY_MENUS_RELEASE);
+  const found = useOpenArea();
+  if (!found) return null;
   const { entry, activePath } = found;
   // Only the tab itself, or a page that tab is opened from, lights it. Any other page under the
   // area lights no tab and borrows no line (27 Dec 2026: Import showed under Look & logo).
@@ -68,7 +81,8 @@ export function AreaTabs() {
         for the whole page. */}
     <div
       className={cn(
-        'area-tabs-sticky sticky top-14 z-20 -mt-2 -mx-4 px-4 md:-mx-8 md:px-8 lg:-mx-12 lg:px-12 xl:-mx-24 xl:px-24',
+        TOP_TAB_STICKY_CLASS,
+        '-mt-2 -mx-4 px-4 md:-mx-8 md:px-8 lg:-mx-12 lg:px-12 xl:-mx-24 xl:px-24',
         overview && 'hidden md:block',
       )}
     >
@@ -77,7 +91,7 @@ export function AreaTabs() {
       // On a phone the tabs wrap onto a second line, so every tab's whole name shows (owner,
       // 26 Dec 2026); a wide screen keeps one row, scrolling only sideways. overflow-x on its own
       // makes the row scroll up and down too, and Windows then draws a small up/down scrollbar.
-      className="flex flex-wrap gap-x-1 border-b border-border md:flex-nowrap md:overflow-x-auto md:overflow-y-hidden"
+      className={TOP_TAB_LIST_CLASS}
     >
       {entry.items.map((item) => {
         const active = !ownHintKey && item.path === activePath;
@@ -86,12 +100,7 @@ export function AreaTabs() {
             key={item.path}
             to={item.path}
             aria-current={active ? 'page' : undefined}
-            className={cn(
-              'shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-2 outline-offset-2 md:px-4',
-              active
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )}
+            className={topTabClass(active)}
           >
             {navLabel(item)}
           </Link>
