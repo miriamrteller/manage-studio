@@ -28,9 +28,8 @@ export function ExpenseCategoriesList() {
 
   const [name, setName] = useState('');
   const [isVatEligible, setIsVatEligible] = useState(true);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editName, setEditName] = useState('');
-  const [editVatEligible, setEditVatEligible] = useState(true);
+  // By category, so opening a second one leaves what was typed in the first.
+  const [edits, setEdits] = useState<Record<string, { name: string; vat: boolean }>>({});
 
   const handleCreate = () => {
     if (!name.trim()) return;
@@ -45,24 +44,22 @@ export function ExpenseCategoriesList() {
     );
   };
 
-  const startEdit = (id: string, currentName: string, vatEligible: boolean) => {
-    setEditingId(id);
-    setEditName(currentName);
-    setEditVatEligible(vatEligible);
-  };
+  const edit = (id: string, value: { name: string; vat: boolean }) => setEdits((all) => ({ ...all, [id]: value }));
 
-  const handleSaveEdit = () => {
-    const editingCatalog = !!categories.find((c) => c.id === editingId)?.catalog_key;
-    if (!editingId || (!editingCatalog && !editName.trim())) return;
+  const handleSaveEdit = (id: string) => {
+    const { name: editName, vat } = edits[id];
+    const editingCatalog = !!categories.find((c) => c.id === id)?.catalog_key;
+    if (!editingCatalog && !editName.trim()) return;
     updateCategory(
       {
-        id: editingId,
+        id,
         // A common category keeps its catalogue names; only the VAT switch is edited.
-        input: editingCatalog
-          ? { is_vat_eligible: editVatEligible }
-          : { name: editName.trim(), is_vat_eligible: editVatEligible },
+        input: editingCatalog ? { is_vat_eligible: vat } : { name: editName.trim(), is_vat_eligible: vat },
       },
-      { onSuccess: () => setEditingId(null) },
+      {
+        onSuccess: () =>
+          setEdits((all) => Object.fromEntries(Object.entries(all).filter(([key]) => key !== id))),
+      },
     );
   };
 
@@ -157,22 +154,22 @@ export function ExpenseCategoriesList() {
               {categories.map((category) => (
                 <tr key={category.id}>
                   <td className="px-3 py-2">
-                    {editingId === category.id && !category.catalog_key ? (
+                    {edits[category.id] && !category.catalog_key ? (
                       <input
                         className="border rounded px-2 py-1"
-                        value={editName}
-                        onChange={(e) => setEditName(e.target.value)}
+                        value={edits[category.id].name}
+                        onChange={(e) => edit(category.id, { ...edits[category.id], name: e.target.value })}
                       />
                     ) : (
                       expenseCategoryName(category, lang)
                     )}
                   </td>
                   <td className="px-3 py-2">
-                    {editingId === category.id ? (
+                    {edits[category.id] ? (
                       <input
                         type="checkbox"
-                        checked={editVatEligible}
-                        onChange={(e) => setEditVatEligible(e.target.checked)}
+                        checked={edits[category.id].vat}
+                        onChange={(e) => edit(category.id, { ...edits[category.id], vat: e.target.checked })}
                       />
                     ) : (
                       category.is_vat_eligible ? t('common.yes') : t('common.no')
@@ -182,15 +179,15 @@ export function ExpenseCategoriesList() {
                     {category.is_active ? t('common.yes') : t('common.no')}
                   </td>
                   <td className="px-3 py-2 space-x-2">
-                    {editingId === category.id ? (
-                      <Button variant="primary" size="sm" onClick={handleSaveEdit} disabled={isUpdating}>
+                    {edits[category.id] ? (
+                      <Button variant="primary" size="sm" onClick={() => handleSaveEdit(category.id)} disabled={isUpdating}>
                         {t('common.save')}
                       </Button>
                     ) : (
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => startEdit(category.id, category.name, category.is_vat_eligible)}
+                        onClick={() => edit(category.id, { name: category.name, vat: category.is_vat_eligible })}
                       >
                         {t('common.edit')}
                       </Button>

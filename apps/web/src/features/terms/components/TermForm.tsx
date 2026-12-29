@@ -4,9 +4,11 @@ import { type Season } from '@shared/schemas';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { z } from 'zod';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormSelect } from '../../../components/ui/form';
 import { nextTermDefaults } from '../lib/nextTerm';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { friendlyError } from '@/lib/userError';
 
 // Schema source: SPEC.md — Terms table
@@ -45,11 +47,19 @@ export const TermForm = ({ term, existingTerms = [], onSubmit, isLoading }: Term
     mode: 'onBlur',
   });
 
+  const [name, startDate, endDate, status] = form.watch(['name', 'start_date', 'end_date', 'status']);
+  const kept = useKeptTyping({
+    key: `term:${term?.id ?? 'new'}`,
+    values: { name: name ?? '', start_date: startDate ?? '', end_date: endDate ?? '', status: (status ?? '') as string },
+    restore: (v) => form.reset({ ...form.getValues(), ...v } as Partial<Season>, { keepDefaultValues: true }),
+  });
+
   const handleSubmit = async (data: Partial<Season>) => {
     try {
       setSubmitError(null);
       setSubmitSuccess(false);
       await onSubmit(data);
+      kept.done();
       setSubmitSuccess(true);
       if (!term) {
         form.reset();
@@ -68,6 +78,7 @@ export const TermForm = ({ term, existingTerms = [], onSubmit, isLoading }: Term
       onSubmit={form.handleSubmit(handleSubmit)}
       className="space-y-4 p-4"
     >
+      <KeptTyping kept={kept} />
       {/* Error message */}
       {submitError && (
         <div className="alert-error" role="alert">

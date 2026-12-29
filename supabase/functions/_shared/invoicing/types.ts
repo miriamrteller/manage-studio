@@ -19,7 +19,10 @@ export interface CanonicalDocumentInput {
   payer: {
     name: string;
     email?: string;
-    /** The studio ticked "No receipts or sign-in for this client": the service must not email them. */
+    /**
+     * The service must not email them: the studio ticked "No receipts or sign-in for this client", or
+     * made this receipt to send itself ("Email to client" unticked, Make receipt).
+     */
     noReceipts?: boolean;
   };
   buyer?: { businessTaxId?: string; businessName?: string };

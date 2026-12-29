@@ -235,6 +235,8 @@ export function AdminEnrolStudentModal({
     setError(null);
     setIsSubmitting(true);
     try {
+      // The email reads the saved words, so the ones typed here are saved first.
+      if (!(await linkWords.save())) return;
       const id = await createPendingEnrolment();
       setEnrolmentId(id);
       const pricing = computeClassTotal(selectedClass, tenant);

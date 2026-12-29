@@ -135,4 +135,15 @@ describe('Settings > Your columns', () => {
     expect(teachers.disabled).toBe(true);
     expect(teachers.checked).toBe(false);
   });
+
+  // Bug kind (29 Dec 2026): typing that disappears.
+  it('a tick under an open rename leaves the name being typed', async () => {
+    h.columns = [col('a', 'Shoe size')];
+    render(wrap(<YourColumnsSettings />));
+    fireEvent.click(await screen.findByText('own_columns.rename'));
+    fireEvent.change(screen.getByDisplayValue('Shoe size'), { target: { value: 'Shoe size (EU)' } });
+    fireEvent.click(screen.getByLabelText('own_columns.private'));
+    await waitFor(() => expect(h.calls.at(-1)).toEqual(['update', 'a', { private: true }]));
+    expect(await screen.findByDisplayValue('Shoe size (EU)')).toBeTruthy();
+  });
 });

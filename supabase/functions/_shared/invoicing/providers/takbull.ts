@@ -149,7 +149,7 @@ export class TakbullInvoicingProvider implements InvoicingProvider {
       paidAt: input.paidAt ?? null,
       customer: {
         name: input.buyer?.businessName?.trim() || input.payer.name,
-        // Takbull may email the document to this address, so a client with "No receipts" has none.
+        // Takbull may email the document to this address, so one that must not be emailed has none.
         email: input.payer.noReceipts ? undefined : input.payer.email?.trim() || undefined,
         identityNumber: input.buyer?.businessTaxId?.trim() || undefined,
       },

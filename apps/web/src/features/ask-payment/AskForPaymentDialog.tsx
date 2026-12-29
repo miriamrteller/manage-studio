@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { WhatsAppButton } from '@/components/ui/whatsapp-button';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { PersonSearchCombobox } from '@/components/shared/PersonSearchCombobox';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { OWED_QUERY_KEY } from '@/features/finance-admin/hooks/useOwed';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { friendlyError } from '@/lib/userError';
 import { queryKeys } from '@/lib/queryKeys';
@@ -57,9 +59,22 @@ export function AskForPaymentDialog({
   );
   // The amount starts from the choice (or from what the studio sells, by name) and stays editable.
   const startAmount = isOther ? suggestedAmountMinor(words, offerings) : (picked?.amountMinor ?? null);
-  const amountShown = amountText ?? amountInputFromMinor(startAmount);
+  // An amount typed for something that isn't in the list any more never moves to something else.
+  const typedAmount = picked?.key === pickedKey ? amountText : null;
+  const amountShown = typedAmount ?? amountInputFromMinor(startAmount);
   const amountMinor = isOwed ? picked.amountMinor : parseAmountInput(amountShown);
   const label = isOther ? words.trim() : (picked?.label ?? '');
+
+  const kept = useKeptTyping({
+    key: `ask-payment:${startPerson?.id ?? 'new'}`,
+    values: { person: startPerson ? null : person, pickedKey, words, amountText },
+    restore: (v) => {
+      if (!startPerson) setPerson(v.person);
+      setPickedKey(v.pickedKey);
+      setWords(v.words);
+      setAmountText(v.amountText);
+    },
+  });
 
   const send = useMutation({
     mutationFn: async () => {
@@ -70,6 +85,7 @@ export function AskForPaymentDialog({
       return askForPayment({ personId: person.id, choice: picked, label, amountMinor });
     },
     onSuccess: (res) => {
+      kept.done();
       setResult(res);
       void queryClient.invalidateQueries({ queryKey: [OWED_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: queryKeys.askPaymentClient() });
@@ -77,6 +93,14 @@ export function AskForPaymentDialog({
     },
     onError: (err) => setError(friendlyError(err, t)),
   });
+
+  /**
+   * Typing is a choice too: what the client owes can still be loading, and must not take the place
+   * of what is being typed once it arrives.
+   */
+  const keepChoice = () => {
+    if (picked && picked.key !== pickedKey) setPickedKey(picked.key);
+  };
 
   const choose = (key: string) => {
     setPickedKey(key);
@@ -135,6 +159,7 @@ export function AskForPaymentDialog({
           send.mutate();
         }}
       >
+        <KeptTyping kept={kept} />
         {!person && (
           <PersonSearchCombobox
             label={t('ask_payment.who')}
@@ -191,7 +216,7 @@ export function AskForPaymentDialog({
                   placeholder={t('ask_payment.words_placeholder')}
                   onChange={(e) => {
                     setWords(e.target.value);
-                    setAmountText(null);
+                    keepChoice();
                   }}
                 />
                 <datalist id={`${id}-sells`}>
@@ -210,7 +235,10 @@ export function AskForPaymentDialog({
                 dir="ltr"
                 value={isOwed ? amountInputFromMinor(picked.amountMinor) : amountShown}
                 readOnly={isOwed}
-                onChange={(e) => setAmountText(e.target.value)}
+                onChange={(e) => {
+                  setAmountText(e.target.value);
+                  keepChoice();
+                }}
               />
               {isOwed && <p className="mt-1 text-xs text-muted-foreground">{t('ask_payment.owed_amount_hint')}</p>}
             </div>

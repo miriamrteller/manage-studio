@@ -8,6 +8,7 @@ import {
   type ReceiptRefusal,
 } from "../email-dist/paymentReceipt.js";
 import { getsNoReceipts } from "../no-receipts.ts";
+import { sendPaymentDocumentAdminEmail } from "./send-payment-document-admin-email.ts";
 import { sendPaymentDocumentClientEmail } from "./send-payment-document-client-email.ts";
 
 /**
@@ -32,7 +33,14 @@ export const PaymentReceiptRequestSchema = z.discriminatedUnion("action", [
     email: email.optional(),
     then: z.enum(["email", "later"]).default("later"),
   }),
-  z.object({ action: z.literal("send"), payment_id: z.string().uuid(), email: email.optional() }),
+  /** Send: to the client, to the studio itself ("Email to me"), or both. */
+  z.object({
+    action: z.literal("send"),
+    payment_id: z.string().uuid(),
+    email: email.optional(),
+    to_client: z.boolean().default(true),
+    to_studio: z.boolean().default(false),
+  }),
   z.object({ action: z.literal("whatsapp"), payment_id: z.string().uuid() }),
   /** Open receipt: a short-lived link to this payment's receipt file. */
   z.object({ action: z.literal("file"), payment_id: z.string().uuid() }),
@@ -44,7 +52,18 @@ export const PaymentReceiptRequestSchema = z.discriminatedUnion("action", [
 export type PaymentReceiptRequest = z.input<typeof PaymentReceiptRequestSchema>;
 
 export type ReceiptResult =
-  | { ok: true; box: ReceiptBox; sent_to?: string; token?: string; phone?: string | null; name?: string | null }
+  | {
+    ok: true;
+    box: ReceiptBox;
+    /** The client's address, when it went to the client. */
+    sent_to?: string;
+    /** The studio's own addresses its copy went to. */
+    copy_to?: string[];
+    /** The client's went, the studio's own copy didn't. */
+    copy_failed?: boolean;
+    token?: string; phone?: string | null;
+    name?: string | null;
+  }
   | { ok: false; reason: ReceiptRefusal; box?: ReceiptBox };
 
 const PAYMENT_COLUMNS =
@@ -208,7 +227,7 @@ export async function handleStudioReceiptAction(
   const box = receiptBox(payment, { invoicingProvider: invoicing, clientEmail: person?.email });
 
   // Ticked "No receipts or sign-in": the receipt can be made and opened, never sent.
-  const wouldSend = request.action === "send" || request.action === "whatsapp" ||
+  const wouldSend = (request.action === "send" && request.to_client !== false) || request.action === "whatsapp" ||
     (request.action === "create" && request.then === "email");
   if (person?.noReceipts && wouldSend) return { ok: false, reason: "no_receipts_for_client", box };
 
@@ -226,7 +245,7 @@ export async function handleStudioReceiptAction(
     // Send receipt: emailed as soon as it's made. The small link: made now, sent when the studio says.
     await service
       .from("payments")
-      .update({ document_send_after_issue: emailIt })
+      .update({ document_send_after_issue: emailIt, document_copy_to_studio: emailIt })
       .eq("id", payment.id)
       .eq("tenant_id", tenantId);
     // One receipt per payment: a second press finds the first one queued and adds nothing.
@@ -237,15 +256,36 @@ export async function handleStudioReceiptAction(
 
   if (request.action === "send") {
     if (box.state !== "made") return { ok: false, reason: "not_possible", box };
-    if (!person) return { ok: false, reason: "no_client", box };
-    if (!person.email?.trim()) {
-      if (!request.email) return { ok: false, reason: "email_needed", box };
-      const saved = await saveClientEmail(service, tenantId, person, request.email);
-      if (!saved.ok) return { ok: false, reason: saved.reason, box };
+    const toClient = request.to_client !== false;
+    const toStudio = request.to_studio === true;
+    if (!toClient && !toStudio) return { ok: false, reason: "not_possible", box };
+    let sentTo: string | undefined;
+    if (toClient) {
+      if (!person) return { ok: false, reason: "no_client", box };
+      if (!person.email?.trim()) {
+        if (!request.email) return { ok: false, reason: "email_needed", box };
+        const saved = await saveClientEmail(service, tenantId, person, request.email);
+        if (!saved.ok) return { ok: false, reason: saved.reason, box };
+      }
+      const result = await sendPaymentDocumentClientEmail(service, { tenantId, paymentId: payment.id, byStudio: true });
+      if (!result.sent) return { ok: false, reason: "not_sent", box };
+      sentTo = result.to;
     }
-    const result = await sendPaymentDocumentClientEmail(service, { tenantId, paymentId: payment.id, byStudio: true });
-    if (!result.sent) return { ok: false, reason: "not_sent", box };
-    return { ok: true, box: await boxNow(service, tenantId, payment.id), sent_to: result.to };
+    const copy = toStudio
+      ? await sendPaymentDocumentAdminEmail(service, { tenantId, paymentId: payment.id, byStudio: true }).catch((err) => {
+        // The client's may have gone already: say the copy didn't, never "press again".
+        console.error("[payment-receipt] copy to the studio failed", payment.id, err);
+        return { sent: false, to: [] as string[] };
+      })
+      : null;
+    if (copy && !copy.sent && !toClient) return { ok: false, reason: "not_sent", box };
+    return {
+      ok: true,
+      box: await boxNow(service, tenantId, payment.id),
+      ...(sentTo ? { sent_to: sentTo } : {}),
+      ...(copy?.sent ? { copy_to: copy.to ?? [] } : {}),
+      ...(copy && !copy.sent ? { copy_failed: true } : {}),
+    };
   }
 
   if (request.action === "whatsapp") {

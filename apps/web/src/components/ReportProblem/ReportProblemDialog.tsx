@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bug, LifeBuoy, Lightbulb, type LucideIcon } from 'lucide-react';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
@@ -9,6 +10,7 @@ import { SCREENSHOT_TYPES, checkScreenshot, prepareProblemScreenshot } from '@/l
 import { FEEDBACK_KINDS, type FeedbackKind } from '@shared/feedback';
 import { sendFeedback } from '@/lib/monitoring/sendFeedback';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 
 // Loaded only when the admin opens "Hide details", so it adds nothing to the normal app load.
 const ScreenshotRedactor = lazy(() => import('./ScreenshotRedactor').then((m) => ({ default: m.ScreenshotRedactor })));
@@ -57,6 +59,8 @@ export function ReportProblemDialog({
   const [screenshotError, setScreenshotError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [snapshotBusy, setSnapshotBusy] = useState(false);
+  /** The form is empty again after opening: only then is the text of last time put back. */
+  const [started, setStarted] = useState(false);
 
   // Fresh form every time the dialog opens.
   useEffect(() => {
@@ -70,7 +74,17 @@ export function ReportProblemDialog({
       setEditing(false);
       setSnapshotBusy(false);
     }
+    setStarted(isOpen);
   }, [isOpen, initialKind]);
+
+  const kept = useKeptTyping({
+    key: isOpen && started ? 'send-feedback' : null,
+    values: { kind, message },
+    restore: (v) => {
+      setKind(v.kind);
+      setMessage(v.message);
+    },
+  });
 
   const onPickScreenshot = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
@@ -128,6 +142,7 @@ export function ReportProblemDialog({
     }
     setStatus('sending');
     const ok = await sendFeedback({ kind, message, screenshot, tenantId });
+    if (ok) kept.done();
     setStatus(ok ? 'sent' : 'failed');
   };
 
@@ -169,6 +184,7 @@ export function ReportProblemDialog({
         </div>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-3">
+          <KeptTyping kept={kept} />
           <fieldset aria-labelledby={kindGroupId}>
             <legend id={kindGroupId} className="mb-2 text-sm font-medium">
               {t('report_problem.kind_label')}

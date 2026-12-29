@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import {
   useGalleryEmailSignature,
@@ -32,7 +34,7 @@ const GALLERY_SIGNATURE_MAX = 100;
  * client in the send. Uploaded once and linked (a hosted image, not an attachment). Its
  * description starts filled in, in the email's language.
  */
-function useGalleryMessage() {
+function useGalleryMessage(key: string) {
   const { i18n } = useTranslation();
   const tenant = useTenant();
   const [open, setOpen] = useState(false);
@@ -49,6 +51,25 @@ function useGalleryMessage() {
   useEffect(() => {
     if (open && text === null && standard.body) setText(standard.body);
   }, [open, text, standard.body]);
+  // The standard words and the saved name are filled in above: left like that they are kept as ''.
+  const typed = {
+    text: text === null || text === standard.body ? '' : text,
+    signature: signature === null || signature === savedSignature.name ? '' : signature,
+    photoUrl: photoUrl ?? '',
+    photoAlt: photoUrl ? photoAlt : '',
+  };
+  const kept = useKeptTyping({
+    key: `gallery-email:${key}`,
+    values: { ...typed, open: open && Object.values(typed).some(Boolean) },
+    restore: (v) => {
+      setText(v.text || (standard.body ?? null));
+      setSignature(v.signature || (open ? savedSignature.name : null));
+      setPhotoUrl(v.photoUrl || null);
+      setPhotoAlt(v.photoAlt);
+      // Open again, as these words only go while the box is open.
+      if (v.open) setOpen(true);
+    },
+  });
   const message = open && text !== null && text.trim() && text.trim() !== standard.body?.trim()
     ? text
     : undefined;
@@ -62,6 +83,11 @@ function useGalleryMessage() {
   };
   return {
     open,
+    kept,
+    /** Something went out: with the box open, the words in it did too. */
+    sent: (result: SendGalleryResult) => {
+      if (open && result.sent > 0) kept.done();
+    },
     text: text ?? '',
     language: standard.language,
     ready: text !== null,
@@ -87,14 +113,8 @@ function useGalleryMessage() {
       });
     },
     removePhoto,
-    toggle: () => {
-      if (open) {
-        setText(null);
-        setSignature(null);
-        removePhoto();
-      }
-      setOpen(!open);
-    },
+    // "Use the standard email" sends the standard one, and keeps the words for if they come back.
+    toggle: () => setOpen(!open),
   };
 }
 
@@ -114,6 +134,7 @@ function GalleryMessageEditor({ editor }: { editor: ReturnType<typeof useGallery
       </button>
       {editor.open && (
         <div id={`${id}-box`} className="space-y-1">
+          <KeptTyping kept={editor.kept} />
           <label htmlFor={`${id}-text`} className="block text-xs font-medium">
             {t('pages.jobs.send_gallery.message_label')}
           </label>
@@ -225,7 +246,7 @@ export function SendGalleryButton({
 }) {
   const { t, i18n } = useTranslation();
   const send = useSendShootGallery({ resend: true });
-  const editor = useGalleryMessage();
+  const editor = useGalleryMessage(engagementId);
   return (
     <span className="inline-flex flex-col items-start gap-1">
       <Button
@@ -233,7 +254,7 @@ export function SendGalleryButton({
         variant="outline"
         isLoading={send.isPending}
         disabled={editor.uploading}
-        onClick={() => send.mutate({ engagementIds: [engagementId], ...editor.extras })}
+        onClick={() => send.mutate({ engagementIds: [engagementId], ...editor.extras }, { onSuccess: editor.sent })}
       >
         {lastSentAt ? t('pages.jobs.send_gallery.button_again') : t('pages.jobs.send_gallery.button')}
       </Button>
@@ -323,7 +344,7 @@ export function SendGalleryBulkBar({
 }) {
   const { t } = useTranslation();
   const send = useSendShootGallery();
-  const editor = useGalleryMessage();
+  const editor = useGalleryMessage('several');
   return (
     <div className="card space-y-2 p-3" aria-label={t('pages.jobs.send_gallery.select')}>
       <div className="flex flex-wrap items-center gap-3">
@@ -335,7 +356,7 @@ export function SendGalleryBulkBar({
           variant="primary"
           disabled={engagementIds.length === 0 || editor.uploading}
           isLoading={send.isPending}
-          onClick={() => send.mutate({ engagementIds, ...editor.extras })}
+          onClick={() => send.mutate({ engagementIds, ...editor.extras }, { onSuccess: editor.sent })}
         >
           {t('pages.jobs.send_gallery.button_selected')}
         </Button>

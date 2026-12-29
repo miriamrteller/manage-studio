@@ -13,6 +13,11 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { isPartOfRequest } from '@shared/jobPaymentRequestState';
 import { owedItemsFrom } from '@shared/owed';
 
+// "Email to client" and "Email to me" are tested in receipt-email-boxes.test.tsx; here the form as before.
+vi.mock('@/features/receipts/receiptEmails', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/receipts/receiptEmails')>()),
+  useRecordedPaymentEmails: () => ({ shown: false, value: { client: true, me: true }, set: () => {}, client: null, toSend: undefined }),
+}));
 vi.mock('@/features/finance/hooks/useManualPaymentMethods', () => ({
   useManualPaymentMethods: () => ['cash', 'bank_transfer'],
 }));
