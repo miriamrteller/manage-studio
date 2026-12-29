@@ -6,7 +6,8 @@ import { processCardCheckIpn, type RefundAlert } from "./platform-card-check.ts"
 import { recordHqPayment } from "./platform-hq-ledger.ts";
 import { PLAN_AFTER_CHARGE_COLUMNS, planAfterCharge, PLATFORM_ORDER_PREFIX, settleSavedPlanCharge } from "./platform-billing-settle.ts";
 import { takbullOrderIsOurs, takbullOutcome } from "./process-ipn.ts";
-import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
+import type { Language } from "../../email-dist/i18n/languages.js";
+import { OPALSWIFT_RECEIPT_LANGUAGE } from "../../email-dist/receiptLanguage.js";
 import { copy } from "../../email-dist/i18n/copy.js";
 import {
   firstPaymentAgorot,
@@ -76,7 +77,7 @@ export function planLine(language: Language, interval?: PlanInterval): string {
   return copy(language, interval === "year" ? "platform.plan_line_year" : interval === "month" ? "platform.plan_line_month" : "platform.plan_line");
 }
 
-/** The receipt line for one help part, in the studio's language. */
+/** The receipt line for one help part, in the receipt's language. */
 export function helpPartLine(part: HelpPart, language: Language): string {
   return copy(language, `platform.help_part_${part}`);
 }
@@ -158,11 +159,11 @@ export type StartCardResult =
   | { ok: true; url: string; paymentId: string; amountAgorot: number }
   | { ok: false; code: "already_paid" | "not_set_up" | "takbull_error"; message?: string };
 
-/** The studio's name, email and business number for OpalSwift's receipt (from its legal details). */
+/** The studio's name, email and business number for OpalSwift's receipt (from its legal details), and that receipt's language. */
 export async function loadStudioPayer(service: SupabaseClient, tenantId: string): Promise<{ payer: StudioPayer; language: Language }> {
   const { data } = await service
     .from("tenants")
-    .select("name, contact_email, legal_profile, language_default")
+    .select("name, contact_email, legal_profile")
     .eq("id", tenantId)
     .single();
   const profile = (data?.legal_profile ?? {}) as Record<string, unknown>;
@@ -173,7 +174,7 @@ export async function loadStudioPayer(service: SupabaseClient, tenantId: string)
       email: text(profile.email) ?? text(data?.contact_email),
       businessNumber: text(profile.business_number),
     },
-    language: languageOf(data?.language_default, "he"),
+    language: OPALSWIFT_RECEIPT_LANGUAGE,
   };
 }
 

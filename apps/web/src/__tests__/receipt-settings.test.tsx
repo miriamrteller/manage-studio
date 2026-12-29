@@ -65,14 +65,14 @@ describe('Receipt settings', () => {
     expect(screen.getByRole('checkbox', { name: /^Title/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'The day it is booked for' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Location' })).not.toBeChecked();
-    expect(screen.getByTestId('receipt-comment-example')).toHaveTextContent('For example: Family Session, 12 July 2026');
+    expect(screen.getByTestId('receipt-comment-example')).toHaveTextContent('For example: צילומי משפחה, 12.7.2026');
     expect(screen.getByTestId('email-me-every-receipt')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('radio', { name: 'Make it now' }));
     await waitFor(() => expect(h.saved).toEqual([{ receipt_make_now: true }]));
     fireEvent.click(await screen.findByRole('checkbox', { name: 'Location' }));
     await waitFor(() => expect(h.saved.at(-1)).toEqual({ receipt_comment_parts: ['title', 'shoot_date', 'location'] }));
-    expect(await screen.findByTestId('receipt-comment-example')).toHaveTextContent('Family Session, 12 July 2026, Tel Aviv');
+    expect(await screen.findByTestId('receipt-comment-example')).toHaveTextContent('צילומי משפחה, 12.7.2026, תל אביב');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Email it to the client' }));
     await waitFor(() => expect(h.saved.at(-1)).toEqual({ receipt_email_client: false }));
   });

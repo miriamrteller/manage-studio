@@ -793,5 +793,9 @@
             "form_reminder": "תזכורת על הטופס"
         },
         "link": "קישור לדוגמה: {url}"
+    },
+    "receipt_line": {
+        "payment": "תשלום",
+        "refund": "זיכוי"
     }
 }

@@ -11,6 +11,7 @@ import { isManualPaymentMethod } from "../email-dist/paymentMethods.js";
 import { getsNoReceipts } from "../no-receipts.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { directionOf, type Language } from "../email-dist/i18n/languages.js";
+import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../email-dist/receiptLanguage.js";
 import { copyIn } from "../email-dist/i18n/copy.js";
 import { currencyOf } from "../email-dist/currency.js";
 import { DOCUMENT_SETTING_COLUMNS, paymentDocumentWord, type ClientDocumentKind } from "./document-word.ts";
@@ -131,7 +132,7 @@ export async function sendPaymentDocumentClientEmail(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`name, language_default, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
+    .select(`name, ${RECEIPT_LANGUAGE_COLUMNS}, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", params.tenantId)
     .maybeSingle();
 
@@ -145,10 +146,11 @@ export async function sendPaymentDocumentClientEmail(
     return { sent: false, skipped: "sender_not_configured" };
   }
 
+  // The client's own language when we know it, else the receipt's.
   const language = await resolveEmailLanguage(service, {
     tenantId: params.tenantId,
     personId: payment.person_id as string,
-    tenantDefault: (tenant?.language_default as string | null) ?? null,
+    tenantDefault: receiptLanguage(tenant as { country?: string | null } | null),
   });
   const studioName = (tenant?.name as string | null)?.trim() ?? "";
   const amount = formatCurrency(

@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { CanonicalDocumentInput, DocumentKind } from "./types.ts";
 import { InvoicingProviderError } from "./types.ts";
-import { type Language, languageOf } from "../email-dist/i18n/languages.js";
+import type { Language } from "../email-dist/i18n/languages.js";
+import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../email-dist/receiptLanguage.js";
 import { getsNoReceipts } from "../no-receipts.ts";
 import { paymentCommentFacts, type QuoteForComment, receiptComment, typedWhatFor } from "../email-dist/receiptComment.js";
 import { isImportedPayment } from "../email-dist/importedReceipts.js";
@@ -161,7 +162,7 @@ export async function buildCanonicalDocumentInput(
 
   const { data: tenant, error: tenantError } = await service
     .from("tenants")
-    .select("language_default, receipt_comment_parts")
+    .select(`${RECEIPT_LANGUAGE_COLUMNS}, receipt_comment_parts`)
     .eq("id", row.tenant_id)
     .single();
 
@@ -180,7 +181,7 @@ export async function buildCanonicalDocumentInput(
       (original?.external_document_id as string | null) ?? undefined;
   }
 
-  const language = languageOf(tenant.language_default, "he");
+  const language = receiptLanguage(tenant as { country?: string | null });
   return {
     tenantId: row.tenant_id,
     paymentId: row.id,
