@@ -163,6 +163,11 @@ export const RELEASES = [
     // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
     // Studios are told: sending now takes one more press.
     { id: 'receipts_made_then_sent', liveOn: '2026-12-29', gated: false, needsAction: true },
+    // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
+    // everyone"): a first and last bookable day, a video call link, a question when booking, names
+    // per language, letting an unpaid time go, free codes, codes for one email, and money back when
+    // a client cancels in time. Everything starts empty or off, so nothing studios rely on changes.
+    { id: 'booking_more', liveOn: '2026-12-31' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

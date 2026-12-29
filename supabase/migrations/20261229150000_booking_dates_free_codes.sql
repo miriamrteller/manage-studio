@@ -59,6 +59,22 @@ CREATE OR REPLACE FUNCTION private.coupon_is_free(p_unit TEXT, p_value INT)
 RETURNS BOOLEAN LANGUAGE sql IMMUTABLE AS $$ SELECT p_unit = 'percent' AND p_value = 100 $$;
 REVOKE ALL ON FUNCTION private.coupon_is_free(TEXT, INT) FROM PUBLIC, anon, authenticated;
 
+-- A booking the client missed has used its code; one cancelled before it gives the code back.
+CREATE OR REPLACE FUNCTION private.coupon_uses(p_coupon UUID, p_skip_engagement UUID, p_skip_request UUID)
+RETURNS INT
+LANGUAGE sql
+STABLE
+SET search_path = public
+AS $$
+  SELECT (SELECT count(*) FROM engagements
+          WHERE coupon_id = p_coupon AND id IS DISTINCT FROM p_skip_engagement
+            AND (status NOT IN ('cancelled', 'withdrawn') OR cancellation_reason = 'no_show'))::INT
+       + (SELECT count(DISTINCT CASE WHEN shop_order_id IS NULL AND class_card_id IS NULL THEN engagement_id ELSE id END)
+          FROM job_payment_requests
+          WHERE coupon_id = p_coupon AND id IS DISTINCT FROM p_skip_request AND status <> 'cancelled')::INT;
+$$;
+REVOKE ALL ON FUNCTION private.coupon_uses(UUID, UUID, UUID) FROM PUBLIC, anon, authenticated;
+
 -- ── Free times: only inside the studio's first and last day ──
 CREATE OR REPLACE FUNCTION public.get_available_slots(
   p_subdomain   TEXT,

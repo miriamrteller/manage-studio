@@ -1176,6 +1176,7 @@ export type Database = {
                     id: string;
                     max_uses: number | null;
                     note: string | null;
+                    only_email: string | null;
                     tenant_id: string;
                     unit: string;
                     updated_at: string;
@@ -1191,6 +1192,7 @@ export type Database = {
                     id?: string;
                     max_uses?: number | null;
                     note?: string | null;
+                    only_email?: string | null;
                     tenant_id: string;
                     unit?: string;
                     updated_at?: string;
@@ -1206,6 +1208,7 @@ export type Database = {
                     id?: string;
                     max_uses?: number | null;
                     note?: string | null;
+                    only_email?: string | null;
                     tenant_id?: string;
                     unit?: string;
                     updated_at?: string;
@@ -2232,6 +2235,7 @@ export type Database = {
                     billing_status: string | null;
                     booked_ends_at: string | null;
                     booked_starts_at: string | null;
+                    booking_answer: Json | null;
                     cancellation_reason: string | null;
                     cancelled_at: string | null;
                     cancelled_by: string | null;
@@ -2275,6 +2279,7 @@ export type Database = {
                     billing_status?: string | null;
                     booked_ends_at?: string | null;
                     booked_starts_at?: string | null;
+                    booking_answer?: Json | null;
                     cancellation_reason?: string | null;
                     cancelled_at?: string | null;
                     cancelled_by?: string | null;
@@ -2318,6 +2323,7 @@ export type Database = {
                     billing_status?: string | null;
                     booked_ends_at?: string | null;
                     booked_starts_at?: string | null;
+                    booking_answer?: Json | null;
                     cancellation_reason?: string | null;
                     cancelled_at?: string | null;
                     cancelled_by?: string | null;
@@ -4404,6 +4410,7 @@ export type Database = {
                     billing_interval: string | null;
                     billing_mode: string;
                     booking_deposit: boolean;
+                    booking_texts: Json | null;
                     category_id: string | null;
                     cover_image_path: string | null;
                     created_at: string;
@@ -4429,6 +4436,7 @@ export type Database = {
                     price_minor: number;
                     price_per_class_minor: number | null;
                     quote_request: boolean | null;
+                    release_unpaid: boolean;
                     renewal_policy: string;
                     season_id: string | null;
                     setup_fee_minor: number;
@@ -4437,12 +4445,14 @@ export type Database = {
                     status: string;
                     tenant_id: string;
                     updated_at: string;
+                    video_link: string | null;
                     waiver_required: boolean;
                 };
                 Insert: {
                     billing_interval?: string | null;
                     billing_mode?: string;
                     booking_deposit?: boolean;
+                    booking_texts?: Json | null;
                     category_id?: string | null;
                     cover_image_path?: string | null;
                     created_at?: string;
@@ -4468,6 +4478,7 @@ export type Database = {
                     price_minor?: number;
                     price_per_class_minor?: number | null;
                     quote_request?: boolean | null;
+                    release_unpaid?: boolean;
                     renewal_policy?: string;
                     season_id?: string | null;
                     setup_fee_minor?: number;
@@ -4476,12 +4487,14 @@ export type Database = {
                     status?: string;
                     tenant_id: string;
                     updated_at?: string;
+                    video_link?: string | null;
                     waiver_required?: boolean;
                 };
                 Update: {
                     billing_interval?: string | null;
                     billing_mode?: string;
                     booking_deposit?: boolean;
+                    booking_texts?: Json | null;
                     category_id?: string | null;
                     cover_image_path?: string | null;
                     created_at?: string;
@@ -4507,6 +4520,7 @@ export type Database = {
                     price_minor?: number;
                     price_per_class_minor?: number | null;
                     quote_request?: boolean | null;
+                    release_unpaid?: boolean;
                     renewal_policy?: string;
                     season_id?: string | null;
                     setup_fee_minor?: number;
@@ -4515,6 +4529,7 @@ export type Database = {
                     status?: string;
                     tenant_id?: string;
                     updated_at?: string;
+                    video_link?: string | null;
                     waiver_required?: boolean;
                 };
                 Relationships: [
@@ -7679,6 +7694,8 @@ export type Database = {
             tenant_scheduling_settings: {
                 Row: {
                     advance_notice_hrs: number;
+                    bookable_from: string | null;
+                    bookable_until: string | null;
                     booking_window_days: number;
                     buffer_mins: number;
                     expiry_reminder_mins: number | null;
@@ -7686,6 +7703,7 @@ export type Database = {
                     is_booking_enabled: boolean;
                     late_cancel_hours: number;
                     max_per_day: number | null;
+                    refund_on_client_cancel: boolean;
                     retain_payment_on_penalty: boolean;
                     slot_duration_mins: number;
                     tenant_id: string;
@@ -7693,6 +7711,8 @@ export type Database = {
                 };
                 Insert: {
                     advance_notice_hrs?: number;
+                    bookable_from?: string | null;
+                    bookable_until?: string | null;
                     booking_window_days?: number;
                     buffer_mins?: number;
                     expiry_reminder_mins?: number | null;
@@ -7700,6 +7720,7 @@ export type Database = {
                     is_booking_enabled?: boolean;
                     late_cancel_hours?: number;
                     max_per_day?: number | null;
+                    refund_on_client_cancel?: boolean;
                     retain_payment_on_penalty?: boolean;
                     slot_duration_mins?: number;
                     tenant_id: string;
@@ -7707,6 +7728,8 @@ export type Database = {
                 };
                 Update: {
                     advance_notice_hrs?: number;
+                    bookable_from?: string | null;
+                    bookable_until?: string | null;
                     booking_window_days?: number;
                     buffer_mins?: number;
                     expiry_reminder_mins?: number | null;
@@ -7714,6 +7737,7 @@ export type Database = {
                     is_booking_enabled?: boolean;
                     late_cancel_hours?: number;
                     max_per_day?: number | null;
+                    refund_on_client_cancel?: boolean;
                     retain_payment_on_penalty?: boolean;
                     slot_duration_mins?: number;
                     tenant_id?: string;
@@ -9548,15 +9572,24 @@ export type Database = {
                     p_subdomain: string;
                 };
                 Returns: {
+                    bookable_from: string;
+                    bookable_until: string;
+                    booking_closed: boolean;
+                    booking_texts: Json;
                     currency: string;
                     duration_mins: number;
+                    has_video_link: boolean;
+                    hold_expiry_mins: number;
                     id: string;
+                    late_cancel_hours: number;
                     location: string;
                     name: string;
                     online_booking: boolean;
                     price_display: string;
                     price_minor: number;
                     quote_request: boolean;
+                    refund_on_client_cancel: boolean;
+                    release_unpaid: boolean;
                 }[];
             };
             get_cash_to_confirm: {
@@ -10434,6 +10467,8 @@ export type Database = {
                     p_now?: string;
                 };
                 Returns: {
+                    booking_answer: Json;
+                    booking_texts: Json;
                     ends_at: string;
                     engagement_id: string;
                     location: string;
@@ -10444,6 +10479,7 @@ export type Database = {
                     recipient_person_id: string;
                     starts_at: string;
                     tenant_id: string;
+                    video_link: string;
                 }[];
             };
             list_due_quote_nudges: {

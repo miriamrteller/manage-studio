@@ -27,7 +27,7 @@ import { friendlyError } from '@/lib/userError';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 import { bookingQuestionIn, packageNameIn } from '@shared/bookingTexts';
-import { readBookingPrefill } from '@/features/scheduling/lib/bookingPrefill';
+import { readBookingPrefill } from '@shared/bookingLink';
 import { BookingCancelRule } from '@/features/scheduling/components/BookingCancelRule';
 
 import { queryKeys } from '@/lib/queryKeys';

@@ -159,3 +159,29 @@ export function latePaymentStudioEmail(input: {
     }),
   };
 }
+
+/** To the client: a code for one free booking ("Let them book again free" in the Diary). */
+export function bookAgainFreeEmail(input: {
+  lang: Language;
+  clientName: string | null;
+  service: string;
+  studio: string;
+  code: string;
+  bookUrl: string;
+}): EmailText {
+  const { lang } = input;
+  const t = copyIn(lang);
+  const name = firstName(input.clientName);
+  return {
+    subject: t("booking_change.free_again_subject", { studio: input.studio }),
+    body: [
+      name ? t("booking_change.greeting_named", { name: isolateIn(lang, name) }) : t("booking_change.greeting"),
+      "",
+      t("booking_change.free_again_body", { service: isolateIn(lang, input.service), code: isolateLtr(input.code) }),
+      "",
+      t("booking_change.free_again_button", { url: input.bookUrl }),
+      "",
+      input.studio,
+    ].join("\n"),
+  };
+}

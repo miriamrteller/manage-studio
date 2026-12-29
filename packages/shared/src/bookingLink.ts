@@ -15,12 +15,22 @@ export function readBookingPrefill(hash: string): BookingPrefill {
   return { name: read('name', 120), email: read('email', 254), code: read('code', 40) };
 }
 
-export function bookingPrefillHash(prefill: Partial<BookingPrefill>): string {
+export function bookingLinkPath(offeringId: string, prefill: Partial<BookingPrefill> = {}): string {
   const params = new URLSearchParams();
   for (const key of ['name', 'email', 'code'] as const) {
     const value = prefill[key]?.trim();
     if (value) params.set(key, value);
   }
-  const text = params.toString();
-  return text ? `#${text}` : '';
+  const hash = params.toString();
+  return `/book/${encodeURIComponent(offeringId)}${hash ? `#${hash}` : ''}`;
+}
+
+/** Letters and digits nobody mixes up (no O/0, I/1/L), for codes people may type. */
+const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+/** "FREE-7K2M9Q": a code that can't be guessed from another one. */
+export function newBookingCode(prefix: string, random: (max: number) => number, length = 6): string {
+  let tail = '';
+  for (let i = 0; i < length; i++) tail += CODE_LETTERS[random(CODE_LETTERS.length)];
+  return `${prefix}-${tail}`;
 }

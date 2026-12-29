@@ -115,6 +115,13 @@ BEGIN
   r := apply_class_coupon(v_e2, 'FREE-DANA');
   IF r->>'ok' <> 'true' THEN RAISE EXCEPTION 'FAIL cancelling does not give the code back: %', r; END IF;
 
+  -- They didn't come: the code stays used.
+  UPDATE engagements SET status = 'cancelled', cancellation_reason = 'no_show' WHERE id = v_e2;
+  IF private.coupon_uses((SELECT id FROM class_discount_coupons WHERE code = 'FREE-DANA' AND tenant_id = v_studio), NULL, NULL) <> 1 THEN
+    RAISE EXCEPTION 'FAIL a missed booking gave its code back';
+  END IF;
+  UPDATE engagements SET status = 'pending_payment', cancellation_reason = NULL WHERE id = v_e2;
+
   -- Never a class, and never 95 percent.
   INSERT INTO offerings (tenant_id, name, offering_type, price_minor, start_time, end_time)
   VALUES (v_studio, 'Class', 'class', 10000, '16:00', '17:00') RETURNING id INTO v_class;

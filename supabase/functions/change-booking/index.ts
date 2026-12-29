@@ -22,7 +22,10 @@ import { resolveAllowedTokenRecipientEmails } from "../_shared/token-recipient.t
 import { refundBooking } from "../_shared/payments/refund-booking.ts";
 import { TENANT_SENDER_COLUMNS } from "../_shared/notification-from.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
-import { bookingChangedStudioEmail, bookingMovedClientEmail, bookingWhen } from "../_shared/booking-change.ts";
+import { bookAgainFreeEmail, bookingChangedStudioEmail, bookingMovedClientEmail, bookingWhen } from "../_shared/booking-change.ts";
+import { tenantBaseUrl } from "../_shared/tenant-url.ts";
+import { bookingLinkPath, newBookingCode } from "../_shared/email-dist/bookingLink.js";
+import { FREE_COUPON_PERCENT } from "../_shared/email-dist/freeCoupon.js";
 import { withMonitoring } from "../_shared/monitoring.ts";
 
 /**
@@ -53,6 +56,12 @@ const BodySchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("cancel"),
+    engagement_id: z.string().guid(),
+  }),
+  // Studio only: a code for one free booking of the same package, emailed to the client ("Let
+  // them book again free", owner, 29 Dec 2026).
+  z.object({
+    action: z.literal("invite_again"),
     engagement_id: z.string().guid(),
   }),
   // The studio's late-cancel time, so My bookings can say up front what a client can do.
@@ -122,6 +131,20 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
   }
   // The studio cancels from the Diary's own Cancel, where it decides on any charge.
   if (isAdmin && body.action === "cancel") return jsonResponse({ error: "Use the Diary to cancel" }, 400);
+
+  if (body.action === "invite_again") {
+    if (!isAdmin) return jsonResponse({ error: "tenant_admin role required" }, 403);
+    const emailed = await inviteAgainFree(service, {
+      tenantId,
+      engagementId: engagement.id as string,
+      personId: engagement.person_id as string,
+      offeringId: engagement.offering_id as string,
+      actorId: userId,
+    });
+    return emailed === null
+      ? jsonResponse({ error: "Could not make the code" }, 500)
+      : jsonResponse({ ok: true, emailed });
+  }
 
   const oldStart = engagement.booked_starts_at as string;
   const oldEnd = engagement.booked_ends_at as string;
@@ -369,6 +392,78 @@ async function whoIsChanging(
     userId: auth.user.id,
     email: (profile.email as string | null) ?? null,
   };
+}
+
+/**
+ * Makes an ordinary coupon (free, this client's email, one use, kept to bookings) and emails it with
+ * a link that opens the package with everything filled in. Null: nothing was made.
+ */
+async function inviteAgainFree(
+  service: ReturnType<typeof createServiceClient>,
+  p: { tenantId: string; engagementId: string; personId: string; offeringId: string; actorId: string | null },
+): Promise<boolean | null> {
+  const [{ data: tenant }, { data: offering }, recipient] = await Promise.all([
+    service
+      .from("tenants")
+      .select(`id, name, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+      .eq("id", p.tenantId)
+      .single(),
+    service.from("offerings").select("id, name, booking_texts").eq("id", p.offeringId).maybeSingle(),
+    resolveEnrolmentNotificationRecipient(service, p.tenantId, p.personId),
+  ]);
+  const email = recipient?.email?.trim().toLowerCase();
+  if (!tenant || !offering || !email) return null;
+  const row = tenant as unknown as Record<string, unknown> & { subdomain: string; custom_domain?: string | null };
+
+  const code = newBookingCode("FREE", (max) => crypto.getRandomValues(new Uint32Array(1))[0] % max);
+  const { error } = await service.from("class_discount_coupons").insert({
+    tenant_id: p.tenantId,
+    code,
+    unit: "percent",
+    value: FREE_COUPON_PERCENT,
+    applies_to: "first_payment",
+    max_uses: 1,
+    only_email: email,
+    updated_by: p.actorId,
+  });
+  if (error) {
+    console.error("[change-booking] free code", error.message);
+    return null;
+  }
+  await service.from("audit_log").insert({
+    tenant_id: p.tenantId,
+    actor_id: p.actorId,
+    action: "admin.booking_free_again",
+    entity_type: "engagement",
+    entity_id: p.engagementId,
+    after_state: { code },
+  });
+
+  const lang = await resolveEmailLanguage(service, {
+    tenantId: p.tenantId,
+    personId: recipient?.personId ?? p.personId,
+    tenantDefault: row.language_default as string | null,
+  });
+  const text = bookAgainFreeEmail({
+    lang,
+    clientName: recipient?.name ?? null,
+    service: packageNameIn({ name: (offering.name as string | null) ?? "", booking_texts: offering.booking_texts }, lang),
+    studio: row.name as string,
+    code,
+    bookUrl: `${tenantBaseUrl(row)}${bookingLinkPath(offering.id as string, { name: recipient?.name ?? "", email, code })}`,
+  });
+  return await sendLoggedAnnouncement(service, {
+    tenant: row,
+    tenantId: p.tenantId,
+    to: email,
+    personId: recipient?.personId ?? null,
+    key: `booking_free_again:${p.engagementId}:${code}`,
+    templateName: "booking_free_again",
+    subject: text.subject,
+    body: text.body,
+    language: lang,
+    variables: { engagement_id: p.engagementId },
+  });
 }
 
 /** The studio ticked "Give the money back when they cancel in time". */
