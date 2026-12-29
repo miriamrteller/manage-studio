@@ -20,7 +20,7 @@
 
 New studios start as `sub_status = 'trialing'` with no `trial_ends_at`, which means a free beta. Every studio has this status today, with the same features. `tenants.signup_source = 'self_serve'` marks them. Your Studios list on app.opalswift.com shows the source, status and creation date of each studio.
 
-A sign-up link can carry `?from=<tag>` (for example `?from=status` or `?from=swap`). The tag is kept through the confirmation email, saved on the new studio as `tenants.signup_from`, and shown on that studio's lead in HQ's Leads as the campaign. A missing or invalid tag is ignored; sign-up still works. Migration: `20261229092143_signup_from_tag.sql`.
+A sign-up link can carry `?from=<tag>` (for example `?from=status` or `?from=swap`). The tag is kept through the confirmation email, saved on the new studio as `tenants.signup_from`, and shown on that studio's lead in HQ's Leads as the campaign. A missing or invalid tag is ignored; sign-up still works. Migration: `20261229094800_signup_from_tag.sql`.
 
 ## Server-side rules
 
