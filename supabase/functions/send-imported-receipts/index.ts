@@ -26,7 +26,7 @@ import type { ManualPaymentMethod } from "../_shared/email-dist/paymentMethods.j
 type RowResult = { income_id: string; ok: true; payment_id: string } | { income_id: string; ok: false; reason: RowRefusal | "failed" };
 
 const ROW_COLUMNS =
-  "id, tenant_id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, studio_method, " +
+  "id, tenant_id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, studio_method, receipt_comment, " +
   "person:people!imported_income_person_id_fkey(email, name)";
 
 Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
@@ -94,6 +94,7 @@ Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
           actorUserId: auth.user.id,
           row,
           currency,
+          comment: request.comment,
           ...plan,
         }),
       );
@@ -116,6 +117,7 @@ async function sendOne(
     email: string | null;
     name: string;
     method: ManualPaymentMethod;
+    comment?: string;
   },
 ): Promise<RowResult> {
   const { tenantId, row } = params;
@@ -203,6 +205,7 @@ async function sendOne(
       method: params.method,
       currency: params.currency,
       actorUserId: params.actorUserId,
+      comment: params.comment,
     }))
     .select("id")
     .single();

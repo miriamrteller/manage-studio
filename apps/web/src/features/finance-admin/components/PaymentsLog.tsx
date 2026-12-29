@@ -29,9 +29,10 @@ import { CashToConfirm } from './CashToConfirm';
 import { PaymentScreenshots } from '@/features/pay-direct/PaymentScreenshots';
 import { ScreenshotsToMatch } from '@/features/pay-direct/ScreenshotsToMatch';
 import { friendlyError } from '@/lib/userError';
-import { todoTabFrom, type PaymentsTodoTab } from '../todo/paymentsTodo';
+import { receiptSourceFrom, todoTabFrom, type PaymentsTodoTab, type ReceiptSource } from '../todo/paymentsTodo';
 import { usePaymentsTodo } from '../todo/usePaymentsTodo';
-import { NeedsReceiptList, NeedsRecordingList, PaymentsTodoTabs } from '../todo/PaymentsTodo';
+import { NeedsRecordingList, PaymentsTodoTabs } from '../todo/PaymentsTodo';
+import { ReceiptsList } from '../todo/ReceiptsList';
 
 import { queryKeys } from '@/lib/queryKeys';
 export function PaymentsLog() {
@@ -104,6 +105,14 @@ export function PaymentsLog() {
     const params = new URLSearchParams(searchParams);
     if (next === 'all') params.delete('todo');
     else params.set('todo', next);
+    params.delete('from');
+    setSearchParams(params, { replace: true });
+  };
+  // Receipts: every payment, or only the imported ones (?from=import, where an import ends).
+  const setReceiptSource = (next: ReceiptSource) => {
+    const params = new URLSearchParams(searchParams);
+    if (next === 'all') params.delete('from');
+    else params.set('from', next === 'imported' ? 'import' : 'here');
     setSearchParams(params, { replace: true });
   };
 
@@ -141,7 +150,9 @@ export function PaymentsLog() {
 
       {todo.on && <PaymentsTodoTabs tab={todoTab} onChange={setTodoTab} todo={todo} />}
 
-      {todoTab === 'receipts' && <NeedsReceiptList todo={todo} />}
+      {todoTab === 'receipts' && (
+        <ReceiptsList source={receiptSourceFrom(searchParams.get('from'))} onSource={setReceiptSource} />
+      )}
       {todoTab === 'record' && <NeedsRecordingList todo={todo} />}
 
       {todoTab === 'all' && (

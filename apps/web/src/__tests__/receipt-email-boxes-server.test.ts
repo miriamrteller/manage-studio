@@ -195,12 +195,49 @@ describe('a recorded payment, once its receipt is made', () => {
     expect(fake.db.tables.tenants[0]).toMatchObject({ receipt_email_client: true });
   });
 
+  it('"Email me every receipt" switched off: no copy by itself, not later either when it is on again, and Send still can', async () => {
+    const fake = seed(receiptEmailColumns({ email_client: false }));
+    fake.db.tables.tenants[0].email_every_receipt = false;
+    await byItself(fake);
+    fake.db.tables.tenants[0].email_every_receipt = true;
+    await byItself(fake);
+    expect(sentTo()).toEqual([]);
+    await press(fake, { to_client: false, to_studio: true });
+    expect(sentTo()).toEqual([STUDIO]);
+  });
+
+  it('the comment the form showed is kept on the payment; none leaves the wording it starts with', () => {
+    expect(receiptEmailColumns({ receipt_comment: 'Family photos' })).toMatchObject({ document_comment: 'Family photos' });
+    expect(receiptEmailColumns({})).not.toHaveProperty('document_comment');
+    expect(StandalonePaymentSchema.safeParse({ person_id: PAYMENT, amount_minor: 100, method: 'cash', receipt_comment: 'x'.repeat(201) }).success).toBe(false);
+  });
+
+  it('Make receipt keeps the comment as shown, on a recorded payment and on an imported one', async () => {
+    const fake = seed({ external_document_id: null, external_document_number: null, invoice_url: null });
+    const say = (comment: string) => handleStudioReceiptAction(fake.client as never, { tenantId: TENANT, actorId: 'u1' }, PaymentReceiptRequestSchema.parse({ action: 'comment', payment_id: PAYMENT, comment }) as never);
+    expect(await say('Typed first')).toMatchObject({ ok: true });
+    expect(fake.db.tables.payments[0].document_comment).toBe('Typed first');
+    await say('');
+    expect(fake.db.tables.payments[0].document_comment).toBeNull();
+    await handleStudioReceiptAction(fake.client as never, { tenantId: TENANT, actorId: 'u1' }, PaymentReceiptRequestSchema.parse({ action: 'create', payment_id: PAYMENT, comment: 'Family photos' }) as never);
+    expect(fake.db.tables.payments[0].document_comment).toBe('Family photos');
+    // Made: it says what it says.
+    Object.assign(fake.db.tables.payments[0], { external_document_id: 'D2', external_document_number: '1043' });
+    expect(await say('Too late')).toMatchObject({ ok: false, reason: 'not_possible' });
+    expect(fake.db.tables.payments[0].document_comment).toBe('Family photos');
+    const input = { tenantId: TENANT, personId: 'person-1', accountId: null, name: 'Dana', method: 'cash' as const, currency: 'ILS', actorUserId: 'u1' };
+    const row = { id: 'r1', income_date: '2026-03-04', amount_minor: 100, job_name: null, receipt_comment: 'Saved on the row' } as never;
+    expect(importedPaymentRow({ ...input, row, comment: 'As shown' }).document_comment).toBe('As shown');
+    expect(importedPaymentRow({ ...input, row }).document_comment).toBe('Saved on the row');
+  });
+
   it('no way of making a receipt switches the studio’s copy off', () => {
     const dir = resolve(__dirname, '../../../../supabase/functions');
     const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.includes('email-dist') && !f.includes('__tests__'));
     const setsIt = files.flatMap((f) => [...readFileSync(resolve(dir, f), 'utf8').matchAll(/document_copy_to_studio:\s*([^,}\n;]+)/g)].map((m) => `${f}: ${m[1].trim()}`));
     expect(setsIt.length).toBeGreaterThan(2);
-    expect(setsIt.filter((x) => !/: (true|boolean)$/.test(x))).toEqual([]);
+    // Only the email itself does, when "Email me every receipt" is off.
+    expect(setsIt.filter((x) => !/: (true|boolean)$/.test(x))).toEqual(['_shared/payments/send-payment-document-admin-email.ts: false']);
   });
 
   it('every way a payment is recorded by hand saves the ticks and remembers them', () => {

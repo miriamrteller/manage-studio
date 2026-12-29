@@ -11,6 +11,7 @@ import { leadFunctions, leadRpcs } from './leads';
 import { setupFunctions, setupRpcs } from './setup';
 import { owedFunctions } from './owed';
 import { receiptFunctions } from './receipts';
+import { importedReceiptFunctions, importedReceiptRpcs } from './importedReceipts';
 import { scheduleRpcs } from './schedule';
 import { assistantFunctions } from './assistant';
 import { bookingFunctions, bookingRpcs } from './booking';
@@ -27,6 +28,7 @@ export const DEMO_RPCS: Record<string, RpcHandler> = {
   ...bookingRpcs,
   ...guestEnrolmentRpcs,
   ...blastRpcs,
+  ...importedReceiptRpcs,
 };
 
 export const DEMO_FUNCTIONS: Record<string, FunctionHandler> = {
@@ -37,6 +39,7 @@ export const DEMO_FUNCTIONS: Record<string, FunctionHandler> = {
   ...setupFunctions,
   ...owedFunctions,
   ...receiptFunctions,
+  ...importedReceiptFunctions,
   ...assistantFunctions,
   ...bookingFunctions,
   ...guestEnrolmentFunctions,
