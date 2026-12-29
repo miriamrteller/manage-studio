@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clientCannotGetIt, useStudioAddresses, type ReceiptClient, type RecordedPaymentEmails, type ReceiptEmails } from './receiptEmails';
 
@@ -61,12 +62,15 @@ export function ReceiptEmailBoxes({
 /** The boxes on a payment being recorded. Shows nothing where a recorded payment gets no receipt. */
 export function RecordedPaymentEmailBoxes({ emails, disabled }: { emails: RecordedPaymentEmails; disabled?: boolean }) {
   const { t } = useTranslation();
+  const id = useId();
   if (!emails.shown) return null;
   return (
-    <fieldset className="space-y-2 rounded border bg-gray-50 p-3" data-testid="record-payment-emails">
-      <legend className="float-start mb-2 w-full text-sm font-medium">{t('finance.receipt_emails.when_saved')}</legend>
+    <div role="group" aria-labelledby={id} className="space-y-2 rounded border bg-gray-50 p-3" data-testid="record-payment-emails">
+      <p id={id} className="text-sm font-medium">
+        {t('finance.receipt_emails.when_saved')}
+      </p>
       <ReceiptEmailBoxes value={emails.value} onChange={emails.set} client={emails.client} disabled={disabled} />
       <p className="text-xs text-gray-600">{t('finance.receipt_emails.hint')}</p>
-    </fieldset>
+    </div>
   );
 }

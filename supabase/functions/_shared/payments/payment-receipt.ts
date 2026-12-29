@@ -272,7 +272,11 @@ export async function handleStudioReceiptAction(
       sentTo = result.to;
     }
     const copy = toStudio
-      ? await sendPaymentDocumentAdminEmail(service, { tenantId, paymentId: payment.id, byStudio: true })
+      ? await sendPaymentDocumentAdminEmail(service, { tenantId, paymentId: payment.id, byStudio: true }).catch((err) => {
+        // The client's may have gone already: say the copy didn't, never "press again".
+        console.error("[payment-receipt] copy to the studio failed", payment.id, err);
+        return { sent: false, to: [] as string[] };
+      })
       : null;
     if (copy && !copy.sent && !toClient) return { ok: false, reason: "not_sent", box };
     return {

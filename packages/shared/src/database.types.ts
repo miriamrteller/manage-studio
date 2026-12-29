@@ -4819,6 +4819,7 @@ export type Database = {
           created_by: string | null
           currency: string
           description: string | null
+          document_copy_to_studio: boolean
           document_name: string | null
           document_pdf_path: string | null
           document_send_after_issue: boolean
@@ -4875,6 +4876,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           description?: string | null
+          document_copy_to_studio?: boolean
           document_name?: string | null
           document_pdf_path?: string | null
           document_send_after_issue?: boolean
@@ -4931,6 +4933,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           description?: string | null
+          document_copy_to_studio?: boolean
           document_name?: string | null
           document_pdf_path?: string | null
           document_send_after_issue?: boolean
@@ -7765,6 +7768,8 @@ export type Database = {
           plan: Database["public"]["Enums"]["tenant_plan"]
           primary_color: string
           privacy_policy_url: string | null
+          receipt_email_client: boolean
+          receipt_email_studio: boolean
           require_admin_mfa: boolean
           review_url: string | null
           separate_logins: boolean
@@ -7874,6 +7879,8 @@ export type Database = {
           plan?: Database["public"]["Enums"]["tenant_plan"]
           primary_color?: string
           privacy_policy_url?: string | null
+          receipt_email_client?: boolean
+          receipt_email_studio?: boolean
           require_admin_mfa?: boolean
           review_url?: string | null
           separate_logins?: boolean
@@ -7983,6 +7990,8 @@ export type Database = {
           plan?: Database["public"]["Enums"]["tenant_plan"]
           primary_color?: string
           privacy_policy_url?: string | null
+          receipt_email_client?: boolean
+          receipt_email_studio?: boolean
           require_admin_mfa?: boolean
           review_url?: string | null
           separate_logins?: boolean

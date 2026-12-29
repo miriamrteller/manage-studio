@@ -3645,6 +3645,9 @@
       "receipts": {
         "title": "Receipts for imported payments",
         "intro": "Emails save by themselves as you type. Making a receipt sends nothing. You choose when to send each one.",
+        "search": "Search by name",
+        "found_one": "{{shown}} of 1 payment",
+        "found_other": "{{shown}} of {{count}} payments",
         "off_note": "Receipts are off, so none can be made from here.",
         "off_link": "Turn them on in Settings > Receipts & invoices",
         "unavailable": "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
@@ -4136,7 +4139,7 @@
       "send": "Send receipt",
       "send_again": "Send again",
       "not_sent_yet": "not sent yet",
-      "by_whatsapp": "By WhatsApp",
+      "by_whatsapp": "WhatsApp",
       "cancel": "Cancel",
       "sent_to": "Sent to {{email}}.",
       "whatsapp_message": "Hello, here is your receipt {{number}} from {{studio}}: {{url}}",
@@ -7681,6 +7684,10 @@
         "title": "Each client's page starts with what you need",
         "body": "Phone and email are under the name, then what's coming up, then the newest payment with its receipt. Everything older opens with one press.",
         "action": "Edit and Delete are now under All details, next to the client's phone and email. Payment history moved up from the bottom."
+      },
+      "receipt_email_boxes": {
+        "title": "Choose who gets each receipt",
+        "body": "Tick “Email to client”, “Email to me” or neither when you send a receipt or record a payment. Search by name on the import page finds any payment."
       },
       "typing_kept": {
         "title": "What you type is kept until you save it",

@@ -304,31 +304,31 @@ export function PaymentReceiptBox({
                 disabled={busy}
               />
               <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                disabled={busy || (!goesToClient && !sendTo.me) || (goesToClient && !emailReady)}
-                isLoading={busy && action.variables?.kind === 'email'}
-                onClick={() => action.mutate({ kind: 'email', to: { client: goesToClient, me: sendTo.me } })}
-              >
-                {t('finance.receipt_emails.send')}
-              </Button>
-              {box.canOpen && !noReceipts && (
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="primary"
                   size="sm"
-                  disabled={busy}
-                  isLoading={busy && action.variables?.kind === 'whatsapp'}
-                  onClick={() => action.mutate({ kind: 'whatsapp', win: window.open('', '_blank') })}
+                  disabled={busy || (!goesToClient && !sendTo.me) || (goesToClient && !emailReady)}
+                  isLoading={busy && action.variables?.kind === 'email'}
+                  onClick={() => action.mutate({ kind: 'email', to: { client: goesToClient, me: sendTo.me } })}
                 >
-                  {t('finance.receipt_box.by_whatsapp')}
+                  {t('finance.receipt_emails.send')}
                 </Button>
-              )}
-              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setSendOpen(false)}>
-                {t('finance.receipt_box.cancel')}
-              </Button>
+                {box.canOpen && !noReceipts && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={busy}
+                    isLoading={busy && action.variables?.kind === 'whatsapp'}
+                    onClick={() => action.mutate({ kind: 'whatsapp', win: window.open('', '_blank') })}
+                  >
+                    {t('finance.receipt_box.by_whatsapp')}
+                  </Button>
+                )}
+                <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setSendOpen(false)}>
+                  {t('finance.receipt_box.cancel')}
+                </Button>
               </div>
             </div>
           )}

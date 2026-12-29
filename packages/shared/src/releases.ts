@@ -209,6 +209,10 @@ export const RELEASES: readonly Release[] = [
   // Forms keep what was typed until it is saved (owner yes, 29 Dec 2026), on the same device. For
   // every studio at once: it changes nothing they do.
   { id: 'typing_kept', liveOn: '2026-12-29', gated: false },
+  // "Email to client" and "Email to me" wherever a receipt is sent or a payment recorded, and Search
+  // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
+  // as it worked before, and stay as the studio leaves them.
+  { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
