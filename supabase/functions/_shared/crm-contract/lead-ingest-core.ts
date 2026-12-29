@@ -13,6 +13,7 @@
  *   3. otherwise → new lead (marketing_consent false — consent is opt-in)
  */
 
+import { studioWordsOf, withStudioWords } from "../email-dist/config/studio-words.js";
 import { sendHtmlEmail } from "../email-client.ts";
 import { resolveTenantSender } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
@@ -36,11 +37,14 @@ export interface LeadTenant {
   contact_email: string;
   from_email: string | null;
   from_email_verified_at: string | null;
+  /** What the studio calls its work (studioWordsOf). */
+  skin?: string | null;
+  labels?: unknown;
 }
 
 /** Columns every caller must select from `tenants` for this module to work. */
 export const LEAD_TENANT_COLUMNS =
-  "id, name, subdomain, language_default, contact_email, from_email, from_email_verified_at";
+  "id, name, subdomain, language_default, contact_email, from_email, from_email_verified_at, skin, labels";
 
 /** Tags a public link may carry (?src=). Manual-only channels (phone, walk_in, …) are not accepted from links. */
 const LINK_CHANNELS: ReadonlySet<string> = new Set([
@@ -280,9 +284,10 @@ export async function notifyTenantOfLead(
 ): Promise<void> {
   try {
     const he = tenant.language_default === "he";
+    const inStudioWords = (text: string) => withStudioWords(text, studioWordsOf(tenant), he ? "he" : "en");
     const requestDay = shootRequest ? formatRequestDay(shootRequest.date, he) : null;
     const subject = shootRequest
-      ? (he ? `בקשה לצילום: ${fields.name}, ${requestDay}` : `Shoot request: ${fields.name}, ${requestDay}`)
+      ? `${inStudioWords(he ? "בקשה ל%project_def%" : "%Project% request")}: ${fields.name}, ${requestDay}`
       : outcome === "created"
       ? (he ? `ליד חדש: ${fields.name}` : `New lead: ${fields.name}`)
       : (he ? `הודעה חדשה מליד קיים: ${fields.name}` : `New message from lead: ${fields.name}`);
@@ -301,9 +306,9 @@ export async function notifyTenantOfLead(
       [he ? "ההודעה" : "Message", fields.lastCommunicationNote],
     ];
     const intro = shootRequest
-      ? (he
-        ? "התקבלה בקשה לצילום. עדיין לא חויב דבר. אחרי שתאשרו, הצילום ייקבע בתאריך הזה והלקוח יקבל במייל הצעת מחיר לאישור ולתשלום המקדמה."
-        : "You have a new shoot request. Nothing has been charged. Once you confirm, the shoot is booked on this date and the client is emailed the quote to accept and pay the deposit.")
+      ? inStudioWords(he
+        ? "התקבלה בקשה ל%project_def%. עדיין לא חויב דבר. אחרי שתאשרו, %the_project% %project:ייקבע|תיקבע% בתאריך הזה והלקוח יקבל במייל הצעת מחיר לאישור ולתשלום המקדמה."
+        : "You have a new %project% request. Nothing has been charged. Once you confirm, the %project% is booked on this date and the client is emailed the quote to accept and pay the deposit.")
       : `${he ? "התקבלה פנייה חדשה במערכת הלידים" : "A new inquiry landed in your leads inbox"} (${esc(tenant.name)}).`;
     // The alert still goes out if the link cannot be built (no root domain set).
     let confirmUrl: string | null = null;
@@ -317,7 +322,7 @@ export async function notifyTenantOfLead(
     const confirmButton = confirmUrl
       ? `<p><a href="${esc(confirmUrl)}" ` +
         `style="display:inline-block;padding:10px 18px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">` +
-        `${he ? "אישור הצילום" : "Confirm"}</a></p>`
+        `${he ? inStudioWords("אישור %the_project%") : "Confirm"}</a></p>`
       : "";
     const html = `<!doctype html><html dir="${he ? "rtl" : "ltr"}"><body>` +
       `<p>${intro}</p>` +

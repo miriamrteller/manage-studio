@@ -1,5 +1,5 @@
 import { OPALSWIFT_BRAND } from '@/lib/theme/opalswiftBrand';
-import { profileFromSkin, type PaymentFlow, type Skin, type StudioProfile } from '@shared/index';
+import { profileFromSkin, type PaymentFlow, type Skin, type StudioProfile, type WordChoices } from '@shared/index';
 import { fieldHealthDeclarations } from '@shared/legal/field-defaults';
 import type { StudioInvoicingProvider, StudioPaymentProvider } from '../services/studioSetupService';
 import { languageOf, type Language } from '@shared/i18n/languages';
@@ -39,6 +39,8 @@ export interface StudioSetupForm {
    * both = yes). Decides which payment providers are offered. Not sent: it only guides the choice.
    */
   monthlyFees: boolean;
+  /** What the studio calls its work; missing = the field's own word. */
+  words: WordChoices;
 }
 
 /**
@@ -66,6 +68,7 @@ export const INITIAL_FORM: StudioSetupForm = {
   businessPhone: '',
   businessEmail: null,
   monthlyFees: true,
+  words: {},
 };
 
 /**
@@ -149,6 +152,7 @@ export function toSetupRequest(form: StudioSetupForm) {
       familyAccounts: form.familyAccounts,
       clientBooking: form.clientBooking,
       healthDeclaration: form.healthDeclaration,
+      ...(Object.keys(form.words).length > 0 ? { words: form.words } : {}),
     },
   };
 }

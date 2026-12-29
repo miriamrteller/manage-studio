@@ -74,7 +74,7 @@ describe('business profile in the setup wizard', () => {
   it('choosing a studio type fills the answers on the same step; the owner can change them', async () => {
     renderWizard();
     await toTypeStep();
-    fireEvent.click(screen.getByRole('radio', { name: /Dance studio/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     expect(flow('Monthly')).toBeChecked();
     expect(sw(/I teach classes/)).toBeChecked();
     expect(sw(/Parents pay for children/)).toBeChecked();
@@ -92,11 +92,29 @@ describe('business profile in the setup wizard', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
   });
 
+  it('asks what the studio calls its work, starting on the field\'s word, and sends only what was picked', async () => {
+    renderWizard();
+    await toTypeStep();
+    fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
+    // Classes keep the word "class": nothing to ask until the studio takes projects or bookings.
+    expect(screen.queryByRole('combobox', { name: /What do you call/ })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: /Photographer/ }));
+    const projects = screen.getByRole('combobox', { name: 'What do you call your projects?' });
+    expect(projects).toHaveValue('shoots');
+    fireEvent.change(projects, { target: { value: 'events' } });
+    if (!(sw(/Clients book time slots/) as HTMLInputElement).checked) fireEvent.click(sw(/Clients book time slots/));
+    expect(screen.getByRole('combobox', { name: 'What do you call your appointments?' })).toHaveValue('appointments');
+
+    const words = { project: { word: 'events' as const } };
+    expect(toSetupRequest({ ...INITIAL_FORM, name: 'x', subdomain: 'x', words }).profile).toMatchObject({ words });
+    expect(toSetupRequest({ ...INITIAL_FORM, name: 'x', subdomain: 'x' }).profile).not.toHaveProperty('words');
+  });
+
   it('says next to the field that it can\'t be changed after sign-up; going back still lets them change it', async () => {
     renderWizard();
     await toTypeStep();
     expect(screen.getByText("This can't be changed after you sign up.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: /Dance studio/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
     await screen.findByText('What kind of business is it?');

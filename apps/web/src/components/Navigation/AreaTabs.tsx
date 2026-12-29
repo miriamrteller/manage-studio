@@ -13,7 +13,7 @@ import { useVisibleNav } from './useVisibleNav';
 export function AreaTabs() {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
-  const { sections, navLabel, entryLabel, vertical } = useVisibleNav();
+  const { sections, navLabel, entryLabel } = useVisibleNav();
   const tidyMenus = useIsReleased()(TIDY_MENUS_RELEASE);
 
   const entries = sections.flatMap((section) => groupNavEntries(section.items)).filter((e) => e.area);
@@ -41,7 +41,7 @@ export function AreaTabs() {
   // A page reached from inside an area but not one of its tabs (Finance › Discounts) gets its
   // own line, and no tab is shown as open.
   const ownHintKey = ownPageHintKey(pathname, activeItem ?? null);
-  const hintKey = ownHintKey ?? (activeItem ? navHintKey(activeItem, vertical) : null);
+  const hintKey = ownHintKey ?? (activeItem ? navHintKey(activeItem) : null);
 
   // Title first, then its line, then the tabs (owner, 26 Dec 2026), on the tab pages themselves.
   // A page reached from a tab (one client, one shoot) keeps its own title.

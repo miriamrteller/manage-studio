@@ -299,7 +299,12 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
         pdf = await prepareWaiverPdf(service.storage, {
           job: jobContract,
           tenantId,
-          tenant: { name: contractTenant.name, logo_url: contractTenant.logo_url },
+          tenant: {
+            name: contractTenant.name,
+            logo_url: contractTenant.logo_url,
+            skin: contractTenant.skin,
+            labels: contractTenant.labels,
+          },
           language: contractLanguage,
           template: { name: template.name as string, version: template.version as number },
           wordingSnapshot,

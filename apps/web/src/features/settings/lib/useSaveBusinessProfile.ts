@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type { StudioProfile } from '@shared/index';
+import type { StudioProfile, WordChoices } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 import queryClient from '@/lib/query-client';
@@ -11,6 +11,7 @@ export interface BusinessProfileChange {
   profile?: StudioProfile;
   healthDeclaration?: boolean;
   sportsFitness?: boolean;
+  words?: WordChoices;
 }
 
 /**
@@ -22,8 +23,10 @@ export interface BusinessProfileChange {
 export function useSaveBusinessProfile() {
   const tenant = useTenant();
   return useMutation({
+    // One at a time, in the order they were made, so the last choice is the one that stays.
+    scope: { id: 'business-profile' },
     mutationFn: async (change: BusinessProfileChange) => {
-      const { profile, healthDeclaration, sportsFitness } = change;
+      const { profile, healthDeclaration, sportsFitness, words } = change;
       const { error } = await supabase.rpc('set_business_profile', {
         p_tenant_id: tenant!.id,
         ...(profile
@@ -35,6 +38,7 @@ export function useSaveBusinessProfile() {
             }
           : {}),
         ...(healthDeclaration !== undefined ? { p_health_declaration: healthDeclaration } : {}),
+        ...(words !== undefined ? { p_words: words } : {}),
         ...(sportsFitness !== undefined ? { p_sports_fitness: sportsFitness } : {}),
       });
       if (error) throw error;

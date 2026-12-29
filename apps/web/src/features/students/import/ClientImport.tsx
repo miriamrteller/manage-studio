@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FEATURES } from '@shared/index';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
+import { useStudioWords } from '@/hooks/useStudioWords';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
 import { cellText, findHeaderRow, headerNames } from '@/features/finance-admin/import/importRows';
@@ -71,6 +72,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const { labels, profile } = useEntityLabels();
+  const studioWords = useStudioWords();
   // Photographers never have families; other studios do when family accounts are on.
   // The Families tick decides, never the skin (audit N2).
   const families = profile.familyAccounts;
@@ -141,6 +143,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
       photoShop,
       cameFrom,
       ownColumns,
+      studioWords.project,
     );
     setColumns(applySavedMapping(guessed, importSheet.savedColumns(data.sheets[index]?.name ?? ''), fieldKeys));
     setGalleryResult(null);

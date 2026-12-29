@@ -89,7 +89,12 @@ export function JobsList() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('pages.jobs.title')}</h1>
+        <div>
+          <h1 className="text-3xl font-bold">{t('pages.jobs.title')}</h1>
+          <Link to="/admin/settings?tab=business" className="text-sm underline">
+            {t('settings.business.words.change')}
+          </Link>
+        </div>
         <div className="flex flex-wrap gap-2">
           {/* Past shoots come in with the client sheet (owner, 17 Nov 2026). */}
           <Button variant="outline" onClick={() => navigate(importPath('projects'))}>
