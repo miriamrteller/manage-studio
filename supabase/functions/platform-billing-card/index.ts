@@ -24,8 +24,9 @@ import { parseHelpParts, parseSetupOfferChoice, SETUP_FOR_SALE } from "../_share
  * { action: "buy_help", help_parts } adds help parts later the same way;
  * { action: "setup_offer", answer: "accept" | "decline" | "pay", managed_alone?: boolean,
  * choice?: "full" | "cards" | "data" | "offer" } answers the set-up offer (Pay needs the choice).
- * While SETUP_FOR_SALE is off, buy_setup and buy_help answer not_for_sale and a plan payment never
- * includes set-up or help: only the set-up offer sells a session.
+ * While SETUP_FOR_SALE is off, buy_setup and buy_help answer not_for_sale and a plan payment
+ * includes set-up only for a studio holding a private offer that has it (platform_private_claims);
+ * otherwise only the set-up offer sells a session.
  * Without OpalSwift's keys saved (the live site, until billing launches) it answers not_set_up.
  */
 Deno.serve(withMonitoring("platform-billing-card", async (req) => {
@@ -98,6 +99,7 @@ Deno.serve(withMonitoring("platform-billing-card", async (req) => {
     returnBaseUrl: await tenantReturnUrlFor(service, tenantId, req.headers.get("origin")),
     interval,
     withSetup: SETUP_FOR_SALE && body.with_setup === true,
+    withPrivateSetup: body.with_setup === true,
     helpParts: SETUP_FOR_SALE ? parseHelpParts(body.help_parts) : [],
   });
   if (result.ok) return jsonResponse({ ok: true, url: result.url, amount_agorot: result.amountAgorot });

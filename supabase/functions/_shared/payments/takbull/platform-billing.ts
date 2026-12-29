@@ -12,8 +12,8 @@ import {
   firstPaymentAgorot,
   helpPartsChargeAgorot,
   isLivePrice,
-  FOUNDING_ANNUAL_AGOROT,
   joiningPriceEndsOn,
+  launchOfferOverrideAgorot,
   monthOfDay,
   studioJoiningPrice,
   type JoiningPriceStep,
@@ -25,6 +25,8 @@ import {
   setupIncluded,
   type HelpPart,
   type PlanInterval,
+  planIntervalsFor,
+  type PrivateOffer,
 } from "../../email-dist/platformPlan.js";
 import { studioDate } from "../../email-dist/studioTime.js";
 import { minorToMajor } from "../../email-dist/money.js";
@@ -171,8 +173,10 @@ export async function loadStudioPayer(service: SupabaseClient, tenantId: string)
 export interface FirstPlanPrice {
   /** A price the platform owner set for this studio, in agorot. */
   ownOverride: number | null;
-  /** The January launch monthly price, or null: the normal price. */
+  /** The January launch monthly price, or the private offer's, or null: the normal price. */
   joiningAgorot: number | null;
+  /** The private offer that gave that price, when one did. */
+  offer: PrivateOffer | null;
 }
 
 /**
@@ -198,14 +202,19 @@ export async function studioFirstPlanPrice(
     .eq("status", "succeeded")
     .eq("live_price", true)
     .limit(1);
+  const { data: privateRows, error: privateError } = await service.rpc("private_offer_for_studio", { p_tenant_id: input.tenantId });
+  if (privateError) throw privateError;
+  const held = ((privateRows ?? []) as PrivateOffer[])[0] ?? null;
   const joining = studioJoiningPrice({
     today: input.today,
     trialEndsAt: input.trialEndsAt,
     hadPlanBefore: (paidBefore ?? []).length > 0,
     monthlyAmountAgorot: sub?.monthly_amount_agorot ?? null,
     joiningPriceUntil: sub?.joining_price_until ?? null,
+    privateMonthlyAgorot: held?.monthly_agorot ?? null,
   }, { steps: input.joiningPrices });
-  return { ownOverride, joiningAgorot: joining?.monthlyAgorot ?? null };
+  const joiningAgorot = joining?.monthlyAgorot ?? null;
+  return { ownOverride, joiningAgorot, offer: held && joiningAgorot === held.monthly_agorot ? held : null };
 }
 
 /**
@@ -222,6 +231,8 @@ export async function startPlatformCardSetup(
     now?: Date;
     interval?: PlanInterval;
     withSetup?: boolean;
+    /** The studio ticked the set-up call of its private offer (only counts if it holds one). */
+    withPrivateSetup?: boolean;
     helpParts?: readonly HelpPart[];
   },
   deps: { api?: TakbullApi; joiningPrices?: readonly JoiningPriceStep[] } = {},
@@ -239,16 +250,17 @@ export async function startPlatformCardSetup(
   const startDay = planStartDay(today, trialEnd);
   const period = monthOfDay(startDay);
 
-  const { ownOverride, joiningAgorot } = await studioFirstPlanPrice(service, {
+  const { ownOverride, joiningAgorot, offer } = await studioFirstPlanPrice(service, {
     tenantId: input.tenantId,
     today,
     trialEndsAt,
     joiningPrices: deps.joiningPrices,
   });
-  const interval: PlanInterval = input.interval === "year" ? "year" : "month";
-  const launchOverride = joiningAgorot == null ? null : interval === "year" ? FOUNDING_ANNUAL_AGOROT : joiningAgorot;
+  const interval: PlanInterval = input.interval === "year" && planIntervalsFor(offer).includes("year") ? "year" : "month";
+  const launchOverride = launchOfferOverrideAgorot(interval, joiningAgorot == null ? null : { monthlyAgorot: joiningAgorot }, offer);
   const override = ownOverride ?? launchOverride;
-  const withSetup = setupCharged(interval, input.withSetup === true);
+  const setupOverrideAgorot = offer?.setup_agorot ?? null;
+  const withSetup = setupCharged(interval, input.withSetup === true || (input.withPrivateSetup === true && setupOverrideAgorot != null));
   // Full set-up covers every part, so parts are only charged without it.
   const helpParts = withSetup ? [] : parseHelpParts(input.helpParts ?? []);
 
@@ -261,7 +273,7 @@ export async function startPlatformCardSetup(
   if (rows.some((r) => r.status === "succeeded")) return { ok: false, code: "already_paid" };
   const attempt = rows.reduce((max, r) => Math.max(max, Number(r.attempt) || 0), 0) + 1;
 
-  const amountAgorot = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override, helpParts });
+  const amountAgorot = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override, helpParts, setupOverrideAgorot });
   const helpAgorot = helpPartsChargeAgorot(helpParts);
   const setupAgorot = amountAgorot - helpAgorot - firstPaymentAgorot(interval, false, { overrideAgorot: override });
 
@@ -279,6 +291,7 @@ export async function startPlatformCardSetup(
       billing_interval: interval,
       live_price: isLivePrice(amountAgorot),
       joining_price_agorot: launchOverride,
+      private_offer: offer != null,
       status: "pending",
     })
     .select("id")
@@ -349,12 +362,13 @@ interface PlatformPaymentRow {
   document_url?: string | null;
   error_code?: string | null;
   joining_price_agorot?: number | null;
+  private_offer?: boolean | null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function loadPlatformPayment(service: SupabaseClient, ipn: TakbullIpn): Promise<PlatformPaymentRow | null> {
-  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref, takbull_transaction_id, document_url, error_code, joining_price_agorot";
+  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref, takbull_transaction_id, document_url, error_code, joining_price_agorot, private_offer";
   const ref = ipn.orderReference?.startsWith(PLATFORM_ORDER_PREFIX) ? ipn.orderReference.slice(PLATFORM_ORDER_PREFIX.length) : null;
   if (ref && UUID.test(ref)) {
     const { data } = await service.from("platform_payments").select(cols).eq("id", ref).maybeSingle();
@@ -455,12 +469,15 @@ export async function processPlatformBillingIpn(
     });
     if (saveError) throw saveError;
   }
-  // A "Pay" page payment starts the plan: it keeps its launch offer until joiningPriceEndsOn
-  // (3 months monthly, 12 months founding annual), or ends an earlier one (the offer of the day
-  // the studio came back).
+  // A "Pay" page payment starts the plan: it keeps its launch or private price until
+  // joiningPriceEndsOn (3 months monthly, 12 months for a year paid at once), or ends an earlier one (the offer of the day the studio came back).
   const joiningAgorot = Number(row.joining_price_agorot) > 0 ? Number(row.joining_price_agorot) : null;
+  const firstDay = row.period_start ?? row.period_month;
   const joining = joiningAgorot
-    ? { monthly_amount_agorot: joiningAgorot, joining_price_until: joiningPriceEndsOn(row.period_start ?? row.period_month, row.billing_interval ?? "month") }
+    ? {
+      monthly_amount_agorot: joiningAgorot,
+      joining_price_until: joiningPriceEndsOn(firstDay, row.billing_interval ?? "month"),
+    }
     : { monthly_amount_agorot: null, joining_price_until: null };
   let update = service.from("studio_subscriptions").update({ ...joining, updated_at: nowIso }).eq("tenant_id", row.tenant_id);
   if (!joiningAgorot) update = update.not("joining_price_until", "is", null);

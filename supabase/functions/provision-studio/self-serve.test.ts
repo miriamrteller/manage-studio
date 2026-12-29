@@ -38,6 +38,7 @@ function deps(overrides: Partial<SelfServeDeps> = {}): SelfServeDeps & { calls: 
       return Promise.resolve("t-new");
     },
     addTrialLead: () => Promise.resolve(),
+    claimOffer: () => Promise.resolve(false),
     ...overrides,
   };
 }
@@ -227,6 +228,21 @@ Deno.test("separate logins: a sign-up-key account makes a studio only where they
   assertEquals(off.calls, []);
   const on = deps({ separateLogins: true });
   assertEquals((await selfServeStudio(on, keyed, input)).ok, true);
+});
+
+Deno.test("a private offer code: used for the new studio, from the link or the account, and never blocks the sign-up", async () => {
+  const claims: string[] = [];
+  const claimOffer = (_tenant: string, code: string) => (claims.push(code), Promise.resolve(true));
+  const linked = await selfServeStudio(deps({ claimOffer }), confirmed, { ...input, offerCode: " street-ab12 " });
+  assertEquals(linked.ok && linked.offerApplied, true);
+  const onAccount = await selfServeStudio(deps({ claimOffer }), { ...confirmed, user_metadata: { private_offer_code: "SHUL-AB12" } }, input);
+  assertEquals(onAccount.ok && onAccount.offerApplied, true);
+  assertEquals(claims, ["STREET-AB12", "SHUL-AB12"]);
+
+  const failed = await selfServeStudio(deps({ claimOffer: () => Promise.reject(new Error("down")) }), confirmed, { ...input, offerCode: "STREET-AB12" });
+  assertEquals(failed.ok && failed.offerApplied, false);
+  const none = await selfServeStudio(deps({ claimOffer }), confirmed, input);
+  assertEquals(none.ok && none.offerApplied, undefined);
 });
 
 // Bug self-serve-signup-hq-lead (28 Dec 2026): the live self-serve deps never passed addTrialLead,

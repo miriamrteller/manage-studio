@@ -178,10 +178,13 @@ export function planPaymentAgorot(interval, opts = {}) {
         return opts.overrideAgorot;
     return (opts.live ?? PLATFORM_PRICES_LIVE) ? PLAN_PRICE_AGOROT[interval] : PLATFORM_TEST_AMOUNT_AGOROT;
 }
-/** The first payment: the plan's price plus the set-up fee, or the help parts, when chosen. */
+/**
+ * The first payment: the plan's price plus the set-up fee, or the help parts, when chosen.
+ * `setupOverrideAgorot`: a private offer's price for the set-up call.
+ */
 export function firstPaymentAgorot(interval, withSetup, opts = {}) {
     const live = opts.live ?? PLATFORM_PRICES_LIVE;
-    const setup = setupCharged(interval, withSetup) ? (live ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
+    const setup = setupCharged(interval, withSetup) ? (live ? opts.setupOverrideAgorot ?? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
     const help = withSetup ? 0 : helpPartsChargeAgorot(opts.helpParts ?? [], { live });
     return planPaymentAgorot(interval, opts) + setup + help;
 }
@@ -252,8 +255,6 @@ export const JOINING_PRICE_MONTHS = 3;
 export const FOUNDING_ANNUAL_AGOROT = 178800;
 /** Last Israel day a trial may start and still take founding annual (same window as the monthly launch offer). */
 export const FOUNDING_ANNUAL_LAST_DAY = '2027-01-31';
-/** Founding annual shown as a monthly equivalent (never charged on its own). */
-export const FOUNDING_ANNUAL_PER_MONTH_AGOROT = FOUNDING_ANNUAL_AGOROT / 12;
 /** The email that the joining price ends goes this many days before (same as the yearly reminder). */
 export const JOINING_PRICE_REMINDER_DAYS = YEARLY_RENEWAL_REMINDER_DAYS;
 /** The joining price on an Israel day (yyyy-mm-dd), or null once the last one has ended. */
@@ -284,13 +285,21 @@ export function joiningPriceEndsOn(firstPeriodStart, interval = 'month') {
     return addMonthsToDay(firstPeriodStart, interval === 'year' ? 12 : JOINING_PRICE_MONTHS);
 }
 /**
- * The first-payment override for a studio on the launch offer: monthly launch price, or founding
- * annual for a yearly plan. Null when the studio is not on the offer.
+ * The first-payment override for a studio on the launch offer or a private offer: its monthly
+ * price, or its price for year 1 on a yearly plan. Null when the studio is on neither.
  */
-export function launchOfferOverrideAgorot(interval, joining) {
+export function launchOfferOverrideAgorot(interval, joining, offer = null) {
     if (!joining)
         return null;
-    return interval === 'year' ? FOUNDING_ANNUAL_AGOROT : joining.monthlyAgorot;
+    return interval === 'year' ? firstYearAgorot(offer) : joining.monthlyAgorot;
+}
+/** Year 1 paid at once: the private offer's price for it, or founding annual. */
+export function firstYearAgorot(offer) {
+    return offer?.yearly_agorot ?? FOUNDING_ANNUAL_AGOROT;
+}
+/** The plans a studio can choose: a private offer without a yearly price is monthly only. */
+export function planIntervalsFor(offer) {
+    return offer && offer.yearly_agorot == null ? ['month'] : PLAN_INTERVALS;
 }
 /**
  * What a studio's saved plan charges on `chargeDay`: the interval and the price set for that
@@ -317,9 +326,31 @@ export function studioJoiningPrice(s, opts = {}) {
         return null;
     if (!s.joiningPriceUntil && Number(s.monthlyAmountAgorot) > 0)
         return null;
-    return joiningPriceOn(joiningPriceDay(s), opts.steps);
+    const joining = joiningPriceOn(joiningPriceDay(s), opts.steps);
+    const own = Number(s.privateMonthlyAgorot);
+    // A private price is a joining price of its own: first plan only, and never dearer than the public one.
+    if (own > 0 && !s.hadPlanBefore && own < (joining?.monthlyAgorot ?? PLAN_PRICE_AGOROT.month)) {
+        return { lastDay: s.today, monthlyAgorot: own };
+    }
+    return joining;
 }
 /** A launch offer still running on `today` (yyyy-mm-dd). */
 export function joiningPriceRuns(joiningPriceUntil, today) {
     return !!joiningPriceUntil && today < joiningPriceUntil;
+}
+/** The sign-up link's parameter that carries a private code: /create-studio?offer=CODE. */
+export const PRIVATE_OFFER_PARAM = 'offer';
+/** The code kept on a new sign-up's account, for an email link opened on another device. */
+export const PRIVATE_OFFER_METADATA_KEY = 'private_offer_code';
+/** A typed or linked code in the form it is stored in, or null when it can't be one. */
+export function parsePrivateCode(value) {
+    const code = typeof value === 'string' ? value.trim().toUpperCase() : '';
+    return code.length >= 6 && code.length <= 40 && /^[A-Z0-9]+(-[A-Z0-9]+)*$/.test(code) ? code : null;
+}
+/** A group's new code: its name in Latin letters (or OFFER) and four characters nobody can guess. */
+export function newPrivateCode(label, random) {
+    const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const name = label.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 14) || 'OFFER';
+    const tail = Array.from({ length: 4 }, () => letters[Math.floor(random() * letters.length)]).join('');
+    return `${name}-${tail}`;
 }

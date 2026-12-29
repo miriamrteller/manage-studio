@@ -2,7 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { directionOf, type Language } from "./email-dist/i18n/languages.js";
 import { copyIn } from "./email-dist/i18n/copy.js";
 import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
-import { addDaysToDay, bookingsCloseAfterTrial, FOUNDING_ANNUAL_AGOROT, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT } from "./email-dist/platformPlan.js";
+import { addDaysToDay, bookingsCloseAfterTrial, firstYearAgorot, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT, type PrivateOffer } from "./email-dist/platformPlan.js";
 import { STUDIO_TIME_ZONE, studioDate } from "./email-dist/studioTime.js";
 
 /**
@@ -48,7 +48,7 @@ export function trialEmail(input: {
   trialEndsAt: string;
   planUrl: string;
   /** What the studio pays a month if it chooses a plan now (studioFirstPlanPrice). */
-  price?: { ownOverride: number | null; joiningAgorot: number | null };
+  price?: { ownOverride: number | null; joiningAgorot: number | null; offer?: PrivateOffer | null };
 }): { subject: string; html: string } {
   const t = copyIn(input.language);
   const end = dayInWords(input.trialEndsAt, input.language);
@@ -57,9 +57,10 @@ export function trialEmail(input: {
   const yearly = money(PLAN_YEARLY_PER_MONTH_AGOROT), yearTotal = money(PLAN_PRICE_AGOROT.year), monthly = money(PLAN_PRICE_AGOROT.month);
   const joining = input.price?.joiningAgorot ?? null;
   const own = input.price?.ownOverride ?? null;
-  const vars = { name: input.studioName, end, close, yearly, yearTotal, monthly, founding: money(FOUNDING_ANNUAL_AGOROT), price: money(own ?? joining ?? 0) };
+  const offer = input.price?.offer ?? null;
+  const vars = { name: input.studioName, end, close, yearly, yearTotal, monthly, founding: money(firstYearAgorot(offer)), price: money(own ?? joining ?? 0) };
   // trial-email-old-price: the studio's own price, never only the normal ones.
-  const priceLine = own ? "before_2_own" : joining ? "before_2_joining" : "before_2";
+  const priceLine = own ? "before_2_own" : joining && offer ? (offer.yearly_agorot != null ? "before_2_private_year" : "before_2_private") : joining ? "before_2_joining" : "before_2";
   const count = input.stage === "bookings_pause" ? 2 : 3;
   const subject = t(`platform.trial.${input.stage}_subject`, vars);
   const lines = Array.from({ length: count }, (_, i) =>

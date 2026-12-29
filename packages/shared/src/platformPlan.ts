@@ -219,14 +219,17 @@ export function planPaymentAgorot(
   return (opts.live ?? PLATFORM_PRICES_LIVE) ? PLAN_PRICE_AGOROT[interval] : PLATFORM_TEST_AMOUNT_AGOROT;
 }
 
-/** The first payment: the plan's price plus the set-up fee, or the help parts, when chosen. */
+/**
+ * The first payment: the plan's price plus the set-up fee, or the help parts, when chosen.
+ * `setupOverrideAgorot`: a private offer's price for the set-up call.
+ */
 export function firstPaymentAgorot(
   interval: PlanInterval,
   withSetup: boolean,
-  opts: { live?: boolean; overrideAgorot?: number | null; helpParts?: readonly HelpPart[] } = {},
+  opts: { live?: boolean; overrideAgorot?: number | null; helpParts?: readonly HelpPart[]; setupOverrideAgorot?: number | null } = {},
 ): number {
   const live = opts.live ?? PLATFORM_PRICES_LIVE;
-  const setup = setupCharged(interval, withSetup) ? (live ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
+  const setup = setupCharged(interval, withSetup) ? (live ? opts.setupOverrideAgorot ?? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
   const help = withSetup ? 0 : helpPartsChargeAgorot(opts.helpParts ?? [], { live });
   return planPaymentAgorot(interval, opts) + setup + help;
 }
@@ -342,9 +345,6 @@ export const FOUNDING_ANNUAL_AGOROT = 178_800;
 /** Last Israel day a trial may start and still take founding annual (same window as the monthly launch offer). */
 export const FOUNDING_ANNUAL_LAST_DAY = '2027-01-31';
 
-/** Founding annual shown as a monthly equivalent (never charged on its own). */
-export const FOUNDING_ANNUAL_PER_MONTH_AGOROT = FOUNDING_ANNUAL_AGOROT / 12;
-
 /** The email that the joining price ends goes this many days before (same as the yearly reminder). */
 export const JOINING_PRICE_REMINDER_DAYS = YEARLY_RENEWAL_REMINDER_DAYS;
 
@@ -382,12 +382,26 @@ export function joiningPriceEndsOn(firstPeriodStart: string, interval: PlanInter
 }
 
 /**
- * The first-payment override for a studio on the launch offer: monthly launch price, or founding
- * annual for a yearly plan. Null when the studio is not on the offer.
+ * The first-payment override for a studio on the launch offer or a private offer: its monthly
+ * price, or its price for year 1 on a yearly plan. Null when the studio is on neither.
  */
-export function launchOfferOverrideAgorot(interval: PlanInterval, joining: JoiningPriceStep | null): number | null {
+export function launchOfferOverrideAgorot(
+  interval: PlanInterval,
+  joining: Pick<JoiningPriceStep, 'monthlyAgorot'> | null,
+  offer: PrivateOffer | null = null,
+): number | null {
   if (!joining) return null;
-  return interval === 'year' ? FOUNDING_ANNUAL_AGOROT : joining.monthlyAgorot;
+  return interval === 'year' ? firstYearAgorot(offer) : joining.monthlyAgorot;
+}
+
+/** Year 1 paid at once: the private offer's price for it, or founding annual. */
+export function firstYearAgorot(offer: PrivateOffer | null): number {
+  return offer?.yearly_agorot ?? FOUNDING_ANNUAL_AGOROT;
+}
+
+/** The plans a studio can choose: a private offer without a yearly price is monthly only. */
+export function planIntervalsFor(offer: PrivateOffer | null): readonly PlanInterval[] {
+  return offer && offer.yearly_agorot == null ? ['month'] : PLAN_INTERVALS;
 }
 
 /**
@@ -424,15 +438,59 @@ export function studioJoiningPrice(
     hadPlanBefore: boolean;
     monthlyAmountAgorot: number | null;
     joiningPriceUntil: string | null;
+    /** The monthly price of a private offer this studio holds (PrivateOffer). */
+    privateMonthlyAgorot?: number | null;
   },
   opts: { live?: boolean; steps?: readonly JoiningPriceStep[] } = {},
 ): JoiningPriceStep | null {
   if (!(opts.live ?? PLATFORM_PRICES_LIVE)) return null;
   if (!s.joiningPriceUntil && Number(s.monthlyAmountAgorot) > 0) return null;
-  return joiningPriceOn(joiningPriceDay(s), opts.steps);
+  const joining = joiningPriceOn(joiningPriceDay(s), opts.steps);
+  const own = Number(s.privateMonthlyAgorot);
+  // A private price is a joining price of its own: first plan only, and never dearer than the public one.
+  if (own > 0 && !s.hadPlanBefore && own < (joining?.monthlyAgorot ?? PLAN_PRICE_AGOROT.month)) {
+    return { lastDay: s.today, monthlyAgorot: own };
+  }
+  return joining;
 }
 
 /** A launch offer still running on `today` (yyyy-mm-dd). */
 export function joiningPriceRuns(joiningPriceUntil: string | null | undefined, today: string): boolean {
   return !!joiningPriceUntil && today < joiningPriceUntil;
+}
+
+// ── Private offer codes (owner, 28 Dec 2026) ─────────────────────────────────────────────────
+
+/**
+ * What a private code gives, in place of the launch offer's prices and for as long as they last
+ * (joiningPriceEndsOn): a monthly price for JOINING_PRICE_MONTHS and, when `yearly_agorot` is set,
+ * a price for year 1 paid at once; then the normal prices. When `setup_agorot` is set, also the
+ * set-up call at that price with the first payment. The prices are the platform owner's data (Platform → Billing),
+ * read with private_offer_by_code, my_private_offer and private_offer_for_studio: never in code.
+ */
+export interface PrivateOffer {
+  monthly_agorot: number;
+  /** Year 1 paid at once; null: the offer is monthly only. */
+  yearly_agorot: number | null;
+  setup_agorot: number | null;
+}
+
+/** The sign-up link's parameter that carries a private code: /create-studio?offer=CODE. */
+export const PRIVATE_OFFER_PARAM = 'offer';
+
+/** The code kept on a new sign-up's account, for an email link opened on another device. */
+export const PRIVATE_OFFER_METADATA_KEY = 'private_offer_code';
+
+/** A typed or linked code in the form it is stored in, or null when it can't be one. */
+export function parsePrivateCode(value: unknown): string | null {
+  const code = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  return code.length >= 6 && code.length <= 40 && /^[A-Z0-9]+(-[A-Z0-9]+)*$/.test(code) ? code : null;
+}
+
+/** A group's new code: its name in Latin letters (or OFFER) and four characters nobody can guess. */
+export function newPrivateCode(label: string, random: () => number): string {
+  const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const name = label.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 14) || 'OFFER';
+  const tail = Array.from({ length: 4 }, () => letters[Math.floor(random() * letters.length)]).join('');
+  return `${name}-${tail}`;
 }

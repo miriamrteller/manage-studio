@@ -359,6 +359,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The payment didn't go through. You can try again.",
      "Free trial until ….",
      "How often to pay",
+     "Founder price",
      "Founding annual",
      "January launch offer",
      "Normal price: … a year",
@@ -371,6 +372,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "After your 3 months: the normal price. We email you before it changes.",
      "… billed once a year",
      "Billed every month",
+     "Add a set-up call: … once. In 1 hour we import your client list with you and show you how to apply for card payments. You can also email us questions for 30 da…",
      "Test payments of ₪1 only, until prices go live.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
@@ -399,6 +401,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום לא עבר. אפשר לנסות שוב.",
      "תקופת ניסיון חינם עד ….",
      "כל כמה זמן משלמים",
+     "מחיר מייסדים",
      "שנתי מייסדים",
      "הצעת השקה לינואר",
      "המחיר הרגיל: … לשנה",
@@ -411,6 +414,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחרי 3 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
+     "הוספת שיחת הקמה: …, פעם אחת. בשעה אחת נייבא איתכם את רשימת הלקוחות ונראה לכם איך מגישים בקשה לסליקת אשראי. אפשר גם לשלוח לנו שאלות במייל במשך 30 יום. אם תתחרטו…",
      "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
@@ -744,6 +748,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
      "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
      "לתשלום … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Private code box",
+    "shared": true,
+    "gate": "platform_plan",
+    "en": [
+     "I have a code",
+     "Your code",
+     "Use code"
+    ],
+    "he": [
+     "יש לי קוד",
+     "הקוד שלכם",
+     "שימוש בקוד"
     ]
    },
    {
@@ -11666,6 +11685,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The payment didn't go through. You can try again.",
      "Free trial until ….",
      "How often to pay",
+     "Founder price",
      "Founding annual",
      "January launch offer",
      "Normal price: … a year",
@@ -11678,6 +11698,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "After your 3 months: the normal price. We email you before it changes.",
      "… billed once a year",
      "Billed every month",
+     "Add a set-up call: … once. In 1 hour we import your client list with you and show you how to apply for card payments. You can also email us questions for 30 da…",
      "Test payments of ₪1 only, until prices go live.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
@@ -11706,6 +11727,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום לא עבר. אפשר לנסות שוב.",
      "תקופת ניסיון חינם עד ….",
      "כל כמה זמן משלמים",
+     "מחיר מייסדים",
      "שנתי מייסדים",
      "הצעת השקה לינואר",
      "המחיר הרגיל: … לשנה",
@@ -11718,6 +11740,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחרי 3 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
+     "הוספת שיחת הקמה: …, פעם אחת. בשעה אחת נייבא איתכם את רשימת הלקוחות ונראה לכם איך מגישים בקשה לסליקת אשראי. אפשר גם לשלוח לנו שאלות במייל במשך 30 יום. אם תתחרטו…",
      "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
@@ -11840,6 +11863,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Private code box",
+    "shared": true,
+    "gate": "platform_plan",
+    "en": [
+     "I have a code",
+     "Your code",
+     "Use code"
+    ],
+    "he": [
+     "יש לי קוד",
+     "הקוד שלכם",
+     "שימוש בקוד"
+    ]
+   },
+   {
     "part": "Powered by takbull",
     "gate": "card_onboarding",
     "en": [
@@ -11903,6 +11941,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The payment didn't go through. You can try again.",
      "Free trial until ….",
      "How often to pay",
+     "Founder price",
      "Founding annual",
      "January launch offer",
      "Normal price: … a year",
@@ -11915,6 +11954,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "After your 3 months: the normal price. We email you before it changes.",
      "… billed once a year",
      "Billed every month",
+     "Add a set-up call: … once. In 1 hour we import your client list with you and show you how to apply for card payments. You can also email us questions for 30 da…",
      "Test payments of ₪1 only, until prices go live.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
@@ -11943,6 +11983,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום לא עבר. אפשר לנסות שוב.",
      "תקופת ניסיון חינם עד ….",
      "כל כמה זמן משלמים",
+     "מחיר מייסדים",
      "שנתי מייסדים",
      "הצעת השקה לינואר",
      "המחיר הרגיל: … לשנה",
@@ -11955,6 +11996,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחרי 3 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
+     "הוספת שיחת הקמה: …, פעם אחת. בשעה אחת נייבא איתכם את רשימת הלקוחות ונראה לכם איך מגישים בקשה לסליקת אשראי. אפשר גם לשלוח לנו שאלות במייל במשך 30 יום. אם תתחרטו…",
      "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
@@ -12021,6 +12063,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
      "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
      "לתשלום … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Private code box",
+    "shared": true,
+    "gate": "platform_plan",
+    "en": [
+     "I have a code",
+     "Your code",
+     "Use code"
+    ],
+    "he": [
+     "יש לי קוד",
+     "הקוד שלכם",
+     "שימוש בקוד"
     ]
    }
   ]
@@ -12769,6 +12826,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The payment didn't go through. You can try again.",
      "Free trial until ….",
      "How often to pay",
+     "Founder price",
      "Founding annual",
      "January launch offer",
      "Normal price: … a year",
@@ -12781,6 +12839,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "After your 3 months: the normal price. We email you before it changes.",
      "… billed once a year",
      "Billed every month",
+     "Add a set-up call: … once. In 1 hour we import your client list with you and show you how to apply for card payments. You can also email us questions for 30 da…",
      "Test payments of ₪1 only, until prices go live.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
@@ -12809,6 +12868,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום לא עבר. אפשר לנסות שוב.",
      "תקופת ניסיון חינם עד ….",
      "כל כמה זמן משלמים",
+     "מחיר מייסדים",
      "שנתי מייסדים",
      "הצעת השקה לינואר",
      "המחיר הרגיל: … לשנה",
@@ -12821,6 +12881,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחרי 3 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
+     "הוספת שיחת הקמה: …, פעם אחת. בשעה אחת נייבא איתכם את רשימת הלקוחות ונראה לכם איך מגישים בקשה לסליקת אשראי. אפשר גם לשלוח לנו שאלות במייל במשך 30 יום. אם תתחרטו…",
      "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
@@ -12940,6 +13001,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
      "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
      "לתשלום … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Private code box",
+    "shared": true,
+    "gate": "platform_plan",
+    "en": [
+     "I have a code",
+     "Your code",
+     "Use code"
+    ],
+    "he": [
+     "יש לי קוד",
+     "הקוד שלכם",
+     "שימוש בקוד"
     ]
    },
    {
@@ -13066,6 +13142,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The payment didn't go through. You can try again.",
      "Free trial until ….",
      "How often to pay",
+     "Founder price",
      "Founding annual",
      "January launch offer",
      "Normal price: … a year",
@@ -13078,6 +13155,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "After your 3 months: the normal price. We email you before it changes.",
      "… billed once a year",
      "Billed every month",
+     "Add a set-up call: … once. In 1 hour we import your client list with you and show you how to apply for card payments. You can also email us questions for 30 da…",
      "Test payments of ₪1 only, until prices go live.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
@@ -13106,6 +13184,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום לא עבר. אפשר לנסות שוב.",
      "תקופת ניסיון חינם עד ….",
      "כל כמה זמן משלמים",
+     "מחיר מייסדים",
      "שנתי מייסדים",
      "הצעת השקה לינואר",
      "המחיר הרגיל: … לשנה",
@@ -13118,6 +13197,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחרי 3 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
+     "הוספת שיחת הקמה: …, פעם אחת. בשעה אחת נייבא איתכם את רשימת הלקוחות ונראה לכם איך מגישים בקשה לסליקת אשראי. אפשר גם לשלוח לנו שאלות במייל במשך 30 יום. אם תתחרטו…",
      "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
@@ -13180,6 +13260,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
      "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
      "לתשלום … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Private code box",
+    "shared": true,
+    "gate": "platform_plan",
+    "en": [
+     "I have a code",
+     "Your code",
+     "Use code"
+    ],
+    "he": [
+     "יש לי קוד",
+     "הקוד שלכם",
+     "שימוש בקוד"
     ]
    }
   ]

@@ -601,6 +601,8 @@
       "before_1": "Hello, {name}'s free trial of OpalSwift ends on {end}.",
       "before_2": "To keep going, choose a plan: {yearly} a month billed yearly ({yearTotal} a year), or {monthly} billed monthly.",
       "before_2_joining": "To keep going, choose the plan: {price} a month for your first 3 months, then the normal price, {monthly} a month; or founding annual, {founding} for the first year, then {yearTotal} a year.",
+      "before_2_private": "To keep going, choose the plan: {price} a month for your first 3 months, then the normal price, {monthly} a month.",
+      "before_2_private_year": "To keep going, choose the plan: {price} a month for your first 3 months, then the normal price, {monthly} a month; or {founding} for the whole first year, paid at once, then {yearTotal} a year.",
       "before_2_own": "To keep going, choose the plan: {price} a month, the price set for your studio.",
       "before_3": "If you don't, nothing is deleted. Your admin pages will show only Choose a plan and Download your data, and your clients can keep booking online until {close}. Links to pay money already owed keep working.",
       "ended_subject": "Your OpalSwift free trial has ended",
