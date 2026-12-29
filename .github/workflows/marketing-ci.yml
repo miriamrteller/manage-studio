@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - run: |
-          mkdir -p p && cd p && npm init -y >/dev/null && npm i playwright@1.59.1 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          mkdir -p p && cd p
           cat > probe.mjs <<'J'
           import { chromium } from 'playwright';
           const b = await chromium.launch();
@@ -29,9 +29,8 @@ jobs:
           }
           await b.close();
           J
-          node probe.mjs
           for id in dance photographer appointments therapist trainer; do
             for f in $(curl -s https://opalswift.com/try/$id/ | grep -o 'assets/[A-Za-z0-9_.-]*\.js' | sort -u); do
               curl -sD h -o b "https://opalswift.com/try/$id/$f"; echo "$id $(head -1 h | cut -c1-12) $(grep -i '^content-type' h | tr -d '\r') | $(grep -i '^cache-control' h | tr -d '\r') | $(grep -i '^cf-cache-status' h | tr -d '\r') | $(grep -i '^age' h | tr -d '\r') | $(wc -c < b) $f"
             done
-          done | tee all.txt | grep -v javascript; echo "files: $(wc -l < all.txt)"; head -6 all.txt
+          done > all.txt; grep -v javascript all.txt || echo 'every file is a script'; echo "files: $(wc -l < all.txt)"; head -6 all.txt
