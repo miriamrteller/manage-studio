@@ -27,7 +27,7 @@ export async function resolveDueMonthAmount(
 }
 
 /**
- * What one month costs. Throws when a price can't be read (ReadFailedError): taking a failed read
+ * What one month costs. Throws when a price can't be read (DatabaseFailedError): taking a failed read
  * for "no own price, no discount" would ask for the full class price.
  */
 export async function resolveMonthAmount(

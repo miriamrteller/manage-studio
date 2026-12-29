@@ -63,14 +63,18 @@ export async function loadTermPrice(
 ): Promise<LoadedTermPrice | null> {
   // As few waits as the reads allow: each one is a full trip to the database and back, and a studio's
   // Owed list works this out for every place waiting for its first payment.
-  const { data } = await service
-    .from("engagements")
-    .select(
-      "id, tenant_id, person_id, offering_id, season_id, created_at, own_monthly_minor, own_upfront_minor, " +
-        "offering:offerings(price_per_class_minor, early_price_per_class_minor, min_price_per_class_minor, day_of_week, season_id)",
-    )
-    .eq("id", engagementId)
-    .maybeSingle();
+  // Every read must answer: a price worked out without one of them would be saved and charged.
+  const data = mustRead(
+    await service
+      .from("engagements")
+      .select(
+        "id, tenant_id, person_id, offering_id, season_id, created_at, own_monthly_minor, own_upfront_minor, " +
+          "offering:offerings(price_per_class_minor, early_price_per_class_minor, min_price_per_class_minor, day_of_week, season_id)",
+      )
+      .eq("id", engagementId)
+      .maybeSingle(),
+    "the enrolment",
+  );
   const engagement = data as unknown as TermEngagementRow | null;
   if (!engagement) return null;
   const tenantId = engagement.tenant_id as string;
@@ -80,7 +84,7 @@ export async function loadTermPrice(
   const seasonId = (engagement.season_id as string | null) ?? (offering?.season_id as string | null) ?? null;
   if (!pricePerClass || dayOfWeek === null || !seasonId) return null;
 
-  const [{ data: season }, { data: tenant }, { data: rulesRow }, { data: person }] = await Promise.all([
+  const [seasonRead, tenantRead, rulesRead, personRead] = await Promise.all([
     service.from("seasons").select("start_date, end_date").eq("id", seasonId).maybeSingle(),
     service.from("tenants").select("class_reminders").eq("id", tenantId).maybeSingle(),
     service
@@ -92,6 +96,10 @@ export async function loadTermPrice(
       .maybeSingle(),
     service.from("people").select("account_id").eq("id", engagement.person_id).maybeSingle(),
   ]);
+  const season = mustRead(seasonRead, "the season");
+  const tenant = mustRead(tenantRead, "the studio's closed days");
+  const rulesRow = mustRead(rulesRead, "the term's price rules");
+  const person = mustRead(personRead, "the family account");
   if (!season) return null;
 
   const closed = new Set(parseClassReminders(tenant?.class_reminders).closed_dates);
@@ -118,6 +126,7 @@ export async function loadTermPrice(
   const trialAsked = trialOfferingId
     ? paidTrial(service, { tenantId, engagementId: engagement.id, personId: engagement.person_id, trialOfferingId })
     : Promise.resolve(null);
+  trialAsked.catch(() => undefined); // looked at below; if an earlier read throws first, nobody would
 
   // The family: everyone on the same family account, else just this person. Sisters are the
   // account's children (not the parent or an adult student enrolled on the same account).
@@ -126,10 +135,12 @@ export async function loadTermPrice(
   const accountId = (person?.account_id as string | null) ?? null;
   let familyEarlyUntil: string | null = null;
   if (accountId) {
-    const [{ data: account }, { data: members }] = await Promise.all([
+    const [accountRead, membersRead] = await Promise.all([
       service.from("accounts").select("early_price_until").eq("id", accountId).maybeSingle(),
       service.from("account_members").select("person_id, role").eq("account_id", accountId),
     ]);
+    const account = mustRead(accountRead, "the family's early price");
+    const members = mustRead(membersRead, "the family");
     familyEarlyUntil = (account?.early_price_until as string | null | undefined) ?? null;
     const all = (members ?? []).map((m) => m.person_id as string);
     if (all.length > 0) familyIds = [...new Set([...all, engagement.person_id as string])];
@@ -139,12 +150,15 @@ export async function loadTermPrice(
     childIds = new Set(children);
   }
 
-  const { data: familyEngagements } = await service
-    .from("engagements")
-    .select("id, person_id, season_id, offering_id, created_at, status")
-    .eq("tenant_id", tenantId)
-    .in("person_id", familyIds)
-    .in("status", [...ENROLLED_STATUSES, "withdrawn"]);
+  const familyEngagements = mustRead(
+    await service
+      .from("engagements")
+      .select("id, person_id, season_id, offering_id, created_at, status")
+      .eq("tenant_id", tenantId)
+      .in("person_id", familyIds)
+      .in("status", [...ENROLLED_STATUSES, "withdrawn"]),
+    "the family's enrolments",
+  );
   const rows = [...(familyEngagements ?? [])];
   if (!rows.some((r) => r.id === engagement.id)) {
     rows.push({ ...engagement, status: "pending_payment" });
@@ -195,22 +209,28 @@ async function paidTrial(
   service: SupabaseClient,
   input: { tenantId: string; engagementId: string; personId: string; trialOfferingId: string },
 ): Promise<{ paymentId: string; amountMinor: number } | null> {
-  const { data: trials } = await service
-    .from("payments")
-    .select("id, total_amount_minor")
-    .eq("tenant_id", input.tenantId)
-    .eq("person_id", input.personId)
-    .eq("offering_id", input.trialOfferingId)
-    .eq("status", "succeeded")
-    .order("paid_at", { ascending: false });
+  const trials = mustRead(
+    await service
+      .from("payments")
+      .select("id, total_amount_minor")
+      .eq("tenant_id", input.tenantId)
+      .eq("person_id", input.personId)
+      .eq("offering_id", input.trialOfferingId)
+      .eq("status", "succeeded")
+      .order("paid_at", { ascending: false }),
+    "paid trial classes",
+  );
   if (!trials || trials.length === 0) return null;
-  const { data: others } = await service
-    .from("engagements")
-    .select("id, term_price")
-    .eq("tenant_id", input.tenantId)
-    .eq("person_id", input.personId)
-    .neq("id", input.engagementId)
-    .not("term_price", "is", null);
+  const others = mustRead(
+    await service
+      .from("engagements")
+      .select("id, term_price")
+      .eq("tenant_id", input.tenantId)
+      .eq("person_id", input.personId)
+      .neq("id", input.engagementId)
+      .not("term_price", "is", null),
+    "trial classes already used",
+  );
   const used = new Set(
     (others ?? [])
       .map((o) => parseTermPriceSnapshot(o.term_price)?.trialPaymentId ?? null)

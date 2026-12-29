@@ -1,4 +1,4 @@
-import { ReadFailedError } from "../../edge-runtime/must-read.ts";
+import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
 import { ManualRefundRequiredError } from "../refund-errors.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { getEnv } from "../../edge-runtime/env.ts";
@@ -214,7 +214,7 @@ export class GrowPaymentProvider implements PaymentProvider {
     });
     if (error || !creds?.[0]?.payment_provider_secret_key) {
       // The cause tells the monthly run "we couldn't look" from "there are none".
-      const cause = error ? new ReadFailedError("the studio's card account", error.message) : undefined;
+      const cause = error ? new DatabaseFailedError("the studio's card account", error.message) : undefined;
       throw new Error("Grow credentials not configured", { cause });
     }
     const cred = creds[0] as {
@@ -223,11 +223,14 @@ export class GrowPaymentProvider implements PaymentProvider {
     };
 
     // The Grow user id is stored in the vendor-generic account id column (not a secret).
-    const { data: tenant } = await this.service
-      .from("tenants")
-      .select("payment_provider_account_id, invoice_license_number")
-      .eq("id", tenantId)
-      .single();
+    const tenant = mustRead(
+      await this.service
+        .from("tenants")
+        .select("payment_provider_account_id, invoice_license_number")
+        .eq("id", tenantId)
+        .single(),
+      "the studio's card account",
+    );
 
     if (!cred.payment_provider_public_key || !tenant?.payment_provider_account_id) {
       throw new Error("Grow page code or user id not configured");

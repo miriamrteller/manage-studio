@@ -1,7 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { monthAfter, savedTermPrice, termAmountNote } from "./term-price.ts";
-import { loadEngagementDiscount } from "./class-discount.ts";
-import { termMonthlyPayment } from "../email-dist/classCharge.js";
+import { makeMonthlyPlan } from "./monthly-plan.ts";
 import { enqueueDocument } from "../enqueue-document.ts";
 import { engagementHasSignedWaiver } from "../engagement-waiver.ts";
 import { resolveAdminLinkRecipientEmail } from "../enrolment-recipient.ts";
@@ -21,8 +19,6 @@ import { ensureBookingBalance, recordBookingBalanceFailure } from "./booking-bal
 import { tenantBaseUrlFor } from "../tenant-url.ts";
 import { clientSignInUrlFor } from "../client-login.ts";
 import type { FinalisePaymentParams } from "./types.ts";
-import { mustRead } from "../edge-runtime/must-read.ts";
-import { reportEdgeError } from "../monitoring.ts";
 import { UNPAID_RELEASED } from "../email-dist/bookingChange.js";
 import { returnLatePayment } from "../booking-late-payment.ts";
 
@@ -388,80 +384,6 @@ export async function activateInitialEngagement(
   return { status: engagementStatus, waiverDeadline, skipped: false };
 }
 
-async function monthlyPlanNotMade(service: SupabaseClient, tenantId: string, engagementId: string, err: unknown): Promise<void> {
-  const reason = err instanceof Error ? err.message : "Unknown error";
-  console.error("[finalise-payment] monthly plan not made:", engagementId, reason);
-  await reportEdgeError(err, "finalise-payment", { step: "monthly_plan" });
-  const { error } = await service.from("audit_log").insert({
-    tenant_id: tenantId,
-    action: "monthly_plan_not_made",
-    entity_type: "engagement",
-    entity_id: engagementId,
-    after_state: { reason },
-  });
-  if (error) console.error("[finalise-payment] audit_log:", error.message);
-}
-
-async function ensureRecurringScheduleStub(
-  service: SupabaseClient,
-  engagementId: string,
-  tenantId: string,
-  billingAccountId: string,
-): Promise<void> {
-  const existing = mustRead(
-    await service.from("billing_schedules").select("id").eq("engagement_id", engagementId).maybeSingle(),
-    "the monthly plan",
-  );
-  if (existing) return;
-
-  const offering = mustRead(
-    await service.from("engagements").select("offering_id, own_monthly_minor").eq("id", engagementId).maybeSingle(),
-    "the enrolment",
-  );
-  if (!offering) return;
-
-  const offeringRow = mustRead(
-    await service.from("offerings").select("billing_mode").eq("id", offering.offering_id).maybeSingle(),
-    "the class",
-  );
-  if (offeringRow?.billing_mode !== "recurring") return;
-
-  // Term pricing: the whole term paid up front needs no monthly plan; monthly payments are the
-  // term's equal payments, one per month with a class, and stop after the last one.
-  const term = await savedTermPrice(service, engagementId);
-  if (term) {
-    if (term.plan === "upfront" || term.months.length < 2) return;
-    const discount = await loadEngagementDiscount(service, engagementId);
-    const { error } = await service.from("billing_schedules").insert({
-      tenant_id: tenantId,
-      engagement_id: engagementId,
-      billing_account_id: billingAccountId,
-      next_billing_date: monthAfter(term.months[0]),
-      last_period: term.months[term.months.length - 1],
-      amount_minor: termMonthlyPayment(term.monthlyMinor, discount),
-      amount_note: termAmountNote(term),
-      status: "active",
-    });
-    if (error) throw new Error(`Could not save the monthly plan: ${error.message}`);
-    return;
-  }
-
-  const now = new Date();
-  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-  const nextBillingDate = nextMonth.toISOString().slice(0, 10);
-
-  const { error } = await service.from("billing_schedules").insert({
-    tenant_id: tenantId,
-    engagement_id: engagementId,
-    billing_account_id: billingAccountId,
-    next_billing_date: nextBillingDate,
-    // The client's own price a month, when the studio set one; else the class price applies.
-    ...(offering.own_monthly_minor ? { amount_minor: offering.own_monthly_minor, amount_note: "Own price a month" } : {}),
-    status: "active",
-  });
-  if (error) throw new Error(`Could not save the monthly plan: ${error.message}`);
-}
-
 export async function finalisePayment(
   service: SupabaseClient,
   params: FinalisePaymentParams,
@@ -506,22 +428,8 @@ export async function finalisePayment(
     }
 
     if (!skipped) {
-      const { data: engagement } = await service
-        .from("engagements")
-        .select("billing_account_id")
-        .eq("id", params.engagementId)
-        .single();
-
-      if (engagement?.billing_account_id) {
-        // Never in the way of the payment that just came in: a plan that can't be made now is
-        // reported and kept in audit_log, instead of made with the wrong price.
-        await ensureRecurringScheduleStub(
-          service,
-          params.engagementId,
-          params.tenantId,
-          engagement.billing_account_id as string,
-        ).catch((err) => monthlyPlanNotMade(service, params.tenantId, params.engagementId, err));
-      }
+      // Never in the way of the payment that just came in (see monthly-plan.ts).
+      await makeMonthlyPlan(service, { tenantId: params.tenantId, engagementId: params.engagementId });
 
       // A booking paid by deposit: the rest becomes a payment due on the day. Never in the
       // way of the booking: a failure is saved (audit_log) and retried by the daily payment

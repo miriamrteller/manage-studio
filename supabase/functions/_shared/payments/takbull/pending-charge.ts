@@ -1,4 +1,5 @@
-import { ReadFailedError } from "../../edge-runtime/must-read.ts";
+import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
+import { reportEdgeError } from "../../monitoring.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { auditPaymentPendingCreated } from "../payment-audit.ts";
 import type { ChargeMetadata } from "../types.ts";
@@ -52,12 +53,12 @@ export async function insertPendingTakbullPayment(
 ): Promise<{ paymentId: string; ref: string }> {
   const { metadata, amountMinor, currency } = params;
 
-  const { data: engagement, error: engError } = await service
-    .from("engagements")
-    .select("id, person_id, offering_id")
-    .eq("id", metadata.engagement_id)
-    .single();
-  if (engError || !engagement) {
+  // Nothing has been sent to Takbull yet: a failure here is ours, never a declined card.
+  const engagement = mustRead(
+    await service.from("engagements").select("id, person_id, offering_id").eq("id", metadata.engagement_id).single(),
+    "the enrolment",
+  );
+  if (!engagement) {
     throw new Error(`Engagement not found for pending Takbull payment: ${metadata.engagement_id}`);
   }
   const { data: person } = await service
@@ -90,7 +91,7 @@ export async function insertPendingTakbullPayment(
     })
     .select("id")
     .single();
-  if (insertError || !inserted) throw insertError ?? new Error("Pending Takbull payment insert failed");
+  if (insertError || !inserted) throw new DatabaseFailedError("the new payment", insertError?.message ?? "no row", "save");
 
   const paymentId = inserted.id as string;
   const { error: orderError } = await service.from("takbull_orders").insert({
@@ -105,7 +106,7 @@ export async function insertPendingTakbullPayment(
     // Lost a race for the same charge attempt: drop our row, the other one stands.
     await service.from("payments").delete().eq("id", paymentId).eq("status", "pending");
     if ((orderError as { code?: string }).code === "23505") throw new TakbullDuplicateChargeError();
-    throw orderError;
+    throw new DatabaseFailedError("the new Takbull order", orderError.message, "save");
   }
   await auditPaymentPendingCreated(service, {
     tenantId: metadata.tenant_id,
@@ -197,13 +198,13 @@ export async function findTakbullChargeAttempt(
     .select(ORDER_COLUMNS)
     .eq("charge_key", chargeKey)
     .maybeSingle();
-  if (error) throw new ReadFailedError("earlier tries of this charge", error.message);
+  if (error) throw new DatabaseFailedError("earlier tries of this charge", error.message);
   if (!data) return null;
-  const { data: payment } = await service
-    .from("payments")
-    .select("status")
-    .eq("id", (data as TakbullOrderRow).payment_id)
-    .maybeSingle();
+  // An attempt whose state we can't read may be paid: never treat it as free to charge again.
+  const payment = mustRead(
+    await service.from("payments").select("status").eq("id", (data as TakbullOrderRow).payment_id).maybeSingle(),
+    "the earlier payment",
+  );
   return { ...(data as TakbullOrderRow), status: (payment?.status as string | null) ?? null };
 }
 
@@ -235,7 +236,18 @@ export async function setTakbullOrderRef(service: SupabaseClient, paymentId: str
 }
 
 export async function markTakbullOrderFailed(service: SupabaseClient, paymentId: string): Promise<void> {
-  await service.from("payments").update({ status: "failed" }).eq("id", paymentId).eq("status", "pending");
+  const save = () => service.from("payments").update({ status: "failed" }).eq("id", paymentId).eq("status", "pending");
+  let { error } = await save();
+  if (error) ({ error } = await save());
+  if (error) {
+    // It keeps its key, so this month is never charged again until someone looks: say so.
+    console.error("[takbull] declined, but not marked failed:", paymentId, error.message);
+    await reportEdgeError(new DatabaseFailedError("a declined charge", error.message, "save"), "takbull-charge", {
+      payment_id: paymentId,
+      step: "after_declined",
+    });
+    return;
+  }
   await releaseTakbullChargeKey(service, paymentId);
 }
 

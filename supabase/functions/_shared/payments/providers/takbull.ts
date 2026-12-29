@@ -22,7 +22,9 @@ import {
   TakbullDuplicateChargeError,
 } from "../takbull/pending-charge.ts";
 import { finalisePayment } from "../finalise-payment.ts";
-import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
+import type { ChargeMetadata, ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
+import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
+import { reportEdgeError } from "../../monitoring.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
 import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../../email-dist/receiptLanguage.js";
@@ -85,6 +87,13 @@ export function takbullChargePeriod(key: string | null | undefined): string | nu
  */
 export function takbullRenewalKey(renewalKey: string, attemptCount: number): string {
   return `${renewalKey}-a${Math.max(0, Math.trunc(attemptCount))}`;
+}
+
+/** Pure: this attempt's key and those of every earlier attempt for the same month, newest first. */
+export function takbullAttemptKeys(key: string): string[] {
+  const match = /^(.+)-a(\d+)$/.exec(key);
+  if (!match) return [key];
+  return Array.from({ length: Number(match[2]) + 1 }, (_, i) => takbullRenewalKey(match[1], Number(match[2]) - i));
 }
 
 /** The reference a saved-card payment keeps: Takbull's order number (not a transaction number). */
@@ -188,22 +197,31 @@ export function buildTakbullTokenCharge(
 
 /** The payer on the order: the billing account's contact person (name, email, phone, ID). */
 async function loadPayer(service: SupabaseClient, billingAccountId: string): Promise<TakbullPayer> {
-  const { data: account } = await service
-    .from("billing_accounts")
-    .select("person_id, account_id, business_tax_id")
-    .eq("id", billingAccountId)
-    .maybeSingle();
+  const account = mustRead(
+    await service
+      .from("billing_accounts")
+      .select("person_id, account_id, business_tax_id")
+      .eq("id", billingAccountId)
+      .maybeSingle(),
+    "the billing account",
+  );
   let personId = (account?.person_id as string | null) ?? null;
   if (!personId && account?.account_id) {
-    const { data: acc } = await service.from("accounts").select("person_id").eq("id", account.account_id as string).maybeSingle();
+    const acc = mustRead(
+      await service.from("accounts").select("person_id").eq("id", account.account_id as string).maybeSingle(),
+      "the family account",
+    );
     personId = (acc?.person_id as string | null) ?? null;
   }
   if (!personId) throw new Error(`Takbull: billing account ${billingAccountId} has no contact person`);
-  const { data: person } = await service
-    .from("people")
-    .select("name, email, emergency_contact_phone, no_receipts_or_sign_in")
-    .eq("id", personId)
-    .maybeSingle();
+  const person = mustRead(
+    await service
+      .from("people")
+      .select("name, email, emergency_contact_phone, no_receipts_or_sign_in")
+      .eq("id", personId)
+      .maybeSingle(),
+    "the person who pays",
+  );
   return {
     name: (person?.name as string | null)?.trim() || "Client",
     // Takbull emails the document to the address on the order and has no switch for it, so a
@@ -334,15 +352,30 @@ export class TakbullPaymentProvider implements PaymentProvider {
     if (!params.savedToken) throw new Error("Takbull: no saved card to charge");
     const api = await this.apiFor(metadata.tenant_id);
 
-    const existing = await findTakbullChargeAttempt(this.service, params.idempotencyKey);
-    if (existing && existing.status !== "failed") throw new TakbullDuplicateChargeError();
-    if (existing) await releaseTakbullChargeKey(this.service, existing.payment_id);
+    // A declined attempt gives its key back, so any attempt for this month that still has one is
+    // paid or waiting for an answer: the card is never charged for the month again.
+    for (const key of takbullAttemptKeys(params.idempotencyKey)) {
+      const existing = await findTakbullChargeAttempt(this.service, key);
+      if (!existing) continue;
+      if (existing.status === "failed") {
+        await releaseTakbullChargeKey(this.service, existing.payment_id);
+        continue;
+      }
+      // Paid, but the plan didn't move on (see settlePaidCharge): put that right now.
+      if (existing.status === "succeeded" && metadata.charge_type === "renewal") {
+        await this.finalisePaidCharge(existing.payment_id, metadata, takbullChargePeriod(key));
+      }
+      throw new TakbullDuplicateChargeError();
+    }
 
-    const { data: tenant } = await this.service
-      .from("tenants")
-      .select(`${RECEIPT_LANGUAGE_COLUMNS}, takbull_document_type`)
-      .eq("id", metadata.tenant_id)
-      .single();
+    const tenant = mustRead(
+      await this.service
+        .from("tenants")
+        .select(`${RECEIPT_LANGUAGE_COLUMNS}, takbull_document_type`)
+        .eq("id", metadata.tenant_id)
+        .single(),
+      "the studio's receipt settings",
+    );
     const payer = await loadPayer(this.service, metadata.billing_account_id);
     const period = takbullChargePeriod(params.idempotencyKey);
     const { paymentId, ref } = await insertPendingTakbullPayment(this.service, {
@@ -399,17 +432,36 @@ export class TakbullPaymentProvider implements PaymentProvider {
       return { providerPaymentRef: orderRef, pendingWebhook: true };
     }
 
-    const { data: upgraded, error } = await this.service
-      .from("payments")
-      .update({ provider_payment_ref: orderRef, status: "succeeded", paid_at: new Date().toISOString(), payment_method: "card" })
-      .eq("id", paymentId)
-      .eq("status", "pending")
-      .select("id")
-      .maybeSingle();
-    if (error) throw error;
-    // Settled already by Takbull's notice: nothing more to do here.
-    if (!upgraded) return { providerPaymentRef: orderRef };
+    await this.settlePaidCharge(paymentId, orderRef, metadata, period);
+    return { providerPaymentRef: orderRef };
+  }
 
+  /**
+   * The card was charged. From here nothing may look like a declined card: that would tell the
+   * family it failed and charge them again. A failure is reported and written down, and the next
+   * run finds this attempt by its key and finishes it instead of charging.
+   */
+  private async settlePaidCharge(paymentId: string, orderRef: string, metadata: ChargeMetadata, period: string | null): Promise<void> {
+    try {
+      const { data: upgraded, error } = await this.service
+        .from("payments")
+        .update({ provider_payment_ref: orderRef, status: "succeeded", paid_at: new Date().toISOString(), payment_method: "card" })
+        .eq("id", paymentId)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
+      if (error) throw new DatabaseFailedError("a paid charge", error.message, "save");
+      // Settled already by Takbull's notice: nothing more to do here.
+      if (upgraded) await this.finalisePaidCharge(paymentId, metadata, period);
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "Unknown error";
+      console.error("[takbull] paid, but not finished:", paymentId, reason);
+      await reportEdgeError(err, "takbull-charge", { payment_id: paymentId, step: "after_paid" });
+      await this.auditUnclear(metadata.tenant_id, paymentId, `Paid (${orderRef}), but not finished: ${reason}`);
+    }
+  }
+
+  private async finalisePaidCharge(paymentId: string, metadata: ChargeMetadata, period: string | null): Promise<void> {
     await this.finalise(this.service, {
       tenantId: metadata.tenant_id,
       paymentRow: { id: paymentId, engagement_id: metadata.engagement_id, charge_type: metadata.charge_type },
@@ -420,7 +472,6 @@ export class TakbullPaymentProvider implements PaymentProvider {
       // Takbull issues the document with the charge (CreateDocument): nothing to queue.
       skipDocumentEnqueue: true,
     });
-    return { providerPaymentRef: orderRef };
   }
 
   private async auditUnclear(tenantId: string, paymentId: string, reason: string): Promise<void> {

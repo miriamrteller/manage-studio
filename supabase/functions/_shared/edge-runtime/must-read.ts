@@ -4,10 +4,10 @@
  * decides money, access or consent, read through mustRead: it gives the row (or null when there
  * is none) and throws when the read failed.
  */
-export class ReadFailedError extends Error {
-  constructor(what: string, reason: string) {
-    super(`Could not read ${what}: ${reason}`);
-    this.name = "ReadFailedError";
+export class DatabaseFailedError extends Error {
+  constructor(what: string, reason: string, verb: "read" | "save" = "read") {
+    super(`Could not ${verb} ${what}: ${reason}`);
+    this.name = "DatabaseFailedError";
   }
 }
 
@@ -15,14 +15,15 @@ export function mustRead<T>(
   result: { data: T; error?: { message?: string; code?: string } | null },
   what: string,
 ): T {
-  // PGRST116: .single() found no row. That is an answer, not a failure.
+  // PGRST116: .single() found no row (or several, which a unique rule should prevent). That is an
+  // answer, not a failure.
   if (result.error && result.error.code !== "PGRST116") {
-    throw new ReadFailedError(what, result.error.message || result.error.code || "no answer");
+    throw new DatabaseFailedError(what, result.error.message || result.error.code || "no answer");
   }
   return result.data;
 }
 
-/** Did this fail because we couldn't read something, here or further down (`cause`)? */
-export function isReadFailure(err: unknown): boolean {
-  return err instanceof ReadFailedError || (err instanceof Error && err.cause instanceof ReadFailedError);
+/** Did this fail because the database didn't answer, here or further down (`cause`)? */
+export function isDatabaseFailure(err: unknown): boolean {
+  return err instanceof DatabaseFailedError || (err instanceof Error && err.cause instanceof DatabaseFailedError);
 }

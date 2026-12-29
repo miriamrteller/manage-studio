@@ -9,7 +9,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
 
-const { dunning, chargeWithToken } = vi.hoisted(() => ({
+const { dunning, chargeWithToken, real } = vi.hoisted(() => ({
+  real: { provider: null as unknown },
   dunning: vi.fn(async () => ({ attemptCount: 1, nextAttemptAt: null, suspended: false })),
   chargeWithToken: vi.fn(async (_: { amountMinor: number }) => ({ providerPaymentRef: 'x' })),
 }));
@@ -18,13 +19,17 @@ vi.mock('../../../../supabase/functions/_shared/payments/apply-billing-schedule-
 }));
 vi.mock('../../../../supabase/functions/_shared/payments/index.ts', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  getPaymentProviderForTenant: vi.fn(async () => ({ slug: 'takbull', chargeWithToken })),
+  getPaymentProviderForTenant: vi.fn(async () => real.provider ?? { slug: 'takbull', chargeWithToken }),
 }));
 
 import { runBillingSchedule } from '../../../../supabase/functions/_shared/payments/renewal-billing.ts';
 import { resolveMonthAmount } from '../../../../supabase/functions/_shared/payments/month-amount.ts';
+import { TakbullPaymentProvider } from '../../../../supabase/functions/_shared/payments/providers/takbull.ts';
+import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock.ts';
+import { makeMonthlyPlan, retryMonthlyPlans } from '../../../../supabase/functions/_shared/payments/monthly-plan.ts';
+import { loadTermPrice } from '../../../../supabase/functions/_shared/payments/term-price.ts';
 import { getTakbullCredentials } from '../../../../supabase/functions/_shared/payments/takbull/credentials.ts';
-import { ReadFailedError, isReadFailure, mustRead } from '../../../../supabase/functions/_shared/edge-runtime/must-read.ts';
+import { DatabaseFailedError, isDatabaseFailure, mustRead } from '../../../../supabase/functions/_shared/edge-runtime/must-read.ts';
 
 const TENANT = 't-1';
 const PLAN = { id: 'plan-1', tenant_id: TENANT, engagement_id: 'eng-1', billing_account_id: 'ba-1', attempt_count: 0 };
@@ -43,8 +48,8 @@ const studio = (extra: Record<string, Array<Record<string, unknown>>> = {}) =>
     ...extra,
   });
 
-/** The same client, whose n-th read (1, 2, …) fails the way supabase-js says so. */
-function failing(client: object, n: number) {
+/** The same client, whose n-th read (or save) fails the way supabase-js says so. */
+function failing(client: object, n: number, kind: 'read' | 'save' = 'read') {
   const seen: string[] = [];
   const failed = { data: null, error: { message: 'canceling statement due to statement timeout', code: '57014' } };
   const wrap = (builder: object, table: string, writes = false): object =>
@@ -54,7 +59,7 @@ function failing(client: object, n: number) {
         if (typeof value !== 'function') return value;
         if (key === 'then' || key === 'single' || key === 'maybeSingle') {
           return (...args: unknown[]) => {
-            const mine = !writes && seen.push(table) === n;
+            const mine = writes === (kind === 'save') && seen.push(table) === n;
             if (mine && key === 'then') return Promise.resolve(failed).then(...(args as [never]));
             return mine ? Promise.resolve(failed) : value.apply(target, args);
           };
@@ -78,6 +83,7 @@ const report = vi.fn(async (_: unknown) => null);
 const run = (client: unknown) => runBillingSchedule(client as never, PLAN, '2026-12', report);
 
 beforeEach(() => {
+  real.provider = null;
   dunning.mockClear();
   chargeWithToken.mockClear();
   report.mockClear();
@@ -120,7 +126,7 @@ describe('the nightly run when the database can’t be read', () => {
   });
 
   it('a card account that can’t be read is not a failed payment; a refused card still is', async () => {
-    chargeWithToken.mockRejectedValueOnce(new Error('Takbull credentials not configured', { cause: new ReadFailedError('the studio’s keys', 'timeout') }));
+    chargeWithToken.mockRejectedValueOnce(new Error('Takbull credentials not configured', { cause: new DatabaseFailedError('the studio’s keys', 'timeout') }));
     expect(await run(studio().client)).toMatchObject({ outcome: 'not_tried' });
     expect(dunning).not.toHaveBeenCalled();
 
@@ -135,11 +141,122 @@ describe('the nightly run when the database can’t be read', () => {
   });
 });
 
+describe('with the real Takbull code and a pretend Takbull', () => {
+  const people = {
+    people: [{ id: 'p-1', account_id: null, name: 'A', email: 'a@example.test' }],
+    billing_accounts: [{ id: 'ba-1', person_id: 'p-1', account_id: null, business_tax_id: null }],
+    takbull_orders: [], audit_log: [], document_queue: [],
+  };
+  const night = (client: unknown, api: MockTakbullApi) => {
+    real.provider = new TakbullPaymentProvider(client as never, async () => api);
+    return run(client);
+  };
+  beforeEach(() => {
+    vi.stubEnv('SUPABASE_URL', 'https://proj.supabase.co');
+    vi.stubEnv('APP_URL', 'https://studio.test');
+  });
+
+  it('charges once and moves the plan on', async () => {
+    const { db, client } = studio(people);
+    const api = new MockTakbullApi();
+    expect(await night(client, api)).toEqual({ outcome: 'charged' });
+    expect(api.tokenCharges).toHaveLength(1);
+    expect(db.tables.billing_schedules[0]).toMatchObject({ next_billing_date: '2027-01-01', attempt_count: 0 });
+  });
+
+  for (const kind of ['read', 'save'] as const) {
+    it(`whichever ${kind} fails, on any night: never a second charge, never "it failed", and the plan ends up moved on`, async () => {
+      const all = failing(studio(people).client, 0, kind);
+      await night(all.client, new MockTakbullApi());
+      expect(all.seen.length).toBeGreaterThan(3);
+      for (let n = 1; n <= all.seen.length; n += 1) {
+        const what = `${kind} ${n} (${all.seen[n - 1]})`;
+        dunning.mockClear();
+        const { db, client } = studio(people);
+        const api = new MockTakbullApi();
+        await night(failing(client, n, kind).client, api);
+        await night(client, api);
+        await night(client, api);
+        expect(dunning, what).not.toHaveBeenCalled();
+        expect(api.tokenCharges.length, what).toBeLessThanOrEqual(1);
+        const paid = db.tables.payments.filter((p) => p.charge_type === 'renewal');
+        const moved = db.tables.billing_schedules[0].next_billing_date === '2027-01-01';
+        // Charged, but the payment couldn't be marked paid: it waits for Takbull's notice, and it is written down.
+        const waiting = paid.some((p) => p.status === 'pending') && db.tables.audit_log.some((a) => a.action === 'payment.charge_unclear');
+        expect(moved || waiting, what).toBe(true);
+      }
+    });
+  }
+
+  it('a month already paid under an earlier attempt is finished, not charged again', async () => {
+    const { db, client } = studio({
+      ...people,
+      payments: [{ id: 'pay-1', engagement_id: 'eng-1', charge_type: 'renewal', status: 'succeeded', provider: 'takbull', created_at: '2026-12-01' }],
+      takbull_orders: [{ payment_id: 'pay-1', tenant_id: TENANT, charge_key: 'renewal-eng-1-2026-12-a0', paid_for_period: '2026-12' }],
+      billing_schedules: [{ ...PLAN, attempt_count: 1, next_billing_date: '2026-12-01', next_attempt_at: null, last_error: null, status: 'active', amount_minor: null, amount_note: null }],
+    });
+    const api = new MockTakbullApi();
+    real.provider = new TakbullPaymentProvider(client as never, async () => api);
+    expect(await runBillingSchedule(client as never, { ...PLAN, attempt_count: 1 }, '2026-12', report)).toEqual({ outcome: 'skipped' });
+    expect(api.tokenCharges).toHaveLength(0);
+    expect(db.tables.billing_schedules[0]).toMatchObject({ next_billing_date: '2027-01-01', attempt_count: 0 });
+  });
+});
+
+describe('the plan made after a first payment', () => {
+  const paid = () => studio({ billing_schedules: [], audit_log: [] });
+  const params = { tenantId: TENANT, engagementId: 'eng-1' };
+  const day = new Date('2026-12-10T10:00:00Z');
+
+  it('one failure is tried again at once', async () => {
+    const { db, client } = paid();
+    await makeMonthlyPlan(failing(client, 1).client as never, params, day);
+    expect(db.tables.billing_schedules).toHaveLength(1);
+    expect(db.tables.audit_log).toHaveLength(0);
+  });
+
+  it('still failing: never throws, is written down, and the nightly run makes it once, dated from the payment', async () => {
+    const { db, client } = paid();
+    const down = { from: (t: string) => (t === 'audit_log' ? client.from(t) : (failing(client, 1).client as typeof client).from(t)) };
+    await expect(makeMonthlyPlan(down as never, params, day)).resolves.toBeUndefined();
+    expect(db.tables.billing_schedules).toHaveLength(0);
+    expect(db.tables.audit_log[0]).toMatchObject({ action: 'monthly_plan_not_made', entity_id: 'eng-1' });
+
+    db.tables.audit_log[0].created_at = day.toISOString();
+    await retryMonthlyPlans(client as never, new Date('2027-01-02T01:00:00Z'));
+    await retryMonthlyPlans(client as never, new Date('2027-01-03T01:00:00Z'));
+    expect(db.tables.billing_schedules).toHaveLength(1);
+    expect(String(db.tables.billing_schedules[0].next_billing_date)).toMatch(/^2026-12-31|^2027-01-01/);
+  });
+});
+
 describe('reads that decide money', () => {
+  it('a term price is never worked out with something missing', async () => {
+    const term = () => studio({
+      engagements: [{
+        id: 'eng-1', tenant_id: TENANT, person_id: 'p-1', offering_id: 'off-1', season_id: 's-1', created_at: '2026-12-01T10:00:00Z', status: 'pending_payment', term_price: null,
+        offering: { price_per_class_minor: 5000, early_price_per_class_minor: null, min_price_per_class_minor: null, day_of_week: 3, season_id: 's-1' },
+      }],
+      seasons: [{ id: 's-1', start_date: '2026-12-01', end_date: '2027-03-31' }],
+      tenant_term_pricing: [{ tenant_id: TENANT, upfront_discount_pct: 5, round_minor: 500, sibling_discount_pct: 10, sibling_from: 2, trial_offering_id: 'trial' }],
+      people: [{ id: 'p-1', account_id: 'acc-1' }],
+      accounts: [{ id: 'acc-1', early_price_until: null }],
+      account_members: [{ account_id: 'acc-1', person_id: 'p-1', role: 'member' }],
+      payments: [{ id: 'trial-1', tenant_id: TENANT, person_id: 'p-1', offering_id: 'trial', status: 'succeeded', total_amount_minor: 5000, paid_at: '2026-11-20' }],
+    }).client;
+    const now = new Date('2026-12-02T10:00:00Z');
+    const all = failing(term(), 0);
+    expect(await loadTermPrice(all.client as never, 'eng-1', now)).toMatchObject({ trialPaymentId: 'trial-1' });
+    expect(all.seen.length).toBeGreaterThanOrEqual(9);
+    for (let n = 1; n <= all.seen.length; n += 1) {
+      await expect(loadTermPrice(failing(term(), n).client as never, 'eng-1', now), `read ${n} (${all.seen[n - 1]})`).rejects.toBeInstanceOf(DatabaseFailedError);
+    }
+  });
+
   it('the month’s amount is never guessed', async () => {
     for (const n of [1, 2, 3]) {
       const { client } = failing(studio().client, n);
-      await expect(resolveMonthAmount(client as never, { scheduleId: PLAN.id, period: '2026-12', classPriceMinor: CLASS_PRICE })).rejects.toBeInstanceOf(ReadFailedError);
+      await expect(resolveMonthAmount(client as never, { scheduleId: PLAN.id, period: '2026-12', classPriceMinor: CLASS_PRICE })).rejects.toBeInstanceOf(DatabaseFailedError);
     }
   });
 
@@ -147,7 +264,7 @@ describe('reads that decide money', () => {
     const answer = (value: unknown) => ({ rpc: async () => value }) as never;
     const unread = await getTakbullCredentials(answer({ data: null, error: { message: 'timeout' } }), TENANT).catch((e: Error) => e);
     const none = await getTakbullCredentials(answer({ data: [], error: null }), TENANT).catch((e: Error) => e);
-    expect([isReadFailure(unread), isReadFailure(none)]).toEqual([true, false]);
+    expect([isDatabaseFailure(unread), isDatabaseFailure(none)]).toEqual([true, false]);
     expect((unread as Error).message).toBe((none as Error).message);
   });
 

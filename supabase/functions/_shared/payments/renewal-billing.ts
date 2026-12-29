@@ -14,7 +14,7 @@ import { STUDIO_CARD_COLUMNS, studioCardFacts } from "./card-offered.ts";
 
 import { renewalIdempotencyKey } from "./billing-time.ts";
 import { resolveMonthAmount } from "./month-amount.ts";
-import { isReadFailure, mustRead } from "../edge-runtime/must-read.ts";
+import { isDatabaseFailure, mustRead } from "../edge-runtime/must-read.ts";
 import { reportEdgeError } from "../monitoring.ts";
 import { currencyOf } from "../email-dist/currency.js";
 import { takbullRenewalKey } from "./providers/takbull.ts";
@@ -465,7 +465,7 @@ export async function processBillingSchedule(
   } catch (err) {
     // We couldn't read what the charge needs, so nothing was sent to the card company: not a
     // failed payment, and nothing to tell the family.
-    if (isReadFailure(err)) throw err;
+    if (isDatabaseFailure(err)) throw err;
     // This attempt was already sent (paid, or its result still unclear): not a failure.
     if (err instanceof Error && err.name === "TakbullDuplicateChargeError") {
       return { outcome: "skipped" };
