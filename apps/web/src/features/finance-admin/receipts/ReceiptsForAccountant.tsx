@@ -2,8 +2,6 @@ import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { zipSync, strToU8 } from 'fflate';
-import type { PaymentLogRow } from '@shared/schemas';
 import { localeFor } from '@shared/format';
 import { studioDate } from '@shared/studioTime';
 import { RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID, RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID } from '@shared/receiptCopies';
@@ -11,21 +9,17 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
-import { PaymentReceiptService } from '@/features/receipts/paymentReceiptService';
 import { PaymentsLogService } from '../services/paymentsLogService';
 import { fetchAllPages } from '../lib/pagedFetch';
-import { ACCOUNTANT_EXPORT_STATUSES, buildAccountantCsv } from '../lib/accountantExport';
-import { csvLanguageFromApp, csvT } from '../lib/csvLanguage';
+import { ACCOUNTANT_EXPORT_STATUSES } from '../lib/accountantExport';
 import {
-  fetchReceiptFile,
-  missingFromFile,
-  receiptFileNames,
   receiptsMonths,
   receiptsPeriodRange,
   receiptsYears,
   summariseReceipts,
   type ReceiptsPeriodMode,
 } from './receiptsDownload';
+import { ReceiptsZipResult, useReceiptsZip } from './useReceiptsZip';
 
 /**
  * True when this studio has "Receipts for your accountant" (release list). YPay studios have it
@@ -35,9 +29,6 @@ export function useReceiptsForAccountantOn(): boolean {
   const released = useIsReleased();
   return released(RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID) || released(RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID);
 }
-
-/** Files fetched at once: enough to be quick, few enough for a phone. */
-const AT_ONCE = 4;
 
 /**
  * Receipts for your accountant (owner, 24 and 26 Dec 2026). A month or a year, last month filled

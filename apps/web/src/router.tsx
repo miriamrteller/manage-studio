@@ -98,6 +98,7 @@ const PersonPage = lazy(() => import("./pages/PersonPage"));
 const ClassCardsSettingsPage = lazy(() => import("./pages/ClassCardsSettingsPage"));
 const HealthFundAppsPage = lazy(() => import("./pages/HealthFundAppsPage"));
 const ClassDiscountsPage = lazy(() => import("./pages/ClassDiscountsPage"));
+const ReceiptsPage = lazy(() => import("./pages/ReceiptsPage"));
 const GetLeadsPage = lazy(() => import("./pages/GetLeadsPage"));
 const AdminQuotesPage = lazy(() => import("./pages/AdminQuotesPage"));
 const AdminQuoteEditorPage = lazy(() => import("./pages/AdminQuoteEditorPage"));
@@ -299,6 +300,7 @@ const routes: RouteObject[] = [
           { path: "admin/finance", element: <AdminRoute><FinanceHubPage /></AdminRoute> },
           { path: "admin/finance/owed", element: <AdminRoute><OwedPage /></AdminRoute> },
           { path: "admin/finance/payments", element: <AdminRoute><PaymentsLogPage /></AdminRoute> },
+          { path: "admin/finance/receipts", element: <AdminRoute><ReceiptsPage /></AdminRoute> },
           { path: "admin/finance/discounts", element: <AdminRoute><ClassDiscountsPage /></AdminRoute> },
           { path: "admin/finance/expenses", element: <AdminRoute><ExpensesPage /></AdminRoute> },
           { path: "admin/finance/expenses/categories", element: <AdminRoute><ExpenseCategoriesPage /></AdminRoute> },

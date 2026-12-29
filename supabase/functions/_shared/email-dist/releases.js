@@ -192,6 +192,10 @@ export const RELEASES = [
     // per language, letting an unpaid time go, free codes, codes for one email, and money back when
     // a client cancels in time. Everything starts empty or off, so nothing studios rely on changes.
     { id: 'booking_more', liveOn: '2026-12-31' },
+    // Receipts (owner, 29 Dec 2026, choice B): a Finance tab with every receipt made. Search by name,
+    // dates, sent or not, receipt or refund; open one; download what the list shows or what is
+    // ticked. Nothing studios rely on changes: a new tab, every other page stays.
+    { id: 'receipts_page', liveOn: '2026-12-29', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

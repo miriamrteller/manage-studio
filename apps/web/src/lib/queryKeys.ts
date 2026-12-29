@@ -140,6 +140,7 @@ export const queryKeys = {
   emailEveryReceipt: key('email-every-receipt'),
   studioReceiptAddresses: key('studio-receipt-addresses'),
   receiptsForAccountant: key('receipts-for-accountant'),
+  receiptsPage: key('receipts-page'),
   paymentScreenshotsToMatch: key('payment-screenshots-to-match'),
   paymentsLog: key('payments-log'),
   paymentsPayerSearch: key('payments-payer-search'),

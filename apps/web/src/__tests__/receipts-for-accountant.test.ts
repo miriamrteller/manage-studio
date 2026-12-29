@@ -215,8 +215,12 @@ describe('a receipt that fails to download is never left out silently (29 Dec 20
     expect(lines[2]).toContain('Missing: download again');
     expect(lines[3].endsWith(',')).toBe(true);
     // The screen says it too, with Try again.
-    const box = read('apps/web/src/features/finance-admin/receipts/ReceiptsForAccountant.tsx');
-    expect(box).toMatch(/done\.missing\.length > 0[\s\S]{0,600}k\('try_again'\)/);
+    // Shown by the one result box that every receipts download uses.
+    const result = read('apps/web/src/features/finance-admin/receipts/useReceiptsZip.tsx');
+    expect(result).toMatch(/done\.missing\.length > 0[\s\S]{0,600}k\('try_again'\)/);
+    for (const page of ['ReceiptsForAccountant.tsx', 'ReceiptsPage.tsx']) {
+      expect(read(`apps/web/src/features/finance-admin/receipts/${page}`)).toContain('<ReceiptsZipResult');
+    }
   });
 
   it('the plain accountant export keeps its columns', async () => {

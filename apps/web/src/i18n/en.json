@@ -2841,7 +2841,8 @@
       "settings_overview": "Everything you can set, in five groups.",
       "settings_plan": "Your OpalSwift plan: when your trial ends, what you pay and when.",
       "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them.",
-      "import_page": "Bring in clients and payments from any spreadsheet, in one place."
+      "import_page": "Bring in clients and payments from any spreadsheet, in one place.",
+      "receipts": "Every receipt you have made: find, open and download them."
     },
     "messages": "Messages"
   },
@@ -4501,6 +4502,42 @@
       "goes_to": "As soon as a receipt is made, a copy goes to:",
       "off": "Off. Receipts aren't emailed to you, and you can open them in Finance any time.",
       "change": "Change the address"
+    },
+    "receipts_page": {
+      "title": "Receipts",
+      "intro": "Every receipt you have made. Find, open and download them.",
+      "show": "Which receipts",
+      "all": "All receipts",
+      "to_make": "To make",
+      "search": "Search by name or number",
+      "dates": "Dates",
+      "own_dates": "Your own dates",
+      "from": "From",
+      "to": "To",
+      "sent_or_not": "Sent or not",
+      "any": "All",
+      "sent": "Sent",
+      "not_sent": "Not sent",
+      "kind": "Receipt or refund",
+      "kind_receipt": "Receipts",
+      "kind_refund": "Refunds",
+      "load_failed": "We couldn’t load your receipts. Could you try again?",
+      "none_in_period": "No receipts in these dates.",
+      "none_match": "No receipts match. Could you try other words or filters?",
+      "tick_all": "Tick all {{count}}",
+      "untick_all": "Untick all",
+      "tick_one": "Tick receipt {{number}}",
+      "no_copy": "No copy yet",
+      "open": "Open",
+      "open_failed": "We couldn’t open this receipt. Could you try again?",
+      "cant_go_in_one": "1 can’t go in: it was made with the card payment, and we have no copy yet.",
+      "cant_go_in_other": "{{count}} can’t go in: they were made with the card payment, and we have no copy yet.",
+      "still_to_make_one": "1 payment still needs a receipt.",
+      "still_to_make_other": "{{count}} payments still need a receipt.",
+      "download_one": "Download 1 receipt",
+      "download_other": "Download {{count}} receipts",
+      "download_shown_hint": "Everything the list shows, in one file with the list of them.",
+      "download_ticked_hint": "Only the ticked ones, in one file with the list of them."
     }
   },
   "enrolment": {
@@ -7956,6 +7993,10 @@
       "receipts_tab": {
         "title": "Receipts in one tab, with a comment you can change",
         "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
+      },
+      "receipts_page": {
+        "title": "Receipts, all in one tab",
+        "body": "Finance › Receipts lists every receipt you made. Search by name, choose dates or sent and not sent, then download just those in one file."
       }
     }
   },
