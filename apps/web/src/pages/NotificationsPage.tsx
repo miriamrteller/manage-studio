@@ -29,7 +29,7 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4">
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">{t('pages.notifications.title')}</h1>
         <p className="text-gray-600">{t('pages.notifications.description')}</p>

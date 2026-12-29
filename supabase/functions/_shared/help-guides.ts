@@ -60,6 +60,9 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "Open the %project%. Payments shows what is paid and what is still owed.",
         "To ask for money, press Add payment request, choose a deposit and balance or a single amount, then send the pay link.",
         "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
+        "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt on the payment, check the comment, then press Make the receipt.",
+        "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
+        "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings.",
         "Gave money back? Press Record refund on the payment, after you have refunded the client."
       ]
     },
@@ -216,7 +219,10 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "Open Finance, then Payments received.",
         "Press Record a payment.",
         "Choose who paid and what it's for. The amount is filled in from the price; change it if a different amount was paid.",
-        "Choose the method (cash or bank transfer) and press Record payment."
+        "Choose the method (cash or bank transfer) and press Record payment.",
+        "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt, check the comment, then press Make the receipt.",
+        "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
+        "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings."
       ]
     },
     "class_discounts": {
@@ -409,6 +415,9 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "פותחים את %the_project%. בתשלומים רואים מה שולם ומה עוד פתוח.",
         "כדי לבקש כסף לוחצים על הוספת בקשת תשלום, בוחרים מקדמה ויתרה או סכום אחד, ושולחים את הקישור לתשלום.",
         "שילמו במזומן או בהעברה בנקאית? לוחצים על רישום תשלום ליד הבקשה. הסכום כבר ממולא, ואפשר לשנות אותו אם שולם סכום אחר.",
+        "הקבלה מחכה לכם, אלא אם בהגדרות קבלות בחרתם להפיק אותה מיד. לוחצים על הפקת קבלה ליד התשלום, בודקים את ההערה ולוחצים על להפיק את הקבלה.",
+        "אחרי שהקבלה הופקה, לוחצים על שליחת קבלה כדי לשלוח אותה במייל, או על וואטסאפ כדי לפתוח הודעה מוכנה איתה.",
+        "בכספים › הגדרות קבלות בוחרים מתי מפיקים קבלות, מי מקבל אותן ומה כתוב בהערה שלהן.",
         "החזרתם כסף? אחרי ההחזר ללקוח לוחצים על רישום החזר ליד התשלום."
       ]
     },
@@ -565,7 +574,10 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "פתחו את כספים ואז את תשלומים שהתקבלו.",
         "לחצו על רישום תשלום.",
         "בחרו מי שילם ועבור מה. הסכום ממולא לפי המחיר; שנו אותו אם שולם סכום אחר.",
-        "בחרו את אמצעי התשלום (מזומן או העברה בנקאית) ולחצו על רישום תשלום."
+        "בחרו את אמצעי התשלום (מזומן או העברה בנקאית) ולחצו על רישום תשלום.",
+        "הקבלה מחכה לכם, אלא אם בהגדרות קבלות בחרתם להפיק אותה מיד. לחצו על הפקת קבלה, בדקו את ההערה ולחצו על להפיק את הקבלה.",
+        "אחרי שהקבלה הופקה, לחצו על שליחת קבלה כדי לשלוח אותה במייל, או על וואטסאפ כדי לפתוח הודעה מוכנה איתה.",
+        "בכספים › הגדרות קבלות בוחרים מתי מפיקים קבלות, מי מקבל אותן ומה כתוב בהערה שלהן."
       ]
     },
     "class_discounts": {
