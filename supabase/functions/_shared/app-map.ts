@@ -2148,7 +2148,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Showing … of …",
      "Select all recipients",
      "Family",
-     "Services"
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -2162,7 +2162,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בחירת כל הנמענים",
      "משפחה",
      "שיעורים",
-     "שירותים"
+     "הוזמן"
     ]
    },
    {
@@ -6120,7 +6120,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Select all recipients",
      "Family",
      "Classes",
-     "Services"
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -6134,7 +6134,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בחירת כל הנמענים",
      "משפחה",
      "שיעורים",
-     "שירותים"
+     "הוזמן"
     ]
    },
    {
@@ -8878,7 +8878,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search by name or email.",
      "No one in this list matches your search.",
      "Select all recipients",
-     "Services"
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -8890,7 +8890,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אף אחד ברשימה לא תואם את החיפוש.",
      "בחירת כל הנמענים",
      "שיעורים",
-     "שירותים"
+     "הוזמן"
     ]
    },
    {
@@ -9255,7 +9255,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Select all recipients",
      "Family",
      "Classes",
-     "Services"
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -9268,7 +9268,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בחירת כל הנמענים",
      "משפחה",
      "שיעורים",
-     "שירותים"
+     "הוזמן"
     ]
    },
    {
@@ -9516,7 +9516,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Select all recipients",
      "Family",
      "Classes",
-     "Services"
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -9530,7 +9530,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בחירת כל הנמענים",
      "משפחה",
      "שיעורים",
-     "שירותים"
+     "הוזמן"
     ]
    },
    {
@@ -19238,7 +19238,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "e.g. birthday party, trial class": "e.g. wedding, family portrait session",
    "e.g. what they asked about": "e.g. wedding, family portrait session",
    "Family": "Client",
-   "Services": "%Projects%",
    "Search by family name, contact name, or email": "Search by client name, contact name, or email",
    "No active season — outstanding enrolments are not shown.": "No active period — outstanding bookings are not shown.",
    "Outstanding enrolments": "Outstanding bookings",
@@ -19347,7 +19346,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "למשל יום הולדת, שיעור ניסיון": "למשל חתונה, צילומי משפחה",
    "למשל על מה שאלו": "למשל חתונה, צילומי משפחה",
    "משפחה": "לקוח",
-   "שירותים": "%Projects%",
    "חיפוש לפי שם משפחה, איש קשר או אימייל": "חיפוש לפי שם לקוח, איש קשר או אימייל",
    "אין עונה פעילה, ולכן הרשמות שממתינות לתשלום לא מוצגות.": "אין תקופה פעילה — הזמנות ממתינות לתשלום לא מוצגות.",
    "הרשמות ממתינות לתשלום": "הזמנות ממתינות לתשלום",

@@ -1385,7 +1385,7 @@
       "family_column": "Family",
       "classes_column": "Classes",
       "recipient_list_search_id_rejected": "Search by name or email.",
-      "classes_column_general": "Services"
+      "classes_column_general": "Booked"
     },
     "students": {
       "title": "Students",
