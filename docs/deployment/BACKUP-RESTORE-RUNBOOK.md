@@ -16,7 +16,7 @@ restore once after setup, and again before the first real tenant.**
   `predeploy/<time>_<sha>…` taken by deploy-prod right before every prod
   deploy (no lifecycle rule — add `predeploy/` 400 days in the dashboard if
   wanted). Both made by `scripts/ci/backup-prod-to-r2.sh`. Since 2026-11-01
-  the tarball also holds `migrations.csv` (see §Migration history)
+  the tarball also holds `migrations.csv`
   (the manifest is plaintext: date, main SHA, migration count, checksums —
   it ties every dump to the exact app version that produced it)
 - Encryption: gpg to the `OpalSwift DB Backups v2` key
@@ -75,64 +75,76 @@ restore once after setup, and again before the first real tenant.**
 6. **Test**: Actions → backup-prod → Run workflow. Green run + an object in
    the bucket, then rehearse §Full restore below.
 
-Until secrets exist the job exits early with a notice (never a red X), so
-merging this before R2 is enabled is safe.
+If a secret is missing, the job fails: a run that copies nothing is never green.
 
 ## Full restore
 
-1. Download the newest `nightly/...tar.gz.gpg` (+ manifest) from R2.
+1. Download the newest `predeploy/…` or `nightly/…tar.gz.gpg` (+ manifest) from R2.
 2. Decrypt and unpack (import the private key from the password manager first):
    ```bash
    gpg --import backup-private-key.asc
-   gpg -d backup.tar.gz.gpg | tar xz   # → schema.sql, data.sql, manifest.json
+   mkdir restore && gpg -d backup.tar.gz.gpg | tar xz -C restore
    ```
-3. Create a fresh Supabase project (or use the damaged one after a reset).
+3. Create a fresh Supabase project. The restore refuses one that already has tables.
 4. Check out the repo at `main_sha` from the manifest — that guarantees the
    Edge Functions and app match the schema you are restoring.
-5. Apply, via the session pooler URL of the target project:
+5. Restore, via the session pooler URL of the target project:
    ```bash
-   psql "$TARGET_DB_URL" -v ON_ERROR_STOP=1 -f schema.sql
-   psql "$TARGET_DB_URL" -v ON_ERROR_STOP=1 -f data.sql
+   scripts/restore/restore.sh restore "$TARGET_DB_URL"
    ```
-5b. Restore the migration history (§Migration history) — otherwise the next
-   `supabase db push` tries to re-run every migration.
-6. Re-point/redeploy: `supabase link` to the target ref, deploy functions,
-   re-run Phase C secrets if the ref changed, update DNS-facing config
-   (`VITE_SUPABASE_URL` needs a frontend rebuild if the ref changed).
-7. `pnpm verify:prod` against the restored project.
+   It puts everything back in one go (all or nothing), then compares every policy,
+   trigger, privilege, column and index with the list made at backup time and names
+   whatever differs. "Same as when the backup was made" is the line to wait for.
+6. If the project ref changed: set `supabase_functions_url` in
+   `private.platform_config` to the new project **before step 9**, re-run Phase C
+   secrets, and rebuild the frontend with the new `VITE_SUPABASE_URL`.
+7. `supabase link` to the target ref, deploy the functions, and set what lives in the
+   dashboard and not in the database: Auth hooks, redirect addresses, sign-in providers.
+8. Put the stored files back (§Restore files), then `pnpm verify:prod` against the project.
+9. **Last, start the timers.** They send reminders and take monthly payments from the
+   moment they exist, so the restore leaves them out. Only on the project that takes
+   over, and only once the old one is off:
+   ```bash
+   psql "$TARGET_DB_URL" -v ON_ERROR_STOP=1 -f restore/cron.sql
+   ```
 
-## Migration history
+What is in a backup: `schema.sql`, `data.sql` (sign-in accounts and the list of stored
+files included), `migrations.csv`, `custom.sql` (our policies and triggers on Supabase's
+own `auth` and `storage` tables), `cron.sql` (timers), `structure.txt` (the list step 5
+compares with) and `manifest.json`. Not in it: the stored files (§Files), Edge Function
+secrets and dashboard settings.
 
-`supabase db dump` does **not** include `supabase_migrations.schema_migrations`
-(found 2026-11-01). Without it a restored project looks unmigrated, and the
-next `db push` (by hand or by deploy-prod) re-runs every migration over the
-existing tables. After step 5:
+### Older backups (before 30 December 2026)
 
-```bash
-psql "$TARGET_DB_URL" -c "CREATE SCHEMA IF NOT EXISTS supabase_migrations" \
-  -c "CREATE TABLE IF NOT EXISTS supabase_migrations.schema_migrations (version text PRIMARY KEY, statements text[], name text)" \
-  -c "\copy supabase_migrations.schema_migrations (version, name) FROM 'migrations.csv' CSV HEADER"
-```
-
-Backups from before 2026-11-01 have no `migrations.csv`: the history is the
+They have no `custom.sql`, `cron.sql` or `structure.txt`, and their `data.sql` stops at
+`storage.buckets_vectors`. Delete the `COPY "storage"."buckets_vectors"` and
+`COPY "storage"."vector_indexes"` blocks from `data.sql` first. After the restore, take
+the missing policies, triggers and timers from a local replay of the migrations at
+`main_sha`: `supabase start`, then `scripts/ci/backup-dump.sh` against it gives all three
+files. Backups from before 2026-11-01 also have no `migrations.csv`: the history is the
 first `manifest.migrations` files in `supabase/migrations` at `manifest.main_sha`.
-Mark them with `supabase migration repair --status applied <version> …` against
-the target, then `supabase migration list` must show local = remote.
 
 ## Restore rehearsal (local, no hosted project)
 
 ```bash
 gpg --import backup-private-key.asc          # from the password manager
-scripts/restore-rehearsal.sh <backup.tar.gz.gpg>
+pnpm exec bash scripts/restore-rehearsal.sh <backup.tar.gz.gpg>
 ```
 
-Decrypts, checks the manifest checksums, restores schema + data + migration
-history into a throwaway local Supabase Postgres container, compares the
-migration count with the manifest and prints row counts. Deletes everything on
-exit. **2026-11-01:** run end-to-end on a backup made by the pipeline script
-(real `supabase db dump`, throwaway gpg key, from a local replay of all
-migrations): passed. This is what surfaced the missing migration history.
-Repeat with a real R2 backup and the real key before the first paying tenant.
+Decrypts, checks the manifest checksums, restores into a throwaway local Supabase
+project with the steps above, and prints the counts. Deletes everything on exit.
+
+CI runs the same rehearsal on made-up data for every database or pipeline change
+(`local-stack` job): it backs up the replayed migrations and demo studio with the real
+backup script, restores into an empty project and compares structure and rows.
+
+A real backup needs the real key, so only the owner can rehearse one:
+
+| Date | What | Result |
+| --- | --- | --- |
+| 2026-08-20 | Real backup from R2, real key: decrypted, checksums matched | Passed |
+| 2026-11-01 | Pipeline-made backup of made-up data | Passed |
+| 2026-12-29 | Made-up data, all 271 migrations, new restore script | Passed |
 
 ## Per-tenant restore (one client's data damaged, others fine)
 
@@ -216,7 +228,7 @@ one issue labelled `backup-failed`. Close it once a night runs green.
 5. **Test**: Actions → backup-prod → Run workflow. The `files` job summary shows
    the object count. Then restore one file (below) to prove the password works.
 
-Until the secrets exist the job skips with a notice (never a red X).
+Until the secrets exist the job fails every night: a run that copies nothing is never green.
 
 ### Restore files
 

@@ -15,15 +15,10 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 
-supabase db dump --db-url "$DB_URL" -f schema.sql
-supabase db dump --db-url "$DB_URL" --data-only --use-copy -f data.sql
-test -s schema.sql && test -s data.sql
-# `supabase db dump` leaves out supabase_migrations (CLI-managed). Without the
-# history a restored project looks unmigrated and the next `db push` would
-# re-run every migration over existing tables. Keep it beside the dump.
-psql "$DB_URL" -v ON_ERROR_STOP=1 -c \
-  "\\copy (SELECT version, name FROM supabase_migrations.schema_migrations ORDER BY version) TO 'migrations.csv' CSV HEADER"
-test -s migrations.csv
+# Exit 3 means the dump itself is complete but its policies, timers or structure list
+# are not. Keep what there is, then say so at the end.
+partial=0
+bash "$root/scripts/ci/backup-dump.sh" || { [ $? -eq 3 ] && partial=1 || exit 1; }
 
 MIGRATIONS=$(psql "$DB_URL" -tAc "SELECT count(*) FROM supabase_migrations.schema_migrations")
 STAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -38,9 +33,11 @@ jq -n \
 cat manifest.json
 
 gpg --batch --import "$root/.github/backup-encryption-public-key.asc"
-tar czf backup.tar.gz schema.sql data.sql migrations.csv manifest.json
+files=(schema.sql data.sql migrations.csv manifest.json)
+for f in custom.sql cron.sql structure.txt; do [ ! -s "$f" ] || files+=("$f"); done
+tar czf backup.tar.gz "${files[@]}"
 gpg --batch --yes --trust-model always -r "$GPG_RECIPIENT" -o backup.tar.gz.gpg -e backup.tar.gz
-shred -u schema.sql data.sql migrations.csv backup.tar.gz
+shred -u ./*.sql ./*.csv ./*.txt backup.tar.gz
 
 ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
 DAY=$(date -u +%F)
@@ -56,4 +53,9 @@ if [[ "$PREFIX" == nightly && "$(date -u +%d)" == "01" ]]; then
 fi
 echo "Uploaded ${KEY}.tar.gz.gpg"
 [[ -n "${GITHUB_OUTPUT:-}" ]] && echo "key=${KEY}" >> "$GITHUB_OUTPUT"
+# A release goes on with the complete dump; the nightly run goes red so it gets fixed.
+if [ "$partial" = 1 ] && [ "$PREFIX" = nightly ]; then
+  echo "::error::Backup uploaded, but without its policies, timers or structure list."
+  exit 1
+fi
 exit 0
