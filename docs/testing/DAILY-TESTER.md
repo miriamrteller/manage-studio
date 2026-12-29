@@ -64,6 +64,9 @@ For every screenshot:
   text on top of a picture, text that is too small.
 - Is anything cut off, squeezed, overlapping or off the screen on a phone?
   Tables that need sideways scrolling to see the main button.
+- Measure it, don't only look: on every screen, and after every panel or form
+  opens, check that no button or tab has words wider than itself (the Diary
+  Move times, 29 Dec 2026). A side panel on a desktop is as narrow as a phone.
 - Is there one clear main button, and does it look like the other main
   buttons in the app?
 - Hebrew: does the page read right to left, with arrows, icons and number
