@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
-import { FilterMultiSelect, type FilterOption } from '@/components/shared/table';
+import { PhoneList, FilterMultiSelect, type FilterOption } from '@/components/shared/table';
 import { useTenant } from '@/hooks/useTenant';
 import { useExpenses, useExpenseCategories } from '../hooks/useExpenses';
 import { ExpenseForm } from './ExpenseForm';
@@ -171,16 +171,16 @@ export function ExpensesList() {
 
       {expenses.length > 0 && (
         <>
-          <div className="card overflow-x-auto">
+          <PhoneList>
             <table className="w-full text-sm" aria-label={t('finance.expenses.table_label')}>
               <thead>
                 <tr>
                   <th className="px-3 py-2 text-start">{t('finance.expenses.col_date')}</th>
-                  <th className="px-3 py-2 text-start">{t('finance.expenses.col_category')}</th>
+                  <th data-phone="title" className="px-3 py-2 text-start">{t('finance.expenses.col_category')}</th>
                   <th className="px-3 py-2 text-start">{t('finance.expenses.col_description')}</th>
                   <th className="px-3 py-2 text-start">{t('finance.expenses.col_total')}</th>
                   {receiptPhotos && <th className="px-3 py-2 text-start">{t('finance.expenses.col_vat')}</th>}
-                  <th className="px-3 py-2 text-start">{t('common.actions')}</th>
+                  <th data-phone="actions" className="px-3 py-2 text-start">{t('common.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -215,7 +215,7 @@ export function ExpensesList() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </PhoneList>
           <div className="flex gap-2">
             <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
               {t('common.previous')}

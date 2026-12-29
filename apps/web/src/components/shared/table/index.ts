@@ -1,3 +1,4 @@
+export { PhoneList } from './PhoneList';
 export { SortableHeader } from './SortableHeader';
 export { FilterSelect } from './FilterSelect';
 export { FilterMultiSelect, type FilterOption } from './FilterMultiSelect';

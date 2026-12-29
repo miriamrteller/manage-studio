@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { Button } from '@/components/ui/button';
@@ -318,7 +319,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">{t('finance.import.columns_title')}</h2>
             <p className="text-sm text-gray-600">{t('finance.import.columns_hint')}</p>
-            <div className="card overflow-x-auto">
+            <PhoneList>
               <table className="w-full text-sm">
                 <thead>
                   <tr>
@@ -354,7 +355,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </PhoneList>
           </section>
 
           {sheetKind === 'mixed' && kindValues.length > 0 && (
