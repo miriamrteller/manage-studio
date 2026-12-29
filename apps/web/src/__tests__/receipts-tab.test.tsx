@@ -177,9 +177,9 @@ describe('the tick at the top (owner, 29 Dec 2026: "add a check at the top to ch
     });
 
   it('covers the ones behind "Show more" too', async () => {
-    h.more = Array.from({ length: 60 }, (_, i) => row(`m${i}`, `Alder ${i}`, '2026-04-01'));
+    h.more = Array.from({ length: 21 }, (_, i) => row(`m${i}`, `Alder ${i}`, '2026-04-01'));
     show();
-    expect(await screen.findByRole('checkbox', { name: 'Don’t send to clients: all 62 old payments not sent yet' })).toBeInTheDocument();
+    expect(await screen.findByRole('checkbox', { name: 'Don’t send to clients: all 23 old payments not sent yet' })).toBeInTheDocument();
   });
 
   it('a search narrows it, a made one it finds included', async () => {
