@@ -158,6 +158,7 @@ export async function prepareEnrolmentCheckout(
     tenantId,
     tokenEmail,
     useRecentEvidenceFallback,
+    language: body.mode === "existing_engagement" ? body.language ?? null : null,
   });
   if (!contextResult.ok) return contextResult;
 

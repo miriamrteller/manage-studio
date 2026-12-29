@@ -1,5 +1,6 @@
 import { wordIdFor } from '@shared/config/studio-words';
 import { realLoginEmail } from '@shared/studioLogin';
+import { forgetPrivateCode, rememberedPrivateCode } from '@/features/self-serve/privateOfferCode';
 import { StudioWordField } from '@/features/settings/components/StudioWordField';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { useEffect, useRef, useState } from 'react';
@@ -245,16 +246,19 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       // The owner is the signed-in account: no owner email is sent.
       const request: Partial<ReturnType<typeof toSetupRequest>> = toSetupRequest(form);
       delete request.ownerEmail;
+      const offerCode = rememberedPrivateCode();
       return createSelfServeStudio({
         ...(request as Omit<ReturnType<typeof toSetupRequest>, 'ownerEmail'>),
         termsVersion: await platformTermsVersion(),
         termsLanguage: languageOf(i18n.language),
         signupFrom: signupFromTag(search),
+        ...(offerCode ? { offerCode } : {}),
         ...(captchaToken ? { captchaToken } : checkUnavailable ? { checkUnavailable: true } : {}),
       });
     },
     onSuccess: async (result) => {
       clearSignupFrom();
+      forgetPrivateCode();
       kept.done();
       // Never blocks: if the logo can't be saved now, it can be added in Settings → Branding.
       if (logoFile) {

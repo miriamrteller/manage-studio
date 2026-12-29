@@ -176,6 +176,11 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
     separateLogins: separateStudioSignupOnServer(Deno.env.get("SUPABASE_URL")),
     privateEmails: parsePrivateEmails(Deno.env.get("SELF_SERVE_PRIVATE_EMAILS")),
     verifyCaptcha: secret ? (token) => verifyTurnstile(secret, token, ip) : null,
+    async claimOffer(tenantId, code) {
+      const { data, error } = await service.rpc("claim_private_offer_for", { p_tenant_id: tenantId, p_code: code });
+      if (error) throw new Error(error.message);
+      return data === "ok";
+    },
     addTrialLead: (lead) => addTrialLead(service, lead),
     async createStudio(userId, input, trial) {
       const { data, error } = await service.rpc("create_self_serve_studio", {
