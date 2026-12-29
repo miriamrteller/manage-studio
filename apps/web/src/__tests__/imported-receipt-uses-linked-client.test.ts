@@ -14,6 +14,6 @@ describe('Send receipt uses the client the row is linked to', () => {
     expect(src.indexOf('row.person_id')).toBeLessThan(src.indexOf('.ilike("email"'));
   });
   it('keeps the row linked to the client its receipt went to', () => {
-    expect(src).toMatch(/update\(\{ payment_id: paymentId, payer_email: params\.email, person_id: personId/);
+    expect(src).toMatch(/update\(\{ payment_id: paymentId, payer_email: params\.email \?\? row\.payer_email, person_id: personId/);
   });
 });

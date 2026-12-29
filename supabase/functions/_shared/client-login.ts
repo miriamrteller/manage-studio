@@ -21,6 +21,7 @@
 import { REAL_EMAIL_METADATA_KEY, studioLoginKey, studioSignInAuthEmail } from "./email-dist/studioLogin.js";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { inviteTokenHash, newInviteToken } from "./lead-form-invite.ts";
+import { signInIsOffFor } from "./no-receipts.ts";
 
 /** Sign-in links in booking emails work for 3 days, like the photo shop link. */
 export const SIGN_IN_LINK_DAYS = 3;
@@ -30,7 +31,7 @@ export const STAFF_ROLES = ["tenant_admin", "super_admin", "staff"];
 
 export type EnsureClientLoginResult =
   | { ok: true; userId: string; created: boolean }
-  | { ok: false; reason: "no_email" | "no_studio" | "not_a_client_login" | "failed" };
+  | { ok: false; reason: "no_email" | "no_studio" | "not_a_client_login" | "sign_in_off" | "failed" };
 
 export function normaliseEmail(value: unknown): string {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
@@ -67,6 +68,13 @@ export async function ensureClientLogin(
 ): Promise<EnsureClientLoginResult> {
   const email = normaliseEmail(params.email);
   if (!email || !email.includes("@")) return { ok: false, reason: "no_email" };
+
+  // The studio ticked "No receipts or sign-in" for this client: no login is made or used.
+  try {
+    if (await signInIsOffFor(service, { tenantId: params.tenantId, email })) return { ok: false, reason: "sign_in_off" };
+  } catch {
+    return { ok: false, reason: "failed" };
+  }
 
   const { data: tenant } = await service
     .from("tenants")
@@ -302,6 +310,11 @@ export async function openClientSignInLink(
     .maybeSingle();
   const row = profile as (ProfileRow & { email: string | null }) | null;
   if (!row?.email || pickClientProfile([row], link.tenant_id as string).kind !== "existing") {
+    return { ok: false, code: "sign_in" };
+  }
+
+  // Ticked "No receipts or sign-in" since the link was sent: it no longer opens anything.
+  if (await signInIsOffFor(service, { tenantId: link.tenant_id as string, email: row.email }).catch(() => true)) {
     return { ok: false, code: "sign_in" };
   }
 
