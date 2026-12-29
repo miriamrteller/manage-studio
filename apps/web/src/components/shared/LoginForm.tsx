@@ -208,7 +208,7 @@ export function LoginForm({
       )}
 
       <Tabs value={authMode} onValueChange={(mode) => handleAuthModeChange(mode as AuthMode)}>
-        <TabsList className="mb-6">
+        <TabsList className="mb-6" sticky={false}>
           <TabsTrigger value="password" aria-controls="password-panel">
             {t('pages.login.password_tab')}
           </TabsTrigger>

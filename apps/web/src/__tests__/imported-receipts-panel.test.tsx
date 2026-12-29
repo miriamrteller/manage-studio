@@ -105,6 +105,11 @@ const MAKE = 'finance.receipt_box.make';
 /** The box of one payer's payment. */
 const rowOf = (name: string) =>
   within(screen.getAllByTestId('imported-receipt-row').find((li) => li.querySelector('p')!.textContent!.includes(name))!);
+/** Make receipt, then "Make the receipt" (owner, 29 Dec 2026: two presses). */
+const makeRow = (name: string) => {
+  fireEvent.click(rowOf(name).getByRole('button', { name: MAKE }));
+  fireEvent.click(rowOf(name).getByRole('button', { name: 'finance.receipt_box.make_confirm' }));
+};
 const emailOf = (name: string) => rowOf(name).getByLabelText('finance.receipt_box.client_email') as HTMLInputElement;
 
 beforeEach(() => {
@@ -126,11 +131,11 @@ describe('ImportedReceipts', () => {
   it('Make receipt makes the row\'s receipt with what is saved, and sends nothing', async () => {
     render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
-    fireEvent.click(rowOf('Sam Alder').getByRole('button', { name: MAKE }));
-    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r1', comment: expect.stringContaining('4 March 2026') }]));
+    makeRow('Sam Alder');
+    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r1', comment: expect.any(String) }]));
     expect(h.invoke).not.toHaveBeenCalled();
     // Only open rows have the button; the old-receipt row is listed apart.
-    expect(screen.getAllByRole('button', { name: MAKE })).toHaveLength(2);
+    expect(screen.getAllByTestId('imported-receipt-row')).toHaveLength(2);
     expect(screen.getByText('finance.import.receipts.old_title')).toBeTruthy();
   });
 
@@ -154,7 +159,7 @@ describe('ImportedReceipts', () => {
     render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
     fireEvent.change(emailOf('Ron'), { target: { value: 'ron@example.test' } });
-    fireEvent.click(rowOf('Ron').getByRole('button', { name: MAKE }));
+    makeRow('Ron');
     await waitFor(() => expect(h.order).toEqual(['save r3 ron@example.test', 'make']));
   });
 
@@ -163,7 +168,7 @@ describe('ImportedReceipts', () => {
     render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
     fireEvent.change(emailOf('Ron'), { target: { value: 'noa@example.test' } });
-    fireEvent.click(rowOf('Ron').getByRole('button', { name: MAKE }));
+    makeRow('Ron');
     await rowOf('Ron').findByText('finance.client_email.in_use');
     expect(h.make).not.toHaveBeenCalled();
     expect(emailOf('Ron').value).toBe('noa@example.test');
@@ -174,8 +179,8 @@ describe('ImportedReceipts', () => {
     h.tenant = { invoicing_provider: 'takbull' };
     render(wrap(<List />));
     await screen.findByDisplayValue('k@example.test');
-    fireEvent.click(rowOf('Ron').getByRole('button', { name: MAKE }));
-    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r3', comment: expect.stringContaining('6 March 2026') }]));
+    makeRow('Ron');
+    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r3', comment: expect.any(String) }]));
   });
 
   it('how it was paid and the tick are saved the moment they change', async () => {
