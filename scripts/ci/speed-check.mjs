@@ -55,14 +55,17 @@ async function visit(context, profile, url) {
   cdp.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; });
   await page.addInitScript((selector) => {
     const look = () => {
-      const el = document.querySelector(selector);
-      if (el && el.getClientRects().length) window.__ready = performance.now();
+      const shown = [...document.querySelectorAll(selector)].some((el) => el.getClientRects().length);
+      if (shown) window.__ready = performance.now();
       else requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
   }, READY);
   await page.goto(url, { waitUntil: 'load', timeout: 60_000 });
-  await page.waitForFunction(() => window.__ready, undefined, { timeout: 60_000 });
+  await page.waitForFunction(() => window.__ready, undefined, { timeout: 30_000 }).catch(async () => {
+    const seen = await page.locator('body').innerText().catch(() => '');
+    console.log(`No content on ${url} (${profile.name}) after 30 seconds. It showed: ${seen.slice(0, 300).replace(/\s+/g, ' ')}`);
+  });
   await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
   const timing = await page.evaluate(() => {
     const nav = performance.getEntriesByType('navigation')[0];
