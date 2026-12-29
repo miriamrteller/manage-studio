@@ -3,25 +3,29 @@
   "name": "opalswift-app",
   "compatibility_date": "2026-07-21",
 
-  // Vite build output. `not_found_handling` serves index.html for unmatched paths so
-  // client-side routes (/login, /admin/...) survive a hard refresh.
-  // The Worker (worker/index.ts) puts a studio's own icon into the HTML and answers /favicon.ico
-  // for a studio host; every other request passes straight through to the assets. It needs
+  // Vite build output. A file that exists is served straight from the assets; anything else runs the
+  // Worker (worker/index.ts), which answers with the app's page so client-side routes (/login,
+  // /admin/...) survive a hard refresh, and with a plain "not found" for a built file that is gone.
+  // On a studio's host it also puts the studio's icon, name and details into the page. It needs
   // SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and APP_ROOT_DOMAIN: the deploy step passes the same
-  // public values the browser bundle uses (.github/actions/web-release). Without them it does nothing.
+  // public values the browser bundle uses (.github/actions/web-release). Without them it sends the
+  // plain page.
   "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    // The Worker only changes pages (HTML) and the two icon addresses. Built files
-    // (/assets/*: scripts, styles, fonts, images) go straight to the assets, so they never
-    // invoke it: Cloudflare counts only Worker invocations towards the plan's daily request
-    // limit, and "Requests to static assets are free and unlimited"
+    // Never "single-page-application": that answers a missing /assets/ file with the app's page and
+    // "200 OK", and public/_headers lets browsers keep whatever /assets/ answers for a year. A visitor
+    // who opened the app in the moment a release goes out could be left with a broken copy.
+    "not_found_handling": "none",
+    // Addresses where a file exists but the Worker must answer first: the page itself and the two icon
+    // addresses. Built files (/assets/*: scripts, styles, fonts, images) never invoke the Worker:
+    // Cloudflare counts only Worker invocations towards the plan's daily request limit, and "Requests
+    // to static assets are free and unlimited"
     // (developers.cloudflare.com/workers/static-assets/billing-and-limitations/). With `true`,
     // every file of every page load counted, and the free daily limit ran out on 24 Dec 2026.
-    // _headers still applies to them. Guarded by worker-request-budget.test.ts.
-    "run_worker_first": ["/*", "!/assets/*", "!/favicon-64.png", "!/opalswift-gem.png"]
+    // Guarded by worker-request-budget.test.ts, and tried for real by scripts/ci/app-worker-check.mjs.
+    "run_worker_first": ["/", "/index.html", "/favicon.ico", "/apple-touch-icon.png"]
   },
 
   // Tenants are served from a wildcard, so this must be a ROUTE, not a Custom Domain —

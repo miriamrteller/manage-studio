@@ -6,7 +6,7 @@ import { useHasFeature } from '@/hooks/useHasFeature';
 import { useTenantQuery } from '@/hooks/useTenant';
 import { useBookingEnabled } from '@/features/scheduling/useBookingEnabled';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
-import { useShowsPlatformPlan } from '@/features/settings/components/PlatformPlanSection';
+import { useShowsPlatformPlan } from '@/features/settings/lib/platformPlanShown';
 import { useNavItems } from './useNavItems';
 import { foldBookingsIntoProjects, type NavEntry, type NavItem } from './navigationConfig';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';

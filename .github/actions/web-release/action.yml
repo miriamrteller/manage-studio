@@ -207,6 +207,17 @@ runs:
         else
           echo "/embed/inquire → framable (frame-ancestors set)"
         fi
+        # How long browsers may keep files (public/_headers, worker/page.ts). A missing built file that
+        # could be kept would leave a visitor with a broken app for a year, so that fails the release.
+        gone=$(curl -s -o /dev/null -D - "https://$SMOKE_TENANT_HOST/assets/release-check-gone.js" | tr -d '\r' | tr '[:upper:]' '[:lower:]')
+        if grep -q '^cache-control:.*\(immutable\|max-age=31536000\)' <<<"$gone"; then
+          echo "::error::a missing file under /assets/ may be kept by browsers. Check wrangler.jsonc not_found_handling."; ok=0
+        else
+          echo "/assets/ missing file → $(head -1 <<<"$gone"), not kept"
+        fi
+        if [ -n "${PROBE_ASSET:-}" ] && ! curl -s -o /dev/null -D - "https://$SMOKE_TENANT_HOST$PROBE_ASSET" | grep -qi '^cache-control:.*immutable'; then
+          echo "::warning::built files are not kept by browsers, so repeat visits are slow. Check public/_headers."
+        fi
         {
           echo "### Smoke"
           echo "- app shell and \`$SMOKE_TENANT_HOST\` answered 200, release ${SHA::7} live: $([ $ok = 1 ] && echo yes || echo NO)"
