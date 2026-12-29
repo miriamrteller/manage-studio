@@ -6,6 +6,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import {
   ImportedReceiptsService,
   importedRowNoReceipts,
+  importedRowNotSent,
   matchesName,
   matchesTyped,
   rowState,
@@ -16,7 +17,7 @@ import { PaymentsTodoService, paymentsNeedingReceipt, type PaymentToReceipt, typ
 
 /** One line of the Receipts lists: a payment recorded here, or one from the studio's own sheet. */
 export type ReceiptLine =
-  | { kind: 'payment'; key: string; date: string; name: string | null; paymentId: string; payment: PaymentToReceipt }
+  | { kind: 'payment'; key: string; date: string; name: string | null; paymentId: string; payment: PaymentToReceipt; incomeId?: string; notSent?: boolean }
   | { kind: 'imported'; key: string; date: string; name: string | null; paymentId: string | null; income: ImportedIncome };
 
 const newestFirst = (a: ReceiptLine, b: ReceiptLine) => b.date.localeCompare(a.date);
@@ -46,7 +47,7 @@ export function receiptLists(input: {
   invoicingProvider: string | null | undefined;
   source: ReceiptSource;
   search: string;
-  /** Made on this visit: a client who gets no receipts stays in view, so it can be opened. */
+  /** Made on this visit: one that isn't to be sent stays in view, so it can be opened. */
   madeNow: ReadonlySet<string>;
 }): { open: ReceiptLine[]; notSent: ReceiptLine[]; done: ReceiptLine[]; old: ReceiptLine[]; never: ReceiptLine[]; shown: number; total: number } {
   const { imported, invoicingProvider, madeNow } = input;
@@ -62,7 +63,7 @@ export function receiptLists(input: {
   const notMade = (r: ImportedIncome) => !!r.payment && paymentsNeedingReceipt([r.payment], invoicingProvider).length > 0;
   const receipted = asked.filter((r) => !notMade(r));
   const importedWaits = (r: ImportedIncome) =>
-    !!r.payment && receiptNotSentIsKnown(r.payment) && (!importedRowNoReceipts(r) || madeNow.has(`i:${r.id}`));
+    !!r.payment && receiptNotSentIsKnown(r.payment) && ((!importedRowNoReceipts(r) && !importedRowNotSent(r)) || madeNow.has(`i:${r.id}`));
   const paymentWaits = (p: PaymentToReceipt) =>
     receiptNotSentIsKnown(p) && (!p.person?.no_receipts_or_sign_in || madeNow.has(`p:${p.id}`));
   const making = without.filter((p) => stateOf(p) === 'making');
@@ -70,7 +71,7 @@ export function receiptLists(input: {
   const lists = {
     open: [
       ...sheetRows.filter((r) => rowState(r) === 'needs_receipt').map(importedLine),
-      ...asked.filter(notMade).map((r) => ({ ...paymentLine(r.payment!), name: r.payer_name ?? r.payment!.person?.name ?? null })),
+      ...asked.filter(notMade).map((r) => ({ ...paymentLine(r.payment!), name: r.payer_name ?? r.payment!.person?.name ?? null, incomeId: r.id, notSent: importedRowNotSent(r) })),
       ...paymentsNeedingReceipt(without, invoicingProvider).map(paymentLine),
     ],
     notSent: [...receipted.filter(importedWaits).map(importedLine), ...making.map(paymentLine), ...withOne.filter(paymentWaits).map(paymentLine)],

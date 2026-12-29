@@ -10,6 +10,7 @@ import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentM
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
 import { ClientReceiptEmailChoice } from '@/features/receipts/ClientReceiptEmailChoice';
+import { ClientReceiptLanguage } from '@/features/receipts/ClientReceiptLanguage';
 import { ImportedPaymentReceipt } from '@/features/finance-admin/import/ImportedPaymentReceipt';
 import type { StudentImportedIncome, StudentPayment } from '@/features/students/hooks/useStudentDetail';
 import { newestPaymentFirst, type PaidRow } from '../lib/newestPayment';
@@ -125,7 +126,7 @@ export function PersonPayments({
       formatCurrency(r.amount_minor, currencyOf(tenant?.currency), i18n.language),
       t('finance.payment_status.succeeded'),
       [r.job_name ?? r.description, t('finance.payment_history.from_spreadsheet'), formatCalendarDay(r.income_date, locale)],
-      <ImportedPaymentReceipt row={r} client={client} onChanged={onRefunded} />,
+      <ImportedPaymentReceipt row={r} client={client} noReceipts={noReceipts?.on} onChanged={onRefunded} />,
       true,
     );
 
@@ -159,6 +160,7 @@ export function PersonPayments({
       {/* Who gets them is chosen where they are made and sent (owner, 29 Dec 2026). */}
       {noReceipts && <NoReceiptsTick target={{ personId: noReceipts.personId }} on={noReceipts.on} />}
       {noReceipts && <ClientReceiptEmailChoice personId={noReceipts.personId} hidden={noReceipts.on} />}
+      {noReceipts && <ClientReceiptLanguage personId={noReceipts.personId} />}
     </section>
   );
 }
