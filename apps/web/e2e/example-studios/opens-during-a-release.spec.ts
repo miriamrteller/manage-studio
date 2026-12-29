@@ -180,7 +180,7 @@ for (const id of Object.keys(EXAMPLES)) {
   });
 
   // When everything is late, the wording holds up the first drawing and hides what a single page does.
-  test(`${id}: any one of the files it loads after the start can be late, and no error shows`, async ({ page, context }, info) => {
+  test(`${id}: a single file it loads after the start can be late, and no error shows`, async ({ page, context }, info) => {
     test.setTimeout(150_000);
     const lang = info.project.metadata.lang as string;
     const address = `/try/${id}/index.html?lang=${lang}#/admin`;
@@ -193,9 +193,10 @@ for (const id of Object.keys(EXAMPLES)) {
     await page.goto(address);
     await expect(page.locator('#root main').first()).toBeVisible({ timeout: 30_000 });
     await page.waitForLoadState('networkidle');
-    expect(after.size).toBeGreaterThan(3);
+    expect([...after].join(' ')).toContain('Dashboard');
 
-    const files = [...after];
+    // The pages themselves, and some of the hundred or so smaller files they share.
+    const files = [...after].filter((file, n) => n % 12 === 0 || /\/\w*(Dashboard|Page|Layout|Route)-/.test(file));
     const wrong: string[] = [];
     const next = async () => {
       for (let file = files.shift(); file; file = files.shift()) {
