@@ -37,7 +37,7 @@ files=(schema.sql data.sql migrations.csv manifest.json)
 for f in custom.sql cron.sql structure.txt; do [ ! -s "$f" ] || files+=("$f"); done
 tar czf backup.tar.gz "${files[@]}"
 gpg --batch --yes --trust-model always -r "$GPG_RECIPIENT" -o backup.tar.gz.gpg -e backup.tar.gz
-shred -u ./*.sql ./*.csv ./*.txt backup.tar.gz
+find . -maxdepth 1 -type f \( -name "*.sql" -o -name "*.csv" -o -name "*.txt" -o -name backup.tar.gz \) -exec shred -u {} +
 
 ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
 DAY=$(date -u +%F)
