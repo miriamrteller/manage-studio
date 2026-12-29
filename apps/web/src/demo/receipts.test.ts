@@ -1,5 +1,6 @@
 /**
- * The receipt box works in the website's example studio: make sends nothing, send lands in
+ * The receipt box works in the website's example studio: make sends the client nothing (the studio
+ * gets its own copy, unless "Email me every receipt" is off), send lands in
  * "Sent messages" (owner, 29 Dec 2026: "the create and send must be separate").
  * Run: pnpm -C apps/web test receipts.test.ts
  */
@@ -25,10 +26,22 @@ describe('receipts in the example studio', () => {
     Object.assign(payment, { provider: 'manual', payment_method: 'cash', external_document_number: null, invoice_url: null, issued_document_kind: null, document_sent_at: null, document_sent_via: null });
     const before = getOutbox().length;
     expect(press({ action: 'create', payment_id: payment.id, then: 'later' })).toMatchObject({ ok: true, box: { state: 'made', sentAt: null } });
-    expect(getOutbox()).toHaveLength(before);
+    expect(getOutbox()).toHaveLength(before + 1);
+    expect(getOutbox()[0].to).toBe('studio@example.com');
     expect(press({ action: 'create', payment_id: payment.id, then: 'later' })).toMatchObject({ ok: false, reason: 'not_possible' });
     expect(press({ action: 'send', payment_id: payment.id })).toMatchObject({ ok: true, box: { sentVia: 'email' } });
-    expect(getOutbox()).toHaveLength(before + 1);
+    expect(getOutbox()).toHaveLength(before + 2);
+    expect(getOutbox()[0].to).not.toBe('studio@example.com');
+  });
+
+  it('"Email me every receipt" off: making one emails nobody', () => {
+    Object.assign(db.tenants[0], { email_every_receipt: false });
+    const payment = db.payments[0] as Row;
+    Object.assign(payment, { provider: 'manual', payment_method: 'cash', external_document_number: null, invoice_url: null, issued_document_kind: null, document_sent_at: null, document_sent_via: null });
+    const before = getOutbox().length;
+    expect(press({ action: 'create', payment_id: payment.id, then: 'later', comment: 'Family photos' })).toMatchObject({ ok: true });
+    expect(getOutbox()).toHaveLength(before);
+    expect(payment.document_comment).toBe('Family photos');
   });
 
   it('opens, and goes by WhatsApp to "Sent messages", never to a real number', () => {

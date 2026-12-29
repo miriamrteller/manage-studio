@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { isImportedPayment } from '@shared/importedReceipts';
+import type { PaymentForComment } from '@shared/receiptComment';
+import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { supabase } from '@/lib/supabase';
 import { queryKeys } from '@/lib/queryKeys';
 import { useTenant } from '@/hooks/useTenant';
@@ -27,6 +29,8 @@ export interface RecordedReceiptEmails {
   clientCannot?: boolean;
   /** "Make it now" (true) or "Make it later" (false). Left out: the choice wasn't shown, made now as before. */
   makeNow?: boolean;
+  /** What the receipt says it is for, as the form showed it. */
+  comment?: string;
 }
 
 /** Sending a receipt that is made: to the client, with a copy only when asked for. */
@@ -42,12 +46,13 @@ export function sendStartsWith(payments: Array<{ provider_payment_ref?: string |
 }
 
 /** What record-payment and record-job-payment get. Undefined: the boxes weren't shown, nothing is sent along. */
-export function receiptEmailsBody(emails: RecordedReceiptEmails | undefined): Record<string, boolean> {
+export function receiptEmailsBody(emails: RecordedReceiptEmails | undefined): Record<string, boolean | string> {
   if (!emails) return {};
   return {
     email_client: emails.client,
     ...(emails.clientCannot ? { client_cannot_get_it: true } : {}),
     ...(emails.makeNow !== undefined ? { make_receipt: emails.makeNow } : {}),
+    ...(emails.comment ? { receipt_comment: emails.comment } : {}),
   };
 }
 
@@ -98,21 +103,34 @@ export interface ReceiptClient {
   noReceipts: boolean;
 }
 
-/** The client a payment is for: by their id, or by the enrolment, booking or project it is for. */
-function useReceiptClient(who: { personId?: string | null; engagementId?: string | null }, on: boolean): ReceiptClient | null {
+/** What the comment on its receipt starts from: the form's own item, or the enrolment it is for. */
+export type PaidFor = Pick<PaymentForComment, 'offeringName' | 'requestLabel' | 'paid_for_period' | 'description' | 'paid_at'>;
+
+interface PaymentIsFor {
+  client: ReceiptClient | null;
+  /** The package, class or service of the enrolment, booking or project. */
+  offeringName: string | null;
+}
+
+/** Who and what a payment is for: by the client's id, or by the enrolment, booking or project. */
+function usePaymentIsFor(who: { personId?: string | null; engagementId?: string | null }, on: boolean) {
   const tenant = useTenant();
   const { personId, engagementId } = who;
+  const known = !!(personId || engagementId);
   const query = useQuery({
     queryKey: queryKeys.receiptClient(tenant?.id, personId ?? `engagement:${engagementId ?? ''}`),
-    enabled: on && !!tenant?.id && !!(personId || engagementId),
-    queryFn: async (): Promise<ReceiptClient | null> => {
+    enabled: on && !!tenant?.id && known,
+    queryFn: async (): Promise<PaymentIsFor> => {
       let id = personId ?? null;
+      let offeringName: string | null = null;
       if (!id) {
-        const { data, error } = await supabase.from('engagements').select('person_id').eq('id', engagementId!).maybeSingle();
+        const { data, error } = await supabase.from('engagements').select('person_id, offering:offerings(name)').eq('id', engagementId!).maybeSingle();
         if (error) throw error;
-        id = (data as { person_id: string | null } | null)?.person_id ?? null;
+        const engagement = data as unknown as { person_id: string | null; offering?: { name: string | null } | null } | null;
+        id = engagement?.person_id ?? null;
+        offeringName = engagement?.offering?.name ?? null;
       }
-      if (!id) return null;
+      if (!id) return { client: null, offeringName };
       const { data, error } = await supabase
         .from('people')
         .select('email, no_receipts_or_sign_in')
@@ -121,10 +139,13 @@ function useReceiptClient(who: { personId?: string | null; engagementId?: string
         .maybeSingle();
       if (error) throw error;
       const person = data as { email: string | null; no_receipts_or_sign_in: boolean | null } | null;
-      return person ? { email: person.email?.trim() || null, noReceipts: person.no_receipts_or_sign_in === true } : null;
+      return {
+        client: person ? { email: person.email?.trim() || null, noReceipts: person.no_receipts_or_sign_in === true } : null,
+        offeringName,
+      };
     },
   });
-  return query.data ?? null;
+  return { client: query.data?.client ?? null, offeringName: query.data?.offeringName ?? null, loaded: !known || query.isFetched };
 }
 
 export interface RecordedPaymentEmails {
@@ -135,6 +156,11 @@ export interface RecordedPaymentEmails {
   set: (value: boolean) => void;
   /** Null until who paid is known. */
   client: ReceiptClient | null;
+  /** The comment on its receipt, as shown: the wording it starts with until the studio changes it. */
+  comment: string;
+  /** What the studio typed in it, to keep with the rest of the form; null while it is untouched. */
+  commentTyped: string | null;
+  setComment: (text: string | null) => void;
   /** What to send with the payment; undefined when the boxes aren't shown. */
   toSend: RecordedReceiptEmails | undefined;
   /** Null: the choice isn't shown (not released yet), the receipt is made as before. */
@@ -143,14 +169,17 @@ export interface RecordedPaymentEmails {
 }
 
 /**
- * "Email to client" on a payment being recorded: as the studio left it the last time (tenants.
- * receipt_email_client, on any device), ticked until it changes it.
+ * The receipt of a payment being recorded: "Email to client", as the studio left it the last time
+ * (tenants.receipt_email_client, on any device), and its comment, filled in from what the payment
+ * is for and changed with it until the studio types its own (owner, 29 Dec 2026: "prefilled
+ * editable also for old docs, for sure for new shoots").
  */
 export function useRecordedPaymentEmails(who: {
   personId?: string | null;
   engagementId?: string | null;
   /** Someone not in the list yet, with the email being typed for them. */
   typedEmail?: string;
+  paidFor?: PaidFor;
 }): RecordedPaymentEmails {
   const tenant = useTenant();
   const shown = receiptForManualPaymentPossible(tenant?.invoicing_provider);
@@ -171,11 +200,20 @@ export function useRecordedPaymentEmails(who: {
   });
   const [picked, setPicked] = useState<boolean | null>(null);
   const [pickedNow, setMakeNow] = useState<boolean | null>(null);
-  const known = useReceiptClient(who, shown);
-  const client = who.typedEmail !== undefined ? { email: who.typedEmail.trim() || null, noReceipts: false } : known;
+  const isFor = usePaymentIsFor(who, shown);
+  const client = who.typedEmail !== undefined ? { email: who.typedEmail.trim() || null, noReceipts: false } : isFor.client;
   const value = picked ?? last.data?.client ?? true;
   // Starts on "Make it later" (owner, 29 Dec 2026), then as the studio left it.
   const makeNow = choice ? (pickedNow ?? last.data?.makeNow ?? false) : null;
+
+  const { startWith } = useReceiptCommentStart();
+  const [typed, setTyped] = useState<string | null>(null);
+  const start = startWith({
+    ...who.paidFor,
+    offeringName: who.paidFor?.offeringName ?? isFor.offeringName,
+    paid_at: who.paidFor?.paid_at ?? new Date().toISOString(),
+  });
+  const own = typed?.trim() || null;
   return {
     shown,
     value,
@@ -183,8 +221,17 @@ export function useRecordedPaymentEmails(who: {
     client,
     makeNow,
     setMakeNow,
+    comment: typed ?? start,
+    commentTyped: typed,
+    setComment: setTyped,
     toSend: shown
-      ? { client: value, ...(clientCannotGetIt(client) ? { clientCannot: true } : {}), ...(makeNow !== null ? { makeNow } : {}) }
+      ? {
+          client: value,
+          ...(clientCannotGetIt(client) ? { clientCannot: true } : {}),
+          ...(makeNow !== null ? { makeNow } : {}),
+          // Not loaded yet: nothing was shown to go by, and the server fills in the same wording.
+          ...(own || isFor.loaded ? { comment: own ?? start } : {}),
+        }
       : undefined,
   };
 }

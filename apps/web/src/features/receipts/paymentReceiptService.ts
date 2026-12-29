@@ -15,6 +15,17 @@ export interface ReceiptPayment extends ReceiptPaymentFacts {
   provider_payment_ref?: string | null;
   total_amount_minor: number;
   currency: string;
+  /** The comment for its receipt, when the studio changed the one it starts with. */
+  document_comment?: string | null;
+  offering?: { name: string | null } | null;
+  engagement?: { offering: { name: string | null } | null } | null;
+  description?: string | null;
+  paid_for_period?: string | null;
+  /** Its row in the studio's sheet, when it was imported. */
+  sheet_row?: Array<{ extra: unknown }> | null;
+  /** The payment on a project it paid ("Deposit"). */
+  request?: Array<{ label: string | null }> | null;
+  own_request?: { label: string | null } | null;
   person: {
     id: string;
     name: string | null;
@@ -62,7 +73,8 @@ export const PaymentReceiptService = {
       .from('payments')
       .select(
         'id, status, charge_type, provider, provider_payment_ref, payment_method, external_document_id, external_document_number, invoice_url, document_pdf_path, ' +
-          'document_sent_at, document_sent_via, document_send_after_issue, issued_document_kind, paid_at, total_amount_minor, currency, ' +
+          'document_sent_at, document_sent_via, document_send_after_issue, issued_document_kind, paid_at, total_amount_minor, currency, document_comment, ' +
+          'description, paid_for_period, offering:offerings(name), engagement:engagements!payments_engagement_id_fkey(offering:offerings(name)), sheet_row:imported_income!imported_income_payment_id_fkey(extra), own_request:job_payment_requests!payments_job_payment_request_id_fkey(label), request:job_payment_requests!job_payment_requests_payment_id_fkey(label), ' +
           'document_queue(status, document_kind, created_at, last_error), ' +
           'person:people!payments_person_id_fkey(id, name, email, no_receipts_or_sign_in)',
       )
@@ -74,8 +86,12 @@ export const PaymentReceiptService = {
   },
 
   /** then 'later': Make receipt (nothing is sent). then 'email': Send all on Finance > Payments (emailed once made). */
-  create: (paymentId: string, then: 'email' | 'later', email?: string) =>
-    call({ action: 'create', payment_id: paymentId, then, ...(email ? { email } : {}) }),
+  create: (paymentId: string, then: 'email' | 'later', comment?: string) =>
+    call({ action: 'create', payment_id: paymentId, then, ...(comment ? { comment } : {}) }),
+  /** Saves the comment for its receipt, until the receipt is made; null goes back to the wording it starts with. */
+  async saveComment(paymentId: string, comment: string | null): Promise<void> {
+    await call({ action: 'comment', payment_id: paymentId, comment: comment ?? '' });
+  },
   /** Send receipt: to the client, to the studio itself, or both. */
   sendEmail: (paymentId: string, to: ReceiptEmails) =>
     call({ action: 'send', payment_id: paymentId, to_client: to.client, to_studio: to.me }),

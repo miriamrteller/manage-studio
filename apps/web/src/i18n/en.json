@@ -4360,9 +4360,8 @@
     "todo": {
       "tabs_label": "What to show",
       "tab_all": "All payments",
-      "tab_receipts": "Needs a receipt",
+      "tab_receipts": "Receipts",
       "tab_record": "Needs recording",
-      "receipts_intro": "Paid, but no receipt yet. From the app and from your old sheet.",
       "receipts_none": "Every payment has its receipt. Nothing to do here.",
       "select_row": "Choose {{name}}",
       "from_sheet": "From your sheet",
@@ -4452,7 +4451,8 @@
       "when_saved": "When it’s saved, the receipt is made. Send it now?",
       "hint": "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
       "copy_failed": "The copy to you didn't go out. Could you try again in a minute?",
-      "studio_copy": "You always get a copy:"
+      "studio_copy": "You get a copy too:",
+      "studio_copy_off": "“Email me every receipt” is off, so no copy goes to you."
     },
     "made_not_sent": {
       "title_one": "1 receipt made, not sent",
@@ -4466,12 +4466,42 @@
     "receipt_later": {
       "legend": "Receipt",
       "later": "Make it later",
-      "later_hint": "It waits for you in Finance › Payments › Needs a receipt.",
+      "later_hint": "It waits for you in Finance › Payments › Receipts.",
       "now": "Make it now",
       "remembered": "We remember your choice for next time.",
       "title": "Payment recorded. No receipt yet.",
-      "waits": "Make it now, or close this and find it later in Finance › Payments › Needs a receipt.",
+      "waits": "Make it now, or close this and find it later in Finance › Payments › Receipts.",
       "close": "Close"
+    },
+    "receipts_tab": {
+      "show": "Which payments to show",
+      "source_all": "All",
+      "source_imported": "Imported",
+      "source_here": "Added here",
+      "needs_one": "1 needs a receipt",
+      "needs_other": "{{count}} need a receipt",
+      "after_import": "Make receipts for imported payments"
+    },
+    "receipt_comment": {
+      "label": "Comment on the receipt",
+      "sheet_note": "Note in your sheet:",
+      "same": "Same comment for these {{count}}: what were they for?",
+      "same_placeholder": "For example: family photos",
+      "use": "Put it on {{count}} receipts",
+      "same_hint": "Each receipt gets its own date."
+    },
+    "who_gets": {
+      "title": "Who gets the receipts",
+      "client": "Your client:",
+      "client_when": "only when you tick “Email to client” or press Send receipt.",
+      "nobody": "A client who shouldn't get any:",
+      "nobody_how": "tick “No receipts or sign-in” beside their email."
+    },
+    "email_me": {
+      "label": "Email me every receipt",
+      "goes_to": "As soon as a receipt is made, a copy goes to:",
+      "off": "Off. Receipts aren't emailed to you, and you can open them in Finance any time.",
+      "change": "Change the address"
     }
   },
   "enrolment": {
@@ -7880,7 +7910,7 @@
       },
       "payments_todo": {
         "title": "See who needs a receipt or a payment recorded",
-        "body": "Finance › Payments has two new tabs, Needs a receipt and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
+        "body": "Finance › Payments has two new tabs, Receipts and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
       },
       "ai_assistant_link": {
         "title": "Use your own AI assistant with your Finance",
@@ -7918,8 +7948,12 @@
       },
       "receipt_later": {
         "title": "Record a payment now, make its receipt when you’re ready",
-        "body": "Recording money no longer makes the receipt by itself. Press Make receipt straight after, or later from Needs a receipt.",
+        "body": "Recording money no longer makes the receipt by itself. Press Make receipt straight after, or later from Finance › Payments › Receipts.",
         "action": "Want receipts made straight away, as before? Pick “Make it now” once on the payment form. We remember it."
+      },
+      "receipts_tab": {
+        "title": "Receipts in one tab, with a comment you can change",
+        "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
       }
     }
   },

@@ -1,5 +1,9 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { z } from "npm:zod@4.6.7";
+import { RECEIPT_COMMENT_MAX } from "../email-dist/receiptComment.js";
+
+/** A receipt's comment as the studio left it; emptied = the wording it starts with. */
+export const RECEIPT_COMMENT = z.string().trim().max(RECEIPT_COMMENT_MAX);
 
 /**
  * "When it's saved, the receipt is made. Send it now?" on every place a payment is recorded
@@ -19,6 +23,8 @@ export const RECEIPT_EMAILS_SHAPE = {
    * release yet) = now, as before.
    */
   make_receipt: z.boolean().optional(),
+  /** What the receipt says it is for, as the form showed it. Left out: the wording it starts with. */
+  receipt_comment: RECEIPT_COMMENT.optional(),
 };
 
 export interface ReceiptEmailsInput {
@@ -26,6 +32,7 @@ export interface ReceiptEmailsInput {
   email_studio?: boolean;
   client_cannot_get_it?: boolean;
   make_receipt?: boolean;
+  receipt_comment?: string;
 }
 
 /** Pure: the payment's own columns. Set as the payment is saved, before its receipt is asked for. */
@@ -33,6 +40,7 @@ export function receiptEmailColumns(input: ReceiptEmailsInput): {
   document_send_after_issue: boolean;
   document_copy_to_studio: boolean;
   receipt_later: boolean;
+  document_comment?: string;
 } {
   const later = input.make_receipt === false;
   return {
@@ -41,6 +49,7 @@ export function receiptEmailColumns(input: ReceiptEmailsInput): {
     document_copy_to_studio: true,
     // enqueueDocument asks for no receipt while this is on; Make receipt turns it off.
     receipt_later: later,
+    ...(input.receipt_comment ? { document_comment: input.receipt_comment } : {}),
   };
 }
 
