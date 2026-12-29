@@ -5,6 +5,7 @@
  * Adheres to SPEC.md 1.9.1: No hard-coded UI strings
  */
 
+import { GENERAL_WORDS, resolveStudioWords, withStudioWordsIn, type StudioWords } from '../config/studio-words.js';
 import { z } from 'zod';
 import { SUPPORTED_LANGUAGES, type Language } from './languages.js';
 import { formDocumentForStudio } from '../legal/signed-template.js';
@@ -50,6 +51,7 @@ export type EmailTemplateName = typeof EMAIL_TEMPLATE_NAMES[keyof typeof EMAIL_T
  * Get email template strings for a specific template and language
  * @param language - a language from the language list (languages.ts)
  * @param templateName - Name of the template (see EMAIL_TEMPLATE_NAMES)
+ * @param studioWords - the studio's words (studioWordsOf); null leaves %project% as it is
  * @returns Object containing all strings for that template
  * @throws Error if template or language not found
  *
@@ -60,6 +62,7 @@ export type EmailTemplateName = typeof EMAIL_TEMPLATE_NAMES[keyof typeof EMAIL_T
 export function getEmailStrings(
   language: Language,
   templateName: EmailTemplateName,
+  studioWords: StudioWords | null = GENERAL_WORDS,
 ): Record<string, unknown> {
   const template = wordingFor(language, (wording) => wording.templates[templateName]);
 
@@ -69,7 +72,15 @@ export function getEmailStrings(
     );
   }
 
-  return template as Record<string, unknown>;
+  return filled(template as Record<string, unknown>, studioWords, language);
+}
+
+/**
+ * The studio's own words for its work in place of %project% / %appointment%
+ * (config/studio-words.ts). null keeps the places open, for the shells built ahead of time.
+ */
+function filled(strings: Record<string, unknown>, studioWords: StudioWords | null, language: Language): Record<string, unknown> {
+  return studioWords ? withStudioWordsIn(strings, studioWords, language) : strings;
 }
 
 /**
@@ -197,27 +208,29 @@ export function getEmailStringsForDocument(
   language: Language,
   templateName: EmailTemplateName,
   kind: FormDocumentKind,
+  studioWords: StudioWords | null = GENERAL_WORDS,
 ): Record<string, unknown> {
-  const base = getEmailStrings(language, templateName);
+  const base = getEmailStrings(language, templateName, studioWords);
   if (kind === 'form') return base;
   const overrides = wordingFor(language, (wording) => wording.formDocuments[kind]?.[templateName]);
-  return overrides ? { ...base, ...overrides } : base;
+  return overrides ? { ...base, ...filled(overrides as Record<string, unknown>, studioWords, language) } : base;
 }
 
 /**
  * Template strings for one studio: the document overlay above, then the
- * photographer's own wording (shoot), the same rule as the app's
- * photographer overlay. Every other studio reads the base wording
- * (project for the studio, booking for the client).
+ * photographer's own wording (photos, gallery), the same rule as the app's
+ * photographer overlay. The word for the work (project, shoot, job, ...) is
+ * the studio's own: pass studioWordsOf(tenant), else the field's word is used.
  */
 export function getStudioEmailStrings(
   language: Language,
   templateName: EmailTemplateName,
   vertical: string | null | undefined,
   healthDeclarations?: boolean | null,
+  studioWords: StudioWords | null = resolveStudioWords({}, vertical),
 ): Record<string, unknown> {
-  const strings = getEmailStringsForDocument(language, templateName, formDocumentForVertical(vertical, healthDeclarations));
+  const strings = getEmailStringsForDocument(language, templateName, formDocumentForVertical(vertical, healthDeclarations), studioWords);
   if (vertical !== 'photographer') return strings;
   const overrides = wordingFor(language, (wording) => wording.photographer[templateName]);
-  return overrides ? { ...strings, ...overrides } : strings;
+  return overrides ? { ...strings, ...filled(overrides as Record<string, unknown>, studioWords, language) } : strings;
 }

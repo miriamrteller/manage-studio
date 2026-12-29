@@ -6,6 +6,7 @@
  *   new time. The studio's own words replace "Any questions? ..." (key booking_moved).
  * - Client moves or cancels online: the studio gets a short note in the studio's language.
  */
+import type { StudioWords } from "./email-dist/config/studio-words.js";
 import { isolateIn, isolateLtr } from "./bidi.ts";
 import { copyIn } from "./email-dist/i18n/copy.js";
 import { localeFor } from "./email-dist/format.js";
@@ -54,9 +55,11 @@ export function bookingMovedClientEmail(input: {
   location: string | null;
   /** The studio's own words in each language (owner, 17 Dec 2026). */
   words?: { message: { en: string; he: string }; signoff: { en: string; he: string } } | null;
+  /** What the studio calls an appointment. */
+  studioWords?: StudioWords;
 }): EmailText {
   const { lang } = input;
-  const t = copyIn(lang);
+  const t = copyIn(lang, input.studioWords);
   const own = input.words?.message[lang]?.trim();
   const signoff = input.words?.signoff[lang]?.trim();
   const end = signoff ? [signoff, "", input.studio] : [input.studio];
@@ -83,8 +86,10 @@ export function bookingChangedStudioEmail(input: {
   newWhen?: string | null;
   /** Cancelled in time at a studio that gives the money back: what went back, or still has to. */
   refund?: { amount: string; returned: boolean } | null;
+  /** What the studio calls an appointment. */
+  studioWords?: StudioWords;
 }): EmailText {
-  const t = copyIn(input.lang);
+  const t = copyIn(input.lang, input.studioWords);
   const client = input.clientName?.trim() ?? "";
   const service = input.service?.trim() ?? "";
   const anyone = t("booking_change.a_client");

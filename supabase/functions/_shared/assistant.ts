@@ -5,6 +5,7 @@
  * to fill into a form. It never saves, sends or changes anything; the person
  * always presses the final button themselves (owner, 24 Nov 2026).
  */
+import { resolveStudioWords, type StudioWords, withStudioWordsIn } from "./email-dist/config/studio-words.js";
 import { z } from "npm:zod@4.6.7";
 import { HELP_GUIDES, HELP_GUIDE_VERTICALS, type HelpGuide } from "./help-guides.ts";
 import { type FoundPage, menuSchema, pagesText } from "./app-pages.ts";
@@ -35,7 +36,7 @@ const PREFILL_SKINS: ReadonlySet<string> = new Set(["photographer"]);
 
 const BUSINESS: Record<string, string> = {
   photographer: "a photography business",
-  "dance-studio": "a dance studio (classes, seasons, parents enrolling their children)",
+  "dance-studio": "a studio or teacher that runs classes and activities (dance, art, music, sport and more: classes, seasons, parents enrolling their children)",
 };
 
 export const requestSchema = z.object({
@@ -307,8 +308,10 @@ export function buildSystemPrompt(
   skin: string,
   studioData = false,
   lookups: readonly StudioLookupKind[] = STUDIO_LOOKUPS,
+  studioWords: StudioWords = resolveStudioWords({}, skin),
 ): string {
-  const guides = HELP_GUIDES[language];
+  // The guides as this studio's Help page shows them, in its own words for its work.
+  const guides = withStudioWordsIn(HELP_GUIDES[language], studioWords, language);
   const body = guideIdsFor(language, skin).map((id) => guideText(id, guides[id])).join("\n\n");
   const prefillRule = PREFILL_SKINS.has(skin)
     ? `- "prefill": kind "new_shoot" (client_name, client_email, client_phone, package_name, date as YYYY-MM-DD, time as HH:MM, location) or "package" (name, price as a number, duration_hours as a number). Only values the person actually gave; leave the rest as "". Kind "none" with every field "" otherwise.`

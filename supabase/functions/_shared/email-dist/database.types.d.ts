@@ -10343,6 +10343,12 @@ export type Database = {
                 Args: never;
                 Returns: boolean;
             };
+            is_studio_words: {
+                Args: {
+                    p_words: Json;
+                };
+                Returns: boolean;
+            };
             is_super_admin: {
                 Args: never;
                 Returns: boolean;
@@ -11564,6 +11570,7 @@ export type Database = {
                     p_sports_fitness?: boolean;
                     p_teaches_classes?: boolean;
                     p_tenant_id: string;
+                    p_words?: Json;
                 };
                 Returns: Json;
             };

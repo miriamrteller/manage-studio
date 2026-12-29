@@ -1,3 +1,4 @@
+import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
 import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
@@ -161,7 +162,7 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`id, name, subdomain, currency, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
+    .select(`id, name, subdomain, currency, language_default, primary_color, accent_color, email_texts, skin, labels, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", tenantId)
     .single();
   if (!tenant) return jsonResponse({ error: "Studio not found" }, 404);
@@ -211,6 +212,7 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
       key: `booking_cancelled:${engagement.id}`,
       email: bookingChangedStudioEmail({
         lang: studioLang,
+        studioWords: studioWordsOf(tenant),
         action: "cancelled",
         clientName,
         service: serviceName,
@@ -318,6 +320,7 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
         });
         const email = bookingMovedClientEmail({
           lang,
+          studioWords: studioWordsOf(tenant),
           clientName: recipient.name,
           service: serviceIn(lang),
           studio: tenant.name as string,
@@ -349,6 +352,7 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
       key: `booking_moved_by_client:${engagement.id}:${newStart}`,
       email: bookingChangedStudioEmail({
         lang: studioLang,
+        studioWords: studioWordsOf(tenant),
         action: "moved",
         clientName,
         service: serviceName,

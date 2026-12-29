@@ -125,7 +125,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL an anonymous caller changed the profile';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  IF has_function_privilege('anon', 'set_business_profile(uuid,text,boolean,boolean,boolean,boolean,boolean)', 'EXECUTE') THEN
+  IF has_function_privilege('anon', 'set_business_profile(uuid,text,boolean,boolean,boolean,boolean,boolean,jsonb)', 'EXECUTE') THEN
     RAISE EXCEPTION 'FAIL anon can execute the setter';
   END IF;
   RAISE NOTICE 'ok  clients and anonymous callers cannot change the profile';
@@ -232,6 +232,77 @@ BEGIN
     RAISE EXCEPTION 'FAIL legal profile lacks the field''s choices: %', row(r.skin_legal_addon, r.skin_health_declaration, r.skin_name_en);
   END IF;
   RAISE NOTICE 'ok  health declaration: setter only (audited), refused directly and for anon; legal profile returns it and the field''s add-on';
+END $$;
+
+-- The studio's own words (tenants.labels.words): NULL until chosen, set only through the setter
+-- (audited), beside whatever else labels holds; a wrong shape is refused and changes nothing; the
+-- site's config returns them, so the app and its public pages read the same words.
+DO $$
+DECLARE
+  photo UUID := 'a0000000-0000-4000-8000-000000000001';
+  admin UUID := 'b0000000-0000-4000-8000-00000000000e';
+  own   JSONB := '{"project": {"own": {"en": {"one": "gig", "many": "gigs"}, "he": {"one": "הופעה", "many": "הופעות", "gender": "f"}}}, "appointment": {"word": "treatments"}}';
+  bad   JSONB;
+  seen  JSONB;
+  n     INT;
+BEGIN
+  IF (SELECT labels -> 'words' FROM tenants WHERE id = photo) IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL an existing studio has chosen words';
+  END IF;
+  UPDATE tenants SET labels = '{"class": {"en": "Workshop"}}' WHERE id = photo;
+  PERFORM set_config('request.jwt.claim.sub', admin::text, false);
+  SELECT count(*) INTO n FROM audit_log WHERE entity_type = 'business_profile' AND entity_id = photo;
+
+  PERFORM set_business_profile(photo, p_words => '{"project": {"word": "jobs"}}');
+  PERFORM set_business_profile(photo, p_words => own);
+  IF (SELECT labels FROM tenants WHERE id = photo) <> jsonb_build_object('class', '{"en": "Workshop"}'::jsonb, 'words', own) THEN
+    RAISE EXCEPTION 'FAIL the words were not saved beside the other labels';
+  END IF;
+  IF (SELECT count(*) FROM audit_log WHERE entity_type = 'business_profile' AND entity_id = photo) <> n + 2 THEN
+    RAISE EXCEPTION 'FAIL the words were not audited';
+  END IF;
+  PERFORM set_business_profile(photo, NULL, NULL, NULL, NULL);
+  PERFORM set_business_profile(photo, p_client_booking => true);
+  IF (SELECT labels -> 'words' FROM tenants WHERE id = photo) <> own THEN
+    RAISE EXCEPTION 'FAIL saving another setting lost the words';
+  END IF;
+
+  FOREACH bad IN ARRAY ARRAY[
+    '[]', '"jobs"', '{"class": {"word": "jobs"}}', '{"project": "jobs"}', '{"project": null}', '{"project": {}}',
+    '{"project": {"word": "<b>jobs</b>"}}', '{"project": {"word": 7}}',
+    '{"project": {"own": {"en": {"one": "gig", "many": "gigs"}}}}',
+    '{"project": {"own": {"en": {"one": " ", "many": "gigs"}, "he": {"one": "א", "many": "ב", "gender": "f"}}}}',
+    '{"project": {"own": {"en": {"one": "gig", "many": "gigs"}, "he": {"one": "א", "many": "ב", "gender": "x"}}}}',
+    '{"project": {"own": {"en": {"one": "gig", "many": "a very long word that nobody would use"}, "he": {"one": "א", "many": "ב", "gender": "m"}}}}'
+  ]::jsonb[] LOOP
+    BEGIN
+      PERFORM set_business_profile(photo, p_words => bad);
+      RAISE EXCEPTION 'FAIL accepted %', bad;
+    EXCEPTION WHEN raise_exception THEN
+      IF SQLERRM NOT LIKE 'words must be%' THEN RAISE; END IF;
+    END;
+  END LOOP;
+  IF (SELECT labels -> 'words' FROM tenants WHERE id = photo) <> own THEN RAISE EXCEPTION 'FAIL a refused choice changed the words'; END IF;
+
+  SELECT to_jsonb(c) -> 'labels' -> 'words' INTO seen FROM get_tenant_config_by_subdomain('photo') c;
+  IF seen IS DISTINCT FROM own THEN RAISE EXCEPTION 'FAIL the site config lacks the words: %', seen; END IF;
+  SELECT to_jsonb(c) -> 'labels' -> 'words' INTO seen FROM get_tenant_config_by_host('app.photo.test') c;
+  IF seen IS DISTINCT FROM own THEN RAISE EXCEPTION 'FAIL the custom domain config lacks the words: %', seen; END IF;
+
+  PERFORM set_business_profile(photo, p_words => '{}');   -- back to the field's own words
+  UPDATE tenants SET labels = 'null' WHERE id = photo;
+  PERFORM set_business_profile(photo, p_words => '{"project": {"word": "jobs"}}');
+  IF (SELECT labels #>> '{words,project,word}' FROM tenants WHERE id = photo) IS DISTINCT FROM 'jobs' THEN
+    RAISE EXCEPTION 'FAIL the words were lost where labels was empty';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub', '', false);
+  BEGIN
+    PERFORM set_business_profile(photo, p_words => '{"project": {"word": "events"}}');
+    RAISE EXCEPTION 'FAIL an anonymous caller changed the words';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  RAISE NOTICE 'ok  own words: saved beside other labels and audited; a wrong shape is refused; the site config returns them';
 END $$;
 
 -- Existing-studio data step: re-run it over rows shaped like the untouched backfill and check the result.

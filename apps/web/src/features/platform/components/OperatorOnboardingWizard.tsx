@@ -1,5 +1,7 @@
+import { wordIdFor } from '@shared/config/studio-words';
 import { realLoginEmail } from '@shared/studioLogin';
 import { forgetPrivateCode, rememberedPrivateCode } from '@/features/self-serve/privateOfferCode';
+import { StudioWordField } from '@/features/settings/components/StudioWordField';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -576,6 +578,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   </label>
                 ))}
               </div>
+              {form.paymentFlow !== 'recurring' && (
+                <StudioWordField key={`p-${form.vertical}`} kind="project" value={form.words.project} skin={form.vertical} taken={form.clientBooking ? wordIdFor(form.words, 'appointment', form.vertical) : null} onChange={(project) => update('words', { ...form.words, project })} />
+              )}
             </fieldset>
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">{t('settings.business.switches_legend')}</legend>
@@ -599,6 +604,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   <p id={`ss-${key}-hint`} className="ms-6 text-xs text-muted-foreground">
                     {t(`settings.business.${key}_hint`)}
                   </p>
+                  {field === 'clientBooking' && form.clientBooking && (
+                    <StudioWordField key={`a-${form.vertical}`} kind="appointment" value={form.words.appointment} skin={form.vertical} taken={form.paymentFlow !== 'recurring' ? wordIdFor(form.words, 'project', form.vertical) : null} onChange={(appointment) => update('words', { ...form.words, appointment })} />
+                  )}
                 </div>
               ))}
             </fieldset>

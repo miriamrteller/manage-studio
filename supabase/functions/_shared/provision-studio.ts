@@ -1,4 +1,5 @@
 import { isStudioLoginKey, realLoginEmail } from "./email-dist/studioLogin.js";
+import { checkWordChoices } from "./email-dist/config/studio-words.js";
 import { z } from "npm:zod@4.6.7";
 import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
 import {
@@ -45,6 +46,12 @@ export const BusinessProfileSchema = z.object({
   clientBooking: z.boolean().default(false),
   /** Clients sign a health declaration (prefilled from the field). Missing: from the field. */
   healthDeclaration: z.boolean().optional(),
+  /** What the studio calls its projects and appointments. Missing: the field's own word. */
+  words: z.unknown().transform((given, ctx) => {
+    const words = checkWordChoices(given);
+    if (!words) ctx.addIssue({ code: "custom", message: "words must be a choice for project and/or appointment" });
+    return words ?? {};
+  }).optional(),
 });
 export type BusinessProfileInput = z.infer<typeof BusinessProfileSchema>;
 

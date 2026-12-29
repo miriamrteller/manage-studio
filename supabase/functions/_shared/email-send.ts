@@ -161,6 +161,7 @@ export async function sendRenderedEmail(
         Object.entries(variables).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
       ),
       vertical: renderInput.vertical ?? null,
+      studioWords: renderInput.studioWords ?? undefined,
     });
     // The studio's own words (owner, 17 Dec 2026).
     html = applyOwnWordsAfterGreeting(rendered.html, { message: str(variables.ownMessage), signoff: str(variables.ownSignoff) });

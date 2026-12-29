@@ -6,6 +6,7 @@
  * from fixed templates: an admin never sends free text through the platform.
  * Pure and dependency-free.
  */
+import { type StudioWords } from './config/studio-words.js';
 import { type EmailTextKey, type EmailTextSet } from './emailTexts.js';
 import { type Language } from './i18n/languages.js';
 export declare const WEBSITE_PLATFORMS: readonly ["wix", "wordpress", "squarespace", "google_sites"];
@@ -32,7 +33,7 @@ export declare function emailColour(colour: string | null | undefined): string;
  * paragraph after "Hello <name>,"; the sign-off is empty (none) unless the studio writes one.
  * Class list: the classes it picked are added in their own line, so the words don't name them.
  */
-export declare function standardEmailWords(key: EmailTextKey, studio: string): EmailTextSet;
+export declare function standardEmailWords(key: EmailTextKey, studio: string, studioWords?: StudioWords): EmailTextSet;
 /**
  * "<Studio> sent you its enquiry form": the link only. No marketing content,
  * and no consent is implied by receiving it.
@@ -74,6 +75,8 @@ export declare function studioLinkEmail(input: {
     classNames?: readonly string[] | null;
     /** The studio's own message and sign-off (owner, 17 Dec 2026). */
     words?: Partial<EmailTextSet> | null;
+    /** What the studio calls an appointment (studioWordsOf). */
+    studioWords?: StudioWords;
 }): BuiltEmail;
 /** A class an enrol link can point to: its id and the term (season) it runs in. */
 export interface EnrolLinkClass {

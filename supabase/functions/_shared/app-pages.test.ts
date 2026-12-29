@@ -1,6 +1,7 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { APP_PAGES, SKIN_WORDING } from "./app-map.ts";
 import { findPages, gatesFor, menuSchema, pagesFor, pagesText, questionWords, wordForms } from "./app-pages.ts";
+import { studioWordsOf } from "./email-dist/config/studio-words.js";
 import { RELEASES } from "./email-dist/releases.js";
 
 const danceMenu = [
@@ -163,4 +164,14 @@ Deno.test("a new feature's wording waits until the studio has it", () => {
   assert(gatesFor([], { switchOn: false, today: "2999-01-01" })(gate));
   // An id the release list doesn't know is never held back.
   assert(gatesFor([])("release:not_a_release"));
+});
+
+Deno.test("pages say what the studio calls its work, and never leave its place open", () => {
+  const menu = [{ path: "/admin/projects", label: "Jobs" }];
+  const words = studioWordsOf({ skin: "generic", labels: { words: { project: { word: "jobs" } } } });
+  const shown = (skin: string, w?: typeof words) => JSON.stringify(pagesFor(skin, menu, undefined, w));
+  assert(shown("generic", words).includes("New job"));
+  assert(shown("generic").includes("New project"));
+  assert(shown("photographer").includes("New shoot"));
+  assert(!/%[a-z_]*(project|appointment)/i.test(shown("generic", words)));
 });

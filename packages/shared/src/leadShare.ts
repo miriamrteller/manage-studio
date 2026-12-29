@@ -7,6 +7,7 @@
  * Pure and dependency-free.
  */
 
+import { GENERAL_WORDS, type StudioWords } from './config/studio-words.js';
 import {
   cleanEmailText,
   emailSlotMax,
@@ -103,8 +104,10 @@ function signoffHtml(signoff: string): string {
  * paragraph after "Hello <name>,"; the sign-off is empty (none) unless the studio writes one.
  * Class list: the classes it picked are added in their own line, so the words don't name them.
  */
-export function standardEmailWords(key: EmailTextKey, studio: string): EmailTextSet {
-  const words = (language: Language) => copy(language, `lead_share.standard.${key}`, { studio });
+export function standardEmailWords(key: EmailTextKey, studio: string, studioWords: StudioWords = GENERAL_WORDS): EmailTextSet {
+  // A photographer's gallery email speaks of photos; everyone else's of files.
+  const list = studioWords.photography && key === 'gallery_ready' ? 'standard_photographer' : 'standard';
+  const words = (language: Language) => copy(language, `lead_share.${list}.${key}`, { studio }, studioWords);
   const message: EmailWords = { en: words('en'), he: words('he') };
   return { message, signoff: emptyEmailWords() };
 }
@@ -180,6 +183,8 @@ export function studioLinkEmail(input: {
   classNames?: readonly string[] | null;
   /** The studio's own message and sign-off (owner, 17 Dec 2026). */
   words?: Partial<EmailTextSet> | null;
+  /** What the studio calls an appointment (studioWordsOf). */
+  studioWords?: StudioWords;
 }): BuiltEmail {
   const { studio, url, kind } = input;
   const chosen = (input.classNames ?? []).map((n) => n.trim()).filter(Boolean);
@@ -188,7 +193,7 @@ export function studioLinkEmail(input: {
   const classes = kind === 'class_link';
   const part = (he: boolean) => {
     const language: Language = he ? 'he' : 'en';
-    const t = copyIn(language);
+    const t = copyIn(language, input.studioWords);
     const greeting = greetingFor(language, name);
     const own = ownWords(input.words, 'message', he);
     // Our words name the classes in the sentence; with her own words they get their own line.
@@ -197,7 +202,7 @@ export function studioLinkEmail(input: {
       ? own
       : classes && chosen.length > 0
         ? t('lead_share.picked', { studio, list: chosen.join(', ') })
-        : standardEmailWords(kind, studio).message[language];
+        : standardEmailWords(kind, studio, input.studioWords).message[language];
     const signoff = ownWords(input.words, 'signoff', he);
     const cta = t(classes ? 'lead_share.cta_classes' : 'lead_share.cta_book');
     const reply = t('lead_share.reply');

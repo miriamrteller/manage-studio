@@ -94,7 +94,7 @@ export function renderAppointmentClientConfirmationHtml(
   primaryColor: string,
 ): string {
   const language = languageOf(payload.language);
-  const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_CONFIRMATION);
+  const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_CONFIRMATION, payload.studioWords);
 
   const headline = payload.pendingWaiver
     ? interpolateTemplate(str(strings.headline_pending_waiver) ?? "", { serviceName: isolate(payload.serviceName) })
@@ -182,7 +182,7 @@ export function buildAppointmentClientSubject(
   payload: AppointmentConfirmationPayload,
 ): string {
   const language = languageOf(payload.language);
-  const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_CONFIRMATION);
+  const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_CONFIRMATION, payload.studioWords);
   return interpolateTemplate(str(strings.subject) ?? "Your appointment at {schoolName}", {
     schoolName: isolate(payload.schoolName),
   });
@@ -193,7 +193,7 @@ export function renderAppointmentTenantNotificationHtml(
   primaryColor: string,
 ): string {
   const language = languageOf(payload.tenantLanguage);
-  const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_TENANT_NOTIFICATION);
+  const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_TENANT_NOTIFICATION, payload.studioWords);
 
   const detailsRows = [
     detailRow(str(strings.service_label) ?? "Service", payload.tenantServiceName),
@@ -225,7 +225,7 @@ export function buildAppointmentTenantSubject(
   payload: AppointmentConfirmationPayload,
 ): string {
   const language = languageOf(payload.tenantLanguage);
-  const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_TENANT_NOTIFICATION);
+  const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_TENANT_NOTIFICATION, payload.studioWords);
   return interpolateTemplate(str(strings.subject) ?? "New appointment — {serviceName}", {
     serviceName: payload.tenantServiceName,
   });

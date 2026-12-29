@@ -61,8 +61,7 @@ export function useVisibleNav() {
         case '/classes':
           return classLabels.plural;
         case '/admin/projects':
-          // Shoots for photographers; "Projects" for every other project business.
-          return vertical === 'photographer' ? labels.engagement.plural : t('nav.area.projects');
+          return t('nav.area.projects');
         case '/admin/people':
           // A studio that does not teach classes has Clients, not Students.
           return contactsWord ? labels.contact.plural : t(item.labelKey);
@@ -107,7 +106,7 @@ export function useVisibleNav() {
         case 'classes':
           return classLabels.plural;
         case 'projects':
-          return vertical === 'photographer' ? labels.engagement.plural : t('nav.area.projects');
+          return t('nav.area.projects');
         case 'bookings':
           return t('nav.area.bookings');
         case 'shop':
@@ -122,7 +121,7 @@ export function useVisibleNav() {
           return navLabel(first);
       }
     },
-    [t, navLabel, labels, classLabels, contactsWord, vertical],
+    [t, navLabel, labels, classLabels, contactsWord],
   );
 
   return { sections, isAuthenticated, navLabel, entryLabel, isItemDisabled, vertical, user, tenant };

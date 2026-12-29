@@ -1,3 +1,4 @@
+import { studioWordsOf, type StudioWords } from "./email-dist/config/studio-words.js";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatPaymentMethodDisplay } from "./email-dist/email/format-payment-method.js";
 import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
@@ -58,6 +59,8 @@ export interface AppointmentConfirmationPayload {
   tenantAdminEmails: string[];
   /** The studio's own words (emailTexts appointment_confirmation): in place of "Please contact us ...". */
   words?: { message: string; signoff: string };
+  /** What the studio calls an appointment (studioWordsOf). */
+  studioWords?: StudioWords;
 }
 
 export interface BuildAppointmentConfirmationPayloadInput {
@@ -202,7 +205,7 @@ export async function buildAppointmentConfirmationPayload(
     recipient,
     tenantAdminEmails,
   ] = await Promise.all([
-    service.from("tenants").select("name, language_default, email_texts").eq("id", input.tenantId).single(),
+    service.from("tenants").select("name, language_default, email_texts, skin, labels").eq("id", input.tenantId).single(),
     service
       .from("offerings")
       .select("name, location, offering_type, video_link, booking_texts")
@@ -263,6 +266,7 @@ export async function buildAppointmentConfirmationPayload(
     language,
     tenantLanguage,
     words: ownWordsFor((tenantRow as { email_texts?: unknown }).email_texts, "appointment_confirmation", language),
+    studioWords: studioWordsOf(tenantRow),
     schoolName: tenantRow.name as string,
     recipientEmail: clientEmail,
     recipientName: resolvedRecipientName,

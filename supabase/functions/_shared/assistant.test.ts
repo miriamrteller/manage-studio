@@ -12,6 +12,7 @@ import {
   requestSchema,
   startOfUtcDay,
 } from "./assistant.ts";
+import { studioWordsOf } from "./email-dist/config/studio-words.js";
 import { STUDIO_LOOKUPS } from "./email-dist/studioLookups.js";
 
 const ids = guideIdsFor("en", "photographer");
@@ -43,7 +44,15 @@ Deno.test("each kind of business gets only its own guides", () => {
   const prompt = buildSystemPrompt("en", "dance-studio");
   assert(prompt.includes('<guide id="new_class">'));
   assert(!prompt.includes('<guide id="new_shoot">'));
-  assert(prompt.includes("a dance studio"));
+  assert(prompt.includes("classes and activities (dance, art, music, sport and more"));
+});
+
+Deno.test("guides and pages say what the studio calls its work", () => {
+  const words = studioWordsOf({ skin: "photographer", labels: { words: { project: { word: "events" } } } });
+  const prompt = buildSystemPrompt("en", "photographer", false, STUDIO_LOOKUPS, words);
+  assert(prompt.includes("how long the event takes"));
+  assert(buildSystemPrompt("en", "photographer").includes("how long the shoot takes"));
+  assert(!/%[a-z_]*(project|appointment)/i.test(prompt));
 });
 
 Deno.test("no form filling for a dance studio", () => {

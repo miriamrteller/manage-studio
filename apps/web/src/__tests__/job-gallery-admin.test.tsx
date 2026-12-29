@@ -195,7 +195,7 @@ describe('JobDetail (photographer admin shoot page)', () => {
     expect(screen.getByRole('button', { name: 'Open gallery' })).toBeDisabled();
     expect(screen.queryByRole('link', { name: 'Open gallery' })).toBeNull();
 
-    fireEvent.change(screen.getByLabelText(baseValue('pages.jobs.gallery_url')), {
+    fireEvent.change(screen.getByLabelText('Gallery link'), {
       target: { value: 'javascript:alert(1)' },
     });
     expect(screen.getByRole('button', { name: 'Open gallery' })).toBeDisabled();

@@ -159,6 +159,10 @@ export const RELEASES = [
     // coming up, the newest payment with its receipt, then the rest. For every studio at once.
     // Studios are told where Edit, Delete and Payment history went.
     { id: 'client_page_order', liveOn: '2026-12-29', gated: false, needsAction: true },
+    // The studio's own words (owner yes, 29 Dec 2026): a list in the set-up and in Settings › How you
+    // work to choose Projects, Shoots, Jobs, Appointments or a typed word, used by every page and
+    // email in both languages (config/studio-words.ts). For every studio at once.
+    { id: 'own_words', liveOn: '2026-12-29', gated: false, tour: 'own_words' },
     // Imported payments (owner yes, 29 Dec 2026): emails save as they are typed, making a receipt no
     // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
     // Studios are told: sending now takes one more press.

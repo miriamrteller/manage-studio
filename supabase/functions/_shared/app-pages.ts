@@ -10,6 +10,7 @@
 import { z } from "npm:zod@4.6.7";
 import { APP_PAGES, type AppPage, SKIN_WORDING, type WordingGate } from "./app-map.ts";
 import type { Language } from "./email-dist/i18n/languages.js";
+import { resolveStudioWords, type StudioWords, withStudioWords } from "./email-dist/config/studio-words.js";
 import { cardOnboardingShown } from "./email-dist/cardOnboarding.js";
 import { platformPlanOpen, SETUP_FOR_SALE } from "./email-dist/platformPlan.js";
 import { FEATURES } from "./email-dist/config/feature-registry.js";
@@ -110,14 +111,17 @@ function inArea(path: string, area: string): boolean {
   return path === area || path.startsWith(`${area}/`) || path.startsWith(`${area}?`);
 }
 
-/** This kind of business's own words for a page's parts (the base wording for the others). */
-function inSkinWording(skin: string, page: AppPage): PagePart[] {
+/**
+ * This kind of business's own words for a page's parts (the base wording for the others), with
+ * what this studio calls its work (projects, jobs, ...) as its admin sees it.
+ */
+function inStudioWording(skin: string, page: AppPage, studioWords: StudioWords): PagePart[] {
   const own = SKIN_WORDING[skin] ?? { en: {}, he: {} };
   return page.parts.map((p) => ({
     part: p.part,
     shared: p.shared === true,
-    en: p.en.map((w) => own.en[w] ?? w),
-    he: p.he.map((w) => own.he[w] ?? w),
+    en: p.en.map((w) => withStudioWords(own.en[w] ?? w, studioWords, "en")),
+    he: p.he.map((w) => withStudioWords(own.he[w] ?? w, studioWords, "he")),
   }));
 }
 
@@ -160,13 +164,18 @@ export function gatesFor(features: readonly string[], studio: StudioReleases = {
   };
 }
 
-export function pagesFor(skin: string, menu: MenuPage[] | null | undefined, open: GateOpen = ALL_CLOSED): MapPage[] {
+export function pagesFor(
+  skin: string,
+  menu: MenuPage[] | null | undefined,
+  open: GateOpen = ALL_CLOSED,
+  studioWords: StudioWords = resolveStudioWords({}, skin),
+): MapPage[] {
   const hasMenu = !!menu && menu.length > 0;
   const labels = new Map((menu ?? []).map((m) => [m.path, m.label]));
   const menuPaths = [...labels.keys()].map((path) => path.split("?")[0]);
   const out: MapPage[] = [];
   for (const [path, page] of Object.entries(APP_PAGES)) {
-    const parts = inSkinWording(skin, { ...page, parts: page.parts.filter((p) => !p.gate || open(p.gate)) });
+    const parts = inStudioWording(skin, { ...page, parts: page.parts.filter((p) => !p.gate || open(p.gate)) }, studioWords);
     if (parts.length === 0) continue;
     if (page.kind !== "admin") {
       const area = CLIENT_PAGE_AREAS.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`))?.[1];
@@ -223,8 +232,9 @@ export function findPages(
   menu: MenuPage[] | null | undefined,
   route?: string | null,
   open: GateOpen = ALL_CLOSED,
+  studioWords?: StudioWords,
 ): FoundPage[] {
-  const pages = pagesFor(skin, menu, open).map((p) => {
+  const pages = pagesFor(skin, menu, open, studioWords).map((p) => {
     const lines = p.parts.flatMap((part, partIndex) =>
       part[language].map((word) => ({ partIndex, word, text: word.toLowerCase(), weight: part.shared ? SHARED_PART_WEIGHT : 1 })),
     );

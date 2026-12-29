@@ -4,6 +4,7 @@
  * Non-async (synchronous) for use in Supabase Edge Functions
  * Adheres to SPEC.md 1.9.1: No hard-coded UI strings
  */
+import { type StudioWords } from '../config/studio-words.js';
 import { type Language } from './languages.js';
 /**
  * Supported template names
@@ -42,6 +43,7 @@ export type EmailTemplateName = typeof EMAIL_TEMPLATE_NAMES[keyof typeof EMAIL_T
  * Get email template strings for a specific template and language
  * @param language - a language from the language list (languages.ts)
  * @param templateName - Name of the template (see EMAIL_TEMPLATE_NAMES)
+ * @param studioWords - the studio's words (studioWordsOf); null leaves %project% as it is
  * @returns Object containing all strings for that template
  * @throws Error if template or language not found
  *
@@ -49,7 +51,7 @@ export type EmailTemplateName = typeof EMAIL_TEMPLATE_NAMES[keyof typeof EMAIL_T
  * const otpStrings = getEmailStrings('he', 'otp');
  * const greeting = otpStrings.greeting_hello; // "שלום,"
  */
-export declare function getEmailStrings(language: Language, templateName: EmailTemplateName): Record<string, unknown>;
+export declare function getEmailStrings(language: Language, templateName: EmailTemplateName, studioWords?: StudioWords | null): Record<string, unknown>;
 /**
  * Get base footer strings (shared across all templates)
  * @param language - a language from the language list (languages.ts)
@@ -94,12 +96,12 @@ export declare function formDocumentForVertical(vertical: string | null | undefi
  * strings say "form"; email-form-documents-*.json overrides the keys that name
  * it for health declarations and contracts.
  */
-export declare function getEmailStringsForDocument(language: Language, templateName: EmailTemplateName, kind: FormDocumentKind): Record<string, unknown>;
+export declare function getEmailStringsForDocument(language: Language, templateName: EmailTemplateName, kind: FormDocumentKind, studioWords?: StudioWords | null): Record<string, unknown>;
 /**
  * Template strings for one studio: the document overlay above, then the
- * photographer's own wording (shoot), the same rule as the app's
- * photographer overlay. Every other studio reads the base wording
- * (project for the studio, booking for the client).
+ * photographer's own wording (photos, gallery), the same rule as the app's
+ * photographer overlay. The word for the work (project, shoot, job, ...) is
+ * the studio's own: pass studioWordsOf(tenant), else the field's word is used.
  */
-export declare function getStudioEmailStrings(language: Language, templateName: EmailTemplateName, vertical: string | null | undefined, healthDeclarations?: boolean | null): Record<string, unknown>;
+export declare function getStudioEmailStrings(language: Language, templateName: EmailTemplateName, vertical: string | null | undefined, healthDeclarations?: boolean | null, studioWords?: StudioWords | null): Record<string, unknown>;
 //# sourceMappingURL=email.d.ts.map
