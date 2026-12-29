@@ -12,6 +12,8 @@
  * A `!hint` naming a column (or a `<table>_<column>_fkey` constraint) wins.
  */
 
+import { NOW_COLUMNS, TABLE_DEFAULTS } from './tableDefaults.generated';
+
 export type Row = Record<string, unknown>;
 export type Tables = Record<string, Row[]>;
 
@@ -80,6 +82,35 @@ function pkOf(table: string, row: Row): unknown {
 export function uuid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
   return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
+}
+
+/**
+ * The row as the database holds it: every column is there, null when nothing was given. The
+ * app checks what it reads (schemas.ts), so a column that is simply missing is an error to it,
+ * even though the row was saved (bug, 28 Dec 2026: adding a child in the dance example).
+ *
+ * `inserting` also fills in the column defaults. Rows already there keep what they say: the
+ * example studios are set up and running, and a new studio's defaults ("pending", "trialing")
+ * are not theirs.
+ */
+export function completeRow(table: string, row: Row, inserting = false): Row {
+  const out: Row = {};
+  for (const [column, value] of Object.entries(TABLE_DEFAULTS[table] ?? {})) {
+    if (inserting || value === null) out[column] = structuredClone(value);
+  }
+  for (const [column, value] of Object.entries(row)) if (value !== undefined) out[column] = value;
+  return out;
+}
+
+/** Adds a row the way the database does, for the in-browser versions of server code. */
+export function insertRow(ctx: DemoContext, table: string, given: Row): Row {
+  const row = completeRow(table, given, true);
+  for (const column of NOW_COLUMNS[table] ?? []) if (row[column] === undefined) row[column] = ctx.now();
+  if (!PK_COLUMN[table] && row.id == null) row.id = ctx.uuid();
+  if (row.created_at == null) row.created_at = ctx.now();
+  if (row.updated_at == null) row.updated_at = row.created_at;
+  (ctx.db[table] ??= []).push(row);
+  return row;
 }
 
 // ---------------------------------------------------------------------------
@@ -354,7 +385,7 @@ function project(db: Tables, table: string, row: Row, fields: SelectField[]): Ro
   const out: Row = {};
   for (const f of fields) {
     if (f.kind === 'star') {
-      Object.assign(out, row);
+      Object.assign(out, completeRow(table, row));
     } else if (f.kind === 'column') {
       let v: unknown = row[f.name];
       if (f.jsonPath) {
@@ -392,8 +423,6 @@ function project(db: Tables, table: string, row: Row, fields: SelectField[]): Ro
 type Op = 'select' | 'insert' | 'update' | 'upsert' | 'delete';
 
 export interface FakeHooks {
-  /** Called before a write; may fill defaults. */
-  beforeInsert?: (table: string, row: Row, ctx: DemoContext) => void;
   afterWrite?: (table: string, op: Op, rows: Row[], ctx: DemoContext) => void;
   /** Row-level visibility for the signed-in user (simulated RLS). */
   canRead?: (table: string, row: Row, ctx: DemoContext) => boolean;
@@ -616,12 +645,7 @@ class QueryBuilder implements PromiseLike<DemoResult> {
               continue;
             }
           }
-          const row: Row = { ...p };
-          if (!PK_COLUMN[this.table] && row.id == null) row.id = uuid();
-          if (row.created_at == null) row.created_at = ctx.now();
-          if (row.updated_at == null) row.updated_at = row.created_at;
-          hooks.beforeInsert?.(this.table, row, ctx);
-          this.tableRows().push(row);
+          const row = insertRow(ctx, this.table, p);
           written.push(row);
         }
         hooks.afterWrite?.(this.table, this.op, written, ctx);

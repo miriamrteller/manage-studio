@@ -5,7 +5,7 @@
  */
 import { filterHolidayDates } from '@shared/lib/holidays';
 import { addStudioDays, studioDate, studioDayStart } from '@shared/studioTime';
-import { DemoRpcError, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
+import { DemoRpcError, insertRow, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
 import { ensureBillingAccount } from './dance';
 
 const ACTIVE = new Set(['pending_payment', 'active', 'pending_waiver']);
@@ -171,11 +171,7 @@ export const bookingFunctions: Record<string, FunctionHandler> = {
     const people = rows(ctx, 'people');
     let person = people.find((p) => p.tenant_id === tenant.id && String(p.email ?? '').toLowerCase() === email);
     if (!person) {
-      person = {
-        id: ctx.uuid(), tenant_id: tenant.id, account_id: null, name: String(body.client_name ?? ''), email,
-        status: 'active', date_of_birth: null, created_at: ctx.now(), updated_at: ctx.now(),
-      };
-      people.push(person);
+      person = insertRow(ctx, 'people', { tenant_id: tenant.id, name: String(body.client_name ?? ''), email });
     }
     const engagement = {
       id: ctx.uuid(), tenant_id: tenant.id, person_id: person.id, offering_id: hold.offering_id, season_id: null,
