@@ -6,6 +6,17 @@
  */
 export const MAX_RECEIPTS_PER_REQUEST = 10;
 
+/** Starts payments.provider_payment_ref of a payment made from an imported row; the row's id follows. */
+export const IMPORTED_PAYMENT_REF = 'manual_import_';
+
+/**
+ * Pure: whether a payment came from the studio's own sheet. Its client is never emailed the receipt
+ * unless the studio ticks it for that receipt (owner, 29 Dec 2026).
+ */
+export function isImportedPayment(payment: { provider_payment_ref?: string | null }): boolean {
+  return payment.provider_payment_ref?.startsWith(IMPORTED_PAYMENT_REF) === true;
+}
+
 /** Where an imported income row stands with its receipt. */
 export type RowState = 'needs_receipt' | 'sent' | 'old_receipt' | 'not_positive';
 

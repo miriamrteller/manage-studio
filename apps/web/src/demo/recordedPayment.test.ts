@@ -1,6 +1,6 @@
 /**
  * "Record a payment" works in the website's example studio for everything the form can send, and
- * "Email to client" / "Email to me" decide what lands in "Sent messages" (owner, 29 Dec 2026).
+ * "Email to client", and the studio's own copy, decide what lands in "Sent messages" (owner, 29 Dec 2026).
  * The form's own request builder makes the requests, so a new kind of request can't be missed here.
  * Found on the live site: a payment not linked to a project ended with "We couldn't find this".
  * Run: pnpm -C apps/web test recordedPayment.test.ts
@@ -31,7 +31,7 @@ const input = (over: Partial<Input> = {}): Input => ({
   paidOn: '2026-12-29',
   today: '2026-12-29',
   sendConfirmation: true,
-  emails: { client: true, me: true },
+  emails: { client: true },
   ...over,
 });
 function record(over: Partial<Input> = {}) {
@@ -77,22 +77,20 @@ describe('recording a payment in the example studio', () => {
   });
 
   for (const [what, item] of [['not linked to a project', () => null], ['of a project', openJob]] as const) {
-    it(`a payment ${what}: each box decides its own email, and the receipt is made either way`, () => {
+    it(`a payment ${what}: the box decides the client's email; the studio's copy and the receipt come either way`, () => {
       const outcomes = [
-        { client: true, me: true },
-        { client: true, me: false },
-        { client: false, me: true },
-        { client: false, me: false },
+        { client: true },
+        { client: false },
       ].map((emails) => {
         db = buildSeed() as unknown as Record<string, Row[]>;
         const { payment, sentTo } = record({ item: item(), emails });
         const email = db.people.find((p) => p.id === payment.person_id)!.email as string;
-        expect(sentTo).toEqual([...(emails.client ? [email] : []), ...(emails.me ? [STUDIO] : [])].sort());
+        expect(sentTo).toEqual([...(emails.client ? [email] : []), STUDIO].sort());
         const box = receiptBox(payment as never, { invoicingProvider: 'ypay', clientEmail: email });
-        expect(db.tenants[0]).toMatchObject({ receipt_email_client: emails.client, receipt_email_studio: emails.me });
+        expect(db.tenants[0]).toMatchObject({ receipt_email_client: emails.client });
         return { state: box.state, sent: !!payment.document_sent_at };
       });
-      expect(outcomes).toEqual([true, true, false, false].map((sent) => ({ state: 'made', sent })));
+      expect(outcomes).toEqual([true, false].map((sent) => ({ state: 'made', sent })));
     });
   }
 

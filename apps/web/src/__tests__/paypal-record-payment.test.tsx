@@ -10,7 +10,7 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 // "Email to client" and "Email to me" are tested in receipt-email-boxes.test.tsx; here the form as before.
 vi.mock('@/features/receipts/receiptEmails', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/receipts/receiptEmails')>()),
-  useRecordedPaymentEmails: () => ({ shown: false, value: { client: true, me: true }, set: () => {}, client: null, toSend: undefined }),
+  useRecordedPaymentEmails: () => ({ shown: false, value: true, set: () => {}, client: null, toSend: undefined }),
 }));
 vi.mock('@/features/finance/hooks/useManualPaymentMethods', () => ({
   useManualPaymentMethods: () => ['cash', 'bank_transfer', 'bit', 'paypal'],
@@ -106,7 +106,7 @@ describe('the PayPal reference', () => {
 
 describe('the receipt', () => {
   const ypayInput = {
-    docType: 109 as const, paymentId: 'pay-1', paymentMethod: 'paypal' as const, totalAmountMinor: 25000,
+    docType: 109 as const, paidAt: '2026-12-27T09:00:00.000Z', paymentMethod: 'paypal' as const, totalAmountMinor: 25000,
     currency: 'ils', language: 'he' as const, contact: { name: 'Client', email: 'client@x.test' }, lineName: 'Session',
   };
   const ypayMethod = (input: Parameters<typeof buildYpayDocumentPayload>[0]) =>
@@ -118,17 +118,18 @@ describe('the receipt', () => {
       .toMatchObject({ type: 5, total: 250, transactionId: '9AB12345CD678901E' });
   });
 
-  it('YPay: with no reference, our payment id fills the required transactionId', () => {
-    expect(ypayMethod(ypayInput)).toMatchObject({ type: 5, transactionId: 'pay-1' });
+  it('YPay: with no reference, the day it was paid fills the required transactionId, never a code of ours', () => {
+    expect(ypayMethod(ypayInput)).toMatchObject({ type: 5, transactionId: '2026-12-27' });
     expect(ypayMethod({ ...ypayInput, paymentMethod: 'cash' })).not.toHaveProperty('transactionId');
   });
 
-  it('Takbull: a custom payment named PayPal, traced by our payment id', () => {
-    const doc = buildTakbullDocument({
-      paymentId: 'pay-1', totalAmountMinor: 25000, currency: 'ils', language: 'he', paidAt: '2026-12-27T09:00:00.000Z',
+  it('Takbull: a custom payment named PayPal, with the reference the studio typed, if any, never a code of ours', () => {
+    const doc = (payerReference?: string) => buildTakbullDocument({
+      payerReference, totalAmountMinor: 25000, currency: 'ils', language: 'he', paidAt: '2026-12-27T09:00:00.000Z',
       customer: { name: 'Client', email: 'client@x.test' }, lineDescription: 'Session',
       documentKind: 'sale', saleDocumentType: 320, paymentMethod: 'paypal',
     });
-    expect(doc).toMatchObject({ customPayments: [{ methodName: 'PayPal', amount: 250, referanceId: 'pay-1' }] });
+    expect(doc('9AB1').customPayments).toEqual([expect.objectContaining({ methodName: 'PayPal', amount: 250, referanceId: '9AB1' })]);
+    expect(doc().customPayments?.[0]).not.toHaveProperty('referanceId');
   });
 });
