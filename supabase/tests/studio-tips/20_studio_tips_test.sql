@@ -97,6 +97,14 @@ BEGIN
     PERFORM set_setup_skipped('a0000000-0000-4000-8000-0000000007a5', '{}');
     RAISE EXCEPTION 'FAIL another studio''s skipped steps';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  -- When it first paid for its plan: payments that went through only.
+  IF f.setup->'plan_first_paid_at' <> 'null'::jsonb THEN RAISE EXCEPTION 'FAIL paid before paying: %', f.setup; END IF;
+  INSERT INTO platform_payments (tenant_id, period_month, amount_agorot, status, created_at) VALUES
+    (t1, '2026-10-01', 100, 'failed', '2026-10-01T06:00:00Z'),
+    (t1, '2026-11-01', 100, 'succeeded', '2026-11-01T06:00:00Z'),
+    (t1, '2026-12-01', 100, 'succeeded', '2026-12-01T06:00:00Z');
+  SELECT * INTO f FROM studio_email_facts() WHERE tenant_id = t1;
+  IF (f.setup->>'plan_first_paid_at')::timestamptz IS DISTINCT FROM '2026-11-01T06:00:00Z' THEN RAISE EXCEPTION 'FAIL first payment: %', f.setup; END IF;
   -- The studio shop's hidden class and order are not steps the studio finished.
   j := f.setup;
   PERFORM private.shop_engagement_id(t1, (SELECT id FROM people WHERE tenant_id = t1 LIMIT 1));
