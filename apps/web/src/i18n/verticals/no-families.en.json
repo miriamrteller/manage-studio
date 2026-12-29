@@ -75,7 +75,8 @@
     },
     "notifications": {
       "scope_all": "All clients",
-      "account_search_placeholder": "Search by name, contact or email"
+      "account_search_placeholder": "Search by name, contact or email",
+      "family_column": "Client"
     },
     "people": {
       "empty_message": "Add your first client to get started."

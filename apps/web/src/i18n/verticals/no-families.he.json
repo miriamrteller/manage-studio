@@ -75,7 +75,8 @@
     },
     "notifications": {
       "scope_all": "כל הלקוחות",
-      "account_search_placeholder": "חיפוש לפי שם, איש קשר או אימייל"
+      "account_search_placeholder": "חיפוש לפי שם, איש קשר או אימייל",
+      "family_column": "לקוח"
     },
     "people": {
       "empty_message": "הוסיפו את הלקוח הראשון כדי להתחיל."
