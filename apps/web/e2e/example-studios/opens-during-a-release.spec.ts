@@ -24,14 +24,19 @@ const MISSING = 'assets/not-there-yet.js';
  */
 async function release(page: Page, id: string, isLate: (opens: number, url: string) => boolean) {
   const seen = { opens: 0, missing: 0 };
+  const notThere = await page.request.get(`/try/${id}/${MISSING}`);
+  const answer = { status: notThere.status(), headers: notThere.headers(), body: await notThere.body() };
+  // Already unpacked, so no longer in the encoding or length it was sent with.
+  delete answer.headers['content-encoding'];
+  delete answer.headers['content-length'];
+  delete answer.headers['transfer-encoding'];
   await page.route(`**/try/${id}/**`, async (route) => {
     const request = route.request();
     if (request.method() !== 'GET') return route.continue();
     if (request.resourceType() === 'document') seen.opens += 1;
     if (!isLate(seen.opens, request.url())) return route.continue();
     seen.missing += 1;
-    const answer = await route.fetch({ url: new URL(`/try/${id}/${MISSING}`, request.url()).href });
-    return route.fulfill({ response: answer });
+    return route.fulfill(answer);
   });
   return seen;
 }
