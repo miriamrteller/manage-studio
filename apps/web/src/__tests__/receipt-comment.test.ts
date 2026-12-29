@@ -76,7 +76,7 @@ describe('the words', () => {
     expect(pay('transportation')).toEqual({ part: 'payment', thing: 'travel' });
     expect(pay('מקדמה לאלבום', 'סוג תשלום')).toEqual({ part: 'deposit', thing: null });
     expect(pay('מקדמה', 'סוג')).toEqual({ part: 'deposit', thing: null });
-    for (const plain of ['payment', 'Payment  (from daughter Dana Marlow)', 'printed invoice', '']) expect(pay(plain)).toBeNull();
+    for (const plain of ['payment', 'Payment  (from Dana Marlow)', 'printed invoice', '']) expect(pay(plain)).toBeNull();
     expect(sheetPayOf([{ label: 'Community', value: 'deposit' }])).toBeNull();
     // A name beside a known word stays out of the comment.
     const facts = { sheetKind: 'Family', sheetPay: pay('deposit (from Dana Marlow)'), paidOn: null };

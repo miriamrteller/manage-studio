@@ -35,7 +35,7 @@ const here = {
   id: 'p1', status: 'succeeded', charge_type: 'initial', provider: 'manual', provider_payment_ref: 'manual_1', payment_method: 'cash', external_document_id: null,
   external_document_number: null, invoice_url: null, document_pdf_path: null, document_sent_at: null, document_sent_via: null, document_send_after_issue: true,
   issued_document_kind: null, paid_at: '2026-08-01T10:00:00Z', total_amount_minor: 60000, currency: 'ILS', document_queue: [], document_comment: null,
-  offering: { name: 'Portraits' }, person: { id: 'c1', name: 'Tamar Pemberly', email: 'tamar@example.com', no_receipts_or_sign_in: false },
+  offering: { name: 'Family shoot' }, person: { id: 'c1', name: 'Orla Pemberly', email: 'orla@example.com', no_receipts_or_sign_in: false },
 };
 
 vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => ({
@@ -99,7 +99,7 @@ describe('the comment on a receipt, before it is made', () => {
     // The sheet's "Type" says deposit; the name beside it never gets in.
     expect(await commentOf('Noa Thornby')).toHaveValue('Deposit for a shoot (Bar Mitzvah), received 3 June 2026');
     const recorded = within(await screen.findByTestId('todo-receipt-row'));
-    expect(await recorded.findByRole('textbox', { name: LABEL })).toHaveValue('Payment for Portraits, received 1 August 2026');
+    expect(await recorded.findByRole('textbox', { name: LABEL })).toHaveValue('Payment for Family shoot, received 1 August 2026');
   });
 
   it('shows the note from the sheet beside it', async () => {
