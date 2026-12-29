@@ -6,7 +6,6 @@ export type InvitationResult = 'sent' | 'no_consent' | 'ended' | 'failed';
 export interface FounderInvitationInput {
     code: string;
     monthlyAgorot: number;
-    places: number;
     /** The place includes a free set-up call. */
     freeCall: boolean;
     /** yyyy-mm-dd: the last day the code can be used. */
@@ -20,7 +19,7 @@ export interface FounderInvitationInput {
  * The founder invitation (owner, 29 Dec 2026): OpalSwift's email to one person it gave a founder
  * place. An advertisement by law: the Hebrew word first in the subject, who sends it, and a link
  * that stops these emails. English first, then Hebrew, like every automatic email. The same words
- * for "See the email first" in Platform → Billing.
+ * for "See the email first" in Platform → Billing. It never says how many places there are (owner).
  */
 export declare function buildFounderInvitation(input: FounderInvitationInput): BuiltEmail;
 //# sourceMappingURL=founderInvitation.d.ts.map
