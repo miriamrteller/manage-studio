@@ -2,7 +2,8 @@
 /**
  * A promise nobody waits for fails without a word: the save didn't happen and the screen says it
  * did. On the lines a change adds in the app and the shared code, every promise is awaited, caught,
- * or marked `void` when it really doesn't matter. (On the server, ratchets.mjs covers database calls.)
+ * or marked `void` when it really doesn't matter. A database call counts as one. (On the server,
+ * ratchets.mjs finds a database call that is neither awaited nor looked at.)
  *
  *   node scripts/ci/code/unwatched-promises.mjs <base-ref> [--warn]
  */
@@ -44,7 +45,7 @@ export async function unwatched(files, { cwd = root } = {}) {
         files: ['**/*.{ts,tsx}'],
         languageOptions: { parser: tseslint.parser, parserOptions: { projectService: true, tsconfigRootDir: cwd } },
         plugins: { '@typescript-eslint': tseslint.plugin },
-        rules: { '@typescript-eslint/no-floating-promises': 'error' },
+        rules: { '@typescript-eslint/no-floating-promises': ['error', { checkThenables: true }] },
       },
     ],
   });

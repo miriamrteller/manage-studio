@@ -11,6 +11,9 @@ test('a database error nobody looks at is found', () => {
     "const { data } = await db.from('people').select('id').eq('id', id).maybeSingle();",
     "await db.from('people').update({ a: 1 }).eq('id', id);",
     "await db.rpc('do_it');",
+    "db.from('people').delete().eq('id', id);",
+    "void db.from('people').delete().eq('id', id);",
+    "const q = db.from('people').select('id').limit(1); const { data } = await q; return data;",
     "const n = (await db.from('people').select('id').limit(1)).data;",
     "const res = await db.from('people').select('id').limit(1); return res.data;",
     "const [{ data: a }, { data: b, error }] = await Promise.all([db.from('a').select('x').limit(1), db.from('b').select('x').limit(1)]); if (error) throw error; return [a, b];",
@@ -25,6 +28,7 @@ test('an error that is looked at, thrown or handed on is fine', () => {
     "const row = mustRead(await db.from('people').select('id').limit(1));",
     "const res = await db.from('people').select('id').limit(1); return check(res);",
     "await db.from('people').delete().eq('id', id).throwOnError();",
+    "const q = db.from('people').select('id').limit(1); const { data, error } = await q; if (error) throw error; return data;",
     "const list = Array.from(ids); await wait(list);",
   ]) assert.deepEqual(rules(code), [], code);
 });
@@ -77,5 +81,5 @@ test('old cases are allowed, one more is not, and moving code is fine', () => {
 test('tests, generated files and the examples are left out', () => {
   assert.ok(isChecked('supabase/functions/owed/index.ts'));
   assert.ok(isChecked('packages/shared/src/money.ts'));
-  for (const f of ['apps/web/src/a.test.ts', 'apps/web/src/__tests__/a.ts', 'packages/shared/src/database.types.ts', 'supabase/functions/_shared/email-dist/a.ts', 'apps/web/src/demo/seed.ts', 'docs/a.md']) assert.ok(!isChecked(f), f);
+  for (const f of ['apps/web/src/a.test.ts', 'apps/web/src/__tests__/a.ts', 'apps/web/src/test/a.ts', 'packages/shared/src/database.types.ts', 'supabase/functions/_shared/email-dist/a.ts', 'apps/web/src/demo/seed.ts', 'docs/a.md']) assert.ok(!isChecked(f), f);
 });

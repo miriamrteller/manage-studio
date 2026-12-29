@@ -14,6 +14,6 @@ test('the added lines are read from a diff', () => {
 test('a promise nobody waits for is found; await, catch and void are fine', async () => {
   const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'promises-')));
   writeFileSync(join(cwd, 'tsconfig.json'), '{"compilerOptions":{"strict":true,"target":"ES2022","types":[]},"include":["*.ts"]}');
-  writeFileSync(join(cwd, 'a.ts'), 'async function save() {}\nexport async function f() {\n  save();\n  await save();\n  void save();\n  save().catch(() => 0);\n}\n');
-  assert.deepEqual((await unwatched(['a.ts'], { cwd })).map((x) => x.line), [3]);
+  writeFileSync(join(cwd, 'a.ts'), 'async function save() {}\nexport async function f() {\n  save();\n  await save();\n  void save();\n  save().catch(() => 0);\n  db.delete();\n  await db.delete();\n}\ndeclare const db: { delete(): PromiseLike<void> };\n');
+  assert.deepEqual((await unwatched(['a.ts'], { cwd })).map((x) => x.line), [3, 7]);
 });

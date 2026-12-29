@@ -564,7 +564,8 @@ jobs:
         if: steps.gate.outputs.ready == 'true' && env.DRY_RUN != 'true'
         env:
           DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
-        run: supabase db push --db-url "$DB_URL" --yes
+        # Tried again when a table was busy (lock_timeout) or Supabase was away; nothing is applied twice.
+        run: node scripts/ci/supabase-retry.mjs db push --db-url "$DB_URL" --yes
 
       # db push can exit 0 without applying a migration it refused (out of order).
       - name: Every migration is applied (prod)

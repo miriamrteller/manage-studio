@@ -17,7 +17,7 @@ const EMPTY = /^(yes|no|none|n\/?a|na|done|ok|tbd|todo|-|\.|…|\.\.\.)?[.!]?$/i
 export function unanswered(body) {
   const text = String(body ?? '').replace(/<!--[\s\S]*?-->/g, '').replace(/\r/g, '');
   return QUESTIONS.filter((q) => {
-    const m = text.match(new RegExp(String.raw`^[ \t]*[-*][ \t]*\*\*${q}:?\*\*[ \t]*(?:\([^)\n]*\))?[ \t]*:?[ \t]*([\s\S]*?)(?=\n[ \t]*[-*][ \t]*\*\*|\n#|\n\n|$(?![\s\S]))`, 'im'));
+    const m = text.match(new RegExp(String.raw`^[ \t]*[-*][ \t]*\*\*${q}:?\*\*[ \t]*(?:\([^)\n]*\))?[ \t]*:?[ \t]*([\s\S]*?)(?=\n[ \t]*[-*][ \t]*\*\*(?:${QUESTIONS.join('|')}):?\*\*|\n#|$(?![\s\S]))`, 'im'));
     return !m || EMPTY.test(m[1].trim());
   });
 }

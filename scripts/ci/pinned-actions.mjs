@@ -19,7 +19,7 @@ export function unpinned(diff) {
     if ((m = l.match(/^\+\+\+ b\/(.+)$/))) file = m[1];
     else if ((m = l.match(/^@@ -\S+ \+(\d+)/))) line = Number(m[1]);
     else if (l.startsWith('+') && !l.startsWith('+++')) {
-      const uses = l.match(/^\+\s*(?:-\s+)?uses:\s*["']?([^\s"'#]+)/)?.[1];
+      const uses = l.match(/^\+\s*(?:-\s+)?(?:\{.*?)?["']?\buses["']?\s*:\s+["']?([^\s"'#,}]+)/)?.[1];
       if (uses && !uses.startsWith('./') && !/@[0-9a-f]{40}$/.test(uses) && !/^docker:.*@sha256:[0-9a-f]{64}$/.test(uses)) out.push({ file, line, uses });
       line += 1;
     }

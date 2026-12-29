@@ -16,6 +16,9 @@ test('answered, it passes, also with Windows line ends and answers on the next l
   assert.deepEqual(unanswered(answered.replace(/\n/g, '\r\n')), []);
   assert.deepEqual(unanswered(answered.replace('pixels', '').replace(': None: only wording.', ':\n  A second press finds the first one by its key.')), []);
 });
+test('an answer after an empty line, or as a list, counts', () => {
+  assert.deepEqual(unanswered(answered.replace('None: only wording.', '\n\n  - **Charges:** kept once by a unique key.\n  - **Emails:** the same.')), []);
+});
 test('an empty word is not an answer', () => {
   for (const w of ['yes', 'n/a', 'N/A.', 'none', 'done', 'TBD', '-']) assert.deepEqual(unanswered(answered.replace('None: only wording.', w)), ['Twice'], w);
 });

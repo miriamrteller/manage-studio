@@ -27,8 +27,10 @@ export function statements(sql) {
   let line = 1;
   let start = 0;
   const push = () => {
-    if (code.trim()) out.push({ code: code.replace(/\s+/g, ' ').trim(), comments, line: start });
-    if (code.trim()) comments = '';
+    if (code.trim()) {
+      out.push({ code: code.trim(), comments, line: start });
+      comments = '';
+    }
     code = '';
     start = 0;
   };
@@ -44,7 +46,11 @@ export function statements(sql) {
     let m;
     if (rest.startsWith('--')) {
       const end = sql.indexOf('\n', i);
-      comments += sql.slice(i, end < 0 ? sql.length : end) + '\n';
+      const text = sql.slice(i, end < 0 ? sql.length : end) + '\n';
+      // On the same line as the end of a statement, it is about that one and not the next.
+      const lineSoFar = sql.slice(sql.lastIndexOf('\n', i - 1) + 1, i);
+      if (!code.trim() && lineSoFar.trim() && out.length) out.at(-1).comments += text;
+      else comments += text;
       i = end < 0 ? sql.length : end;
     } else if (rest.startsWith('/*')) {
       const end = sql.indexOf('*/', i + 2);
@@ -56,7 +62,8 @@ export function statements(sql) {
     } else if (sql[i] === "'" || sql[i] === '"') {
       const q = sql[i];
       let j = i + 1;
-      while (j < sql.length && (sql[j] !== q || sql[j + 1] === q)) j += sql[j] === q ? 2 : 1;
+      const escapes = q === "'" && /(^|[^\w])e$/i.test(code); // E'it\'s'
+      while (j < sql.length && (sql[j] !== q || sql[j + 1] === q)) j += sql[j] === q || (escapes && sql[j] === '\\') ? 2 : 1;
       code += take(j + 1 - i);
     } else if ((m = rest.match(/^\$[A-Za-z_]*\$/)) && !/\w$/.test(code)) {
       const end = sql.indexOf(m[0], i + m[0].length);
@@ -73,17 +80,47 @@ export function statements(sql) {
 const NAME = String.raw`(?:if\s+(?:not\s+)?exists\s+)?(?:only\s+)?((?:"?\w+"?\.)?"?\w+"?)`;
 const bare = (n) => n.replace(/"/g, '').replace(/^public\./i, '').toLowerCase();
 
+const SAVED = 'changes or deletes saved data: a release changes code only';
+/** A comment line that is only for this: `-- safe: why`. */
+const SAFE = /^[ \t]*(?:--|\/\*)[ \t]*safe:[ \t]*\S/im;
+
+/** The code on one line, with what is inside quotes left out, so words in a text don't count. */
+const noText = (code) => code.replace(/'(?:[^']|'')*'/g, "''").replace(/\s+/g, ' ').trim();
+
+/** The steps of a DO block, each with its own comments. */
+function parts(body) {
+  return statements(body).flatMap((s) =>
+    s.code.split(/\bthen\b|\bbegin\b|\bloop\b|\belse\b/i).map((code) => ({ code: code.trim(), comments: s.comments })),
+  );
+}
+
+/** Splits on commas that aren't inside brackets. */
+function splitOutside(code) {
+  const out = [''];
+  let depth = 0;
+  for (const ch of code) {
+    if (ch === '(') depth += 1;
+    if (ch === ')') depth -= 1;
+    if (ch === ',' && depth === 0) out.push('');
+    else out[out.length - 1] += ch;
+  }
+  return out;
+}
+
 /** What is unsafe in one new migration: [{ line, what }]. */
 export function problemsIn(sql) {
   const list = statements(sql);
   const problems = [];
-  if (!list.some((s) => /^set\s+(local\s+|session\s+)?lock_timeout\b/i.test(s.code))) {
+  // Before anything else that touches the database; 0 would mean "wait for ever".
+  const first = list.findIndex((s) => !/^(set|begin|start\s+transaction)\b/i.test(s.code));
+  const limits = (first < 0 ? list : list.slice(0, first)).filter((s) => /^set\s+(local\s+|session\s+)?lock_timeout\b/i.test(s.code));
+  if (!limits.length || limits.some((s) => /(=|\bto)\s*'?\s*0+\s*[a-z]*\s*'?\s*$/i.test(s.code))) {
     problems.push({ line: 1, what: "no waiting limit: start with SET lock_timeout = '10s';" });
   }
   const made = new Set();
   const madeFunctions = new Set();
   for (const s of list) {
-    let m = s.code.match(new RegExp(String.raw`^create\s+(?:unlogged\s+)?table\s+${NAME}`, 'i'));
+    let m = s.code.match(new RegExp(String.raw`^create\s+(?:(?:global|local)\s+)?(?:unlogged\s+|temp\s+|temporary\s+)?table\s+${NAME}`, 'i'));
     if (m) made.add(bare(m[1]));
     m = s.code.match(new RegExp(String.raw`^create\s+(?:or\s+replace\s+)?(?:function|procedure|view|materialized\s+view)\s+${NAME}`, 'i'));
     if (m) madeFunctions.add(bare(m[1]));
@@ -93,28 +130,51 @@ export function problemsIn(sql) {
     const table = code.match(new RegExp(String.raw`^alter\s+table\s+${NAME}`, 'i'));
     if (table && !made.has(bare(table[1]))) {
       const t = bare(table[1]);
-      if (/\bdrop\s+column\b/i.test(code)) say(`${t}: drops a column the live app may still read`);
-      if (/\brename\s+(to|column|\w+\s+to)\b/i.test(code)) say(`${t}: renames something the live app still calls by its old name`);
-      if (/\balter\s+(column\s+)?"?\w+"?\s+(set\s+data\s+)?type\b/i.test(code)) say(`${t}: changes a column's type, which rewrites the table while everyone waits`);
-      if (/\bset\s+not\s+null\b/i.test(code)) say(`${t}: a column must now be filled in, but the live app may still leave it empty`);
-      for (const add of code.split(/,(?=\s*add\s)/i)) {
-        if (/\badd\s+(column\s+)/i.test(add) && /\bnot\s+null\b/i.test(add.replace(/check\s*\(.*$/i, '')) && !/\b(default|generated)\b/i.test(add)) say(`${t}: a new column that must be filled in, with no default`);
+      // One ALTER TABLE can hold several actions, each after a comma.
+      for (const action of splitOutside(code.slice(table[0].length))) {
+        const a = action.trim();
+        const drop = a.match(/^drop\s+(column\b)?\s*(?:if\s+exists\s+)?"?(\w+)"?/i);
+        if (drop && (drop[1] || !/^(constraint|expression|identity|default|not)$/i.test(drop[2]))) say(`${t}: drops a column the live app may still read`);
+        if (/^rename\b/i.test(a) && !/^rename\s+constraint\b/i.test(a)) say(`${t}: renames something the live app still calls by its old name`);
+        if (/^alter\s+(column\s+)?"?\w+"?\s+(set\s+data\s+)?type\b/i.test(a)) say(`${t}: changes a column's type, which rewrites the table while everyone waits`);
+        if (/^alter\b.*\bset\s+not\s+null\b/i.test(a)) say(`${t}: a column must now be filled in, but the live app may still leave it empty`);
+        const add = a.match(/^add\s+(column\b)?\s*(?:if\s+not\s+exists\s+)?"?(\w+)"?/i);
+        if (add && (add[1] || !/^(constraint|check|unique|primary|foreign|exclude)$/i.test(add[2]))) {
+          const rules = a.replace(/check\s*\(.*$/i, '');
+          if (/\bnot\s+null\b/i.test(rules) && !/\b(default|generated)\b/i.test(rules)) say(`${t}: a new column that must be filled in, with no default`);
+        }
       }
     }
-    let m = code.match(new RegExp(String.raw`^drop\s+table\s+${NAME}`, 'i'));
-    if (m && !made.has(bare(m[1]))) say(`drops the table ${bare(m[1])}`);
+    let m = code.match(/^drop\s+table\s+(?:if\s+exists\s+)?(.*?)(?:\s+(?:cascade|restrict))?$/i);
+    for (const name of m ? m[1].split(',').map((x) => bare(x.trim())) : []) {
+      if (!made.has(name)) say(`drops the table ${name}`);
+    }
     m = code.match(new RegExp(String.raw`^drop\s+(?:function|procedure|view|materialized\s+view)\s+${NAME}`, 'i'));
     if (m && !madeFunctions.has(bare(m[1]))) say(`drops ${bare(m[1])}, which the live app may still call, and doesn't make it again here`);
-    m = code.match(/^truncate\b/i) ?? code.match(new RegExp(String.raw`^(?:update|delete\s+from)\s+${NAME}`, 'i'));
-    if (m && !(m[1] && made.has(bare(m[1])))) say('changes or deletes saved data: a release changes code only');
+    if (/^truncate\b/i.test(code)) say(SAVED);
+    // Also inside WITH … and after ON CONFLICT DO. A policy, trigger, grant or function only names them.
+    if (/^(with|insert|update|delete|merge|explain)\b/i.test(code)) {
+      const into = code.match(new RegExp(String.raw`^insert\s+into\s+${NAME}`, 'i'));
+      if (/\bdo\s+update\b/i.test(code) && !(into && made.has(bare(into[1])))) say(SAVED);
+      else {
+        for (const c of code.matchAll(new RegExp(String.raw`(?:^|[\s(])(?:update|delete\s+from|merge\s+into)\s+${NAME}`, 'gi'))) {
+          if (/\b(do|for)\s*$/i.test(code.slice(0, c.index)) || made.has(bare(c[1]))) continue;
+          say(SAVED);
+          break;
+        }
+      }
+    }
   };
   for (const s of list) {
-    if (/^\s*(--|\/\*)?.*\bsafe:\s*\S/im.test(s.comments)) continue;
+    if (SAFE.test(s.comments)) continue;
     // A DO block runs at once, so what is in it counts too; a function's body only runs later.
     const block = s.code.match(/^do\s+(?:language\s+\w+\s+)?(\$\w*\$)([\s\S]*)\1/i);
-    if (block) {
-      for (const part of block[2].split(/;|\bthen\b|\bbegin\b|\bloop\b|\belse\b/i)) check(s, part.trim());
-    } else check(s, s.code);
+    for (const part of block ? parts(block[2]) : [{ code: s.code, comments: '' }]) {
+      if (SAFE.test(part.comments)) continue;
+      // Text run as a command counts as that command.
+      const run = part.code.match(/^execute\s+(?:format\s*\(\s*)?'((?:[^']|'')*)'/i);
+      check(s, noText(run ? run[1].replace(/''/g, "'") : part.code));
+    }
   }
   return problems;
 }
@@ -125,7 +185,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).split('\n').filter(Boolean);
   const from = git('merge-base', base, 'HEAD')[0];
   const added = [
-    ...git('diff', '--name-only', '--diff-filter=A', from, '--', 'supabase/migrations'),
+    ...git('diff', '--name-only', '--no-renames', '--diff-filter=A', from, '--', 'supabase/migrations'),
     ...git('ls-files', '--others', '--exclude-standard', '--', 'supabase/migrations'),
   ].filter((f) => f.endsWith('.sql'));
   let bad = 0;

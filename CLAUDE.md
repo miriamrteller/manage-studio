@@ -12,7 +12,7 @@ Newer owner decisions win over older ones. If two rules disagree, ask the owner.
 
 After each rule: what stops a change that breaks it. A question is one of the six in the pull request template.
 
-1. **Studios never mix.** Every table has row security. Server code that uses the service key names the studio in every read and save. [check: `supabase/tests/studio-separation/run.sh`]
+1. **Studios never mix.** Every table has row security. Server code that uses the service key names the studio in every read and save. [check, for the tables: `supabase/tests/studio-separation/run.sh`; question, for the server: Bad input]
 2. **No failure is ignored.** Look at `error` on every database call. If a read about money, access or consent fails, stop; never carry on as if it were empty. [check: `scripts/ci/code/ratchets.mjs`, `scripts/ci/code/unwatched-promises.mjs`]
 3. **Once means once.** Anything that charges, records money, makes a document or sends a message is safe to run twice and at the same time: a key saved with a unique rule in the database. [question: Twice]
 4. **Every outside call has a time limit**, and says what happens when it runs out. Never retry a charge whose result is unknown. [check: `scripts/ci/code/ratchets.mjs`]

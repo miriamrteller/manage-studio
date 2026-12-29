@@ -30,7 +30,7 @@ export const RULES = {
 };
 
 const CODE = /^(apps\/web\/src|packages\/shared\/src|supabase\/functions|workers\/[^/]+\/src)\/.*\.(ts|tsx)$/;
-const NOT_OURS = /(\.test\.tsx?$|__tests__\/|\.generated\.ts$|database\.types\.ts$|\/email-dist\/|\.d\.ts$|\/app-map\.ts$|\/demo\/)/;
+const NOT_OURS = /(\.test\.tsx?$|__tests__\/|\/src\/test\/|\.generated\.ts$|database\.types\.ts$|\/email-dist\/|\.d\.ts$|\/app-map\.ts$|\/demo\/)/;
 export const isChecked = (f) => CODE.test(f) && !NOT_OURS.test(f);
 
 const WRITES = new Set(['insert', 'update', 'upsert', 'delete']);
@@ -96,6 +96,18 @@ function resultLookedAt(nameNode, scope) {
   return seen;
 }
 
+/** `await q`, where q was built just before: the call it was built with. Anything else as it is. */
+function built(node) {
+  if (!ts.isIdentifier(node)) return node;
+  let found = node;
+  const visit = (n) => {
+    if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name) && n.name.text === node.text && n.getStart() < node.getStart()) found = unwrap(n.initializer);
+    ts.forEachChild(n, visit);
+  };
+  visit(enclosing(node));
+  return found;
+}
+
 /** Is the answer of this awaited (or Promise.all) expression thrown away or read without `error`? */
 function ignoresError(awaited) {
   let n = awaited;
@@ -138,9 +150,15 @@ export function findIn(file, source) {
       if (!signal) add('no-time-limit', n, n.expression);
     }
 
+    // A call that isn't even waited for never runs, or fails without a word.
+    if (ts.isExpressionStatement(n)) {
+      const bareCall = unwrap(ts.isVoidExpression(n.expression) ? n.expression.expression : n.expression);
+      if (databaseCall(bareCall) && !chainOf(bareCall).calls.some((c) => c.name === 'then' || c.name === 'catch')) add('ignored-error', n);
+    }
+
     // await <call>, and each call of await Promise.all([...])
     if (ts.isAwaitExpression(n)) {
-      const inner = unwrap(n.expression);
+      const inner = built(unwrap(n.expression));
       if (databaseCall(inner)) {
         if (!chainOf(inner).calls.some((c) => c.name === 'throwOnError' || c.name === 'then' || c.name === 'catch') && ignoresError(n)) add('ignored-error', n);
       } else if (ts.isCallExpression(inner) && inner.expression.getText() === 'Promise.all' && inner.arguments[0] && ts.isArrayLiteralExpression(inner.arguments[0])) {

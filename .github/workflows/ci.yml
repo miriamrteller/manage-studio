@@ -158,11 +158,15 @@ jobs:
       # Safe to run while people use the app (.claude/rules/database.md). See CHECKS_FROM for --warn.
       - name: New migrations are safe
         if: github.event_name == 'pull_request'
-        run: node scripts/ci/migration-safety.mjs "origin/${{ github.base_ref }}" ${{ steps.old.outputs.warn }}
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/migration-safety.mjs "$BASE" ${{ steps.old.outputs.warn }}
 
       - name: New workflow steps name an exact commit
         if: github.event_name == 'pull_request'
-        run: node scripts/ci/pinned-actions.mjs "origin/${{ github.base_ref }}" ${{ steps.old.outputs.warn }}
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/pinned-actions.mjs "$BASE" ${{ steps.old.outputs.warn }}
 
       # Every setting the code reads must be documented in .env.example (prod is
       # configured from it); no secret may sit in a VITE_ var. Same check
@@ -183,7 +187,9 @@ jobs:
       - name: Actions missing on a screen
         if: github.event_name == 'pull_request'
         continue-on-error: true
-        run: node scripts/ci/screen-actions.mjs "origin/${{ github.base_ref }}" --summary "$GITHUB_STEP_SUMMARY"
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/screen-actions.mjs "$BASE" --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Edge Function count (Supabase plan limit)
         run: node scripts/ci/edge-function-limit.mjs repo
@@ -215,19 +221,25 @@ jobs:
         run: node --test scripts/ci/code/*.test.mjs
       - name: No new ignored errors, calls without a time limit, unlimited lists, any or long files
         if: github.event_name == 'pull_request'
-        run: node scripts/ci/code/ratchets.mjs "origin/${{ github.base_ref }}" ${{ needs.checks.outputs.warn }}
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/code/ratchets.mjs "$BASE" ${{ needs.checks.outputs.warn }}
       - name: Every new promise is waited for
         if: github.event_name == 'pull_request' && !cancelled()
-        run: node scripts/ci/code/unwatched-promises.mjs "origin/${{ github.base_ref }}" ${{ needs.checks.outputs.warn }}
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/code/unwatched-promises.mjs "$BASE" ${{ needs.checks.outputs.warn }}
       - name: No new package with a known serious weakness
         if: github.event_name == 'pull_request' && !cancelled()
-        run: node scripts/ci/code/new-weak-packages.mjs "origin/${{ github.base_ref }}" ${{ needs.checks.outputs.warn }}
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/code/new-weak-packages.mjs "$BASE" ${{ needs.checks.outputs.warn }}
 
   # The rules no program can check: six questions in the description. On its own, so that after
   # filling them in "Re-run failed jobs" takes seconds.
   pr-questions:
     needs: checks
-    if: github.event_name == 'pull_request' && (needs.checks.outputs.web == 'true' || needs.checks.outputs.db == 'true')
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && (needs.checks.outputs.web == 'true' || needs.checks.outputs.db == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
