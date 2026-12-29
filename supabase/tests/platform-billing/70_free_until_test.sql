@@ -26,6 +26,22 @@ UPDATE tenants SET trial_ends_at = '2027-01-12 10:00+02', bookings_close_at = '2
 UPDATE user_profiles SET role = '{tenant_admin}' WHERE id = 'b0000000-0000-4000-8000-00000000000d';
 SELECT set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-00000000000d', false);
 SELECT pg_temp.refused(current_date + 90, 'Not authorized', 'a studio admin is refused');
+-- Nor by changing its own row directly, while its other settings still save.
+UPDATE user_profiles SET tenant_id = 'a0000000-0000-4000-8000-000000000002' WHERE id = 'b0000000-0000-4000-8000-00000000000d';
+SET ROLE authenticated;
+DO $$ BEGIN
+  BEGIN
+    UPDATE tenants SET trial_ends_at = now() + interval '5 years' WHERE id = 'a0000000-0000-4000-8000-000000000002';
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF SQLERRM <> 'opalswift_only' THEN RAISE; END IF;
+    RAISE NOTICE 'ok  a studio admin cannot move its own trial end directly';
+    RETURN;
+  END;
+  RAISE EXCEPTION 'FAIL a studio admin moved its own trial end';
+END $$;
+UPDATE tenants SET offline_payment_instructions = 'Cash at the desk' WHERE id = 'a0000000-0000-4000-8000-000000000002';
+RESET ROLE;
+SELECT pg_temp.expect((SELECT offline_payment_instructions = 'Cash at the desk' AND trial_ends_at = '2027-01-12 10:00+02' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000002'), 'its other settings still save');
 
 SELECT set_config('request.jwt.claim.sub', (SELECT id::text FROM auth.users WHERE email = 'admin@opalswift.com'), false);
 SELECT pg_temp.refused(current_date - 1, 'free_until_bad_day', 'a past day is refused');

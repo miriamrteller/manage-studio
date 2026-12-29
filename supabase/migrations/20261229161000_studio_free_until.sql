@@ -130,3 +130,38 @@ END;
 $$;
 REVOKE ALL ON FUNCTION my_studio_subscription() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION my_studio_subscription() TO authenticated;
+
+-- Every signed-in page reads the studio's own row, so a new column needs this grant (the security
+-- test checks it).
+GRANT SELECT (signup_trial_ends_at) ON TABLE public.tenants TO authenticated;
+
+-- A studio's admin may change their own studio's row (name, colours, payments), and until now that
+-- row's free-trial dates too, by calling the database directly. Those are OpalSwift's: they change
+-- only through OpalSwift's own functions and server. Found while adding "Free until".
+CREATE OR REPLACE FUNCTION guard_tenant_opalswift_columns()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+  -- A function of ours runs as its owner, and the server as service_role: only a direct change from
+  -- the app's own connection is checked.
+  IF current_user NOT IN ('authenticated', 'anon') OR COALESCE(is_super_admin(), false) THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.trial_ends_at IS DISTINCT FROM OLD.trial_ends_at
+     OR NEW.signup_trial_ends_at IS DISTINCT FROM OLD.signup_trial_ends_at
+     OR NEW.bookings_close_at IS DISTINCT FROM OLD.bookings_close_at
+     OR NEW.trial_emails_sent IS DISTINCT FROM OLD.trial_emails_sent THEN
+    RAISE EXCEPTION 'opalswift_only' USING ERRCODE = 'insufficient_privilege',
+      DETAIL = 'The free trial dates are set by OpalSwift.';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+COMMENT ON FUNCTION guard_tenant_opalswift_columns() IS
+  'Refuses a studio admin changing its own free-trial dates directly; OpalSwift''s functions and server still do.';
+DROP TRIGGER IF EXISTS tenants_guard_opalswift_columns ON tenants;
+CREATE TRIGGER tenants_guard_opalswift_columns
+  BEFORE UPDATE OF trial_ends_at, signup_trial_ends_at, bookings_close_at, trial_emails_sent ON tenants
+  FOR EACH ROW EXECUTE FUNCTION guard_tenant_opalswift_columns();
