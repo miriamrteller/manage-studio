@@ -51,6 +51,7 @@ comes back, and names the file and line.
 | Lead channels | `packages/shared/src/leadChannels.ts` |
 | Feedback kinds (bug, idea, help) | `packages/shared/src/feedback.ts` |
 | Self-serve sign-up marker | `packages/shared/src/selfServeSignup.ts` |
+| A sign-up lead: its steps, the pages it can come from, and the words and version of the tick for news (the website's `start-box.js` keeps the same words; `start.test.mjs` compares them) | `packages/shared/src/signupLead.ts`, words in `packages/shared/src/i18n/copy-*.json` |
 | Assistant reply and prefill shapes | `packages/shared/src/assistantReply.ts` |
 | Class trial states and a lead's trial summary | `packages/shared/src/trials.ts` |
 | Busy calendar time | `packages/shared/src/calendar.ts` |
