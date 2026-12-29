@@ -6,6 +6,7 @@ import { dueMonth } from "../email-dist/classCharge.js";
 import type { FinalisePaymentParams } from "./types.ts";
 import { currencyOf } from "../email-dist/currency.js";
 import { receiptEmailColumns, type ReceiptEmailsInput } from "./receipt-emails.ts";
+import { isRequestKeyClash, requestKeyColumn } from "./record-request-key.ts";
 
 /**
  * A monthly fee paid at the studio (cash or bank transfer) for an ACTIVE enrolment, recorded
@@ -36,6 +37,8 @@ export interface ManualRenewalInput {
   actorUserId: string;
   /** Who is emailed the receipt once it is made. */
   receiptEmails?: ReceiptEmailsInput;
+  /** The form's key: the same key again is the same payment (record-request-key.ts). */
+  requestKey?: string;
 }
 
 export interface ManualRenewalDeps {
@@ -150,11 +153,15 @@ export async function recordManualRenewal(
       created_by: input.actorUserId,
       approved_by: input.actorUserId,
       ...receiptEmailColumns(input.receiptEmails ?? {}),
+      ...requestKeyColumn(input.requestKey),
     })
     .select("id, engagement_id, charge_type")
     .single();
 
   if (insertError || !paymentRow) {
+    if (isRequestKeyClash(insertError)) {
+      return { ok: false, status: 409, code: "already_recorded", error: "Already recorded" };
+    }
     if ((insertError as { code?: string } | null)?.code === "23505") {
       return {
         ok: false,
