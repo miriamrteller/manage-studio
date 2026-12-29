@@ -20,6 +20,7 @@ import { createHash, createPublicKey } from 'node:crypto';
 import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import http2 from 'node:http2';
+import https from 'node:https';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -44,6 +45,17 @@ export const median = (values) => {
 };
 /** Requests the front has passed on and not had a full answer to. */
 const waiting = new Map();
+const ARM = process.env.ARM || 'asis';
+const connections = new Map();
+function connectionOf(req) {
+  const key = req.stream?.session ?? req.socket;
+  if (!connections.has(key)) {
+    const c = { no: connections.size + 1, lines: [], host: req.headers[':authority'] ?? req.headers.host, session: req.stream?.session ?? null, at: Date.now() };
+    connections.set(key, c);
+    (req.stream?.session ?? req.socket).on('close', () => { c.closedAt = Date.now(); });
+  }
+  return connections.get(key);
+}
 let asked = 0;
 const tally = {};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -88,7 +100,13 @@ async function serve(name, folder, index, tls) {
   child.stdout.on('data', (d) => { log += d; });
   child.stderr.on('data', (d) => { log += d; });
 
-  const front = http2.createSecureServer({ ...tls, allowHTTP1: true }, (req, res) => {
+  const onRequest = (req, res) => {
+    const conn = connectionOf(req);
+    const line = { url: req.url.replace(/^.*\//, ''), at: Date.now(), end: null, sent: 0 };
+    conn.lines.push(line);
+    res.on('finish', () => { line.end = 'finished'; });
+    res.on('close', () => { line.end = `${line.end ?? 'not finished'} closed`; });
+
     const headers = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !k.startsWith(':')));
     const id = ++asked;
     const w = { name, url: req.url, at: Date.now(), state: 'asked', sent: 0 };
@@ -106,7 +124,8 @@ async function serve(name, folder, index, tls) {
     });
     up.on('error', (err) => { console.log(`${name}: ${err.message} ${req.url}`); res.writeHead(502); res.end(); });
     req.pipe(up);
-  });
+  };
+  const front = ARM === 'http1' ? https.createServer(tls, onRequest) : http2.createSecureServer({ ...tls, allowHTTP1: true }, onRequest);
   front.listen(port + 2, '127.0.0.1');
   for (let i = 0; ; i++) {
     const ok = await new Promise((done) => http.get({ host: '127.0.0.1', port, path: '/', headers: { host: 'app.localhost', accept: 'text/html' } }, (r) => { r.resume(); done(r.statusCode === 200); }).on('error', () => done(false)));
@@ -159,7 +178,7 @@ async function open(context, profile) {
   page.on('pageerror', (e) => console.log(`page error: ${e.message}`));
   const cdp = await context.newCDPSession(page);
   await cdp.send('Network.enable');
-  await cdp.send('Network.emulateNetworkConditions', { offline: false, ...profile.net });
+  if (ARM !== 'noslow') await cdp.send('Network.emulateNetworkConditions', { offline: false, ...profile.net });
   if (profile.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: profile.cpu });
   await page.addInitScript(watchForContent, LOADING);
   return page;
@@ -207,27 +226,43 @@ async function calls(page, since = 0) {
   }, since);
 }
 
-async function publicPages(browser, builds, results, note) {
-  const pages = [['studio home', STUDIO, '/'], ['studio login', STUDIO, '/login'], ['OpalSwift login', 'app', '/login']];
-  for (const [device, profile] of Object.entries(PROFILES)) {
-    for (const [label, host, path] of pages) {
-      for (let run = 0; run < RUNS; run++) {
-        // Taking turns, and not always in the same order.
-        const turn = run % 2 ? [...builds].reverse() : builds;
-        for (const build of turn) {
-          const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.isMobile });
-          for (const visit of ['first', 'repeat']) {
-            const page = await open(context, profile);
-            await page.goto(build.address(host) + path, { waitUntil: 'commit' });
-            const { heading } = await whenReady(page);
-            note(results, `${label}, ${device}, ${visit} visit`, build.name, heading);
-            await page.close();
+async function publicPages(browser, builds) {
+  const until = Date.now() + 9 * 60_000;
+  const hosts = [[STUDIO, '/'], [STUDIO, '/login'], ['app', '/login']];
+  let turn = 0;
+  const worker = async () => {
+    while (Date.now() < until) {
+      const n = turn++;
+      const build = builds[n % builds.length];
+      const [host, path] = hosts[Math.floor(n / 2) % 3];
+      const profile = Math.floor(n / 6) % 2 ? PROFILES.computer : PROFILES.phone;
+      const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.isMobile });
+      for (const visit of ['first', 'repeat']) {
+        const key = `${build.name} ${visit}`;
+        const t = (tally[key] ??= { ok: 0, never: 0 });
+        const page = await open(context, profile);
+        const from = Date.now();
+        await page.goto(build.address(host) + path, { waitUntil: 'commit' });
+        const ok = await page.waitForFunction(() => window.__watch.heading !== undefined, undefined, { timeout: 25_000, polling: 100 }).then(() => true, () => false);
+        if (ok) t.ok += 1;
+        else {
+          t.never += 1;
+          const stuck = [...page.stillOpen.keys()].map((q) => q.url().replace(/^.*\//, ''));
+          console.log(`NEVER ${key} ${host}${path} opened ${n}: started ${await page.evaluate(() => window.__appStarted ?? false)}, the browser waits for ${stuck.length} files: ${stuck.slice(0, 6).join(' ')}`);
+          for (const c of connections.values()) {
+            const lines = c.lines.filter((l) => l.at >= from - 50);
+            if (!lines.length || !c.lines.some((l) => stuck.includes(l.url)) && !(c.host ?? '').startsWith(host)) continue;
+            const got = lines.filter((l) => stuck.includes(l.url));
+            console.log(`NEVER   connection ${c.no} to ${c.host}: ${lines.length} requests since, ${got.length} of the stuck ones; ends ${JSON.stringify(got.reduce((m, l) => { const k = `${l.end}`; m[k] = (m[k] ?? 0) + 1; return m; }, {}))}; closed ${c.closedAt ? c.closedAt - from : 'no'}; ${c.session && !c.session.destroyed ? JSON.stringify(c.session.state) : 'session gone'}`);
           }
-          await context.close();
         }
+        await page.close();
       }
+      await context.close();
+      for (const [k, c] of connections) if (c.closedAt && Date.now() - c.closedAt > 60_000) connections.delete(k);
     }
-  }
+  };
+  await Promise.all([1, 2, 3, 4].map(worker));
 }
 
 async function signIn(browser, build) {
