@@ -20,7 +20,7 @@ import { type EmailWords } from './emailTexts.js';
 import { type BuiltEmail } from './leadShare.js';
 import { type Language } from './i18n/languages.js';
 /** What an automatic email can follow. */
-export declare const AUTO_EMAIL_EVENTS: readonly ["enrolled", "first_class", "trial_class", "birthday", "last_visit", "booking"];
+export declare const AUTO_EMAIL_EVENTS: readonly ["enrolled", "first_class", "trial_class", "birthday", "last_visit", "booking", "first_booking", "anniversary"];
 export type AutoEmailEvent = (typeof AUTO_EMAIL_EVENTS)[number];
 /** Days before the event, days after it, or on the day itself (days = 0). */
 export declare const AUTO_EMAIL_DIRECTIONS: readonly ["before", "after", "on"];
@@ -88,6 +88,8 @@ export interface AutoEmailRule {
     enabled: boolean;
     /** When it was last switched on (or added): it never sends for a day before that. */
     enabled_since: string | null;
+    /** The ready-made email it was made from (READY_MADE_AUTO_EMAILS), or null. */
+    starter: AutoEmailStarterId | null;
 }
 /** A row as read from auto_emails, or null when it can't be used. */
 export declare function parseAutoEmailRule(raw: unknown): AutoEmailRule | null;
@@ -106,6 +108,12 @@ export declare function autoEmailSendDays(today: string): string[];
  */
 export declare function autoEmailSendDaysFor(today: string, enabledSince: string | null): string[];
 /**
+ * The days an appointment or project must have been on for its one-year anniversary to fall on
+ * `eventDay`: the same day a year earlier. 29 February's anniversary is 28 February, so in a
+ * year after a leap year 28 February also takes the 29th.
+ */
+export declare function anniversaryBookingDays(eventDay: string): string[];
+/**
  * The event day a birthday falls on in a given year: the same month and day; 29 February is the
  * 28th in other years. Null when the date of birth isn't a date.
  */
@@ -123,9 +131,10 @@ export declare function withAdvertisementPrefix(subject: string): string;
 export declare function marketingFooterText(lang: Language, details: string, url: string): string;
 /**
  * The starting points in the Add window. Every field is filled in.
- * [[LAWYER: confirm]] Birthday and We miss you start as news and offers (AWAITING-LAWYER-REVIEW.md row 60).
+ * [[LAWYER: confirm]] Birthday, We miss you and the one-year anniversary start as news and offers
+ * (AWAITING-LAWYER-REVIEW.md L4).
  */
-export declare const AUTO_EMAIL_STARTERS: readonly ["welcome", "trial_thanks", "before_first", "birthday", "miss_you", "blank"];
+export declare const AUTO_EMAIL_STARTERS: readonly ["welcome", "trial_thanks", "before_first", "birthday", "miss_you", "first_booking", "anniversary", "blank"];
 export type AutoEmailStarterId = (typeof AUTO_EMAIL_STARTERS)[number];
 export interface AutoEmailStarter {
     id: AutoEmailStarterId;
@@ -137,6 +146,13 @@ export interface AutoEmailStarter {
 }
 /** One starting point, with the studio's name in the subject. Null when the studio can't use it. */
 export declare function autoEmailStarter(id: AutoEmailStarterId, studio: string, modes: AutoEmailModes): AutoEmailStarter | null;
+/**
+ * Ready-made emails every studio that does appointments or projects has in its list, switched
+ * off, to edit and switch on (owner, 29 Dec 2026: "put them both in, switched off").
+ */
+export declare const READY_MADE_AUTO_EMAILS: readonly AutoEmailStarterId[];
+/** The ready-made emails this studio can use that it has not saved yet, in order. */
+export declare function readyMadeAutoEmailsFor(studio: string, modes: AutoEmailModes, saved: readonly Pick<AutoEmailRule, 'starter'>[]): AutoEmailStarter[];
 /** The starting points this studio can use, in order. */
 export declare function autoEmailStartersFor(studio: string, modes: AutoEmailModes): AutoEmailStarter[];
 export interface AutoEmailInput {

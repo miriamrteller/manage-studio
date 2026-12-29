@@ -485,6 +485,14 @@
     "miss_you": {
       "subject": "We miss you at {studio}",
       "message": "It's been a while since we last saw you, and we would love to have you back."
+    },
+    "first_booking": {
+      "subject": "Thank you for booking with {studio}",
+      "message": "Thank you for choosing us. We're looking forward to working with you, and we're here if you have any questions."
+    },
+    "anniversary": {
+      "subject": "A year already! From {studio}",
+      "message": "It's been a year since we worked together. Thank you again for choosing us. We would love to see you again."
     }
   },
   "package_booking": {

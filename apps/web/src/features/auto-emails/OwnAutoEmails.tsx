@@ -1,13 +1,27 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AUTO_EMAIL_MAX_PER_STUDIO, type AutoEmailModes, type AutoEmailRule } from '@shared/index';
+import {
+  AUTO_EMAIL_MAX_PER_STUDIO,
+  readyMadeAutoEmailsFor,
+  type AutoEmailModes,
+  type AutoEmailRule,
+  type AutoEmailStarter,
+} from '@shared/index';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useTenant } from '@/hooks/useTenant';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { friendlyError } from '@/lib/userError';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { AutoEmailDialog } from './AutoEmailDialog';
 import { eventKey, useAutoEmailMutations, useAutoEmails } from './autoEmailService';
+
+/** Ready-made welcome and one-year emails (owner, 29 Dec 2026). */
+export const READY_MADE_RELEASE = 'ready_made_auto_emails';
+
+function isRule(x: AutoEmailRule | AutoEmailStarter): x is AutoEmailRule {
+  return 'enabled' in x;
+}
 
 /** "1 day after someone enrols", "On each pupil's birthday" … in the app's language. */
 export function useWhenText() {
@@ -29,15 +43,30 @@ export function OwnAutoEmails() {
   const tenant = useTenant();
   const modes = useWorkModes();
   const list = useAutoEmails();
-  const { setEnabled, remove } = useAutoEmailMutations();
+  const { setEnabled, remove, save } = useAutoEmailMutations();
   const whenText = useWhenText();
-  const [editing, setEditing] = useState<AutoEmailRule | 'new' | null>(null);
+  const readyMadeShown = useIsReleased()(READY_MADE_RELEASE);
+  const [editing, setEditing] = useState<AutoEmailRule | AutoEmailStarter | 'new' | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   if (!tenant) return null;
   const studio = tenant.name || tenant.subdomain || '';
   const rules = list.data ?? [];
   const full = rules.length >= AUTO_EMAIL_MAX_PER_STUDIO;
-  const failure = setEnabled.error ?? remove.error ?? list.error;
+  const failure = setEnabled.error ?? remove.error ?? save.error ?? list.error;
+  // Ready-made emails the studio hasn't saved yet: listed switched off, to edit or switch on.
+  const readyMade = readyMadeShown && !list.isLoading && !full ? readyMadeAutoEmailsFor(studio, modes, rules) : [];
+  const switchOn = (s: AutoEmailStarter) =>
+    save.mutate({
+      id: null,
+      draft: { name: t(`auto_emails.starter.${s.id}`), event: s.event, direction: s.direction, days: s.days, offering_id: null, kind: s.kind, words: structuredClone(s.words) },
+      starter: s.id,
+      enabled: true,
+    });
+  const kindChip = (kind: AutoEmailRule['kind']) => (
+    <span className={`rounded-full px-2 py-0.5 text-xs ${kind === 'marketing' ? 'bg-orange-100 text-orange-900' : 'bg-primary/10 text-foreground'}`}>
+      {t(kind === 'marketing' ? 'auto_emails.kind_marketing_short' : modes.classes ? 'auto_emails.kind_service_short' : 'auto_emails.kind_service_short_general')}
+    </span>
+  );
 
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-3 rounded-md border-2 border-primary/60 p-4">
@@ -54,7 +83,7 @@ export function OwnAutoEmails() {
           {friendlyError(failure, t)}
         </div>
       )}
-      {!list.isLoading && rules.length === 0 && <p className="text-sm text-muted-foreground">{t('auto_emails.empty')}</p>}
+      {!list.isLoading && rules.length === 0 && readyMade.length === 0 && <p className="text-sm text-muted-foreground">{t('auto_emails.empty')}</p>}
 
       {rules.length > 0 && (
         <ul className="divide-y">
@@ -65,11 +94,7 @@ export function OwnAutoEmails() {
                 <p className="text-xs text-muted-foreground">{whenText(rule, modes)}</p>
                 {rule.event === 'last_visit' && <p className="text-xs text-muted-foreground">{t('auto_emails.left_note')}</p>}
               </div>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs ${rule.kind === 'marketing' ? 'bg-orange-100 text-orange-900' : 'bg-primary/10 text-foreground'}`}
-              >
-                {t(rule.kind === 'marketing' ? 'auto_emails.kind_marketing_short' : modes.classes ? 'auto_emails.kind_service_short' : 'auto_emails.kind_service_short_general')}
-              </span>
+              {kindChip(rule.kind)}
               <Switch
                 checked={rule.enabled}
                 disabled={setEnabled.isPending}
@@ -107,6 +132,32 @@ export function OwnAutoEmails() {
         </ul>
       )}
 
+      {readyMade.length > 0 && (
+        <ul className="divide-y" aria-label={t('auto_emails.ready_made_label')}>
+          {readyMade.map((s) => (
+            <li key={s.id} className="flex flex-wrap items-center gap-3 py-2">
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{t(`auto_emails.starter.${s.id}`)}</p>
+                <p className="text-xs text-muted-foreground">{whenText(s, modes)}</p>
+                <p className="text-xs text-muted-foreground">{t('auto_emails.ready_made_note')}</p>
+              </div>
+              {kindChip(s.kind)}
+              <Switch
+                checked={false}
+                disabled={save.isPending}
+                aria-label={t('auto_emails.switch_label', { name: t(`auto_emails.starter.${s.id}`) })}
+                onCheckedChange={(on) => on && switchOn(s)}
+              />
+              <span className="flex gap-1">
+                <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(s)}>
+                  {t('auto_emails.edit')}
+                </Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {full ? (
         <p className="text-sm text-muted-foreground">{t('auto_emails.limit', { max: AUTO_EMAIL_MAX_PER_STUDIO })}</p>
       ) : (
@@ -119,7 +170,8 @@ export function OwnAutoEmails() {
         <AutoEmailDialog
           open
           onClose={() => setEditing(null)}
-          rule={editing === 'new' ? null : editing}
+          rule={editing === 'new' || !isRule(editing) ? null : editing}
+          readyMade={editing !== 'new' && !isRule(editing) ? editing : null}
           studio={studio}
           modes={modes}
         />

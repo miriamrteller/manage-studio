@@ -8,6 +8,8 @@ import {
   autoEmailStartersFor,
   autoEmailWordsReady,
   autoEmailBirthdayForPupils,
+  anniversaryBookingDays,
+  readyMadeAutoEmailsFor,
   birthdayIn,
   buildAutoEmail,
   emptyAutoEmailWords,
@@ -54,12 +56,12 @@ describe('own automatic emails: what a studio can pick', () => {
   it('shows only what the studio does', () => {
     expect(autoEmailEventsFor(classes)).toEqual(['enrolled', 'first_class', 'trial_class', 'birthday', 'last_visit']);
     // Birthday emails for every studio (owner, 29 Dec 2026).
-    expect(autoEmailEventsFor(projects)).toEqual(['birthday', 'last_visit', 'booking']);
+    expect(autoEmailEventsFor(projects)).toEqual(['birthday', 'last_visit', 'booking', 'first_booking', 'anniversary']);
   });
 
   it('fills in every starting point, with the studio name in the subject', () => {
     const starters = autoEmailStartersFor('Bella Dance', classes);
-    expect(starters.map((s) => s.id)).toEqual([...AUTO_EMAIL_STARTERS]);
+    expect(starters.map((s) => s.id)).toEqual(AUTO_EMAIL_STARTERS.filter((id) => id !== 'first_booking' && id !== 'anniversary'));
     const welcome = starters[0];
     expect(welcome).toMatchObject({ event: 'enrolled', direction: 'after', days: 1, kind: 'service' });
     expect(welcome.words.subject).toEqual({ en: 'Welcome to Bella Dance!', he: 'ברוכים הבאים לBella Dance!' });
@@ -69,7 +71,7 @@ describe('own automatic emails: what a studio can pick', () => {
 
   it('leaves out class starting points for a projects studio', () => {
     const ids = autoEmailStartersFor('Lens', projects).map((s) => s.id);
-    expect(ids).toEqual(['birthday', 'miss_you', 'blank']);
+    expect(ids).toEqual(['birthday', 'miss_you', 'first_booking', 'anniversary', 'blank']);
     expect(autoEmailStarter('blank', 'Lens', projects)?.event).toBe('birthday');
   });
 
@@ -84,6 +86,9 @@ describe('own automatic emails: what a studio can pick', () => {
     type Words = { auto_emails: { starter: Record<string, string>; event: Record<string, string> }; whats_new: { items: Record<string, { title: string }> } };
     for (const lang of [en, he] as unknown as Words[]) {
       for (const id of AUTO_EMAIL_STARTERS) expect(lang.auto_emails.starter[id]).toBeTruthy();
+      for (const k of ['first_booking_a', 'first_booking_p', 'first_booking_ap', 'anniversary_a', 'anniversary_p', 'anniversary_ap']) {
+        expect(lang.auto_emails.event[k]).toBeTruthy();
+      }
       for (const k of ['enrolled', 'first_class', 'trial_class', 'birthday', 'birthday_general', 'booking_a', 'booking_p', 'booking_ap', 'last_visit_cap']) {
         expect(lang.auto_emails.event[k]).toBeTruthy();
       }
@@ -160,5 +165,31 @@ describe('own automatic emails: the email', () => {
 
   it('says a test is a test', () => {
     expect(buildAutoEmail({ studio: 'S', words, test: true }).subject.startsWith('[Test / ניסיון]')).toBe(true);
+  });
+});
+
+describe('ready-made thank-you and one-year emails (owner, 29 Dec 2026)', () => {
+  it('waits, ready-made, in every appointments or projects studio until it is saved', () => {
+    expect(readyMadeAutoEmailsFor('Lens', projects, []).map((s) => s.id)).toEqual(['first_booking', 'anniversary']);
+    expect(readyMadeAutoEmailsFor('Lens', projects, [{ starter: 'anniversary' }]).map((s) => s.id)).toEqual(['first_booking']);
+    expect(readyMadeAutoEmailsFor('Bella', classes, [])).toEqual([]);
+    const [welcome, year] = readyMadeAutoEmailsFor('Lens', projects, []);
+    expect(welcome).toMatchObject({ event: 'first_booking', direction: 'after', days: 1, kind: 'service' });
+    expect(year).toMatchObject({ event: 'anniversary', direction: 'on', days: 0, kind: 'marketing' });
+    expect(autoEmailWordsReady(welcome.words) && autoEmailWordsReady(year.words)).toBe(true);
+    expect(welcome.words.subject.en).toContain('Lens');
+  });
+
+  it('finds the day a year before, with 29 February on the 28th', () => {
+    expect(anniversaryBookingDays('2027-06-14')).toEqual(['2026-06-14']);
+    expect(anniversaryBookingDays('2029-02-28')).toEqual(['2028-02-28', '2028-02-29']);
+    expect(anniversaryBookingDays('2028-02-28')).toEqual(['2027-02-28']);
+    expect(anniversaryBookingDays('nope')).toEqual([]);
+  });
+
+  it('keeps which ready-made email a saved row came from', () => {
+    const row = { id: 'r', event: 'anniversary', direction: 'on', days: 0, kind: 'marketing', words: {}, starter: 'anniversary' };
+    expect(parseAutoEmailRule(row)?.starter).toBe('anniversary');
+    expect(parseAutoEmailRule({ ...row, starter: 'other' })?.starter).toBeNull();
   });
 });

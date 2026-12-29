@@ -82,11 +82,14 @@ export function AutoEmailDialog({
   rule,
   studio,
   modes,
+  readyMade = null,
 }: {
   open: boolean;
   onClose: () => void;
   /** Editing this one; null to add. */
   rule: AutoEmailRule | null;
+  /** Editing a ready-made email the studio hasn't saved yet: saved switched off, with its starter. */
+  readyMade?: AutoEmailStarter | null;
   studio: string;
   modes: AutoEmailModes;
 }) {
@@ -107,9 +110,14 @@ export function AutoEmailDialog({
   const offerings = useOfferingChoices();
   const { save } = useAutoEmailMutations();
 
-  const [starterId, setStarterId] = useState<string | null>(rule ? null : (starters[0]?.id ?? null));
+  const editing = rule !== null || readyMade !== null;
+  const [starterId, setStarterId] = useState<string | null>(editing ? null : (starters[0]?.id ?? null));
   const [draft, setDraft] = useState<AutoEmailDraft>(() =>
-    rule ? draftFromRule(rule) : draftFromStarter(starters[0], t(`auto_emails.starter.${starters[0].id}`)),
+    rule
+      ? draftFromRule(rule)
+      : readyMade
+        ? draftFromStarter(readyMade, t(`auto_emails.starter.${readyMade.id}`))
+        : draftFromStarter(starters[0], t(`auto_emails.starter.${starters[0].id}`)),
   );
   const [stale, setStale] = useState<PerSlot<boolean>>(falses);
   const [ownOther, setOwnOther] = useState<PerSlot<boolean>>(falses);
@@ -124,7 +132,7 @@ export function AutoEmailDialog({
   const { words, ...choices } = draft;
   const boxOf = (slot: AutoEmailSlot) => ({ ...words[slot], stale: stale[slot], own: ownOther[slot] });
   const kept = useKeptTyping({
-    key: open ? `auto-email:${rule?.id ?? 'new'}` : null,
+    key: open ? `auto-email:${rule?.id ?? (readyMade ? `ready-${readyMade.id}` : 'new')}` : null,
     values: { starterId, ...choices, subject: boxOf('subject'), message: boxOf('message'), signoff: boxOf('signoff') },
     restore: ({ starterId: starter, subject, message, signoff, ...typed }) => {
       const wordsOf = ({ en, he }: typeof subject) => ({ en, he });
@@ -227,7 +235,11 @@ export function AutoEmailDialog({
     }
     const name = draft.name.trim() || words.subject[lang] || words.subject[other];
     try {
-      await save.mutateAsync({ id: rule?.id ?? null, draft: { ...draft, name, words } });
+      await save.mutateAsync(
+        readyMade && !rule
+          ? { id: null, draft: { ...draft, name, words }, starter: readyMade.id, enabled: false }
+          : { id: rule?.id ?? null, draft: { ...draft, name, words } },
+      );
       setSaving(false);
       kept.done();
       onClose();
@@ -248,10 +260,10 @@ export function AutoEmailDialog({
   const showBirthdayNote = draft.event === 'birthday' && hasBirthdays.data === false && !birthdayNoteSeen;
 
   return (
-    <Modal isOpen={open} onClose={onClose} title={t(rule ? 'auto_emails.edit_title' : 'auto_emails.add_title')} size="xl">
+    <Modal isOpen={open} onClose={onClose} title={t(editing ? 'auto_emails.edit_title' : 'auto_emails.add_title')} size="xl">
       <div className="space-y-5">
         <KeptTyping kept={kept} />
-        {!rule && (
+        {!editing && (
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">{t('auto_emails.start_from')}</legend>
             <div className="flex flex-wrap gap-2">
@@ -485,7 +497,7 @@ export function AutoEmailDialog({
             {t('auto_emails.send_test')}
           </Button>
           <Button type="button" variant="primary" onClick={() => void onSave()} isLoading={saving} disabled={busy}>
-            {t(rule ? 'auto_emails.save_changes' : 'auto_emails.save')}
+            {t(editing ? 'auto_emails.save_changes' : 'auto_emails.save')}
           </Button>
         </div>
       </div>

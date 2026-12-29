@@ -338,6 +338,7 @@ export type Database = {
                     kind: string;
                     name: string;
                     offering_id: string | null;
+                    starter: string | null;
                     tenant_id: string;
                     updated_at: string;
                     words: Json;
@@ -354,6 +355,7 @@ export type Database = {
                     kind?: string;
                     name?: string;
                     offering_id?: string | null;
+                    starter?: string | null;
                     tenant_id: string;
                     updated_at?: string;
                     words?: Json;
@@ -370,6 +372,7 @@ export type Database = {
                     kind?: string;
                     name?: string;
                     offering_id?: string | null;
+                    starter?: string | null;
                     tenant_id?: string;
                     updated_at?: string;
                     words?: Json;

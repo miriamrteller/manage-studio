@@ -30,7 +30,16 @@ import { pickText, type Language } from './i18n/languages.js';
 import { copy } from './i18n/copy.js';
 
 /** What an automatic email can follow. */
-export const AUTO_EMAIL_EVENTS = ['enrolled', 'first_class', 'trial_class', 'birthday', 'last_visit', 'booking'] as const;
+export const AUTO_EMAIL_EVENTS = [
+  'enrolled',
+  'first_class',
+  'trial_class',
+  'birthday',
+  'last_visit',
+  'booking',
+  'first_booking',
+  'anniversary',
+] as const;
 export type AutoEmailEvent = (typeof AUTO_EMAIL_EVENTS)[number];
 
 /** Days before the event, days after it, or on the day itself (days = 0). */
@@ -80,6 +89,10 @@ export const AUTO_EMAIL_EVENT_RULES: Readonly<Record<AutoEmailEvent, EventRule>>
   last_visit: { directions: ['after'], shownFor: () => true, narrows: true },
   // An appointment or project date.
   booking: { directions: ['before', 'after', 'on'], shownFor: (m) => m.appointments || m.projects, narrows: true },
+  // A client's first appointment or project is booked (owner, 29 Dec 2026).
+  first_booking: { directions: ['after', 'on'], shownFor: (m) => m.appointments || m.projects, narrows: true },
+  // A year to the day after an appointment or project (owner, 29 Dec 2026). See anniversaryBookingDays.
+  anniversary: { directions: ['before', 'after', 'on'], shownFor: (m) => m.appointments || m.projects, narrows: true },
 };
 
 /**
@@ -154,6 +167,8 @@ export interface AutoEmailRule {
   enabled: boolean;
   /** When it was last switched on (or added): it never sends for a day before that. */
   enabled_since: string | null;
+  /** The ready-made email it was made from (READY_MADE_AUTO_EMAILS), or null. */
+  starter: AutoEmailStarterId | null;
 }
 
 function oneOf<T extends string>(list: readonly T[], value: unknown): T | null {
@@ -180,6 +195,7 @@ export function parseAutoEmailRule(raw: unknown): AutoEmailRule | null {
     words: parseAutoEmailWords(row.words),
     enabled: row.enabled === true,
     enabled_since: typeof row.enabled_since === 'string' ? row.enabled_since : null,
+    starter: oneOf(AUTO_EMAIL_STARTERS, row.starter),
   };
 }
 
@@ -222,6 +238,22 @@ export function autoEmailSendDaysFor(today: string, enabledSince: string | null)
 }
 
 /**
+ * The days an appointment or project must have been on for its one-year anniversary to fall on
+ * `eventDay`: the same day a year earlier. 29 February's anniversary is 28 February, so in a
+ * year after a leap year 28 February also takes the 29th.
+ */
+export function anniversaryBookingDays(eventDay: string): string[] {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(eventDay);
+  if (!m) return [];
+  const year = Number(m[1]) - 1;
+  const y = String(year).padStart(4, '0');
+  const days = [`${y}-${m[2]}-${m[3]}`];
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  if (leap && m[2] === '02' && m[3] === '28') days.push(`${y}-02-29`);
+  return days;
+}
+
+/**
  * The event day a birthday falls on in a given year: the same month and day; 29 February is the
  * 28th in other years. Null when the date of birth isn't a date.
  */
@@ -260,9 +292,19 @@ export function marketingFooterText(lang: Language, details: string, url: string
 
 /**
  * The starting points in the Add window. Every field is filled in.
- * [[LAWYER: confirm]] Birthday and We miss you start as news and offers (AWAITING-LAWYER-REVIEW.md row 60).
+ * [[LAWYER: confirm]] Birthday, We miss you and the one-year anniversary start as news and offers
+ * (AWAITING-LAWYER-REVIEW.md L4).
  */
-export const AUTO_EMAIL_STARTERS = ['welcome', 'trial_thanks', 'before_first', 'birthday', 'miss_you', 'blank'] as const;
+export const AUTO_EMAIL_STARTERS = [
+  'welcome',
+  'trial_thanks',
+  'before_first',
+  'birthday',
+  'miss_you',
+  'first_booking',
+  'anniversary',
+  'blank',
+] as const;
 export type AutoEmailStarterId = (typeof AUTO_EMAIL_STARTERS)[number];
 
 export interface AutoEmailStarter {
@@ -345,12 +387,48 @@ export function autoEmailStarter(id: AutoEmailStarterId, studio: string, modes: 
         starterWords('miss_you', 'subject', s),
         starterWords('miss_you', 'message', s),
       );
+    case 'first_booking':
+      return make(
+        'first_booking',
+        'after',
+        1,
+        'service',
+        starterWords('first_booking', 'subject', s),
+        starterWords('first_booking', 'message', s),
+      );
+    case 'anniversary':
+      return make(
+        'anniversary',
+        'on',
+        0,
+        'marketing',
+        starterWords('anniversary', 'subject', s),
+        starterWords('anniversary', 'message', s),
+      );
     case 'blank': {
       const first = autoEmailEventsFor(modes)[0] ?? 'last_visit';
       const direction: AutoEmailDirection = AUTO_EMAIL_EVENT_RULES[first].directions.includes('after') ? 'after' : 'on';
       return make(first, direction, direction === 'on' ? 0 : 1, 'service', { ...none }, { ...none });
     }
   }
+}
+
+/**
+ * Ready-made emails every studio that does appointments or projects has in its list, switched
+ * off, to edit and switch on (owner, 29 Dec 2026: "put them both in, switched off").
+ */
+export const READY_MADE_AUTO_EMAILS: readonly AutoEmailStarterId[] = ['first_booking', 'anniversary'];
+
+/** The ready-made emails this studio can use that it has not saved yet, in order. */
+export function readyMadeAutoEmailsFor(
+  studio: string,
+  modes: AutoEmailModes,
+  saved: readonly Pick<AutoEmailRule, 'starter'>[],
+): AutoEmailStarter[] {
+  const have = new Set(saved.map((r) => r.starter));
+  return READY_MADE_AUTO_EMAILS.filter((id) => !have.has(id))
+    .map((id) => autoEmailStarter(id, studio, modes))
+    .filter((x): x is AutoEmailStarter => x !== null);
 }
 
 /** The starting points this studio can use, in order. */

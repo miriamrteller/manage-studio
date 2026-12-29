@@ -12,6 +12,8 @@
  *   last_visit   enrolments that ended that day, or appointments and projects that day, with
  *                nothing booked or enrolled since
  *   booking      appointments and projects on that day
+ *   first_booking  a client's first appointment or project, booked that day
+ *   anniversary  appointments and projects a year before that day
  *
  * One email per family, rule and event day, naming every child it is about. Each person (or
  * enquiry) is claimed first in notification_log (unique dunning_key), so a later run never
@@ -28,6 +30,7 @@ import {
   AUTO_EMAIL_TEMPLATE,
   autoEmailKey,
   autoEmailSendDaysFor,
+  anniversaryBookingDays,
   autoEmailBirthdayForPupils,
   autoEmailWordsReady,
   birthdayIn,
@@ -332,6 +335,66 @@ export async function findDue(
         personId: e.person_id,
         offeringId: e.offering_id,
         about: dayAndTime(offerings.get(e.offering_id)?.name ?? "", eventDay, studioTimeOfDay(new Date(e.booked_starts_at!))),
+      }));
+    }
+
+    case "first_booking": {
+      // Appointments and projects booked that day by a client with no earlier one.
+      const r = roughRange(eventDay);
+      let q = service.from("engagements").select(ENGAGEMENT_COLUMNS).eq("tenant_id", tenantId).in("status", ENROLLED)
+        .gte("created_at", r.from).lt("created_at", r.to);
+      if (only) q = q.eq("offering_id", only);
+      const { data, error } = await q;
+      if (error) throw error;
+      const dayRows = ((data ?? []) as EngagementRow[]).filter((e) => studioDate(new Date(e.created_at)) === eventDay);
+      const offerings = await loadOfferings(service, tenantId, [...new Set(dayRows.map((e) => e.offering_id))]);
+      const rows = dayRows.filter((e) => !isClass(offerings.get(e.offering_id)));
+      const people = [...new Set(rows.map((e) => e.person_id))];
+      if (people.length === 0) return [];
+      // Any appointment or project of theirs made before that day (cancelled ones too; never the
+      // hidden shop records) means this was not their first.
+      const { data: earlierRows, error: earlierError } = await service.from("engagements")
+        .select("person_id, offering_id, status, created_at").eq("tenant_id", tenantId).in("person_id", people)
+        .lt("created_at", r.from);
+      if (earlierError) throw earlierError;
+      const earlier = ((earlierRows ?? []) as Array<{ person_id: string; offering_id: string; status: string }>)
+        .filter((e) => e.status !== "shop");
+      const earlierOfferings = await loadOfferings(service, tenantId, [...new Set(earlier.map((e) => e.offering_id))]);
+      const booked = new Set(earlier.filter((e) => !isClass(earlierOfferings.get(e.offering_id))).map((e) => e.person_id));
+      const firstOf = new Map<string, EngagementRow>();
+      for (const e of rows) if (!booked.has(e.person_id) && !firstOf.has(e.person_id)) firstOf.set(e.person_id, e);
+      return [...firstOf.values()].map((e) => ({
+        // One welcome per client, whatever they booked first.
+        subjectId: e.person_id,
+        eventDay,
+        personId: e.person_id,
+        offeringId: e.offering_id,
+        about: { en: offerings.get(e.offering_id)!.name, he: offerings.get(e.offering_id)!.name },
+      }));
+    }
+
+    case "anniversary": {
+      // Appointments and projects a year before that day (still booked, not cancelled).
+      const rows: EngagementRow[] = [];
+      for (const day of anniversaryBookingDays(eventDay)) {
+        const r = roughRange(day);
+        let q = service.from("engagements").select(ENGAGEMENT_COLUMNS).eq("tenant_id", tenantId).in("status", ENROLLED)
+          .gte("booked_starts_at", r.from).lt("booked_starts_at", r.to);
+        if (only) q = q.eq("offering_id", only);
+        const { data, error } = await q;
+        if (error) throw error;
+        rows.push(...((data ?? []) as EngagementRow[]).filter((e) =>
+          e.booked_starts_at && studioDate(new Date(e.booked_starts_at)) === day
+        ));
+      }
+      const offerings = await loadOfferings(service, tenantId, [...new Set(rows.map((e) => e.offering_id))]);
+      return rows.filter((e) => !isClass(offerings.get(e.offering_id))).map((e) => ({
+        // One email per appointment or project.
+        subjectId: e.id,
+        eventDay,
+        personId: e.person_id,
+        offeringId: e.offering_id,
+        about: { en: offerings.get(e.offering_id)?.name ?? "", he: offerings.get(e.offering_id)?.name ?? "" },
       }));
     }
   }

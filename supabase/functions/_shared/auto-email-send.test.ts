@@ -136,6 +136,39 @@ Deno.test("birthday: every client with a birthday in a studio without classes (2
   assertEquals(due.map((d) => d.personId), ["p1"]);
 });
 
+Deno.test("first_booking: a client's first appointment or project, booked that day (29 Dec 2026)", async () => {
+  const service = fakeService({
+    offerings,
+    engagements: [
+      // p1: first ever booking, made on the day.
+      { id: "a", tenant_id: "t1", person_id: "p1", offering_id: "facial", status: "active", created_at: "2027-01-05T08:00:00Z" },
+      // p2: booked before, so not their first.
+      { id: "b", tenant_id: "t1", person_id: "p2", offering_id: "facial", status: "cancelled", created_at: "2026-11-01T08:00:00Z" },
+      { id: "c", tenant_id: "t1", person_id: "p2", offering_id: "facial", status: "active", created_at: "2027-01-05T09:00:00Z" },
+      // p3: a class enrolment is not a booking.
+      { id: "d", tenant_id: "t1", person_id: "p3", offering_id: "ballet", status: "active", created_at: "2027-01-05T09:00:00Z" },
+      // p4: another studio.
+      { id: "e", tenant_id: "t2", person_id: "p4", offering_id: "facial", status: "active", created_at: "2027-01-05T09:00:00Z" },
+    ],
+  });
+  const due = await findDue(service, tenant, rule("first_booking", "after", 1), "2027-01-05");
+  assertEquals(due.map((d) => d.personId), ["p1"]);
+});
+
+Deno.test("anniversary: appointments and projects a year before that day (29 Dec 2026)", async () => {
+  const service = fakeService({
+    offerings,
+    engagements: [
+      { id: "a", tenant_id: "t1", person_id: "p1", offering_id: "facial", status: "active", booked_starts_at: "2026-01-05T08:00:00Z" },
+      { id: "b", tenant_id: "t1", person_id: "p2", offering_id: "facial", status: "cancelled", booked_starts_at: "2026-01-05T09:00:00Z" },
+      { id: "c", tenant_id: "t1", person_id: "p3", offering_id: "facial", status: "active", booked_starts_at: "2026-01-06T09:00:00Z" },
+      { id: "d", tenant_id: "t1", person_id: "p4", offering_id: "ballet", status: "active", booked_starts_at: "2026-01-05T09:00:00Z" },
+    ],
+  });
+  const due = await findDue(service, tenant, rule("anniversary", "on", 0), "2027-01-05");
+  assertEquals(due.map((d) => d.subjectId), ["a"]);
+});
+
 // --- Sending: the three promises to clients (coordinator, 22 Dec 2026) -----------------------
 
 /** A fuller stand-in: notification_log claims are unique per studio, template and dunning_key, as in the database. */

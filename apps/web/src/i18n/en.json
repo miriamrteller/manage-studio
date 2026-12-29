@@ -7145,7 +7145,8 @@
           "Open Quotes and scroll to the automatic emails.",
           "They cover: quote sent, booking confirmed, a reminder two days before the %project%, gallery ready, and a review request five days after the gallery.",
           "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent.",
-          "Press Send a test email to me beside Edit email text to see any email in your own inbox first. It goes only to you, with an example link."
+          "Press Send a test email to me beside Edit email text to see any email in your own inbox first. It goes only to you, with an example link.",
+          "Your own automatic emails are under Clients › Notifications › Automatic emails. A thank-you after a client's first booking and a one-year anniversary email are ready there, switched off: press Edit to change the words, then switch them on. Add an automatic email adds others, such as Happy birthday."
         ]
       },
       "seasons": {
@@ -7285,7 +7286,8 @@
           "Open Students, then the Notifications tab, then the Automatic emails tab.",
           "Tick Morning-of reminder and write what to wear, in English and Hebrew.",
           "Holidays are skipped by themselves. For another day off, choose the date under Add a date and press Add.",
-          "Press Save."
+          "Press Save.",
+          "Your own automatic emails are at the top of the same tab: press Add an automatic email for a welcome, a happy birthday or a we miss you email, and change the words as you like."
         ]
       },
       "client_notifications": {
@@ -8149,6 +8151,10 @@
       "email_test_button": {
         "title": "A test email for every email",
         "body": "“Send a test email to me” beside “Edit email text”: see your words in your own inbox first. It goes only to you."
+      },
+      "ready_made_auto_emails": {
+        "title": "Ready-made thank-you and one-year emails",
+        "body": "In Notifications › Automatic emails: a thank-you after a client's first booking, and a one-year email. Both start off. Edit and switch on."
       }
     }
   },
@@ -8304,7 +8310,9 @@
       "before_first": "Before the first class",
       "birthday": "Happy birthday",
       "miss_you": "We miss you",
-      "blank": "Blank"
+      "blank": "Blank",
+      "first_booking": "Thank you for booking",
+      "anniversary": "A year already"
     },
     "start_hint": "Everything is filled in from the start you pick. You only check the words.",
     "name_label": "Name (only you see it)",
@@ -8334,7 +8342,13 @@
       "last_visit_cp": "their last class or %project%",
       "last_visit_ap": "their last %appointment% or %project%",
       "last_visit_cap": "their last class, %appointment% or %project%",
-      "birthday_general": "each client's birthday"
+      "birthday_general": "each client's birthday",
+      "first_booking_a": "their first booking",
+      "first_booking_p": "their first booking",
+      "first_booking_ap": "their first booking",
+      "anniversary_a": "the one-year anniversary of their %appointment%",
+      "anniversary_p": "the one-year anniversary of their %project%",
+      "anniversary_ap": "the one-year anniversary of their %appointment% or %project%"
     },
     "summary_on": "On the day of {{event}}",
     "summary_before_one": "1 day before {{event}}",
@@ -8377,7 +8391,9 @@
     "left_note": "Also goes to people you marked Inactive or Withdrawn.",
     "birthday_hint_general": "Clients with a birthday on their details. Clients marked inactive are left out.",
     "no_birthdays": "None of your clients has a birthday saved yet. You can add it on a client's page (Details, Edit), or bring it in with a spreadsheet import (a \"Birthday\" column).",
-    "no_birthdays_ok": "Got it"
+    "no_birthdays_ok": "Got it",
+    "ready_made_label": "Ready-made emails, switched off",
+    "ready_made_note": "Ready-made and switched off. Change the words with Edit, then switch it on."
   },
   "card_payments": {
     "wizard_question": "How will clients pay you?",
