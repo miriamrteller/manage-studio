@@ -12,6 +12,7 @@
 import { studioFaviconUrl, studioTabTitle } from '../src/lib/studioFavicon';
 import { parseLogoTone } from '../src/lib/theme/logoTone';
 import { RESERVED_SUBDOMAINS } from '../src/lib/reservedSubdomains';
+import type { StudioConfigRow } from '../src/lib/pageStudio';
 
 export interface IconEnv {
   /** Public project URL (the same value the browser bundle uses). */
@@ -46,12 +47,16 @@ export interface StudioIcon {
   name: string | null;
 }
 
-/** The studio's icon for this host from the public tenant-config lookup; null when none. */
-export async function fetchStudioIcon(
+/** How the app names this site (its cache key in useTenant): the subdomain, or `host:<custom domain>`. */
+export const siteKeyFor = (lookup: HostLookup): string =>
+  lookup.kind === 'host' ? `host:${lookup.host}` : lookup.subdomain;
+
+/** The studio's row from the public tenant-config lookup; null when there is no such studio. */
+export async function fetchStudio(
   lookup: HostLookup,
   env: IconEnv,
   fetchImpl: typeof fetch = fetch,
-): Promise<StudioIcon | null> {
+): Promise<StudioConfigRow | null> {
   const base = env.SUPABASE_URL?.replace(/\/+$/, '');
   const key = env.SUPABASE_PUBLISHABLE_KEY;
   if (!base || !key) return null;
@@ -64,8 +69,12 @@ export async function fetchStudioIcon(
     signal: AbortSignal.timeout(1500),
   });
   if (!res.ok) throw new Error(`tenant lookup ${res.status}`);
-  const rows = (await res.json()) as Array<Record<string, unknown>> | null;
-  const row = Array.isArray(rows) ? rows[0] : null;
+  const rows = (await res.json()) as StudioConfigRow[] | null;
+  return Array.isArray(rows) ? (rows[0] ?? null) : null;
+}
+
+/** The icon and tab name from a studio's row; null when there is no studio. */
+export function studioIconFrom(row: StudioConfigRow | null, supabaseUrl: string | undefined): StudioIcon | null {
   if (!row) return null;
   const url = studioFaviconUrl({
     logo_url: typeof row.logo_url === 'string' ? row.logo_url : null,
@@ -73,7 +82,16 @@ export async function fetchStudioIcon(
     logo_tone: parseLogoTone(row.logo_tone),
     logo_dark_tone: parseLogoTone(row.logo_dark_tone),
   });
-  return { iconUrl: tenantAssetUrl(url, base), name: typeof row.name === 'string' ? row.name : null };
+  return { iconUrl: tenantAssetUrl(url, supabaseUrl), name: typeof row.name === 'string' ? row.name : null };
+}
+
+/** The studio's icon for this host from the public tenant-config lookup; null when none. */
+export async function fetchStudioIcon(
+  lookup: HostLookup,
+  env: IconEnv,
+  fetchImpl: typeof fetch = fetch,
+): Promise<StudioIcon | null> {
+  return studioIconFrom(await fetchStudio(lookup, env, fetchImpl), env.SUPABASE_URL);
 }
 
 /** Where studio logos live: the public tenant-assets bucket of our own project. */

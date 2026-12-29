@@ -1,12 +1,14 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, lazy, Suspense, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { FEATURES } from '@shared/index';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useHasFeature } from '@/hooks/useHasFeature';
-import { AssistantPanel } from './AssistantPanel';
 import { TourOverlay } from './TourOverlay';
 import type { AskResult } from './askAssistant';
 import { sessionStore } from '@/lib/browserStorage';
 import type { PersonRef } from '@shared/studioLookups';
+
+// Only a studio's admins have it, so nobody else's visit downloads it.
+const AssistantPanel = lazy(() => import('./AssistantPanel').then((m) => ({ default: m.AssistantPanel })));
 
 /** One question and what came back (a reply or an error code). */
 export interface AssistantExchange {
@@ -101,14 +103,16 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     <AssistantContext.Provider value={value}>
       {children}
       {canAsk && (
-        <AssistantPanel
-          isOpen={isOpen}
-          onOpen={() => setIsOpen(true)}
-          onClose={() => setIsOpen(false)}
-          exchanges={exchanges}
-          setExchanges={setExchanges}
-          onShowMe={startTour}
-        />
+        <Suspense fallback={null}>
+          <AssistantPanel
+            isOpen={isOpen}
+            onOpen={() => setIsOpen(true)}
+            onClose={() => setIsOpen(false)}
+            exchanges={exchanges}
+            setExchanges={setExchanges}
+            onShowMe={startTour}
+          />
+        </Suspense>
       )}
       {/* Tours also start from "What's new", so any studio admin can follow one. */}
       {isAdmin && !!user?.tenant_id && tour && <TourOverlay tour={tour} onChange={setTour} />}

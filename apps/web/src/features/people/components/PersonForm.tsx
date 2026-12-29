@@ -137,7 +137,7 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
               {t('pages.people.waiver_required')}
             </h2>
             <p className="text-gray-700">
-              {t('pages.people.waiver_agreement_text')}
+              {t('pages.people.waiver_accept_label')}
             </p>
             <div className="flex gap-2">
               <Button
@@ -149,7 +149,7 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
                   setShowWaiverModal(false);
                 }}
               >
-                {t('common.accept')}
+                {t('common.confirm')}
               </Button>
               <Button
                 type="button"
