@@ -12,6 +12,7 @@
 --
 -- No studio's data changes here.
 -- =============================================================================
+SET lock_timeout = '10s';
 
 -- ── 1. A lead by phone number ────────────────────────────────────────────────
 CREATE INDEX IF NOT EXISTS leads_tenant_phone_key ON public.leads (tenant_id, lead_phone_key(phone))

@@ -3,6 +3,7 @@
  * email itself, and the hourly job that sends it once. All names and addresses are made up.
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { EmailBouncedError, EmailResultUnknownError } from '../../../../supabase/functions/_shared/email-client';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   nextStudioEmailDay,
@@ -170,6 +171,21 @@ describe('the hourly job', () => {
     expect(await run(service, send)).toEqual({ sent: 1, failed: 1 });
     expect([...sent]).toEqual(['t-2:lead_forms']);
     expect(await run(service, send)).toEqual({ sent: 1, failed: 0 });
+  });
+
+  it.each([
+    ['no answer came, so it may have gone', new EmailResultUnknownError('timed out')],
+    ['the address takes no email', new EmailBouncedError('bounced: dana@lens.test')],
+  ])('never sent again when %s, and the log has no address', async (_why, problem) => {
+    const { service, sent } = database([studio()]);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    log.mockClear();
+    const send = vi.fn(async () => undefined).mockRejectedValueOnce(problem);
+    expect(await run(service, send)).toEqual({ sent: 0, failed: 1 });
+    expect([...sent]).toEqual(['t-1:lead_forms']);
+    await run(service, send);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(log.mock.calls)).not.toContain('dana@lens.test');
   });
 });
 

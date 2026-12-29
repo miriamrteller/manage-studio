@@ -6565,7 +6565,7 @@
   "platform_emails": {
     "title": "Emails to studios",
     "intro": "Short how-to emails from hello@opalswift.com, sent by themselves after a studio joins. Each studio gets each email once. Nothing goes out on Shabbat or holidays: it waits for the next working day.",
-    "load_failed": "This page couldn't be loaded. Please try again.",
+    "load_failed": "This page couldn't be loaded.",
     "col_email": "Email",
     "col_when": "When",
     "col_skipped": "Skipped when",

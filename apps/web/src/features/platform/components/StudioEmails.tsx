@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
 import { PhoneList } from '@/components/shared/table';
 import { fetchStudioEmails, type StudioEmailsData } from '@/features/platform/services/studioEmailService';
 import { queryKeys } from '@/lib/queryKeys';
@@ -28,7 +29,12 @@ export function StudioEmails() {
         <p className="text-muted-foreground">{t('platform_emails.intro')}</p>
       </header>
       {emails.isLoading && <p role="status">{t('common.loading')}</p>}
-      {emails.isError && <p role="alert" className="text-destructive">{t('platform_emails.load_failed')}</p>}
+      {emails.isError && (
+        <div role="alert" className="space-y-2">
+          <p className="text-destructive">{t('platform_emails.load_failed')}</p>
+          <Button type="button" size="sm" variant="outline" onClick={() => void emails.refetch()}>{t('common.try_again')}</Button>
+        </div>
+      )}
       {emails.data && (
         <>
           <PhoneList className="overflow-x-auto">
