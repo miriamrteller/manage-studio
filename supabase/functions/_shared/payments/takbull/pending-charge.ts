@@ -1,3 +1,4 @@
+import { ReadFailedError } from "../../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { auditPaymentPendingCreated } from "../payment-audit.ts";
 import type { ChargeMetadata } from "../types.ts";
@@ -196,7 +197,7 @@ export async function findTakbullChargeAttempt(
     .select(ORDER_COLUMNS)
     .eq("charge_key", chargeKey)
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw new ReadFailedError("earlier tries of this charge", error.message);
   if (!data) return null;
   const { data: payment } = await service
     .from("payments")

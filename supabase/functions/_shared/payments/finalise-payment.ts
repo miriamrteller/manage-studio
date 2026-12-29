@@ -21,6 +21,8 @@ import { ensureBookingBalance, recordBookingBalanceFailure } from "./booking-bal
 import { tenantBaseUrlFor } from "../tenant-url.ts";
 import { clientSignInUrlFor } from "../client-login.ts";
 import type { FinalisePaymentParams } from "./types.ts";
+import { mustRead } from "../edge-runtime/must-read.ts";
+import { reportEdgeError } from "../monitoring.ts";
 import { UNPAID_RELEASED } from "../email-dist/bookingChange.js";
 import { returnLatePayment } from "../booking-late-payment.ts";
 
@@ -386,31 +388,42 @@ export async function activateInitialEngagement(
   return { status: engagementStatus, waiverDeadline, skipped: false };
 }
 
+async function monthlyPlanNotMade(service: SupabaseClient, tenantId: string, engagementId: string, err: unknown): Promise<void> {
+  const reason = err instanceof Error ? err.message : "Unknown error";
+  console.error("[finalise-payment] monthly plan not made:", engagementId, reason);
+  await reportEdgeError(err, "finalise-payment", { step: "monthly_plan" });
+  const { error } = await service.from("audit_log").insert({
+    tenant_id: tenantId,
+    action: "monthly_plan_not_made",
+    entity_type: "engagement",
+    entity_id: engagementId,
+    after_state: { reason },
+  });
+  if (error) console.error("[finalise-payment] audit_log:", error.message);
+}
+
 async function ensureRecurringScheduleStub(
   service: SupabaseClient,
   engagementId: string,
   tenantId: string,
   billingAccountId: string,
 ): Promise<void> {
-  const { data: existing } = await service
-    .from("billing_schedules")
-    .select("id")
-    .eq("engagement_id", engagementId)
-    .maybeSingle();
+  const existing = mustRead(
+    await service.from("billing_schedules").select("id").eq("engagement_id", engagementId).maybeSingle(),
+    "the monthly plan",
+  );
   if (existing) return;
 
-  const { data: offering } = await service
-    .from("engagements")
-    .select("offering_id, own_monthly_minor")
-    .eq("id", engagementId)
-    .single();
+  const offering = mustRead(
+    await service.from("engagements").select("offering_id, own_monthly_minor").eq("id", engagementId).maybeSingle(),
+    "the enrolment",
+  );
   if (!offering) return;
 
-  const { data: offeringRow } = await service
-    .from("offerings")
-    .select("billing_mode")
-    .eq("id", offering.offering_id)
-    .single();
+  const offeringRow = mustRead(
+    await service.from("offerings").select("billing_mode").eq("id", offering.offering_id).maybeSingle(),
+    "the class",
+  );
   if (offeringRow?.billing_mode !== "recurring") return;
 
   // Term pricing: the whole term paid up front needs no monthly plan; monthly payments are the
@@ -419,7 +432,7 @@ async function ensureRecurringScheduleStub(
   if (term) {
     if (term.plan === "upfront" || term.months.length < 2) return;
     const discount = await loadEngagementDiscount(service, engagementId);
-    await service.from("billing_schedules").insert({
+    const { error } = await service.from("billing_schedules").insert({
       tenant_id: tenantId,
       engagement_id: engagementId,
       billing_account_id: billingAccountId,
@@ -429,6 +442,7 @@ async function ensureRecurringScheduleStub(
       amount_note: termAmountNote(term),
       status: "active",
     });
+    if (error) throw new Error(`Could not save the monthly plan: ${error.message}`);
     return;
   }
 
@@ -436,7 +450,7 @@ async function ensureRecurringScheduleStub(
   const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
   const nextBillingDate = nextMonth.toISOString().slice(0, 10);
 
-  await service.from("billing_schedules").insert({
+  const { error } = await service.from("billing_schedules").insert({
     tenant_id: tenantId,
     engagement_id: engagementId,
     billing_account_id: billingAccountId,
@@ -445,6 +459,7 @@ async function ensureRecurringScheduleStub(
     ...(offering.own_monthly_minor ? { amount_minor: offering.own_monthly_minor, amount_note: "Own price a month" } : {}),
     status: "active",
   });
+  if (error) throw new Error(`Could not save the monthly plan: ${error.message}`);
 }
 
 export async function finalisePayment(
@@ -498,12 +513,14 @@ export async function finalisePayment(
         .single();
 
       if (engagement?.billing_account_id) {
+        // Never in the way of the payment that just came in: a plan that can't be made now is
+        // reported and kept in audit_log, instead of made with the wrong price.
         await ensureRecurringScheduleStub(
           service,
           params.engagementId,
           params.tenantId,
           engagement.billing_account_id as string,
-        );
+        ).catch((err) => monthlyPlanNotMade(service, params.tenantId, params.engagementId, err));
       }
 
       // A booking paid by deposit: the rest becomes a payment due on the day. Never in the

@@ -1,3 +1,4 @@
+import { mustRead } from "../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import {
   computeTermPrice,
@@ -240,11 +241,10 @@ export async function savedTermPrice(
   service: SupabaseClient,
   engagementId: string,
 ): Promise<TermPriceSnapshot | null> {
-  const { data } = await service
-    .from("engagements")
-    .select("term_price")
-    .eq("id", engagementId)
-    .maybeSingle();
+  const data = mustRead(
+    await service.from("engagements").select("term_price").eq("id", engagementId).maybeSingle(),
+    "the term's price",
+  );
   return parseTermPriceSnapshot(data?.term_price);
 }
 

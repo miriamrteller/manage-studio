@@ -2,7 +2,7 @@ import { z } from "npm:zod@4.6.7";
 import { jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
-import { processBillingSchedule } from "../_shared/payments/renewal-billing.ts";
+import { runBillingSchedule } from "../_shared/payments/renewal-billing.ts";
 import {
   currentPeriodYmJerusalem,
 } from "../_shared/payments/billing-time.ts";
@@ -60,10 +60,11 @@ Deno.serve(withMonitoring("run-monthly-billing", async (req) => {
   let processed = 0;
   let charged = 0;
   let failed = 0;
+  let notTried = 0;
 
   for (const schedule of schedules ?? []) {
     processed += 1;
-    const result = await processBillingSchedule(
+    const result = await runBillingSchedule(
       service,
       {
         id: schedule.id as string,
@@ -78,12 +79,12 @@ Deno.serve(withMonitoring("run-monthly-billing", async (req) => {
 
     if (result.outcome === "charged") {
       charged += 1;
-    } else if (result.outcome === "failed") {
-      failed += 1;
+    } else if (result.outcome === "not_tried") {
+      notTried += 1;
     } else {
       failed += 1;
     }
   }
 
-  return jsonResponse({ ok: true, processed, charged, failed });
+  return jsonResponse({ ok: true, processed, charged, failed, notTried });
 }));

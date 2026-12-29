@@ -1,11 +1,13 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import { ReadFailedError } from "../../edge-runtime/must-read.ts";
 import type { TakbullCredentials } from "./client.ts";
 
 /** Thrown when a studio has no Takbull keys saved (not a Takbull fault). */
 export class TakbullNotConnectedError extends Error {
-  constructor() {
+  /** `cause`: a ReadFailedError when we couldn't look, rather than there being no keys. */
+  constructor(cause?: Error) {
     // "not configured": checkout treats this as "online payment not set up" (pay at the studio).
-    super("Takbull credentials not configured for this studio");
+    super("Takbull credentials not configured for this studio", { cause });
     this.name = "TakbullNotConnectedError";
   }
 }
@@ -19,8 +21,9 @@ export async function getTakbullCredentials(
   tenantId: string,
 ): Promise<TakbullCredentials> {
   const { data, error } = await service.rpc("get_tenant_takbull_credentials", { p_tenant_id: tenantId });
+  if (error) throw new TakbullNotConnectedError(new ReadFailedError("the studio's Takbull keys", error.message));
   const row = (data as Array<{ api_key: string | null; api_secret: string | null }> | null)?.[0];
-  if (error || !row?.api_key?.trim() || !row?.api_secret?.trim()) throw new TakbullNotConnectedError();
+  if (!row?.api_key?.trim() || !row?.api_secret?.trim()) throw new TakbullNotConnectedError();
   return { apiKey: row.api_key.trim(), apiSecret: row.api_secret.trim() };
 }
 
