@@ -20,6 +20,7 @@ import { createHash, createPublicKey } from 'node:crypto';
 import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import http2 from 'node:http2';
+import net from 'node:net';
 import https from 'node:https';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -126,7 +127,42 @@ async function serve(name, folder, index, tls) {
     req.pipe(up);
   };
   const front = ARM === 'http1' ? https.createServer(tls, onRequest) : http2.createSecureServer({ ...tls, allowHTTP1: true }, onRequest);
-  front.listen(port + 2, '127.0.0.1');
+  // realslow: the line itself is slow (50 ms and 10 Mbps each way, per connection), Chrome pretends nothing.
+  if (ARM === 'realslow') {
+    front.listen(port + 3, '127.0.0.1');
+    const slow = (from, to, rate) => {
+      const queue = []; let waiting = 0; let busy = false; let free = 0; let ended = false;
+      const pump = () => {
+        if (busy) return;
+        const next = queue[0];
+        if (!next) { if (ended) to.end(); return; }
+        busy = true;
+        setTimeout(() => {
+          queue.shift(); waiting -= next.d.length; busy = false;
+          if (!to.destroyed) to.write(next.d);
+          if (waiting < 131072 && from.isPaused()) from.resume();
+          pump();
+        }, Math.max(0, next.due - Date.now()));
+      };
+      from.on('data', (d) => {
+        for (let i = 0; i < d.length; i += 16384) {
+          const part = d.subarray(i, i + 16384);
+          free = Math.max(free, Date.now()) + part.length / rate;
+          queue.push({ d: part, due: free + 50 }); waiting += part.length;
+        }
+        if (waiting >= 262144) from.pause();
+        pump();
+      });
+      from.on('end', () => { ended = true; pump(); });
+      from.on('error', () => to.destroy());
+      from.on('close', () => { if (!ended) to.destroy(); });
+    };
+    net.createServer({ allowHalfOpen: true }, (a) => {
+      const b = net.connect({ host: '127.0.0.1', port: port + 3, allowHalfOpen: true });
+      a.setNoDelay(true); b.setNoDelay(true);
+      slow(a, b, 500); slow(b, a, 1250);
+    }).listen(port + 2, '127.0.0.1');
+  } else front.listen(port + 2, '127.0.0.1');
   for (let i = 0; ; i++) {
     const ok = await new Promise((done) => http.get({ host: '127.0.0.1', port, path: '/', headers: { host: 'app.localhost', accept: 'text/html' } }, (r) => { r.resume(); done(r.statusCode === 200); }).on('error', () => done(false)));
     if (ok) break;
@@ -178,7 +214,7 @@ async function open(context, profile) {
   page.on('pageerror', (e) => console.log(`page error: ${e.message}`));
   const cdp = await context.newCDPSession(page);
   await cdp.send('Network.enable');
-  if (ARM !== 'noslow') await cdp.send('Network.emulateNetworkConditions', { offline: false, ...profile.net });
+  if (ARM !== 'noslow' && ARM !== 'realslow') await cdp.send('Network.emulateNetworkConditions', { offline: false, ...profile.net });
   if (profile.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: profile.cpu });
   await page.addInitScript(watchForContent, LOADING);
   return page;

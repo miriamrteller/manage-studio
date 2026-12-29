@@ -28,8 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         part: [public]
-        arm: [asis, noslow, http1]
-        copy: [1, 2]
+        arm: [realslow, realslow2, asis]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,7 +64,7 @@ jobs:
       - name: Time them in turn
         env:
           SPEED_PARTS: ${{ matrix.part }}
-          ARM: ${{ matrix.arm }}
+          ARM: ${{ matrix.arm == 'realslow2' && 'realslow' || matrix.arm }}
         run: |
           person=$(psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -XAtc "select p.id from people p join tenants t on t.id = p.tenant_id where t.subdomain = 'creativeballet' order by p.created_at, p.id limit 1")
           export SPEED_PERSON="$person"
