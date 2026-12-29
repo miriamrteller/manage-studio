@@ -90,7 +90,6 @@ export class YpayInvoicingProvider implements InvoicingProvider {
     const lineName = input.language === "he" ? "תשלום" : "Payment";
     const payload = buildYpayDocumentPayload({
       docType,
-      paymentId: input.paymentId,
       paymentMethod: input.paymentMethod,
       payerReference: input.payerReference ?? null,
       totalAmountMinor: input.totalAmountMinor,

@@ -7727,7 +7727,7 @@
       },
       "receipt_email_boxes": {
         "title": "Choose who gets each receipt",
-        "body": "Tick “Email to client” when you record a payment, or when you send a receipt. You always get your own copy as soon as a receipt is made. Search by name on the import page finds any payment."
+        "body": "Tick “Email to client” when you record a payment or send a receipt. You always get your own copy. On the import page, search by name finds any payment."
       },
       "typing_kept": {
         "title": "What you type is kept until you save it",

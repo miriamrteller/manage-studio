@@ -104,6 +104,11 @@ export type ReceiptBox =
     sentAt: string | null;
     sentVia: ReceiptSentVia | null;
 };
+/**
+ * Pure: whether this studio's invoicing service makes a receipt for money recorded by hand (cash,
+ * bank transfer, Bit), a payment from an imported sheet included. Where it can't, no Make receipt shows.
+ */
+export declare function receiptForManualPaymentPossible(invoicingProvider: string | null | undefined): boolean;
 /** Pure: what the receipt box shows for this payment. */
 export declare function receiptBox(payment: ReceiptPaymentFacts, ctx: {
     invoicingProvider: string | null | undefined;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
+import { isImportedPayment } from '@shared/importedReceipts';
 import { supabase } from '@/lib/supabase';
 import { queryKeys } from '@/lib/queryKeys';
 import { useTenant } from '@/hooks/useTenant';
@@ -23,6 +24,15 @@ export interface RecordedReceiptEmails {
 
 /** Sending a receipt that is made: to the client, with a copy only when asked for. */
 export const SEND_NOW: ReceiptEmails = { client: true, me: false };
+
+/**
+ * Pure: how the boxes start when a receipt is sent. For a payment from the studio's own sheet the
+ * client starts unticked, every time (owner, 29 Dec 2026: "make imported payments from clients
+ * default checked not to send to them"). Never remembered, so it changes nothing for new payments.
+ */
+export function sendStartsWith(payments: Array<{ provider_payment_ref?: string | null } | null | undefined>): ReceiptEmails {
+  return { ...SEND_NOW, client: payments.length > 0 && payments.every((p) => !!p && !isImportedPayment(p)) };
+}
 
 /** What record-payment and record-job-payment get. Undefined: the boxes weren't shown, nothing is sent along. */
 export function receiptEmailsBody(emails: RecordedReceiptEmails | undefined): Record<string, boolean> {

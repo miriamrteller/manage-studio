@@ -85,7 +85,6 @@ function ClientBox({
 export function RecordedPaymentEmailBoxes({ emails, disabled = false }: { emails: RecordedPaymentEmails; disabled?: boolean }) {
   const { t } = useTranslation();
   const id = useId();
-  const mine = useStudioAddresses();
   if (!emails.shown) return null;
   return (
     <div role="group" aria-labelledby={id} className="space-y-2 rounded border bg-gray-50 p-3" data-testid="record-payment-emails">
@@ -93,13 +92,22 @@ export function RecordedPaymentEmailBoxes({ emails, disabled = false }: { emails
         {t('finance.receipt_emails.when_saved')}
       </p>
       <ClientBox on={emails.value} onChange={emails.set} client={emails.client} disabled={disabled} />
-      <p className="text-sm">
-        {t('finance.receipt_emails.studio_copy')}{' '}
-        <bdi dir="ltr" className="text-gray-600 [overflow-wrap:anywhere]">
-          {mine.join(', ')}
-        </bdi>
-      </p>
+      <StudioCopyLine />
       <p className="text-xs text-gray-600">{t('finance.receipt_emails.hint')}</p>
     </div>
+  );
+}
+
+/** The studio's own copy, which always goes, and where to. */
+function StudioCopyLine() {
+  const { t } = useTranslation();
+  const mine = useStudioAddresses();
+  return (
+    <p className="text-sm">
+      {t('finance.receipt_emails.studio_copy')}{' '}
+      <bdi dir="ltr" className="text-gray-600 [overflow-wrap:anywhere]">
+        {mine.join(', ')}
+      </bdi>
+    </p>
   );
 }

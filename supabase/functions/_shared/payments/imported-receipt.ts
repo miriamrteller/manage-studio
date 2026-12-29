@@ -4,7 +4,7 @@ import {
   manualPaymentMethodFromText,
   type ManualPaymentMethod,
 } from "../email-dist/paymentMethods.js";
-import { MAX_RECEIPTS_PER_REQUEST } from "../email-dist/importedReceipts.js";
+import { IMPORTED_PAYMENT_REF, MAX_RECEIPTS_PER_REQUEST } from "../email-dist/importedReceipts.js";
 
 /**
  * Finance -> Import -> "Make receipt": an imported income row becomes a payment recorded by
@@ -28,7 +28,7 @@ export const SendImportedReceiptsSchema = z.object({
     .max(MAX_RECEIPTS_PER_REQUEST),
   /**
    * Make receipt (owner, 29 Dec 2026: "the create and send must be separate"): made now, sent only
-   * when the studio presses "Send receipt". Left out only by a page opened before that release.
+   * when the studio presses "Send receipt". Always so now, whatever a page opened earlier asks.
    */
   create_only: z.boolean().optional(),
 });
@@ -100,8 +100,6 @@ export function importedPaymentRow(input: {
   method: ManualPaymentMethod;
   currency: string;
   actorUserId: string;
-  /** False: made now, emailed to the client only when the studio presses "Send receipt". */
-  sendAfterIssue?: boolean;
 }) {
   return {
     tenant_id: input.tenantId,
@@ -113,7 +111,7 @@ export function importedPaymentRow(input: {
     charge_type: "initial",
     provider: "manual",
     // One payment per imported row: a second press hits the unique ref and changes nothing.
-    provider_payment_ref: `manual_import_${input.row.id}`,
+    provider_payment_ref: `${IMPORTED_PAYMENT_REF}${input.row.id}`,
     payment_method: input.method,
     pretax_amount_minor: 0,
     vat_rate: 0,
@@ -126,7 +124,8 @@ export function importedPaymentRow(input: {
     document_name: input.name.slice(0, 200),
     created_by: input.actorUserId,
     approved_by: input.actorUserId,
-    document_send_after_issue: input.sendAfterIssue ?? true,
+    // The client is emailed only when the studio ticks them and presses Send (owner, 29 Dec 2026).
+    document_send_after_issue: false,
     // The studio's own copy never waits: it goes as soon as the receipt is made.
     document_copy_to_studio: true,
   };

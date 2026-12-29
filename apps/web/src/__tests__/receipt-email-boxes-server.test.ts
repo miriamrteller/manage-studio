@@ -18,6 +18,7 @@ import { sendPaymentDocumentAdminEmail } from '../../../../supabase/functions/_s
 import { sendPaymentDocumentClientEmail } from '../../../../supabase/functions/_shared/payments/send-payment-document-client-email.ts';
 import { receiptEmailColumns, rememberReceiptEmails } from '../../../../supabase/functions/_shared/payments/receipt-emails.ts';
 import { standalonePaymentRow, StandalonePaymentSchema } from '../../../../supabase/functions/_shared/payments/record-standalone-payment.ts';
+import { isImportedPayment } from '@shared/importedReceipts';
 import { importedPaymentRow } from '../../../../supabase/functions/_shared/payments/imported-receipt.ts';
 
 const TENANT = '00000000-0000-0000-0000-0000000000aa';
@@ -172,10 +173,26 @@ describe('a recorded payment, once its receipt is made', () => {
 
   it('an imported payment’s receipt is made with nothing sent to the client, and the studio gets its copy', () => {
     const row = importedPaymentRow({
-      tenantId: TENANT, personId: 'person-1', accountId: null, name: 'Dana', method: 'cash', currency: 'ILS', actorUserId: 'u1', sendAfterIssue: false,
+      tenantId: TENANT, personId: 'person-1', accountId: null, name: 'Dana', method: 'cash', currency: 'ILS', actorUserId: 'u1',
       row: { id: 'r1', income_date: '2026-03-04', amount_minor: 100, job_name: null } as never,
     });
     expect(row).toMatchObject({ document_send_after_issue: false, document_copy_to_studio: true });
+  });
+
+  it('an imported payment’s receipt never reaches the client on its own, only by the studio’s Send', async () => {
+    const row = importedPaymentRow({
+      tenantId: TENANT, personId: 'person-1', accountId: null, name: 'Dana', method: 'cash', currency: 'ILS', actorUserId: 'u1',
+      row: { id: 'r1', income_date: '2026-03-04', amount_minor: 100, job_name: null } as never,
+    });
+    expect(isImportedPayment(row)).toBe(true);
+    const fake = seed(row);
+    // As the receipt is made, and every later look by the missing-documents check.
+    for (let i = 0; i < 3; i += 1) await byItself(fake);
+    expect(sentTo()).toEqual([STUDIO]);
+    await press(fake, { to_client: true });
+    expect(sentTo()).toEqual([STUDIO, CLIENT]);
+    // Sending it doesn't touch what new payments start with.
+    expect(fake.db.tables.tenants[0]).toMatchObject({ receipt_email_client: true });
   });
 
   it('no way of making a receipt switches the studio’s copy off', () => {

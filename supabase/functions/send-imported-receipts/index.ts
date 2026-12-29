@@ -94,7 +94,6 @@ Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
           actorUserId: auth.user.id,
           row,
           currency,
-          sendAfterIssue: !parsed.data.create_only,
           ...plan,
         }),
       );
@@ -117,7 +116,6 @@ async function sendOne(
     email: string | null;
     name: string;
     method: ManualPaymentMethod;
-    sendAfterIssue: boolean;
   },
 ): Promise<RowResult> {
   const { tenantId, row } = params;
@@ -205,7 +203,6 @@ async function sendOne(
       method: params.method,
       currency: params.currency,
       actorUserId: params.actorUserId,
-      sendAfterIssue: params.sendAfterIssue,
     }))
     .select("id")
     .single();
