@@ -3680,7 +3680,7 @@
   "finance": {
     "import": {
       "google_sheets_hint": "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
-      "notice_history": "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Make receipt next to it below. Rows that already have a receipt number from your old system never get a second one.",
+      "notice_history": "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Make receipt next to it in Finance › Payments › Receipts. Rows that already have a receipt number from your old system never get a second one.",
       "notice_permission": "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
       "choose_file": "Spreadsheet file",
       "error_empty": "This file has no rows to import.",
