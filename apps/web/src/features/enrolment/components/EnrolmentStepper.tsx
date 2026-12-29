@@ -24,6 +24,7 @@ import { useAgeOverride } from '../hooks/useAgeOverride';
 import { useEnrolmentAgeReviewRequest } from '../hooks/useEnrolmentAgeReviewRequest';
 import { useEnrolmentPaymentSuccess } from '../hooks/useEnrolmentPaymentSuccess';
 import { useEnrolmentPersonCreation } from '../hooks/useEnrolmentPersonCreation';
+import { useFreshFamilyLists } from '../hooks/useFreshFamilyLists';
 import { useTenant } from '@/hooks/useTenant';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { isOfferingEnrolled } from '../lib/enrolled-offerings';
@@ -172,6 +173,8 @@ export function EnrolmentStepper({
 
   const { checkoutEnrolmentId, checkoutCharge, checkoutError, isCheckoutPreparing, resetCheckoutState, setCheckoutError } =
     useCheckoutPreparation(checkoutParams);
+
+  useFreshFamilyLists(enrolmentData.person_id, checkoutEnrolmentId);
 
   const handlePreviousStep = () => {
     if (currentStep === 'checkout') {
