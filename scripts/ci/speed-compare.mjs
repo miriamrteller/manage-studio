@@ -8,7 +8,7 @@
  * Each folder is a built apps/web (dist and worker). Everything runs here: each build behind its own
  * Worker (wrangler dev), a throwaway Supabase with the demo studios, and a small proxy in front of
  * both that adds the distances real visitors have:
- *   - the browser is 40 ms from the app and the database gateway, the database 60 ms further
+ *   - the browser is on a phone's or a computer's line (LINES), and 100 ms from the database
  *   - for the Worker the database is 300 ms away (live on 29 Dec 2026 its lookup took 460 ms, a
  *     browser's 190 ms)
  * The first build in the list is the one the others are compared with.
@@ -21,6 +21,7 @@ import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:f
 import http from 'node:http';
 import http2 from 'node:http2';
 import { createRequire } from 'node:module';
+import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,14 +30,25 @@ const RUNS = Number(process.env.SPEED_RUNS || 5);
 const DB = process.env.SPEED_DB_URL || 'http://127.0.0.1:54321';
 /** What the builds were given as VITE_SUPABASE_URL. */
 export const DB_PROXY_PORT = 54399;
-const DB_MS = 60;
+const DB_MS = 100;
 const WORKER_DB_MS = 300;
 const STUDIO = 'creativeballet';
 const OWNER = { email: 'admin@opalswift.com', password: process.env.E2E_ADMIN_PASSWORD ?? 'devPassword123' };
 const PROFILES = {
-  phone: { viewport: { width: 390, height: 844 }, isMobile: true, cpu: 4, net: { latency: 80, downloadThroughput: 1.25e6, uploadThroughput: 5e5 } },
-  computer: { viewport: { width: 1366, height: 768 }, isMobile: false, cpu: 1, net: { latency: 40, downloadThroughput: 6.25e6, uploadThroughput: 1.25e6 } },
+  phone: { viewport: { width: 390, height: 844 }, isMobile: true, cpu: 4, line: 0 },
+  computer: { viewport: { width: 1366, height: 768 }, isMobile: false, cpu: 1, line: 1 },
 };
+
+/**
+ * How far away and how fast a visitor's line is: ms one way, bytes a ms down and up. The line itself
+ * is slow (slowLine), not Chrome's own "slow network": with that one on, Chrome now and then lost a
+ * page's files although every one of them had been sent, and the page stayed blank. That happened to
+ * the old and the new build alike, and never with it off.
+ */
+const LINES = [
+  { away: 40, down: 1250, up: 500 },
+  { away: 20, down: 6250, up: 1250 },
+];
 
 export const median = (values) => {
   const list = values.filter((v) => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b);
@@ -62,6 +74,48 @@ function slowDatabase() {
       }, (req.headers['user-agent'] ?? '').includes('Mozilla') ? DB_MS : WORKER_DB_MS);
     })
     .listen(DB_PROXY_PORT, '127.0.0.1');
+}
+
+/** Lets a connection through as over a distance and at a speed: everything arrives, whole and in order, only later. */
+export function slowLine(to, { away, down, up }) {
+  const pass = (from, on, speed) => {
+    const queue = [];
+    let waiting = 0;
+    let free = 0;
+    let busy = false;
+    let ended = false;
+    const next = () => {
+      if (busy) return;
+      if (!queue.length) { if (ended) on.end(); return; }
+      busy = true;
+      setTimeout(() => {
+        const { part } = queue.shift();
+        waiting -= part.length;
+        busy = false;
+        if (!on.destroyed) on.write(part);
+        if (waiting < 131_072) from.resume();
+        next();
+      }, Math.max(0, queue[0].due - Date.now()));
+    };
+    from.on('data', (data) => {
+      for (let i = 0; i < data.length; i += 16_384) {
+        const part = data.subarray(i, i + 16_384);
+        free = Math.max(free, Date.now()) + part.length / speed;
+        queue.push({ part, due: free + away });
+        waiting += part.length;
+      }
+      if (waiting > 262_144) from.pause();
+      next();
+    });
+    from.on('end', () => { ended = true; next(); });
+    from.on('error', () => on.destroy());
+    from.on('close', () => { if (!ended) on.destroy(); });
+  };
+  return net.createServer({ allowHalfOpen: true, noDelay: true }, (visitor) => {
+    const site = net.connect({ host: '127.0.0.1', port: to, allowHalfOpen: true, noDelay: true });
+    pass(visitor, site, up);
+    pass(site, visitor, down);
+  });
 }
 
 /** One build behind its Worker, and in front of it the HTTP/2 a visitor's browser gets from Cloudflare. */
@@ -96,13 +150,14 @@ async function serve(name, folder, index, tls) {
     req.pipe(up);
   });
   front.listen(port + 2, '127.0.0.1');
+  const lines = LINES.map((line, i) => slowLine(port + 2, line).listen(port + 3 + i, '127.0.0.1'));
   for (let i = 0; ; i++) {
     const ok = await new Promise((done) => http.get({ host: '127.0.0.1', port, path: '/', headers: { host: 'app.localhost', accept: 'text/html' } }, (r) => { r.resume(); done(r.statusCode === 200); }).on('error', () => done(false)));
     if (ok) break;
     if (i > 60) throw new Error(`${name}: wrangler dev did not start\n${log}`);
     await sleep(1000);
   }
-  return { name, address: (host) => `https://${host}.localhost:${port + 2}`, stop: () => { front.close(); try { process.kill(-child.pid, 'SIGTERM'); } catch { /* gone */ } } };
+  return { name, address: (host, { line }) => `https://${host}.localhost:${port + 3 + line}`, stop: () => { for (const s of [front, ...lines]) s.close(); try { process.kill(-child.pid, 'SIGTERM'); } catch { /* gone */ } } };
 }
 
 /** What a page shows while something in it is still loading. */
@@ -140,8 +195,6 @@ function watchForContent(loading) {
 async function open(context, profile) {
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
-  await cdp.send('Network.enable');
-  await cdp.send('Network.emulateNetworkConditions', { offline: false, ...profile.net });
   if (profile.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: profile.cpu });
   await page.addInitScript(watchForContent, LOADING);
   return page;
@@ -200,7 +253,7 @@ async function publicPages(browser, builds, results, note) {
           const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.isMobile });
           for (const visit of ['first', 'repeat']) {
             const page = await open(context, profile);
-            await page.goto(build.address(host) + path, { waitUntil: 'commit' });
+            await page.goto(build.address(host, profile) + path, { waitUntil: 'commit' });
             const { heading } = await whenReady(page);
             note(results, `${label}, ${device}, ${visit} visit`, build.name, heading);
             await page.close();
@@ -215,7 +268,7 @@ async function publicPages(browser, builds, results, note) {
 async function signIn(browser, build) {
   const context = await browser.newContext({ viewport: PROFILES.computer.viewport });
   const page = await context.newPage();
-  const at = build.address(STUDIO);
+  const at = build.address(STUDIO, PROFILES.computer);
   await page.goto(`${at}/login`);
   await page.locator('input[type="email"]').first().fill(OWNER.email);
   await page.locator('input[type="password"]').first().fill(OWNER.password);
@@ -253,7 +306,7 @@ async function signedIn(browser, builds, results, note, person, traces) {
   for (let run = -1; run < RUNS; run++) {
     for (const build of run % 2 ? [...builds].reverse() : builds) {
       const context = contexts.get(build);
-      const at = build.address(STUDIO);
+      const at = build.address(STUDIO, profile);
       for (const [label, path] of stops) {
         const page = await open(context, profile);
         await page.goto(at + path, { waitUntil: 'commit' });
