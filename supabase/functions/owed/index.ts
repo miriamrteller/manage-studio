@@ -50,7 +50,7 @@ interface Profile {
 async function readProfile(service: ReturnType<typeof createServiceClient>, userId: string): Promise<Profile | null> {
   const { data } = await service
     .from("user_profiles")
-    .select("tenant_id, role, tenant:tenants(currency)")
+    .select("tenant_id, role, tenant:tenants!user_profiles_tenant_id_fkey(currency)")
     .eq("id", userId)
     .single();
   return data as unknown as Profile | null;
