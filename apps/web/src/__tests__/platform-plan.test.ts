@@ -15,6 +15,7 @@ import {
   planStartDay,
   setupCharged,
   setupIncluded,
+  moreFreeUntil,
   trialAccess,
   trialDaysLeft,
   bookingsCloseAfterTrial,
@@ -115,5 +116,13 @@ describe('help never adds up to more than the full set-up (owner, 23 Dec 2026)',
   it('all three parts are the full set-up', () => {
     expect(helpPartsMakeFullSetup(['cards', 'data', 'offer'])).toBe(true);
     expect(helpPartsMakeFullSetup(['cards', 'data'])).toBe(false);
+  });
+});
+
+describe('"3 more months" (Platform → Features, Free until)', () => {
+  it('from today on an ordinary trial, from the last free day when the studio already has longer', () => {
+    expect(moreFreeUntil('2026-12-29', '2027-01-12')).toBe('2027-03-29');
+    expect(moreFreeUntil('2026-12-29', '2027-03-29')).toBe('2027-06-29');
+    expect(moreFreeUntil('2026-11-30', '2026-12-10')).toBe('2027-02-28');
   });
 });

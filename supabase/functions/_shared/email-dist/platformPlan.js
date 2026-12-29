@@ -243,6 +243,16 @@ export function trialAccess(s, now = new Date()) {
 export function bookingsCloseAfterTrial(trialEndsAt) {
     return new Date(Date.parse(trialEndsAt) + TRIAL_GRACE_DAYS * 86400000).toISOString();
 }
+/** "3 more months": how much free time the platform owner's button gives a studio. */
+export const FREE_UNTIL_MONTHS = 3;
+/**
+ * The day "3 more months" fills in (yyyy-mm-dd): from today for a studio on its ordinary trial, or
+ * from its last free day for one that already has longer.
+ */
+export function moreFreeUntil(today, freeUntil) {
+    const from = freeUntil > addDaysToDay(today, PLATFORM_TRIAL_DAYS) ? freeUntil : today;
+    return addMonthsToDay(from, FREE_UNTIL_MONTHS);
+}
 export const JOINING_PRICES = [
     { lastDay: '2027-01-31', monthlyAgorot: 14900 },
 ];
@@ -266,12 +276,14 @@ export function joiningPriceRisesOn(step) {
 }
 /**
  * The Israel day that sets a studio's joining price: the day its free trial started, for its first
- * plan; the day it pays, for a studio coming back after a plan it had before.
+ * plan; the day it pays, for a studio coming back after a plan it had before. A studio given more
+ * free time (platform_set_free_until) goes by the trial end it signed up with.
  */
 export function joiningPriceDay(s) {
-    if (s.hadPlanBefore || !s.trialEndsAt)
+    const signupEnd = s.signupTrialEndsAt ?? s.trialEndsAt;
+    if (s.hadPlanBefore || !signupEnd)
         return s.today;
-    const trialEnd = new Date(Date.parse(s.trialEndsAt));
+    const trialEnd = new Date(Date.parse(signupEnd));
     const start = new Date(trialEnd.getTime() - PLATFORM_TRIAL_DAYS * 86400000);
     const startDay = studioDayOf(start);
     return startDay < s.today ? startDay : s.today;

@@ -6045,6 +6045,19 @@
     "lock": {
       "needs_parent": "Part of the feature above: tick that first.",
       "last_payment_way": "A studio needs monthly plans or projects. Tick the other one first to switch this off."
+    },
+    "free_until": {
+      "label": "Free until",
+      "more": "{{months}} more months",
+      "saved": "Saved",
+      "now": "Now: {{date}}.",
+      "ended": "It ended on {{date}}.",
+      "hint": "Until the end of this day the studio keeps everything, and nothing is charged. After it, the studio is asked to choose a plan, at the price it signed up for.",
+      "later_day": "Choose a day after today.",
+      "save_failed": "The new date wasn't saved. Please try again. It can be up to a year from today.",
+      "load_failed": "This studio's free time couldn't be loaded. Please try again.",
+      "on_plan": "This studio is on a paid plan.",
+      "no_end": "This studio is free, with no end date."
     }
   },
   "platform_feedback": {
