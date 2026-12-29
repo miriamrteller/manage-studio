@@ -6,24 +6,8 @@
 name: speed-compare
 
 on:
-  workflow_dispatch:
-    inputs:
-      refs:
-        description: "Versions to compare, oldest first (commits or branches, separated by spaces)"
-        type: string
-        required: true
-  pull_request:
-    paths:
-      - ".github/workflows/speed-compare.yml"
-      - "scripts/ci/speed-compare.mjs"
-      - "apps/web/worker/**"
-      - "apps/web/wrangler.jsonc"
-      - "apps/web/vite.config.ts"
-      - "apps/web/scripts/**"
-      - "apps/web/src/main.tsx"
-      - "apps/web/src/lib/lazyPage.ts"
-      - "apps/web/src/lib/pageStudio.ts"
-      - "apps/web/src/layouts/RouteGuards.tsx"
+  push:
+    branches: [claude/speed-diagnose]
 
 permissions:
   contents: read
@@ -34,7 +18,7 @@ concurrency:
 
 env:
   # On a PR: the branch it goes into, and the change on top of it.
-  REFS: ${{ inputs.refs || format('{0} {1}', github.event.pull_request.base.sha, github.sha) }}
+  REFS: 4a70720d 100cc740
 
 jobs:
   compare:
@@ -43,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [signed-in, public]
+        part: [public]
     steps:
       - uses: actions/checkout@v4
         with:

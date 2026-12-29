@@ -42,6 +42,9 @@ export const median = (values) => {
   const list = values.filter((v) => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b);
   return list.length ? Math.round(list[Math.floor((list.length - 1) / 2)]) : null;
 };
+/** Requests the front has passed on and not had a full answer to. */
+const waiting = new Map();
+let asked = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Passes requests on to the database after a wait; the Worker (not a browser) waits longer. */
@@ -86,9 +89,17 @@ async function serve(name, folder, index, tls) {
 
   const front = http2.createSecureServer({ ...tls, allowHTTP1: true }, (req, res) => {
     const headers = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !k.startsWith(':')));
+    const id = ++asked;
+    const w = { name, url: req.url, at: Date.now(), state: 'asked', sent: 0 };
+    waiting.set(id, w);
+    res.on('close', () => waiting.delete(id));
     headers.host = (req.headers[':authority'] ?? req.headers.host).replace(/:\d+$/, '');
     const up = http.request({ host: '127.0.0.1', port, path: req.url, method: req.method, headers, agent: false }, (r) => {
       const out = Object.fromEntries(Object.entries(r.headers).filter(([k]) => !['connection', 'transfer-encoding', 'keep-alive'].includes(k)));
+      w.state = `answering ${r.statusCode} ${r.headers['content-length'] ?? 'chunked'}`;
+      r.on('data', (d) => { w.sent += d.length; });
+      r.on('end', () => { w.state += ' ended'; });
+      r.on('aborted', () => { w.state += ' ABORTED'; });
       res.writeHead(r.statusCode, out);
       r.pipe(res);
     });
@@ -154,7 +165,7 @@ async function whenReady(page) {
       const w = window.__watch;
       return w.heading !== undefined && performance.now() - Math.max(w.heading, w.changed, w.busy ?? 0) > 700;
     },
-    undefined, { timeout: 20_000, polling: 50 },
+    undefined, { timeout: 12_000, polling: 50 },
   ).catch(async (err) => {
     const seen = await page.evaluate((loading) => ({
       address: location.href,
@@ -189,27 +200,34 @@ async function calls(page, since = 0) {
   }, since);
 }
 
-async function publicPages(browser, builds, results, note) {
-  const pages = [['studio home', STUDIO, '/'], ['studio login', STUDIO, '/login'], ['OpalSwift login', 'app', '/login']];
-  for (const [device, profile] of Object.entries(PROFILES)) {
-    for (const [label, host, path] of pages) {
-      for (let run = 0; run < RUNS; run++) {
-        // Taking turns, and not always in the same order.
-        const turn = run % 2 ? [...builds].reverse() : builds;
-        for (const build of turn) {
-          const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.isMobile });
-          for (const visit of ['first', 'repeat']) {
-            const page = await open(context, profile);
-            await page.goto(build.address(host) + path, { waitUntil: 'commit' });
-            const { heading } = await whenReady(page);
-            note(results, `${label}, ${device}, ${visit} visit`, build.name, heading);
-            await page.close();
+async function publicPages(browser, builds) {
+  const tally = {};
+  for (let run = 0; run < Number(process.env.OPENS || 60); run++) {
+    for (const [device, profile] of Object.entries(PROFILES)) {
+      for (const build of run % 2 ? [...builds].reverse() : builds) {
+        const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.isMobile });
+        for (const visit of ['first', 'repeat']) {
+          const page = await open(context, profile);
+          const open_ = new Map();
+          page.on('request', (q) => open_.set(q, Date.now()));
+          page.on('requestfinished', (q) => open_.delete(q));
+          page.on('requestfailed', (q) => { open_.delete(q); console.log(`failed: ${q.url()} ${q.failure()?.errorText}`); });
+          page.on('pageerror', (e) => console.log(`page error: ${e.message}`));
+          const key = `${build.name} ${device} ${visit}`;
+          tally[key] ??= { ok: 0, never: 0 };
+          await page.goto(build.address('app') + '/login', { waitUntil: 'commit' });
+          try { await whenReady(page); tally[key].ok += 1; } catch {
+            tally[key].never += 1;
+            console.log(`NEVER ${key} run ${run}: the browser still waits for ${JSON.stringify([...open_.keys()].map((q) => q.url()))}`);
+            console.log(`NEVER the front still holds ${JSON.stringify([...waiting.values()].map((w) => ({ ...w, ms: Date.now() - w.at })))}`);
           }
-          await context.close();
+          await page.close();
         }
+        await context.close();
       }
     }
   }
+  console.log(`TALLY ${JSON.stringify(tally, null, 1)}`);
 }
 
 async function signIn(browser, build) {
