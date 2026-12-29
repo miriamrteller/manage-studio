@@ -19,6 +19,8 @@ import {
 } from './paymentReceiptService';
 import { ClientReceiptSettings, emailSaveAnswer } from './clientReceiptSettings';
 import { NoReceiptsTick } from './NoReceiptsTick';
+import { ReceiptEmailBoxes } from './ReceiptEmailBoxes';
+import { SEND_NOW, type ReceiptEmails } from './receiptEmails';
 
 /** True when this studio has the receipt box (release list: receipt_send_later). */
 export function useReceiptBoxOn(): boolean {
@@ -30,8 +32,8 @@ export function useReceiptBoxOn(): boolean {
  * (owner, 29 Dec 2026): Make receipt makes it and sends nothing; once made, Open receipt opens it
  * and Send receipt sends that same one by email or WhatsApp, as often as needed. A payment never
  * gets a second receipt. The words follow what was issued: receipt, invoice, or document.
- * An email typed here saves itself on the client. A client with "No receipts or sign-in" can have
- * one made and opened, never sent.
+ * Send shows two boxes, "Email to client" and "Email to me". An email typed here saves itself on the
+ * client. A client with "No receipts or sign-in" is never sent one; the studio can still email it to itself.
  * Same box on the client page, Finance > Payments, projects and Finance > Import.
  */
 export function PaymentReceiptBox({
@@ -53,6 +55,7 @@ export function PaymentReceiptBox({
   const [emailTyped, setEmailTyped] = useState<EmailFieldState | null>(null);
   const [changeOpen, setChangeOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
+  const [sendTo, setSendTo] = useState<ReceiptEmails>(SEND_NOW);
   const [notice, setNotice] = useState<string | null>(null);
 
   const query = useQuery({
@@ -94,16 +97,17 @@ export function PaymentReceiptBox({
 
   type Press =
     | { kind: 'make' }
-    | { kind: 'email' }
+    | { kind: 'email'; to: ReceiptEmails }
     | { kind: 'whatsapp'; win: Window | null }
     | { kind: 'resolve'; found: boolean };
 
   const action = useMutation({
     mutationFn: async (a: Press) => {
       // An email still being typed is saved first; one that can't be saved says why under its field.
-      if ((a.kind === 'make' || a.kind === 'email') && emailTyped && !(await emailTyped.save())) return null;
+      const usesEmail = a.kind === 'make' || (a.kind === 'email' && a.to.client);
+      if (usesEmail && emailTyped && !(await emailTyped.save())) return null;
       if (a.kind === 'make') return { a, r: await PaymentReceiptService.create(paymentId, 'later') };
-      if (a.kind === 'email') return { a, r: await PaymentReceiptService.sendEmail(paymentId) };
+      if (a.kind === 'email') return { a, r: await PaymentReceiptService.sendEmail(paymentId, a.to) };
       if (a.kind === 'resolve') return { a, r: await PaymentReceiptService.resolveUnsure(paymentId, a.found) };
       // WhatsApp has to open from the press itself, so its window opens first and gets its address after.
       try {
@@ -117,7 +121,11 @@ export function PaymentReceiptBox({
       if (!done) return;
       const { a, r } = done;
       setNotice(null);
-      if (a.kind === 'email') setNotice(t('finance.receipt_box.sent_to', { email: r?.sent_to ?? '' }));
+      if (a.kind === 'email') {
+        const went = [r?.sent_to, ...(r?.copy_to ?? [])].filter(Boolean).join(', ');
+        const copyFailed = r?.copy_failed ? ` ${t('finance.receipt_emails.copy_failed')}` : '';
+        setNotice(`${t('finance.receipt_box.sent_to', { email: went })}${copyFailed}`);
+      }
       if (a.kind === 'make') {
         setNotice(t('finance.receipt_box.made_not_sent'));
         onMade?.();
@@ -168,6 +176,7 @@ export function PaymentReceiptBox({
     if (noReceipts) return t('finance.no_receipts.not_sent');
     return receiptNotSentIsKnown(payment) ? say('not_sent_yet') : null;
   };
+  const goesToClient = sendTo.client && !noReceipts && !!payment.person;
   const when = (iso: string) => formatDate(iso, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE });
 
   const person = payment.person;
@@ -265,39 +274,47 @@ export function PaymentReceiptBox({
             <NoReceiptsTick target={{ personId: person.id }} on={noReceipts} onChanged={() => void refresh()} />
           )}
           {openError && <p className="text-muted-foreground">{say('open_failed')}</p>}
-          {!sendOpen || noReceipts ? (
+          {!sendOpen ? (
             <span className="inline-flex flex-wrap gap-2">
               {box.canOpen && (
                 <Button type="button" variant="primary" size="sm" onClick={openReceipt}>
                   {say('open')}
                 </Button>
               )}
-              {!noReceipts && (
-                <Button
-                  type="button"
-                  variant={box.sentAt || box.canOpen ? 'outline' : 'primary'}
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => setSendOpen(true)}
-                >
-                  {box.sentAt ? t('finance.receipt_box.send_again') : say('send')}
-                </Button>
-              )}
-            </span>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              {(!hasEmail || askEmail) && emailField}
               <Button
                 type="button"
-                variant="outline"
+                variant={box.sentAt || box.canOpen ? 'outline' : 'primary'}
                 size="sm"
-                disabled={busy || !emailReady}
-                isLoading={busy && action.variables?.kind === 'email'}
-                onClick={() => action.mutate({ kind: 'email' })}
+                disabled={busy}
+                onClick={() => {
+                  setSendTo(noReceipts ? { client: false, me: true } : SEND_NOW);
+                  setSendOpen(true);
+                }}
               >
-                {t('finance.receipt_box.by_email')}
+                {box.sentAt ? t('finance.receipt_box.send_again') : say('send')}
               </Button>
-              {box.canOpen && (
+            </span>
+          ) : (
+            <div className="w-full space-y-3">
+              {!noReceipts && person && (!hasEmail || askEmail) && emailField}
+              <ReceiptEmailBoxes
+                value={sendTo}
+                onChange={setSendTo}
+                client={{ email: person?.email?.trim() || null, noReceipts, typing: !!person }}
+                disabled={busy}
+              />
+              <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                disabled={busy || (!goesToClient && !sendTo.me) || (goesToClient && !emailReady)}
+                isLoading={busy && action.variables?.kind === 'email'}
+                onClick={() => action.mutate({ kind: 'email', to: { client: goesToClient, me: sendTo.me } })}
+              >
+                {t('finance.receipt_emails.send')}
+              </Button>
+              {box.canOpen && !noReceipts && (
                 <Button
                   type="button"
                   variant="outline"
@@ -312,6 +329,7 @@ export function PaymentReceiptBox({
               <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setSendOpen(false)}>
                 {t('finance.receipt_box.cancel')}
               </Button>
+              </div>
             </div>
           )}
         </>

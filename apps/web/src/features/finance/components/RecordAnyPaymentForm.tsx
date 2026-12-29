@@ -13,6 +13,8 @@ import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { useLastManualMethod, useOpenItems, useStudioOfferings, type PayableItem } from '../hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
+import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
+import { receiptEmailsBody, useRecordedPaymentEmails, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
 import { formatPeriod, partLeftText } from './RecordPaymentModal';
 import { formatCurrency } from '@shared/format';
 import { friendlyError } from '@/lib/userError';
@@ -51,6 +53,8 @@ export function recordPaymentRequest(input: {
   paidOn: string;
   today: string;
   sendConfirmation: boolean;
+  /** "Email to client" and "Email to me", where a recorded payment gets a receipt. */
+  emails?: RecordedReceiptEmails;
 }): { fn: 'record-payment' | 'record-job-payment'; body: Record<string, unknown> } {
   const shared: Record<string, unknown> = {
     method: input.method,
@@ -59,6 +63,7 @@ export function recordPaymentRequest(input: {
     ...(input.paidOn && input.paidOn !== input.today ? { paid_on: input.paidOn } : {}),
     // Only an untick is sent: the server's default is to confirm.
     ...(input.sendConfirmation ? {} : { send_confirmation: false }),
+    ...receiptEmailsBody(input.emails),
   };
   const item = input.item;
   if (item?.kind === 'first' || item?.kind === 'monthly') {
@@ -153,6 +158,10 @@ export function RecordAnyPaymentForm({
   const [note, setNote] = useState(prefill?.note ?? '');
   const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
+  const emails = useRecordedPaymentEmails({
+    personId: person?.id,
+    typedEmail: !person && notInList && newName.trim() ? newEmail : undefined,
+  });
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
   const open = openItems.data ?? [];
@@ -264,6 +273,7 @@ export function RecordAnyPaymentForm({
         paidOn,
         today,
         sendConfirmation,
+        emails: emails.toSend,
       });
       const { data, error } = await supabase.functions.invoke(fn, { body });
       if (error) throw error;
@@ -462,6 +472,7 @@ export function RecordAnyPaymentForm({
       </label>
 
       <NoDocumentConfirmationOption checked={sendConfirmation} onChange={setSendConfirmation} />
+      <RecordedPaymentEmailBoxes emails={emails} disabled={mutation.isPending} />
 
       {!payer && (
         <p id={`${id}-need-payer`} className="text-xs text-muted-foreground">

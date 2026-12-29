@@ -12,6 +12,7 @@ import { sendNoDocumentPaymentConfirmation } from "../_shared/payments/send-paym
 import { notifyIfPhotoOrderPaid } from "../_shared/photo-shop/emails.ts";
 import { notifyIfShopOrderPaid } from "../_shared/studio-shop/emails.ts";
 import { isPartOfRequest } from "../_shared/email-dist/jobPaymentRequestState.js";
+import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns, rememberReceiptEmails } from "../_shared/payments/receipt-emails.ts";
 
 /**
  * Admin "mark paid (cash / bank transfer)" for one job payment request.
@@ -31,6 +32,7 @@ const BodySchema = z.object({
   amount_minor: z.number().int().positive().optional(),
   /** Email the payer a "not a tax document" confirmation (invoicing "none" only). Default on. */
   send_confirmation: z.boolean().optional(),
+  ...RECEIPT_EMAILS_SHAPE,
 });
 
 /** A plain "not a tax document" confirmation for studios with no invoicing; never fails the request. */
@@ -117,10 +119,18 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
         rest_request_id: result.rest_request_id,
       },
     });
+    // Who is emailed the receipt, on the payment before its receipt is asked for.
+    const { error: emailsError } = await service
+      .from("payments")
+      .update(receiptEmailColumns(body))
+      .eq("id", result.payment_id)
+      .eq("tenant_id", tenantId);
+    if (emailsError) return internalError("record-job-payment", emailsError);
     // The order follows its request as with a full payment; tell the studio what to hand over.
     await notifyIfPhotoOrderPaid(service, request.id);
     await notifyIfShopOrderPaid(service, request.id);
     await enqueueDocument(service, { tenantId, paymentId: result.payment_id, documentKind: "sale" });
+    await rememberReceiptEmails(service, tenantId, body);
     await confirmToPayer(service, tenantId, result.payment_id, body.send_confirmation);
     return jsonResponse({ ok: true, paymentId: result.payment_id, leftMinor: result.rest_minor });
   }
@@ -164,6 +174,7 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
       description: body.note ?? `${request.label} — manual ${body.method}`,
       created_by: auth.user.id,
       approved_by: auth.user.id,
+      ...receiptEmailColumns(body),
     })
     .select("id")
     .single();
@@ -208,6 +219,7 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
 
   // Offline money still needs a receipt from the tenant's invoicing provider.
   await enqueueDocument(service, { tenantId, paymentId: paymentRow.id as string, documentKind: "sale" });
+  await rememberReceiptEmails(service, tenantId, body);
   await confirmToPayer(service, tenantId, paymentRow.id as string, body.send_confirmation);
 
   return jsonResponse({ ok: true, paymentId: paymentRow.id });

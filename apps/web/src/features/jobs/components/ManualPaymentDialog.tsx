@@ -11,6 +11,8 @@ import {
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
+import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
+import { useRecordedPaymentEmails, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,6 +50,8 @@ interface Props {
     amountMinor?: number,
     /** PayPal only: the reference the studio typed (optional). */
     reference?: string,
+    /** "Email to client" and "Email to me", where a recorded payment gets a receipt. */
+    emails?: RecordedReceiptEmails,
   ) => Promise<unknown>;
   onRefund: (paymentId: string, reason?: string, amountMinor?: number) => Promise<unknown>;
   /** Makes a payment request for the amount and records it as paid. */
@@ -57,7 +61,15 @@ interface Props {
     note?: string,
     sendConfirmation?: boolean,
     reference?: string,
+    /** "Email to client" and "Email to me", where a recorded payment gets a receipt. */
+    emails?: RecordedReceiptEmails,
   ) => Promise<unknown>;
+}
+
+/** The values that were given: what is left out at the end isn't passed on. */
+function given<T extends unknown[]>(...values: T): T {
+  const last = values.findLastIndex((v) => v !== undefined);
+  return values.slice(0, last + 1) as T;
 }
 
 /**
@@ -91,6 +103,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
   const [reference, setReference] = useState('');
   const paypalReference = method === 'paypal' ? reference.trim() || undefined : undefined;
   const [sendConfirmation, setSendConfirmation] = useState(true);
+  const emails = useRecordedPaymentEmails({ engagementId });
   const [refundAmount, setRefundAmount] = useState<RefundAmountValue>({ kind: 'full', text: '' });
   const [error, setError] = useState<string | null>(null);
   const [newAmount, setNewAmount] = useState(() =>
@@ -137,10 +150,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
           setError(t('pages.jobs.payments.form.amountInvalid'));
           return;
         }
-        // The reference goes along only when there is one, so every other call stays as it was.
-        await (paypalReference
-          ? onRecordNew(newAmountMinor, method, note || undefined, sendConfirmation, paypalReference)
-          : onRecordNew(newAmountMinor, method, note || undefined, sendConfirmation));
+        await onRecordNew(...given(newAmountMinor, method, note || undefined, sendConfirmation, paypalReference, emails.toSend));
       } else if (isRefund && request) {
         if (!request.payment_id) throw new Error(t('pages.jobs.payments.manual.noPayment'));
         if (refundMinor === null) return;
@@ -153,13 +163,9 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
           }
           // All of it typed as a part is simply all of it.
           const part = partMinor < request.amount_minor ? partMinor : undefined;
-          await (paypalReference
-            ? onMarkPaid(request.id, method, note || undefined, sendConfirmation, part, paypalReference)
-            : onMarkPaid(request.id, method, note || undefined, sendConfirmation, part));
+          await onMarkPaid(...given(request.id, method, note || undefined, sendConfirmation, part, paypalReference, emails.toSend));
         } else {
-          await (paypalReference
-            ? onMarkPaid(request.id, method, note || undefined, sendConfirmation, undefined, paypalReference)
-            : onMarkPaid(request.id, method, note || undefined, sendConfirmation));
+          await onMarkPaid(...given(request.id, method, note || undefined, sendConfirmation, undefined, paypalReference, emails.toSend));
         }
       }
       kept.done();
@@ -246,6 +252,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
           <Textarea id="jpr-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} />
         </div>
         {!isRefund && <NoDocumentConfirmationOption checked={sendConfirmation} onChange={setSendConfirmation} />}
+        {!isRefund && <RecordedPaymentEmailBoxes emails={emails} disabled={isSubmitting} />}
         {error && <p role="alert" className="text-sm text-error">{error}</p>}
         <div className="flex gap-2">
           <Button

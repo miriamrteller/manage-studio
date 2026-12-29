@@ -8,6 +8,8 @@ import { formatCurrency } from '@shared/format';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
+import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
+import { receiptEmailsBody, useRecordedPaymentEmails } from '@/features/receipts/receiptEmails';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
@@ -113,6 +115,7 @@ export function RecordPaymentModal({
   const [note, setNote] = useState('');
   const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
+  const emails = useRecordedPaymentEmails({ engagementId });
   const [message, setMessage] = useState<string | null>(null);
 
   const kept = useKeptTyping({
@@ -139,6 +142,7 @@ export function RecordPaymentModal({
           amount_minor: amountMinor ?? undefined,
           // Only an untick is sent: the server's default is to confirm.
           ...(sendConfirmation ? {} : { send_confirmation: false }),
+          ...receiptEmailsBody(emails.toSend),
         },
       });
       if (error) throw error;
@@ -223,6 +227,7 @@ export function RecordPaymentModal({
         />
       </label>
       <NoDocumentConfirmationOption checked={sendConfirmation} onChange={setSendConfirmation} />
+      <RecordedPaymentEmailBoxes emails={emails} disabled={mutation.isPending} />
       {message && (
         <p className="text-sm text-muted-foreground" role="status">
           {message}

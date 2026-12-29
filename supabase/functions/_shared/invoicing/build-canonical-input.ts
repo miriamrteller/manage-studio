@@ -27,6 +27,8 @@ interface PaymentRow {
   description: string | null;
   /** Name for the document when it isn't the client's (imported payments). */
   document_name: string | null;
+  /** False: the studio sends this receipt itself. */
+  document_send_after_issue: boolean | null;
 }
 
 function parsePaymentMethod(value: string | null): CanonicalDocumentInput["paymentMethod"] {
@@ -50,7 +52,7 @@ export async function buildCanonicalDocumentInput(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, paid_at, description, document_name",
+      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, paid_at, description, document_name, document_send_after_issue",
     )
     .eq("id", params.paymentId)
     .single();
@@ -138,7 +140,7 @@ export async function buildCanonicalDocumentInput(
     payer: {
       name: row.document_name?.trim() || (person.name as string),
       email: (person.email as string | null) ?? undefined,
-      noReceipts: await getsNoReceipts(service, row.person_id),
+      noReceipts: row.document_send_after_issue === false || await getsNoReceipts(service, row.person_id),
     },
     buyer,
     originalExternalDocumentId,

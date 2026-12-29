@@ -4136,7 +4136,6 @@
       "send": "Send receipt",
       "send_again": "Send again",
       "not_sent_yet": "not sent yet",
-      "by_email": "By email",
       "by_whatsapp": "By WhatsApp",
       "cancel": "Cancel",
       "sent_to": "Sent to {{email}}.",
@@ -4284,6 +4283,16 @@
       "card_service": "If they pay by card and type an email on {{provider}}'s page, {{provider}} may email them its own receipt.",
       "not_sent": "not sent, this client gets no receipts",
       "change": "Change"
+    },
+    "receipt_emails": {
+      "client": "Email to client",
+      "me": "Email to me",
+      "send": "Send",
+      "no_email": "no email saved yet",
+      "no_receipts": "gets no receipts",
+      "when_saved": "When it’s saved, the receipt is made. Send it now?",
+      "hint": "Untick both to keep the receipt and send it later. Your ticks are remembered for next time.",
+      "copy_failed": "The copy to you didn't go out. Could you try again in a minute?"
     },
     "made_not_sent": {
       "title_one": "1 receipt made, not sent",
