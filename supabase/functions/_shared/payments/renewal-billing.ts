@@ -1,5 +1,5 @@
 import { AlreadyChargedError } from "./already-charged.ts";
-import { manualRenewalRef } from "./period-paid.ts";
+import { dueMonthOf, finishPaidMonth } from "./paid-month.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 
 import { resolveOfferingPrice } from "../email-dist/pricing.js";
@@ -94,55 +94,6 @@ export function nextMonthCheckAt(periodYm: string): string {
  * run, so these schedules never fill the run's batch and crowd out ones that can be charged.
  * Not a dunning attempt: attempt_count and last_error stay as they are.
  */
-/** The month (YYYY-MM) the plan is on, the one it would charge; null when unknown. */
-async function dueMonthOf(service: SupabaseClient, schedule: BillingScheduleRow): Promise<string | null> {
-  const date = schedule.next_billing_date ??
-    (mustRead(
-      await service.from("billing_schedules").select("next_billing_date").eq("id", schedule.id).maybeSingle(),
-      "the plan's due date",
-    ) as { next_billing_date?: string | null } | null)?.next_billing_date;
-  return typeof date === "string" && /^\d{4}-\d{2}/.test(date) ? date.slice(0, 7) : null;
-}
-
-/**
- * True when the month the plan stands on is already paid (by card, a card link or by hand) and only
- * moving the plan on had failed. Finishes that now, so the month is never charged again.
- */
-async function finishPaidMonth(service: SupabaseClient, schedule: BillingScheduleRow, month: string): Promise<boolean> {
-  const paid = mustRead(
-    await service
-      .from("payments")
-      .select("id, engagement_id, charge_type, provider, provider_payment_ref")
-      .eq("engagement_id", schedule.engagement_id)
-      .eq("charge_type", "renewal")
-      .eq("status", "succeeded"),
-    "months already paid",
-  ) ?? [];
-  let payment = paid.find((p) => p.provider_payment_ref === manualRenewalRef(schedule.id, month));
-  const byTakbull = paid.filter((p) => p.provider === "takbull").map((p) => p.id as string);
-  if (!payment && byTakbull.length > 0) {
-    const orders = mustRead(
-      await service.from("takbull_orders").select("payment_id").in("payment_id", byTakbull).eq("paid_for_period", month),
-      "months already paid by card",
-    ) ?? [];
-    payment = paid.find((p) => orders.some((o) => o.payment_id === p.id));
-  }
-  if (!payment) return false;
-
-  const { finalisePayment } = await import("./finalise-payment.ts");
-  await finalisePayment(service, {
-    tenantId: schedule.tenant_id,
-    paymentRow: { id: payment.id as string, engagement_id: schedule.engagement_id, charge_type: "renewal" },
-    engagementId: schedule.engagement_id,
-    chargeType: "renewal",
-    billingScheduleId: schedule.id,
-    paidForPeriod: month,
-    // Takbull issues the document with the charge.
-    skipDocumentEnqueue: payment.provider === "takbull",
-  });
-  return true;
-}
-
 async function deferStudioSchedule(service: SupabaseClient, scheduleId: string, periodYm: string) {
   await service
     .from("billing_schedules")

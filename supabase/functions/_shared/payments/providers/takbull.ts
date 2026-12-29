@@ -23,6 +23,7 @@ import {
 } from "../takbull/pending-charge.ts";
 import { finalisePayment } from "../finalise-payment.ts";
 import type { ChargeMetadata, ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
+import { loadPayer, type TakbullPayer } from "../takbull/payer.ts";
 import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
 import { reportEdgeError } from "../../monitoring.ts";
 import { minorToMajor } from "../../email-dist/money.js";
@@ -99,13 +100,6 @@ export function takbullAttemptKeys(key: string): string[] {
 /** The reference a saved-card payment keeps: Takbull's order number (not a transaction number). */
 export function takbullTokenOrderRef(orderId: number | string | null | undefined, fallback: string): string {
   return orderId != null && String(orderId) !== "" && String(orderId) !== "0" ? `takbull_order_${orderId}` : fallback;
-}
-
-export interface TakbullPayer {
-  name: string;
-  email: string | null;
-  phone: string | null;
-  identityNumber: string | null;
 }
 
 /**
@@ -193,44 +187,6 @@ export function buildTakbullTokenCharge(
     ...order
   } = buildTakbullOrder({ ...input, installments: 1 });
   return { ...order, DealType: 1, CreditCard: { CardExternalToken: input.cardToken } };
-}
-
-/** The payer on the order: the billing account's contact person (name, email, phone, ID). */
-async function loadPayer(service: SupabaseClient, billingAccountId: string): Promise<TakbullPayer> {
-  const account = mustRead(
-    await service
-      .from("billing_accounts")
-      .select("person_id, account_id, business_tax_id")
-      .eq("id", billingAccountId)
-      .maybeSingle(),
-    "the billing account",
-  );
-  let personId = (account?.person_id as string | null) ?? null;
-  if (!personId && account?.account_id) {
-    const acc = mustRead(
-      await service.from("accounts").select("person_id").eq("id", account.account_id as string).maybeSingle(),
-      "the family account",
-    );
-    personId = (acc?.person_id as string | null) ?? null;
-  }
-  if (!personId) throw new Error(`Takbull: billing account ${billingAccountId} has no contact person`);
-  const person = mustRead(
-    await service
-      .from("people")
-      .select("name, email, emergency_contact_phone, no_receipts_or_sign_in")
-      .eq("id", personId)
-      .maybeSingle(),
-    "the person who pays",
-  );
-  return {
-    name: (person?.name as string | null)?.trim() || "Client",
-    // Takbull emails the document to the address on the order and has no switch for it, so a
-    // client who gets no receipts goes without one (the email is optional there).
-    email: person?.no_receipts_or_sign_in === true ? null : (person?.email as string | null)?.trim() || null,
-    // people has no own phone column: a guardian's number lives in emergency_contact_phone.
-    phone: (person?.emergency_contact_phone as string | null)?.trim() || null,
-    identityNumber: (account?.business_tax_id as string | null)?.trim() || null,
-  };
 }
 
 /**

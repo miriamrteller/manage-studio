@@ -196,7 +196,8 @@ async function leftUnfinished(service: SupabaseClient, row: TakbullPaymentRow): 
       .eq("tenant_id", row.tenant_id)
       .eq("entity_type", "payment")
       .eq("entity_id", row.id)
-      .in("action", [NOT_FINISHED, FINISHED_LATE]),
+      .in("action", [NOT_FINISHED, FINISHED_LATE])
+      .limit(100),
     "what was left to finish",
   ) ?? [];
   return notes.some((n) => n.action === NOT_FINISHED) && !notes.some((n) => n.action === FINISHED_LATE);
