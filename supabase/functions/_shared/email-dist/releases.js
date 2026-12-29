@@ -116,6 +116,10 @@ export const RELEASES = [
     // Open receipt + Receipts for your accountant (month or year download). Waits for the first
     // Takbull copy to land on its payment on HQ.
     { id: 'receipts_for_accountant', liveOn: '2026-12-27', awaitingProof: true },
+    // The same download for YPay studios (coordinator for the owner, 29 Dec 2026): every YPay
+    // receipt has its own link, and OpalSwift keeps a copy, so nothing waits for the Takbull proof.
+    // For YPay studios at once; nothing studios rely on changes (a new box on Finance).
+    { id: 'receipts_for_accountant_ypay', liveOn: '2026-12-29', gated: false, invoicingProviders: ['ypay'] },
     // Tidier menus (owner, 26 Dec 2026): Settings opens on All settings in four groups, Your plan
     // gets its own tab and menu line, Notifications is called Messages, page titles sit above the tabs.
     { id: 'tidy_menus', liveOn: '2026-12-27' },
@@ -144,7 +148,7 @@ export const RELEASES = [
     // Undo a client import, and "Separate them again" for a sheet row that joined a client the
     // studio had (owner, 24 Dec 2026, Magic import plan). Nothing studios rely on changes.
     { id: 'client_import_undo', liveOn: '2026-12-27' },
-    // To do on Finance > Payments (owner yes, 28 Dec 2026): Needs a receipt and Needs recording tabs,
+    // To do on Finance > Payments (owner yes, 28 Dec 2026): Receipts and Needs recording tabs,
     // Send all for receipts that are ready, and a line on Finance that opens them. Nothing studios
     // rely on changes: All payments is the page as it was, and every other box and button stays.
     // For every studio at once (owner, 29 Dec 2026: "build for everyone").
@@ -168,6 +172,21 @@ export const RELEASES = [
     // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
     // Studios are told: sending now takes one more press.
     { id: 'receipts_made_then_sent', liveOn: '2026-12-29', gated: false, needsAction: true },
+    // Recording a payment and making its receipt are separate (owner, 29 Dec 2026: "needs to be
+    // separated"; first choice "Make it later"). Changes something studios rely on: a payment recorded
+    // by hand no longer gets its receipt by itself. Studios are told to pick "Make it now" once if they
+    // want that. For every studio at once.
+    { id: 'receipt_later', liveOn: '2026-12-29', gated: false, needsAction: true },
+    // Receipts (owner, 29 Dec 2026: "prefilled editable", "build for everyone"): one tab for every
+    // receipt, the comment to check or change before it is made, and "Email me every receipt" in
+    // Finance. For every studio at once.
+    { id: 'receipts_tab', liveOn: '2026-12-29', gated: false },
+    // Finance › Receipt settings (owner yes, 29 Dec 2026: "perfect get this going"; inline panels
+    // 13:33Z "go for it inline then"): when a receipt is made, who is emailed it, and what its comment
+    // starts with, plus a choice per client. Changes something studios rely on: Make receipt now opens
+    // a short panel and "Make the receipt" in it makes it (one more press), and the payment form no
+    // longer remembers ticks. Studios are told where the settings are. For every studio at once.
+    { id: 'receipt_settings', liveOn: '2026-12-29', gated: false, needsAction: true },
     // Forms keep what was typed until it is saved (owner yes, 29 Dec 2026), on the same device. For
     // every studio at once: it changes nothing they do.
     { id: 'typing_kept', liveOn: '2026-12-29', gated: false },
@@ -175,11 +194,36 @@ export const RELEASES = [
     // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
     // as it worked before, and stay as the studio leaves them.
     { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+    // The Import page folds (owner yes, 29 Dec 2026): every tab of a sheet is one line, a finished one
+    // folds and the next opens, and a tab of totals starts left out. For every studio at once; nothing
+    // moves to another page, so studios have nothing to do.
+    { id: 'import_folds', liveOn: '2026-12-29', gated: false },
+    // Old payments in their own tab (owner, 29 Dec 2026: "not stuck at the bottom under all the
+    // imports"): Finance › Old payment receipts, beside Import sheets, shown while a studio has imported
+    // payments waiting for a receipt. The same list as before; the Import page and Payments › Receipts still lead to it.
+    // For every studio at once: nothing moves away, so studios have nothing to do.
+    { id: 'old_payments_tab', liveOn: '2026-12-29', gated: false },
+    // Every action where people look for it (owner yes, 29 Dec 2026: "Build and release"): the
+    // client's name opens their page, Call / WhatsApp / Email, Ask for and Record a payment, receipt
+    // and refund on the screens that lacked them. For every studio at once: only buttons are added.
+    { id: 'actions_everywhere', liveOn: '2026-12-29', gated: false },
     // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
     // everyone"): a first and last bookable day, a video call link, a question when booking, names
     // per language, letting an unpaid time go, free codes, codes for one email, and money back when
     // a client cancels in time. Everything starts empty or off, so nothing studios rely on changes.
     { id: 'booking_more', liveOn: '2026-12-31' },
+    // Receipts (owner, 29 Dec 2026, choice B): a Finance tab with every receipt made. Search by name,
+    // dates, sent or not, receipt or refund; open one; download what the list shows or what is
+    // ticked. Nothing studios rely on changes: a new tab, every other page stays.
+    { id: 'receipts_page', liveOn: '2026-12-29', gated: false },
+    // Search by name in every list with filters (owner, 29 Dec 2026: "every filter needs to search
+    // by name"): one search box at the top of each list, working with whichever filter is on.
+    // Nothing studios rely on changes; lists that had a search keep it. For every studio at once.
+    { id: 'search_by_name', liveOn: '2026-12-29', gated: false },
+    // Your own ways to be paid (owner, 29 Dec 2026: "add other in payment options, eg zell, custom"):
+    // ways the studio names itself (Zelle, Venmo …) next to Bit, PayPal, bank, cash and cheque, and in
+    // Record a payment. Nothing studios rely on changes: it starts off for everyone.
+    { id: 'own_pay_ways', liveOn: '2026-12-30' },
     // Birthday emails for every studio, not only class studios; the birthday shows on the client's
     // page and comes in with a spreadsheet import (owner yes, 29 Dec 2026). Class studios: unchanged.
     { id: 'birthday_every_studio', liveOn: '2026-12-29' },
@@ -207,6 +251,15 @@ export function isReleasedFor(release, today, early, ownStudio = false) {
     if (release.awaitingProof)
         return ownStudio;
     return today >= arrivalFor(release, early);
+}
+/**
+ * True when the feature is meant for a studio with this invoicing provider. A release with no
+ * `invoicingProviders` is for every studio; an unknown provider (still loading) gets none of the others.
+ */
+export function reachesProvider(release, provider) {
+    if (!release.invoicingProviders)
+        return true;
+    return !!provider && release.invoicingProviders.includes(provider);
 }
 /** "What's new" mentions a feature only once it has been seen working. */
 export function isAnnounced(release) {

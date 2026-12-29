@@ -1,5 +1,5 @@
 /**
- * Guard (owner, 29 Dec 2026): a client with "No receipts or sign-in" gets nothing about receipts.
+ * Guard (owner, 29 Dec 2026): a client with "No receipts sent, and no sign-in" gets nothing about receipts.
  *
  * Receipts reach clients in three ways, and each new piece of code can add one: our own email, a
  * payment service that emails the receipt to the address it is given, and a way in to the studio's
@@ -39,6 +39,7 @@ const RULES = [
     known: '_shared/payments/send-payment-document-client-email.ts',
     exempt: {
       '_shared/payments/send-payment-document-admin-email.ts': "the studio's own copy",
+      '_shared/payments/receipt-test-email.ts': 'a test that goes only to the studio admin who pressed it',
       '_shared/payments/takbull/platform-hq-ledger.ts': 'OpalSwift charging a studio, not a studio charging a client',
     },
   },

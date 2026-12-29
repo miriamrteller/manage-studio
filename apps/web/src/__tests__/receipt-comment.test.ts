@@ -7,39 +7,52 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { RECEIPT_COMMENT_MAX, receiptComment, receiptCommentFor, receiptWorkOf, sheetKindOf, typedWhatFor } from '@shared/receiptComment';
-import { resolveStudioWords } from '@shared/config/studio-words';
+import { RECEIPT_COMMENT_MAX, RECEIPT_COMMENT_PARTS, paymentCommentFacts, receiptComment, receiptCommentFor, receiptCommentParts, sheetKindOf, sheetPayOf, typedWhatFor } from '@shared/receiptComment';
 import { makeFakeSupabase } from '../test/fakeSupabase';
 import { buildCanonicalDocumentInput } from '../../../../supabase/functions/_shared/invoicing/build-canonical-input.ts';
 import { buildYpayDocumentPayload } from '../../../../supabase/functions/_shared/payments/ypay/document.ts';
 import { buildTakbullDocument } from '../../../../supabase/functions/_shared/invoicing/providers/takbull.ts';
 
 const PAYMENT = '0aa66e9d-4a1c-4c0e-8b51-3f1f4f5c0d11';
-const words = (skin: string) => resolveStudioWords({}, skin);
 
 describe('the words', () => {
-  const photographer = { words: words('photographer'), work: 'project' as const };
+  // Owner, 29 Dec 2026: "take text from the shoot itself - shoot date and shoot title - and blank if not sure".
   it.each([
-    ['en', { offeringName: 'Family Session', label: 'Balance' }, 'Payment for Family Session: Balance, received 12 July 2026'],
-    ['he', { offeringName: 'צילומי משפחה' }, 'תשלום עבור צילומי משפחה, התקבל בתאריך 12.7.2026'],
-    ['en', { sheetKind: 'Bat Mitzvah' }, 'Payment for a shoot (Bat Mitzvah), received 12 July 2026'],
-    ['he', { sheetKind: 'Bat Mitzvah' }, 'תשלום עבור צילום (Bat Mitzvah), התקבל בתאריך 12.7.2026'],
-    ['en', {}, 'Payment for a shoot, received 12 July 2026'],
-    ['he', {}, 'תשלום עבור צילום, התקבל בתאריך 12.7.2026'],
+    ['en', { offeringName: 'Family Session', label: 'Balance', shootDate: '2026-07-12' }, 'Family Session, 12 July 2026'],
+    ['he', { offeringName: 'צילומי משפחה', shootDate: '2026-07-12' }, 'צילומי משפחה, 12.7.2026'],
+    ['en', { title: 'Cohen family in the park', offeringName: 'Family Session', shootDate: '2026-07-12' }, 'Cohen family in the park, 12 July 2026'],
+    ['en', { sheetKind: 'Bat Mitzvah' }, 'Bat Mitzvah'],
+    ['en', { typed: 'Album' }, 'Album'],
+    ['en', { label: 'Deposit' }, ''],
+    ['en', { typed: 'Deposit' }, ''],
+    ['en', {}, ''],
+    ['he', {}, ''],
   ] as const)('%s %o', (language, facts, expected) => {
-    expect(receiptComment({ ...facts, paidOn: '2026-07-12' }, photographer, language)).toBe(expected);
-    // The day in Israel, whatever the hour.
-    expect(receiptComment({ ...facts, paidOn: '2026-07-11T22:30:00Z' }, photographer, language)).toBe(expected);
+    expect(receiptComment({ ...facts, paidOn: '2026-07-03' }, null, language)).toBe(expected);
   });
 
-  it.each([
-    ['beautician', { projects: false, appointments: true, classes: false }, 'an appointment', 'תור'],
-    ['dance', { projects: false, appointments: false, classes: true }, 'classes', 'שיעורים'],
-    ['generic', { projects: true, appointments: true, classes: false }, 'a project', 'פרויקט'],
-  ])('%s: its own word, never a photographer’s', (skin, modes, en, he) => {
-    const studio = { words: words(skin), work: receiptWorkOf(modes) };
-    expect(receiptComment({ paidOn: null }, studio, 'en')).toBe(`Payment for ${en}`);
-    expect(receiptComment({ paidOn: null }, studio, 'he')).toContain(he);
+  it('the shoot’s day is the day in Israel, whatever the hour', () => {
+    expect(receiptComment({ offeringName: 'Family Session', shootDate: '2026-07-11T22:30:00Z', paidOn: null }, null, 'en')).toBe('Family Session, 12 July 2026');
+  });
+
+  it('the details the studio chose, in a fixed order; one a payment doesn’t have is left out', () => {
+    const facts = { title: 'Family Session', label: 'Deposit', shootDate: '2026-07-12', location: 'Tel Aviv', quoteNotes: 'Includes 30 edited photos', paidOn: '2026-07-03' };
+    expect(receiptComment(facts, ['paid_on', 'location', 'title'], 'en')).toBe('Family Session, Tel Aviv, received 3 July 2026');
+    expect(receiptComment(facts, [...RECEIPT_COMMENT_PARTS], 'he')).toBe('Family Session, Deposit, 12.7.2026, Tel Aviv, Includes 30 edited photos, התקבל בתאריך 3.7.2026');
+    expect(receiptComment({ ...facts, location: null }, ['location', 'shoot_date'], 'en')).toBe('12 July 2026');
+    expect(receiptComment(facts, [], 'en')).toBe('');
+    expect(receiptComment(facts, ['nonsense', 'title'], 'en')).toBe('Family Session');
+    expect(receiptCommentParts(null)).toEqual(['title', 'shoot_date']);
+  });
+
+  it('from a payment: the accepted quote’s title, date and notes for the client; when it is booked wins', () => {
+    const quotes = [
+      { title: 'Old draft', shoot_date: '2026-06-01', notes: 'x', status: 'declined', created_at: '2026-06-20' },
+      { title: 'Cohen family', shoot_date: '2026-07-10', notes: 'Includes 30 photos', status: 'accepted', created_at: '2026-06-01' },
+    ];
+    const facts = paymentCommentFacts({ quotes, location: 'Haifa', paid_at: '2026-07-03', offeringName: 'Family Session' }, 'en');
+    expect(facts).toMatchObject({ title: 'Cohen family', shootDate: '2026-07-10', quoteNotes: 'Includes 30 photos', location: 'Haifa' });
+    expect(paymentCommentFacts({ quotes, shootStartsAt: '2026-07-12T09:00:00Z' }, 'en').shootDate).toBe('2026-07-12T09:00:00Z');
   });
 
   it('never longer than the database keeps, and the date always stays', () => {
@@ -61,6 +74,21 @@ describe('the words', () => {
     expect(sheetKindOf([{ label: 'Type', value: 'deposit' }])).toBeNull();
     expect(sheetKindOf(null)).toBeNull();
   });
+
+  it('takes only known words from the sheet’s "Type" column, never the rest of what is written there', () => {
+    const pay = (value: string, label = 'Type') => sheetPayOf([{ label: 'Type of Job', value: 'Family' }, { label, value }]);
+    expect(pay('deposit')).toEqual({ part: 'deposit', thing: null });
+    expect(pay('album payment')).toEqual({ part: 'payment', thing: 'album' });
+    expect(pay('Editing')).toEqual({ part: 'payment', thing: 'editing' });
+    expect(pay('transportation')).toEqual({ part: 'payment', thing: 'travel' });
+    expect(pay('מקדמה לאלבום', 'סוג תשלום')).toEqual({ part: 'deposit', thing: null });
+    expect(pay('מקדמה', 'סוג')).toEqual({ part: 'deposit', thing: null });
+    for (const plain of ['payment', 'Payment  (from Dana Marlow)', 'printed invoice', '']) expect(pay(plain)).toBeNull();
+    expect(sheetPayOf([{ label: 'Community', value: 'deposit' }])).toBeNull();
+    // A name beside a known word stays out of the comment.
+    const facts = { sheetKind: 'Family', sheetPay: pay('deposit (from Dana Marlow)'), paidOn: null };
+    expect(receiptComment(facts, null, 'en')).toBe('Family');
+  });
 });
 
 describe('on the document, for every service', () => {
@@ -73,7 +101,7 @@ describe('on the document, for every service', () => {
         paid_for_period: null, provider: 'manual', provider_payment_ref: null, payment_method: 'bit', payer_reference: null, total_amount_minor: 45000,
         currency: 'ILS', paid_at: '2026-07-12T12:00:00Z', description: null, document_name: null, document_send_after_issue: false, ...payment,
       }],
-      offerings: [], engagements: [], job_payment_requests: [], imported_income: [], ...tables,
+      offerings: [], engagements: [], job_payment_requests: [], imported_income: [], quotes: [], job_details: [], ...tables,
     });
     return buildCanonicalDocumentInput(client as never, { paymentId: PAYMENT, documentKind: 'sale' });
   };
@@ -84,18 +112,32 @@ describe('on the document, for every service', () => {
       {},
       { imported_income: [{ id: 'r1', tenant_id: 't1', payment_id: PAYMENT, extra: [{ label: 'Type of Job', value: 'Family' }] }] },
     );
-    expect(input.description).toBe('Payment for a shoot (Family), received 12 July 2026');
+    expect(input.description).toBe('Family');
   });
 
-  it('a project payment: the package and which payment it was; a monthly one: the class and month', async () => {
-    const tables = { offerings: [{ id: 'o1', tenant_id: 't1', name: 'Family Session' }], engagements: [{ id: 'e1', tenant_id: 't1', offering_id: 'o1' }], job_payment_requests: [{ id: 'q1', tenant_id: 't1', payment_id: PAYMENT, label: 'Balance' }] };
-    expect((await canonical({ engagement_id: 'e1', description: 'Balance — manual bit' }, {}, tables)).description).toBe('Payment for Family Session: Balance, received 12 July 2026');
-    expect((await canonical({ offering_id: 'o1', paid_for_period: '2026-06' }, {}, { offerings: tables.offerings })).description).toBe('Payment for Family Session: June 2026, received 12 July 2026');
+  it('a project payment: its quote’s title and the day it is booked; a monthly one: the class', async () => {
+    const tables = {
+      offerings: [{ id: 'o1', tenant_id: 't1', name: 'Family Session' }],
+      engagements: [{ id: 'e1', tenant_id: 't1', offering_id: 'o1', booked_starts_at: '2026-07-20T08:00:00Z' }],
+      job_payment_requests: [{ id: 'q1', tenant_id: 't1', payment_id: PAYMENT, label: 'Balance', engagement_id: 'e1' }],
+      quotes: [{ id: 'qq', tenant_id: 't1', engagement_id: 'e1', title: 'Cohen family', shoot_date: '2026-07-19', notes: 'For you', status: 'accepted', created_at: '2026-06-01' }],
+      job_details: [{ engagement_id: 'e1', tenant_id: 't1', location: 'Haifa', notes: 'Studio only: parking code 1234' }],
+    };
+    expect((await canonical({ engagement_id: 'e1', description: 'Balance — manual bit' }, {}, tables)).description).toBe('Cohen family, 20 July 2026');
+    const every = await canonical({ engagement_id: 'e1' }, { receipt_comment_parts: ['title', 'payment_name', 'shoot_date', 'location', 'quote_notes', 'paid_on'] }, tables);
+    expect(every.description).toBe('Cohen family, Balance, 20 July 2026, Haifa, For you, received 12 July 2026');
+    // The project's own Notes are the studio's: never on a receipt.
+    expect(every.description).not.toContain('parking');
+    expect((await canonical({ offering_id: 'o1', paid_for_period: '2026-06' }, {}, { offerings: tables.offerings })).description).toBe('Family Session');
   });
 
-  it('"Other": what the studio typed; nothing typed: the studio’s own word, in Hebrew too', async () => {
-    expect((await canonical({ description: 'Album' })).description).toBe('Payment for Album, received 12 July 2026');
-    expect((await canonical({ description: 'Manual bit payment' }, { language_default: 'he' })).description).toBe('תשלום עבור צילום, התקבל בתאריך 12.7.2026');
+  it('what the studio wrote in the comment box is what the receipt says, word for word', async () => {
+    expect((await canonical({ document_comment: 'Family photos in the park' })).description).toBe('Family photos in the park');
+  });
+
+  it('"Other": what the studio typed; nothing known: blank, and the service’s line says “Payment”', async () => {
+    expect((await canonical({ description: 'Album' })).description).toBe('Album');
+    expect((await canonical({ description: 'Manual bit payment' }, { language_default: 'he' })).description).toBe('');
   });
 
   it('YPay and Takbull get the comment and no code of ours, for every way of paying', async () => {
@@ -104,8 +146,8 @@ describe('on the document, for every service', () => {
       const shared = { paymentMethod, totalAmountMinor: 45000, currency: 'ILS', language: 'en' as const, payerReference: null };
       const ypay = buildYpayDocumentPayload({ ...shared, docType: 108, paidAt: input.paidAt, contact: { name: 'Dana', email: 'dana@example.com' }, lineName: 'Payment', lineDescription: input.description });
       const takbull = buildTakbullDocument({ ...shared, documentKind: 'sale', saleDocumentType: 400, paidAt: input.paidAt ?? null, customer: { name: 'Dana' }, lineDescription: input.description! });
-      expect(ypay.details).toBe('Payment for Album, received 12 July 2026');
-      expect(takbull.invoiceItems[0].description).toBe('Payment for Album, received 12 July 2026');
+      expect(ypay.details).toBe('Album');
+      expect(takbull.invoiceItems[0].description).toBe('Album');
       for (const doc of [ypay, takbull]) expect(JSON.stringify(doc)).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}/i);
     }
   });

@@ -1,3 +1,4 @@
+import { ClientMoneyButtons } from '@/features/client-actions/ClientMoneyButtons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -26,6 +27,8 @@ interface Props {
   engagementId: string;
   /** The shoot's package price (minor units): a new request starts from what is left of it. */
   packagePriceMinor?: number | null;
+  /** Who to ask for the payment. */
+  client?: { id: string; name: string } | null;
 }
 
 /**
@@ -33,7 +36,7 @@ interface Props {
  * Deposit/balance requests, pay links (email + WhatsApp), manual cash/bank
  * payments, manual refunds, invoice links, and the gallery gate.
  */
-export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
+export function JobPaymentsPanel({ engagementId, packagePriceMinor, client }: Props) {
   const { t, i18n } = useTranslation();
   // The studio's own words in the payment link email (owner, 17 Dec 2026).
   const words = useReleasedEditableEmail('payment_link');
@@ -150,6 +153,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
           />
         ) : (
           <div className="flex flex-wrap gap-2">
+            {client && <ClientMoneyButtons person={client} engagementId={engagementId} record={false} />}
             {/* Each open request has its own "Record a payment" (audit C6); this one is for money with no request. */}
             {!openRequest && (
               <Button size="sm" variant="primary" disabled={busy} onClick={startRecordPayment}>
@@ -171,7 +175,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
         onMarkPaid={(id, method, note, sendConfirmation, amountMinor, reference, emails) =>
           recordManualPayment.mutateAsync({ id, method, note, sendConfirmation, amountMinor, reference, emails })
         }
-        onRefund={(paymentId, reason, amountMinor) => recordManualRefund.mutateAsync({ paymentId, reason, amountMinor })}
+        onRefund={(paymentId, reason, amountMinor, requestKey) => recordManualRefund.mutateAsync({ paymentId, reason, amountMinor, requestKey })}
         onRecordNew={recordNewPayment}
       />
     </Card>

@@ -8,6 +8,7 @@ import { currencyOf } from '@shared/currency';
 import { documentRouteFor } from '@shared/documentRoute';
 import { DemoRpcError, type DemoContext, type Row } from './fakeSupabase';
 import { sendToOutbox } from './outbox';
+import { fillCameFrom } from './rpcs';
 import { DEMO_INVOICE_HOST, TENANT_ID } from './seed';
 import { TABLE_DEFAULTS } from './tableDefaults.generated';
 
@@ -16,6 +17,18 @@ const rows = (ctx: DemoContext, table: string): Row[] => ctx.db[table] ?? (ctx.d
 /** "Date paid", or now when it is today (the app sends it only for another day). */
 export function paidAtOf(ctx: DemoContext, body: Row): string {
   return body.paid_on ? `${String(body.paid_on)}T12:00:00.000Z` : ctx.now();
+}
+
+/** "Email me every receipt" is on, as it is until the studio switches it off in Finance. */
+export const studioCopyGoes = (ctx: DemoContext) => !!ctx.user?.email && rows(ctx, 'tenants')[0]?.email_every_receipt !== false;
+
+export function sendStudioCopy(ctx: DemoContext, number: string, name: string, href: string): void {
+  sendToOutbox({
+    to: String(ctx.user?.email),
+    subject: `Receipt ${number} for ${name}`,
+    body: 'Your copy of the receipt.',
+    link: { label: 'Open the receipt', href },
+  });
 }
 
 /** Makes the recorded payment's receipt, where the studio has an invoicing service, and emails it. */
@@ -29,12 +42,17 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
   if (route !== 'queue') return;
   // The box starts the same way next time.
   if (tenant && typeof body.email_client === 'boolean') tenant.receipt_email_client = body.email_client;
+  if (tenant && typeof body.make_receipt === 'boolean') tenant.receipt_make_now = body.make_receipt;
+  // "Make it later" (owner, 29 Dec 2026): nothing is made until the studio presses Make receipt.
+  if (body.make_receipt === false) {
+    Object.assign(payment, { receipt_later: true, document_send_after_issue: false, document_copy_to_studio: true });
+    return;
+  }
 
   const person = rows(ctx, 'people').find((p) => p.id === payment.person_id);
   const clientEmail = person?.no_receipts_or_sign_in === true ? null : ((person?.email as string | null | undefined) ?? null);
   const toClient = body.email_client !== false && body.client_cannot_get_it !== true && clientEmail !== null;
-  // The studio always gets its own copy.
-  const toStudio = !!ctx.user?.email;
+  const toStudio = studioCopyGoes(ctx);
   const number = String(payment.external_document_number ?? 30500 + rows(ctx, 'payments').length);
   const link = { label: 'Open the receipt', href: `${DEMO_INVOICE_HOST}/${String(payment.id)}` };
   Object.assign(payment, {
@@ -42,18 +60,12 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
     issued_document_kind: 'receipt',
     invoice_url: link.href,
     document_send_after_issue: toClient,
-    document_copy_to_studio: true,
+    document_copy_to_studio: toStudio,
+    document_comment: typeof body.receipt_comment === 'string' ? body.receipt_comment : null,
     document_sent_at: toClient ? ctx.now() : null,
     document_sent_via: toClient ? 'email' : null,
   });
-  if (toStudio) {
-    sendToOutbox({
-      to: String(ctx.user?.email),
-      subject: `Receipt ${number} for ${String(person?.name ?? '')}`,
-      body: 'Your copy of the receipt.',
-      link,
-    });
-  }
+  if (toStudio) sendStudioCopy(ctx, number, String(person?.name ?? ''), link.href);
   if (toClient) {
     sendToOutbox({
       to: String(clientEmail),
@@ -69,13 +81,14 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
  * a client, or someone not in the list who is added as one; an offering, or "Other" with a note.
  */
 export function recordStandalonePayment(body: Row, ctx: DemoContext): Row {
-  const typed = body.new_person as { name: string; email?: string } | undefined;
-  let person = rows(ctx, 'people').find((p) => p.id === body.person_id);
+  const typed = body.new_person as { name: string; email?: string; came_from?: Row } | undefined;
+  let person = rows(ctx, 'people').find((p) => p.id === body.person_id || (!!typed?.email && p.email === typed.email.toLowerCase()));
+  if (person && typed) fillCameFrom(ctx, String(person.id), typed.came_from);
   if (!person && typed) {
     person = {
       ...TABLE_DEFAULTS.people,
       id: ctx.uuid(), tenant_id: TENANT_ID, name: typed.name, email: typed.email ?? null,
-      created_at: ctx.now(), updated_at: ctx.now(),
+      ...typed.came_from, created_at: ctx.now(), updated_at: ctx.now(),
     };
     rows(ctx, 'people').push(person);
   }

@@ -1,10 +1,10 @@
-import { receiptEmailsBody, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
+import { afterPaymentRecorded, receiptEmailsBody, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
 import { BaseService } from '@/services/base.service';
 import { referenceBody } from '@/features/finance/lib/payerReference';
 import type { ClassCouponResult } from '@shared/checkout';
 import type { ClassDiscountLine } from '@shared/classCharge';
 import type { JobPaymentRequestStatus } from '@shared/jobPayments';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import { recordMethodBody, type RecordMethod } from '@shared/paymentMethods';
 import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import type { Language } from '@shared/i18n/languages';
@@ -144,7 +144,7 @@ export class JobPaymentService extends BaseService {
 
   static async recordManualPayment(
     id: string,
-    method: ManualPaymentMethod,
+    method: RecordMethod,
     note?: string,
     sendConfirmation?: boolean,
     /** Part of it (owner, 22 Dec 2026): the rest stays owed as a new payment due. */
@@ -154,11 +154,11 @@ export class JobPaymentService extends BaseService {
     /** Who is emailed the receipt once it is made. */
     emails?: RecordedReceiptEmails,
   ): Promise<{ paymentId: string; leftMinor?: number }> {
-    return invoke(
+    const result = await invoke<{ paymentId: string; leftMinor?: number }>(
       'record-job-payment',
       {
         request_id: id,
-        method,
+        ...recordMethodBody(method),
         note,
         ...referenceBody(method, reference ?? ''),
         ...(sendConfirmation === false ? { send_confirmation: false } : {}),
@@ -167,6 +167,8 @@ export class JobPaymentService extends BaseService {
       },
       'Could not record the payment',
     );
+    afterPaymentRecorded(emails, result);
+    return result;
   }
 
   /** amountMinor: a partial refund; omitted = refund what is left. */
@@ -174,10 +176,18 @@ export class JobPaymentService extends BaseService {
     paymentId: string,
     reason?: string,
     amountMinor?: number,
+    /** The refund form's key: the same refund pressed again is not given back twice. */
+    requestKey?: string,
   ): Promise<{ refundPaymentId: string }> {
     return invoke(
       'process-refund',
-      { payment_id: paymentId, reason, manual: true, ...(amountMinor !== undefined ? { amount_minor: amountMinor } : {}) },
+      {
+        payment_id: paymentId,
+        reason,
+        manual: true,
+        ...(amountMinor !== undefined ? { amount_minor: amountMinor } : {}),
+        ...(requestKey ? { request_key: requestKey } : {}),
+      },
       'Could not record the refund',
     );
   }

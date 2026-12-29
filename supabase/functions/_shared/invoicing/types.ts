@@ -4,6 +4,7 @@ import type { Language } from "../email-dist/i18n/languages.js";
 
 // Written once in packages/shared/src/documentRoute.ts.
 import type { DocumentKind } from "../email-dist/documentRoute.js";
+import type { PaymentMethod } from "../email-dist/paymentMethods.js";
 export type { DocumentKind };
 
 export interface CanonicalDocumentInput {
@@ -20,7 +21,7 @@ export interface CanonicalDocumentInput {
     name: string;
     email?: string;
     /**
-     * The service must not email them: the studio ticked "No receipts or sign-in for this client", or
+     * The service must not email them: the studio ticked "No receipts sent, and no sign-in, for this client", or
      * made this receipt to send itself ("Email to client" unticked, Make receipt).
      */
     noReceipts?: boolean;
@@ -32,9 +33,11 @@ export interface CanonicalDocumentInput {
    * that document offline money (YPay /document) need it; bundled providers
    * ignore it because the charge itself carries the method.
    */
-  paymentMethod?: "card" | "cash" | "bank_transfer" | "bit" | "paypal" | "other" | null;
+  paymentMethod?: PaymentMethod | null;
   /** PayPal only: the reference the studio typed when recording it (payments.payer_reference). */
   payerReference?: string | null;
+  /** 'other' only: the studio's own way it was paid by, such as "Zelle" (payments.payment_method_name). */
+  paymentMethodName?: string | null;
   /** When the money was received (payments.paid_at); the document is dated by it. */
   paidAt?: string | null;
   /** Free-text line description (payments.description), e.g. "Deposit — manual bank_transfer". */

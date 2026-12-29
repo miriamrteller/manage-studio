@@ -16,7 +16,7 @@ export type YpayCustomer = {
   email: string;
   phone: string | null;
   businessId: string | null;
-  /** The studio ticked "No receipts or sign-in for this client": YPay must not email them. */
+  /** The studio ticked "No receipts sent, and no sign-in, for this client": YPay must not email them. */
   noReceipts: boolean;
 };
 

@@ -41,7 +41,7 @@ import { planImportedReceipt } from '../../../../supabase/functions/_shared/paym
 
 const imported = (over: Partial<StudentImportedIncome> = {}): StudentImportedIncome => ({
   id: 'i1', income_date: '2026-11-15', amount_minor: 45000, job_name: 'Marlow F', description: null, payment_method: 'Bit', studio_method: null,
-  payer_email: null, receipt_book: null, receipt_number: null, payment_id: null, ...over,
+  payer_email: null, receipt_book: null, receipt_number: null, payment_id: null, extra: [{ label: 'Type of Job', value: 'Family' }], ...over,
 });
 const recorded = (over: Partial<StudentPayment> = {}): StudentPayment => ({
   id: 'p1', engagement_id: null, charge_type: 'initial', status: 'succeeded', total_amount_minor: 45000, refund_amount_minor: 0,
@@ -49,13 +49,18 @@ const recorded = (over: Partial<StudentPayment> = {}): StudentPayment => ({
 });
 const changed = vi.fn();
 const show = (rows: StudentImportedIncome[], { email = 'dana@example.com' as string | null, payments = [] as StudentPayment[], kind = 'photographer' as FakeTenantKind, provider = 'ypay' } = {}) => {
-  setTenant(kind, { invoicing_provider: provider });
+  setTenant(kind, { invoicing_provider: provider, language_default: 'en' });
   return renderInApp(
-    <PersonPayments client={{ id: 'c1', email }} payments={payments} importedIncome={rows} loading={false} failed={false} onRefunded={changed} />,
+    <PersonPayments client={{ id: 'c1', email }} noReceipts={{ personId: 'c1', on: false }} payments={payments} importedIncome={rows} loading={false} failed={false} onRefunded={changed} />,
   );
 };
 const made = () => h.calls.filter(([name]) => name === 'send-imported-receipts');
-const makeButton = () => screen.getByRole('button', { name: 'Make receipt' });
+/** Make receipt opens its panel; "Make the receipt" in it makes it (owner, 29 Dec 2026: two presses). */
+const makeButton = () => {
+  const first = screen.queryByRole('button', { name: 'Make receipt' });
+  if (first) fireEvent.click(first);
+  return screen.getByRole('button', { name: 'Make the receipt' });
+};
 
 beforeEach(async () => {
   h.calls = [];
@@ -71,7 +76,7 @@ describe('an imported payment on the client’s page', () => {
     show([imported()], { kind });
     fireEvent.click(makeButton());
     await waitFor(() => expect(made()).toHaveLength(1));
-    expect(made()[0][1]).toEqual({ rows: [{ income_id: 'i1' }], create_only: true });
+    expect(made()[0][1]).toEqual({ rows: [{ income_id: 'i1', comment: 'Family' }], create_only: true });
     await waitFor(() => expect(changed).toHaveBeenCalled());
     expect(h.calls.map(([name]) => name)).toEqual(['send-imported-receipts']);
   });
@@ -103,15 +108,16 @@ describe('an imported payment on the client’s page', () => {
   it('an email another client has makes no receipt and says whose it is', async () => {
     h.email = { ok: false, reason: 'in_use', name: 'Noa Marlow' };
     show([imported()], { email: null });
+    const make = makeButton();
     fireEvent.change(screen.getByRole('textbox', { name: "Client's email" }), { target: { value: 'noa@example.com' } });
-    fireEvent.click(makeButton());
+    fireEvent.click(make);
     expect(await screen.findByText(/Noa Marlow already has this email/)).toBeInTheDocument();
     expect(made()).toHaveLength(0);
   });
 
   it('a service that needs no email doesn’t ask for one', () => {
     show([imported()], { email: null, provider: 'takbull' });
-    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByRole('textbox', { name: "Client's email" })).toBeNull();
     expect(makeButton()).toBeEnabled();
   });
 

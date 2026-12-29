@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazyPage as lazy } from '@/lib/lazyPage';
 import { useSearchParams } from 'react-router-dom';
 import { useLeadFormInvite } from '../hooks/useLeadFormInvite';
 import { useTranslation } from 'react-i18next';

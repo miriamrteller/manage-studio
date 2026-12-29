@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NO_CAME_FROM } from '@/features/client-sources/cameFromValue';
 
 /**
  * The typed-in values of the "who is enrolling" step (new student, new adult,
@@ -14,6 +15,8 @@ export function useSelectStudentFields() {
   const [guardianName, setGuardianName] = useState('');
   const [guardianEmail, setGuardianEmail] = useState('');
   const [guardianPhone, setGuardianPhone] = useState('');
+  /** Asked only when the studio adds them. */
+  const [cameFrom, setCameFrom] = useState(NO_CAME_FROM);
 
   return {
     studentName,
@@ -34,6 +37,8 @@ export function useSelectStudentFields() {
     setGuardianEmail,
     guardianPhone,
     setGuardianPhone,
+    cameFrom,
+    setCameFrom,
   };
 }
 

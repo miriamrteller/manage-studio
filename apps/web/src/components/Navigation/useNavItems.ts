@@ -5,6 +5,7 @@ import {
   matchesProfile,
   navigationConfig,
   publicNavigationConfig,
+  type NavItem,
   type NavSection,
   type NavTenantContext,
 } from './navigationConfig';
@@ -28,6 +29,8 @@ export interface UseNavItemsOptions {
   isReleased?: (id: string) => boolean;
   /** Whether the studio sees its OpalSwift plan; items marked platformPlan show only then. */
   showsPlan?: boolean;
+  /** Whether the studio has the records a page lists (onlyWith); omitted = it has. */
+  hasRecords?: (what: NonNullable<NavItem['onlyWith']>) => boolean;
 }
 
 interface UseNavItemsResult {
@@ -45,6 +48,7 @@ export function useNavItems({
   hasStudio = true,
   isReleased,
   showsPlan = false,
+  hasRecords,
 }: UseNavItemsOptions): UseNavItemsResult {
   const sections = useMemo(() => {
     const allItems = isAuthenticated ? navigationConfig : publicNavigationConfig;
@@ -58,6 +62,7 @@ export function useNavItems({
         (item.releaseId === undefined || isReleased === undefined || isReleased(item.releaseId)) &&
         (item.retiredBy === undefined || isReleased === undefined || !isReleased(item.retiredBy)) &&
         (!item.platformPlan || showsPlan) &&
+        (item.onlyWith === undefined || hasRecords === undefined || hasRecords(item.onlyWith)) &&
         matchesTenantFilter(item, tenant) &&
         matchesProfile(item, profile) &&
         // Platform pages are for the OpalSwift HQ address only, never a studio's menu,
@@ -69,7 +74,7 @@ export function useNavItems({
             : !!item.worksWithoutStudio),
     );
     return buildNavSections(items, isAuthenticated ? userRoles : []);
-  }, [userRoles, isAuthenticated, modules, tenant, hasFeature, profile, hasStudio, isReleased, showsPlan]);
+  }, [userRoles, isAuthenticated, modules, tenant, hasFeature, profile, hasStudio, isReleased, showsPlan, hasRecords]);
 
   return { sections, isAuthenticated };
 }

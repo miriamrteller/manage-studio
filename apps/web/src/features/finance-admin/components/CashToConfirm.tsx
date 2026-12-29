@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { matchesSearch } from '@shared/nameSearch';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,12 @@ export function cashPaymentNote(n: Pick<CashNote, 'teacher_name' | 'note'>, coll
  * payment: "Mark as paid" records it with everything prefilled (who, class, amount,
  * cash, the class date); "Not received" closes it. Hidden when there is none.
  */
-export function CashToConfirm() {
+/** Pure: a cash note found by a search, by the client's name, the class or the teacher. */
+export function cashNoteMatches(n: Pick<CashNote, 'person_name' | 'class_name' | 'teacher_name'>, search: string): boolean {
+  return matchesSearch(search, [n.person_name, n.class_name, n.teacher_name]);
+}
+
+export function CashToConfirm({ search = '' }: { search?: string }) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const queryClient = useQueryClient();
@@ -45,7 +51,7 @@ export function CashToConfirm() {
     },
   });
 
-  const list = notes.data ?? [];
+  const list = (notes.data ?? []).filter((n) => cashNoteMatches(n, search));
   if (list.length === 0) return null;
 
   const date = (d: string) =>

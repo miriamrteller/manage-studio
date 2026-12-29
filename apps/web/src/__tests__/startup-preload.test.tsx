@@ -2,9 +2,11 @@
  * Slow opening (29 Dec 2026): the wording and the page's own code only started downloading after
  * the main script had run. They now start with it, and the page picks the same language as the app.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { lazy } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addStartupHints, chosenLanguageScript, reopenScript, STUDIO_LANGUAGE_SCRIPT, wordingFiles } from '../../scripts/startupPreload';
+import { addStartupHints, chosenLanguageScript, reopenFile, REOPEN_FILE, reopenAddress, reopenScript, STUDIO_LANGUAGE_SCRIPT, wordingFiles } from '../../scripts/startupPreload';
 import { pageStudioTag, PAGE_STUDIO_ID } from '../lib/pageStudio';
 import { lazyPage, preloadPages } from '../lib/lazyPage';
 
@@ -85,24 +87,47 @@ describe('a startup file that does not load', () => {
     const listeners: ((e: { target: unknown }) => void)[] = [];
     new Function('addEventListener', 'location', reopenScript([1000, 2000]))(
       (_type: string, listener: (e: { target: unknown }) => void) => listeners.push(listener),
-      { reload },
+      { reload, origin: window.location.origin },
     );
     const el = Object.assign(document.createElement(tag), attributes);
     listeners.forEach((listener) => { listener({ target: el }); listener({ target: el }); });
   }
 
-  it('opens the page again after a moment, a few times, then stops', () => {
+  it('opens the page again after a moment, a few times, then stops', async () => {
     openAndFail('script', { type: 'module' });
-    vi.advanceTimersByTime(999);
+    await vi.advanceTimersByTimeAsync(999);
     expect(reload).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1);
+    await vi.advanceTimersByTimeAsync(1);
     expect(reload).toHaveBeenCalledTimes(1);
     openAndFail('link', { rel: 'stylesheet' });
-    vi.advanceTimersByTime(2000);
+    await vi.advanceTimersByTimeAsync(2000);
     expect(reload).toHaveBeenCalledTimes(2);
     openAndFail('script', { type: 'module' });
-    vi.advanceTimersByTime(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  // Example studios that stayed blank (29 Dec 2026, 14:48 UTC): the browser had kept a wrong file.
+  it('first asks for its own files again without the copies the browser kept', async () => {
+    const asked = vi.fn((_url: string, _options: RequestInit) => Promise.resolve(new Response('')));
+    vi.stubGlobal('fetch', asked);
+    document.head.insertAdjacentHTML('beforeend', '<link rel="modulepreload" href="/assets/a.js"><link rel="modulepreload" href="https://elsewhere.example/b.js">');
+    openAndFail('script', { type: 'module' });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(asked.mock.calls).toEqual([[`${window.location.origin}/assets/a.js`, { cache: 'reload' }]]);
+    expect(reload).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
+  it('opens the page again even when those files never answer', async () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    document.head.insertAdjacentHTML('beforeend', '<link rel="modulepreload" href="/assets/a.js">');
+    openAndFail('script', { type: 'module' });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(reload).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(8000);
+    expect(reload).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
   });
 
   it('leaves pictures, early hints and a running app alone', () => {
@@ -112,6 +137,36 @@ describe('a startup file that does not load', () => {
     openAndFail('script', { type: 'module' });
     vi.advanceTimersByTime(60_000);
     expect(reload).not.toHaveBeenCalled();
+  });
+});
+
+// The website's example studios stayed blank in the same way (29 Dec 2026, 10:25 UTC).
+describe('an example studio on the website', () => {
+  it('has the same watcher as a file of its own, before its scripts and stylesheet', () => {
+    const files: { fileName: string; source: string }[] = [];
+    const plugin = reopenFile();
+    plugin.generateBundle.call({ emitFile: (file) => { files.push(file); return ''; } });
+    expect(files).toEqual([{ type: 'asset', fileName: REOPEN_FILE, source: reopenScript() }]);
+    const page = '<head><meta name="viewport" content="x" /><script type="module" src="./assets/a.js"></script><link rel="stylesheet" href="./assets/a.css"></head>';
+    const html = plugin.transformIndexHtml.handler(page, { bundle: {} });
+    expect(reopenAddress()).toMatch(/^\.\/reopen\.js\?v=[0-9a-f]{10}$/);
+    expect(html.indexOf(`<script src="${reopenAddress()}"></script>`)).toBeGreaterThan(0);
+    expect(html.indexOf(REOPEN_FILE)).toBeLessThan(html.indexOf('./assets/a.js'));
+  });
+
+  it('every page that starts the app stops watching once it runs, and reloads for files a release took away', () => {
+    for (const starter of ['main.tsx', 'demo/main.tsx']) {
+      const code = readFileSync(join(__dirname, '..', starter), 'utf8');
+      expect(code, starter).toContain('.__appStarted = true');
+      expect(code, starter).toContain('installStaleBuildReload()');
+    }
+  });
+});
+
+describe('the example studios\' files', () => {
+  it('are at a new address in every release, so a kept wrong copy is never used again', () => {
+    const config = readFileSync(join(__dirname, '../../vite.config.ts'), 'utf8');
+    expect(config).toMatch(/DEMO_MODE \? \{ outDir: [^}]*assetsDir: `assets\/\$\{releaseSha\(\)\.slice\(0, 10\)/);
   });
 });
 

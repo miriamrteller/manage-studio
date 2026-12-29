@@ -1,6 +1,7 @@
 import { useRef, useId, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { refreshClientLists } from '@/lib/clientLists';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
@@ -13,9 +14,19 @@ import { BookingCalendar } from './BookingCalendar';
 import { BookingService, type AvailableSlot } from '../bookingService';
 import { formatAppointmentWhen } from '../lib/formatAppointmentWhen';
 import { friendlyError } from '@/lib/userError';
+import { NO_CAME_FROM } from '@/features/client-sources/cameFromValue';
+import { ClientSourceService } from '@/features/client-sources/clientSourceService';
+import { NewClientCameFrom } from '@/features/client-sources/NewClientCameFrom';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { PERSON_PHONE_SELECT, personPhoneFromRow, type PersonPhoneRow } from '@/lib/personPhone';
+/** The client a booking is started for, from their own page. */
+export interface BookFor {
+  name: string;
+  email: string | null;
+  phone: string | null;
+}
+
 interface KnownClient {
   name: string;
   email: string | null;
@@ -28,9 +39,10 @@ interface KnownClient {
  * same pay link, the client gets a login). The new booking then shows in the Diary with
  * "Record a payment"; the pay link can be copied and sent.
  */
-export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
+export function BookForClientPanel({ onBooked, startFor = null }: { onBooked: () => void; startFor?: BookFor | null }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
+  const queryClient = useQueryClient();
   const subdomain = tenant?.subdomain ?? '';
   const listId = useId();
   // Pick a day, pick a time (phase 1), the same as clients see.
@@ -38,15 +50,22 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
   const dayPicker = isReleased('easy_booking');
   // Book and email the pay link in one press, the way classes work (owner, 23 Dec 2026).
   const sendLink = isReleased('ask_for_payment');
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startFor !== null);
   const [offeringId, setOfferingId] = useState<string | null>(null);
   const [slot, setSlot] = useState<AvailableSlot | null>(null);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState(startFor?.name ?? '');
+  const [email, setEmail] = useState(startFor?.email ?? '');
+  const [phone, setPhone] = useState(startFor?.phone ?? '');
+  const [cameFrom, setCameFrom] = useState(NO_CAME_FROM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [booked, setBooked] = useState<{ when: string; payUrl: string; emailedTo: string | null } | null>(null);
+  const [booked, setBooked] = useState<{
+    when: string;
+    payUrl: string;
+    emailedTo: string | null;
+    /** The booking stands, but where they came from didn't save: pressing "Try again" saves it. */
+    cameFromFor: string | null;
+  } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const { data: offerings = [] } = useQuery({
@@ -93,13 +112,15 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
 
   // The time isn't kept: by then someone else may have booked it.
   const kept = useKeptTyping({
-    key: open && !booked ? 'book-for-client' : null,
-    values: { offeringId, name, email, phone, filledIn: filledIn.current },
+    // Started from a client's page: what was half typed for someone else stays with them.
+    key: open && !booked ? (startFor ? `book-for-client:${startFor.email ?? startFor.name}` : 'book-for-client') : null,
+    values: { offeringId, name, email, phone, cameFrom, filledIn: filledIn.current },
     restore: (v) => {
       setOfferingId(v.offeringId);
       setName(v.name);
       setEmail(v.email);
       setPhone(v.phone);
+      setCameFrom(v.cameFrom ?? NO_CAME_FROM);
       filledIn.current = v.filledIn;
     },
   });
@@ -109,11 +130,23 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
     setName('');
     setEmail('');
     setPhone('');
+    setCameFrom(NO_CAME_FROM);
     filledIn.current = { email: null, phone: null };
     setError(null);
     setBooked(null);
     setCopied(false);
   };
+
+  /** Whether where they came from is saved (or there was nothing to save). */
+  async function saveCameFrom(engagementId: string): Promise<boolean> {
+    try {
+      const columns = await ClientSourceService.columnsForNewClient(tenant!.id, cameFrom);
+      if (columns) await ClientSourceService.fillForBooking(engagementId, columns);
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -137,6 +170,7 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
         clientEmail: email.trim(),
         clientPhone: phone.trim() || null,
       });
+      const cameFromSaved = await saveCameFrom(prepared.engagement_id);
       let emailedTo: string | null = null;
       if (sendLink) {
         // The booking stands even when the email can't go: the link is there to copy.
@@ -147,7 +181,9 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
         when: formatAppointmentWhen(slot.starts_at, i18n.language),
         payUrl: `${window.location.origin}${prepared.redirect_path}`,
         emailedTo,
+        cameFromFor: cameFromSaved ? null : prepared.engagement_id,
       });
+      void refreshClientLists(queryClient);
       onBooked();
     } catch (e) {
       setError(friendlyError(e, t));
@@ -175,6 +211,23 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
             ? t('scheduling.diary.pay_link_emailed', { email: booked.emailedTo })
             : t('scheduling.diary.booked_pay_hint')}
         </p>
+        {booked.cameFromFor && (
+          <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-red-700">
+            <span>{t('client_sources.booked_not_saved')}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                void saveCameFrom(booked.cameFromFor!).then((saved) => {
+                  if (saved) setBooked((b) => b && { ...b, cameFromFor: null });
+                });
+              }}
+            >
+              {t('common.try_again')}
+            </Button>
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
@@ -243,6 +296,7 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
           <Input id="bfc-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
       </div>
+      <NewClientCameFrom email={email} value={cameFrom} onChange={setCameFrom} sideBySide />
 
       {offerings.length > 1 && (
         <div className="space-y-1">

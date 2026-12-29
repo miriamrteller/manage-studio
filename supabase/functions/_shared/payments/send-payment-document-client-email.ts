@@ -92,7 +92,7 @@ export async function sendPaymentDocumentClientEmail(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, issued_document_kind, invoice_url, document_pdf_path, payment_method, provider, paid_at, document_send_after_issue",
+      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, issued_document_kind, invoice_url, document_pdf_path, payment_method, payment_method_name, provider, paid_at, document_send_after_issue",
     )
     .eq("id", params.paymentId)
     .eq("tenant_id", params.tenantId)
@@ -119,7 +119,7 @@ export async function sendPaymentDocumentClientEmail(
     .select("name, email")
     .eq("id", payment.person_id)
     .maybeSingle();
-  // The studio ticked "No receipts or sign-in for this client": never sent, pressed or not.
+  // The studio ticked "No receipts sent, and no sign-in, for this client": never sent, pressed or not.
   if (await getsNoReceipts(service, payment.person_id as string)) {
     return { sent: false, skipped: "no_receipts_for_client" };
   }
@@ -185,6 +185,7 @@ export async function sendPaymentDocumentClientEmail(
     docUrl,
     attached: attachments.length > 0,
     paymentMethod: payment.payment_method as string | null,
+    paymentMethodName: payment.payment_method_name as string | null,
     documentKind: documentKindOrNull(paymentDocumentWord(payment.issued_document_kind as string | null, tenant)),
   });
 
@@ -242,6 +243,8 @@ export interface ClientDocumentEmailInput {
   /** The receipt's PDF is attached to this email. */
   attached?: boolean;
   paymentMethod: string | null;
+  /** 'other': the studio's own way it was paid by ("Zelle"), payments.payment_method_name. */
+  paymentMethodName?: string | null;
   /**
    * What the provider issued, when we know it (paymentDocumentWord). Only affects wording;
    * null = a neutral "document" label. Never inferred from the studio's business status.
@@ -255,15 +258,15 @@ function documentKindOrNull(word: string): ClientDocumentKind | null {
   return word === "receipt" || word === "invoice_receipt" ? word : null;
 }
 
-const METHODS_WITH_TEXT = new Set(["cash", "bank_transfer", "bit", "paypal"]);
-
 /** Pure renderer (covered by tests). Plain HTML — no React shell needed for a receipt note. */
 export function renderClientDocumentEmail(input: ClientDocumentEmailInput): { subject: string; html: string } {
   const t = copyIn(input.language);
   const kind = input.documentKind ?? "document";
   const docLabel = t(`payment_document.doc_${kind}`);
-  const method = input.paymentMethod && METHODS_WITH_TEXT.has(input.paymentMethod)
-    ? t(`payment_document.method_${input.paymentMethod}`)
+  const ownName = input.paymentMethodName?.trim();
+  // 'other' reads "by Zelle"; without its name the line simply leaves the method out.
+  const method = isManualPaymentMethod(input.paymentMethod) && (input.paymentMethod !== "other" || ownName)
+    ? t(`payment_document.method_${input.paymentMethod}`, { name: escapeHtml(ownName ?? "") })
     : "";
   const amount = escapeHtml(input.amount);
   const greeting = input.recipientName

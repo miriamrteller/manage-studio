@@ -9,7 +9,8 @@ import queryClient from '@/lib/query-client';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { useLastManualMethod } from '@/features/finance/hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import type { RecordMethod } from '@shared/paymentMethods';
+import { OwnWayOptions } from '@/features/finance/components/OwnWayOptions';
 import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
 import {
   CardNotGivenError,
@@ -20,6 +21,7 @@ import {
   sellClassCardAtStudio,
   type PersonClassCard,
 } from '../service';
+import { useRecordRequestKey } from '@/features/finance/hooks/useRecordRequestKey';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { studioDate } from '@shared/studioTime';
 import { localeFor } from '@shared/format';
@@ -141,7 +143,7 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
 
   const [typeChoice, setTypeChoice] = useState<string | null>(null);
   const [amountText, setAmountText] = useState<string | null>(null);
-  const [methodChoice, setMethodChoice] = useState<ManualPaymentMethod | null>(null);
+  const [methodChoice, setMethodChoice] = useState<RecordMethod | null>(null);
   const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
   const [pendingPaymentId, setPendingPaymentId] = useState<string | null>(null);
@@ -151,13 +153,15 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
   const type = onSale.find((c) => c.id === typeChoice) ?? onSale[0] ?? null;
   const shownAmount = amountText ?? amountInputFromMinor(type?.price_minor, { allowZero: true });
   const amountMinor = parseAmountInput(shownAmount, { allowZero: true });
-  const method: ManualPaymentMethod =
+  const method: RecordMethod =
     methodChoice && methods.includes(methodChoice)
       ? methodChoice
       : lastMethod && methods.includes(lastMethod)
         ? lastMethod
         : 'cash';
 
+  // One press records one payment (bug 29 Dec 2026): off with a loader from the first click.
+  const once = useRecordRequestKey({ personId, type: type?.id, amountMinor, method, reference });
   const sell = useMutation({
     mutationFn: () =>
       sellClassCardAtStudio({
@@ -170,6 +174,7 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
         sendConfirmation,
         note: t('class_cards.person.payment_note', { name: type!.name }),
         paymentId: pendingPaymentId,
+        requestKey: once.key,
       }),
     onSuccess: async () => {
       invalidateAfterOfflinePayment(queryClient, tenant?.id, personId);
@@ -236,12 +241,13 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
             className="mt-1 w-full rounded border border-border px-3 py-2"
             value={method}
             disabled={pendingPaymentId != null}
-            onChange={(e) => setMethodChoice(e.target.value as ManualPaymentMethod)}
+            onChange={(e) => setMethodChoice(e.target.value as RecordMethod)}
           >
             <option value="cash">{t('finance.record_payment.cash')}</option>
             <option value="bank_transfer">{t('finance.record_payment.bank')}</option>
             {methods.includes('bit') && <option value="bit">{t('payment_methods.bit')}</option>}
             {methods.includes('paypal') && <option value="paypal">{t('payment_methods.paypal')}</option>}
+            <OwnWayOptions methods={methods} />
           </select>
         </label>
       )}
@@ -261,11 +267,11 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
           type="button"
           variant="primary"
           size="sm"
-          disabled={!type || amountMinor === null}
-          isLoading={sell.isPending}
+          disabled={!type || amountMinor === null || once.saving}
+          isLoading={once.saving || sell.isPending}
           onClick={() => {
             setMessage(null);
-            sell.mutate();
+            once.press(() => sell.mutateAsync());
           }}
         >
           {pendingPaymentId ? t('class_cards.person.retry_give') : t('class_cards.person.sell_submit')}

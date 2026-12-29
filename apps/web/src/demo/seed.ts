@@ -3,6 +3,7 @@
  * Every date is relative to the moment the page loads, so the pipeline always
  * looks current. Prices are ILS in agorot (minor units).
  */
+import { sheetPayments } from './importedReceipts';
 import type { Row, Tables } from './fakeSupabase';
 import { demoImages } from './images/manifest';
 import { majorToMinor } from '@shared/money';
@@ -594,6 +595,13 @@ export function buildSeed(): Tables {
     job_details: jobDetails,
     waiver_evidence: waiverEvidence,
     payments,
+    imported_income: sheetPayments(TENANT_ID, id, day, at, [
+      { n: 1, days: -44, payer: 'Friedman', amount: 450, method: 'Bit', personId: personId(7), job: 'Friedman F', kind: 'Family' },
+      { n: 2, days: -30, payer: 'Friedman', amount: 500, method: 'Bit', personId: personId(7), job: 'Friedman F', kind: 'Family', note: 'second payment of two' },
+      { n: 3, days: -58, payer: 'Noam Adler', amount: 1200, method: 'Bank transfer', email: 'noam.adler@example.com', job: 'Adler BM', kind: 'Bar Mitzvah' },
+      { n: 4, days: -72, payer: 'Tzvi Green', amount: 800, method: 'Cash', job: 'Green', kind: 'Branding' },
+      { n: 5, days: -120, payer: 'David Peretz', amount: 950, method: 'Cash', personId: personId(5), job: 'Peretz', kind: 'Portraits', oldReceipt: '118' },
+    ]),
     job_payment_requests: paymentRequests,
     leads,
     audit_log: [],

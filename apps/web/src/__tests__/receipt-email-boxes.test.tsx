@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 /**
  * "Email to client" on a payment being recorded (owner, 29 Dec 2026): it starts as the studio left
- * it, on every form that records a payment, and goes along with it. The studio's own copy always
- * goes: it is said, never asked.
+ * it, on every form that records a payment, and goes along with it. The studio's own copy is said,
+ * never asked: "Email me every receipt" in Finance decides it. The receipt's comment is there too,
+ * filled in and ready to change ("prefilled editable ... for sure for new shoots").
  * Run: pnpm -C apps/web test receipt-email-boxes.test.tsx
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,7 +16,7 @@ vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => (
 
 const db = vi.hoisted(() => ({
   calls: [] as Array<{ fn: string; body: Record<string, unknown> }>,
-  last: {} as Record<string, boolean>,
+  last: {} as Record<string, unknown>,
   person: {} as Record<string, unknown>,
 }));
 vi.mock('@/lib/supabase', () => {
@@ -23,13 +24,14 @@ vi.mock('@/lib/supabase', () => {
     const rows: Record<string, unknown> = {
       tenants: db.last,
       people: db.person,
-      engagements: { person_id: 'c1' },
+      engagements: { person_id: 'c1', offering: { name: 'Family Session' }, booked_starts_at: '2026-07-20T08:00:00Z', quotes: [], job_details: null },
       user_profiles: [{ email: 'Owner@example.com' }],
     };
     const answer = { data: rows[table] ?? [], error: null };
     const chain: Record<string, unknown> = {};
     for (const m of ['select', 'eq', 'contains', 'order', 'limit', 'in', 'is', 'not', 'neq', 'gte', 'lte']) chain[m] = () => chain;
     chain.maybeSingle = async () => answer;
+    chain.single = async () => answer;
     chain.then = (done: (v: unknown) => unknown) => Promise.resolve(answer).then(done);
     return chain;
   };
@@ -55,19 +57,22 @@ import { recordedPaymentGetsReceipt } from '@/features/receipts/receiptEmails';
 const record = () => renderInApp(<RecordPaymentModal engagementId="e1" onRecorded={() => {}} defaultAmountMinor={45000} currency="ILS" />);
 const boxes = async () => {
   const group = within(await screen.findByTestId('record-payment-emails'));
-  expect(group.getAllByRole('checkbox')).toHaveLength(1);
-  expect(group.getByText(/You always get a copy:/)).toBeInTheDocument();
+  // "Make it now", as the studio left it, once that has loaded.
+  expect(await group.findAllByRole('checkbox')).toHaveLength(1);
+  expect(group.getByText(/You get a copy too:/)).toBeInTheDocument();
   return { client: group.getByRole('checkbox', { name: /Email to client/ }) };
 };
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'Record payment' }));
 
 beforeEach(async () => {
+  localStorage.clear();
   db.calls = [];
-  db.last = { receipt_email_client: true, receipt_email_studio: true };
+  // These are the "Make it now" path (as the studio left it); "Make it later" is receipt-later.test.tsx.
+  db.last = { receipt_email_client: true, receipt_email_studio: true, receipt_make_now: true };
   db.person = { email: 'dana@example.com', no_receipts_or_sign_in: false };
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
-  setTenant('generic', { invoicing_provider: 'ypay' });
+  setTenant('generic', { invoicing_provider: 'ypay', language_default: 'en' });
   await setLanguage('en');
 });
 
@@ -81,12 +86,12 @@ describe('recording a payment', () => {
     fireEvent.click(client);
     save();
     await waitFor(() => expect(db.calls).toHaveLength(1));
-    expect(db.calls[0].body).toMatchObject({ engagement_id: 'e1', email_client: false });
+    expect(db.calls[0].body).toMatchObject({ engagement_id: 'e1', email_client: false, make_receipt: true });
     expect(db.calls[0].body).not.toHaveProperty('client_cannot_get_it');
   });
 
   it('it starts as the studio left it', async () => {
-    db.last = { receipt_email_client: false, receipt_email_studio: false };
+    db.last = { receipt_email_client: false, receipt_email_studio: false, receipt_make_now: true };
     record();
     const { client } = await boxes();
     await waitFor(() => expect(client).not.toBeChecked());
@@ -94,7 +99,7 @@ describe('recording a payment', () => {
 
   it.each([
     [{ email: null, no_receipts_or_sign_in: false }, 'no email saved yet'],
-    [{ email: 'dana@example.com', no_receipts_or_sign_in: true }, 'gets no receipts'],
+    [{ email: 'dana@example.com', no_receipts_or_sign_in: true }, "isn't sent receipts"],
   ])('a client who can’t be emailed: the box is off and says why, and isn’t remembered as off (%o)', async (person, why) => {
     db.person = person;
     record();
@@ -105,6 +110,42 @@ describe('recording a payment', () => {
     save();
     await waitFor(() => expect(db.calls).toHaveLength(1));
     expect(db.calls[0].body).toMatchObject({ email_client: true, client_cannot_get_it: true });
+  });
+
+  it('the comment is filled in from Receipt settings’ details (the package and the shoot’s day), can be changed, and goes along as shown', async () => {
+    const field = () => screen.findByRole('textbox', { name: 'Comment on the receipt' }) as Promise<HTMLTextAreaElement>;
+    const first = record();
+    await waitFor(async () => expect((await field()).value).toBe('Family Session, 20 July 2026'));
+    const filledIn = (await field()).value;
+    save();
+    await waitFor(() => expect(db.calls).toHaveLength(1));
+    expect(db.calls[0].body.receipt_comment).toBe(filledIn);
+    first.unmount();
+
+    record();
+    fireEvent.change(await field(), { target: { value: 'Photos in the park' } });
+    save();
+    await waitFor(() => expect(db.calls).toHaveLength(2));
+    expect(db.calls[1].body.receipt_comment).toBe('Photos in the park');
+  });
+
+  it('emptied, the comment goes back to the wording it starts with; closed and opened again, what was typed is there', async () => {
+    const field = () => screen.findByRole('textbox', { name: 'Comment on the receipt' }) as Promise<HTMLTextAreaElement>;
+    const first = record();
+    await waitFor(async () => expect((await field()).value).toMatch(/Family Session/));
+    fireEvent.change(await field(), { target: { value: '' } });
+    fireEvent.blur(await field());
+    expect((await field()).value).toBe('Family Session, 20 July 2026');
+    fireEvent.change(await field(), { target: { value: 'Photos in the park' } });
+    first.unmount();
+    record();
+    expect((await field()).value).toBe('Photos in the park');
+  });
+
+  it('with "Email me every receipt" off, it says no copy goes to the studio', async () => {
+    db.last = { receipt_email_client: true, email_every_receipt: false, receipt_make_now: true };
+    record();
+    expect(await screen.findByText('“Email me every receipt” is off, so no copy goes to you.')).toBeInTheDocument();
   });
 
   it('no boxes where a recorded payment gets no receipt', () => {
@@ -125,7 +166,11 @@ describe('recording a payment', () => {
     fireEvent.click((await boxes()).client);
     fireEvent.submit(first.container.ownerDocument.querySelector('form')!);
     await waitFor(() => expect(onMarkPaid).toHaveBeenCalled());
-    expect(onMarkPaid.mock.calls[0].at(-1)).toEqual({ client: false });
+    expect(onMarkPaid.mock.calls[0].at(-1)).toEqual({
+      client: false,
+      makeNow: true,
+      comment: 'Family Session, 20 July 2026',
+    });
     first.unmount();
     renderInApp(dialog('refund'));
     expect(screen.queryByTestId('record-payment-emails')).toBeNull();
@@ -145,7 +190,8 @@ describe('recording a payment', () => {
     record();
     expect(await screen.findByRole('checkbox', { name: /מייל ללקוח/ })).toBeChecked();
     expect(screen.queryByRole('checkbox', { name: /מייל אליי/ })).toBeNull();
-    expect(screen.getByText(/אתם תמיד מקבלים עותק:/)).toBeInTheDocument();
-    expect(screen.getByText('אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?')).toBeInTheDocument();
+    expect(screen.getByText(/גם אתם מקבלים עותק:/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'להפיק עכשיו' })).toBeChecked();
+    expect(screen.getByRole('textbox', { name: 'הערה על הקבלה' })).toBeInTheDocument();
   });
 });

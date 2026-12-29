@@ -260,6 +260,17 @@ export class LeadService extends BaseService {
     }, 'LeadService.enrolments');
   }
 
+  static async updateFollowUp(tenant: Tenant, id: string, day: string | null): Promise<void> {
+    return this.withRetry(async () => {
+      const { error } = await supabase
+        .from('leads')
+        .update({ next_follow_up_at: day })
+        .eq('id', id)
+        .eq('tenant_id', tenant.id);
+      if (error) throw new Error(error.message);
+    }, 'LeadService.updateFollowUp');
+  }
+
   static async updateStage(tenant: Tenant, id: string, stage: LeadStage): Promise<void> {
     return this.withRetry(async () => {
       const { error } = await supabase

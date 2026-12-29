@@ -1,5 +1,7 @@
 /** Its entry in the release list: shown on OpalSwift's own studio until proven there. */
 export declare const RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID = "receipts_for_accountant";
+/** The same download for YPay studios, whose receipts have their own links (no proof to wait for). */
+export declare const RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID = "receipts_for_accountant_ypay";
 /** Only Takbull's own mail is read as a receipt copy. */
 export declare const RECEIPT_COPY_SENDER_DOMAINS: readonly string[];
 /** A copy that matches no payment yet (it can arrive before the payment's notice) is tried again for this long. */
@@ -40,11 +42,16 @@ export type ReceiptCopyMatch = {
 };
 /** Pure: which of the studio's payments a copy belongs to. Numbers compare without leading zeros. */
 export declare function matchReceiptCopy(number: string, candidates: readonly ReceiptCopyCandidate[]): ReceiptCopyMatch;
-/** Pure: a copy's file name in the download, e.g. "2026-11-03 Receipt 1042 Maya Cohen.pdf". */
+/**
+ * A downloaded receipt's file name (owner, 29 Dec 2026): "receipt number - client - what was paid
+ * for" (the package for a project or shoot, the class or item otherwise). A part that isn't known
+ * is left out, never guessed; with none known it is just the word. Hebrew is kept; characters
+ * Windows won't take are removed, and the name stays short enough to unzip anywhere.
+ */
 export declare function receiptFileName(input: {
-    date: string;
     number: string | null;
     client: string | null;
+    item: string | null;
     word: string;
 }): string;
 //# sourceMappingURL=receiptCopies.d.ts.map

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
-import { PhoneList, FilterMultiSelect, type FilterOption } from '@/components/shared/table';
+import { PhoneList, FilterMultiSelect, ListSearchInput, NoSearchMatches, type FilterOption } from '@/components/shared/table';
 import { useTenant } from '@/hooks/useTenant';
 import { useExpenses, useExpenseCategories } from '../hooks/useExpenses';
 import { ExpenseForm } from './ExpenseForm';
@@ -28,6 +28,8 @@ export function ExpensesList() {
   const [dateFrom, setDateFrom] = useState<string | null>(null);
   const [dateTo, setDateTo] = useState<string | null>(null);
   const [selectedCategories, setSelectedCategories] = useState<FilterOption[]>([]);
+  const [search, setSearch] = useState('');
+  const searchOn = useIsReleased()('search_by_name');
   const [showForm, setShowForm] = useState(false);
   const [correctingExpense, setCorrectingExpense] = useState<Expense | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -45,6 +47,7 @@ export function ExpensesList() {
     dateFrom,
     dateTo,
     categoryIds: selectedCategories.map((c) => c.value),
+    search,
   };
 
   const {
@@ -121,6 +124,20 @@ export function ExpensesList() {
       {/* One Export button, filters folded (audit C10). */}
       <ExportPanel files={[{ key: 'list', label: t('finance.expenses.export'), onDownload: handleExport }]} />
 
+      {/* Search by name, with whichever filter is on (owner, 29 Dec 2026). */}
+      {searchOn && (
+      <ListSearchInput
+        id="expenses-search"
+        value={search}
+        onChange={(q) => {
+          setSearch(q);
+          setPage(1);
+        }}
+        isSearching={isLoading}
+        placeholder={t('finance.expenses.search')}
+      />
+      )}
+
       <details className="rounded border border-gray-200 bg-white p-3">
         <summary className="cursor-pointer text-sm font-medium">{t('common.filters.title')}</summary>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3">
@@ -165,7 +182,10 @@ export function ExpensesList() {
       {isLoading && <p role="status">{t('common.loading')}</p>}
       {error && <div className="alert-error" role="alert">{friendlyError(error, t)}</div>}
 
-      {!isLoading && expenses.length === 0 && (
+      {!isLoading && expenses.length === 0 && search.trim() !== '' && (
+        <NoSearchMatches query={search} found={0} onClear={() => setSearch('')} />
+      )}
+      {!isLoading && expenses.length === 0 && search.trim() === '' && (
         <EmptyState title={t('finance.expenses.empty')} message="" />
       )}
 

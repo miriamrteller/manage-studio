@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { receiptBox, receiptNotSentIsKnown, receiptWord, type ReceiptBox } from '@shared/paymentReceipt';
+import { isImportedPayment } from '@shared/importedReceipts';
 import { formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
+import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
+import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -20,6 +23,9 @@ import {
 import { ClientReceiptSettings, emailSaveAnswer } from './clientReceiptSettings';
 import { NoReceiptsTick } from './NoReceiptsTick';
 import { ReceiptEmailBoxes } from './ReceiptEmailBoxes';
+import { StudioCopyLine } from './EmailMeEveryReceipt';
+import { emailsClient, useReceiptSettings } from './receiptSettings';
+import { shootForComment } from './shootForComment';
 import { SEND_NOW, sendStartsWith, type ReceiptEmails } from './receiptEmails';
 
 /** True when this studio has the receipt box (release list: receipt_send_later). */
@@ -33,7 +39,7 @@ export function useReceiptBoxOn(): boolean {
  * and Send receipt sends that same one by email or WhatsApp, as often as needed. A payment never
  * gets a second receipt. The words follow what was issued: receipt, invoice, or document.
  * Send shows two boxes, "Email to client" (unticked for a payment from the studio's sheet) and "Email to me". An email typed here saves itself on the
- * client. A client with "No receipts or sign-in" is never sent one; the studio can still email it to itself.
+ * client. A client with "No receipts sent, and no sign-in" is never sent one; the studio can still email it to itself.
  * Same box on the client page, Finance > Payments, projects and Finance > Import.
  */
 export function PaymentReceiptBox({
@@ -53,8 +59,13 @@ export function PaymentReceiptBox({
   // The client had no email when the box was opened: its field stays, with its "Saved" mark.
   const [askEmail, setAskEmail] = useState(false);
   const [emailTyped, setEmailTyped] = useState<EmailFieldState | null>(null);
+  const [comment, setComment] = useState<CommentFieldState | null>(null);
+  const { startWith } = useReceiptCommentStart();
   const [changeOpen, setChangeOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
+  // Make receipt opens its panel; "Make the receipt" in it makes it (owner, 29 Dec 2026: two presses).
+  const [makeOpen, setMakeOpen] = useState(false);
+  const settings = useReceiptSettings(on);
   const [sendTo, setSendTo] = useState<ReceiptEmails>(SEND_NOW);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -95,6 +106,19 @@ export function PaymentReceiptBox({
     onChanged?.();
   };
 
+  /** The wording its comment starts with, the same as the server's. */
+  const startComment = (p: ReceiptPayment) =>
+    startWith({
+      ...p,
+      offeringName: p.offering?.name ?? p.engagement?.offering?.name,
+      requestLabel: p.own_request?.label ?? p.request?.[0]?.label,
+      imported: isImportedPayment(p),
+      extra: p.sheet_row?.[0]?.extra,
+      ...shootForComment(p.engagement),
+    });
+  /** The comment as the box shows it: that is what the receipt says. */
+  const shownComment = () => comment?.text ?? (query.data ? query.data.document_comment || startComment(query.data) : undefined);
+
   type Press =
     | { kind: 'make' }
     | { kind: 'email'; to: ReceiptEmails }
@@ -106,7 +130,10 @@ export function PaymentReceiptBox({
       // An email still being typed is saved first; one that can't be saved says why under its field.
       const usesEmail = a.kind === 'make' || (a.kind === 'email' && a.to.client);
       if (usesEmail && emailTyped && !(await emailTyped.save())) return null;
-      if (a.kind === 'make') return { a, r: await PaymentReceiptService.create(paymentId, 'later') };
+      if (a.kind === 'make') {
+        await comment?.save();
+        return { a, r: await PaymentReceiptService.create(paymentId, 'later', shownComment()) };
+      }
       if (a.kind === 'email') return { a, r: await PaymentReceiptService.sendEmail(paymentId, a.to) };
       if (a.kind === 'resolve') return { a, r: await PaymentReceiptService.resolveUnsure(paymentId, a.found) };
       // WhatsApp has to open from the press itself, so its window opens first and gets its address after.
@@ -128,6 +155,7 @@ export function PaymentReceiptBox({
       }
       if (a.kind === 'make') {
         setNotice(t('finance.receipt_box.made_not_sent'));
+        setMakeOpen(false);
         onMade?.();
       }
       if (a.kind === 'whatsapp' && r?.token) {
@@ -177,6 +205,7 @@ export function PaymentReceiptBox({
     return receiptNotSentIsKnown(payment) ? say('not_sent_yet') : null;
   };
   const goesToClient = sendTo.client && !noReceipts && !!payment.person;
+
   const when = (iso: string) => formatDate(iso, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE });
 
   const person = payment.person;
@@ -204,10 +233,29 @@ export function PaymentReceiptBox({
 
   return (
     <div className="mt-1 space-y-1 text-sm" data-testid="receipt-box" data-state={box.state}>
-      {box.state === 'can_create' && (
-        <>
+      {box.state === 'can_create' && !makeOpen && (
+        <Button type="button" variant="primary" size="sm" aria-expanded={false} data-tour="receipt-make" onClick={() => setMakeOpen(true)}>
+          {t('finance.receipt_box.make')}
+        </Button>
+      )}
+
+      {box.state === 'can_create' && makeOpen && (
+        <div className="w-full space-y-3 rounded border bg-gray-50 p-3" role="group" aria-label={t('finance.receipt_box.make')} data-testid="make-receipt-panel">
+          <SavedCommentField
+            stored={payment.document_comment}
+            start={startComment(payment)}
+            draftKey={`receipt-comment:${tenant?.id ?? ''}:${paymentId}`}
+            disabled={busy}
+            onSave={async (value) => {
+              await PaymentReceiptService.saveComment(paymentId, value);
+              await queryClient.invalidateQueries({ queryKey: queryKeys.paymentReceipt(tenant?.id, paymentId) });
+            }}
+            onState={setComment}
+          />
+          {(box.needsEmail || askEmail) && emailField}
+          <p className="text-xs text-gray-600">{t('finance.receipt_box.make_sends_nothing')}</p>
+          <StudioCopyLine />
           <div className="flex flex-wrap items-center gap-2">
-            {(box.needsEmail || askEmail) && emailField}
             <Button
               type="button"
               variant="primary"
@@ -216,10 +264,13 @@ export function PaymentReceiptBox({
               isLoading={busy && action.variables?.kind === 'make'}
               onClick={() => action.mutate({ kind: 'make' })}
             >
-              {t('finance.receipt_box.make')}
+              {t('finance.receipt_box.make_confirm')}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setMakeOpen(false)}>
+              {t('finance.receipt_box.cancel')}
             </Button>
           </div>
-        </>
+        </div>
       )}
 
       {box.state === 'making' && (
@@ -285,9 +336,15 @@ export function PaymentReceiptBox({
                 type="button"
                 variant={box.sentAt || box.canOpen ? 'outline' : 'primary'}
                 size="sm"
+                data-tour="receipt-send"
                 disabled={busy}
                 onClick={() => {
-                  setSendTo(noReceipts ? { client: false, me: true } : sendStartsWith([payment]));
+                  setSendTo(
+                    noReceipts
+                      ? { client: false, me: true }
+                      : // "Email to client" starts from the client's own choice, else Receipt settings; unticked for a sheet's payment.
+                        { ...sendStartsWith([payment]), ...(sendStartsWith([payment]).client ? { client: emailsClient(settings.data, person?.receipt_email_client) } : {}) },
+                  );
                   setSendOpen(true);
                 }}
               >
@@ -330,6 +387,7 @@ export function PaymentReceiptBox({
                   {t('finance.receipt_box.cancel')}
                 </Button>
               </div>
+              {box.canOpen && !noReceipts && <p className="text-xs text-gray-600">{t('finance.receipt_box.whatsapp_hint')}</p>}
             </div>
           )}
         </>

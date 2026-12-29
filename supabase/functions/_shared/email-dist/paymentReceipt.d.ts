@@ -33,7 +33,7 @@ export declare const RECEIPT_FOUND_IN_PROVIDER = "studio_found_it_in_invoicing_s
 export declare const RECEIPT_QUEUE_HOLDS: readonly ["pending", "processing", "unsure"];
 /** Why a press on the receipt box was refused (the app words each one, EN and HE). */
 export type ReceiptRefusal = 'not_found' | 'not_possible' | 'email_needed' | 'email_in_use' | 'no_client' | 'no_link' | 'not_unsure'
-/** The studio ticked "No receipts or sign-in for this client": it can be made and opened, never sent. */
+/** The studio ticked "No receipts sent, and no sign-in, for this client": it can be made and opened, never sent. */
  | 'no_receipts_for_client' | 'not_sent';
 export interface ReceiptQueueRow {
     status: string;

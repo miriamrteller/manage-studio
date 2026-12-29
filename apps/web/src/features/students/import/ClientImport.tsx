@@ -5,6 +5,7 @@ import { PhoneList } from '@/components/shared/table';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FEATURES } from '@shared/index';
 import { Button } from '@/components/ui/button';
+import { RememberedFold } from '@/components/ui/fold';
 import { useTenant } from '@/hooks/useTenant';
 import { useStudioWords } from '@/hooks/useStudioWords';
 import { useHasFeature } from '@/hooks/useHasFeature';
@@ -32,7 +33,6 @@ import { SmugMugService } from '@/features/settings/services/smugmugService';
 import { planGalleryLinks, previewGalleries, type GalleryLinkPlan } from './galleryLinks';
 import { friendlyError } from '@/lib/userError';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
-import { UndoClientImport } from './UndoClientImport';
 import { useClientSources } from '@/features/client-sources/useClientSources';
 import { LEAD_CHANNELS, type LeadChannel } from '@shared/leadChannels';
 import { channelForName } from '@shared/clientSources';
@@ -64,8 +64,9 @@ function rowsNotImported(built: { problems: { rowNumber: number; code: string }[
 }
 
 /**
- * A studio's clients (and, at family studios, their students) from a spreadsheet, as part of the
- * Import page: one tab of a file at a time ('tab'), and past imports once ('extras').
+ * One tab of a studio's clients (and, at family studios, their students) from a spreadsheet,
+ * inside its line on the Import page. The column matches fold to one line; the page is told how
+ * the import stands (onState), for the state at the end of the tab's line.
  */
 export function ClientImport({ part }: { part: ImportPart }) {
   const { t, i18n } = useTranslation();
@@ -93,8 +94,6 @@ export function ClientImport({ part }: { part: ImportPart }) {
   const { rows: sourceRows } = useClientSources();
   // Columns OpalSwift has no place for are kept under the sheet's own names (owner, 24 Dec 2026).
   const ownColumns = useIsReleased()('own_columns');
-  // Undo a client import (owner, 24 Dec 2026).
-  const undoOn = useIsReleased()('client_import_undo');
   const birthdays = useIsReleased()('birthday_every_studio');
   const fieldKeys = clientFieldKeys(families, projects, photoShop, cameFrom, ownColumns, birthdays);
   // A sheet's "Instagram" or "המלצה" is our ready-made channel, in any of the app's languages.
@@ -153,7 +152,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
     setResult(null);
   };
 
-  const openTab = async ({ file, tabName, keptSheet, saved }: Extract<ImportPart, { mode: 'tab' }>) => {
+  const openTab = async ({ file, tabName, keptSheet, saved }: ImportPart) => {
     setReadError(null);
     setResult(null);
     const attempt = startUpload('client_sheet', file);
@@ -182,7 +181,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
 
   // The Import page hands over its file and the tab to show.
   useEffect(() => {
-    if (part.mode === 'tab') void openTab(part);
+    void openTab(part);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
@@ -268,6 +267,8 @@ export function ClientImport({ part }: { part: ImportPart }) {
   const studentsToImport = newClients.reduce((n, c) => n + (c.students?.length ?? 0), 0);
   const shootsToImport = toImport.reduce((n, c) => n + (c.shoots?.length ?? 0), 0);
   const alreadyClients = [...matches.values()];
+  // Everyone in the tab is a client already, with nothing to add: it is in, with no button to press.
+  const nothingNew = toImport.length === 0 && alreadyClients.length > 0 && !matchesQuery.isFetching;
   const cameFromRows = toImport.filter((c) => c.came_from || c.came_from_channel || c.referred_by).length;
   const newNames = useMemo(
     () => newSourceNames(toImport, sourceRows.flatMap((r) => (r.name ? [r.name] : []))),
@@ -319,7 +320,18 @@ export function ClientImport({ part }: { part: ImportPart }) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.photoShop() });
   };
 
+  // Undone under Past imports: this tab is ready to import again.
+  const undone = !!result && !!batchesQuery.data?.some((b) => b.id === result.batch_id && b.undone_at);
+  useEffect(() => {
+    if (!undone) return;
+    setResult(null);
+    setGalleryResult(null);
+    part.onState(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per undo
+  }, [undone]);
+
   const importMutation = useMutation({
+    onMutate: () => part.onState({ status: 'importing' }),
     mutationFn: async () => {
       const sent = toImport;
       attemptRef.current?.step('save', `sending: ${sent.length}`);
@@ -345,6 +357,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
       }
     },
     onError: (err) => {
+      part.onState({ status: 'stopped' });
       // The exact words the studio sees below, and the real cause behind a stop.
       if (err instanceof ClientImportStoppedError) {
         const shown =
@@ -394,6 +407,9 @@ export function ClientImport({ part }: { part: ImportPart }) {
         });
       }
       setResult(res);
+      part.onState({ status: 'done', added: res.clients, already: Math.max(res.skipped, alreadyClients.length), notSent: res.notSentRows?.length ?? 0 });
+      // Another tab's list may be open: its check for who is already a client is made again.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportMatches() });
       if (hasGalleryColumn && smugmugConnected) void linkGalleries(sent, res);
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportBatches(tenant?.id) });
       void refreshClientLists(queryClient);
@@ -417,20 +433,32 @@ export function ClientImport({ part }: { part: ImportPart }) {
     );
   };
 
+  const skipButton = (
+    <Button type="button" variant="outline" onClick={part.onNext}>
+      {t('import_page.skip_tab')}
+    </Button>
+  );
   const rowsLabel = (rowNumbers: number[]) => t('clients_import.rows_label', { rows: rowNumbers.join(', ') });
 
   return (
-    <div className="space-y-8">
-      {part.mode === 'tab' && readError && (
-        <div className="alert-error" role="alert">
-          {readError}
-        </div>
+    <div className="space-y-3">
+      {readError && (
+        <>
+          <div className="alert-error" role="alert">
+            {readError}
+          </div>
+          {skipButton}
+        </>
       )}
 
       {sheet && !result && (
         <>
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold">{t('finance.import.columns_title')}</h2>
+          <RememberedFold
+            id="import.columns"
+            level={4}
+            title={t('finance.import.columns_title')}
+            aside={t('import_page.matched', { count: columns.filter((c) => c.field !== 'skip' && c.field !== 'own').length })}
+          >
             <p className="text-sm text-gray-600">
               {t(ownColumns ? 'clients_import.columns_hint_own' : 'clients_import.columns_hint')}
             </p>
@@ -473,33 +501,32 @@ export function ClientImport({ part }: { part: ImportPart }) {
                 </tbody>
               </table>
             </PhoneList>
-            {!hasName && (
-              <p className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
-                {t('clients_import.need_name')}
-              </p>
+            {showDateOrder && (
+              <div className="space-y-3 text-sm">
+                <p className="font-semibold">{t('finance.import.details_filled')}</p>
+                <label className="block">
+                  <span className="mb-1 block font-medium">{t('finance.import.date_order_label')}</span>
+                  <select
+                    className="rounded border px-2 py-1"
+                    value={dayFirst ? 'day' : 'month'}
+                    onChange={(e) => setDayFirst(e.target.value === 'day')}
+                  >
+                    <option value="day">{t('finance.import.date_order_day')}</option>
+                    <option value="month">{t('finance.import.date_order_month')}</option>
+                  </select>
+                </label>
+              </div>
             )}
-          </section>
-
-          {showDateOrder && (
-            <details className="rounded border p-4 text-sm">
-              <summary className="cursor-pointer font-medium">{t('finance.import.details_filled')}</summary>
-              <label className="mt-3 block">
-                <span className="mb-1 block font-medium">{t('finance.import.date_order_label')}</span>
-                <select
-                  className="rounded border px-2 py-1"
-                  value={dayFirst ? 'day' : 'month'}
-                  onChange={(e) => setDayFirst(e.target.value === 'day')}
-                >
-                  <option value="day">{t('finance.import.date_order_day')}</option>
-                  <option value="month">{t('finance.import.date_order_month')}</option>
-                </select>
-              </label>
-            </details>
+          </RememberedFold>
+          {!hasName && (
+            <p className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+              {t('clients_import.need_name')}
+            </p>
           )}
 
           {built && (
             <section className="space-y-3">
-              <h2 className="text-xl font-semibold">{t('clients_import.check_title')}</h2>
+              <h4 className="text-base font-semibold">{t('clients_import.check_title')}</h4>
               {matchesQuery.isLoading && <p className="text-sm text-gray-600">{t('clients_import.checking')}</p>}
               {matchesQuery.error && (
                 <div className="alert-error" role="alert">
@@ -626,29 +653,43 @@ export function ClientImport({ part }: { part: ImportPart }) {
                   {t('clients_import.saving', { done: saveProgress.done, total: saveProgress.total })}
                 </p>
               )}
-              <Button
-                type="button"
-                variant="primary"
-                disabled={toImport.length === 0 || matchesQuery.isLoading}
-                isLoading={importMutation.isPending}
-                onClick={() => importMutation.mutate()}
-              >
-                {newClients.length === 0 && galleryPreview && galleryPreview.found > 0
-                  ? t('clients_import.import_button_galleries', { count: galleryPreview.found })
-                  : newClients.length === 0 && shootsToImport > 0
-                    ? t('clients_import.import_button_shoots', { count: shootsToImport })
-                    : newClients.length === 0 && cameFromRows > 0
-                      ? t('clients_import.import_button_came_from', { count: cameFromRows })
-                      : t('clients_import.import_button', { count: newClients.length })}
-              </Button>
+              <div className="flex flex-wrap gap-3">
+                {nothingNew ? (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    onClick={() => part.onState({ status: 'done', added: 0, already: alreadyClients.length, notSent: 0 })}
+                  >
+                    {t('import_page.next_tab')}
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={toImport.length === 0 || matchesQuery.isFetching}
+                    isLoading={importMutation.isPending}
+                    onClick={() => importMutation.mutate()}
+                  >
+                    {newClients.length === 0 && galleryPreview && galleryPreview.found > 0
+                      ? t('clients_import.import_button_galleries', { count: galleryPreview.found })
+                      : newClients.length === 0 && shootsToImport > 0
+                        ? t('clients_import.import_button_shoots', { count: shootsToImport })
+                        : newClients.length === 0 && cameFromRows > 0
+                          ? t('clients_import.import_button_came_from', { count: cameFromRows })
+                          : t('clients_import.import_button', { count: newClients.length })}
+                  </Button>
+                )}
+                {!importMutation.isPending && !nothingNew && skipButton}
+              </div>
             </section>
           )}
+          {!built && skipButton}
         </>
       )}
 
       {result && (
         <section className="space-y-3 rounded border border-green-200 bg-green-50 p-4" role="status">
-          <h2 className="text-xl font-semibold">{t('finance.import.done_title')}</h2>
+          <h4 className="text-base font-semibold">{t('finance.import.done_title')}</h4>
           <ul className="space-y-1 text-sm">
             <li>{t('clients_import.done_clients', { count: result.clients })}</li>
             {result.students > 0 && <li>{t('clients_import.done_students', { count: result.students })}</li>}
@@ -708,44 +749,15 @@ export function ClientImport({ part }: { part: ImportPart }) {
           <Link to="/admin/people" className="text-sm font-medium text-primary underline">
             {t('clients_import.see_clients', { noun: labels.contact.plural })}
           </Link>
-          {part.mode === 'tab' && (
+          {/* The rows named above are for the studio to see before the tab folds. */}
+          {(result.notSentRows?.length ?? 0) > 0 && (
             <div>
-              <Button type="button" variant="primary" size="sm" onClick={part.onDone}>
+              <Button type="button" variant="primary" size="sm" onClick={part.onNext}>
                 {t('import_page.next_tab')}
               </Button>
             </div>
           )}
         </section>
-      )}
-
-      {part.mode !== 'tab' && (
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{t('import_page.history_clients')}</h2>
-        {batchesQuery.data && batchesQuery.data.length === 0 && (
-          <p className="text-sm text-gray-600">{t('finance.import.history_empty')}</p>
-        )}
-        {batchesQuery.data && batchesQuery.data.length > 0 && (
-          <ul className="space-y-2 text-sm">
-            {batchesQuery.data.map((b) => (
-              <li key={b.id} className="rounded border p-3">
-                <p className="font-medium" dir="auto">
-                  {b.sheet_name ? `${b.file_name} · ${b.sheet_name}` : b.file_name}
-                </p>
-                <p className="text-gray-600">
-                  {t('clients_import.history_line', {
-                    date: new Date(b.created_at).toLocaleDateString(i18n.language),
-                    clients: b.clients_count,
-                    skipped: b.skipped_count,
-                  })}
-                  {b.students_count > 0 && ` · ${t('clients_import.done_students', { count: b.students_count })}`}
-                  {b.shoots_count > 0 && ` · ${t('clients_import.done_shoots', { count: b.shoots_count })}`}
-                </p>
-                {undoOn && <UndoClientImport batchId={b.id} undoneAt={b.undone_at} />}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
       )}
     </div>
   );

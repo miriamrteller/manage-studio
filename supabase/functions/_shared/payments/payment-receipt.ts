@@ -8,6 +8,7 @@ import {
   type ReceiptRefusal,
 } from "../email-dist/paymentReceipt.js";
 import { getsNoReceipts } from "../no-receipts.ts";
+import { RECEIPT_COMMENT } from "./receipt-emails.ts";
 import { sendPaymentDocumentAdminEmail } from "./send-payment-document-admin-email.ts";
 import { sendPaymentDocumentClientEmail } from "./send-payment-document-client-email.ts";
 
@@ -32,7 +33,11 @@ export const PaymentReceiptRequestSchema = z.discriminatedUnion("action", [
     payment_id: z.string().uuid(),
     email: email.optional(),
     then: z.enum(["email", "later"]).default("later"),
+    /** The comment as the box showed it. Left out: the one saved, else the wording it starts with. */
+    comment: RECEIPT_COMMENT.optional(),
   }),
+  /** Saves the comment typed for its receipt, before it is made; emptied = the wording it starts with. */
+  z.object({ action: z.literal("comment"), payment_id: z.string().uuid(), comment: RECEIPT_COMMENT }),
   /** Send: to the client, to the studio itself ("Email to me"), or both. */
   z.object({
     action: z.literal("send"),
@@ -48,6 +53,8 @@ export const PaymentReceiptRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("files"), payment_ids: z.array(z.string().uuid()).max(2000) }),
   /** The invoicing service didn't answer in time; the studio looked: found or not. */
   z.object({ action: z.literal("resolve_unsure"), payment_id: z.string().uuid(), found: z.boolean() }),
+  /** Receipt settings: "Test email with an old receipt", to the signed-in admin only (receipt-test-email.ts). */
+  z.object({ action: z.literal("test_email") }),
 ]);
 export type PaymentReceiptRequest = z.input<typeof PaymentReceiptRequestSchema>;
 
@@ -94,7 +101,7 @@ interface Person {
   name: string | null;
   email: string | null;
   phone: string | null;
-  /** The studio ticked "No receipts or sign-in for this client". */
+  /** The studio ticked "No receipts sent, and no sign-in, for this client". */
   noReceipts: boolean;
 }
 
@@ -217,7 +224,7 @@ export async function openReceiptLink(
 export async function handleStudioReceiptAction(
   service: SupabaseClient,
   ctx: { tenantId: string; actorId: string },
-  request: Exclude<PaymentReceiptRequest, { action: "open" | "file" | "files" }>,
+  request: Exclude<PaymentReceiptRequest, { action: "open" | "file" | "files" | "test_email" }>,
 ): Promise<ReceiptResult> {
   const { tenantId, actorId } = ctx;
   const payment = await loadPayment(service, tenantId, request.payment_id);
@@ -226,10 +233,22 @@ export async function handleStudioReceiptAction(
   const person = await loadPerson(service, tenantId, payment.person_id);
   const box = receiptBox(payment, { invoicingProvider: invoicing, clientEmail: person?.email });
 
-  // Ticked "No receipts or sign-in": the receipt can be made and opened, never sent.
+  // Ticked "No receipts sent, and no sign-in": the receipt can be made and opened, never sent.
   const wouldSend = (request.action === "send" && request.to_client !== false) || request.action === "whatsapp" ||
     (request.action === "create" && request.then === "email");
   if (person?.noReceipts && wouldSend) return { ok: false, reason: "no_receipts_for_client", box };
+
+  if (request.action === "comment") {
+    // Once the receipt is made (or being made) it says what it says.
+    if (box.state !== "can_create") return { ok: false, reason: "not_possible", box };
+    const { error } = await service
+      .from("payments")
+      .update({ document_comment: request.comment || null })
+      .eq("id", payment.id)
+      .eq("tenant_id", tenantId);
+    if (error) throw error;
+    return { ok: true, box };
+  }
 
   if (request.action === "create") {
     if (box.state !== "can_create") return { ok: false, reason: "not_possible", box };
@@ -243,9 +262,15 @@ export async function handleStudioReceiptAction(
       }
     }
     // The client is emailed now only when asked. The studio's own copy goes as soon as it's made, always.
+    // A payment left for later (receipt_later) is now asked for, so the queue takes it.
     await service
       .from("payments")
-      .update({ document_send_after_issue: emailIt, document_copy_to_studio: true })
+      .update({
+        document_send_after_issue: emailIt,
+        document_copy_to_studio: true,
+        receipt_later: false,
+        ...(request.comment ? { document_comment: request.comment } : {}),
+      })
       .eq("id", payment.id)
       .eq("tenant_id", tenantId);
     // One receipt per payment: a second press finds the first one queued and adds nothing.

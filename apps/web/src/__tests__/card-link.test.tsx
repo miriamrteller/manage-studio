@@ -209,7 +209,7 @@ describe('RecordPaymentModal, monthly', () => {
     expect(screen.getByText('finance.record_payment.monthly_hint')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() =>
-      expect(invoke).toHaveBeenCalledWith('record-payment', { body: { engagement_id: ENGAGEMENT, method: 'cash', note: undefined, amount_minor: 35000 } }),
+      expect(invoke).toHaveBeenCalledWith('record-payment', { body: { engagement_id: ENGAGEMENT, method: 'cash', note: undefined, amount_minor: 35000, request_key: expect.any(String) } }),
     );
     await waitFor(() => expect(onRecorded).toHaveBeenCalled());
   });

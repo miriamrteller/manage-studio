@@ -621,12 +621,16 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
         cash: "cash";
         bank_transfer: "bank_transfer";
         bit: "bit";
+        paypal: "paypal";
     }>>>;
+    payment_method_name: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     paid_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodString;
     external_document_number: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     invoice_url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     document_pdf_path: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    document_sent_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    document_send_after_issue: z.ZodOptional<z.ZodNullable<z.ZodBoolean>>;
     external_document_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     issued_document_kind: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         receipt: "receipt";
@@ -636,6 +640,7 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     invoice_issued_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     allocation_number: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     refunds_payment_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    refund_amount_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     document_queue: z.ZodOptional<z.ZodArray<z.ZodObject<{
         status: z.ZodString;
         document_kind: z.ZodString;
@@ -656,6 +661,8 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     engagement: z.ZodOptional<z.ZodNullable<z.ZodObject<{
         id: z.ZodString;
         status: z.ZodString;
+        booked_starts_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        job_details: z.ZodOptional<z.ZodUnknown>;
     }, z.core.$strip>>>;
 }, z.core.$strip>;
 export type PaymentLogRow = z.infer<typeof PaymentLogRowSchema>;

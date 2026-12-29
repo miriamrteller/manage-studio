@@ -5,11 +5,12 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import { recordMethodBody, type RecordMethod } from '@shared/paymentMethods';
+import { OwnWayOptions } from './OwnWayOptions';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
 import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
-import { receiptEmailsBody, useRecordedPaymentEmails } from '@/features/receipts/receiptEmails';
+import { afterPaymentRecorded, receiptEmailsBody, useRecordedPaymentEmails } from '@/features/receipts/receiptEmails';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
@@ -17,6 +18,7 @@ import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { currencyOf } from '@shared/currency';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { useRecordRequestKey } from '../hooks/useRecordRequestKey';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaidAmountChoice, paidAmountMinor, type PaidMode } from './PaidAmountChoice';
@@ -34,7 +36,7 @@ interface RecordPaymentModalProps {
   defaultAmountMinor?: number | null;
   currency?: string | null;
   /** The way the client said they paid (Bit, bank transfer, cash): the method starts with it. */
-  defaultMethod?: ManualPaymentMethod | null;
+  defaultMethod?: RecordMethod | null;
   /**
    * 'confirm': the client sent a payment screenshot, so the studio confirms it
    * ("Confirm payment") rather than records a new one. Same action.
@@ -108,19 +110,19 @@ export function RecordPaymentModal({
   const amountMinor = fullMinor != null ? paidAmountMinor(paidMode, fullMinor, partText) : parseAmountInput(amountText);
   const methods = useManualPaymentMethods();
   // Until the admin picks, the way the client said they paid (when the studio offers it), else cash.
-  const [pickedMethod, setMethod] = useState<ManualPaymentMethod | null>(null);
-  const method: ManualPaymentMethod =
+  const [pickedMethod, setMethod] = useState<RecordMethod | null>(null);
+  const method: RecordMethod =
     pickedMethod ?? (defaultMethod && methods.includes(defaultMethod) ? defaultMethod : 'cash');
   const confirming = wording === 'confirm' && !monthly;
   const [note, setNote] = useState('');
   const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
-  const emails = useRecordedPaymentEmails({ engagementId });
+  const emails = useRecordedPaymentEmails({ engagementId, paidFor: { description: note } });
   const [message, setMessage] = useState<string | null>(null);
 
   const kept = useKeptTyping({
     key: `record-payment:${engagementId}:${kind}`,
-    values: { amountText, paidMode, partText, method: pickedMethod, note, reference },
+    values: { amountText, paidMode, partText, method: pickedMethod, note, reference, comment: emails.commentTyped },
     restore: (v) => {
       setAmountText(v.amountText);
       setPaidMode(v.paidMode);
@@ -128,29 +130,35 @@ export function RecordPaymentModal({
       setMethod(v.method);
       setNote(v.note);
       setReference(v.reference);
+      emails.setComment(v.comment ?? null);
     },
   });
+
+  // One press of Save records one payment: the same key until the form says something else.
+  const once = useRecordRequestKey({ engagementId, method, note, reference, amountMinor });
 
   const mutation = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.functions.invoke('record-payment', {
         body: {
           engagement_id: engagementId,
-          method,
+          ...recordMethodBody(method),
           note: note || undefined,
           ...referenceBody(method, reference),
           amount_minor: amountMinor ?? undefined,
           // Only an untick is sent: the server's default is to confirm.
           ...(sendConfirmation ? {} : { send_confirmation: false }),
           ...receiptEmailsBody(emails.toSend),
+          request_key: once.key,
         },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error as string);
-      return (data ?? {}) as { period?: string; leftMinor?: number; booking?: boolean };
+      return (data ?? {}) as { paymentId?: string; period?: string; leftMinor?: number; booking?: boolean };
     },
     onSuccess: (data) => {
       kept.done();
+      once.markRecorded();
       const done =
         monthly && data.period
           ? t('finance.record_payment.monthly_success', { month: formatPeriod(data.period, i18n.language) })
@@ -160,6 +168,7 @@ export function RecordPaymentModal({
       const left = partLeftText(t, data, (minor) => formatCurrency(minor, currencyOf(currency), i18n.language), i18n.language);
       const said = left ? `${done} ${left}` : done;
       setMessage(said);
+      afterPaymentRecorded(emails.toSend, data);
       onRecorded(said);
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
@@ -181,12 +190,13 @@ export function RecordPaymentModal({
         <select
           className="mt-1 w-full border border-border rounded px-3 py-2"
           value={method}
-          onChange={(e) => setMethod(e.target.value as ManualPaymentMethod)}
+          onChange={(e) => setMethod(e.target.value as RecordMethod)}
         >
           <option value="cash">{t('finance.record_payment.cash', { defaultValue: 'Cash' })}</option>
           <option value="bank_transfer">{t('finance.record_payment.bank', { defaultValue: 'Bank transfer' })}</option>
           {methods.includes('bit') && <option value="bit">{t('payment_methods.bit')}</option>}
           {methods.includes('paypal') && <option value="paypal">{t('payment_methods.paypal')}</option>}
+          <OwnWayOptions methods={methods} />
         </select>
       </label>
       {method === 'paypal' && <PayPalReferenceField value={reference} onChange={setReference} />}
@@ -233,17 +243,31 @@ export function RecordPaymentModal({
           {message}
         </p>
       )}
-      <Button
-        type="button"
-        variant="primary"
-        disabled={mutation.isPending || amountMinor == null}
-        isLoading={mutation.isPending}
-        onClick={() => mutation.mutate()}
-      >
-        {confirming
-          ? t('finance.record_payment.confirm_submit')
-          : t('finance.record_payment.submit', { defaultValue: 'Record payment' })}
-      </Button>
+      {once.recorded ? (
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            once.recordAnother();
+            emails.setComment(null); // the next payment starts with its own comment, never the last one's
+            setMessage(null);
+          }}
+        >
+          {t('finance.record_payment.record_another')}
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="primary"
+          disabled={once.saving || mutation.isPending || amountMinor == null}
+          isLoading={once.saving || mutation.isPending}
+          onClick={() => once.press(() => mutation.mutateAsync())}
+        >
+          {confirming
+            ? t('finance.record_payment.confirm_submit')
+            : t('finance.record_payment.submit', { defaultValue: 'Record payment' })}
+        </Button>
+      )}
     </div>
   );
 }

@@ -32,7 +32,6 @@ import { engagementDiscountFromRow, hasDiscount, parseDiscountLines, savedEnrolm
 import { parseTermPriceSnapshot } from '@shared/termPricing';
 import { MonthlyPlanSection } from '@/features/finance/components/MonthlyPlanSection';
 import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
-import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
 import { PersonPayments } from '@/features/people/components/PersonPayments';
 import { PersonStatusChip } from '@/features/people/components/PersonStatusChip';
 import { ClientContactLine } from '@/features/people/components/ClientContactLine';
@@ -111,7 +110,7 @@ export function StudentSlideOver({
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
 
-  const { person, family, guardian, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], paymentsLoading = false, paymentsFailed = false, isLoading, error } =
+  const { person, family, guardian, guardianLoading = false, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], paymentsLoading = false, paymentsFailed = false, isLoading, error } =
     useStudentDetail(personId);
   const { bookings, isLoading: bookingsLoading, isError: bookingsFailed } = usePersonBookings(personId, {
     enabled: modes.appointments,
@@ -349,6 +348,12 @@ export function StudentSlideOver({
     );
   };
 
+  // Whose phone and email: a child's parent, else the client's own.
+  const parent = modes.families && guardian && guardian.id !== person?.id ? guardian : null;
+  const clientPhone = parent
+    ? parent.emergency_contact_phone
+    : contactPrefs?.whatsapp_number ?? (guardian && guardian.id === person?.id ? guardian.emergency_contact_phone : null);
+
   const sections: Array<{ id: string; ahead: boolean; filled: boolean; node: ReactNode }> = [];
   if (person && modes.projects) {
     sections.push({
@@ -421,16 +426,20 @@ export function StudentSlideOver({
       id: 'bookings',
       ahead: nextBooking.ahead,
       filled: bookings.length > 0 || bookingsFailed,
-      node: <PersonBookings bookings={bookings} failed={bookingsFailed} />,
+      node: (
+        <PersonBookings
+          bookings={bookings}
+          failed={bookingsFailed}
+          client={{
+            name: person.name,
+            email: resolveGuardianEmail({ person, guardian: guardian ?? undefined }),
+            phone: clientPhone ?? null,
+          }}
+        />
+      ),
     });
   }
   const placed = placeSections(sections);
-
-  // Whose phone and email: a child's parent, else the client's own.
-  const parent = modes.families && guardian && guardian.id !== person?.id ? guardian : null;
-  const clientPhone = parent
-    ? parent.emergency_contact_phone
-    : contactPrefs?.whatsapp_number ?? (guardian && guardian.id === person?.id ? guardian.emergency_contact_phone : null);
 
   return (
     <>
@@ -581,16 +590,10 @@ export function StudentSlideOver({
                       )}
                     </dl>
                   )}
-                  {!isEditingPerson && (
-                    <div className="border-t pt-3">
-                      {/* For a child it is the parent's: theirs is the email, and theirs the sign-in. */}
-                      <NoReceiptsTick
-                        target={{ personId: parent?.id ?? person.id }}
-                        on={(parent ?? person).no_receipts_or_sign_in === true}
-                      />
-                    </div>
+                  {/* For a child it is the parent's, like the email: the family is the client. */}
+                  {cameFromReleased && !isEditingPerson && !guardianLoading && (
+                    <ClientCameFromSection personId={parent?.id ?? person.id} />
                   )}
-                  {cameFromReleased && !isEditingPerson && <ClientCameFromSection personId={personId} />}
                   {ownColumnsReleased && !isEditingPerson && <OwnColumnsSection personId={personId} />}
                   {importUndoReleased && !isEditingPerson && <JoinedRowsSection personId={personId} />}
                 </section>
@@ -633,6 +636,13 @@ export function StudentSlideOver({
               {/* ── The newest payment with its receipt; the rest with one press ── */}
               <PersonPayments
                 client={{ id: person.id, email: person.email ?? null }}
+                // For a child it is the parent's: theirs is the email, and theirs the sign-in. It waits
+                // until it is known whether there is a parent, so nothing lands on the child.
+                noReceipts={
+                  guardianLoading
+                    ? null
+                    : { personId: parent?.id ?? person.id, on: (parent ?? person).no_receipts_or_sign_in === true }
+                }
                 payments={payments}
                 importedIncome={importedIncome}
                 loading={paymentsLoading}
