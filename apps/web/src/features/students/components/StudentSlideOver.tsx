@@ -624,6 +624,7 @@ export function StudentSlideOver({
 
               {/* ── The newest payment with its receipt; the rest with one press ── */}
               <PersonPayments
+                client={{ id: person.id, email: person.email ?? null }}
                 payments={payments}
                 importedIncome={importedIncome}
                 loading={paymentsLoading}

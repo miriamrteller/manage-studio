@@ -61,6 +61,15 @@ export function receiptNotSentIsKnown(payment) {
         return true;
     return !payment.paid_at || studioDate(new Date(payment.paid_at)) >= RECEIPT_SENDS_KNOWN_FROM;
 }
+/**
+ * Pure: whether this studio's invoicing service makes a receipt for money recorded by hand (cash,
+ * bank transfer, Bit), a payment from an imported sheet included. Where it can't, no Make receipt shows.
+ */
+export function receiptForManualPaymentPossible(invoicingProvider) {
+    if (!invoicingProvider)
+        return false;
+    return documentRouteFor({ invoicingProvider, paymentProvider: 'manual', documentKind: 'sale' }).route === 'queue';
+}
 function latestSaleRow(rows) {
     const sale = (rows ?? []).filter((r) => r.document_kind === 'sale');
     return sale.sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;

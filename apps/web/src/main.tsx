@@ -11,12 +11,20 @@ import { supabase } from './lib/supabase'
 import { isDevPickerActive, readDevStudioChoice } from './lib/devStudioPicker'
 import { DevSiteBar, DevStudioPickerPage } from './components/DevStudioPicker'
 import { i18nReady } from './i18n/i18n'
+import { preloadPageAt } from './router'
+import { localStore } from './lib/browserStorage'
+
+// The page stops watching for startup files that didn't load (scripts/startupPreload.ts, reopenScript).
+;(window as Window & { __appStarted?: boolean }).__appStarted = true
 
 initMonitoring()
 installStaleBuildReload()
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element not found')
+
+// The page being opened downloads at the same time as the wording and the sign-in check.
+preloadPageAt(window.location.pathname, localStore.keys().some((key) => /^sb-.+-auth-token$/.test(key)))
 
 // A browser reopened after a long break still holds a valid saved session. Sign it out BEFORE
 // anything is drawn, so no signed-in page flashes up. Normally this returns at once.

@@ -4,7 +4,7 @@
  * Run: pnpm -C apps/web test receipt-email-boxes-server.test.ts
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { makeFakeSupabase } from '../test/fakeSupabase';
 
@@ -18,6 +18,7 @@ import { sendPaymentDocumentAdminEmail } from '../../../../supabase/functions/_s
 import { sendPaymentDocumentClientEmail } from '../../../../supabase/functions/_shared/payments/send-payment-document-client-email.ts';
 import { receiptEmailColumns, rememberReceiptEmails } from '../../../../supabase/functions/_shared/payments/receipt-emails.ts';
 import { standalonePaymentRow, StandalonePaymentSchema } from '../../../../supabase/functions/_shared/payments/record-standalone-payment.ts';
+import { isImportedPayment } from '@shared/importedReceipts';
 import { importedPaymentRow } from '../../../../supabase/functions/_shared/payments/imported-receipt.ts';
 
 const TENANT = '00000000-0000-0000-0000-0000000000aa';
@@ -114,29 +115,51 @@ describe('Send, with the two boxes', () => {
   });
 });
 
+// Bug (29 Dec 2026): receipts made with "Make receipt" (nothing sent to the client) weren't emailed to
+// the studio either. The studio gets its copy of every receipt, whichever way it was made, once.
 describe('a recorded payment, once its receipt is made', () => {
   it.each([
     [{}, [STUDIO, CLIENT]],
     [{ email_client: true, email_studio: true }, [STUDIO, CLIENT]],
     [{ email_client: false, email_studio: true }, [STUDIO]],
-    [{ email_client: true, email_studio: false }, [CLIENT]],
-    [{ email_client: false, email_studio: false }, []],
-    [{ email_client: true, email_studio: false, client_cannot_get_it: true }, []],
+    // email_studio came only from pages opened before the fix: the studio's copy always goes.
+    [{ email_client: true, email_studio: false }, [STUDIO, CLIENT]],
+    [{ email_client: false }, [STUDIO]],
+    [{ email_client: true, client_cannot_get_it: true }, [STUDIO]],
   ])('boxes %o: emailed to %o', async (boxes, expected) => {
     const fake = seed(receiptEmailColumns(boxes));
     await byItself(fake);
     expect(sentTo()).toEqual(expected);
   });
 
-  it('the ticks are remembered; a client who can’t be emailed doesn’t change them', async () => {
+  it('the studio’s copy goes once, also when the missing-documents check looks again', async () => {
+    const fake = seed(receiptEmailColumns({ email_client: false }));
+    await byItself(fake);
+    await byItself(fake);
+    expect(sentTo()).toEqual([STUDIO]);
+    await press(fake, { to_client: true });
+    expect(sentTo()).toEqual([STUDIO, CLIENT]);
+  });
+
+  it('Make receipt: the studio gets its copy, the client nothing until Send', async () => {
+    const fake = seed({ external_document_id: null, external_document_number: null, invoice_url: null, document_send_after_issue: true, document_copy_to_studio: false });
+    expect(await handleStudioReceiptAction(fake.client as never, { tenantId: TENANT, actorId: 'u1' }, PaymentReceiptRequestSchema.parse({ action: 'create', payment_id: PAYMENT }) as never)).toMatchObject({ ok: true });
+    const payment = fake.db.tables.payments[0];
+    expect(payment).toMatchObject({ document_send_after_issue: false, document_copy_to_studio: true });
+    Object.assign(payment, { external_document_id: 'D2', external_document_number: '1043' });
+    await byItself(fake);
+    expect(sentTo()).toEqual([STUDIO]);
+  });
+
+  it('the tick is remembered; a client who can’t be emailed doesn’t change it', async () => {
     const fake = seed();
     const tenant = () => fake.db.tables.tenants[0];
     await rememberReceiptEmails(fake.client as never, TENANT, {});
     expect(tenant()).toMatchObject({ receipt_email_client: true, receipt_email_studio: true });
-    await rememberReceiptEmails(fake.client as never, TENANT, { email_client: true, email_studio: false, client_cannot_get_it: true });
-    expect(tenant()).toMatchObject({ receipt_email_client: true, receipt_email_studio: false });
+    await rememberReceiptEmails(fake.client as never, TENANT, { email_client: true, client_cannot_get_it: true });
+    expect(tenant()).toMatchObject({ receipt_email_client: true, receipt_email_studio: true });
     await rememberReceiptEmails(fake.client as never, TENANT, { email_client: false, email_studio: false });
-    expect(tenant()).toMatchObject({ receipt_email_client: false, receipt_email_studio: false });
+    expect(tenant()).toMatchObject({ receipt_email_client: false, receipt_email_studio: true });
   });
 
   it('a standalone payment is saved with them', () => {
@@ -148,12 +171,36 @@ describe('a recorded payment, once its receipt is made', () => {
     expect(row).toMatchObject({ document_send_after_issue: false, document_copy_to_studio: true });
   });
 
-  it('an imported payment’s receipt is made with nothing sent, to the studio too', () => {
+  it('an imported payment’s receipt is made with nothing sent to the client, and the studio gets its copy', () => {
     const row = importedPaymentRow({
-      tenantId: TENANT, personId: 'person-1', accountId: null, name: 'Dana', method: 'cash', currency: 'ILS', actorUserId: 'u1', sendAfterIssue: false,
+      tenantId: TENANT, personId: 'person-1', accountId: null, name: 'Dana', method: 'cash', currency: 'ILS', actorUserId: 'u1',
       row: { id: 'r1', income_date: '2026-03-04', amount_minor: 100, job_name: null } as never,
     });
-    expect(row).toMatchObject({ document_send_after_issue: false, document_copy_to_studio: false });
+    expect(row).toMatchObject({ document_send_after_issue: false, document_copy_to_studio: true });
+  });
+
+  it('an imported payment’s receipt never reaches the client on its own, only by the studio’s Send', async () => {
+    const row = importedPaymentRow({
+      tenantId: TENANT, personId: 'person-1', accountId: null, name: 'Dana', method: 'cash', currency: 'ILS', actorUserId: 'u1',
+      row: { id: 'r1', income_date: '2026-03-04', amount_minor: 100, job_name: null } as never,
+    });
+    expect(isImportedPayment(row)).toBe(true);
+    const fake = seed(row);
+    // As the receipt is made, and every later look by the missing-documents check.
+    for (let i = 0; i < 3; i += 1) await byItself(fake);
+    expect(sentTo()).toEqual([STUDIO]);
+    await press(fake, { to_client: true });
+    expect(sentTo()).toEqual([STUDIO, CLIENT]);
+    // Sending it doesn't touch what new payments start with.
+    expect(fake.db.tables.tenants[0]).toMatchObject({ receipt_email_client: true });
+  });
+
+  it('no way of making a receipt switches the studio’s copy off', () => {
+    const dir = resolve(__dirname, '../../../../supabase/functions');
+    const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.includes('email-dist') && !f.includes('__tests__'));
+    const setsIt = files.flatMap((f) => [...readFileSync(resolve(dir, f), 'utf8').matchAll(/document_copy_to_studio:\s*([^,}\n;]+)/g)].map((m) => `${f}: ${m[1].trim()}`));
+    expect(setsIt.length).toBeGreaterThan(2);
+    expect(setsIt.filter((x) => !/: (true|boolean)$/.test(x))).toEqual([]);
   });
 
   it('every way a payment is recorded by hand saves the ticks and remembers them', () => {

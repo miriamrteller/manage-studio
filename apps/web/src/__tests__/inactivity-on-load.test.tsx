@@ -26,6 +26,7 @@ vi.mock('@/lib/inactivity/signOutForInactivity', () => ({
 import { enforceInactivityOnLoad } from '@/lib/inactivity/enforceOnLoad';
 import { LAST_ACTIVITY_KEY, readLastActivity } from '@/lib/inactivity/activityStore';
 import { INACTIVITY_LIMIT_MS, pageNeedsSignIn } from '@/lib/inactivity/config';
+import { GOOGLE_CALENDAR_CALLBACK_PATH, OAUTH_CALLBACK_PATHS } from '@shared/appPaths';
 
 const replaceState = vi.fn();
 const realLocation = window.location;
@@ -154,6 +155,40 @@ describe('gallery email bug: an emailed link opens even after a long break', () 
 
   it('the platform owner notice page is not mistaken for a platform page', () => {
     expect(pageNeedsSignIn('/platform-owner')).toBe(false);
+  });
+});
+
+/**
+ * Google Calendar connect bug (29 Dec 2026): Google always returns to the one callback on
+ * app.<root>. The admin's browser still held an old session there, so the load check signed it
+ * out and swapped the callback for the sign-in page. The code and state were thrown away and
+ * the studio stayed "Not connected". A provider's return page must stay, signed out, and pass
+ * the code on to the studio's own address.
+ */
+describe('Google Calendar connect bug: an OAuth return page is never swapped for sign-in', () => {
+  const at = (pathname: string) =>
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...realLocation, pathname, replace: replaceState },
+    });
+
+  it.each([...OAUTH_CALLBACK_PATHS, `${GOOGLE_CALENDAR_CALLBACK_PATH}/`])(
+    '%s: signs the stale session out but stays on the page',
+    async (pathname) => {
+      at(pathname);
+      localStorage.setItem(LAST_ACTIVITY_KEY, String(NOW - 20 * HOUR));
+      expect(await enforceInactivityOnLoad(NOW)).toBe(false);
+      expect(h.order).toEqual(['signed-out']);
+      expect(replaceState).not.toHaveBeenCalled();
+    },
+  );
+
+  it('covers both providers, and other set-up pages still need sign-in', () => {
+    expect(OAUTH_CALLBACK_PATHS).toEqual(
+      expect.arrayContaining(['/admin/setup/integrations/google/callback', '/admin/setup/integrations/smugmug/callback']),
+    );
+    expect(pageNeedsSignIn('/admin/setup/integrations/google')).toBe(true);
+    expect(pageNeedsSignIn('/admin/bookings/diary/settings')).toBe(true);
   });
 });
 
