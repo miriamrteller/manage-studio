@@ -60,7 +60,7 @@ describe('the built page', () => {
       files,
       'https://p.supabase.co/',
     );
-    expect(html.indexOf('bundles.he-2.js')).toBeLessThan(html.indexOf('stylesheet'));
+    expect(html.indexOf('bundles.he-2.js')).toBeLessThan(html.indexOf('<link rel="stylesheet"'));
     expect(html).toContain('<link rel="preconnect" href="https://p.supabase.co" crossorigin>');
     expect(html).toContain(`<script>${STUDIO_LANGUAGE_SCRIPT}</script>\n  </body>`);
   });
