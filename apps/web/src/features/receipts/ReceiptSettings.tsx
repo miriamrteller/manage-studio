@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { RECEIPT_COMMENT_PARTS, receiptComment, type ReceiptCommentPart } from '@shared/receiptComment';
 import { receiptLanguage } from '@shared/receiptLanguage';
+import { useLanguagesLoaded } from '@/i18n/useLanguagesLoaded';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { useSavedUndo } from '@/components/ui/saved-undo';
 import { Button } from '@/components/ui/button';
@@ -164,6 +165,8 @@ function CommentParts({ parts, busy, onChange }: { parts: ReceiptCommentPart[]; 
   const tenant = useTenant();
   // In the language this studio's receipts are made in, with made-up details.
   const language = receiptLanguage(tenant);
+  // Often another language than the screen's: its words load on their own.
+  const wordsLoaded = useLanguagesLoaded([language]);
   const made = (key: string) => t(`finance.receipt_settings.example_details.${key}`, { lng: language });
   const example = receiptComment(
     { title: made('title'), label: made('label'), location: made('location'), quoteNotes: made('quote_notes'), shootDate: '2026-07-12', paidOn: '2026-07-03' },
@@ -188,7 +191,7 @@ function CommentParts({ parts, busy, onChange }: { parts: ReceiptCommentPart[]; 
       </div>
       <p className="text-sm" data-testid="receipt-comment-example">
         <span className="text-gray-600">{t('finance.receipt_settings.example')}</span>{' '}
-        <bdi>{example || t('finance.receipt_settings.example_blank')}</bdi>
+        {wordsLoaded && <bdi>{example || t('finance.receipt_settings.example_blank')}</bdi>}
       </p>
       <p className="text-xs text-gray-600">{t('finance.receipt_settings.comment_never')}</p>
     </fieldset>
