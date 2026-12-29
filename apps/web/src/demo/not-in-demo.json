@@ -61,7 +61,6 @@
     "to_add": [
       "add_health_fund_visit",
       "add_job_photo_shop_photos",
-      "admin_enrolment_lookup_email",
       "apply_client_discount_now",
       "book_class_with_card",
       "cancel_class_card_booking",
@@ -123,10 +122,7 @@
       "remember_client_names",
       "replace_import_sheet",
       "save_import_sheet",
-      "save_imported_income_email",
-      "save_imported_income_method",
       "separate_client_import_join",
-      "set_imported_income_client",
       "undo_client_import",
       "undo_finance_import"
     ]
@@ -172,8 +168,6 @@
       "studio-shop-checkout",
       "studio-shop-order"
     ],
-    "files_and_imports": [
-      "send-imported-receipts"
-    ]
+    "files_and_imports": []
   }
 }

@@ -8,6 +8,7 @@ import { ShowMore } from '@/components/ui/show-more';
 import { useTenant } from '@/hooks/useTenant';
 import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
+import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
 import { ImportedPaymentReceipt } from '@/features/finance-admin/import/ImportedPaymentReceipt';
 import type { StudentImportedIncome, StudentPayment } from '@/features/students/hooks/useStudentDetail';
 import { newestPaymentFirst, type PaidRow } from '../lib/newestPayment';
@@ -26,6 +27,7 @@ type Row = PaidRow & { key: string } & (
  */
 export function PersonPayments({
   client,
+  noReceipts,
   payments,
   importedIncome,
   loading,
@@ -33,6 +35,8 @@ export function PersonPayments({
   onRefunded,
 }: {
   client: { id: string; email: string | null };
+  /** Whose "No receipts sent, and no sign-in" tick it is, and whether it is on. Null until that is known. */
+  noReceipts: { personId: string; on: boolean } | null;
   payments: StudentPayment[];
   importedIncome: StudentImportedIncome[];
   loading: boolean;
@@ -55,9 +59,7 @@ export function PersonPayments({
       paidIn: payment.charge_type !== 'refund' && PAID_IN.has(payment.status),
       payment,
     })),
-    ...importedIncome
-      .filter((r) => !r.payment_id || !shownAsPayment.has(r.payment_id))
-      .map((imported) => ({ key: `i:${imported.id}`, date: imported.income_date, paidIn: true, imported })),
+    ...importedIncome.filter((r) => !r.payment_id || !shownAsPayment.has(r.payment_id)).map((imported) => ({ key: `i:${imported.id}`, date: imported.income_date, paidIn: true, imported })),
   ]);
 
   const line = (amount: string, status: string, about: Array<string | null | undefined>, below?: ReactNode, paid = false) => (
@@ -153,6 +155,8 @@ export function PersonPayments({
           )}
         </div>
       )}
+      {/* Who gets them is chosen where they are made and sent (owner, 29 Dec 2026). */}
+      {noReceipts && <NoReceiptsTick target={{ personId: noReceipts.personId }} on={noReceipts.on} />}
     </section>
   );
 }

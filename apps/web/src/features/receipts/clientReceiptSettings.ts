@@ -4,7 +4,7 @@ import type { TFunction } from 'i18next';
 
 /**
  * What the studio sets for a client's receipts (owner, 29 Dec 2026): their email, saved as it is
- * typed, and "No receipts or sign-in for this client". Saving either never sends anything.
+ * typed, and "No receipts sent, and no sign-in, for this client". Saving either never sends anything.
  */
 export const ClientReceiptSettings = {
   /** The tick, on the client or (not joined to one yet) on every imported payment from that payer. */

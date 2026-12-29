@@ -6,6 +6,7 @@
 // Content-Security-Policy that runs only our own script, so a post can never
 // run code on opalswift.com.
 import { Marked } from "marked";
+import { markdownEmailLinks } from "../../../packages/shared/src/markdownEmailLinks.ts";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -107,7 +108,7 @@ export function chartBlock(text, lang) {
 export function renderArticle(markdown, { lang = "he", title = "" } = {}) {
   const used = new Set();
   const h2s = [];
-  const md = new Marked({ gfm: true, async: false });
+  const md = new Marked({ gfm: true, async: false }, markdownEmailLinks);
   md.use({
     renderer: {
       heading({ tokens, depth }) {

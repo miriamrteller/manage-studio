@@ -22,6 +22,8 @@ import type {
   SharedAgeAlertProps,
 } from './select-student/types';
 import { ADULT_AGE, ageAt } from '@shared/age';
+import { NO_CAME_FROM } from '@/features/client-sources/cameFromValue';
+import type { CameFromValue } from '@/features/client-sources/cameFromValue';
 
 interface StepSelectStudentProps {
   mode: EnrolmentMode;
@@ -55,6 +57,7 @@ interface StepSelectStudentProps {
     email?: string;
     phone?: string;
     date_of_birth?: string;
+    came_from?: CameFromValue;
   }) => Promise<void>;
   onCreateMinorWithGuardian: (fields: {
     student_name: string;
@@ -62,6 +65,7 @@ interface StepSelectStudentProps {
     guardian_name: string;
     guardian_email?: string;
     guardian_phone?: string;
+    came_from?: CameFromValue;
     existing_account_id?: string;
   }) => Promise<void>;
   onCancel?: () => void;
@@ -144,6 +148,7 @@ export function StepSelectStudent({
       guardianName: fields.guardianName === filledIn.name ? '' : fields.guardianName,
       guardianEmail: guardianEmail === filledIn.email ? '' : guardianEmail,
       guardianPhone: fields.guardianPhone === filledIn.phone ? '' : fields.guardianPhone,
+      cameFrom: fields.cameFrom,
     },
     restore: (v) => {
       fields.setStudentName(v.studentName);
@@ -155,6 +160,7 @@ export function StepSelectStudent({
       fields.setGuardianName(v.guardianName || filledIn.name);
       fields.setGuardianEmail(v.guardianEmail || filledIn.email);
       fields.setGuardianPhone(v.guardianPhone || filledIn.phone);
+      fields.setCameFrom(v.cameFrom ?? NO_CAME_FROM);
     },
     // The studio is signed in; a client may be on a shared device.
     thisVisitOnly: mode !== 'admin',

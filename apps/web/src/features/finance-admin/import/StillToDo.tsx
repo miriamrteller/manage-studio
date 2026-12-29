@@ -6,7 +6,9 @@ import { majorToMinor } from '@shared/money';
 import { currencyOf } from '@shared/currency';
 import { studioDate } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
+import { FoldLine, StatePill } from '@/components/ui/fold';
 import { useTenant } from '@/hooks/useTenant';
+import { useFold } from '@/hooks/useFold';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { friendlyError } from '@/lib/userError';
@@ -83,6 +85,8 @@ export function StillToDo() {
     restore: setDrafts,
     ready: rowsQuery.isSuccess,
   });
+  // One line until it is wanted; open when something typed earlier is still waiting to be saved.
+  const [open, setOpen] = useFold('import.still-to-do', kept.shown);
   const forget = (ids: string[]) =>
     setDrafts((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !ids.includes(id))));
 
@@ -151,10 +155,13 @@ export function StillToDo() {
   const error = saveMutation.error ?? leaveOutMutation.error;
 
   return (
-    <section className="space-y-3" aria-labelledby="still-to-do-title">
-      <h2 id="still-to-do-title" className="text-xl font-semibold">
-        {t('finance.import.waiting.title', { count: rows.length })}
-      </h2>
+    <FoldLine
+      titleId="still-to-do-title"
+      title={t('finance.import.waiting.title')}
+      aside={<StatePill tone="attention">{t('finance.import.waiting.rows_need', { count: rows.length })}</StatePill>}
+      open={open}
+      onToggle={setOpen}
+    >
       <p className="text-sm text-gray-600">{t('finance.import.waiting.intro')}</p>
       <KeptTyping kept={kept} />
       <ul className="flex flex-wrap gap-2 text-sm">
@@ -277,7 +284,7 @@ export function StillToDo() {
           );
         })}
       </ul>
-    </section>
+    </FoldLine>
   );
 }
 

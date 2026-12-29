@@ -187,7 +187,7 @@ export const RELEASES: readonly Release[] = [
   // Undo a client import, and "Separate them again" for a sheet row that joined a client the
   // studio had (owner, 24 Dec 2026, Magic import plan). Nothing studios rely on changes.
   { id: 'client_import_undo', liveOn: '2026-12-27' },
-  // To do on Finance > Payments (owner yes, 28 Dec 2026): Needs a receipt and Needs recording tabs,
+  // To do on Finance > Payments (owner yes, 28 Dec 2026): Receipts and Needs recording tabs,
   // Send all for receipts that are ready, and a line on Finance that opens them. Nothing studios
   // rely on changes: All payments is the page as it was, and every other box and button stays.
   // For every studio at once (owner, 29 Dec 2026: "build for everyone").
@@ -211,6 +211,10 @@ export const RELEASES: readonly Release[] = [
   // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
   // Studios are told: sending now takes one more press.
   { id: 'receipts_made_then_sent', liveOn: '2026-12-29', gated: false, needsAction: true },
+  // Receipts (owner, 29 Dec 2026: "prefilled editable", "build for everyone"): one tab for every
+  // receipt, the comment to check or change before it is made, and "Email me every receipt" in
+  // Finance. For every studio at once.
+  { id: 'receipts_tab', liveOn: '2026-12-29', gated: false },
   // Forms keep what was typed until it is saved (owner yes, 29 Dec 2026), on the same device. For
   // every studio at once: it changes nothing they do.
   { id: 'typing_kept', liveOn: '2026-12-29', gated: false },
@@ -218,6 +222,10 @@ export const RELEASES: readonly Release[] = [
   // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
   // as it worked before, and stay as the studio leaves them.
   { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+  // The Import page folds (owner yes, 29 Dec 2026): every tab of a sheet is one line, a finished one
+  // folds and the next opens, and a tab of totals starts left out. For every studio at once; nothing
+  // moves to another page, so studios have nothing to do.
+  { id: 'import_folds', liveOn: '2026-12-29', gated: false },
   // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
   // everyone"): a first and last bookable day, a video call link, a question when booking, names
   // per language, letting an unpaid time go, free codes, codes for one email, and money back when

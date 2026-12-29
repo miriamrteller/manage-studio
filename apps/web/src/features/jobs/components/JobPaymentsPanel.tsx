@@ -171,7 +171,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
         onMarkPaid={(id, method, note, sendConfirmation, amountMinor, reference, emails) =>
           recordManualPayment.mutateAsync({ id, method, note, sendConfirmation, amountMinor, reference, emails })
         }
-        onRefund={(paymentId, reason, amountMinor) => recordManualRefund.mutateAsync({ paymentId, reason, amountMinor })}
+        onRefund={(paymentId, reason, amountMinor, requestKey) => recordManualRefund.mutateAsync({ paymentId, reason, amountMinor, requestKey })}
         onRecordNew={recordNewPayment}
       />
     </Card>

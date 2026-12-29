@@ -4,6 +4,7 @@ import { ENGAGEMENT_STATUSES } from './enrolmentStatuses.js';
 import { DEFAULT_CURRENCY } from './currency.js';
 import { PERSON_STATUSES } from './personStatus.js';
 import { FINANCE_PERIOD_KEYS } from './financePeriods.js';
+import { PAYMENT_METHODS } from './paymentMethods.js';
 
 /**
  * Zod schemas for type-safe validation
@@ -157,7 +158,7 @@ export const PersonSchema = z.object({
   waiver_version: z.string().nullable().optional(),
   created_at: TimestampSchema,
   updated_at: TimestampSchema.optional(),
-  /** "No receipts or sign-in for this client" (set_client_no_receipts). */
+  /** "No receipts sent, and no sign-in, for this client" (set_client_no_receipts). */
   no_receipts_or_sign_in: z.boolean().optional(),
   /** Computed client-side from date_of_birth; not a DB column */
   is_minor: z.boolean().optional(),
@@ -668,7 +669,7 @@ export const PaymentLogRowSchema = z.object({
   ]),
   charge_type: z.enum(['initial', 'renewal', 'setup', 'adjustment', 'refund']),
   provider: z.string(),
-  payment_method: z.enum(['card', 'cash', 'bank_transfer', 'bit', 'other']).nullable().optional(),
+  payment_method: z.enum(PAYMENT_METHODS).nullable().optional(),
   paid_at: TimestampSchema.nullable().optional(),
   created_at: TimestampSchema,
   external_document_number: z.string().nullable().optional(),

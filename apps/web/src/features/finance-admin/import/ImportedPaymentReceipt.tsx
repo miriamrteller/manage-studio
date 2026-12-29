@@ -5,6 +5,8 @@ import { MANUAL_PAYMENT_METHODS, type ManualPaymentMethod } from '@shared/paymen
 import { receiptForManualPaymentPossible, receiptNeedsClientEmail } from '@shared/paymentReceipt';
 import { Button } from '@/components/ui/button';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
+import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
+import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
@@ -15,6 +17,7 @@ import { ImportedReceiptsService, importedRowMethod, rowState } from './imported
 /** What the client's page knows of a payment from the studio's own sheet. */
 export interface ImportedPaymentFacts {
   id: string;
+  income_date: string;
   amount_minor: number;
   payment_method: string | null;
   studio_method?: string | null;
@@ -22,6 +25,9 @@ export interface ImportedPaymentFacts {
   receipt_book: string | null;
   receipt_number: string | null;
   payment_id: string | null;
+  description?: string | null;
+  extra?: unknown;
+  receipt_comment?: string | null;
 }
 
 /**
@@ -43,6 +49,9 @@ export function ImportedPaymentReceipt({
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const [email, setEmail] = useState<EmailFieldState | null>(null);
+  const [comment, setComment] = useState<CommentFieldState | null>(null);
+  const { startWith } = useReceiptCommentStart();
+  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
   const [askedEmail, setAskedEmail] = useState(false);
   const method = importedRowMethod(row);
   const provider = t(`settings.provider_names.${tenant?.invoicing_provider ?? 'none'}`, { defaultValue: '' });
@@ -58,6 +67,7 @@ export function ImportedPaymentReceipt({
         queryKeys.studentDetailPayments(),
         queryKeys.studentDetailImportedIncome(),
         queryKeys.paymentsTodoReceipts(),
+        queryKeys.paymentsWithReceipt(),
         queryKeys.paymentsLog(),
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     );
@@ -72,7 +82,10 @@ export function ImportedPaymentReceipt({
     mutationFn: async () => {
       // An email still being typed is saved first; one that can't be saved says why under its field.
       if (email && !(await email.save())) return null;
-      const [result] = await ImportedReceiptsService.make([{ income_id: row.id }]);
+      await comment?.save();
+      const [result] = await ImportedReceiptsService.make([
+        { income_id: row.id, comment: comment?.text ?? (row.receipt_comment || startComment) },
+      ]);
       return result ?? null;
     },
     onSettled: refresh,
@@ -103,6 +116,18 @@ export function ImportedPaymentReceipt({
 
   return (
     <div className="mt-1 space-y-2 text-sm" data-testid="imported-payment-receipt">
+      <SavedCommentField
+        stored={row.receipt_comment}
+        start={startComment}
+        draftKey={`imported-comment:${tenant?.id ?? ''}:${row.id}`}
+        disabled={busy}
+        onSave={async (value) => {
+          await ImportedReceiptsService.saveComment(row.id, value);
+          await queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
+          await queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailImportedIncome() });
+        }}
+        onState={setComment}
+      />
       <div className="flex flex-wrap items-end gap-2">
         {(needsEmail || askedEmail) && (
           <div className="min-w-[14rem] flex-1">

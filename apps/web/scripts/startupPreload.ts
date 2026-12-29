@@ -79,3 +79,26 @@ export function startupPreload(databaseUrl: () => string | undefined) {
     },
   };
 }
+
+/** The example studios' copy of reopenScript. The name never changes, so every release has it. */
+export const REOPEN_FILE = 'reopen.js';
+
+/**
+ * The website's example studios (VITE_DEMO_MODE) open themselves again like the app does. Theirs is
+ * a file: the website lets them run only their own files, nothing written in the page
+ * (apps/marketing/public/_headers).
+ */
+export function reopenFile() {
+  return {
+    name: 'reopen-file',
+    generateBundle(this: { emitFile: (file: { type: 'asset'; fileName: string; source: string }) => string }) {
+      this.emitFile({ type: 'asset', fileName: REOPEN_FILE, source: reopenScript() });
+    },
+    transformIndexHtml: {
+      order: 'post' as const,
+      // Before the first script or stylesheet, so it is watching when they load.
+      handler: (html: string, ctx: { bundle?: unknown }) =>
+        ctx.bundle ? html.replace(/<meta name="viewport"[^>]*>/, (tag) => `${tag}\n    <script src="./${REOPEN_FILE}"></script>`) : html,
+    },
+  };
+}
