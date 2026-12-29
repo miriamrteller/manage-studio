@@ -68,8 +68,8 @@ export function useJobPaymentRequests(engagementId: string | undefined) {
   });
 
   const recordManualRefund = useMutation({
-    mutationFn: (params: { paymentId: string; reason?: string; amountMinor?: number }) =>
-      JobPaymentService.recordManualRefund(params.paymentId, params.reason, params.amountMinor),
+    mutationFn: (params: { paymentId: string; reason?: string; amountMinor?: number; requestKey?: string }) =>
+      JobPaymentService.recordManualRefund(params.paymentId, params.reason, params.amountMinor, params.requestKey),
     onSuccess: invalidate,
   });
 

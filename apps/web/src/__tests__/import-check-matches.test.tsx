@@ -59,6 +59,7 @@ function wrap(ui: ReactNode) {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   h.setClient.mockReset();
 });
 
@@ -84,6 +85,8 @@ describe('the check list', () => {
   it('shows each payer once with the whole rows, and confirms the ticked ones in one press', async () => {
     h.rows = [pay('a', 'Sam Alder', 'c1', [{ label: 'Class', value: 'Tuesday' }]), pay('b', 'Sam Alder', 'c1'), pay('c', 'Ron Pemberly', 'c2')];
     render(wrap(<CheckMatches />));
+    // One line until it is wanted (owner, 29 Dec 2026).
+    fireEvent.click(await screen.findByText('import_matches.title'));
     await waitFor(() => expect(screen.getAllByRole('checkbox')).toHaveLength(2));
     // The sheet's own column and where the row came from are shown.
     expect(screen.getByText('Tuesday')).toBeTruthy();
@@ -99,6 +102,8 @@ describe('the check list', () => {
   it('"Not them" leaves the payer unlinked for good', async () => {
     h.rows = [pay('c', 'Ron Pemberly', 'c2')];
     render(wrap(<CheckMatches />));
+    // One line until it is wanted (owner, 29 Dec 2026).
+    fireEvent.click(await screen.findByText('import_matches.title'));
     await waitFor(() => expect(screen.getByText('import_matches.not_them')).toBeTruthy());
     fireEvent.click(screen.getByText('import_matches.not_them'));
     await waitFor(() => expect(h.setClient).toHaveBeenCalledWith('c', null));

@@ -28,6 +28,7 @@ comes back, and names the file and line.
 | What | Home |
 | --- | --- |
 | Formatting money | `formatCurrency` in `packages/shared/src/format.ts` |
+| Email addresses in Markdown (legal pages, blog, lawyer pack) | `markdownEmailLinks` in `packages/shared/src/markdownEmailLinks.ts`, given to every `new Marked(…)` |
 | App language to locale | `localeFor` in `packages/shared/src/format.ts`, which reads each language's locale from `packages/shared/src/i18n/languages.ts` |
 | Minor and major units, amount boxes, provider amounts | `packages/shared/src/money.ts` |
 | What an enrolment is charged (discounts, first payment, each month) | `packages/shared/src/classCharge.ts` |

@@ -621,6 +621,7 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
         cash: "cash";
         bank_transfer: "bank_transfer";
         bit: "bit";
+        paypal: "paypal";
     }>>>;
     paid_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodString;

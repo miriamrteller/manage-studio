@@ -6,9 +6,10 @@ import { followUpState } from '../lib/followUp';
 import { lastCameFromKey, lastLeadChannel, rememberCameFromKey, rememberLeadChannel, tomorrowLocal } from '../lib/leadFormDefaults';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useClientSources } from '@/features/client-sources/useClientSources';
-import { CameFromFields, type CameFromValue } from '@/features/client-sources/CameFromFields';
+import { CameFromFields } from '@/features/client-sources/CameFromFields';
+import type { CameFromValue } from '@/features/client-sources/cameFromValue';
 import { LeadSourceCounts } from '@/features/client-sources/LeadSourceCounts';
-import { cameFromFromKey, cameFromKey, leadCameFrom, leadColumnsFor } from '@shared/clientSources';
+import { cameFromFromKey, cameFromKey, leadCameFrom } from '@shared/clientSources';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useNamedForms } from '../hooks/useNamedForms';
 import { answerText, FEATURES, leadInterestText } from '@shared/index';
@@ -216,6 +217,7 @@ export function LeadsList() {
     error,
     createLead,
     isCreating,
+    createError,
     updateStage,
     isUpdatingStage,
     enrolmentsById,
@@ -383,21 +385,16 @@ export function LeadsList() {
         name,
         email: email || null,
         phone: phone || null,
-        ...(cameFromOn
-          ? {
-              ...leadColumnsFor(cameFrom.cameFrom),
-              referred_by_person_id: cameFrom.sentBy.person_id,
-              referred_by_name: cameFrom.sentBy.name,
-            }
-          : { channel }),
+        channel,
+        ...(cameFromOn ? { cameFrom } : {}),
         interest: interest || null,
         note: note || null,
         next_follow_up_at: followUp || null,
       },
       {
-        onSuccess: () => {
+        onSuccess: (lead) => {
           if (cameFromOn) {
-            const key = cameFromKey(cameFrom.cameFrom);
+            const key = cameFromKey(leadCameFrom(lead));
             if (key) rememberCameFromKey(key);
           } else {
             rememberLeadChannel(channel);
@@ -536,6 +533,11 @@ export function LeadsList() {
               onChange={(e) => setNote(e.target.value)}
             />
           </div>
+          {createError && (
+            <p role="alert" className="text-sm text-destructive">
+              {friendlyError(createError, t)}
+            </p>
+          )}
           <Button type="submit" variant="primary" disabled={isCreating}>
             {t('pages.crm.leads.save')}
           </Button>

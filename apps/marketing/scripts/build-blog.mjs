@@ -39,7 +39,8 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, copyFileSync, appendFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { marked } from "marked";
+import { Marked } from "marked";
+import { markdownEmailLinks } from "../../../packages/shared/src/markdownEmailLinks.ts";
 import { AUTHORS } from "../blog/authors.mjs";
 import { SITE } from "./seo-source.mjs";
 
@@ -48,6 +49,7 @@ export const BLOG = resolve(here, "../blog");
 export const PUBLIC = resolve(here, "../public");
 const LANGS = ["he", "en"];
 const CONTACT = "hello@opalswift.com";
+const marked = new Marked({ gfm: true, async: false }, markdownEmailLinks);
 
 // Prices are not on the site until launch (owner, 23 Dec 2026). Set to true in
 // the launch release, together with the site's price pages.
@@ -338,7 +340,7 @@ function articlePage(lang, p, related = []) {
     `<meta name="twitter:card" content="summary_large_image"/>`,
     ...[ld, crumbs].map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`), "",
   ].join("\n");
-  const html = marked.parse(body, { gfm: true, async: false })
+  const html = marked.parse(body)
     .replace(/<a href="(https:\/\/[^"]+)"/g, '<a href="$1" rel="noopener"')
     .replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, "</table></div>");
   return shell({

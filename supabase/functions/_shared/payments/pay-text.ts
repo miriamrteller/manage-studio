@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { studioPayText, type StudioPayText } from "../email-dist/payText.js";
+import { PAY_WAYS_COLUMNS } from "../email-dist/paymentMethods.js";
 import { isReleaseIdFor } from "../email-dist/releases.js";
 import { studioDate } from "../email-dist/studioTime.js";
 import { isEarlyTenant } from "../ideas/flow.ts";
@@ -27,7 +28,7 @@ export async function studioPayTextFor(
   }
   const { data: ways } = await service
     .from("tenant_pay_ways")
-    .select("accepts_bit, bit_phone, accepts_bank, bank_details, accepts_cash, cash_instructions, accepts_cheque, cheque_instructions")
+    .select(PAY_WAYS_COLUMNS)
     .eq("tenant_id", tenantId)
     .maybeSingle();
   return studioPayText({ ownWords, choice: tenant.offline_instructions_choice as string | null, ways });

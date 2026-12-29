@@ -2,6 +2,8 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { z } from "npm:zod@4.6.7";
 import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../email-dist/paymentMethods.js";
 import { currencyOf } from "../email-dist/currency.js";
+import { LEAD_CHANNELS } from "../email-dist/leadChannels.js";
+import { SENT_BY_NAME_MAX } from "../email-dist/clientSources.js";
 import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns, type ReceiptEmailsInput } from "./receipt-emails.ts";
 import { isRequestKeyClash, REQUEST_KEY_SHAPE, requestKeyColumn } from "./record-request-key.ts";
 
@@ -20,6 +22,15 @@ export const StandalonePaymentSchema = z
       .object({
         name: z.string().trim().min(1).max(200),
         email: z.string().trim().toLowerCase().email().optional(),
+        /** Where they came from and who sent them: the client's own columns (clientColumnsFor). */
+        came_from: z
+          .object({
+            came_from_channel: z.enum(LEAD_CHANNELS).nullable(),
+            came_from_source_id: z.string().guid().nullable(),
+            referred_by_person_id: z.string().guid().nullable(),
+            referred_by_name: z.string().max(SENT_BY_NAME_MAX).nullable(),
+          })
+          .optional(),
       })
       .optional(),
     offering_id: z.string().guid().optional(),
@@ -116,9 +127,40 @@ export async function recordStandalonePayment(
     if (!person || person.tenant_id !== tenantId) return { ok: false, status: 404, error: "Client not found" };
     accountId = (person.account_id as string | null) ?? null;
   } else if (body.new_person) {
+    // Typed as new, but the email is already a client's (one per studio): the payment is theirs.
+    const { data: known, error: knownError } = body.new_person.email
+      ? await service
+        .from("people")
+        .select("id, account_id")
+        .eq("tenant_id", tenantId)
+        .ilike("email", body.new_person.email.replace(/[\\%_]/g, "\\$&"))
+        .limit(1)
+        .maybeSingle()
+      : { data: null, error: null };
+    if (knownError) return { ok: false, status: 500, error: knownError.message };
+    if (known) {
+      personId = known.id as string;
+      accountId = (known.account_id as string | null) ?? null;
+      if (body.new_person.came_from) {
+        // Only what is still empty on their page. First: if it can't be saved, nothing is recorded.
+        const { error: fillError } = await service.rpc("client_came_from_fill", {
+          p_tenant_id: tenantId,
+          p_person_id: personId,
+          p_came_from: body.new_person.came_from,
+        });
+        if (fillError) return { ok: false, status: 500, error: fillError.message };
+      }
+    }
+  }
+  if (!personId && body.new_person) {
     const { data: created, error } = await service
       .from("people")
-      .insert({ tenant_id: tenantId, name: body.new_person.name, email: body.new_person.email ?? null })
+      .insert({
+        tenant_id: tenantId,
+        name: body.new_person.name,
+        email: body.new_person.email ?? null,
+        ...body.new_person.came_from,
+      })
       .select("id")
       .single();
     if (error || !created) return { ok: false, status: 500, error: error?.message ?? "Could not add the client" };

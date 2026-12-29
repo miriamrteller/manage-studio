@@ -65,6 +65,28 @@ export function leadColumnsFor(cameFrom: CameFrom): { channel: LeadChannel; sour
   return { channel: cameFrom.channel ?? 'other', source_id: null };
 }
 
+/** The columns a client (people) stores for where they came from and who sent them. */
+export interface ClientCameFromColumns {
+  came_from_channel: LeadChannel | null;
+  came_from_source_id: string | null;
+  referred_by_person_id: string | null;
+  referred_by_name: string | null;
+}
+
+export function clientColumnsFor(cameFrom: CameFrom, sentBy: SentBy): ClientCameFromColumns {
+  return {
+    came_from_channel: cameFrom.source_id ? null : cameFrom.channel,
+    came_from_source_id: cameFrom.source_id,
+    referred_by_person_id: sentBy.person_id,
+    referred_by_name: sentBy.person_id ? null : sentBy.name?.trim() || null,
+  };
+}
+
+/** Whether a client's columns say anything about where they came from. */
+export function hasCameFrom(columns: ClientCameFromColumns): boolean {
+  return Object.values(columns).some((value) => value !== null);
+}
+
 /** One key per "came from" choice, for lists, filters and counts. */
 export function cameFromKey(cameFrom: CameFrom): string | null {
   if (cameFrom.source_id) return `s:${cameFrom.source_id}`;
