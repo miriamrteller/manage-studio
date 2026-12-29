@@ -1,3 +1,5 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { test, expect, type Page } from '@playwright/test';
 
 /**
@@ -63,11 +65,50 @@ test('a file an example studio does not have is a real 404 that nobody keeps', a
   }
 });
 
+/**
+ * The site as a browser met it during the 14:47 UTC release on 29 Dec 2026: for its first few seconds
+ * the example's files were answered by the version before, which sent its home page in their place, to
+ * be kept for 4 hours. A real server, because the browser's own copies are what this is about.
+ */
+async function siteThatSentWrongFiles(site: string) {
+  const state = { wrong: true, sentWrong: 0 };
+  const server = createServer((request, reply) => {
+    void (async () => {
+      const path = request.url ?? '/';
+      const wrong = state.wrong && /^\/try\/\w+\/.*\.(js|css)(\?|$)/.test(path);
+      const answer = await fetch(site + (wrong ? '/' : path), { redirect: 'manual' });
+      const headers = Object.fromEntries([...answer.headers].filter(([name]) => !/^(content-(encoding|length)|transfer-encoding|connection)$/.test(name)));
+      // opalswift.com's setting for scripts and styles.
+      if (/\.(js|css)(\?|$)/.test(path) && answer.status === 200) headers['cache-control'] = 'public, max-age=14400, must-revalidate';
+      if (wrong) state.sentWrong += 1;
+      reply.writeHead(answer.status, headers);
+      reply.end(Buffer.from(await answer.arrayBuffer()));
+    })().catch(() => reply.destroy());
+  });
+  await new Promise<void>((done) => server.listen(0, done));
+  return { state, address: `http://localhost:${(server.address() as AddressInfo).port}`, close: () => { server.closeAllConnections(); server.close(); } };
+}
+
 for (const id of Object.keys(EXAMPLES)) {
+  test(`${id}: a browser that kept wrong files opens it by itself`, async ({ page, baseURL }, info) => {
+    const lang = info.project.metadata.lang as string;
+    const site = await siteThatSentWrongFiles(baseURL as string);
+    try {
+      await page.goto(`${site.address}${EXAMPLES[id]}?lang=${lang}`);
+      await page.locator('.hero-cta .try-btn').click();
+      await expect.poll(() => site.state.sentWrong, { timeout: 20_000 }).toBeGreaterThan(20);
+      await expect(page.locator('.try-loading')).toBeVisible();
+      site.state.wrong = false;
+      await isOpen(page, lang);
+    } finally {
+      site.close();
+    }
+  });
+
   test(`${id}: opened before its files have arrived, it opens by itself`, async ({ page }, info) => {
     const lang = info.project.metadata.lang as string;
     // Twice in a row, one of the scripts the page starts with (not the first, as it happened live).
-    const seen = await release(page, id, (opens, url) => opens <= 2 && /\/assets\/react-vendor-[^/]+\.js$/.test(url));
+    const seen = await release(page, id, (opens, url) => opens <= 2 && /\/react-vendor-[^/]+\.js$/.test(url));
     await openExample(page, id, lang);
     await expect(page.locator('.try-loading')).toBeVisible();
     await isOpen(page, lang);
