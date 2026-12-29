@@ -370,6 +370,7 @@
       "studio_shop_enabled",
       "sync_profile_email_from_auth",
       "sync_teacher_role",
+      "studio_plan_ended_on",
       "tenant_default_features",
       "founder_paid",
       "founder_place_used",
