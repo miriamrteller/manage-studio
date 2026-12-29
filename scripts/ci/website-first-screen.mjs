@@ -65,14 +65,24 @@ async function checkPage(context, path, lang, screen) {
       return r && r.width > 0 ? { left: r.left, right: r.right, bottom: r.bottom, width: r.width } : null;
     };
     const button = document.querySelector('.start button');
+    // What sticks out, unless something around it scrolls or hides it.
+    const out = [...document.querySelectorAll('body *')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      if (r.width === 0 || (r.right <= width + 1 && r.left >= -1)) return false;
+      for (let a = e; a && a !== document.body; a = a.parentElement) {
+        if (getComputedStyle(a).overflowX !== 'visible' || getComputedStyle(a).position === 'fixed') return false;
+      }
+      return true;
+    });
     return {
+      out: out.slice(-4).map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} "${(e.textContent ?? '').trim().slice(0, 30)}"`).join(', '),
       wide: document.documentElement.scrollWidth - width,
       dir: document.body.dir || document.documentElement.dir,
       row: box('.start-row'), input: box('.start input[type=email]'), button: box('.start button'), tick: box('.start-tick'),
       cut: button ? button.scrollWidth > button.clientWidth + 1 : false,
     };
   }, screen.width);
-  check(seen.wide <= 0, where, `the page is ${seen.wide} px wider than the screen`);
+  check(seen.wide <= 0, where, `the page is ${seen.wide} px wider than the screen: ${seen.out}`);
   check(seen.dir === (lang === 'he' ? 'rtl' : 'ltr'), where, `reads ${seen.dir}`);
   check(!!(seen.row && seen.input && seen.button && seen.tick), where, 'the email box is not all there');
   if (seen.row && seen.button && seen.input) {
