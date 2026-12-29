@@ -56,7 +56,7 @@ async function shootClient(service: Service, engagementId: string) {
     tenantId: row.tenant_id as string,
     personId: (row.person_id as string | null) ?? null,
     email,
-    /** The studio ticked "No receipts or sign-in": the link can't sign them in, so none is made. */
+    /** The studio ticked "No receipts sent, and no sign-in": the link can't sign them in, so none is made. */
     signInOff: row.people?.no_receipts_or_sign_in === true,
     subdomain: (row.tenants?.subdomain as string | null) ?? null,
   };

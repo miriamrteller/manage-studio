@@ -160,7 +160,7 @@ describe('the Import page', () => {
     expect(screen.getByText('import_page.start_here.step_upload')).toBeTruthy();
     const link = await screen.findByRole('link', { name: /import_page.start_here.go_receipts/ });
     expect(link.textContent).toContain('{"count":2}');
-    expect(link.getAttribute('href')).toBe('/admin/finance/payments?todo=receipts');
+    expect(link.getAttribute('href')).toBe('/admin/finance/payments?todo=receipts&from=import');
     h.income = [];
   });
 

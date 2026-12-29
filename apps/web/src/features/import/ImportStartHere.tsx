@@ -5,7 +5,7 @@ import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { ImportedReceiptsService, rowState } from '@/features/finance-admin/import/importedReceipts';
-import { RECEIPTS_IN_FINANCE_PATH } from '@/features/finance-admin/import/ImportedReceipts';
+import { IMPORTED_RECEIPTS_PATH } from '@/features/finance-admin/todo/paymentsTodo';
 
 /**
  * Top of the Import page (owner, 27 Dec 2026: "where is the import page?? ... why isn't this
@@ -35,7 +35,7 @@ export function ImportStartHere() {
       </ol>
       {waiting > 0 && receiptForManualPaymentPossible(tenant?.invoicing_provider) && (
         <Link
-          to={RECEIPTS_IN_FINANCE_PATH}
+          to={IMPORTED_RECEIPTS_PATH}
           className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-2 outline-offset-2"
         >
           {t('import_page.start_here.go_receipts', { count: waiting })}
