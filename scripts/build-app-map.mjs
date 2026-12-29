@@ -443,10 +443,13 @@ export function collectAppMap() {
       const words = { en: [], he: [] };
       for (const key of keys) {
         if (isCommon(clean(base.en.get(key)))) continue;
+        const values = { en: clean(base.en.get(key) ?? ''), he: clean(base.he.get(key) ?? '') };
+        // A repeat only when both languages are: two English wordings can share one Hebrew
+        // wording, and a part must never end up with words in one language only.
+        if (['en', 'he'].every((lang) => values[lang].length <= 1 || seen[lang].has(values[lang]))) continue;
         for (const lang of ['en', 'he']) {
-          const raw = base[lang].get(key);
-          const value = raw ? clean(raw) : '';
-          if (value.length <= 1 || seen[lang].has(value)) continue;
+          const value = values[lang];
+          if (value.length <= 1 || words[lang].includes(value)) continue;
           seen[lang].add(value);
           words[lang].push(value);
           // Where a kind of business words it differently, its own wording.
@@ -457,6 +460,7 @@ export function collectAppMap() {
         }
       }
       if (words.en.length === 0) continue;
+      if (words.he.length === 0) throw new Error(`${path}, ${part}: words in English only`);
       out.push({ part, ...(shared ? { shared: true } : {}), ...(gate ? { gate } : {}), en: words.en, he: words.he });
     }
     if (out.length > 0) map[path] = { kind: pages.get(path).kind, parts: out };

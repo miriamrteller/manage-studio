@@ -455,6 +455,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "For example: who to make the cheque out to",
      "Saved. Clients see these from now on.",
      "Changes not saved yet.",
+     "On",
+     "Off",
      "What your client sees",
      "For Bit, PayPal and bank transfer, clients are asked for a screenshot of the payment."
     ],
@@ -871,9 +873,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הגיע/ה בלי הרשמה",
+     "הגיע/ה",
      "בעלי כרטיסייה",
      "רישום נוכחות בכרטיסיות: …",
      "עדיין אין בעלי כרטיסייה שנרשמו.",
+     "לא הגיע/ה",
      "החזרת השיעור לכרטיסייה",
      "רישום מי שהגיע בלי הרשמה",
      "אין בעלי כרטיסייה נוספים שיכולים להשתמש בה לשיעור הזה.",
@@ -1207,6 +1211,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Form: …",
      "Overdue",
      "Due today",
+     "Confirm",
      "Edit before sending",
      "Send class link",
      "Add an email to send the link",
@@ -1627,6 +1632,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Books the %project% on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit.",
      "Books it in and emails the client the quote at the package price, to accept and pay the deposit.",
      "From the enquiry: …",
+     "Start",
      "Event date from the enquiry: …",
      "Creating…"
     ],
@@ -1895,6 +1901,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Slot picker",
     "shared": true,
     "en": [
+     "Pick a day",
      "Earlier days",
      "Later days",
      "nothing free",
@@ -2030,9 +2037,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הגיע/ה בלי הרשמה",
+     "הגיע/ה",
      "בעלי כרטיסייה",
      "רישום נוכחות בכרטיסיות: …",
      "עדיין אין בעלי כרטיסייה שנרשמו.",
+     "לא הגיע/ה",
      "החזרת השיעור לכרטיסייה",
      "רישום מי שהגיע בלי הרשמה",
      "אין בעלי כרטיסייה נוספים שיכולים להשתמש בה לשיעור הזה.",
@@ -3107,9 +3116,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הגיע/ה בלי הרשמה",
+     "הגיע/ה",
      "בעלי כרטיסייה",
      "רישום נוכחות בכרטיסיות: …",
      "עדיין אין בעלי כרטיסייה שנרשמו.",
+     "לא הגיע/ה",
      "החזרת השיעור לכרטיסייה",
      "רישום מי שהגיע בלי הרשמה",
      "אין בעלי כרטיסייה נוספים שיכולים להשתמש בה לשיעור הזה.",
@@ -4658,6 +4669,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Booking ID",
      "Family payment",
      "Before VAT",
+     "VAT",
+     "Total",
      "Currency",
      "en"
     ],
@@ -5249,6 +5262,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Booking ID",
      "Before VAT",
      "VAT",
+     "Total",
      "Currency",
      "en"
     ],
@@ -5768,6 +5782,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Not a full email yet, but we keep it. Nothing is sent to it."
     ],
     "he": [
+     "לבחור את …",
      "הערה בגיליון שלך:",
      "אמצעי תשלום",
      "לבחור (בגיליון כתוב „…”)",
@@ -6359,9 +6374,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Undone",
      "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays.",
-     "Yes, undo it"
+     "Yes, undo it",
+     "Undo this import"
     ],
     "he": [
+     "בוטל",
      "להסיר את הלקוחות שהגיליון הזה הוסיף? מי שכבר קרה איתו משהו מאז (תשלום, הזמנה, כניסה) יישאר.",
      "כן, לבטל",
      "ביטול הייבוא"
@@ -6437,6 +6454,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Not a full email yet, but we keep it. Nothing is sent to it."
     ],
     "he": [
+     "לבחור את …",
      "הערה בגיליון שלך:",
      "לבחור (בגיליון כתוב „…”)",
      "המייל עוד לא שלם, אבל הוא נשמר כאן. … צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
@@ -7639,6 +7657,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Get leads panel",
+    "gate": "release:edit_lead_form",
+    "en": [
+     "Edit form"
+    ],
+    "he": [
+     "עריכת הטופס"
+    ]
+   },
+   {
     "part": "Website form settings",
     "en": [
      "… – enquiry form",
@@ -7825,6 +7853,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "העמוד מוכן לשימוש. שתפו את הקישור, או הדפיסו את קוד ה-QR.",
      "קישור לטופס",
      "העתקת הקישור",
+     "פתיחת הטופס",
      "שיתוף",
      "קוד QR לטופס הפנייה",
      "הדפיסו אותו על פלאיירים ופוסטרים. סריקות מתויגות \"פלאייר או פוסטר\".",
@@ -8686,6 +8715,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך לידה",
      "גילאים",
      "ספרו לנו מדוע התלמיד/ה צריך/ה להיבחן",
+     "אישור",
      "דחייה",
      "הערה אופציונלית לעקיפה זו",
      "לדחות את בקשת בדיקת הגיל?",
@@ -8979,6 +9009,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "gate": "release:client_import_undo",
     "en": [
      "Rows from your sheets we joined to this client",
+     "Student's name",
      "%Project% name",
      "Who sent them",
      "From …",
@@ -9126,6 +9157,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Not enrolled in any classes"
     ],
     "he": [
+     "פרטי קשר",
      "לא רשום לאף כיתה"
     ]
    },
@@ -9398,6 +9430,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Filter by status",
      "Showing only the %projects% with files still to send.",
      "Show all",
+     "No %projects% yet",
      "Create %a_project% or convert a lead to get started.",
      "Select all",
      "Client",
@@ -9620,6 +9653,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "iCount may issue a credit note instead of reversing the charge. The provider message is shown below if the refund is rejected. Mock mode completes instantly.",
      "Invoice4U refunds the card charge and may issue a credit document when the original payment created a tax receipt. The provider message is shown below if it re…",
      "The refund is sent to your payment provider. Any provider message is shown below if it fails.",
+     "Reason (optional)",
      "Record refund",
      "Process refund"
     ],
@@ -9700,6 +9734,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קבלה …, מהמערכת הקודמת",
      "שירות החשבוניות שלך לא מפיק קבלות על תשלומים שנרשמו ידנית. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "המייל עוד לא שלם, אבל הוא נשמר כאן. … צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "אמצעי תשלום",
      "לבחור (בגיליון כתוב „…”)"
     ]
    },
@@ -9844,6 +9879,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "That class is no longer on your class list. Please choose again.",
+     "Could not send. Please try again.",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -10194,7 +10230,8 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Ypay redirect shell",
     "en": [
-     "You'll pay on YPay's secure page, then come back here."
+     "You'll pay on YPay's secure page, then come back here.",
+     "Continue to payment"
     ],
     "he": [
      "התשלום מתבצע בעמוד המאובטח של YPay, ואחריו חוזרים לכאן.",
@@ -10621,7 +10658,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Search by family name, contact name, or email"
     ],
-    "he": []
+    "he": [
+     "חיפוש לפי שם משפחה, איש קשר או אימייל"
+    ]
    },
    {
     "part": "Job payment format",
@@ -11106,6 +11145,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Test sent to ….",
      "That's the most tests for today. You can send more tomorrow.",
      "The test couldn't be sent just now. Please try again.",
+     "Could not save. Please try again.",
      "Pupils enrolled now, with a date of birth on their details.",
      "It also goes to people you marked Inactive or Withdrawn, as long as they haven't enrolled or booked again since.",
      "The list shows only what your studio does: classes, %appointments% or %projects%. Not sent to people you marked Inactive or Withdrawn.",
@@ -11415,6 +11455,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו ליצור את קובץ ה-PDF. נסו שוב.",
      "נחתם בתאריך …",
      "נחתם, אך לא ניתן היה ליצור את ה-PDF בעת החתימה. הרשומה החתומה שלמה; צרו את ה-PDF כדי להוריד ולשתף אותו.",
+     "יוצר…",
      "יצירת PDF",
      "מכין…",
      "הורדת החוזה החתום",
@@ -11914,6 +11955,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Paid …",
      "Resend link",
      "Copied!",
+     "Copy link",
      "Reopen",
      "Partly refunded …",
      "Record refund"
@@ -12522,6 +12564,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Contract link sent.",
      "Accepted",
+     "Open the %project%",
      "Send contract",
      "Write your own words. The greeting with their name, the %client_project%, the sign button and the link are added for you."
     ],
@@ -13786,6 +13829,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
      "Card payments aren't open for your studio yet.",
      "Waiting for UPay",
+     "On",
      "Clients can pay by card on your payment pages."
     ],
     "he": [
@@ -14450,6 +14494,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פרטי Invoice4U נשמרו.",
      "תשלומים וחשבוניות (Invoice4U)",
      "Invoice4U גובה תשלומי כרטיס ומפיקה את מסמך המס יחד. הזינו מפתח API ארגוני וחברת סליקה.",
+     "מפתח API",
      "מפתח API ארגוני",
      "חברת סליקה",
      "תווית חשבון (אופציונלי)"
@@ -14949,6 +14994,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
      "Card payments aren't open for your studio yet.",
      "Waiting for UPay",
+     "On",
      "Clients can pay by card on your payment pages."
     ],
     "he": [
@@ -15271,7 +15317,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pick the parts you want. With none picked, you pay for the plan only.",
      "Two or more parts? Full set-up covers all three for ….",
      "Help booked: …. We'll email you to arrange it.",
-     "Two or more parts? Full set-up covers all three: … more."
+     "Two or more parts? Full set-up covers all three: … more.",
+     "Pay … with card •••• …"
     ],
     "he": [
      "בלי עזרה כרגע",
@@ -15412,6 +15459,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's name",
      "Child's date of birth",
      "Confirmed by signer",
+     "Signed details",
      "Something went wrong on our side. Try again in a minute.",
      "This form was signed before signer details were collected.",
      "The date of birth the signer entered is different from the one on the child's profile. Please check which is right."
@@ -16083,6 +16131,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
+     "Something went wrong. Please try again.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -16131,7 +16180,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ID number (teudat zehut)",
      "9 digits, including any leading zeros",
      "I don't have an Israeli ID",
-     "Country that issued the passport"
+     "Country that issued the passport",
+     "Child's date of birth"
     ],
     "he": [
      "הפרטים נשמרים יחד עם הטופס החתום. נא לבדוק אותם לפני החתימה.",
@@ -16532,7 +16582,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ID number (teudat zehut)",
      "9 digits, including any leading zeros",
      "I don't have an Israeli ID",
-     "Country that issued the passport"
+     "Country that issued the passport",
+     "Child's date of birth"
     ],
     "he": [
      "הפרטים נשמרים יחד עם הטופס החתום. נא לבדוק אותם לפני החתימה.",
@@ -16765,6 +16816,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עדיין לא נשלחו בקשות תשלום.",
      "לתשלום עד …",
      "שולם ב-…",
+     "לתשלום",
      "קבלה",
      "הקבלה בדרך",
      "הוחזר",
@@ -16790,7 +16842,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הזינו את פרטי ילדכם. פרטי הקשר שלכם כבר שמורים במערכת.",
-     "פרטי תלמיד"
+     "פרטי תלמיד",
+     "הוספת ילד/ה"
     ]
    },
    {
@@ -16937,9 +16990,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לקבל בחינם",
      "לקנות ב-…",
      "ממתינה לתשלום.",
+     "לתשלום",
      "נשארו … מתוך … שיעורים",
      "פג תוקף ב־…",
      "הסתרת השיעורים",
+     "הרשמה לשיעור",
      "הבקשה להארכה נשלחה. הסטודיו יעדכן.",
      "הסטודיו האריך את הכרטיסייה.",
      "בקשת הארכה",
@@ -16949,6 +17004,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כבר מאוחר מדי להחזיר את השיעור: ביטול עכשיו עדיין ינצל אותו.",
      "כן, לבטל",
      "להשאיר את המקום",
+     "הרשמה",
      "מלא"
     ]
    },
@@ -16976,7 +17032,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Ready to collect at the studio.",
      "Collected ….",
      "Order for …",
-     "Cancel order"
+     "Cancel order",
+     "Something went wrong. Please try again."
     ],
     "he": [
      "מידה אחת",
@@ -17175,6 +17232,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ביטול %client_the_appointment%",
      "לבטל את ההזמנה? כל מה ששילמתם עליה יוחזר לכם.",
      "לבטל את %client_the_appointment%? התשלום נשאר כמו שהוא, והסטודיו ייצור קשר לגביו.",
+     "כן, לבטל",
      "לא, להשאיר"
     ]
    },
@@ -17670,7 +17728,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ID number (teudat zehut)",
      "9 digits, including any leading zeros",
      "I don't have an Israeli ID",
-     "Country that issued the passport"
+     "Country that issued the passport",
+     "Child's date of birth"
     ],
     "he": [
      "הפרטים נשמרים יחד עם הטופס החתום. נא לבדוק אותם לפני החתימה.",
@@ -18696,7 +18755,8 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Ypay redirect shell",
     "en": [
-     "You'll pay on YPay's secure page, then come back here."
+     "You'll pay on YPay's secure page, then come back here.",
+     "Continue to payment"
     ],
     "he": [
      "התשלום מתבצע בעמוד המאובטח של YPay, ואחריו חוזרים לכאן.",
@@ -19451,7 +19511,8 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Ypay redirect shell",
     "en": [
-     "You'll pay on YPay's secure page, then come back here."
+     "You'll pay on YPay's secure page, then come back here.",
+     "Continue to payment"
     ],
     "he": [
      "התשלום מתבצע בעמוד המאובטח של YPay, ואחריו חוזרים לכאן.",
@@ -19502,6 +19563,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בחירת דרך תשלום אחרת",
      "או תשלום ישירות לסטודיו",
      "תשלום ישירות לסטודיו",
+     "איך תרצו לשלם?",
      "סכום: …",
      "בביט למספר …",
      "בהעברה בנקאית:",
@@ -20098,7 +20160,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ID number (teudat zehut)",
      "9 digits, including any leading zeros",
      "I don't have an Israeli ID",
-     "Country that issued the passport"
+     "Country that issued the passport",
+     "Child's date of birth"
     ],
     "he": [
      "הפרטים נשמרים יחד עם הטופס החתום. נא לבדוק אותם לפני החתימה.",
@@ -20310,7 +20373,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ID number (teudat zehut)",
      "9 digits, including any leading zeros",
      "I don't have an Israeli ID",
-     "Country that issued the passport"
+     "Country that issued the passport",
+     "Child's date of birth"
     ],
     "he": [
      "הפרטים נשמרים יחד עם הטופס החתום. נא לבדוק אותם לפני החתימה.",
@@ -20416,6 +20480,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, נשלח לך במייל בכל זאת.",
      "שלחו לי קוד כניסה במייל",
      "יש להקליד קודם את האימייל למעלה.",
+     "התחברות",
      "שליחת קישור",
      "הזנת הקוד",
      "שליחת קוד"
@@ -21387,7 +21452,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ID number (teudat zehut)",
      "9 digits, including any leading zeros",
      "I don't have an Israeli ID",
-     "Country that issued the passport"
+     "Country that issued the passport",
+     "Child's date of birth"
     ],
     "he": [
      "הפרטים נשמרים יחד עם הטופס החתום. נא לבדוק אותם לפני החתימה.",
@@ -21655,9 +21721,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הגיע/ה בלי הרשמה",
+     "הגיע/ה",
      "בעלי כרטיסייה",
      "רישום נוכחות בכרטיסיות: …",
      "עדיין אין בעלי כרטיסייה שנרשמו.",
+     "לא הגיע/ה",
      "החזרת השיעור לכרטיסייה",
      "רישום מי שהגיע בלי הרשמה",
      "אין בעלי כרטיסייה נוספים שיכולים להשתמש בה לשיעור הזה.",
@@ -22180,7 +22248,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ID number (teudat zehut)",
      "9 digits, including any leading zeros",
      "I don't have an Israeli ID",
-     "Country that issued the passport"
+     "Country that issued the passport",
+     "Child's date of birth"
     ],
     "he": [
      "הפרטים נשמרים יחד עם הטופס החתום. נא לבדוק אותם לפני החתימה.",
