@@ -2,7 +2,7 @@
 
 Copy one prompt per session. Attach the `@` files listed. Stop at the stage DoD — do not start the next stage.
 
-**Always read first:** `@docs/plans/finance/invoice4u/00-overview.md` `@docs/plans/finance/invoice4u/GAP-ANALYSIS.md` `@docs/plans/finance/invoice4u/SPIKE-ADR.md` `@.instructions.md`
+**Always read first:** `@docs/plans/finance/invoice4u/00-overview.md` `@docs/plans/finance/invoice4u/GAP-ANALYSIS.md` `@docs/plans/finance/invoice4u/SPIKE-ADR.md` `@CLAUDE.md`
 
 ---
 
@@ -15,7 +15,7 @@ Implement Stage U1 only, per docs/plans/finance/invoice4u/stage-u1-registry.md.
 @docs/plans/finance/invoice4u/SPIKE-ADR.md
 @docs/plans/finance/invoice4u/stage-u1-registry.md
 @docs/plans/finance/icount/stage-i1-registry.md
-@.instructions.md
+@CLAUDE.md
 @supabase/functions/_shared/payments/registry.ts
 @supabase/functions/_shared/payments/index.ts
 @supabase/functions/_shared/invoicing/registry.ts

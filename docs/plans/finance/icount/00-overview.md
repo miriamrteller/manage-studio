@@ -2,7 +2,7 @@
 
 Add **iCount** as a bundled payment + invoice provider and set it as the **default for new IL tenants**. **Grow is not removed.**
 
-**Read before any stage:** this file → active `stage-iN-*.md` → [SPIKE-ADR.md](SPIKE-ADR.md) → [API-V3-REFERENCE.md](API-V3-REFERENCE.md) → [GLOSSARY.md](GLOSSARY.md) → `.instructions.md`
+**Read before any stage:** this file → active `stage-iN-*.md` → [SPIKE-ADR.md](SPIKE-ADR.md) → [API-V3-REFERENCE.md](API-V3-REFERENCE.md) → [GLOSSARY.md](GLOSSARY.md) → `CLAUDE.md`
 
 ---
 

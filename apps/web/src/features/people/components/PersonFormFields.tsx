@@ -15,7 +15,7 @@ interface PersonFormFieldsProps {
  * PersonFormFields: Renders all form field groups for person data
  * - Handles input rendering, error state styling, and labels
  * - Stateless — delegated to parent for form state management
- * - Keep under 150 lines per .instructions.md
+ * - Keep under 150 lines
  */
 
 export const PersonFormFields = ({ register, errors, person, variant = 'default' }: PersonFormFieldsProps) => {
