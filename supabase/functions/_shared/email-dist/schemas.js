@@ -5,6 +5,7 @@ import { ENGAGEMENT_STATUSES } from './enrolmentStatuses.js';
 import { DEFAULT_CURRENCY } from './currency.js';
 import { PERSON_STATUSES } from './personStatus.js';
 import { FINANCE_PERIOD_KEYS } from './financePeriods.js';
+import { PAYMENT_METHODS } from './paymentMethods.js';
 /**
  * Zod schemas for type-safe validation
  * Use on all external data: API responses, form inputs, webhooks
@@ -556,7 +557,7 @@ export const PaymentLogRowSchema = z.object({
     ]),
     charge_type: z.enum(['initial', 'renewal', 'setup', 'adjustment', 'refund']),
     provider: z.string(),
-    payment_method: z.enum(['card', 'cash', 'bank_transfer', 'bit', 'other']).nullable().optional(),
+    payment_method: z.enum(PAYMENT_METHODS).nullable().optional(),
     paid_at: TimestampSchema.nullable().optional(),
     created_at: TimestampSchema,
     external_document_number: z.string().nullable().optional(),
