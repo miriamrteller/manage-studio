@@ -54,10 +54,10 @@ function slowDatabase() {
         const key = new URL(req.url, DB).searchParams.get('apikey');
         const headers = { ...req.headers, host: target.host, ...(key && !req.headers.apikey ? { apikey: key } : {}) };
         const up = http.request(
-          { host: target.hostname, port: target.port, path: req.url, method: req.method, headers },
+          { host: target.hostname, port: target.port, path: req.url, method: req.method, headers, agent: false },
           (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); },
         );
-        up.on('error', () => { res.writeHead(502); res.end(); });
+        up.on('error', (err) => { console.log(`database: ${err.message} ${req.url}`); res.writeHead(502); res.end(); });
         req.pipe(up);
       }, (req.headers['user-agent'] ?? '').includes('Mozilla') ? DB_MS : WORKER_DB_MS);
     })
@@ -87,12 +87,12 @@ async function serve(name, folder, index, tls) {
   const front = http2.createSecureServer({ ...tls, allowHTTP1: true }, (req, res) => {
     const headers = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !k.startsWith(':')));
     headers.host = (req.headers[':authority'] ?? req.headers.host).replace(/:\d+$/, '');
-    const up = http.request({ host: '127.0.0.1', port, path: req.url, method: req.method, headers }, (r) => {
+    const up = http.request({ host: '127.0.0.1', port, path: req.url, method: req.method, headers, agent: false }, (r) => {
       const out = Object.fromEntries(Object.entries(r.headers).filter(([k]) => !['connection', 'transfer-encoding', 'keep-alive'].includes(k)));
       res.writeHead(r.statusCode, out);
       r.pipe(res);
     });
-    up.on('error', () => { res.writeHead(502); res.end(); });
+    up.on('error', (err) => { console.log(`${name}: ${err.message} ${req.url}`); res.writeHead(502); res.end(); });
     req.pipe(up);
   });
   front.listen(port + 2, '127.0.0.1');
@@ -157,7 +157,10 @@ async function whenReady(page) {
     undefined, { timeout: 20_000, polling: 50 },
   ).catch(async (err) => {
     const seen = await page.evaluate((loading) => ({
-      address: location.pathname,
+      address: location.href,
+      started: window.__appStarted ?? false,
+      page: document.documentElement.outerHTML.length,
+      studio: window.__studio?.rows === undefined ? 'no answer yet' : 'answered',
       watch: window.__watch,
       now: performance.now(),
       loading: [...document.querySelectorAll(loading)].filter((el) => el.getClientRects().length).map((el) => el.outerHTML.slice(0, 160)).slice(0, 5),
