@@ -1,11 +1,12 @@
 /* @ts-self-types="./paymentReceipt.d.ts" */
+import { documentWordFor } from './documentKind.js';
 import { documentRouteFor } from './documentRoute.js';
 import { isManualPaymentMethod } from './paymentMethods.js';
+import { studioDate } from './studioTime.js';
 /**
- * The receipt box (owner, 24 Dec 2026). One button on every payment, Send receipt: it makes
- * the receipt and sends it by email or WhatsApp (a clear press, never a side effect). A small
- * quiet link makes it now to send later. Once made, Send receipt sends that same one, as often
- * as needed. A payment never gets a second receipt.
+ * The receipt box (owner, 24 Dec 2026; 29 Dec 2026: "the create and send must be separate").
+ * Make receipt makes it and sends nothing. Once made, Open receipt opens it and Send receipt sends
+ * that same one by email or WhatsApp, as often as needed. A payment never gets a second receipt.
  *
  * Written once here: the app shows the box from it and the Edge Function
  * (admin-resend-document) refuses anything it doesn't allow.
@@ -25,6 +26,31 @@ export const RECEIPT_NEEDS_CLIENT_EMAIL = ['ypay'];
 export const RECEIPT_FOUND_IN_PROVIDER = 'studio_found_it_in_invoicing_service';
 /** document_queue statuses that hold the one receipt a payment may get. */
 export const RECEIPT_QUEUE_HOLDS = ['pending', 'processing', 'unsure'];
+/**
+ * Pure: what to call this payment's document: what was issued (documentWordFor). When the service
+ * didn't say, money the studio recorded has a receipt, and a card payment gets the neutral word.
+ */
+export function receiptWord(payment) {
+    const word = documentWordFor(payment.issued_document_kind);
+    if (word === 'invoice_receipt')
+        return 'invoice';
+    if (word === 'receipt')
+        return 'receipt';
+    return !payment.issued_document_kind && isManualPaymentMethod(payment.payment_method) ? 'receipt' : 'document';
+}
+/** Sends are written on the payment from this day (migration 20261224144211). */
+export const RECEIPT_SENDS_KNOWN_FROM = '2026-12-24';
+/**
+ * Pure: may the box say "not sent yet"? Documents from before sends were written down were emailed
+ * on their own, so for those we don't know, and say nothing.
+ */
+export function receiptNotSentIsKnown(payment) {
+    if (payment.document_sent_at)
+        return false;
+    if (payment.document_send_after_issue === false)
+        return true;
+    return !payment.paid_at || studioDate(new Date(payment.paid_at)) >= RECEIPT_SENDS_KNOWN_FROM;
+}
 function latestSaleRow(rows) {
     const sale = (rows ?? []).filter((r) => r.document_kind === 'sale');
     return sale.sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;

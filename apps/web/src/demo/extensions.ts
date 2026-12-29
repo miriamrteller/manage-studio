@@ -142,6 +142,10 @@ function settleRequest(ctx: DemoContext, req: Row, method: string, provider: str
     paid_at: ctx.now(),
     created_at: ctx.now(),
     external_document_number: docNumber,
+    // The receipt is emailed as the payment comes in, as at a real studio (see the callers).
+    issued_document_kind: method === 'card' ? 'tax_invoice_receipt' : 'receipt',
+    document_sent_at: ctx.now(),
+    document_sent_via: 'email',
     invoice_url: `${DEMO_INVOICE_HOST}/${paymentId}`,
   });
   Object.assign(req, { status: 'paid', paid_at: ctx.now(), payment_id: paymentId, updated_at: ctx.now() });

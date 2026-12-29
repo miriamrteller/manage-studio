@@ -1,8 +1,8 @@
+import { type IssuedDocumentKind } from './documentKind.js';
 /**
- * The receipt box (owner, 24 Dec 2026). One button on every payment, Send receipt: it makes
- * the receipt and sends it by email or WhatsApp (a clear press, never a side effect). A small
- * quiet link makes it now to send later. Once made, Send receipt sends that same one, as often
- * as needed. A payment never gets a second receipt.
+ * The receipt box (owner, 24 Dec 2026; 29 Dec 2026: "the create and send must be separate").
+ * Make receipt makes it and sends nothing. Once made, Open receipt opens it and Send receipt sends
+ * that same one by email or WhatsApp, as often as needed. A payment never gets a second receipt.
  *
  * Written once here: the app shows the box from it and the Edge Function
  * (admin-resend-document) refuses anything it doesn't allow.
@@ -43,8 +43,27 @@ export interface ReceiptPaymentFacts {
     document_pdf_path?: string | null;
     document_sent_at?: string | null;
     document_sent_via?: string | null;
+    /** False when the studio made it without sending it (Make receipt). */
+    document_send_after_issue?: boolean | null;
+    /** What the invoicing service issued, when it said so. */
+    issued_document_kind?: IssuedDocumentKind | string | null;
+    paid_at?: string | null;
     document_queue?: ReceiptQueueRow[] | null;
 }
+/** The word the box uses for a payment's document. */
+export type ReceiptWord = 'receipt' | 'invoice' | 'document';
+/**
+ * Pure: what to call this payment's document: what was issued (documentWordFor). When the service
+ * didn't say, money the studio recorded has a receipt, and a card payment gets the neutral word.
+ */
+export declare function receiptWord(payment: Pick<ReceiptPaymentFacts, 'issued_document_kind' | 'payment_method'>): ReceiptWord;
+/** Sends are written on the payment from this day (migration 20261224144211). */
+export declare const RECEIPT_SENDS_KNOWN_FROM = "2026-12-24";
+/**
+ * Pure: may the box say "not sent yet"? Documents from before sends were written down were emailed
+ * on their own, so for those we don't know, and say nothing.
+ */
+export declare function receiptNotSentIsKnown(payment: Pick<ReceiptPaymentFacts, 'document_sent_at' | 'document_send_after_issue' | 'paid_at'>): boolean;
 export type ReceiptBox = 
 /** Nothing to do here: not paid, a refund, a card payment's own document, or no receipts. */
 {

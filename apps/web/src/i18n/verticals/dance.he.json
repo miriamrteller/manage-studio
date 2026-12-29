@@ -3,7 +3,8 @@
     "people": {
       "waiver_title": "הצהרת בריאות",
       "waiver_required": "יש לאשר את הצהרת הבריאות כדי להמשיך.",
-      "waiver_status_label": "הצהרת בריאות"
+      "waiver_status_label": "הצהרת בריאות",
+      "detail_title": "פרטי תלמיד"
     },
     "admin_enrol": {
       "send_link_desc": "ההרשמה נוצרת, והורה מקבל קישור לחתימה על הצהרת הבריאות (אם צריך) ולתשלום.",
