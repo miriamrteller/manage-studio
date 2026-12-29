@@ -258,28 +258,31 @@ describe('set-up off sale (owner, 23 Dec 2026: the offer is only an email, not o
   });
 });
 
-describe('the joining price (owner, 26 Dec 2026)', () => {
-  it('shows the normal price, then the joining price big, for 12 months, final, monthly only, and pays it', async () => {
-    h.joining = { lastDay: '2099-01-31', monthlyAgorot: 9_900 };
+describe('the January launch offer (owner, approved for launch 31 Dec 2026)', () => {
+  it('shows founding annual on Yearly, the monthly launch offer on Monthly, and pays the chosen plan', async () => {
+    h.joining = { lastDay: '2099-01-31', monthlyAgorot: 14_900 };
     renderIt();
-    expect(await screen.findByText('Joining price')).toBeTruthy();
+    expect(await screen.findByText('Founding annual')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Yearly' })).toBeTruthy();
+    expect(screen.getByText('₪149 a month')).toBeTruthy();
+    expect(screen.getByText('₪1,788 for the first year')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Monthly' }));
+    expect(screen.getByText('January launch offer')).toBeTruthy();
     expect(screen.getByText('Normal price: ₪229 a month')).toBeTruthy();
-    expect(screen.getByText('₪99 a month')).toBeTruthy();
-    expect(screen.getByText('for your first 12 months')).toBeTruthy();
+    expect(screen.getByText('for your first 3 months')).toBeTruthy();
     expect(screen.getByText('Final price, nothing added')).toBeTruthy();
-    expect(screen.getByText('After your 12 months: the normal price. We email you before it changes.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Yearly' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Pay ₪99/ }));
+    expect(screen.getByText('After your 3 months: the normal price. We email you before it changes.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Pay ₪149/ }));
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', expect.objectContaining({ body: expect.objectContaining({ interval: 'month' }) })));
   });
 
   it('a paid plan on a joining price says until when, and offers no switch to Yearly', async () => {
     h.sub = {
       ...EMPTY, card_last4: '4242', card_expiry: '12/30', billing_interval: 'month', has_subscription: true,
-      next_charge_on: '2099-02-01', monthly_amount_agorot: 9_900, joining_price_until: '2099-12-01',
+      next_charge_on: '2099-02-01', monthly_amount_agorot: 14_900, joining_price_until: '2099-04-01',
     };
     renderIt();
-    expect(await screen.findByText(/Joining price until/)).toBeTruthy();
+    expect(await screen.findByText(/Launch offer until/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Switch to yearly/i })).toBeNull();
   });
 });

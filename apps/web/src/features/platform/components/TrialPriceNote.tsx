@@ -1,12 +1,17 @@
 import { useTranslation } from 'react-i18next';
-import { PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT, studioJoiningPrice } from '@shared/platformPlan';
+import {
+  FOUNDING_ANNUAL_AGOROT,
+  PLAN_PRICE_AGOROT,
+  PLAN_YEARLY_PER_MONTH_AGOROT,
+  studioJoiningPrice,
+} from '@shared/platformPlan';
 import { studioDate } from '@shared/studioTime';
 import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 
 /**
- * What sign-up costs after the free trial: the joining price while one runs (owner, 26 Dec 2026),
- * otherwise the normal prices. The one sign-up price line: the start page (CreateStudioPage) and
- * the set-up wizard both show this, so the two can't drift apart again (signup-page-old-price).
+ * What sign-up costs after the free trial: the January launch offer while one runs, otherwise
+ * the normal prices. The one sign-up price line: the start page (CreateStudioPage) and the
+ * set-up wizard both show this, so the two can't drift apart again (signup-page-old-price).
  * Every amount and date comes from packages/shared/src/platformPlan.ts.
  */
 export function TrialPriceNote() {
@@ -29,6 +34,8 @@ export function TrialPriceNote() {
       {t('self_serve.trial_joining_note', {
         date: formatCalendarDay(joining.lastDay, localeFor(i18n.language)),
         price: money(joining.monthlyAgorot),
+        founding: money(FOUNDING_ANNUAL_AGOROT),
+        year: money(PLAN_PRICE_AGOROT.year),
         normal: money(PLAN_PRICE_AGOROT.month),
       })}
     </>

@@ -2,7 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { directionOf, type Language } from "../../email-dist/i18n/languages.js";
 import { copyIn } from "../../email-dist/i18n/copy.js";
 import { formatCalendarDay, formatCurrency, localeFor } from "../../email-dist/format.js";
-import { addDaysToDay, JOINING_PRICE_REMINDER_DAYS, planPaymentAgorot, YEARLY_RENEWAL_REMINDER_DAYS } from "../../email-dist/platformPlan.js";
+import { addDaysToDay, JOINING_PRICE_REMINDER_DAYS, planPaymentAgorot, savedPlanCharge, YEARLY_RENEWAL_REMINDER_DAYS } from "../../email-dist/platformPlan.js";
 import { studioDate } from "../../email-dist/studioTime.js";
 import { FOUNDER_FREE_UNTIL } from "./platform-billing-charge.ts";
 
@@ -13,7 +13,7 @@ import { FOUNDER_FREE_UNTIL } from "./platform-billing-charge.ts";
  * to monthly, or the renewal won't be charged (founder or free until then).
  */
 export interface RenewalDue {
-  /** "yearly": the yearly plan renews. "joining_end": the joining price's 12 months end (monthly). */
+  /** "yearly": the yearly plan renews. "joining_end": the monthly launch offer's 3 months end. */
   kind?: "yearly" | "joining_end";
   tenantId: string;
   renewsOn: string;
@@ -53,8 +53,8 @@ export function renewalReminderEmail(input: {
 
 /**
  * Daily: every yearly plan renewing within the reminder window gets its reminder, once; and so
- * does every joining price whose 12 months end within JOINING_PRICE_REMINDER_DAYS (owner, 26 Dec
- * 2026: "We email you before it changes"). Both are marked in renewal_reminder_for.
+ * does every monthly launch offer whose 3 months end within JOINING_PRICE_REMINDER_DAYS
+ * ("We email you before it changes"). Both are marked in renewal_reminder_for.
  */
 export async function runRenewalReminders(
   service: SupabaseClient,
@@ -64,7 +64,7 @@ export async function runRenewalReminders(
   const until = addDaysToDay(today, YEARLY_RENEWAL_REMINDER_DAYS);
   const { data, error } = await service
     .from("studio_subscriptions")
-    .select("tenant_id, billing_interval, pending_interval, cancel_at_period_end, next_charge_on, renewal_reminder_for, founder, free_until, monthly_amount_agorot, card_last4")
+    .select("tenant_id, billing_interval, pending_interval, cancel_at_period_end, next_charge_on, renewal_reminder_for, founder, free_until, monthly_amount_agorot, joining_price_until, card_last4")
     .eq("billing_interval", "year")
     .eq("cancel_at_period_end", false)
     .gt("next_charge_on", today)
@@ -85,9 +85,14 @@ export async function runRenewalReminders(
       console.error("renewal reminder: could not mark", tenantId, markError.message);
       continue;
     }
-    const override = Number(s.monthly_amount_agorot) > 0 ? Number(s.monthly_amount_agorot) : null;
+    const plan = savedPlanCharge({
+      billingInterval: "year",
+      pendingInterval: (s.pending_interval as "month" | "year" | null) ?? null,
+      monthlyAmountAgorot: s.monthly_amount_agorot as number | null,
+      joiningPriceUntil: (s.joining_price_until as string | null) ?? null,
+    }, renewsOn);
     try {
-      await deps.send({ tenantId, renewsOn, amountAgorot: planPaymentAgorot("year", { overrideAgorot: override }), last4: (s.card_last4 as string | null) ?? null });
+      await deps.send({ tenantId, renewsOn, amountAgorot: planPaymentAgorot("year", { overrideAgorot: plan.overrideAgorot }), last4: (s.card_last4 as string | null) ?? null });
       sent += 1;
     } catch (err) {
       console.error("renewal reminder: send failed", tenantId, err);
@@ -98,6 +103,7 @@ export async function runRenewalReminders(
   const { data: joining, error: joiningError } = await service
     .from("studio_subscriptions")
     .select("tenant_id, cancel_at_period_end, joining_price_until, renewal_reminder_for, card_last4")
+    .eq("billing_interval", "month")
     .eq("cancel_at_period_end", false)
     .gt("joining_price_until", today)
     .lte("joining_price_until", joiningUntil);

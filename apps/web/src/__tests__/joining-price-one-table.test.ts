@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { JOINING_PRICES, PLAN_PRICE_AGOROT } from '@shared/platformPlan';
+import { FOUNDING_ANNUAL_AGOROT, JOINING_PRICES, PLAN_PRICE_AGOROT } from '@shared/platformPlan';
 
 const root = resolve(__dirname, '../../../..');
 const read = (p: string) => readFileSync(resolve(root, p), 'utf8');
@@ -16,6 +16,8 @@ describe('one joining price table', () => {
     const rows = [...js.matchAll(/\{ lastDay: '(\d{4}-\d{2}-\d{2})', monthly: (\d+) \}/g)].map((m) => ({ lastDay: m[1], monthlyAgorot: Number(m[2]) * 100 }));
     expect(rows).toEqual(JOINING_PRICES.map((s) => ({ ...s })));
     expect(js).toContain(`var NORMAL_MONTHLY = ${PLAN_PRICE_AGOROT.month / 100};`);
+    expect(js).toContain(`var FOUNDING_ANNUAL = ${FOUNDING_ANNUAL_AGOROT / 100};`);
+    expect(js).toContain(`var NORMAL_YEARLY = ${PLAN_PRICE_AGOROT.year / 100};`);
   });
 
   it('the platform terms name every price and its last day, in English and Hebrew', () => {
@@ -28,7 +30,15 @@ describe('one joining price table', () => {
       expect(en).toContain(`₪${s.monthlyAgorot / 100} a month`);
       expect(he).toContain(`${s.monthlyAgorot / 100} ₪ לחודש`);
     }
+    expect(en).toContain('₪1,788');
+    expect(en).toContain('first 3 monthly payments');
+    expect(en).not.toContain('₪99 a month');
+    expect(en).not.toContain('28 February 2027');
+    expect(en).not.toContain('31 March 2027');
+    expect(he).toContain('1,788 ₪');
+    expect(he).not.toMatch(/(?<!\d)99 ₪ לחודש/);
   });
+
 
   it('every page with a price card loads the joining price', () => {
     for (const page of ['index', 'classes', 'photographer', 'therapist']) {
