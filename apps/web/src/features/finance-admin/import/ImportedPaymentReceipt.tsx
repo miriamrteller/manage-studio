@@ -14,8 +14,10 @@ import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
+import { SendChoicesWaiting } from '@/features/receipts/SendChoices';
+import { DontSendTick } from '@/features/receipts/DontSendTick';
 import { WhyNoReceipt } from '@/features/receipts/WhyNoReceipt';
-import { ImportedReceiptsService, importedRowMethod, importedRowNeeds, rowState } from './importedReceipts';
+import { ImportedReceiptsService, importedRowMethod, importedRowNeeds, importedRowNotSent, rowState } from './importedReceipts';
 import { ReceiptMethodOptions } from './ReceiptMethodOptions';
 import { useRowNeedText } from './rowNeedText';
 
@@ -33,6 +35,7 @@ export interface ImportedPaymentFacts {
   description?: string | null;
   extra?: unknown;
   receipt_comment?: string | null;
+  send_to_client?: boolean | null;
 }
 
 /**
@@ -158,6 +161,7 @@ export function ImportedPaymentReceipt({
         }}
         onState={setComment}
       />
+      <DontSendTick incomeIds={[row.id]} on={importedRowNotSent(row)} disabled={busy} />
       <div className="flex flex-wrap items-end gap-2">
         {(needsEmail || askedEmail) && (
           <div className="min-w-[14rem] flex-1">
@@ -210,6 +214,7 @@ export function ImportedPaymentReceipt({
         </Button>
       </div>
       <p className="text-xs text-gray-600">{t('finance.receipt_box.make_sends_nothing')}</p>
+      <SendChoicesWaiting />
       {refusal && <p className="text-xs text-destructive" role="alert">{refusal}</p>}
     </div>
   );

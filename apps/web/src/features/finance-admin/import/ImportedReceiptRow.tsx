@@ -11,6 +11,8 @@ import { queryKeys } from '@/lib/queryKeys';
 import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
 import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { PersonName } from '@/features/people/components/PersonName';
+import { DontSendTick } from '@/features/receipts/DontSendTick';
+import { SendChoicesWaiting } from '@/features/receipts/SendChoices';
 import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
 import { WhyNoReceipt } from '@/features/receipts/WhyNoReceipt';
@@ -21,6 +23,7 @@ import {
   ImportedReceiptsService,
   importedRowMethod,
   importedRowNoReceipts,
+  importedRowNotSent,
   importedRowNeeds,
   prefilledEmail,
   type ClientContact,
@@ -265,6 +268,9 @@ export function ImportedReceiptRow({
           onState={setComment}
         />
       )}
+
+      {!receiptsOff && !importedRowNoReceipts(row) && <DontSendTick incomeIds={[row.id]} on={importedRowNotSent(row)} disabled={busy} />}
+      {!receiptsOff && <SendChoicesWaiting />}
 
       {refusal && (
         <p className="text-destructive" role="alert">

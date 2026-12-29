@@ -38,6 +38,8 @@ export interface ImportedIncome {
   description?: string | null;
   /** Every other column of the sheet, by its heading. */
   extra?: unknown;
+  /** The studio's choice for this receipt; null: not chosen, and then it isn't sent to the client. */
+  send_to_client?: boolean | null;
   /** The comment for its receipt, when the studio changed the one it starts with. */
   receipt_comment?: string | null;
   /** "No receipts sent, and no sign-in", ticked before the payer was joined to a client. */
@@ -94,6 +96,15 @@ export function prefilledEmail(
 }
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/**
+ * Pure: "Don't send to the client". Every payment from the studio's old system starts that way
+ * (owner, 29 Dec 2026: "default check all imported payments as not to send to client"); only the
+ * studio's own choice changes it.
+ */
+export function importedRowNotSent(row: { send_to_client?: boolean | null }): boolean {
+  return row.send_to_client !== true;
+}
 
 /** Pure: how this row was paid: the studio's choice, else what the sheet's words say. */
 export function importedRowMethod(row: Pick<ImportedIncome, 'studio_method' | 'payment_method'>): ManualPaymentMethod | null {
@@ -185,7 +196,7 @@ export const ImportedReceiptsService = {
       supabase
         .from('imported_income')
         .select(
-          'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, person_set_by_studio, suggested_person_id, studio_method, no_receipts_or_sign_in, description, extra, receipt_comment, ' +
+          'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, person_set_by_studio, suggested_person_id, studio_method, no_receipts_or_sign_in, description, extra, receipt_comment, send_to_client, ' +
             `person:people!imported_income_person_id_fkey(email, name, no_receipts_or_sign_in, receipt_language), payment:payments(${NEEDS_RECEIPT_PAYMENT_SELECT})`,
         )
         .eq('tenant_id', tenantId)
@@ -242,6 +253,12 @@ export const ImportedReceiptsService = {
   /** Saves how a row was paid. */
   async saveMethod(incomeId: string, method: ManualPaymentMethod): Promise<void> {
     const { error } = await supabase.rpc('save_imported_income_method', { p_income_id: incomeId, p_method: method });
+    if (error) throw error;
+  },
+
+  /** Saves whether these payments' receipts go to the client. Sends nothing. */
+  async saveSend(incomeIds: string[], send: boolean): Promise<void> {
+    const { error } = await supabase.rpc('save_imported_income_send', { p_income_ids: incomeIds, p_send: send });
     if (error) throw error;
   },
 

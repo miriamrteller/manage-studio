@@ -35,16 +35,15 @@ export interface RecordedReceiptEmails {
   comment?: string;
 }
 
-/** Sending a receipt that is made: to the client, with a copy only when asked for. */
-export const SEND_NOW: ReceiptEmails = { client: true, me: false };
-
 /**
- * Pure: how the boxes start when a receipt is sent. For a payment from the studio's own sheet the
- * client starts unticked, every time (owner, 29 Dec 2026: "make imported payments from clients
- * default checked not to send to them"). Never remembered, so it changes nothing for new payments.
+ * Pure: a payment from the studio's old system that is marked "Don't send to the client", as every
+ * one is until the studio unticks it (owner, 29 Dec 2026).
  */
-export function sendStartsWith(payments: Array<{ provider_payment_ref?: string | null } | null | undefined>): ReceiptEmails {
-  return { ...SEND_NOW, client: payments.length > 0 && payments.every((p) => !!p && !isImportedPayment(p)) };
+export function markedNotToSend(payment: {
+  provider_payment_ref?: string | null;
+  sheet_row?: Array<{ send_to_client?: boolean | null }> | null;
+}): boolean {
+  return isImportedPayment(payment) && payment.sheet_row?.[0]?.send_to_client !== true;
 }
 
 /** What record-payment and record-job-payment get. Undefined: the boxes weren't shown, nothing is sent along. */

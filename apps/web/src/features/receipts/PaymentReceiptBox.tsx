@@ -24,11 +24,11 @@ import {
 import { ClientReceiptSettings, emailSaveAnswer } from './clientReceiptSettings';
 import { NoReceiptsTick } from './NoReceiptsTick';
 import { ReceiptRefused, WhyNoReceipt } from './WhyNoReceipt';
-import { ReceiptEmailBoxes } from './ReceiptEmailBoxes';
 import { StudioCopyLine } from './EmailMeEveryReceipt';
-import { emailsClient, useReceiptSettings } from './receiptSettings';
 import { shootForComment } from './shootForComment';
-import { SEND_NOW, sendStartsWith, type ReceiptEmails } from './receiptEmails';
+import { DontSendTick } from './DontSendTick';
+import { SEND_TO, SendChoices, SendChoicesWaiting, type SendTo } from './SendChoices';
+import { markedNotToSend, useStudioAddresses } from './receiptEmails';
 
 /** True when this studio has the receipt box (release list: receipt_send_later). */
 export function useReceiptBoxOn(): boolean {
@@ -38,10 +38,10 @@ export function useReceiptBoxOn(): boolean {
 /**
  * The receipt box on a payment (owner, 24 Dec 2026). Making and sending are two separate presses
  * (owner, 29 Dec 2026): Make receipt makes it and sends nothing; once made, Open receipt opens it
- * and Send receipt sends that same one by email or WhatsApp, as often as needed. A payment never
+ * and the send buttons send that same one, as often as needed. A payment never
  * gets a second receipt. The words follow what was issued: receipt, invoice, or document.
- * Send shows two boxes, "Email to client" (unticked for a payment from the studio's sheet) and "Email to me". An email typed here saves itself on the
- * client. A client with "No receipts sent, and no sign-in" is never sent one; the studio can still email it to itself.
+ * The three send buttons are always in view (SendChoices), each says when it was last sent. An email typed here saves itself on the
+ * client. A payment from the studio's old sheet starts with "Don't send to the client" ticked. A client with "No receipts sent, and no sign-in" is never sent one; the studio can still email it to itself.
  * Same box on the client page, Finance > Payments, projects and Finance > Import.
  */
 export function PaymentReceiptBox({
@@ -64,9 +64,7 @@ export function PaymentReceiptBox({
   const [comment, setComment] = useState<CommentFieldState | null>(null);
   const { startWith } = useReceiptCommentStart();
   const [changeOpen, setChangeOpen] = useState(false);
-  const [sendOpen, setSendOpen] = useState(false);
-  const settings = useReceiptSettings(on);
-  const [sendTo, setSendTo] = useState<ReceiptEmails>(SEND_NOW);
+  const mine = useStudioAddresses();
   const [notice, setNotice] = useState<string | null>(null);
 
   const query = useQuery({
@@ -110,8 +108,8 @@ export function PaymentReceiptBox({
   const startComment = (p: ReceiptPayment) =>
     startWith(
       {
-        ...p,
-      offeringName: p.offering?.name ?? p.engagement?.offering?.name,
+          ...p,
+        offeringName: p.offering?.name ?? p.engagement?.offering?.name,
       requestLabel: p.own_request?.label ?? p.request?.[0]?.label,
       imported: isImportedPayment(p),
       extra: p.sheet_row?.[0]?.extra,
@@ -124,20 +122,20 @@ export function PaymentReceiptBox({
 
   type Press =
     | { kind: 'make' }
-    | { kind: 'email'; to: ReceiptEmails }
+    | { kind: 'email'; to: SendTo }
     | { kind: 'whatsapp'; win?: Window | null }
     | { kind: 'resolve'; found: boolean };
 
   const action = useMutation({
     mutationFn: async (a: Press) => {
       // An email still being typed is saved first; one that can't be saved says why under its field.
-      const usesEmail = a.kind === 'make' || (a.kind === 'email' && a.to.client);
+      const usesEmail = a.kind === 'make' || (a.kind === 'email' && SEND_TO[a.to].client);
       if (usesEmail && emailTyped && !(await emailTyped.save())) return null;
       if (a.kind === 'make') {
         await comment?.save();
         return { a, r: await PaymentReceiptService.create(paymentId, 'later', shownComment()) };
       }
-      if (a.kind === 'email') return { a, r: await PaymentReceiptService.sendEmail(paymentId, a.to) };
+      if (a.kind === 'email') return { a, r: await PaymentReceiptService.sendEmail(paymentId, SEND_TO[a.to]) };
       if (a.kind === 'resolve') return { a, r: await PaymentReceiptService.resolveUnsure(paymentId, a.found) };
       // WhatsApp has to open from the press itself, so its window opens first and gets its address after.
       try {
@@ -173,7 +171,6 @@ export function PaymentReceiptBox({
         if (a.win) a.win.location.href = url;
         else window.open(url, '_blank', 'noopener');
       }
-      setSendOpen(false);
       setAskEmail(false);
       setEmailTyped(null);
       await refresh();
@@ -206,13 +203,26 @@ export function PaymentReceiptBox({
         : null;
   const sentLine = (): string | null => {
     if (box.state !== 'made') return null;
-    if (box.sentAt && box.sentVia) return say(`sent_${box.sentVia}`, { date: when(box.sentAt) });
+    // When it went stands beside the button that sent it.
+    if (box.sentAt) return null;
     if (noReceipts) return t('finance.no_receipts.not_sent');
     return receiptNotSentIsKnown(payment) ? say('not_sent_yet') : null;
   };
-  const goesToClient = sendTo.client && !noReceipts && !!payment.person;
+  /** From the studio's old sheet, and marked "Don't send to the client". */
+  const marked = markedNotToSend(payment);
+  const sheetRow = payment.sheet_row?.[0];
+  /** Why it can't go to the client, said beside the button. */
+  const clientCannot = !payment.person
+    ? t('finance.send_to.no_client')
+    : noReceipts
+      ? t('finance.send_to.no_receipts')
+      : marked
+        ? t('finance.send_to.marked')
+        : !emailReady
+          ? t('finance.send_to.no_email')
+          : null;
 
-  const when = (iso: string) => formatDate(iso, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE });
+  const when = (iso: string) => formatDate(iso, localeFor(i18n.language), { dateStyle: 'medium', timeStyle: 'short', timeZone: STUDIO_TIME_ZONE });
 
   const person = payment.person;
   const emailField = person && (
@@ -275,6 +285,8 @@ export function PaymentReceiptBox({
           </Button>
           <p className="text-xs text-gray-600">{t('finance.receipt_box.make_sends_nothing')}</p>
           <StudioCopyLine />
+          {sheetRow?.id && !noReceipts && <DontSendTick incomeIds={[sheetRow.id]} on={marked} disabled={busy} />}
+          <SendChoicesWaiting />
         </div>
       )}
 
@@ -331,69 +343,43 @@ export function PaymentReceiptBox({
             <NoReceiptsTick target={{ personId: person.id }} on={noReceipts} onChanged={() => void refresh()} />
           )}
           {openError && <p className="text-muted-foreground">{say('open_failed')}</p>}
-          {!sendOpen ? (
-            <span className="inline-flex flex-wrap gap-2">
-              {box.canOpen && (
-                <Button type="button" variant="primary" size="sm" onClick={openReceipt}>
-                  {say('open')}
-                </Button>
-              )}
+          <span className="inline-flex flex-wrap gap-2">
+            {box.canOpen && (
+              <Button type="button" variant="primary" size="sm" onClick={openReceipt}>
+                {say('open')}
+              </Button>
+            )}
+          </span>
+          {sheetRow?.id && !noReceipts && <DontSendTick incomeIds={[sheetRow.id]} on={marked} disabled={busy} />}
+          {!noReceipts && person && (!hasEmail || askEmail) && emailField}
+          <SendChoices
+            me={{
+              to: mine.length > 0 && <bdi dir="ltr">{mine.join(', ')}</bdi>,
+              sent: payment.studio_sent_at && say('sent_on', { date: when(payment.studio_sent_at) }),
+            }}
+            client={{
+              to: person?.email && <bdi dir="ltr">{person.email}</bdi>,
+              sent: box.sentAt && say(box.sentVia === 'whatsapp' ? 'opened_whatsapp' : 'sent_on', { date: when(box.sentAt) }),
+              cannot: clientCannot,
+            }}
+            both={{ cannot: clientCannot }}
+            busy={busy}
+            sending={busy && action.variables?.kind === 'email' ? action.variables.to : null}
+            onSend={(to) => void press({ kind: 'email', to })}
+          />
+          {box.canOpen && !noReceipts && person && !marked && (
+            <div className="space-y-1">
               <Button
                 type="button"
-                variant={box.sentAt || box.canOpen ? 'outline' : 'primary'}
+                variant="ghost"
                 size="sm"
-                data-tour="receipt-send"
                 disabled={busy}
-                onClick={() => {
-                  setSendTo(
-                    noReceipts
-                      ? { client: false, me: true }
-                      : // "Email to client" starts from the client's own choice, else Receipt settings; unticked for a sheet's payment.
-                        { ...sendStartsWith([payment]), ...(sendStartsWith([payment]).client ? { client: emailsClient(settings.data, person?.receipt_email_client) } : {}) },
-                  );
-                  setSendOpen(true);
-                }}
+                isLoading={busy && action.variables?.kind === 'whatsapp'}
+                onClick={() => void press({ kind: 'whatsapp' })}
               >
-                {box.sentAt ? t('finance.receipt_box.send_again') : say('send')}
+                {t('finance.send_to.whatsapp')}
               </Button>
-            </span>
-          ) : (
-            <div className="w-full space-y-3">
-              {!noReceipts && person && (!hasEmail || askEmail) && emailField}
-              <ReceiptEmailBoxes
-                value={sendTo}
-                onChange={setSendTo}
-                client={{ email: person?.email?.trim() || null, noReceipts, typing: !!person }}
-                disabled={busy}
-              />
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  disabled={busy || (!goesToClient && !sendTo.me) || (goesToClient && !emailReady)}
-                  isLoading={busy && action.variables?.kind === 'email'}
-                  onClick={() => void press({ kind: 'email', to: { client: goesToClient, me: sendTo.me } })}
-                >
-                  {t('finance.receipt_emails.send')}
-                </Button>
-                {box.canOpen && !noReceipts && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={busy}
-                    isLoading={busy && action.variables?.kind === 'whatsapp'}
-                    onClick={() => void press({ kind: 'whatsapp' })}
-                  >
-                    {t('finance.receipt_box.by_whatsapp')}
-                  </Button>
-                )}
-                <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setSendOpen(false)}>
-                  {t('finance.receipt_box.cancel')}
-                </Button>
-              </div>
-              {box.canOpen && !noReceipts && <p className="text-xs text-gray-600">{t('finance.receipt_box.whatsapp_hint')}</p>}
+              <p className="text-xs text-gray-600">{t('finance.receipt_box.whatsapp_hint')}</p>
             </div>
           )}
         </>

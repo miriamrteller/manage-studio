@@ -41,6 +41,11 @@ export const importedReceiptRpcs: Record<string, RpcHandler> = {
     for (const r of list) Object.assign(r, { person_id: args.p_person_id ?? null, person_set_by_studio: true, suggested_person_id: null });
     return list.length;
   },
+  save_imported_income_send: (args, ctx) => {
+    const list = rows(ctx, 'imported_income').filter((r) => (args.p_income_ids as string[]).includes(String(r.id)));
+    for (const r of list) r.send_to_client = args.p_send;
+    return list.length;
+  },
   save_imported_income_comment: (args, ctx) => {
     income(ctx, args.p_income_id).receipt_comment = String(args.p_comment ?? '').trim() || null;
     return null;
@@ -111,6 +116,6 @@ export function sheetPayments(tenantId: string, id: (n: number) => string, day: 
     payer_name: p.payer, payer_email: p.email ?? null, payment_method: p.method, job_name: p.job ?? null, description: p.note ?? null,
     extra: p.kind ? [{ label: 'Type of job', value: p.kind }] : [], receipt_book: null, receipt_number: p.oldReceipt ?? null, receipt_extra: [],
     payment_id: null, person_id: p.personId ?? null, person_set_by_studio: false, suggested_person_id: null, studio_method: null,
-    receipt_comment: null, no_receipts_or_sign_in: false, created_at: at(p.days),
+    receipt_comment: null, send_to_client: null, no_receipts_or_sign_in: false, created_at: at(p.days),
   }));
 }

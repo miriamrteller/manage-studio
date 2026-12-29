@@ -4394,9 +4394,13 @@
         "sent_whatsapp": "opened in WhatsApp on {{date}}",
         "not_sent_yet": "not sent yet",
         "whatsapp_message": "Hello, here is your document {{number}} from {{studio}}: {{url}}",
-        "open_failed": "We couldn't open this document. Could you try again in a moment?"
+        "open_failed": "We couldn't open this document. Could you try again in a moment?",
+        "sent_on": "Sent on {{date}}",
+        "opened_whatsapp": "Opened in WhatsApp on {{date}}"
       },
-      "make_sends_nothing": "Your client isn’t sent it. You send it when you’re ready."
+      "make_sends_nothing": "Your client isn’t sent it. You send it when you’re ready.",
+      "sent_on": "Sent on {{date}}",
+      "opened_whatsapp": "Opened in WhatsApp on {{date}}"
     },
     "receipts_download": {
       "title": "Receipts for your accountant",
@@ -4558,7 +4562,7 @@
     "who_gets": {
       "title": "Who gets the receipts",
       "client": "Your client:",
-      "client_when": "only when you tick “Email to client” or press Send receipt.",
+      "client_when": "only when you press “Send to client” or “Send to both”.",
       "nobody": "A client who shouldn't be sent any:",
       "nobody_how": "tick “No receipts sent, and no sign-in” beside their email."
     },
@@ -4705,6 +4709,35 @@
       "answer": "What {{provider}} answered",
       "open_settings": "Open Settings",
       "open_client": "Open the client's page"
+    },
+    "send_to": {
+      "title": "Send the receipt",
+      "me": "Send to me",
+      "me_again": "Send to me again",
+      "client": "Send to client",
+      "client_again": "Send to client again",
+      "both": "Send to both",
+      "waits": "You can send it once it’s made.",
+      "whatsapp": "Send by WhatsApp",
+      "no_client": "This payment has no client yet.",
+      "no_receipts": "This client isn’t sent receipts.",
+      "no_email": "Add the client’s email first.",
+      "marked": "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+      "me_has_all": "You already have a copy of all of these.",
+      "client_none": "None of these can go to a client yet. Each one says why.",
+      "me_several_one": "Send 1 to me",
+      "me_several_other": "Send {{count}} to me",
+      "client_several_one": "Send 1 to its client",
+      "client_several_other": "Send {{count}} to clients"
+    },
+    "dont_send": {
+      "tick": "Don’t send this receipt to the client",
+      "all_one": "Don’t send to the client: the 1 old payment showing",
+      "all_other": "Don’t send to clients: all {{count}} old payments showing",
+      "all_what": "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
+      "all_what_filtered": "This changes only the ones showing now.",
+      "left_out_one": "1 is marked “Don’t send this receipt to the client”, so it stays with you.",
+      "left_out_other": "{{count}} are marked “Don’t send this receipt to the client”, so they stay with you."
     }
   },
   "enrolment": {
