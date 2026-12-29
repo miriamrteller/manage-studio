@@ -58,7 +58,7 @@ export function PayTextChoice() {
           <p className="mb-1 text-xs font-medium text-muted-foreground">{t('settings.pay_text.ways')}</p>
           {payWayLines(ways.data).map((w) => (
             <p key={w.method} className="whitespace-pre-line" dir="auto">
-              <span className="font-medium">{t(`settings.photo_shop.accepts_${w.method}`)}</span>
+              <span className="font-medium">{w.name ?? t(`settings.photo_shop.accepts_${w.method}`)}</span>
               {w.text ? `: ${w.text}` : ''}
             </p>
           ))}

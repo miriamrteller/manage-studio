@@ -112,11 +112,15 @@
         "by_bank": "by bank transfer",
         "by_cash": "in cash",
         "by_cheque": "by cheque",
+        "by_own": "by {name}",
+        "by_own_gone": "another way",
+        "other_way": "Other",
         "way_bit": "By Bit",
         "way_paypal": "By PayPal",
         "way_bank": "By bank transfer",
         "way_cash": "In cash",
         "way_cheque": "By cheque",
+        "way_own": "By {name}",
         "way_bit_to": "{way} to {details}",
         "or_join": "{rest} or {last}"
     },
@@ -280,12 +284,16 @@
         "method_bank_transfer": "by bank transfer",
         "method_bit": "by Bit / PayBox",
         "method_paypal": "by PayPal",
+        "method_other": "by {name}",
         "greeting_named": "Hi {name},",
         "greeting": "Hi,",
         "intro_method": "We received your payment of {amount} {method}. Thank you!",
         "intro": "We received your payment of {amount}. Thank you!",
         "attached": "The document is attached to this email.",
-        "no_link": "The document is available in your client portal."
+        "no_link": "The document is available in your client portal.",
+        "test_subject": "Test: {subject}",
+        "test_old": "This is a test email with an old receipt (number {number}). It went only to you. Nothing was sent to your client, and no new receipt was made.",
+        "test_sample": "This is a test email with sample details. No real receipt. It went only to you."
     },
     "payment_document_admin": {
         "subject_client": "Payment received: {amount} from {client}",

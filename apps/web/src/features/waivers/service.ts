@@ -1,3 +1,4 @@
+import { containsPatterns } from '@shared/nameSearch';
 import { BaseService } from '@/services/base.service';
 import { TenantDB } from '@/lib/db';
 import { supabase } from '@/lib/supabase';
@@ -144,11 +145,9 @@ export class WaiverService extends BaseService {
       // but admins have authenticated access).
       let personIds: string[] | null = null;
       if (studentName?.trim()) {
-        const { data: persons } = await supabase
-          .from('people')
-          .select('id')
-          .eq('tenant_id', tenant.id)
-          .ilike('name', `%${studentName.trim()}%`);
+        let people = supabase.from('people').select('id').eq('tenant_id', tenant.id);
+        for (const pattern of containsPatterns(studentName)) people = people.ilike('name', pattern);
+        const { data: persons } = await people;
         personIds = (persons ?? []).map((p) => p.id as string);
         if (personIds.length === 0) return { evidence: [], total: 0 };
       }

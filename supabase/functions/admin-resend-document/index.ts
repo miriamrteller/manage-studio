@@ -1,6 +1,7 @@
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { sendReceiptTestEmail } from "../_shared/payments/receipt-test-email.ts";
 import {
   handleStudioReceiptAction,
   openReceiptLink,
@@ -41,7 +42,7 @@ Deno.serve(withMonitoring("admin-resend-document", async (req) => {
   if ("error" in auth) return jsonResponse({ error: auth.error }, auth.status);
   const { data: profile } = await service
     .from("user_profiles")
-    .select("tenant_id, role")
+    .select("tenant_id, role, email")
     .eq("id", auth.user.id)
     .single();
   const roles = (profile?.role as string[] | null) ?? [];
@@ -55,6 +56,12 @@ Deno.serve(withMonitoring("admin-resend-document", async (req) => {
     const links = await receiptFileLinks(service, tenantId, ids);
     if (parsed.data.action === "files") return jsonResponse({ ok: true, files: links });
     return links[0] ? jsonResponse({ ok: true, url: links[0].url }) : jsonResponse({ ok: false, reason: "no_file" }, 404);
+  }
+
+  if (parsed.data.action === "test_email") {
+    // Only to the admin pressing it, at their real address (a studio-key login keeps it on the profile).
+    const result = await sendReceiptTestEmail(service, { tenantId, to: (profile.email as string | null) ?? auth.user.email });
+    return jsonResponse(result, result.ok ? 200 : result.reason === "daily_limit" ? 429 : 409);
   }
 
   const result = await handleStudioReceiptAction(

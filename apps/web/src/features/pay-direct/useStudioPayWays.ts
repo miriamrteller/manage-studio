@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
+import { payDirectFromSettings, type PayDirectWay } from '@shared/paymentMethods';
 import { PayDirectService, type StudioPayWays } from './payDirectService';
 
 /** The studio's ways to be paid directly (Settings › Online payments), for every checkout. */
@@ -17,4 +18,9 @@ export function useStudioPayWays() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
   });
   return { ways, save };
+}
+
+/** The studio's ways as clients see them (for the name of an own way, such as "Zelle"). */
+export function useStudioPayDirectWays(): PayDirectWay[] {
+  return payDirectFromSettings(useStudioPayWays().ways.data)?.ways ?? [];
 }

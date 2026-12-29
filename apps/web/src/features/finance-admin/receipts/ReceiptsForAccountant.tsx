@@ -2,36 +2,33 @@ import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { zipSync, strToU8 } from 'fflate';
-import type { PaymentLogRow } from '@shared/schemas';
 import { localeFor } from '@shared/format';
 import { studioDate } from '@shared/studioTime';
-import { RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID } from '@shared/receiptCopies';
+import { RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID, RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID } from '@shared/receiptCopies';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
-import { PaymentReceiptService } from '@/features/receipts/paymentReceiptService';
 import { PaymentsLogService } from '../services/paymentsLogService';
 import { fetchAllPages } from '../lib/pagedFetch';
-import { ACCOUNTANT_EXPORT_STATUSES, buildAccountantCsv } from '../lib/accountantExport';
-import { csvLanguageFromApp, csvT } from '../lib/csvLanguage';
+import { ACCOUNTANT_EXPORT_STATUSES } from '../lib/accountantExport';
 import {
-  receiptFileNames,
   receiptsMonths,
   receiptsPeriodRange,
   receiptsYears,
   summariseReceipts,
   type ReceiptsPeriodMode,
 } from './receiptsDownload';
+import { ReceiptsZipResult, useReceiptsZip } from './useReceiptsZip';
 
-/** True when this studio has "Receipts for your accountant" (release list). */
+/**
+ * True when this studio has "Receipts for your accountant" (release list). YPay studios have it
+ * through their own release: their receipts have links, so they don't wait for the Takbull proof.
+ */
 export function useReceiptsForAccountantOn(): boolean {
-  return useIsReleased()(RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID);
+  const released = useIsReleased();
+  return released(RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID) || released(RECEIPTS_FOR_ACCOUNTANT_YPAY_RELEASE_ID);
 }
-
-/** Files fetched at once: enough to be quick, few enough for a phone. */
-const AT_ONCE = 4;
 
 /**
  * Receipts for your accountant (owner, 24 and 26 Dec 2026). A month or a year, last month filled
@@ -81,56 +78,9 @@ export function ReceiptsForAccountant() {
   const rows = rowsQuery.data ?? [];
   const summary = summariseReceipts(rows, tenant);
 
-  const [progress, setProgress] = useState<{ done: number; of: number } | null>(null);
-  const [done, setDone] = useState<{ file: File; name: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const download = async () => {
-    if (!tenant) return;
-    setError(null);
-    setDone(null);
-    setProgress({ done: 0, of: summary.inFile.length });
-    try {
-      const files: Record<string, Uint8Array> = {};
-      const urls = summary.inFile.length ? await PaymentReceiptService.fileUrls(summary.inFile) : new Map<string, string>();
-      const names = receiptFileNames(rows, k('receipt_word'));
-      const queue = rows.filter((r) => urls.has(r.id));
-      let count = 0;
-      const worker = async () => {
-        for (let r = queue.shift(); r; r = queue.shift()) {
-          const res = await fetch(urls.get(r.id)!).catch(() => null);
-          if (res?.ok) files[names.get(r.id)!] = new Uint8Array(await res.arrayBuffer());
-          count += 1;
-          setProgress({ done: count, of: urls.size });
-        }
-      };
-      await Promise.all(Array.from({ length: AT_ONCE }, worker));
-
-      const csv = buildAccountantCsv(rows as PaymentLogRow[], { tenant, t: await csvT(i18n, csvLanguageFromApp(i18n.language)) });
-      files[`${k('list_name', { period: periodLabel })}.csv`] = strToU8(csv);
-      const name = `${k('file_name', { period: periodLabel })}.zip`;
-      const zip = zipSync(files, { level: 0 });
-      const file = new File([zip], name, { type: 'application/zip' });
-      const url = URL.createObjectURL(file);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = name;
-      link.click();
-      URL.revokeObjectURL(url);
-      setDone({ file, name: name.replace(/\.zip$/, '') });
-    } catch {
-      setError(k('failed'));
-    } finally {
-      setProgress(null);
-    }
-  };
-
-  const canShare =
-    !!done && typeof navigator !== 'undefined' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [done.file] });
-  const share = async () => {
-    if (!done) return;
-    await navigator.share({ files: [done.file], title: done.name }).catch(() => undefined);
-  };
+  const zip = useReceiptsZip();
+  const progress = zip.progress;
+  const download = () => zip.download(rows, periodLabel);
 
   return (
     <section className="space-y-3 rounded border-2 border-primary/60 bg-white p-4" aria-labelledby={`${ids}-title`}>
@@ -184,7 +134,7 @@ export function ReceiptsForAccountant() {
           <p className="text-muted-foreground">{k('what', { receipts: summary.inFile.length, payments: summary.payments })}</p>
         )}
         {progress && <p role="status">{k('preparing', { done: progress.done, of: progress.of })}</p>}
-        {error && <p className="alert-error">{error}</p>}
+        {zip.error && <p className="alert-error">{zip.error}</p>}
       </div>
 
       {summary.noReceiptYet > 0 && (
@@ -197,17 +147,7 @@ export function ReceiptsForAccountant() {
         <p className="border-t pt-2 text-sm text-muted-foreground">{k('listed_only', { count: summary.listedOnly })}</p>
       )}
 
-      {done && (
-        <div className="space-y-2 border-t pt-3">
-          <p role="status" className="text-sm">✓ {k('downloaded', { name: done.name })}</p>
-          {canShare && (
-            <>
-              <Button variant="primary" className="w-full" onClick={share}>{k('send')}</Button>
-              <p className="text-xs text-muted-foreground">{k('send_hint')}</p>
-            </>
-          )}
-        </div>
-      )}
+      {zip.done && <ReceiptsZipResult done={zip.done} busy={zip.busy} onTryAgain={download} />}
     </section>
   );
 }

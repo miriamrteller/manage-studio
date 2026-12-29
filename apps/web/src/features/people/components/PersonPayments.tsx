@@ -9,6 +9,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
+import { ClientReceiptEmailChoice } from '@/features/receipts/ClientReceiptEmailChoice';
 import { ImportedPaymentReceipt } from '@/features/finance-admin/import/ImportedPaymentReceipt';
 import type { StudentImportedIncome, StudentPayment } from '@/features/students/hooks/useStudentDetail';
 import { newestPaymentFirst, type PaidRow } from '../lib/newestPayment';
@@ -157,6 +158,7 @@ export function PersonPayments({
       )}
       {/* Who gets them is chosen where they are made and sent (owner, 29 Dec 2026). */}
       {noReceipts && <NoReceiptsTick target={{ personId: noReceipts.personId }} on={noReceipts.on} />}
+      {noReceipts && <ClientReceiptEmailChoice personId={noReceipts.personId} hidden={noReceipts.on} />}
     </section>
   );
 }

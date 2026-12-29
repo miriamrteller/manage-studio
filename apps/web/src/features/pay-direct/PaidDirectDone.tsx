@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PayDirectMethod } from '@shared/paymentMethods';
+import type { PayDirectMethod, PayDirectWay } from '@shared/paymentMethods';
 import { payByText } from '@/features/jobs/lib/payDirectLabel';
 
 /**
@@ -19,6 +19,7 @@ export type PaidDirectState = 'sent' | 'promised' | 'to_send';
 export function PaidDirectDone({
   state,
   way,
+  ways,
   price,
   isOrder,
   next,
@@ -27,6 +28,8 @@ export function PaidDirectDone({
 }: {
   state: PaidDirectState;
   way: PayDirectMethod;
+  /** The studio's ways, for the name of its own way ("by Zelle"). */
+  ways?: readonly PayDirectWay[] | null;
   /** The amount, formatted. */
   price: string;
   /** An order (photo order): "Your order is confirmed". Otherwise "All done". */
@@ -41,7 +44,7 @@ export function PaidDirectDone({
   const { t } = useTranslation();
   const headingId = useId();
   const P = 'pay_direct.done';
-  const how = payByText(t, way);
+  const how = payByText(t, way, ways);
   const done = state !== 'to_send';
   const title = !done ? (isOrder ? t(`${P}.title_in`) : t(`${P}.title_almost`)) : isOrder ? t(`${P}.title_order`) : t(`${P}.title_all`);
   const sub =

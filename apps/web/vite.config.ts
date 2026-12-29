@@ -230,7 +230,10 @@ export default defineConfig({
     // SPEC §7 — do not ship source maps to production clients. With Sentry upload
     // configured, maps are built hidden and deleted after upload (sentryUpload()).
     sourcemap: SENTRY_UPLOAD ? 'hidden' : false,
-    ...(DEMO_MODE ? { outDir: DEMO_OUT_DIRS[DEMO_STUDIO] } : {}),
+    // Every release of the website's example studios has its files at a new address, so a browser
+    // that kept a wrong copy of one can never be asked to use it again (29 Dec 2026: examples that
+    // stayed blank). The page itself is checked on every visit, so it always names the new address.
+    ...(DEMO_MODE ? { outDir: DEMO_OUT_DIRS[DEMO_STUDIO], assetsDir: `assets/${releaseSha().slice(0, 10) || 'local'}` } : {}),
     rollupOptions: {
       output: {
         // Vendor chunks only for libraries every page needs. Libraries used by a

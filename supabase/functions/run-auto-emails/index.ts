@@ -42,7 +42,7 @@ Deno.serve(withMonitoring("run-auto-emails", async (req) => {
 
   const { data: tenantRows, error: tenantError } = await service
     .from("tenants")
-    .select(`id, name, primary_color, class_reminders, ${TENANT_URL_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
+    .select(`id, name, primary_color, class_reminders, teaches_classes, ${TENANT_URL_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
     .in("id", [...rulesOf.keys()]);
   if (tenantError) return internalError("run-auto-emails", tenantError);
 

@@ -75,6 +75,7 @@ const ClientShootPhotosPage = lazy(() => import("./pages/ClientShootPhotosPage")
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const FinanceHubPage = lazy(() => import("./pages/FinanceHubPage"));
 const PaymentsLogPage = lazy(() => import("./pages/PaymentsLogPage"));
+const OldPaymentsPage = lazy(() => import("./pages/OldPaymentsPage"));
 const OwedPage = lazy(() => import("./pages/OwedPage"));
 const ExpensesPage = lazy(() => import("./pages/ExpensesPage"));
 const ExpenseCategoriesPage = lazy(() => import("./pages/ExpenseCategoriesPage"));
@@ -98,6 +99,8 @@ const PersonPage = lazy(() => import("./pages/PersonPage"));
 const ClassCardsSettingsPage = lazy(() => import("./pages/ClassCardsSettingsPage"));
 const HealthFundAppsPage = lazy(() => import("./pages/HealthFundAppsPage"));
 const ClassDiscountsPage = lazy(() => import("./pages/ClassDiscountsPage"));
+const ReceiptsPage = lazy(() => import("./pages/ReceiptsPage"));
+const ReceiptSettingsPage = lazy(() => import("./pages/ReceiptSettingsPage"));
 const GetLeadsPage = lazy(() => import("./pages/GetLeadsPage"));
 const AdminQuotesPage = lazy(() => import("./pages/AdminQuotesPage"));
 const AdminQuoteEditorPage = lazy(() => import("./pages/AdminQuoteEditorPage"));
@@ -299,7 +302,10 @@ const routes: RouteObject[] = [
           { path: "admin/finance", element: <AdminRoute><FinanceHubPage /></AdminRoute> },
           { path: "admin/finance/owed", element: <AdminRoute><OwedPage /></AdminRoute> },
           { path: "admin/finance/payments", element: <AdminRoute><PaymentsLogPage /></AdminRoute> },
+          { path: "admin/finance/receipts", element: <AdminRoute><ReceiptsPage /></AdminRoute> },
+          { path: "admin/finance/old-payments", element: <AdminRoute><OldPaymentsPage /></AdminRoute> },
           { path: "admin/finance/discounts", element: <AdminRoute><ClassDiscountsPage /></AdminRoute> },
+          { path: "admin/finance/receipt-settings", element: <AdminRoute><ReceiptSettingsPage /></AdminRoute> },
           { path: "admin/finance/expenses", element: <AdminRoute><ExpensesPage /></AdminRoute> },
           { path: "admin/finance/expenses/categories", element: <AdminRoute><ExpenseCategoriesPage /></AdminRoute> },
           { path: "admin/finance/import", element: <OldImportPageRedirect query="kind=money" /> },

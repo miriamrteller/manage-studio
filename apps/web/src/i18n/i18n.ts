@@ -6,6 +6,7 @@ import { BASE_NAMESPACE } from './verticalNamespace'
 import { NAMESPACES, type Bundle } from './bundles'
 import { STUDIO_WORDS_CHANGED, studioWordsProcessor } from './studioWords'
 import { localStore } from '@/lib/browserStorage'
+import { loadOrReload } from '@/lib/staleBuildReload'
 import { studioLanguageFromPage } from '@/lib/pageStudio'
 
 // Note: FullCalendar locales are registered in plugins/calendar configuration
@@ -27,7 +28,7 @@ const loading = new Map<Language, Promise<Record<string, Bundle>>>()
 function bundlesOf(language: Language): Promise<Record<string, Bundle>> {
   let pending = loading.get(language)
   if (!pending) {
-    pending = loaders[language]().then((module) => module.bundles)
+    pending = loadOrReload(() => loaders[language]().then((module) => module.bundles))
     // A failed download (e.g. offline) is tried again next time, not remembered.
     pending.catch(() => loading.delete(language))
     loading.set(language, pending)

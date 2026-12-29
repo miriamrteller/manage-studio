@@ -20,6 +20,13 @@ import { NewClientCameFrom } from '@/features/client-sources/NewClientCameFrom';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { PERSON_PHONE_SELECT, personPhoneFromRow, type PersonPhoneRow } from '@/lib/personPhone';
+/** The client a booking is started for, from their own page. */
+export interface BookFor {
+  name: string;
+  email: string | null;
+  phone: string | null;
+}
+
 interface KnownClient {
   name: string;
   email: string | null;
@@ -32,7 +39,7 @@ interface KnownClient {
  * same pay link, the client gets a login). The new booking then shows in the Diary with
  * "Record a payment"; the pay link can be copied and sent.
  */
-export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
+export function BookForClientPanel({ onBooked, startFor = null }: { onBooked: () => void; startFor?: BookFor | null }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
@@ -43,12 +50,12 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
   const dayPicker = isReleased('easy_booking');
   // Book and email the pay link in one press, the way classes work (owner, 23 Dec 2026).
   const sendLink = isReleased('ask_for_payment');
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startFor !== null);
   const [offeringId, setOfferingId] = useState<string | null>(null);
   const [slot, setSlot] = useState<AvailableSlot | null>(null);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState(startFor?.name ?? '');
+  const [email, setEmail] = useState(startFor?.email ?? '');
+  const [phone, setPhone] = useState(startFor?.phone ?? '');
   const [cameFrom, setCameFrom] = useState(NO_CAME_FROM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,7 +112,8 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
 
   // The time isn't kept: by then someone else may have booked it.
   const kept = useKeptTyping({
-    key: open && !booked ? 'book-for-client' : null,
+    // Started from a client's page: what was half typed for someone else stays with them.
+    key: open && !booked ? (startFor ? `book-for-client:${startFor.email ?? startFor.name}` : 'book-for-client') : null,
     values: { offeringId, name, email, phone, cameFrom, filledIn: filledIn.current },
     restore: (v) => {
       setOfferingId(v.offeringId);

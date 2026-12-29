@@ -3,9 +3,9 @@ import type { CanonicalDocumentInput, DocumentKind } from "./types.ts";
 import { InvoicingProviderError } from "./types.ts";
 import { type Language, languageOf } from "../email-dist/i18n/languages.js";
 import { getsNoReceipts } from "../no-receipts.ts";
-import { studioWordsOf } from "../email-dist/config/studio-words.js";
-import { paymentCommentFacts, receiptComment, receiptWorkOf, typedWhatFor } from "../email-dist/receiptComment.js";
+import { paymentCommentFacts, type QuoteForComment, receiptComment, typedWhatFor } from "../email-dist/receiptComment.js";
 import { isImportedPayment } from "../email-dist/importedReceipts.js";
+import { isPaymentMethod } from "../email-dist/paymentMethods.js";
 
 interface BuildParams {
   paymentId: string;
@@ -26,6 +26,7 @@ interface PaymentRow {
   refunds_payment_id: string | null;
   payment_method: string | null;
   payer_reference: string | null;
+  payment_method_name: string | null;
   paid_at: string | null;
   description: string | null;
   offering_id: string | null;
@@ -41,24 +42,15 @@ interface PaymentRow {
 }
 
 function parsePaymentMethod(value: string | null): CanonicalDocumentInput["paymentMethod"] {
-  switch (value) {
-    case "card":
-    case "cash":
-    case "bank_transfer":
-    case "bit":
-    case "paypal":
-    case "other":
-      return value;
-    default:
-      return null;
-  }
+  return isPaymentMethod(value) ? value : null;
 }
 
 /**
- * What the receipt says it is for (owner, 29 Dec 2026): what was paid for and the day the money came
- * in, from what is known about the payment. Never a code, and never the words OpalSwift writes on a
- * payment for itself. One rule for every invoicing service (receiptComment). What the studio wrote
- * in the comment box wins.
+ * What the receipt says it is for (owner, 29 Dec 2026): the details the studio chose in Finance ›
+ * Receipt settings (the shoot's title and date to start), from what is known about the payment.
+ * Never a guess, a code, the words OpalSwift writes on a payment for itself, or the studio's own
+ * notes on a project. One rule for every invoicing service and the Make receipt panel
+ * (receiptComment). What the studio wrote in the comment box wins; blank when nothing is known.
  */
 async function saleComment(
   service: SupabaseClient,
@@ -68,20 +60,28 @@ async function saleComment(
 ): Promise<string> {
   const own = row.document_comment?.trim();
   if (own) return own;
-  const one = async (table: string, columns: string, column: string, value: string | null) => {
+  const one = async (table: string, columns: string, column: string, value: string | null | undefined) => {
     if (!value) return null;
     const { data } = await service.from(table).select(columns).eq("tenant_id", row.tenant_id).eq(column, value).limit(1).maybeSingle();
     return data as Record<string, unknown> | null;
   };
   const imported = isImportedPayment(row);
-  const [engagement, request, sheetRow] = await Promise.all([
-    row.offering_id ? null : one("engagements", "offering_id", "id", row.engagement_id),
+  const [request, sheetRow] = await Promise.all([
     row.job_payment_request_id
-      ? one("job_payment_requests", "label", "id", row.job_payment_request_id)
-      : one("job_payment_requests", "label", "payment_id", row.id),
+      ? one("job_payment_requests", "label, engagement_id", "id", row.job_payment_request_id)
+      : one("job_payment_requests", "label, engagement_id", "payment_id", row.id),
     imported ? one("imported_income", "extra", "payment_id", row.id) : null,
   ]);
-  const offering = await one("offerings", "name", "id", row.offering_id ?? (engagement?.offering_id as string | null | undefined) ?? null);
+  const engagementId = row.engagement_id ?? (request?.engagement_id as string | null | undefined) ?? null;
+  const [engagement, quotes, job] = await Promise.all([
+    one("engagements", "offering_id, booked_starts_at", "id", engagementId),
+    engagementId
+      ? service.from("quotes").select("title, shoot_date, notes, status, created_at").eq("tenant_id", row.tenant_id).eq("engagement_id", engagementId)
+        .then(({ data }) => (data ?? []) as QuoteForComment[])
+      : [],
+    one("job_details", "location", "engagement_id", engagementId),
+  ]);
+  const offering = await one("offerings", "name", "id", row.offering_id ?? (engagement?.offering_id as string | null | undefined));
   return receiptComment(
     paymentCommentFacts({
       ...row,
@@ -89,15 +89,11 @@ async function saleComment(
       offeringName: offering?.name as string | null | undefined,
       requestLabel: request?.label as string | null | undefined,
       extra: sheetRow?.extra,
+      quotes,
+      shootStartsAt: engagement?.booked_starts_at as string | null | undefined,
+      location: job?.location as string | null | undefined,
     }, language),
-    {
-      words: studioWordsOf(tenant),
-      work: receiptWorkOf({
-        projects: tenant.payment_flow !== "recurring",
-        appointments: tenant.client_booking === true,
-        classes: tenant.teaches_classes === true,
-      }),
-    },
+    tenant.receipt_comment_parts as string[] | null | undefined,
     language,
   );
 }
@@ -109,7 +105,7 @@ export async function buildCanonicalDocumentInput(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, paid_at, description, offering_id, job_payment_request_id, paid_for_period, provider_payment_ref, document_name, document_comment, document_send_after_issue",
+      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, payment_method_name, paid_at, description, offering_id, job_payment_request_id, paid_for_period, provider_payment_ref, document_name, document_comment, document_send_after_issue",
     )
     .eq("id", params.paymentId)
     .single();
@@ -165,7 +161,7 @@ export async function buildCanonicalDocumentInput(
 
   const { data: tenant, error: tenantError } = await service
     .from("tenants")
-    .select("language_default, skin, labels, payment_flow, client_booking, teaches_classes")
+    .select("language_default, receipt_comment_parts")
     .eq("id", row.tenant_id)
     .single();
 
@@ -204,6 +200,7 @@ export async function buildCanonicalDocumentInput(
     originalExternalDocumentId,
     paymentMethod: parsePaymentMethod(row.payment_method),
     payerReference: row.payer_reference,
+    paymentMethodName: row.payment_method_name,
     paidAt: row.paid_at,
     description: params.documentKind === "refund" ? typedWhatFor(row.description) : await saleComment(service, row, tenant as Record<string, unknown>, language),
   };

@@ -245,6 +245,8 @@ export async function runCheckMissingDocuments(
     )
     .eq("status", "succeeded")
     .is("external_document_id", null)
+    // "Make it later": the studio chose to make it itself; it waits in Needs a receipt, no alert.
+    .eq("receipt_later", false)
     .lt("paid_at", cutoff);
   if (noDocTenantIds.length > 0) {
     missingQuery = missingQuery.not("tenant_id", "in", `(${noDocTenantIds.join(",")})`);
