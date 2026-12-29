@@ -2,9 +2,11 @@
  * Slow opening (29 Dec 2026): the wording and the page's own code only started downloading after
  * the main script had run. They now start with it, and the page picks the same language as the app.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { lazy } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addStartupHints, chosenLanguageScript, reopenScript, STUDIO_LANGUAGE_SCRIPT, wordingFiles } from '../../scripts/startupPreload';
+import { addStartupHints, chosenLanguageScript, reopenFile, REOPEN_FILE, reopenScript, STUDIO_LANGUAGE_SCRIPT, wordingFiles } from '../../scripts/startupPreload';
 import { pageStudioTag, PAGE_STUDIO_ID } from '../lib/pageStudio';
 import { lazyPage, preloadPages } from '../lib/lazyPage';
 
@@ -112,6 +114,28 @@ describe('a startup file that does not load', () => {
     openAndFail('script', { type: 'module' });
     vi.advanceTimersByTime(60_000);
     expect(reload).not.toHaveBeenCalled();
+  });
+});
+
+// The website's example studios stayed blank in the same way (29 Dec 2026, 10:25 UTC).
+describe('an example studio on the website', () => {
+  it('has the same watcher as a file of its own, before its scripts and stylesheet', () => {
+    const files: { fileName: string; source: string }[] = [];
+    const plugin = reopenFile();
+    plugin.generateBundle.call({ emitFile: (file) => { files.push(file); return ''; } });
+    expect(files).toEqual([{ type: 'asset', fileName: REOPEN_FILE, source: reopenScript() }]);
+    const page = '<head><meta name="viewport" content="x" /><script type="module" src="./assets/a.js"></script><link rel="stylesheet" href="./assets/a.css"></head>';
+    const html = plugin.transformIndexHtml.handler(page, { bundle: {} });
+    expect(html.indexOf(`<script src="./${REOPEN_FILE}"></script>`)).toBeGreaterThan(0);
+    expect(html.indexOf(REOPEN_FILE)).toBeLessThan(html.indexOf('./assets/a.js'));
+  });
+
+  it('every page that starts the app stops watching once it runs, and reloads for files a release took away', () => {
+    for (const starter of ['main.tsx', 'demo/main.tsx']) {
+      const code = readFileSync(join(__dirname, '..', starter), 'utf8');
+      expect(code, starter).toContain('.__appStarted = true');
+      expect(code, starter).toContain('installStaleBuildReload()');
+    }
   });
 });
 

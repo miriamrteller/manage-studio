@@ -54,6 +54,11 @@ test("Hebrew: fills the Hebrew email placeholders and date", () => {
   assert.deepEqual(todo, ["השם המשפטי של OpalSwift"]);
 });
 
+test("Hebrew: an address after a joined prefix links to the address, not to the hyphen", () => {
+  const { html } = convert("אלינו ב-hello@opalswift.com, תודה\n", "he");
+  assert.ok(html.includes('ב-<a href="mailto:hello@opalswift.com">hello@opalswift.com</a>, תודה'));
+});
+
 test("placeholder text is HTML-escaped", () => {
   const { html } = convert('A [[x <b>"y"</b>]] b\n', "en");
   assert.ok(html.includes("x &lt;b&gt;&quot;y&quot;&lt;/b&gt;"));

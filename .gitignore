@@ -72,4 +72,6 @@ apps/marketing/public/en/
 db-types.patch
 
 # "Try it" example studios, built at deploy (scripts/build-try.mjs)
-apps/marketing/public/try/
+apps/marketing/public/try/*
+# The answer for a file an example studio doesn't have (docs/deployment/MARKETING-SITE.md)
+!apps/marketing/public/try/404.html

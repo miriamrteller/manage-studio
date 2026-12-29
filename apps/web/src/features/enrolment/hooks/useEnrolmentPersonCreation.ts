@@ -1,4 +1,6 @@
 import type { TFunction } from 'i18next';
+import { useQueryClient } from '@tanstack/react-query';
+import { refreshClientLists } from '@/lib/clientLists';
 import type { TenantConfig } from '@/types/auth';
 import type { Engagement } from '@shared/schemas';
 import {
@@ -7,6 +9,8 @@ import {
   type NewMinorOnboardingInput,
 } from '../onboardingService';
 import { EnrolmentIntakeService } from '../intakeService';
+import { ClientSourceService } from '@/features/client-sources/clientSourceService';
+import type { CameFromValue } from '@/features/client-sources/cameFromValue';
 import type { EnrolmentContextValue } from './useEnrolmentContext';
 
 /**
@@ -28,6 +32,12 @@ export function useEnrolmentPersonCreation({
   setGuestGuardianEmail: (email: string | null) => void;
   t: TFunction;
 }) {
+  const queryClient = useQueryClient();
+
+  /** Asked only when the studio adds them. */
+  const cameFromColumns = async (value: CameFromValue | undefined) =>
+    tenant && value ? ClientSourceService.columnsForNewClient(tenant.id, value) : null;
+
   const onCreateMinor = async (fields: { student_name: string; student_date_of_birth: string }) => {
     if (!tenant || !enrolmentContext.guardian?.accountId) {
       throw new Error(t('pages.enrolment.no_account_linked'));
@@ -48,6 +58,7 @@ export function useEnrolmentPersonCreation({
     email?: string;
     phone?: string;
     date_of_birth?: string;
+    came_from?: CameFromValue;
   }) => {
     if (!tenant) throw new Error(t('common.error'));
     if (enrolmentContext.mode === 'guest') {
@@ -67,10 +78,12 @@ export function useEnrolmentPersonCreation({
       );
       return;
     }
-    const { person } = await EnrolmentOnboardingService.createAdultSolo(
-      tenant,
-      fields as NewAdultOnboardingInput,
-    );
+    const { came_from, ...details } = fields;
+    const { person } = await EnrolmentOnboardingService.createAdultSolo(tenant, {
+      ...details,
+      came_from: await cameFromColumns(came_from),
+    } as NewAdultOnboardingInput);
+    void refreshClientLists(queryClient);
     handlePersonNext(
       { ...enrolmentData, person_id: person.id },
       person.date_of_birth ?? null,
@@ -83,6 +96,7 @@ export function useEnrolmentPersonCreation({
     guardian_name: string;
     guardian_email?: string;
     guardian_phone?: string;
+    came_from?: CameFromValue;
     existing_account_id?: string;
   }) => {
     if (!tenant) throw new Error(t('common.error'));
@@ -109,6 +123,13 @@ export function useEnrolmentPersonCreation({
       return;
     }
     if (fields.existing_account_id) {
+      // Answered before the email turned out to be a client's: saved where their page has none yet.
+      const cameFrom = fields.guardian_email ? await cameFromColumns(fields.came_from) : null;
+      const holder = cameFrom && (await ClientSourceService.clientWithEmail(tenant.id, fields.guardian_email!));
+      if (holder) {
+        await ClientSourceService.fillForClient(holder.id, cameFrom);
+        void refreshClientLists(queryClient);
+      }
       const person = await EnrolmentOnboardingService.createChildForAccount(
         tenant,
         fields.existing_account_id,
@@ -127,9 +148,11 @@ export function useEnrolmentPersonCreation({
       tenant,
       {
         ...fields,
+        came_from: await cameFromColumns(fields.came_from),
         guardian_role: 'account_holder',
       } as NewMinorOnboardingInput,
     );
+    void refreshClientLists(queryClient);
     handlePersonNext(
       { ...enrolmentData, person_id: person.id },
       fields.student_date_of_birth,

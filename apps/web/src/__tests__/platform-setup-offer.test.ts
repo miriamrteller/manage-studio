@@ -97,6 +97,8 @@ describe('the emails', () => {
     expect(en.html).toContain("No thanks, I'm fine");
     const he = setupOfferEmail({ kind: 'offer', language: 'he', studioName: 'Lens', expiresAt: '2027-01-12T10:00:00Z', refundAgorot: null, pageUrl: 'https://x.test/admin/settings/setup-offer' });
     expect(he.html).toContain('dir="rtl"');
+    // A real link that starts at the address: mail apps would link "-hello@…" from "ל-hello@…".
+    expect(he.html).toMatch(/ל-<a href="mailto:hello@opalswift\.com"[^>]*>hello@opalswift\.com<\/a>/);
     expect(he.html).toContain('https://x.test/admin/help');
     expect(he.html).toContain('לא תודה');
     expect(he.html).toContain('ספרו לנו עד');

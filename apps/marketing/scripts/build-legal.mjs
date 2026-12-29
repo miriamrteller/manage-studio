@@ -20,7 +20,8 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { marked } from "marked";
+import { Marked } from "marked";
+import { markdownEmailLinks } from "../../../packages/shared/src/markdownEmailLinks.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../../..");
@@ -48,6 +49,8 @@ const FILL = {
 };
 const LAST_UPDATED = { en: /^(Last updated:\s*)\[\[DATE\]\]/m, he: /^(עדכון אחרון:\s*)\[\[תאריך\]\]/m };
 
+const marked = new Marked({ gfm: true, async: false }, markdownEmailLinks);
+
 const escapeHtml = (s) =>
   s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -74,12 +77,7 @@ export function convert(md, lang) {
   );
   const leftover = text.match(/\]\([^)]*\.md\)/);
   if (leftover) throw new Error(`unconverted link to a .md file: ${leftover[0]}`);
-  // Hebrew writes "ל-hello@…"; marked's email autolink swallows the hyphen
-  // (mailto:-hello@…). Keep the hyphen as text, outside the link.
-  const html = marked
-    .parse(text, { gfm: true, async: false })
-    .replace(/<a href="mailto:-([^"]+)">-([^<]+)<\/a>/g, '-<a href="mailto:$1">$2</a>');
-  return { html, todo };
+  return { html: marked.parse(text), todo };
 }
 
 function page({ slug, title }, docs) {
