@@ -4,7 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatCalendarDay, formatCurrency, formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
-import { receiptBox } from '@shared/paymentReceipt';
+import { receiptBox, receiptNeedsClientEmail, type ReceiptBox } from '@shared/paymentReceipt';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { RECEIPT_COMMENT_MAX } from '@shared/receiptComment';
 import { Button } from '@/components/ui/button';
 import { KeptTyping } from '@/components/shared/KeptTyping';
@@ -18,17 +19,45 @@ import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { PersonName } from '@/features/people/components/PersonName';
 import { MadeNotSent } from '@/features/receipts/MadeNotSent';
+import { useInvoicingName, WhyNoReceipt } from '@/features/receipts/WhyNoReceipt';
 import { WhoGetsReceipts } from '@/features/receipts/WhoGetsReceipts';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 import { PaymentReceiptService } from '@/features/receipts/paymentReceiptService';
 import { ImportedReceiptRow, type RowState } from '../import/ImportedReceiptRow';
 import { IncomeClientSelect } from '../import/IncomeClientSelect';
-import { ImportedReceiptsService } from '../import/importedReceipts';
+import {
+  ImportedReceiptsService,
+  importedRowMethod,
+  importedRowNeeds,
+  prefilledEmail,
+  type RowNeed,
+  type SendResult,
+} from '../import/importedReceipts';
+import { ReceiptMethodOptions } from '../import/ReceiptMethodOptions';
 import type { ReceiptSource } from './paymentsTodo';
 import { receiptLists, useReceiptRecords, type ReceiptLine } from './useReceiptLists';
 
 /** How many rows show before "Show more". */
 const PAGE = 30;
+
+/** What a payment is waiting for, as the lines at the top count it. */
+type Missing = 'method' | 'name' | 'email' | 'refused';
+const MISSING_OF: Record<RowNeed, Missing> = {
+  method: 'method',
+  name: 'name',
+  email: 'email',
+  email_incomplete: 'email',
+  email_in_use: 'email',
+};
+const MISSING: Missing[] = ['method', 'name', 'email', 'refused'];
+
+/** One payment of a run that got no receipt, and why. */
+interface NotMade {
+  key: string;
+  name: string;
+  facts: string;
+  why: string;
+}
 
 const SOURCES: ReceiptSource[] = ['all', 'imported', 'here'];
 
@@ -59,7 +88,10 @@ export function ReceiptsList({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [states, setStates] = useState<Record<string, RowState>>({});
   const [refusals, setRefusals] = useState<Record<string, string>>({});
-  const [summary, setSummary] = useState<{ made: number; failed: number } | null>(null);
+  const [summary, setSummary] = useState<{ made: number; failed: NotMade[] } | null>(null);
+  /** Only the payments with this missing: the ones there when it was pressed, so one doesn't vanish as it is filled in. */
+  const [only, setOnly] = useState<{ missing: Missing; keys: Set<string> } | null>(null);
+  const provider = useInvoicingName();
   const [madeNow, setMadeNow] = useState<Set<string>>(new Set());
   const [shown, setShown] = useState(PAGE);
   const [search, setSearch] = useState('');
@@ -67,7 +99,7 @@ export function ReceiptsList({
   const searching = search.trim() !== '';
 
   const onState = useCallback((id: string, state: RowState) => {
-    setStates((prev) => (prev[id]?.ready === state.ready && prev[id]?.save === state.save && prev[id]?.comment === state.comment ? prev : { ...prev, [id]: state }));
+    setStates((prev) => (prev[id]?.ready === state.ready && prev[id]?.needs.join() === state.needs.join() && prev[id]?.save === state.save && prev[id]?.comment === state.comment ? prev : { ...prev, [id]: state }));
   }, []);
 
   const lists = useMemo(
@@ -99,63 +131,49 @@ export function ReceiptsList({
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     );
 
+  const needsEmail = receiptNeedsClientEmail(invoicingProvider);
+  const boxOf = (line: Extract<ReceiptLine, { kind: 'payment' }>) =>
+    receiptBox(line.payment, { invoicingProvider, clientEmail: line.payment.person?.email });
+  /** What this payment still waits for; as typed so far where its row is on the page. */
+  const missingOf = (line: ReceiptLine): Missing[] => {
+    if (line.kind === 'imported') {
+      const row = line.income;
+      const needs = states[row.id]?.needs ?? importedRowNeeds(row, prefilledEmail(row, clients), importedRowMethod(row), needsEmail, clients);
+      return [...new Set(needs.map((n) => MISSING_OF[n]))];
+    }
+    const box = boxOf(line);
+    if (box.state === 'unsure') return ['refused'];
+    if (box.state !== 'can_create') return [];
+    return [...(box.needsEmail ? ['email' as const] : []), ...(box.problem ? ['refused' as const] : [])];
+  };
   /** Ready for "Make receipts": a receipt can be made with nothing more to fill in. */
   const ready = (line: ReceiptLine): boolean => {
     if (line.kind === 'imported') return states[line.income.id]?.ready === true;
-    const box = receiptBox(line.payment, { invoicingProvider, clientEmail: line.payment.person?.email });
+    const box = boxOf(line);
     return box.state === 'can_create' && !box.needsEmail;
   };
+  /** Why the invoicing service has no receipt for it, in words. */
+  const whyNotMade = (box: ReceiptBox): string | null => {
+    if (box.state === 'can_create') return t(`finance.receipt_problem.${box.problem ?? 'unknown'}`, { provider });
+    if (box.state === 'unsure') return t('finance.import.receipts.refusal.unsure', { provider });
+    return box.state === 'making' && box.retrying ? t('finance.import.receipts.refusal.retrying', { provider }) : null;
+  };
+  const whyRefused = (res: Extract<SendResult, { ok: false }>): string =>
+    res.reason === 'refused'
+      ? t(`finance.receipt_problem.${res.problem ?? 'unknown'}`, { provider })
+      : t(`finance.import.receipts.refusal.${res.reason === 'email_in_use' && !res.name ? 'email_in_use_unknown' : res.reason}`, {
+          provider,
+          name: res.name ?? undefined,
+        });
 
-  const make = useMutation({
-    mutationFn: async ({ list, comment }: { list: ReceiptLine[]; comment?: string }) => {
-      const done: string[] = [];
-      const failed: Record<string, string> = {};
-      const sheet: Array<Extract<ReceiptLine, { kind: 'imported' }>> = [];
-      for (const line of list) {
-        if (line.kind !== 'imported') continue;
-        // An email still being typed is saved first; the receipt is made with what is saved.
-        if ((await states[line.income.id]?.save()) === false) failed[line.key] = t('finance.import.receipts.refusal.no_email');
-        else sheet.push(line);
-      }
-      if (sheet.length > 0) {
-        const results = await ImportedReceiptsService.make(sheet.map((r) => ({ income_id: r.income.id, comment: comment || states[r.income.id]?.comment })));
-        for (const res of results) {
-          if (res.ok) done.push(`i:${res.income_id}`);
-          else failed[`i:${res.income_id}`] = t(`finance.import.receipts.refusal.${res.reason}`);
-        }
-      }
-      // One at a time: the receipt service is asked once per payment, and a refusal stops only that row.
-      for (const line of list) {
-        if (line.kind !== 'payment') continue;
-        try {
-          // Left empty: each gets its own comment, as its own box shows it (the server makes the same).
-          await PaymentReceiptService.create(line.paymentId, 'later', comment || undefined);
-          done.push(line.key);
-        } catch (err) {
-          const reason = (err as { reason?: string }).reason;
-          failed[line.key] = reason ? t(`finance.receipt_box.refusal.${reason}`) : friendlyError(err, t);
-        }
-      }
-      return { done, failed, asked: list.map((r) => r.key) };
+  // "Paid by" for every ticked payment that has none (owner, 29 Dec 2026), each saved as if chosen on its row.
+  const setMethods = useMutation({
+    mutationFn: async ({ ids, method }: { ids: string[]; method: ManualPaymentMethod }) => {
+      for (const id of ids) await ImportedReceiptsService.saveMethod(id, method);
+      return ids.length;
     },
-    onSuccess: ({ done, failed, asked }) => {
-      setRefusals((prev) => {
-        const next = { ...prev };
-        for (const key of asked) delete next[key];
-        return { ...next, ...failed };
-      });
-      setMadeNow((prev) => new Set([...prev, ...done]));
-      setSummary({ made: done.length, failed: Object.keys(failed).length });
-      setSelected(new Set());
-    },
-    // Also after a failure part of the way: some receipts may have been made.
-    onSettled: () => refresh(),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() }),
   });
-
-  const press = useOnePress((what: { list: ReceiptLine[]; comment?: string }) => make.mutateAsync(what));
-
-  if (records.isLoading) return <p role="status">{t('common.loading')}</p>;
-  if (records.error) return <div className="alert-error" role="alert">{friendlyError(records.error, t)}</div>;
 
   const money = (minor: number, cur?: string) => formatCurrency(minor, cur ? currencyOf(cur) : currency, i18n.language);
   const day = (iso: string) =>
@@ -175,11 +193,72 @@ export function ReceiptsList({
       .filter(Boolean)
       .join(' · ');
 
-  const { open, notSent, done, old } = lists;
-  const visible = open.slice(0, shown);
-  const readyLines = possible ? visible.filter(ready) : [];
-  const chosen = readyLines.filter((r) => selected.has(r.key));
-  const allChosen = readyLines.length > 0 && chosen.length === readyLines.length;
+  const make = useMutation({
+    mutationFn: async ({ list, comment }: { list: ReceiptLine[]; comment?: string }) => {
+      const done: string[] = [];
+      const failed: Record<string, string> = {};
+      const sheet: Array<Extract<ReceiptLine, { kind: 'imported' }>> = [];
+      for (const line of list) {
+        if (line.kind !== 'imported') continue;
+        // An email still being typed is saved first; the receipt is made with what is saved.
+        if ((await states[line.income.id]?.save()) === false) failed[line.key] = t('finance.import.receipts.refusal.no_email', { provider });
+        else sheet.push(line);
+      }
+      if (sheet.length > 0) {
+        const results = await ImportedReceiptsService.make(sheet.map((r) => ({ income_id: r.income.id, comment: comment || states[r.income.id]?.comment })));
+        for (const res of results) {
+          if (res.ok) done.push(`i:${res.income_id}`);
+          else failed[`i:${res.income_id}`] = whyRefused(res);
+        }
+      }
+      // One at a time: the receipt service is asked once per payment, and a refusal stops only that row.
+      for (const line of list) {
+        if (line.kind !== 'payment') continue;
+        try {
+          // Left empty: each gets its own comment, as its own box shows it (the server makes the same).
+          const { box } = await PaymentReceiptService.create(line.paymentId, 'later', comment || undefined);
+          const why = box ? whyNotMade(box) : null;
+          if (why) failed[line.key] = why;
+          else done.push(line.key);
+        } catch (err) {
+          const reason = (err as { reason?: string }).reason;
+          failed[line.key] = reason ? t(`finance.receipt_box.refusal.${reason}`) : friendlyError(err, t);
+        }
+      }
+      return { done, failed, asked: list };
+    },
+    onSuccess: ({ done, failed, asked }) => {
+      setRefusals((prev) => {
+        const next = { ...prev };
+        for (const { key } of asked) delete next[key];
+        return { ...next, ...failed };
+      });
+      setMadeNow((prev) => new Set([...prev, ...done]));
+      setSummary({
+        made: done.length,
+        failed: asked.filter((line) => failed[line.key]).map((line) => ({ key: line.key, name: nameOf(line), facts: factsOf(line), why: failed[line.key] })),
+      });
+      setSelected(new Set());
+      setOnly(null); // what was refused is among the rest, with why
+    },
+    // Also after a failure part of the way: some receipts may have been made.
+    onSettled: () => refresh(),
+  });
+
+  const press = useOnePress((what: { list: ReceiptLine[]; comment?: string }) => make.mutateAsync(what));
+
+  if (records.isLoading) return <p role="status">{t('common.loading')}</p>;
+  if (records.error) return <div className="alert-error" role="alert">{friendlyError(records.error, t)}</div>;
+
+  const { open, notSent, done, old, never } = lists;
+  const waits = possible ? MISSING.map((missing) => ({ missing, lines: open.filter((l) => missingOf(l).includes(missing)) })).filter((w) => w.lines.length > 0) : [];
+  const waiting = new Set(waits.flatMap((w) => w.lines.map((l) => l.key))).size;
+  const listed = only ? open.filter((l) => only.keys.has(l.key)) : open;
+  const visible = listed.slice(0, shown);
+  const ticked = possible ? visible.filter((r) => selected.has(r.key)) : [];
+  const chosen = ticked.filter(ready);
+  const allTicked = visible.length > 0 && ticked.length === visible.length;
+  const noMethod = ticked.filter((l) => l.kind === 'imported' && missingOf(l).includes('method'));
   const busy = make.isPending;
   const makingOne = (line: ReceiptLine) => busy && make.variables?.list.length === 1 && make.variables.list[0].key === line.key;
   const toggle = (key: string, on: boolean) =>
@@ -197,6 +276,10 @@ export function ReceiptsList({
   return (
     <div className="space-y-3" data-testid="receipts-list">
       {possible && <WhoGetsReceipts />}
+      {/* Receipts are on, and this service can't make them for money recorded by hand: say so, never just no button. */}
+      {!possible && !!invoicingProvider && invoicingProvider !== 'none' && (
+        <WhyNoReceipt title={t('finance.receipt_needs.title')} reasons={[t('finance.import.receipts.unavailable', { provider })]} />
+      )}
 
       {make.error && (
         <div className="alert-error" role="alert">
@@ -204,10 +287,19 @@ export function ReceiptsList({
         </div>
       )}
       {summary && (
-        <p className="text-sm" role="status">
-          {summary.made > 0 && t('finance.import.receipts.summary_made', { count: summary.made })}
-          {summary.failed > 0 && ` ${t('finance.import.receipts.summary_failed', { count: summary.failed })}`}
-        </p>
+        <div className="space-y-2 text-sm" role="status" data-testid="receipts-summary">
+          {summary.made > 0 && <p>{t('finance.import.receipts.summary_made', { count: summary.made })}</p>}
+          {summary.failed.length > 0 && (
+            <WhyNoReceipt
+              title={t('finance.import.receipts.summary_failed', { count: summary.failed.length })}
+              reasons={summary.failed.map((f) => (
+                <span key={f.key}>
+                  <bdi className="font-medium">{f.name}</bdi> · {f.facts}: {f.why}
+                </span>
+              ))}
+            />
+          )}
+        </div>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
@@ -256,19 +348,75 @@ export function ReceiptsList({
       ) : (
         <section className="space-y-3 pt-2" data-testid="todo-receipts">
           <h3 className="font-semibold">{t('finance.receipts_tab.needs', { count: open.length })}</h3>
+          {waits.length > 0 && !only && (
+            <WhyNoReceipt
+              title={t('finance.receipt_waits.title', { count: waiting })}
+              reasons={waits.map((w) => (
+                <span key={w.missing} className="inline-flex flex-wrap items-center gap-x-2">
+                  {t(`finance.receipt_waits.${w.missing}`, { count: w.lines.length, provider })}
+                  {w.lines.length < open.length && (
+                    <button
+                      type="button"
+                      className="min-h-8 font-medium underline"
+                      onClick={() => {
+                        setOnly({ missing: w.missing, keys: new Set(w.lines.map((l) => l.key)) });
+                        setSelected(new Set());
+                        setShown(PAGE);
+                      }}
+                    >
+                      {t('finance.receipt_waits.show')}
+                    </button>
+                  )}
+                </span>
+              ))}
+            />
+          )}
+          {only && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border bg-gray-50 px-3 py-2 text-sm">
+              <span>{t(`finance.receipt_waits.only_${only.missing}`, { provider })}</span>
+              <button type="button" className="min-h-8 font-medium text-primary underline" onClick={() => setOnly(null)}>
+                {t('finance.receipt_waits.show_all', { count: open.length })}
+              </button>
+            </div>
+          )}
           {possible && (
             <div className="flex flex-wrap items-center gap-3">
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
-                  checked={allChosen}
-                  disabled={readyLines.length === 0 || busy}
-                  onChange={(e) => setSelected(e.target.checked ? new Set(readyLines.map((r) => r.key)) : new Set())}
+                  checked={allTicked}
+                  disabled={visible.length === 0 || busy}
+                  onChange={(e) => setSelected(e.target.checked ? new Set(visible.map((r) => r.key)) : new Set())}
                 />
-                {t('finance.import.receipts.select_all', { count: readyLines.length })}
+                {t('finance.import.receipts.select_all', { count: visible.length })}
               </label>
               <MakeMany count={chosen.length} busy={busy} onMake={(comment) => press({ list: chosen, comment })} />
+              {ticked.length - chosen.length > noMethod.length && (
+                <span className="text-sm text-amber-900" role="status">
+                  {t('finance.receipt_waits.ticked_wait', { count: ticked.length - chosen.length })}
+                </span>
+              )}
             </div>
+          )}
+          {(noMethod.length > 0 || setMethods.isPending || setMethods.isError) && (
+            <label className="flex flex-wrap items-center gap-2 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" data-testid="method-for-ticked">
+              {t('finance.receipt_waits.method_for_ticked', { count: setMethods.isPending ? setMethods.variables.ids.length : noMethod.length })}
+              <select
+                className="form-input w-auto"
+                value={setMethods.isPending ? setMethods.variables.method : ''}
+                disabled={busy || setMethods.isPending}
+                onChange={(e) =>
+                  setMethods.mutate({
+                    ids: noMethod.flatMap((l) => (l.kind === 'imported' ? [l.income.id] : [])),
+                    method: e.target.value as ManualPaymentMethod,
+                  })
+                }
+              >
+                <option value="">{t('finance.import.receipts.method_pick')}</option>
+                <ReceiptMethodOptions />
+              </select>
+              {setMethods.isError && <span role="alert" className="text-destructive">{t('common.saveFailed')}</span>}
+            </label>
           )}
           <ul className="space-y-2 text-sm">
             {visible.map((line) =>
@@ -295,8 +443,8 @@ export function ReceiptsList({
                       type="checkbox"
                       className="mt-1"
                       aria-label={t('finance.todo.select_row', { name: line.name ?? '' })}
-                      checked={selected.has(line.key) && ready(line)}
-                      disabled={!ready(line) || busy}
+                      checked={selected.has(line.key)}
+                      disabled={busy}
                       onChange={(e) => toggle(line.key, e.target.checked)}
                     />
                     <div className="min-w-0 flex-1">
@@ -316,9 +464,9 @@ export function ReceiptsList({
               ),
             )}
           </ul>
-          {open.length > shown && (
+          {listed.length > shown && (
             <Button type="button" variant="outline" size="sm" onClick={() => setShown((n) => n + PAGE)}>
-              {t('finance.todo.show_more', { count: open.length - shown })}
+              {t('finance.todo.show_more', { count: listed.length - shown })}
             </Button>
           )}
         </section>
@@ -331,6 +479,17 @@ export function ReceiptsList({
               <LineFacts personId={personOf(line)} name={nameOf(line)} facts={factsOf(line)} />
               {line.kind === 'imported' && <IncomeClientSelect row={line.income} clients={clients} />}
               {line.paymentId && <PaymentReceiptBox paymentId={line.paymentId} onChanged={() => void refresh()} />}
+            </>
+          )}
+        </Fold>
+      )}
+
+      {never.length > 0 && (
+        <Fold key={`never-${searching}`} open={searching} label={t('finance.import.receipts.never_title', { count: never.length })} lines={never}>
+          {(line) => (
+            <>
+              <LineFacts personId={personOf(line)} name={nameOf(line)} facts={factsOf(line)} />
+              <p className="text-gray-600">{t('finance.import.receipts.refusal.not_positive')}</p>
             </>
           )}
         </Fold>

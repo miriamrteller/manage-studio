@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
-import { ImportedReceiptsService, rowState } from '@/features/finance-admin/import/importedReceipts';
+import { ImportedReceiptsService, importedRowMethod, rowState } from '@/features/finance-admin/import/importedReceipts';
 import { OLD_PAYMENTS_RELEASE } from '@/features/finance-admin/todo/paymentsTodo';
 import { useImportedReceiptsPath } from '@/features/finance-admin/todo/useOldPayments';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -24,6 +24,8 @@ export function ImportStartHere() {
     enabled: !!tenant?.id,
   });
   const waiting = (rowsQuery.data ?? []).filter((r) => rowState(r) === 'needs_receipt').length;
+  // Said where the sheet came in: without it no receipt can be made (owner, 29 Dec 2026).
+  const noMethod = (rowsQuery.data ?? []).filter((r) => rowState(r) === 'needs_receipt' && !importedRowMethod(r)).length;
   const receiptsPath = useImportedReceiptsPath();
   // Its own tab shows the list to every studio, with where to switch receipts on when they are off.
   const ownTab = useIsReleased()(OLD_PAYMENTS_RELEASE);
@@ -46,6 +48,11 @@ export function ImportStartHere() {
         >
           {t('import_page.start_here.go_receipts', { count: waiting })}
         </Link>
+      )}
+      {noMethod > 0 && receiptForManualPaymentPossible(tenant?.invoicing_provider) && (
+        <p className="text-sm text-amber-900" data-testid="import-no-method">
+          {t('import_page.start_here.no_method', { count: noMethod })}
+        </p>
       )}
       {waiting === 0 && ownTab && hasRows && (
         <Link to={receiptsPath} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2">
