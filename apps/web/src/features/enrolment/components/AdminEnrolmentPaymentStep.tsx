@@ -9,7 +9,8 @@ import { EnrolmentPaymentForm } from './EnrolmentPaymentForm';
 import { useCheckoutBootstrap } from '../hooks/useCheckoutBootstrap';
 import type { CheckoutChargePayload } from '@shared/checkout';
 import { AdminEnrolmentService } from '../lib/adminEnrolmentService';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import type { RecordMethod } from '@shared/paymentMethods';
+import { OwnWayOptions } from '@/features/finance/components/OwnWayOptions';
 import { computeClassTotal } from '../lib/computeClassTotal';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import type { Offering, Tenant } from '@shared/schemas';
@@ -67,7 +68,7 @@ export function AdminEnrolmentPaymentStep({
   const [overrideReason, setOverrideReason] = useState('');
   const manualMethods = useManualPaymentMethods();
   const [sendConfirmation, setSendConfirmation] = useState(true);
-  const [offlineMethod, setOfflineMethod] = useState<ManualPaymentMethod>('cash');
+  const [offlineMethod, setOfflineMethod] = useState<RecordMethod>('cash');
   const [reference, setReference] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -286,12 +287,13 @@ export function AdminEnrolmentPaymentStep({
             id={offlineMethodId}
             className="form-input w-full"
             value={offlineMethod}
-            onChange={(e) => setOfflineMethod(e.target.value as ManualPaymentMethod)}
+            onChange={(e) => setOfflineMethod(e.target.value as RecordMethod)}
           >
             <option value="cash">{t('pages.admin_enrol.method_cash')}</option>
             <option value="bank_transfer">{t('pages.admin_enrol.method_bank')}</option>
             {manualMethods.includes('bit') && <option value="bit">{t('payment_methods.bit')}</option>}
             {manualMethods.includes('paypal') && <option value="paypal">{t('payment_methods.paypal')}</option>}
+            <OwnWayOptions methods={manualMethods} />
           </select>
           {offlineMethod === 'paypal' && <PayPalReferenceField value={reference} onChange={setReference} />}
           <NoDocumentConfirmationOption checked={sendConfirmation} onChange={setSendConfirmation} />

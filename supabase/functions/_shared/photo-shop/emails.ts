@@ -16,7 +16,7 @@ import { TENANT_SENDER_COLUMNS } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
 import { buildClientDeliveredEmail, buildClientPayDirectEmail, buildClientProofReminderEmail, buildStudioOrderEmail, buildStudioProofEmail } from "./email-copy.ts";
 import { payDirectHow, payDirectWaysText, studioPayDirect } from "./pay-direct.ts";
-import { asksForProof, isPayDirectMethod, type PayDirect } from "../email-dist/paymentMethods.js";
+import { asksForProof, isOwnWayMethod, isPayDirectMethod, type PayDirect } from "../email-dist/paymentMethods.js";
 import { proofReminderDue } from "./payment-proof.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { CLIENT_PORTAL_PATH, photoOrderPayLinkPath, photoOrderPaymentPath } from "../email-dist/appPaths.js";
@@ -158,7 +158,7 @@ export async function notifyStudioPhotoOrderCash(
     photos: l.items.map((i) => ({ fileName: orderLineName(i, language), key: i.image_key })),
     shootUrl: `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/admin/jobs/${l.order.engagement_id}`,
     payInCash: true,
-    payHow: payDirect ? payDirectHow(language, payDirect.ways.map((w) => w.method)) : null,
+    payHow: payDirect ? payDirectHow(language, payDirect.ways.map((w) => w.method), payDirect.ways) : null,
   });
   const to = String(l.tenant.contact_email ?? "").trim();
   if (!to) return false;
@@ -226,7 +226,13 @@ export async function notifyStudioPhotoOrderProof(service: SupabaseClient, order
     clientName: (client?.name as string | undefined) ?? "—",
     photoCount: l.order.photo_count,
     totalFormatted: money(l),
-    payHow: isPayDirectMethod(row.pay_method) ? payDirectHow(lang(l.tenant), [row.pay_method]) : "",
+    payHow: isPayDirectMethod(row.pay_method)
+      ? payDirectHow(
+        lang(l.tenant),
+        [row.pay_method],
+        isOwnWayMethod(row.pay_method) ? (await studioPayDirect(service, l.order.tenant_id))?.ways : null,
+      )
+      : "",
     shootUrl: shootUrl(l),
   });
   const to = String(l.tenant.contact_email ?? "").trim();

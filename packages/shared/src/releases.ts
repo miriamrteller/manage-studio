@@ -268,6 +268,10 @@ export const RELEASES: readonly Release[] = [
   // by name"): one search box at the top of each list, working with whichever filter is on.
   // Nothing studios rely on changes; lists that had a search keep it. For every studio at once.
   { id: 'search_by_name', liveOn: '2026-12-29', gated: false },
+  // Your own ways to be paid (owner, 29 Dec 2026: "add other in payment options, eg zell, custom"):
+  // ways the studio names itself (Zelle, Venmo …) next to Bit, PayPal, bank, cash and cheque, and in
+  // Record a payment. Nothing studios rely on changes: it starts off for everyone.
+  { id: 'own_pay_ways', liveOn: '2026-12-30' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

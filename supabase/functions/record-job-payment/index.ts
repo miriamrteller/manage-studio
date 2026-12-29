@@ -1,5 +1,6 @@
 import { z } from "npm:zod@4.6.7";
 import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../_shared/email-dist/paymentMethods.js";
+import { OWN_WAY_ID, recordedMethodName } from "../_shared/payments/own-way-name.ts";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { enqueueDocument } from "../_shared/enqueue-document.ts";
@@ -27,6 +28,8 @@ const BodySchema = z.object({
   note: z.string().max(500).optional(),
   /** PayPal only: the reference the studio typed (optional; kept on the payment). */
   reference: z.string().max(200).optional(),
+  /** 'other' only: which of the studio's own ways it was paid by (its id; the name is read from the studio's ways). */
+  own_way: z.string().regex(OWN_WAY_ID).optional(),
   /** YYYY-MM-DD the money was received; defaults to today. */
   paid_on: z.string().optional(),
   /** What was actually paid (a discount, say); defaults to the request's amount. */
@@ -73,6 +76,9 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
     return jsonResponse({ error: "tenant_admin role required" }, 403);
   }
   const tenantId = profile.tenant_id as string;
+  // One of the studio's own ways (Zelle …): its name, read from the studio's ways.
+  const methodName = await recordedMethodName(service, tenantId, body.method, body.own_way);
+  if (methodName === undefined) return jsonResponse({ error: "Unknown payment way" }, 400);
 
   // Save pressed again for the same payment (or a retry): the payment already recorded, never a
   // second one with a second receipt.
@@ -129,7 +135,7 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
     // Who is emailed the receipt, on the payment before its receipt is asked for.
     const { error: emailsError } = await service
       .from("payments")
-      .update(receiptEmailColumns(body))
+      .update({ ...receiptEmailColumns(body), payment_method_name: methodName })
       .eq("id", result.payment_id)
       .eq("tenant_id", tenantId);
     if (emailsError) return internalError("record-job-payment", emailsError);
@@ -170,6 +176,7 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
       provider_payment_ref: `manual_jpr_${request.id}_${Date.now()}`,
       payment_method: body.method,
       payer_reference: payerReferenceFor(body.method, body.reference),
+      payment_method_name: methodName,
       pretax_amount_minor: 0,
       vat_rate: 0,
       vat_amount_minor: 0,

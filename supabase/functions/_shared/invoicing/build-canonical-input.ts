@@ -26,6 +26,7 @@ interface PaymentRow {
   refunds_payment_id: string | null;
   payment_method: string | null;
   payer_reference: string | null;
+  payment_method_name: string | null;
   paid_at: string | null;
   description: string | null;
   offering_id: string | null;
@@ -104,7 +105,7 @@ export async function buildCanonicalDocumentInput(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, paid_at, description, offering_id, job_payment_request_id, paid_for_period, provider_payment_ref, document_name, document_comment, document_send_after_issue",
+      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, payment_method_name, paid_at, description, offering_id, job_payment_request_id, paid_for_period, provider_payment_ref, document_name, document_comment, document_send_after_issue",
     )
     .eq("id", params.paymentId)
     .single();
@@ -199,6 +200,7 @@ export async function buildCanonicalDocumentInput(
     originalExternalDocumentId,
     paymentMethod: parsePaymentMethod(row.payment_method),
     payerReference: row.payer_reference,
+    paymentMethodName: row.payment_method_name,
     paidAt: row.paid_at,
     description: params.documentKind === "refund" ? typedWhatFor(row.description) : await saleComment(service, row, tenant as Record<string, unknown>, language),
   };

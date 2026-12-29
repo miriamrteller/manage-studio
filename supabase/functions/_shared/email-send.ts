@@ -275,7 +275,11 @@ function payWaysFrom(value: unknown): PayWayLine[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((w) =>
     w && typeof w === "object" && isPayDirectMethod((w as PayWayLine).method)
-      ? [{ method: (w as PayWayLine).method, text: typeof (w as PayWayLine).text === "string" ? (w as PayWayLine).text : null }]
+      ? [{
+        method: (w as PayWayLine).method,
+        text: typeof (w as PayWayLine).text === "string" ? (w as PayWayLine).text : null,
+        ...(typeof (w as PayWayLine).name === "string" ? { name: (w as PayWayLine).name } : {}),
+      }]
       : []
   );
 }

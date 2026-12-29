@@ -1,4 +1,4 @@
-import { MANUAL_PAYMENT_METHODS, type ManualPaymentMethod } from '@shared/paymentMethods';
+import { MANUAL_PAYMENT_METHODS, ownWayMethod, type RecordMethod } from '@shared/paymentMethods';
 import { BUNDLED_ONLY_INVOICING, NO_DOCUMENTS_YET_INVOICING } from '@shared/documentRoute';
 
 /**
@@ -23,14 +23,21 @@ export function invoicingReceiptsRecordedPayments(invoicingProvider: string | nu
  * issue its receipt (or the studio issues no documents). Where it can't (Grow, iCount,
  * Invoice4U) it is hidden unless the studio switched it on in Settings, issuing the receipt
  * itself. Cash and bank transfer are always offered. PayPal (27 Dec 2026) only where the studio
- * has PayPal switched on in Settings › Online payments.
+ * has PayPal switched on in Settings › Online payments. The studio's own ways (29 Dec 2026), each
+ * by name, while they are on there.
  */
 export function manualPaymentMethodsFor(input: {
   invoicingProvider: string | null | undefined;
   acceptUnreceiptedBit: boolean;
   /** The studio takes PayPal (tenant_pay_ways.accepts_paypal). */
   paypalOn?: boolean;
-}): ManualPaymentMethod[] {
+  /** The studio's own ways that are on (Zelle …; tenant_pay_ways.own_ways while accepts_own). */
+  ownWayIds?: readonly string[];
+}): RecordMethod[] {
   const bit = invoicingReceiptsRecordedPayments(input.invoicingProvider) || input.acceptUnreceiptedBit;
-  return MANUAL_PAYMENT_METHODS.filter((m) => (m !== 'bit' || bit) && (m !== 'paypal' || input.paypalOn === true));
+  // 'other' is never offered on its own: each of the studio's own ways is offered by name (RecordMethodOptions).
+  const builtIn = MANUAL_PAYMENT_METHODS.filter(
+    (m): m is Exclude<typeof m, 'other'> => m !== 'other' && (m !== 'bit' || bit) && (m !== 'paypal' || input.paypalOn === true),
+  );
+  return [...builtIn, ...(input.ownWayIds ?? []).map(ownWayMethod)];
 }
