@@ -19,7 +19,7 @@ const AUTOMATIC_SENDERS = new Set([
 
 /** Files that read leads but never send to one on their own, with why. */
 const NOT_AUTOMATIC: Record<string, string> = {
-  '_shared/platform-hq-leads.ts': 'writes the trial-studio leads',
+  '_shared/platform-hq-leads.ts': 'writes the trial-studio leads; the new-lead alert goes to HQ, never the studio',
   '_shared/auto-email-send.ts': 'reads leads of booked lead_trials only; trial studios have none',
   '_shared/trial-booking.ts': 'a trial the person booked themselves',
   '_shared/lead-trial.ts': 'updates a lead after its own trial form',

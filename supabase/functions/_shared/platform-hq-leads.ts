@@ -45,9 +45,9 @@ export interface TrialLeadInput {
   trialEndsAt: string;
 }
 
-async function hqTenantId(service: SupabaseClient): Promise<string | null> {
-  const { data } = await service.from("tenants").select("id").eq("subdomain", PLATFORM_HQ_SUBDOMAIN).maybeSingle();
-  return (data as { id?: string } | null)?.id ?? null;
+async function hqTenant(service: SupabaseClient): Promise<LeadTenant | null> {
+  const { data } = await service.from("tenants").select(LEAD_TENANT_COLUMNS).eq("subdomain", PLATFORM_HQ_SUBDOMAIN).maybeSingle();
+  return (data as LeadTenant | null) ?? null;
 }
 
 /** The last free day in words, in both languages, by the calendar in Israel. */
@@ -118,15 +118,30 @@ async function leadToMoveOn(service: SupabaseClient, hqId: string, email: string
   return leads.find((l) => !taken.has(l.id)) ?? null;
 }
 
-/** Adds the trial studio as an HQ lead, once: the lead they already are, or a new one. */
+/**
+ * Adds the trial studio as an HQ lead, once: the lead they already are, or a new one. HQ is emailed
+ * once either way; for a lead it already heard about, as news from that lead.
+ */
 export async function addTrialLead(service: SupabaseClient, input: TrialLeadInput): Promise<void> {
   try {
-    const hqId = await hqTenantId(service);
-    if (!hqId || hqId === input.studioTenantId) return;
+    const hq = await hqTenant(service);
+    const hqId = hq?.id;
+    if (!hq || !hqId || hqId === input.studioTenantId) return;
     const { data: linked } = await service.from("platform_hq_leads").select("lead_id").eq("tenant_id", input.studioTenantId).maybeSingle();
     if (linked) return;
     const link = (leadId: string) =>
       service.from("platform_hq_leads").insert({ tenant_id: input.studioTenantId, hq_tenant_id: hqId, lead_id: leadId });
+
+    const row = trialLeadRow(hqId, input);
+    // Never throws: a failed alert is logged and the sign-up stands.
+    const tellHq = (outcome: "created" | "updated") =>
+      notifyTenantOfLead(service, hq, {
+        name: row.name,
+        email: row.email,
+        phone: null,
+        interest: null,
+        lastCommunicationNote: trialNote(input),
+      }, outcome);
 
     const known = await leadToMoveOn(service, hqId, input.email);
     if (known) {
@@ -134,14 +149,19 @@ export async function addTrialLead(service: SupabaseClient, input: TrialLeadInpu
       if (linkError) throw linkError;
       const { error } = await service.from("leads").update(trialLeadUpdate(known, input)).eq("id", known.id);
       if (error) throw error;
+      await tellHq("updated");
       return;
     }
 
-    const { data: lead, error } = await service.from("leads").insert(trialLeadRow(hqId, input)).select("id").single();
+    const { data: lead, error } = await service.from("leads").insert(row).select("id").single();
     if (error || !lead?.id) throw error ?? new Error("HQ lead not saved");
     const { error: linkError } = await link(lead.id);
-    // Another request linked one first: take ours back.
-    if (linkError) await service.from("leads").delete().eq("id", lead.id);
+    // Another request linked one first: take ours back (that request tells HQ).
+    if (linkError) {
+      await service.from("leads").delete().eq("id", lead.id);
+      return;
+    }
+    await tellHq("created");
   } catch (err) {
     console.error("HQ leads: trial studio not added", input.studioTenantId, err);
   }

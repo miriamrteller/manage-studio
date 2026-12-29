@@ -69,8 +69,11 @@ describe('one person is one lead', () => {
     await markTrialLeadWon(client as never, STUDIO);
     expect(row.stage).toBe('won');
     expect(db.tables.leads).toHaveLength(1);
-    // HQ hears about a new person once, not at every step.
-    expect(alerts).toEqual([{ to: 'hello@opalswift.com', subject: 'New lead: maya' }]);
+    // HQ hears about a new person, and again when their studio opens (#1219), not at every step.
+    expect(alerts).toEqual([
+      { to: 'hello@opalswift.com', subject: 'New lead: maya' },
+      { to: 'hello@opalswift.com', subject: 'New message from lead: Maya Marlow' },
+    ]);
   });
 
   it('never goes backwards, and never swaps a real name for one guessed from the address', async () => {
@@ -93,6 +96,7 @@ describe('one person is one lead', () => {
       note: 'Called on Monday\nFree trial: maya.opalswift.com, ends 2027-01-12',
     });
     expect((db.tables.leads[0].answers as Record<string, unknown>).goal).toBeTruthy();
+    expect(alerts).toEqual([{ to: 'hello@opalswift.com', subject: 'New message from lead: Maya Marlow' }]);
   });
 
   it("a second studio of the same person is its own lead: the first studio's lead is left alone", async () => {
