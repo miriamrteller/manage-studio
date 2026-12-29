@@ -18,7 +18,7 @@ concurrency:
 
 env:
   # On a PR: the branch it goes into, and the change on top of it.
-  REFS: 4a70720d 100cc740
+  REFS: aaf9f455 0fa87453
 
 jobs:
   compare:
@@ -27,8 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [public, signed-in]
-        copy: [1, 2, 3]
+        part: [public]
+        copy: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
         with:

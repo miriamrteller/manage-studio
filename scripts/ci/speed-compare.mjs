@@ -333,6 +333,19 @@ async function main() {
   try {
     for (const [i, [name, folder]] of given.entries()) builds.push(await serve(name, folder, i, tls));
     browser = await chromium.launch({ args: [`--ignore-certificate-errors-spki-list=${pin}`] });
+    // How long the page is before its script has run: whole, against what the blank one held (8677).
+    for (const build of builds) {
+      const context = await browser.newContext();
+      await context.route(/\/assets\//, (route) => route.abort());
+      for (const host of ['app', STUDIO]) {
+        const page = await context.newPage();
+        await page.goto(build.address(host) + '/login', { waitUntil: 'commit' });
+        await sleep(900);
+        console.log(`WHOLE ${build.name} ${host} ${await page.evaluate(() => `${document.readyState} ${document.documentElement.outerHTML.length} body ${document.body?.innerHTML.length} links ${document.querySelectorAll('link').length} scripts ${document.scripts.length}`)}`);
+        await page.close();
+      }
+      await context.close();
+    }
     const parts = (process.env.SPEED_PARTS || 'public,signed-in').split(',');
     if (parts.includes('signed-in')) await signedIn(browser, builds, results, note, process.env.SPEED_PERSON, traces);
     if (parts.includes('public')) await publicPages(browser, builds, results, note);
