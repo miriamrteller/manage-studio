@@ -18,6 +18,7 @@ import { contractSignHref, demoContractSignPath, demoDepositRequest, formatIls }
 import { showInvoice } from './invoice';
 import { sendBlast } from './notificationBlast';
 import { sendToOutbox } from './outbox';
+import { makeRecordedReceipt, paidAtOf } from './recordedPayment';
 import { insertJob, resolveClient } from './rpcs';
 import { canRead } from './rls';
 import { ADMIN_USER_ID, DEMO_INVOICE_HOST, TENANT_ID } from './seed';
@@ -664,16 +665,10 @@ export const extraFunctions: Record<string, FunctionHandler> = {
     const req = rows(ctx, 'job_payment_requests').find((r) => r.id === body.request_id);
     if (!req) throw new DemoRpcError('Payment request not found');
     const paymentId = settleRequest(ctx, req, String(body.method ?? 'cash'), 'manual');
-    // Live: YPay /document issues the receipt and the app emails it to the client.
-    const inv = invoiceForPayment(ctx, paymentId);
-    const c = clientOf(ctx, req.engagement_id as string);
-    if (inv) {
-      sendToOutbox({
-        to: c.email,
-        subject: `Receipt ${inv.number} from Lumen & Light Photography`,
-        body: `Hi ${c.name}, we received your payment of ${formatIls(inv.amountMinor)} for ${req.label}. Thank you!`,
-        link: { label: 'Open the receipt', href: `${DEMO_INVOICE_HOST}/${paymentId}` },
-      });
+    const payment = rows(ctx, 'payments').find((p) => p.id === paymentId);
+    if (payment) {
+      payment.paid_at = paidAtOf(ctx, body);
+      makeRecordedReceipt(ctx, payment, body);
     }
     return { paymentId };
   },
