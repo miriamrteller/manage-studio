@@ -17,6 +17,7 @@ import { sendHtmlEmail } from "./email-client.ts";
 import { signWaiverToken } from "./waiver-token.ts";
 import { tenantBaseUrlFor } from "./tenant-url.ts";
 import { clientSignInUrlFor } from "./client-login.ts";
+import { bookingPageUrl } from "./booking-page-link.ts";
 
 async function auditExists(
   service: SupabaseClient,
@@ -39,12 +40,16 @@ export async function sendAppointmentConfirmationEmails(
   service: SupabaseClient,
   params: {
     tenantId: string;
-    paymentId: string;
+    /** Null: confirmed with nothing to pay (a free code, or a free package). */
+    paymentId: string | null;
     engagementId: string;
     engagementStatus: string;
     waiverDeadline: string | null;
   },
 ): Promise<void> {
+  // Each email goes once per payment; a booking with nothing to pay, once per booking.
+  const subjectId = params.paymentId ?? params.engagementId;
+  const subjectType = params.paymentId ? "payment" : "engagement";
   const pendingWaiver = params.engagementStatus === "pending_waiver";
   let signUrl: string | undefined;
 
@@ -91,8 +96,8 @@ export async function sendAppointmentConfirmationEmails(
     await service.from("audit_log").insert({
       tenant_id: params.tenantId,
       action: "appointment_confirmation_email_skipped",
-      entity_type: "payment",
-      entity_id: params.paymentId,
+      entity_type: subjectType,
+      entity_id: subjectId,
       after_state: {
         reason: "missing_payload",
         engagement_id: params.engagementId,
@@ -111,8 +116,8 @@ export async function sendAppointmentConfirmationEmails(
     await service.from("audit_log").insert({
       tenant_id: params.tenantId,
       action: "appointment_confirmation_email_skipped",
-      entity_type: "payment",
-      entity_id: params.paymentId,
+      entity_type: subjectType,
+      entity_id: subjectId,
       after_state: {
         reason: "missing_tenant",
         engagement_id: params.engagementId,
@@ -128,8 +133,8 @@ export async function sendAppointmentConfirmationEmails(
     await service.from("audit_log").insert({
       tenant_id: params.tenantId,
       action: "appointment_confirmation_email_skipped",
-      entity_type: "payment",
-      entity_id: params.paymentId,
+      entity_type: subjectType,
+      entity_id: subjectId,
       after_state: {
         reason: "sender_not_configured",
         message: error instanceof Error ? error.message : String(error),
@@ -141,7 +146,7 @@ export async function sendAppointmentConfirmationEmails(
 
   const primaryColor = (tenantRow.primary_color as string | null) ?? "#2563eb";
 
-  if (!(await auditExists(service, params.tenantId, "payment_confirmation_email_sent", params.paymentId))) {
+  if (!(await auditExists(service, params.tenantId, "payment_confirmation_email_sent", subjectId))) {
     try {
       // Every booked client has a login: the email signs them straight in (3 days).
       // Any failure: the email goes without the button.
@@ -153,6 +158,15 @@ export async function sendAppointmentConfirmationEmails(
           tenantBase: await tenantBaseUrlFor(service, params.tenantId),
         }))().catch(() => null);
       if (signInUrl) payload.signInUrl = signInUrl;
+      else {
+        payload.bookingUrl = (await bookingPageUrl(service, {
+          tenantBase: await tenantBaseUrlFor(service, params.tenantId),
+          tenantId: params.tenantId,
+          engagementId: params.engagementId,
+          email: payload.recipientEmail,
+          endsAt: payload.endsAt,
+        })) ?? undefined;
+      }
 
       await sendHtmlEmail({
         to: payload.recipientEmail,
@@ -165,8 +179,8 @@ export async function sendAppointmentConfirmationEmails(
       await service.from("audit_log").insert({
         tenant_id: params.tenantId,
         action: "payment_confirmation_email_sent",
-        entity_type: "payment",
-        entity_id: params.paymentId,
+        entity_type: subjectType,
+        entity_id: subjectId,
         after_state: {
           engagement_id: params.engagementId,
           recipient_email: payload.recipientEmail,
@@ -178,8 +192,8 @@ export async function sendAppointmentConfirmationEmails(
       await service.from("audit_log").insert({
         tenant_id: params.tenantId,
         action: "payment_confirmation_email_failed",
-        entity_type: "payment",
-        entity_id: params.paymentId,
+        entity_type: subjectType,
+        entity_id: subjectId,
         after_state: {
           engagement_id: params.engagementId,
           recipient_email: payload.recipientEmail,
@@ -190,7 +204,7 @@ export async function sendAppointmentConfirmationEmails(
     }
   }
 
-  if (await auditExists(service, params.tenantId, "appointment_tenant_notification_email_sent", params.paymentId)) {
+  if (await auditExists(service, params.tenantId, "appointment_tenant_notification_email_sent", subjectId)) {
     return;
   }
 
@@ -198,8 +212,8 @@ export async function sendAppointmentConfirmationEmails(
     await service.from("audit_log").insert({
       tenant_id: params.tenantId,
       action: "appointment_tenant_notification_email_skipped",
-      entity_type: "payment",
-      entity_id: params.paymentId,
+      entity_type: subjectType,
+      entity_id: subjectId,
       after_state: {
         reason: "no_tenant_admin_email",
         engagement_id: params.engagementId,
@@ -236,8 +250,8 @@ export async function sendAppointmentConfirmationEmails(
     await service.from("audit_log").insert({
       tenant_id: params.tenantId,
       action: "appointment_tenant_notification_email_sent",
-      entity_type: "payment",
-      entity_id: params.paymentId,
+      entity_type: subjectType,
+      entity_id: subjectId,
       after_state: {
         engagement_id: params.engagementId,
         recipient_emails: sentTo,
@@ -248,8 +262,8 @@ export async function sendAppointmentConfirmationEmails(
     await service.from("audit_log").insert({
       tenant_id: params.tenantId,
       action: "appointment_tenant_notification_email_failed",
-      entity_type: "payment",
-      entity_id: params.paymentId,
+      entity_type: subjectType,
+      entity_id: subjectId,
       after_state: {
         engagement_id: params.engagementId,
         failed,

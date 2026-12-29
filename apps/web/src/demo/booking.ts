@@ -3,6 +3,7 @@
  * holding a time while the client fills in their details, and the booking that then
  * waits for payment. Each handler follows the server it stands in for (named on it).
  */
+import { bookingAnswerAt } from '@shared/bookingTexts';
 import { filterHolidayDates } from '@shared/lib/holidays';
 import { addStudioDays, studioDate, studioDayStart } from '@shared/studioTime';
 import { DemoRpcError, insertRow, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
@@ -55,6 +56,9 @@ function slotsOn(ctx: DemoContext, tenant: Row, settings: Row, offering: Row, da
   const minStart = now + Number(settings.advance_notice_hrs ?? 0) * 3_600_000;
   const today = studioDate();
   if (date < today || date > addStudioDays(today, Number(settings.booking_window_days ?? 30))) return [];
+  // The studio's first and last bookable day.
+  if (settings.bookable_from && date < String(settings.bookable_from)) return [];
+  if (settings.bookable_until && date > String(settings.bookable_until)) return [];
 
   if (settings.max_per_day != null) {
     const onDay = (iso: unknown) => studioDate(new Date(String(iso))) === date;
@@ -177,6 +181,7 @@ export const bookingFunctions: Record<string, FunctionHandler> = {
       id: ctx.uuid(), tenant_id: tenant.id, person_id: person.id, offering_id: hold.offering_id, season_id: null,
       status: 'pending_payment', billing_status: null, billing_account_id: ensureBillingAccount(ctx, String(person.id)),
       booked_starts_at: hold.starts_at, booked_ends_at: hold.ends_at, scheduling_hold_id: hold.id,
+      booking_answer: bookingAnswerAt(rows(ctx, 'offerings').find((o) => o.id === hold.offering_id)?.booking_texts, body.answer_index),
       payment_received_at: null, waiver_evidence_id: null, created_at: ctx.now(), updated_at: ctx.now(),
     };
     rows(ctx, 'engagements').push(engagement);

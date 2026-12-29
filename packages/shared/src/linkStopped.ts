@@ -28,3 +28,20 @@ export function isPayLinkStopped(message: string | null | undefined): boolean {
 
 /** A new class payment link is emailed at most once per place in this many minutes. */
 export const LINK_RESEND_COOLDOWN_MINUTES = 10;
+
+/**
+ * What the booking payment link answers once its time was let go (the package lets an unpaid time
+ * go) or taken: the page offers "Pick another time", never a payment for a time that is gone.
+ */
+export const BOOKING_LET_GO_ERROR = 'This booking time is no longer held';
+
+/** What the link answers for a booking that was cancelled (by the client or the studio). */
+export const BOOKING_CANCELLED_ERROR = 'This booking was cancelled';
+
+export function isBookingCancelled(message: string | null | undefined): boolean {
+  return Boolean(message?.includes(BOOKING_CANCELLED_ERROR));
+}
+
+export function isBookingLetGo(message: string | null | undefined): boolean {
+  return Boolean(message?.includes(BOOKING_LET_GO_ERROR));
+}

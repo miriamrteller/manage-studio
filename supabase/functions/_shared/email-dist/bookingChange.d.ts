@@ -5,7 +5,9 @@
  * - A client can move or cancel their own booking online up to the studio's late-cancel time
  *   (tenant_scheduling_settings.late_cancel_hours, default 24). Closer to the time they are
  *   told to contact the studio instead. That is a notice, never a block on anything else.
- * - Payments are not touched by a move or a cancel: the studio refunds from the payment if it wants.
+ * - A move never touches payments. A client's cancel gives the money back by itself only when the
+ *   studio ticked "Give the money back when they cancel in time" (refund_on_client_cancel, owner,
+ *   29 Dec 2026); otherwise the studio refunds from the payment if it wants.
  *
  * Pure and dependency-free: used by the web app and, through email-dist, by the Edge Functions.
  */
@@ -24,6 +26,10 @@ export declare function clientCanChangeBooking(input: {
     lateCancelHours: number | null | undefined;
     nowMs?: number;
 }): ClientChangeCheck;
+/** The last moment a client can move or cancel online, or null when it can't be worked out. */
+export declare function clientChangeUntil(startsAt: string, lateCancelHours: number | null | undefined): string | null;
+/** Why a booking was cancelled when the client didn't pay in time and the package lets the time go. */
+export declare const UNPAID_RELEASED = "unpaid_released";
 /** The new end time for a move: the booking keeps its length. */
 export declare function movedEndsAt(oldStartsAt: string, oldEndsAt: string, newStartsAt: string): string | null;
 /** True when two time ranges share any minute. */
