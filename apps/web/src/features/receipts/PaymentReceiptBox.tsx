@@ -23,6 +23,7 @@ import {
 } from './paymentReceiptService';
 import { ClientReceiptSettings, emailSaveAnswer } from './clientReceiptSettings';
 import { NoReceiptsTick } from './NoReceiptsTick';
+import { ReceiptRefused, WhyNoReceipt } from './WhyNoReceipt';
 import { ReceiptEmailBoxes } from './ReceiptEmailBoxes';
 import { StudioCopyLine } from './EmailMeEveryReceipt';
 import { emailsClient, useReceiptSettings } from './receiptSettings';
@@ -153,8 +154,10 @@ export function PaymentReceiptBox({
         setNotice(`${t('finance.receipt_box.sent_to', { email: went })}${copyFailed}`);
       }
       if (a.kind === 'make') {
-        setNotice(t('finance.receipt_box.made_not_sent'));
-        onMade?.();
+        // The invoicing service may have refused it straight away: the box then says why, not "being made".
+        const refused = r?.box?.state === 'can_create' || r?.box?.state === 'unsure';
+        if (!refused) setNotice(t('finance.receipt_box.made_not_sent'));
+        if (!refused) onMade?.();
       }
       if (a.kind === 'whatsapp' && r?.token) {
         const p = await PaymentReceiptService.load(tenant!.id, paymentId).catch(() => query.data);
@@ -216,7 +219,6 @@ export function PaymentReceiptBox({
         saved={person.email ?? ''}
         draftKey={`client-email:${tenant?.id ?? ''}:${person.id}`}
         disabled={busy}
-        emptyNote={box.state === 'can_create' ? t('finance.client_email.needed', { provider }) : undefined}
         onSave={async (value) => {
           const result = await ClientReceiptSettings.saveEmail(tenant!.id, person.id, value);
           if (result.ok) {
@@ -233,8 +235,17 @@ export function PaymentReceiptBox({
 
   return (
     <div className="mt-1 space-y-1 text-sm" data-testid="receipt-box" data-state={box.state}>
+      {/* What keeps it from being made, before anything is pressed (owner, 29 Dec 2026). */}
+      {box.state === 'can_create' && box.problem && <ReceiptRefused problem={box.problem} answer={box.answer} personId={person?.id} />}
+      {box.state === 'can_create' && box.needsEmail && (
+        <WhyNoReceipt
+          title={t('finance.receipt_needs.title')}
+          reasons={[person ? t('finance.receipt_needs.email', { provider }) : t('finance.receipt_needs.no_client', { provider })]}
+        />
+      )}
+
       {/* One press makes it, and sends nothing (owner, 29 Dec 2026: "make doesn't need a panel, only send"). */}
-      {box.state === 'can_create' && (
+      {box.state === 'can_create' && (person || !box.needsEmail) && (
         <div className="w-full space-y-2" data-testid="make-receipt">
           <SavedCommentField
             stored={payment.document_comment}
@@ -269,6 +280,7 @@ export function PaymentReceiptBox({
           {t('finance.receipt_box.making')}
         </Button>
       )}
+      {box.state === 'making' && box.retrying && <p className="text-amber-900">{t('finance.import.receipts.refusal.retrying', { provider })}</p>}
 
       {box.state === 'unsure' && (
         <>

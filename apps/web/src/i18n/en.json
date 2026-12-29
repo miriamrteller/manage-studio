@@ -3851,12 +3851,12 @@
         "found_other": "{{shown}} of {{count}} payments",
         "off_note": "Receipts are off, so none can be made from here.",
         "off_link": "Turn them on in Settings > Receipts & invoices",
-        "unavailable": "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
-        "summary_failed_one": "1 couldn't be made: see the note under it.",
-        "summary_failed_other": "{{count}} couldn't be made: see the note under each one.",
+        "unavailable": "{{provider}} can't make receipts for payments you record yourself. See Settings > Receipts & invoices.",
+        "summary_failed_one": "1 receipt wasn't made",
+        "summary_failed_other": "{{count}} receipts weren't made",
         "none_open": "Every imported payment has a receipt.",
-        "select_all_one": "Select the 1 ready",
-        "select_all_other": "Select all {{count}} ready",
+        "select_all_one": "Select it",
+        "select_all_other": "Select all {{count}}",
         "select_row": "Select {{name}}",
         "no_name": "No name in the sheet",
         "method": "Paid by",
@@ -3868,14 +3868,19 @@
           "paypal": "PayPal"
         },
         "refusal": {
-          "not_found": "This row is no longer there.",
+          "not_found": "This payment is no longer in your list.",
           "already_sent": "This payment already has its receipt.",
           "has_old_receipt": "This payment already has a receipt from your old system.",
-          "not_positive": "Only payments above zero can get a receipt.",
-          "no_name": "The sheet has no payer name for this row.",
-          "no_email": "Could you check the email first?",
-          "no_method": "Choose how it was paid.",
-          "failed": "Something went wrong. Try again in a minute."
+          "not_positive": "The amount is zero or less. Only money you received can get a receipt.",
+          "no_name": "There's no name in your sheet. Choose the client.",
+          "no_email": "The client's email is missing or isn't complete. {{provider}} needs one to make a receipt.",
+          "no_method": "“Paid by” is missing. Choose how it was paid.",
+          "failed": "Something went wrong on our side. Make it again. You won't get two.",
+          "email_in_use": "The email on this payment belongs to {{name}}. Choose {{name}} as the client, or type another email.",
+          "email_in_use_unknown": "The email on this payment belongs to another client. Choose that client, or type another email.",
+          "unsure": "{{provider}} didn't answer in time, so it may have been made. Look in {{provider}}, then tell us on the payment.",
+          "retrying": "{{provider}} isn't answering properly right now. We'll try again by ourselves.",
+          "no_answer": "We didn't hear back about this one. If it's still in this list, make it again. You won't get two."
         },
         "old_title_one": "1 payment with a receipt from your old system",
         "old_title_other": "{{count}} payments with a receipt from your old system",
@@ -3897,7 +3902,10 @@
         "made_title_other": "{{count}} receipts made",
         "make_selected_one": "Make 1 receipt",
         "make_selected_other": "Make {{count}} receipts",
-        "old_line": "Receipt {{number}}, from your old system"
+        "old_line": "Receipt {{number}}, from your old system",
+        "method_pick": "Choose",
+        "never_title_one": "1 payment that can't have a receipt",
+        "never_title_other": "{{count}} payments that can't have a receipt"
       }
     },
     "no_document": {
@@ -3912,7 +3920,6 @@
       "description": "These payments have no receipt or invoice from your invoicing service, and will not get one by themselves. Issue the document yourself for each one.",
       "reason_not_issued": "Not issued: {{provider}} only issues documents with its own card payments. Issue this receipt yourself. For cash receipts in future, use Green Invoice or YPay for documents.",
       "reason_refund": "Not issued: {{provider}} cannot issue a refund document from OpalSwift. Issue the credit document in {{provider}}.",
-      "reason_failed": "Could not be issued after several tries. Check your invoicing service, then issue the document yourself.",
       "details": "Details",
       "refund": "Refund",
       "method_cash": "Cash",
@@ -4489,7 +4496,6 @@
     "client_email": {
       "incomplete": "Not a full email yet, but we keep it. Nothing is sent to it.",
       "incomplete_needed": "Not a full email yet, but we keep it. {{provider}} needs one to make a receipt. Nothing is sent to it.",
-      "needed": "{{provider}} needs an email to make a receipt. Nothing is sent to it.",
       "in_use": "Not saved: {{name}} already has this email. Could you check it?",
       "in_use_unknown": "Not saved: another client already has this email. Could you check it?",
       "not_an_email": "This doesn't look like an email yet. Could you check it?"
@@ -4644,6 +4650,56 @@
       "download_other": "Download {{count}} receipts",
       "download_shown_hint": "Everything the list shows, in one file with the list of them.",
       "download_ticked_hint": "Only the ticked ones, in one file with the list of them."
+    },
+    "receipt_needs": {
+      "title": "No receipt can be made yet",
+      "method": "“Paid by” is missing. Choose how it was paid.",
+      "method_unknown": "Your sheet says “{{value}}” under how it was paid, and we don't know which one that is. Choose it under “Paid by”.",
+      "name": "There's no name in your sheet. Choose the client.",
+      "email": "The client's email is missing. {{provider}} needs an email for each client, and nothing is sent to it.",
+      "email_incomplete": "The client's email isn't complete. Finish it.",
+      "email_in_use": "This email belongs to {{name}}. Choose {{name}} as the client, or type another email.",
+      "no_client": "This payment has no client, and {{provider}} needs the client's email to make a receipt."
+    },
+    "receipt_waits": {
+      "title_one": "1 payment can't get its receipt yet",
+      "title_other": "{{count}} payments can't get their receipt yet",
+      "method_one": "“Paid by” is missing on 1",
+      "method_other": "“Paid by” is missing on {{count}}",
+      "name_one": "The name is missing on 1",
+      "name_other": "The name is missing on {{count}}",
+      "email_one": "The client's email is missing on 1",
+      "email_other": "The client's email is missing on {{count}}",
+      "refused_one": "{{provider}} didn't make 1",
+      "refused_other": "{{provider}} didn't make {{count}}",
+      "show": "Show these",
+      "only_method": "Showing payments where “Paid by” was missing",
+      "only_name": "Showing payments where the name was missing",
+      "only_email": "Showing payments where the client's email was missing",
+      "only_refused": "Showing payments {{provider}} didn't make a receipt for",
+      "show_all_one": "Show all",
+      "show_all_other": "Show all {{count}}",
+      "ticked_wait_one": "1 you ticked can't be made yet. It says why.",
+      "ticked_wait_other": "{{count}} you ticked can't be made yet. Each one says why.",
+      "method_for_ticked_one": "“Paid by” is missing on 1 you ticked. It was paid by:",
+      "method_for_ticked_other": "“Paid by” is missing on {{count}} you ticked. All of them were paid by:"
+    },
+    "receipt_problem": {
+      "title": "{{provider}} didn't make this receipt",
+      "email_missing": "The client had no email, and {{provider}} needs one. Add it and make the receipt again.",
+      "email_wrong": "{{provider}} didn't accept the client's email. Check it on the client's page, then make the receipt again.",
+      "name_wrong": "The client's name is too long for {{provider}}. Shorten it on the client's page, then make the receipt again.",
+      "business_number": "{{provider}} didn't accept the client's business number. Check it on the client's page, then make the receipt again.",
+      "connection": "We couldn't sign in to {{provider}}. Check the connection in Settings, then make the receipt again.",
+      "tax_authority": "The Tax Authority didn't approve this document. {{provider}} can tell you why.",
+      "currency": "{{provider}} doesn't make receipts in this currency. Make this one in {{provider}} itself.",
+      "not_supported": "{{provider}} can't make this one from OpalSwift. Make it in {{provider}} itself.",
+      "no_client": "This payment's client is no longer here, so there's no name for the receipt.",
+      "busy": "{{provider}} didn't answer properly, after several tries. Make the receipt again.",
+      "unknown": "{{provider}} said no, and didn't give a reason we know. Make the receipt again, or look in {{provider}}.",
+      "answer": "What {{provider}} answered",
+      "open_settings": "Open Settings",
+      "open_client": "Open the client's page"
     }
   },
   "enrolment": {
@@ -8188,6 +8244,10 @@
       "email_gifts": {
         "title": "Add a gift to news and offers emails",
         "body": "A discount (each client gets their own one-use code) or an offer, in birthday and other news-and-offers automatic emails."
+      },
+      "receipt_reasons": {
+        "title": "See why a receipt can't be made",
+        "body": "A payment that can't get its receipt says what is missing, such as “Paid by”, and takes you to it. Fill it in for several payments at once."
       }
     }
   },
@@ -8669,7 +8729,9 @@
       "step_receipts": "Then make receipts for the imported payments, in Finance. You send each one when you choose.",
       "go_receipts_one": "Make receipts: 1 payment waiting",
       "go_receipts_other": "Make receipts: {{count}} payments waiting",
-      "see_old_payments": "See your old payments and their receipts"
+      "see_old_payments": "See your old payments and their receipts",
+      "no_method_one": "On 1 of them “Paid by” is missing, so its receipt can't be made yet. Fill it in there.",
+      "no_method_other": "On {{count}} of them “Paid by” is missing, so their receipts can't be made yet. Fill it in there."
     },
     "client_sheet_title": "What a client sheet can hold",
     "back_to_setup": "Back to your setup",

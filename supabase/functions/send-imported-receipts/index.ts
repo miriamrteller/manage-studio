@@ -6,11 +6,12 @@ import {
   type ImportedIncomeRow,
   importedPaymentRow,
   planImportedReceipt,
-  type RowRefusal,
+  notMadeReason,
+  type RowResult,
   SendImportedReceiptsSchema,
 } from "../_shared/payments/imported-receipt.ts";
 import { currencyOf } from "../_shared/email-dist/currency.js";
-import { receiptNeedsClientEmail } from "../_shared/email-dist/paymentReceipt.js";
+import { type ReceiptPaymentFacts, receiptBox, receiptNeedsClientEmail } from "../_shared/email-dist/paymentReceipt.js";
 import type { ManualPaymentMethod } from "../_shared/email-dist/paymentMethods.js";
 
 /**
@@ -21,9 +22,9 @@ import type { ManualPaymentMethod } from "../_shared/email-dist/paymentMethods.j
  * The payer is the client the row is joined to, else the client with that email, else a new
  * client with the sheet's name and email. The email is optional unless the service needs one.
  * Rows with a receipt number from the old system, or already sent, are never sent again.
+ * Every row that gets no receipt comes back with why (owner, 29 Dec 2026), the invoicing service's
+ * own refusal included: enqueueDocument waits for its answer.
  */
-
-type RowResult = { income_id: string; ok: true; payment_id: string } | { income_id: string; ok: false; reason: RowRefusal | "failed" };
 
 const ROW_COLUMNS =
   "id, tenant_id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, studio_method, receipt_comment, " +
@@ -95,6 +96,8 @@ Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
           row,
           currency,
           comment: request.comment,
+          invoicingProvider: tenant?.invoicing_provider as string | null | undefined,
+          needsEmail,
           ...plan,
         }),
       );
@@ -118,6 +121,8 @@ async function sendOne(
     name: string;
     method: ManualPaymentMethod;
     comment?: string;
+    invoicingProvider: string | null | undefined;
+    needsEmail: boolean;
   },
 ): Promise<RowResult> {
   const { tenantId, row } = params;
@@ -148,6 +153,17 @@ async function sendOne(
         .eq("tenant_id", tenantId)
         .or("email.is.null,email.eq.");
       if (error && error.code !== "23505") throw error;
+      // The service would refuse a client with no email: say whose email it is, and record nothing.
+      if (error && params.needsEmail) {
+        const { data: other } = await service
+          .from("people")
+          .select("name")
+          .eq("tenant_id", tenantId)
+          .ilike("email", params.email.replace(/[\\%_]/g, (c) => `\\${c}`))
+          .limit(1)
+          .maybeSingle();
+        return { income_id: row.id, ok: false, reason: "email_in_use", name: (other?.name as string | undefined) ?? null };
+      }
     }
   }
   if (!personId && params.email) {
@@ -247,5 +263,28 @@ async function sendOne(
   });
 
   await enqueueDocument(service, { tenantId, paymentId, documentKind: "sale" });
+
+  const { data: after } = await service
+    .from("payments")
+    .select(
+      "status, charge_type, provider, payment_method, external_document_id, external_document_number, invoice_url, " +
+        "document_queue(status, document_kind, created_at, last_error), person:people!payments_person_id_fkey(email)",
+    )
+    .eq("id", paymentId)
+    .maybeSingle();
+  if (after) {
+    const facts = after as unknown as ReceiptPaymentFacts & { person?: { email: string | null } | null };
+    const box = receiptBox(facts, { invoicingProvider: params.invoicingProvider, clientEmail: facts.person?.email });
+    const reason = notMadeReason(box);
+    if (reason) {
+      return {
+        income_id: row.id,
+        ok: false,
+        reason,
+        payment_id: paymentId,
+        ...(box.state === "can_create" ? { problem: box.problem, answer: box.answer } : {}),
+      };
+    }
+  }
   return { income_id: row.id, ok: true, payment_id: paymentId };
 }

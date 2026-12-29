@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { MANUAL_PAYMENT_METHODS, type ManualPaymentMethod } from '@shared/paymentMethods';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { receiptForManualPaymentPossible, receiptNeedsClientEmail } from '@shared/paymentReceipt';
 import { Button } from '@/components/ui/button';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
@@ -13,7 +13,10 @@ import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
-import { ImportedReceiptsService, importedRowMethod, rowState } from './importedReceipts';
+import { WhyNoReceipt } from '@/features/receipts/WhyNoReceipt';
+import { ImportedReceiptsService, importedRowMethod, importedRowNeeds, rowState } from './importedReceipts';
+import { ReceiptMethodOptions } from './ReceiptMethodOptions';
+import { useRowNeedText } from './rowNeedText';
 
 /** What the client's page knows of a payment from the studio's own sheet. */
 export interface ImportedPaymentFacts {
@@ -75,6 +78,7 @@ export function ImportedPaymentReceipt({
     onChanged();
   };
 
+  const needText = useRowNeedText();
   const saveMethod = useMutation({
     mutationFn: (m: ManualPaymentMethod) => ImportedReceiptsService.saveMethod(row.id, m),
     onSuccess: refresh,
@@ -104,21 +108,43 @@ export function ImportedPaymentReceipt({
       </p>
     );
   }
-  if (state !== 'needs_receipt' || !receiptForManualPaymentPossible(tenant?.invoicing_provider)) return null;
+  if (state === 'not_positive') return <p className="text-sm text-gray-500">{t('finance.import.receipts.refusal.not_positive')}</p>;
+  if (!receiptForManualPaymentPossible(tenant?.invoicing_provider)) {
+    // Receipts off: the studio's own choice. On, with a service that can't make this one: say so.
+    return provider && (tenant?.invoicing_provider ?? 'none') !== 'none' ? (
+      <p className="text-sm text-gray-500">{t('finance.import.receipts.unavailable', { provider })}</p>
+    ) : null;
+  }
 
   const busy = make.isPending || saveMethod.isPending;
   const emailReady = !needsEmail || email?.status === 'typing' || email?.status === 'saving';
-  const refusal =
-    make.data && !make.data.ok
-      ? t(`finance.import.receipts.refusal.${make.data.reason}`)
-      : make.error
-        ? make.error.message === 'receipts_unavailable'
-          ? t('finance.import.receipts.unavailable')
-          : friendlyError(make.error, t)
-        : null;
+  const failed = make.data && !make.data.ok ? make.data : null;
+  const refusal = failed
+    ? failed.reason === 'refused'
+      ? null // The payment is recorded, and its receipt box says why.
+      : t(`finance.import.receipts.refusal.${failed.reason === 'email_in_use' && !failed.name ? 'email_in_use_unknown' : failed.reason}`, {
+          provider,
+          name: failed.name ?? undefined,
+        })
+    : make.error
+      ? make.error.message === 'receipts_unavailable'
+        ? t('finance.import.receipts.unavailable', { provider })
+        : friendlyError(make.error, t)
+      : null;
+  // What is missing, before anything is pressed: the name is the client's own here.
+  const needs = importedRowNeeds(
+    { payer_name: client.id },
+    email?.text ?? savedEmail,
+    saveMethod.isPending ? saveMethod.variables : method,
+    receiptNeedsClientEmail(tenant?.invoicing_provider),
+  );
+  const why = needs.length > 0 && (
+    <WhyNoReceipt title={t('finance.receipt_needs.title')} reasons={needs.map((n) => needText(n, row, '', []))} />
+  );
 
   return (
     <div className="mt-1 space-y-2 text-sm" data-testid="imported-payment-receipt">
+      {why}
       <SavedCommentField
         stored={row.receipt_comment}
         start={startComment}
@@ -139,7 +165,6 @@ export function ImportedPaymentReceipt({
               saved={savedEmail}
               draftKey={`client-email:${tenant?.id ?? ''}:${client.id}`}
               disabled={busy}
-              emptyNote={t('finance.client_email.needed', { provider })}
               incompleteNote={t('finance.client_email.incomplete_needed', { provider })}
               onSave={async (value) => {
                 const result = await ImportedReceiptsService.saveEmail(row.id, value);
@@ -162,12 +187,12 @@ export function ImportedPaymentReceipt({
               disabled={busy}
               onChange={(e) => saveMethod.mutate(e.target.value as ManualPaymentMethod)}
             >
-              <option value="">{t('finance.import.receipts.method_choose', { value: row.payment_method ?? '' })}</option>
-              {MANUAL_PAYMENT_METHODS.map((m) => (
-                <option key={m} value={m}>
-                  {t(`finance.import.receipts.methods.${m}`)}
-                </option>
-              ))}
+              <option value="">
+                {row.payment_method?.trim()
+                  ? t('finance.import.receipts.method_choose', { value: row.payment_method })
+                  : t('finance.import.receipts.method_pick')}
+              </option>
+              <ReceiptMethodOptions />
             </select>
             {saveMethod.isError && <span className="block text-xs text-destructive" role="alert">{t('common.saveFailed')}</span>}
           </label>
