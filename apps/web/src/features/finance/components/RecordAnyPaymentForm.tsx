@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { PersonSearchCombobox } from '@/components/shared/PersonSearchCombobox';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { useLastManualMethod, useOpenItems, useStudioOfferings, type PayableItem } from '../hooks/usePayableItems';
@@ -217,6 +219,38 @@ export function RecordAnyPaymentForm({
             ? t('pages.jobs.payments.rest_of', { label: i.name })
             : i.name;
 
+  const kept = useKeptTyping({
+    key: `record-any-payment:${prefill?.itemKey ?? (prefill ? [prefill.person.id, prefill.offeringId, prefill.amountMinor].filter(Boolean).join(':') : 'new')}`,
+    values: {
+      person,
+      notInList,
+      newName,
+      newEmail,
+      itemKey,
+      amountText,
+      method: methodChoice,
+      paidOn,
+      note,
+      reference,
+      paidMode: pickedMode,
+      partTyped,
+    },
+    restore: (v) => {
+      setPerson(v.person);
+      setNotInList(v.notInList);
+      setNewName(v.newName);
+      setNewEmail(v.newEmail);
+      setItemKey(v.itemKey);
+      setAmountText(v.amountText);
+      setMethodChoice(v.method);
+      setPaidOn(v.paidOn);
+      setNote(v.note);
+      setReference(v.reference);
+      setPaidMode(v.paidMode);
+      setPartText(v.partTyped);
+    },
+  });
+
   const mutation = useMutation({
     mutationFn: async () => {
       if (!payer || amountMinor === null) throw new Error(t('common.error'));
@@ -237,6 +271,7 @@ export function RecordAnyPaymentForm({
       return (data ?? {}) as { paymentId?: string; leftMinor?: number; period?: string };
     },
     onSuccess: (result) => {
+      kept.done();
       // Part of a month: say what is still to pay; it stays under Owes (owner, 17 Dec 2026).
       const left = partLeftText(t, result, (minor) => formatCurrency(minor, currencyOf(tenant?.currency), i18n.language), i18n.language);
       setMessage({ kind: 'ok', text: left ? `${t('finance.record_payment.success')} ${left}` : t('finance.record_payment.success') });
@@ -257,6 +292,7 @@ export function RecordAnyPaymentForm({
       <h2 id={`${id}-title`} className="text-lg font-semibold">
         {title ?? t('finance.record_payment.title')}
       </h2>
+      <KeptTyping kept={kept} />
 
       <div className="space-y-2">
         {person ? (

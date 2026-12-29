@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import { useEditedOver } from '@/hooks/useEditedOver';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenant } from '@/hooks/useTenant';
@@ -47,11 +49,19 @@ export function ClassCardSettings() {
     extension: String(settings.data?.extension_months ?? 3),
   });
   const { cutoff, extension } = rules;
+  const kept = useKeptTyping({
+    key: 'class-card-rules',
+    values: { cutoff, extension },
+    restore: edit,
+    ready: Boolean(settings.data),
+  });
 
   const save = useMutation({
     mutationFn: (values: { enabled: boolean; cancel_cutoff_hours: number; extension_months: number }) =>
       saveClassCardSettings(tenantId!, values),
     onSuccess: async (_data, stored) => {
+      // The switch saves too, with the rules as they were: what is typed in them is still to save.
+      if (String(stored.cancel_cutoff_hours) === cutoff && String(stored.extension_months) === extension) kept.done();
       await queryClient.invalidateQueries({ queryKey: KEY });
       settle({ cutoff: String(stored.cancel_cutoff_hours), extension: String(stored.extension_months) });
     },
@@ -94,6 +104,7 @@ export function ClassCardSettings() {
       {on && (
         <>
           <section className="space-y-3" aria-labelledby={`${id}-rules`}>
+            <KeptTyping kept={kept} />
             <h3 id={`${id}-rules`} className="text-base font-semibold text-foreground">
               {t('settings.class_cards.rules_title')}
             </h3>
@@ -274,6 +285,24 @@ function CardTypeForm({
   const [onSale, setOnSale] = useState(existing?.is_active ?? true);
   const [covered, setCovered] = useState<string[]>(existing?.offering_ids ?? defaultCoveredClasses(classes));
 
+  const kept = useKeptTyping({
+    key: `class-card:${existing?.id ?? `new${startCount}`}`,
+    values: { count, name, nameTouched, price, neverExpires, months, useEndDate, endsOn, shareable, onSale, covered },
+    restore: (v) => {
+      setCount(v.count);
+      setName(v.name);
+      setNameTouched(v.nameTouched);
+      setPrice(v.price);
+      setNeverExpires(v.neverExpires);
+      setMonths(v.months);
+      setUseEndDate(v.useEndDate);
+      setEndsOn(v.endsOn);
+      setShareable(v.shareable);
+      setOnSale(v.onSale);
+      setCovered(v.covered);
+    },
+  });
+
   const countNum = Number(count);
   const shownName = nameTouched ? name : t('settings.class_cards.default_name', { count: countNum || startCount });
   const priceMinor = majorToMinor(Number(price));
@@ -290,6 +319,7 @@ function CardTypeForm({
   const save = useMutation({
     mutationFn: (input: ClassCardTypeInput) => saveClassCardType(tenantId, currency, input, existing?.id),
     onSuccess: async () => {
+      kept.done();
       await queryClient.invalidateQueries({ queryKey: KEY });
       onDone();
     },
@@ -316,6 +346,7 @@ function CardTypeForm({
         if (valid) submit();
       }}
     >
+      <KeptTyping kept={kept} />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <label htmlFor={`${id}-count`} className="text-sm font-medium">

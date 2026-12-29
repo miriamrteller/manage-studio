@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { currentClientLanguage } from '@/lib/clientLanguage';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
@@ -70,6 +72,29 @@ export function ShootRequestForm({ subdomain, studioName, offerings, initialOffe
   useFillWhenEmpty(known.name, setName);
   useFillWhenEmpty(known.email, setEmail);
   useFillWhenEmpty(known.phone, setPhone);
+  // What a signed-in client's details filled in is not typing: it is kept as ''.
+  const kept = useKeptTyping({
+    key: 'shoot-request',
+    values: {
+      offeringId,
+      day,
+      name: name === known.name ? '' : name,
+      email: email === known.email ? '' : email,
+      phone: phone === known.phone ? '' : phone,
+      message,
+    },
+    restore: (v) => {
+      setOfferingId(v.offeringId);
+      const stillAhead = v.day && v.day >= today ? v.day : null;
+      setDay(stillAhead);
+      if (stillAhead) setMonth({ year: Number(stillAhead.slice(0, 4)), month: Number(stillAhead.slice(5, 7)) });
+      setName(v.name || known.name);
+      setEmail(v.email || known.email);
+      setPhone(v.phone || known.phone);
+      setMessage(v.message);
+    },
+    thisVisitOnly: true,
+  });
 
   const days = useMemo(() => daysOfMonth(month.year, month.month), [month]);
   const busyQuery = useQuery({
@@ -139,6 +164,7 @@ export function ShootRequestForm({ subdomain, studioName, offerings, initialOffe
         setStatus(refusedAsSpam(body) ? 'spam' : refusedAsOwnEmail(body) ? 'own_email' : code === 'date_in_past' ? 'past' : 'error');
         return;
       }
+      kept.done();
       setStatus('sent');
     } catch {
       captcha.reset();
@@ -174,6 +200,7 @@ export function ShootRequestForm({ subdomain, studioName, offerings, initialOffe
       </header>
 
       <form onSubmit={handleSubmit} className="space-y-6" aria-label={t('scheduling.book.request_title')}>
+        <KeptTyping kept={kept} />
         <section className="space-y-2">
           <h2 className="text-base font-semibold sm:text-lg">{t('scheduling.book.request_choose_package')}</h2>
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label={t('scheduling.book.request_choose_package')}>

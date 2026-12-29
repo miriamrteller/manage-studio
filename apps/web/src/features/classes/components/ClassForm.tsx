@@ -2,10 +2,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type Offering, type Category, type Season, type Staff, TimeSchema } from '@shared/schemas';
 import { useTranslation } from 'react-i18next';
-import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormSelect } from '@/components/ui/form';
+import { KeptTyping } from '@/components/shared/KeptTyping';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { isMonthlyFeesNeedGrowError, monthlyFeesShown } from '@shared/providerPairing';
 import { isDevSite } from '@/lib/devStudioPicker';
@@ -88,6 +90,14 @@ export function defaultTermId(terms: Pick<Season, 'id' | 'status' | 'start_date'
 /** A studio with one teacher: a new class is theirs. */
 export function defaultTeacherId(teachers: Pick<Staff, 'id'>[]): string {
   return teachers.length === 1 ? teachers[0].id : '';
+}
+
+/** One hour after a start time ("23:30" gives "00:30"); '' when it isn't a time. */
+function hourAfter(start: string | undefined): string {
+  const match = /^(\d{2}):(\d{2})/.exec(start ?? '');
+  if (!match) return '';
+  const minutes = (Number(match[1]) * 60 + Number(match[2]) + 60) % (24 * 60);
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
 function toFormValues(
@@ -192,13 +202,12 @@ export function ClassForm({
 
   // New class: the end time follows the start time (one hour later) until it is changed by hand.
   const startTime = form.watch('start_time');
+  /** The start time an end time typed last time came back with: that end time stays. */
+  const endCameBackWith = useRef<string | null>(null);
   useEffect(() => {
-    if (classItem?.id || form.getFieldState('end_time').isDirty) return;
-    const match = /^(\d{2}):(\d{2})/.exec(startTime ?? '');
-    if (!match) return;
-    const minutes = (Number(match[1]) * 60 + Number(match[2]) + 60) % (24 * 60);
-    const end = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-    form.setValue('end_time', end);
+    if (classItem?.id || form.getFieldState('end_time').isDirty || endCameBackWith.current === startTime) return;
+    const end = hourAfter(startTime);
+    if (end) form.setValue('end_time', end);
   }, [startTime, classItem?.id, form]);
 
   // A new class: prefill the term and teacher once they load (still editable).
@@ -241,6 +250,36 @@ export function ClassForm({
     form.setValue('location', defaultLocation);
   }, [defaultLocation, classItem?.id, form]);
 
+  // A new class's term, teacher, place and end time are filled in above, sometimes a moment later:
+  // left as suggested they are kept as '', so they never pass for typing.
+  const typed = form.watch();
+  const unlessSuggested = (value: string | null | undefined, suggested: string | null) =>
+    value === (suggested ?? '') ? '' : (value ?? '');
+  const kept = useKeptTyping({
+    key: `class:${classItem?.id ?? 'new'}`,
+    values: isNew
+      ? {
+          ...typed,
+          season_id: unlessSuggested(typed.season_id, suggestedTerm),
+          staff_id: unlessSuggested(typed.staff_id as string | null, suggestedTeacher),
+          location: unlessSuggested(typed.location as string | null, defaultLocation),
+          end_time: unlessSuggested(typed.end_time, hourAfter(typed.start_time)),
+        }
+      : typed,
+    restore: (v) => {
+      endCameBackWith.current = v.end_time ? v.start_time : null;
+      const suggested = isNew
+        ? {
+            season_id: v.season_id || suggestedTerm,
+            staff_id: v.staff_id || suggestedTeacher,
+            location: v.location || (defaultLocation ?? ''),
+            end_time: v.end_time || hourAfter(v.start_time),
+          }
+        : {};
+      form.reset({ ...form.getValues(), ...v, ...suggested }, { keepDefaultValues: true });
+    },
+  });
+
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
     setPendingFile(file);
@@ -260,6 +299,7 @@ export function ClassForm({
           : null;
 
       await onSubmit(toClassPayload(values), imageIntent);
+      kept.done();
       setSubmitSuccess(true);
       setPendingFile(null);
       setRemoveCover(false);
@@ -302,6 +342,7 @@ export function ClassForm({
 
   return (
     <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 p-4">
+      <KeptTyping kept={kept} />
       {submitError && (
         <div className="alert-error" role="alert">
           {submitError}
@@ -330,7 +371,8 @@ export function ClassForm({
           label={t('form.class.day_of_week')}
           error={form.formState.errors.day_of_week?.message}
           {...form.register('day_of_week', {
-            setValueAs: (value) => (value === '' ? null : Number(value)),
+            // No day is null here too (after a reset): Number(null) would make it Sunday.
+            setValueAs: (value) => (value === '' || value == null ? null : Number(value)),
           })}
           options={dayOptions}
         />
@@ -587,7 +629,7 @@ export function ClassForm({
           type="reset"
           variant="outline"
           onClick={() => {
-            form.reset(toFormValues(classItem, currencyOf(tenant?.currency)));
+            form.reset(toFormValues(classItem, currencyOf(tenant?.currency), monthlyAllowed));
             setSubmitError(null);
             setSubmitSuccess(false);
             setPendingFile(null);

@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { FEATURES } from '@shared/index';
-import { useSetAsideForms } from '@/hooks/useSetAsideForms';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -105,15 +106,23 @@ export default function BookingServicesPage() {
   const depositAtBooking = isReleased('booking_deposit');
 
   const [form, setForm] = useState<ServiceFormState | null>(null);
-  const forms = useSetAsideForms<ServiceFormState>((f) => f.id ?? undefined);
   // Ask OpalSwift's "Fill it in for me" lands here with a new package filled in; the admin saves it.
   const location = useLocation();
   const newPackage = (location.state as { newPackage?: PackagePrefill } | null)?.newPackage ?? null;
   const [prefillKey, setPrefillKey] = useState<string | null>(null);
+  /** The open form was filled in by Ask OpalSwift: kept apart from a package added by hand. */
+  const [filledIn, setFilledIn] = useState(false);
   if (newPackage && prefillKey !== location.key) {
     setPrefillKey(location.key);
+    setFilledIn(true);
     setForm(packageFormFromPrefill(newPackage, tenant?.currency || EMPTY_FORM.currency));
   }
+  // Kept per package, so opening another one, or leaving, never drops this one.
+  const kept = useKeptTyping({
+    key: form ? `package:${form.id ?? (filledIn ? `filled:${prefillKey}` : 'new')}` : null,
+    values: form,
+    restore: setForm,
+  });
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; msg: string } | null>(null);
 
@@ -128,13 +137,14 @@ export default function BookingServicesPage() {
 
   function startAdd() {
     setStatus(null);
-    setForm(forms.open(form, undefined, () => ({ ...EMPTY_FORM, currency: tenant?.currency || EMPTY_FORM.currency })));
+    setFilledIn(false);
+    setForm({ ...EMPTY_FORM, currency: tenant?.currency || EMPTY_FORM.currency });
   }
 
   function startEdit(svc: AppointmentService) {
     setStatus(null);
     if (form?.id === svc.id) return;
-    setForm(forms.open(form, svc.id, () => ({
+    setForm({
       id: svc.id,
       name: svc.name,
       duration_mins: svc.duration_mins || 60,
@@ -149,7 +159,7 @@ export default function BookingServicesPage() {
       // Starts on what the package does today (owner, 22 Dec 2026).
       booking_mode: packageBookingMode(svc, projects) === 'quote' ? 'quote' : 'book',
       pay_deposit: svc.booking_deposit,
-    })));
+    });
   }
 
   function patchForm(patch: Partial<ServiceFormState>) {
@@ -195,7 +205,7 @@ export default function BookingServicesPage() {
       } else {
         await ServicesService.create(tenant as never, input);
       }
-      forms.done(form);
+      kept.done();
       setForm(null);
       setStatus({ kind: 'ok', msg: t('scheduling.services.saved') });
       await servicesQuery.refetch();
@@ -301,6 +311,7 @@ export default function BookingServicesPage() {
 
       {form ? (
         <section className="card space-y-4 border border-gray-200 p-4">
+          <KeptTyping kept={kept} />
           <h2 className="text-lg font-semibold">
             {form.id ? t('scheduling.services.edit_named', { item: itemWord }) : t('scheduling.services.add_named', { item: itemWord })}
           </h2>
@@ -442,7 +453,7 @@ export default function BookingServicesPage() {
             >
               {t('scheduling.services.save')}
             </Button>
-            <Button variant="ghost" onClick={() => { forms.done(form); setForm(null); }}>
+            <Button variant="ghost" onClick={() => setForm(null)}>
               {t('scheduling.services.cancel')}
             </Button>
           </div>

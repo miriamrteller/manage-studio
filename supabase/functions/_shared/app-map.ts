@@ -747,6 +747,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Class register",
     "shared": true,
     "en": [
@@ -1436,6 +1446,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מאיפה מגיעים הלידים שלך (השנה)",
      "…: …",
      "לחיצה מציגה את הלידים האלה."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -2294,6 +2314,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Booking penalty settings fields",
     "en": [
      "Late cancellation window (hours before start)",
@@ -2391,6 +2421,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תמונות כלולות בחבילה",
      "להציג בעמוד ההזמנות",
      "שמירת השירות"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    }
   ]
@@ -2663,6 +2703,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Class age range form",
     "en": [
      "Currently …–… years",
@@ -2849,6 +2899,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קודם מוסיפים שיעור, ואז בוחרים אותו כאן.",
      "שמירת הכרטיסייה"
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -2986,6 +3046,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בארכיון",
      "יצירה"
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -3039,6 +3109,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עריכת פרטי מורה",
      "איך … נכנס/ת",
      "להסיר את …? השיעורים יישארו בלי מורה, והכניסה כמורה תיחסם."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    }
   ]
@@ -3540,6 +3620,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "No document confirmation option",
     "shared": true,
     "en": [
@@ -3764,6 +3854,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש להזין מספר שלם גדול מאפס, או להשאיר ריק.",
      "הקוד הזה כבר קיים."
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -3896,6 +3996,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ייצוא",
      "איזה קובץ",
      "הורדה"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -4181,6 +4291,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -4649,6 +4769,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
      "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -5327,6 +5457,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Saved email field",
     "shared": true,
     "en": [
@@ -5534,6 +5674,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מאיפה מגיעים הלידים שלך (השנה)",
      "…: …",
      "לחיצה מציגה את הלידים האלה."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -6259,6 +6409,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שומר...",
      "לראות את הטופס"
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -6340,6 +6500,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין עדיין שאלות נוספות. הוסיפו אותן בהגדרות ← שאלות בטופס הפנייה.",
      "הטופס פעיל",
      "שומר..."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -6689,6 +6859,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Edit email section",
     "shared": true,
     "en": [
@@ -6920,6 +7100,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הצגה",
      "הסתרה",
      "מקור מוסתר נשאר בלידים ובלקוחות שכבר משויכים אליו."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    }
   ]
@@ -7375,6 +7565,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "טפסים חתומים",
      "עדיין אין טפסים חתומים.",
      "נחתם ב-…"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -9119,6 +9319,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Billing account detail",
     "en": [
      "Something went wrong on our side. Try again in a minute.",
@@ -9452,6 +9662,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "צפייה"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -10180,6 +10400,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Paste message",
     "gate": "release:paste_message",
     "en": [
@@ -10708,6 +10938,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Quote lines editor",
     "en": [
      "Packages and add-ons",
@@ -10874,6 +11114,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "בחרו סט צבעים",
      "נקודת התחלה בלבד. אפשר לכוונן את הצבעים המדויקים למטה."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -11272,6 +11522,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הטקסט מתחיל מהטיוטה הנוכחית: ערכו אותו או הדביקו את הטקסט שנבדק. כותרת אפשר להתחיל ב-#, וטקסט מודגש כותבים **כך**.",
      "הפריטים המודגשים הם פרטי הסטודיו. הם נלקחים מהגדרות ← משפטי ומתעדכנים אוטומטית; אפשר להזיז או למחוק אותם, אבל לא להקליד אותם מחדש.",
      "שמירת הגרסה"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -11770,6 +12030,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Payment provider choice",
     "en": [
      "By card online, through Takbull",
@@ -12047,6 +12317,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פרטים שמילאנו בשבילך",
      "עדכון העמודים המשפטיים",
      "לא עכשיו"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -12853,6 +13133,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Payment provider choice",
     "en": [
      "By card online, through Takbull",
@@ -13224,6 +13514,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כל מה שאתם מציעים משתמש כרגע באותו טופס. בחירת טופס שונה לכל אחד תגיע בהמשך.",
      "לא הצלחנו לטעון את הטפסים. רעננו את הדף כדי לנסות שוב.",
      "אין עדיין טפסים. צרו טופס כדי להתחיל."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -13625,6 +13925,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מחובר ל-SmugMug מאז ….",
      "כדי לפתוח את החנות, צריך לחבר את SmugMug."
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -13738,6 +14048,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נאסף",
      "רישום תשלום במזומן",
      "ביטול ההזמנה"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -14000,6 +14320,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אפשר לשאול על אלה",
      "את אלה אי אפשר להזמין אונליין. שלחו פנייה ונחזור אליכם.",
      "לפנייה"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -15048,6 +15378,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מזיזים…",
      "להזיז למועד הזה",
      "להשאיר את המועד הנוכחי"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -16132,6 +16472,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Guest existing account prompt",
     "en": [
      "We found an account with this email. Sign in to select your children and continue enrolment.",
@@ -17119,6 +17469,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
     "part": "Paid amount choice",
     "shared": true,
     "en": [
@@ -17274,6 +17634,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -17474,6 +17844,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {
@@ -18345,6 +18725,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
     ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
    }
   ]
  },
@@ -18457,6 +18847,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התחברות",
      "קניית התמונות שלך",
      "פותחים את התמונות שלך…"
+    ]
+   },
+   {
+    "part": "Kept typing",
+    "shared": true,
+    "en": [
+     "Not saved yet. We kept what you typed last time."
+    ],
+    "he": [
+     "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
    },
    {

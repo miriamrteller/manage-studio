@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { useWorkModes } from '@/hooks/useWorkModes';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { Select } from '@/components/ui/select';
 import { FormInput } from '@/components/ui/form';
@@ -142,6 +144,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
   // "Email this class" links: ?offering=<id> (ids only), applied once and only for a class
   // the form lists. (?account= is gone: a family is emailed from its own page.)
   const presetApplied = useRef(false);
+  const [started, setStarted] = useState(false);
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -174,6 +177,38 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
     presetApplied.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- form and scopeOptions are stable per render
   }, [offeringParam, scopeParam, classesLoading, classes]);
+
+  // Runs after the effect above: the form has what the link chose.
+  useEffect(() => {
+    if (presetApplied.current) setStarted(true);
+  }, [offeringParam, scopeParam, classesLoading, classes]);
+
+  const typed = form.watch();
+  // The greeting and sign-off the message starts with are not typing.
+  const typedBody = typed.body === bodyTemplate ? '' : (typed.body ?? '');
+  const kept = useKeptTyping({
+    key: 'group-email',
+    values: {
+      scope: typed.scope,
+      purpose: typed.purpose,
+      categoryId: typed.categoryId ?? '',
+      offeringId: typed.offeringId ?? '',
+      subject: typed.subject ?? '',
+      body: typedBody,
+    },
+    restore: (v) =>
+      form.reset(
+        {
+          ...form.getValues(),
+          ...v,
+          categoryId: v.categoryId || undefined,
+          offeringId: v.offeringId || undefined,
+          body: v.body || bodyTemplate,
+        },
+        { keepDefaultValues: true },
+      ),
+    ready: started,
+  });
 
   const resetPreview = () => {
     setPreviewRows(null);
@@ -265,6 +300,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
         values,
         selectedRecipientEmails: Array.from(selectedRecipientEmails),
       });
+      kept.done();
       setConfirmOpen(false);
       resetPreview();
 
@@ -312,6 +348,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
             event.preventDefault();
           }}
         >
+          <KeptTyping kept={kept} />
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">{t('pages.notifications.recipient_scope')}</legend>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-4">

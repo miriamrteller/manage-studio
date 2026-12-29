@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { computeExpenseAmounts, isExpenseVatValid } from '../lib/expenseAmounts';
 import { prepareReceiptFile, RECEIPT_PHOTO_RELEASE } from '../lib/receiptPhoto';
@@ -153,6 +155,31 @@ export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCanc
     setReceiptStatus(reading ? 'filled' : 'failed');
   };
 
+  const fields = { categoryId, description, amountInput, vatInput, supplierName, supplierVat };
+  /** What the form started with, before anything was typed or read from a receipt. */
+  const [start] = useState({ ...fields, date: expenseDate });
+  const [typedIn, setTypedIn] = useState(false);
+  const kept = useKeptTyping({
+    // A photographed receipt opens its own form: what was typed for another expense never mixes with it.
+    key: initialReceipt ? null : correctsExpense ? `expense-correction:${correctsExpense.id}` : 'new-expense',
+    // From the first letter typed, all of it, with what was read from the receipt.
+    // date null: not changed, so it is today, whichever day the form is opened again.
+    values: typedIn
+      ? { ...fields, date: expenseDate === start.date && !dateTouched.current ? null : expenseDate }
+      : { ...start, date: null as string | null },
+    restore: (v) => {
+      setCategoryId(v.categoryId);
+      setDescription(v.description);
+      setAmountInput(v.amountInput);
+      setVatInput(v.vatInput);
+      setSupplierName(v.supplierName);
+      setSupplierVat(v.supplierVat);
+      setExpenseDate(v.date ?? start.date);
+      dateTouched.current = v.date !== null;
+      setTypedIn(JSON.stringify(v) !== JSON.stringify({ ...start, date: null }));
+    },
+  });
+
   // "Photograph a receipt": the photo arrives with the form, so read it as soon as it opens.
   const initialHandled = useRef(false);
   useEffect(() => {
@@ -207,6 +234,7 @@ export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCanc
       });
 
       if (receiptFile) attemptRef.current?.finish();
+      kept.done();
       onSuccess();
     } catch (err) {
       if (receiptPath) {
@@ -220,7 +248,14 @@ export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCanc
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 p-4">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 p-4"
+      onChange={(e) => {
+        if ((e.target as unknown as HTMLInputElement).type !== 'file') setTypedIn(true);
+      }}
+    >
+      <KeptTyping kept={kept} />
       {error && <div className="alert-error" role="alert">{error}</div>}
 
       {receiptStatus === 'reading' && (

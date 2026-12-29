@@ -135,6 +135,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
         {notice && <p aria-live="polite" className="text-sm">{notice}</p>}
         {showForm ? (
           <JobPaymentRequestForm
+            engagementId={engagementId}
             currency={currency}
             jobDate={contactQuery.data?.bookedStartsAt ? studioDate(new Date(contactQuery.data.bookedStartsAt)) : null}
             defaultTotalMinor={defaultRequestTotalMinor(packagePriceMinor, requests)}
@@ -161,6 +162,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
       </CardContent>
       <ManualPaymentDialog
         action={manual}
+        engagementId={engagementId}
         language={language}
         isSubmitting={create.isPending || recordManualPayment.isPending || recordManualRefund.isPending}
         onClose={() => setManual(null)}

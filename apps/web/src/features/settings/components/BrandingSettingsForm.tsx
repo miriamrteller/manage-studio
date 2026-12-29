@@ -6,6 +6,8 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import queryClient from '@/lib/query-client';
 import { TENANT_ASSETS_BUCKET, logoPathFromUrl } from '@/lib/tenantLogoStorage';
 import { MAX_LOGO_BYTES, prepareLogoFile, uploadTenantLogo } from '@/lib/tenantLogoUpload';
@@ -30,6 +32,8 @@ export function BrandingSettingsForm() {
     font_pair: resolveFontPair(tenant?.font_pair).id,
   });
 
+  const kept = useKeptTyping({ key: 'branding', values: formData, restore: edit, ready: !!tenant });
+
   const [isUploadingLight, setIsUploadingLight] = useState(false);
   const [isUploadingDark, setIsUploadingDark] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -51,6 +55,7 @@ export function BrandingSettingsForm() {
       if (error) throw error;
     },
     onSuccess: async (_data, stored) => {
+      kept.done();
       await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
       settle(stored);
     },
@@ -151,6 +156,7 @@ export function BrandingSettingsForm() {
 
   return (
     <div className="space-y-8">
+      <KeptTyping kept={kept} />
       {/* Section 1: Colors */}
       <section>
         <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-4">

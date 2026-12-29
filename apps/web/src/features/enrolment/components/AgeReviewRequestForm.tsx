@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 
 const noteSchema = z.string().trim().min(10).max(1000);
 
@@ -29,9 +31,17 @@ export function AgeReviewRequestForm({
   const { t } = useTranslation();
   const [note, setNote] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
+  const kept = useKeptTyping({
+    key: `age-review:${className}`,
+    values: { note },
+    restore: (v) => setNote(v.note),
+    thisVisitOnly: true,
+  });
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    // It sits inside the new client form: asking for a review must not send that form too.
+    e.stopPropagation();
     setValidationError(null);
 
     const parsed = noteSchema.safeParse(note);
@@ -41,10 +51,12 @@ export function AgeReviewRequestForm({
     }
 
     await onSubmit(parsed.data);
+    kept.done();
   };
 
   return (
     <form className="mt-3 space-y-3 border-t border-amber-200 pt-3" onSubmit={handleSubmit}>
+      <KeptTyping kept={kept} />
       <p className="text-sm text-amber-900">
         {studentName} · {className}
         {studentAge != null && classAges ? ` · ${studentAge} / ${classAges}` : null}

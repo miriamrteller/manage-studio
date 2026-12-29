@@ -1,6 +1,8 @@
 import { useImperativeHandle, useMemo, useState, type FormEvent, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { computeQuoteTotals } from '@shared/index';
 import { quoteDraftSchema, type QuoteDraft } from '../lib/quoteSchemas';
 import { useQuoteMutations, useQuotePackages } from '../hooks/useQuotes';
@@ -45,7 +47,7 @@ export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = f
   const totals = useMemo(
     () =>
       computeQuoteTotals(
-        draft.lines.map((l) => (Number.isNaN(l.unit_price_minor) ? { ...l, unit_price_minor: 0 } : l)),
+        draft.lines.map((l) => (!Number.isFinite(l.unit_price_minor) ? { ...l, unit_price_minor: 0 } : l)),
         draft.deposit_percent,
       ),
     [draft.lines, draft.deposit_percent],
@@ -60,6 +62,16 @@ export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = f
   // what the screen shows and nothing typed is dropped.
   const [stored, setStored] = useState(() => JSON.stringify(initial));
   const changed = editable && JSON.stringify(draft) !== stored;
+  // Price boxes hold their own text, so the lines start again when kept ones are put back.
+  const [linesKey, setLinesKey] = useState(0);
+  const kept = useKeptTyping({
+    key: editable ? `quote:${initial.id ?? `new:${initial.lead_id ?? initial.engagement_id}`}` : null,
+    values: draft,
+    restore: (v) => {
+      setDraft(v);
+      setLinesKey((n) => n + 1);
+    },
+  });
   useImperativeHandle(unsaved, () => ({
     ready: () => !changed || check() !== null,
     save: async () => {
@@ -69,6 +81,7 @@ export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = f
       if (!data) throw new Error(t('pages.quotes.errors.invalid'));
       await save.mutateAsync(data);
       setStored(JSON.stringify(draft));
+      kept.done();
     },
   }));
 
@@ -85,6 +98,7 @@ export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = f
     save.mutate(data, {
       onSuccess: (id) => {
         setStored(JSON.stringify(draft));
+        kept.done();
         onSaved(id, { email });
       },
     });
@@ -92,12 +106,14 @@ export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = f
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="space-y-6" aria-label={t('pages.quotes.editor_title')}>
+      <KeptTyping kept={kept} />
       <fieldset disabled={!editable || save.isPending} className="space-y-6">
         <section className="card p-4">
           <QuoteTermsFields value={draft} onChange={(patch) => setDraft({ ...draft, ...patch })} />
         </section>
         <section className="card p-4">
           <QuoteLinesEditor
+            key={linesKey}
             lines={draft.lines}
             onChange={(lines) => setDraft({ ...draft, lines })}
             packages={packages}

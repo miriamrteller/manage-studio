@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import type { Kept } from '@/hooks/useKeptTyping';
 import { isExistingEmailError } from '../../intakeService';
 import { SelectedClassAgeAlert } from '../../lib/selectedClassAgeValidation';
 import type { EnrolmentMode } from '../../hooks/useEnrolmentContext';
@@ -14,6 +16,7 @@ import type { MessageReading } from '@shared/messageReading';
 
 /** An adult enrolling themselves (asks for a guardian if the date of birth shows under 18). */
 export function NewAdultForm({
+  kept,
   mode,
   fields,
   formState,
@@ -30,6 +33,8 @@ export function NewAdultForm({
   onSignInRequest,
   onEmailPayLink,
 }: {
+  /** What was typed on this step before, kept by the step itself. */
+  kept: Kept;
   mode: EnrolmentMode;
   fields: SelectStudentFields;
   formState: SelectStudentFormState;
@@ -144,6 +149,7 @@ export function NewAdultForm({
         }
       }}
     >
+      <KeptTyping kept={kept} />
       <p className="text-sm text-gray-600">
         {mode === 'guest'
           ? t('pages.enrolment.guest_adult_desc')

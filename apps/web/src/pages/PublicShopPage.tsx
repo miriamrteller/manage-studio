@@ -2,12 +2,14 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { studioCardFactsOf } from '@/features/pay-direct/studioCards';
 import { cardPaymentOffered } from '@shared/providerPairing';
@@ -59,6 +61,23 @@ export default function PublicShopPage() {
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartUsed, setCartUsed] = useState(false);
+  // The cart is kept by size and number only, and put back with today's items and prices. It has no
+  // notice of its own: it is there to see, each item with Remove. The details below it have one.
+  const keptCart = useKeptTyping({
+    key: 'shop-cart',
+    values: { lines: cart.map((c) => ({ variantId: c.variant.id, quantity: c.quantity })) },
+    restore: (v) => {
+      const back = v.lines.flatMap(({ variantId, quantity }): CartItem[] => {
+        const item = items.find((i) => i.variants.some((x) => x.id === variantId && x.in_stock));
+        const variant = item?.variants.find((x) => x.id === variantId);
+        return item && variant ? [{ item, variant, quantity }] : [];
+      });
+      setCart(back);
+      if (back.length > 0) setCartUsed(true);
+    },
+    ready: catalogue.data !== undefined,
+    thisVisitOnly: true,
+  });
   const [sent, setSent] = useState<{ payBy: GuestPayBy; result: GuestCheckoutResult; currency: string } | null>(null);
   const coupons = useQuery({
     queryKey: queryKeys.studioShop('offers-coupons', tenant?.id),
@@ -78,6 +97,7 @@ export default function PublicShopPage() {
 
   const onPlaced = async (payBy: GuestPayBy, result: GuestCheckoutResult) => {
     const currency = currencyOf(cart[0]?.item.currency);
+    keptCart.done();
     setCart([]);
     setCartUsed(false);
     await queryClient.invalidateQueries({ queryKey });
@@ -212,6 +232,26 @@ function Checkout({
   useFillWhenEmpty(known.name, setName);
   useFillWhenEmpty(known.email, setEmail);
   useFillWhenEmpty(known.phone, setPhone);
+  // What a signed-in client's details filled in is not typing: it is kept as ''.
+  const kept = useKeptTyping({
+    key: 'shop-order',
+    values: {
+      name: name === known.name ? '' : name,
+      email: email === known.email ? '' : email,
+      phone: phone === known.phone ? '' : phone,
+      payBy: chosenPayBy,
+      couponCode,
+    },
+    restore: (v) => {
+      setName(v.name || known.name);
+      setEmail(v.email || known.email);
+      setPhone(v.phone || known.phone);
+      setPayBy(v.payBy);
+      setCouponCode(v.couponCode);
+      if (v.couponCode) setCouponOpen(true);
+    },
+    thisVisitOnly: true,
+  });
 
   const place = useMutation({
     mutationFn: () =>
@@ -229,7 +269,10 @@ function Checkout({
         couponCode: couponOpen ? couponCode : undefined,
       }),
     onMutate: () => setError(null),
-    onSuccess: (result) => onPlaced(payBy, result),
+    onSuccess: (result) => {
+      kept.done();
+      return onPlaced(payBy, result);
+    },
     onError: (err) => {
       captcha.reset();
       const code = shopOrderErrorCode(err);
@@ -251,6 +294,7 @@ function Checkout({
 
   return (
     <form className="space-y-3" onSubmit={submit} noValidate>
+      <KeptTyping kept={kept} />
       <h3 className="font-medium">{t('public_shop.your_details')}</h3>
       <label className="block space-y-1">
         <span className="text-sm font-medium">{t('public_shop.name')}</span>

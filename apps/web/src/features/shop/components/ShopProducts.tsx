@@ -1,11 +1,12 @@
 import type { TFunction } from 'i18next';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { useSetAsideForms } from '@/hooks/useSetAsideForms';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { makePreview, PREVIEW_ACCEPT, PreviewError } from '@/features/jobs/lib/photoPreview';
 import { useStudioShopProducts } from '../hooks/useStudioShop';
@@ -71,14 +72,6 @@ export function ShopProducts() {
   const { t, i18n } = useTranslation();
   const { products, save, remove } = useStudioShopProducts();
   const [draft, setDraft] = useState<Draft | null>(null);
-  /** The open form as typed so far, so opening another item sets it aside instead of dropping it. */
-  const typed = useRef<Draft | null>(null);
-  const forms = useSetAsideForms<Draft>((d) => d.id);
-  const close = () => {
-    forms.done(typed.current);
-    typed.current = null;
-    setDraft(null);
-  };
   const list = products.data ?? [];
 
   if (products.isLoading) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>;
@@ -93,11 +86,10 @@ export function ShopProducts() {
           key={draft.id ?? 'new'}
           draft={draft}
           original={list.find((p) => p.id === draft.id)?.image_path ?? null}
-          onTyped={(d) => { typed.current = d; }}
           saving={save.isPending}
           error={save.error ? friendlyError(save.error, t) : null}
-          onCancel={() => { save.reset(); close(); }}
-          onSave={(d, oldImage) =>
+          onCancel={() => { save.reset(); setDraft(null); }}
+          onSave={(d, oldImage, saved) =>
             save.mutate(
               {
                 id: d.id,
@@ -115,7 +107,8 @@ export function ShopProducts() {
               {
                 onSuccess: () => {
                   if (oldImage && oldImage !== d.imagePath) void StudioShopService.removeImage(oldImage);
-                  close();
+                  saved();
+                  setDraft(null);
                 },
               },
             )
@@ -150,7 +143,7 @@ export function ShopProducts() {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="ghost" aria-label={t('studio_shop.items.edit_label', { name: p.name })}
-                    onClick={() => { if (draft?.id !== p.id) setDraft(forms.open(draft ? typed.current ?? draft : null, p.id, () => draftFrom(p))); }}>
+                    onClick={() => { if (draft?.id !== p.id) setDraft(draftFrom(p)); }}>
                     {t('studio_shop.items.edit')}
                   </Button>
                   <Button size="sm" variant="ghost" isLoading={remove.isPending && remove.variables === p.id}
@@ -181,7 +174,6 @@ function sizeSummary(t: TFunction, v: ShopVariant): string {
 function ProductForm({
   draft: initial,
   original,
-  onTyped,
   saving,
   error,
   onCancel,
@@ -190,18 +182,19 @@ function ProductForm({
   draft: Draft;
   /** The picture the saved item has now. */
   original: string | null;
-  onTyped: (draft: Draft) => void;
   saving: boolean;
   error: string | null;
   onCancel: () => void;
-  onSave: (draft: Draft, oldImage: string | null) => void;
+  /** `saved` is called once it is saved. */
+  onSave: (draft: Draft, oldImage: string | null, saved: () => void) => void;
 }) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const id = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const [d, setD] = useState<Draft>(initial);
-  useEffect(() => onTyped(d));
+  // Kept per item, so opening another one, or leaving, never drops this one.
+  const kept = useKeptTyping({ key: `shop-item:${d.id ?? 'new'}`, values: d, restore: setD });
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const patch = (p: Partial<Draft>) => setD((cur) => ({ ...cur, ...p }));
@@ -233,8 +226,9 @@ function ProductForm({
     <form
       className="card space-y-4 p-4"
       aria-labelledby={`${id}-title`}
-      onSubmit={(e) => { e.preventDefault(); if (canSave) onSave(d, original); }}
+      onSubmit={(e) => { e.preventDefault(); if (canSave) onSave(d, original, kept.done); }}
     >
+      <KeptTyping kept={kept} />
       <h2 id={`${id}-title`} className="font-semibold">
         {d.id ? t('studio_shop.items.edit_title') : t('studio_shop.items.add_title')}
       </h2>

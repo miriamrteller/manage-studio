@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useRequirements, useRequirementTemplates } from '../hooks/useRequirements';
 import { useLevels } from '@/features/levels/hooks/useLevels';
 import { useClasses } from '@/features/classes/hooks/useClasses';
@@ -145,6 +147,22 @@ export function ClassRequirementsPanel({ classId, className, minAge, maxAge }: C
     );
   };
 
+  const kept = useKeptTyping({
+    key: showAdd ? `class-requirement:${classId}` : null,
+    values: { ...createForm, selectedTemplateId, newLevelName },
+    restore: ({ selectedTemplateId: template, newLevelName: level, ...typed }) => {
+      setSelectedTemplateId(template);
+      setCreateForm(typed);
+      setNewLevelName(level);
+      setAddingLevel(level !== '');
+      // Open the half of the form that the typing is in.
+      if (JSON.stringify(typed) !== JSON.stringify(EMPTY_CREATE)) {
+        setAddMode('create');
+        setAgeMode(false);
+      }
+    },
+  });
+
   // Templates not yet linked to this class
   const linkedTemplateIds = new Set(
     requirements.map((r) => r.requirement_template_id).filter(Boolean)
@@ -164,12 +182,17 @@ export function ClassRequirementsPanel({ classId, className, minAge, maxAge }: C
     setNewLevelError(null);
   };
 
+  const saved = () => {
+    kept.done();
+    closeAdd();
+  };
+
   // ── Link existing ──────────────────────────────────────────────────────────
   const handleLink = () => {
     if (!selectedTemplateId) return;
     setLinkError(null);
     linkTemplate(selectedTemplateId, {
-      onSuccess: closeAdd,
+      onSuccess: saved,
       onError: (err) => setLinkError(friendlyError(err, t)),
     });
   };
@@ -208,7 +231,7 @@ export function ClassRequirementsPanel({ classId, className, minAge, maxAge }: C
       {
         onSuccess: (newTemplate) => {
           linkTemplate(newTemplate.id, {
-            onSuccess: closeAdd,
+            onSuccess: saved,
             onError: (err) =>
               setCreateError(friendlyError(err, t)),
           });
@@ -345,6 +368,7 @@ export function ClassRequirementsPanel({ classId, className, minAge, maxAge }: C
             backgroundColor: 'var(--color-surface-default, white)',
           }}
         >
+          <KeptTyping kept={kept} />
           {/* Mode toggle */}
           <div className="flex gap-2">
             <Button

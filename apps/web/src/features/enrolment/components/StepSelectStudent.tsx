@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useSignedInPrefill } from '@/hooks/useSignedInPrefill';
 import { useGuestEmailRegistrationCheck } from '../hooks/useGuestEmailRegistrationCheck';
 import { useSelectedClassAgeValidation } from '../lib/selectedClassAgeValidation';
@@ -124,6 +125,48 @@ export function StepSelectStudent({
   const [linkedFamily, setLinkedFamily] = useState<GuardianAccountLookup | null>(null);
   const signedIn = useSignedInPrefill();
 
+  // Kept here, where the fields are: they stay while someone moves between the forms below.
+  // What the profile or the chosen family filled in is not typing.
+  const filledIn = {
+    name: mode === 'parent' ? signedIn.name : '',
+    email: linkedFamily?.guardianEmail ?? (mode === 'parent' ? signedIn.email : ''),
+    phone: mode === 'parent' ? signedIn.phone : '',
+  };
+  const kept = useKeptTyping({
+    key: 'enrol-person',
+    values: {
+      studentName: fields.studentName,
+      studentDob,
+      adultName: fields.adultName,
+      adultEmail,
+      adultPhone: fields.adultPhone,
+      adultDob,
+      guardianName: fields.guardianName === filledIn.name ? '' : fields.guardianName,
+      guardianEmail: guardianEmail === filledIn.email ? '' : guardianEmail,
+      guardianPhone: fields.guardianPhone === filledIn.phone ? '' : fields.guardianPhone,
+    },
+    restore: (v) => {
+      fields.setStudentName(v.studentName);
+      fields.setStudentDob(v.studentDob);
+      fields.setAdultName(v.adultName);
+      fields.setAdultEmail(v.adultEmail);
+      fields.setAdultPhone(v.adultPhone);
+      fields.setAdultDob(v.adultDob);
+      fields.setGuardianName(v.guardianName || filledIn.name);
+      fields.setGuardianEmail(v.guardianEmail || filledIn.email);
+      fields.setGuardianPhone(v.guardianPhone || filledIn.phone);
+    },
+    // The studio is signed in; a client may be on a shared device.
+    thisVisitOnly: mode !== 'admin',
+  });
+  /** Nothing is kept once the person is saved. */
+  const thenDone =
+    <A extends unknown[]>(create: (...args: A) => Promise<void>) =>
+    async (...args: A) => {
+      await create(...args);
+      kept.done();
+    };
+
   /** A signed-in parent with no family yet: the guardian is them, so start from their profile. */
   const changeSubMode = (next: SelectStudentSubMode) => {
     if (next === 'new_family' && mode === 'parent') {
@@ -195,7 +238,7 @@ export function StepSelectStudent({
     actor: enrolmentActor,
     ageOverrideConfirmed,
     className: selectedClassName,
-    onSubmitAgeReview: showAgeReviewInsteadOfNext ? submitAgeReviewRequest : undefined,
+    onSubmitAgeReview: showAgeReviewInsteadOfNext ? thenDone(submitAgeReviewRequest) : undefined,
     onBrowseClasses,
     ageReviewSubmitting: ageReviewSubmitting || isSubmitting,
     ageReviewError: ageReviewError ?? localAgeReviewError,
@@ -270,6 +313,7 @@ export function StepSelectStudent({
   if (subMode === 'new_family') {
     return (
       <NewFamilyForm
+        kept={kept}
         mode={mode}
         fields={fields}
         formState={formState}
@@ -281,7 +325,7 @@ export function StepSelectStudent({
         adminLookupChecking={adminGuardianLookup.isChecking}
         guardianEmailChecking={guardianEmailCheck.isChecking}
         onUnlinkFamily={() => setLinkedFamily(null)}
-        onCreateMinorWithGuardian={onCreateMinorWithGuardian}
+        onCreateMinorWithGuardian={thenDone(onCreateMinorWithGuardian)}
         onBack={() => setSubMode('choose')}
         onCancel={onCancel}
         onSignInRequest={onSignInRequest}
@@ -293,6 +337,7 @@ export function StepSelectStudent({
   if (subMode === 'new_adult') {
     return (
       <NewAdultForm
+        kept={kept}
         mode={mode}
         fields={fields}
         formState={formState}
@@ -302,8 +347,8 @@ export function StepSelectStudent({
         adultNeedsGuardian={adultNeedsGuardian}
         showAdultExistingPrompt={showAdultExistingPrompt}
         adultEmailChecking={adultEmailCheck.isChecking}
-        onCreateAdult={onCreateAdult}
-        onCreateMinorWithGuardian={onCreateMinorWithGuardian}
+        onCreateAdult={thenDone(onCreateAdult)}
+        onCreateMinorWithGuardian={thenDone(onCreateMinorWithGuardian)}
         onBack={() => setSubMode('choose')}
         onCancel={onCancel}
         onSignInRequest={onSignInRequest}
@@ -315,12 +360,13 @@ export function StepSelectStudent({
   if (subMode === 'new_child') {
     return (
       <NewChildForm
+        kept={kept}
         guardian={guardian}
         fields={fields}
         formState={formState}
         ageAlert={ageAlert}
         studentDobBlocked={studentDobBlocked}
-        onCreateMinor={onCreateMinor}
+        onCreateMinor={thenDone(onCreateMinor)}
         onBack={() => setSubMode('choose')}
       />
     );

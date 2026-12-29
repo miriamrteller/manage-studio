@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { checkEmailWords, cleanEmailText, EMAIL_TEXT_SLOTS, emailSlotMax, emptyEmailTextSet, isCriticalEmailTextWarning, parseEmailTexts, standardEmailWords, type EmailTextKey, type EmailTextSet, type EmailTextSlot, type EmailTextWarning } from '@shared/index';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { saveEmailTexts, translateWords, useEmailTexts } from './emailTextService';
@@ -71,6 +72,38 @@ export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
   const [editing, setEditing] = useState(false);
 
   const shown = useMemo(() => draft?.set ?? emailTextsForEditing(saved, standard), [draft, saved, standard]);
+  /**
+   * Words typed and never saved come back when the boxes are opened again, not before: an email
+   * must never go out with words the studio doesn't see.
+   */
+  const [opened, setOpened] = useState(false);
+  if (editing && !opened) setOpened(true);
+  const boxOf = (slot: EmailTextSlot) => ({
+    ...shown[slot],
+    stale: draft?.stale[slot] ?? false,
+    own: draft?.ownOther[slot] ?? false,
+  });
+  const kept = useKeptTyping({
+    key: key && opened ? `email-words:${key}` : null,
+    values: { message: boxOf('message'), signoff: boxOf('signoff') },
+    restore: ({ message, signoff }) => {
+      if (!key) return;
+      const wordsOf = ({ en, he }: typeof message) => ({ en, he });
+      const set: EmailTextSet = { message: wordsOf(message), signoff: wordsOf(signoff) };
+      const asSaved = sameSet(set, emailTextsForEditing(saved, standard)) && ![message, signoff].some((b) => b.stale || b.own);
+      setDrafts((all) => ({
+        ...all,
+        [key]: asSaved
+          ? undefined
+          : {
+              set,
+              stale: { message: message.stale, signoff: signoff.stale },
+              ownOther: { message: message.own, signoff: signoff.own },
+            },
+      }));
+    },
+    ready: query.data !== undefined || query.isError,
+  });
   const words = useMemo(() => emailTextsToSave(shown, saved, standard), [shown, saved, standard]);
 
   const setDraft = useCallback(
@@ -169,9 +202,13 @@ export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
       putWritten(key, slot, pressed, next);
     }
     const toSave = emailTextsToSave(next.set, saved, standard);
-    if (sameSet(toSave, saved)) return true;
+    if (sameSet(toSave, saved)) {
+      kept.done();
+      return true;
+    }
     try {
       await saveEmailTexts(tenant.id, key, toSave);
+      kept.done();
       return true;
     } catch {
       setSaveError(true);
@@ -196,6 +233,7 @@ export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
 
   return {
     key,
+    kept,
     lang,
     other,
     /** What the boxes show. */

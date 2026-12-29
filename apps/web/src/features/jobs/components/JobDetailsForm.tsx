@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useJob } from '../hooks/useJobs';
 import { JOB_STATUSES, type JobRow, type JobStatus } from '../services/jobService';
 import { fromDateTimeLocal, jobStatusKey, toDateTimeLocal } from '../lib/jobStatus';
@@ -50,6 +52,19 @@ export function JobDetailsForm({ job }: { job: JobRow }) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const kept = useKeptTyping({
+    key: `job-details:${job.engagement_id}`,
+    values: { status, location, notes, galleryUrl, startsAt, endsAt },
+    restore: (v) => {
+      setStatus(v.status);
+      setLocation(v.location);
+      setNotes(v.notes);
+      setGalleryUrl(v.galleryUrl);
+      setStartsAt(v.startsAt);
+      setEndsAt(v.endsAt);
+    },
+  });
+
   const busy = isUpdatingDetails || isUpdatingSchedule;
 
   // The photo shop's SmugMug gallery, offered as the gallery link (one click, no copy and paste).
@@ -76,6 +91,7 @@ export function JobDetailsForm({ job }: { job: JobRow }) {
         await updateSchedule({ booked_starts_at: nextStarts, booked_ends_at: nextStarts ? nextEnds : null });
       }
       await updateDetails({ job_status: status, location, notes, gallery_url: gallery });
+      kept.done();
       setMessage(t('pages.jobs.saved'));
     } catch (err) {
       setError(friendlyError(err, t, 'pages.jobs.error_generic'));
@@ -95,6 +111,7 @@ export function JobDetailsForm({ job }: { job: JobRow }) {
 
   return (
     <form onSubmit={handleSubmit} className="card p-4 space-y-4" aria-labelledby="job-details-heading">
+      <KeptTyping kept={kept} />
       <h2 id="job-details-heading" className="font-semibold">
         {t('pages.jobs.details')}
       </h2>

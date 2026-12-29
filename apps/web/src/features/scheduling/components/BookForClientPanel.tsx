@@ -1,8 +1,10 @@
 import { useRef, useId, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SlotPicker } from './SlotPicker';
@@ -89,11 +91,25 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
     }
   };
 
+  // The time isn't kept: by then someone else may have booked it.
+  const kept = useKeptTyping({
+    key: open && !booked ? 'book-for-client' : null,
+    values: { offeringId, name, email, phone, filledIn: filledIn.current },
+    restore: (v) => {
+      setOfferingId(v.offeringId);
+      setName(v.name);
+      setEmail(v.email);
+      setPhone(v.phone);
+      filledIn.current = v.filledIn;
+    },
+  });
+
   const reset = () => {
     setSlot(null);
     setName('');
     setEmail('');
     setPhone('');
+    filledIn.current = { email: null, phone: null };
     setError(null);
     setBooked(null);
     setCopied(false);
@@ -126,6 +142,7 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
         // The booking stands even when the email can't go: the link is there to copy.
         emailedTo = await BookingService.emailPayLink(prepared.engagement_id).catch(() => null);
       }
+      kept.done();
       setBooked({
         when: formatAppointmentWhen(slot.starts_at, i18n.language),
         payUrl: `${window.location.origin}${prepared.redirect_path}`,
@@ -190,6 +207,7 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
 
   return (
     <form onSubmit={submit} className="card space-y-4 p-4" aria-labelledby="book-for-client-heading">
+      <KeptTyping kept={kept} />
       <h2 id="book-for-client-heading" className="text-lg font-semibold">
         {t('scheduling.diary.book_for_client')}
       </h2>

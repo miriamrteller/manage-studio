@@ -21,6 +21,8 @@ import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { useStudioPayWays } from '@/features/pay-direct/useStudioPayWays';
 import { friendlyError } from '@/lib/userError';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { studioHasCardAccount, studioHasNoWayToBePaid } from '@shared/providerPairing';
 import { useStudioCardSwitch } from '@/features/pay-direct/useStudioCardSwitch';
@@ -131,6 +133,19 @@ function PayWaysForm({
     }
   }, [photoShopCard, cardLoaded]);
 
+  const kept = useKeptTyping({
+    key: 'pay-ways',
+    // Never the bank details; and the switches save on their own (toggleSwitch).
+    values: { bitPhone, paypal, cash, cheque },
+    restore: (v) => {
+      setBitPhone(v.bitPhone);
+      setPaypal(v.paypal);
+      setCash(v.cash);
+      setCheque(v.cheque);
+    },
+    ready: loaded,
+  });
+
   const onSave = async () => {
     setSaving(true);
     setSaveError(null);
@@ -149,6 +164,7 @@ function PayWaysForm({
       });
       if (photoShopCard) await photoShopCard.save(card);
       if (cardSwitchShown && takesCards !== studioCards.on) await studioCards.save(takesCards);
+      kept.done();
       setSaved(true);
       setDirty(false);
     } catch (e) {
@@ -222,6 +238,7 @@ function PayWaysForm({
 
   return (
     <section id={PAY_WAYS_ANCHOR} className="max-w-2xl space-y-4" aria-labelledby={`${id}-title`}>
+      <KeptTyping kept={kept} />
       <div className="space-y-1">
         <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">{t('settings.photo_shop.pay_direct_title')}</h2>
         <p className="text-sm text-muted-foreground">{t('settings.photo_shop.pay_direct_intro')}</p>

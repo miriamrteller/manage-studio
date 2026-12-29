@@ -4,12 +4,14 @@ import { useHasClassEnrolments } from '@/hooks/useHasClassEnrolments';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { OWED_QUERY_KEY } from '@/features/finance-admin/hooks/useOwed';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { textToValue, valueToText, type DiscountUnit } from '@/features/settings/lib/classDiscounts';
 import {
@@ -54,6 +56,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
   const upfrontReleased = useIsReleased()('own_upfront');
   const personIds = clients.map((c) => c.personId).filter((pid): pid is string => !!pid);
   const [ownOnFile, setOwnOnFile] = useState<OwnPriceOnFile[]>([]);
+  const [ownLoaded, setOwnLoaded] = useState(false);
   // Paying the whole term up front (owner, 21 Dec 2026): worked out from the price a month and
   // editable; shown when they pay for a term.
   const [ownTerm, setOwnTerm] = useState<Pick<OwnPriceContext, 'term' | 'roundMinor'>>({ term: null, roundMinor: 500 });
@@ -91,6 +94,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
       fetchOwnPriceContext(tenant.id, personIds).then(
         ({ onFile: rows, term, roundMinor }) => {
           if (cancelled) return;
+          setOwnLoaded(true);
           setOwnTerm({ term: upfrontReleased ? term : null, roundMinor });
           if (rows.length === 0) return;
           setOwnOnFile(rows);
@@ -104,14 +108,32 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
             setUpfrontEdited(true);
           }
         },
-        () => undefined,
+        () => !cancelled && setOwnLoaded(true),
       );
+    } else {
+      setOwnLoaded(true);
     }
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the clients are fixed for the dialog's life
   }, [tenant?.id]);
+
+  const kept = useKeptTyping({
+    key: `client-discount:${clients.map((c) => c.personId ?? c.email ?? c.name).sort().join(',')}`,
+    values: { unit, valueText, note, upfrontText, upfrontEdited, applyNow },
+    restore: (v) => {
+      typed.current = true;
+      setUnit(v.unit);
+      setValueText(v.valueText);
+      setNote(v.note);
+      setUpfrontText(v.upfrontText);
+      setUpfrontEdited(v.upfrontEdited);
+      setApplyNow(v.applyNow);
+    },
+    // What is on file fills the form in first.
+    ready: existing !== null && ownLoaded,
+  });
 
   // Up front worked out from the price a month typed so far (the prefill until it is edited).
   const workedOutUpfront = (() => {
@@ -137,6 +159,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
         return;
       }
     }
+    kept.done();
     setMessage({ ok: true, text: changed > 0 ? `${text} ${t(classes ? 'client_actions.discount.now_done' : 'client_actions.discount.now_done_general', { count: changed })}` : text });
     await queryClient.invalidateQueries({ queryKey: queryKeys.classDiscountClients(tenant?.id) });
     if (changed > 0) {
@@ -156,6 +179,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
     setMessage(null);
     try {
       const changed = await setOwnMonthlyPrice(personIds, monthlyMinor, note.trim() || null, upfrontMinor);
+      kept.done();
       setMessage({
         ok: true,
         text: monthlyMinor === null ? t('client_actions.discount.own_removed', { count: changed }) : t('client_actions.discount.own_saved', { count: changed }),
@@ -223,6 +247,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
   return (
     <Modal isOpen title={t('client_actions.discount.title')} onClose={onClose} size="lg">
       <div className="space-y-4">
+        <KeptTyping kept={kept} />
         <p className="text-sm">
           <span className="font-medium">{t('client_actions.discount.for')}</span> {names}
         </p>

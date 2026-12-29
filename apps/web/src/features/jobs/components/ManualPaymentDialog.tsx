@@ -20,6 +20,8 @@ import type { JobPaymentRequest } from '../services/jobPaymentService';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaidAmountChoice, paidAmountMinor, type PaidMode } from '@/features/finance/components/PaidAmountChoice';
 import { afterPartKey } from '@/features/finance/lib/afterPart';
@@ -32,6 +34,8 @@ export type ManualAction =
 
 interface Props {
   action: ManualAction | null;
+  /** The project it is for: a new payment typed for one is never shown on another. */
+  engagementId?: string;
   language: string;
   isSubmitting: boolean;
   onClose: () => void;
@@ -60,13 +64,14 @@ interface Props {
  * Human-approved money actions (never automatic): record a cash/bank payment,
  * or record a refund already made outside the platform (YPay has no refund API).
  */
-export function ManualPaymentDialog({ action, language, isSubmitting, onClose, onMarkPaid, onRefund, onRecordNew }: Props) {
+export function ManualPaymentDialog({ action, engagementId, language, isSubmitting, onClose, onMarkPaid, onRefund, onRecordNew }: Props) {
   if (!action) return null;
   // Keyed so each opening starts from its own prefilled amount.
   return (
     <ManualPaymentForm
       key={action.kind === 'record_new' ? `new-${action.amountMinor ?? ''}` : `${action.kind}-${action.request.id}`}
       action={action}
+      engagementId={engagementId}
       language={language}
       isSubmitting={isSubmitting}
       onClose={onClose}
@@ -77,7 +82,7 @@ export function ManualPaymentDialog({ action, language, isSubmitting, onClose, o
   );
 }
 
-function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid, onRefund, onRecordNew }: Props & { action: ManualAction }) {
+function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClose, onMarkPaid, onRefund, onRecordNew }: Props & { action: ManualAction }) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const methods = useManualPaymentMethods();
@@ -108,6 +113,20 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
   const [partText, setPartText] = useState('');
   const partMinor = request && paidMode === 'part' ? paidAmountMinor('part', request.amount_minor, partText) : null;
   const afterPart = request ? afterPartKey({ classCard: !!request.class_card_id, shopOrder: !!request.shop_order_id }) : null;
+
+  const kept = useKeptTyping({
+    key: request ? `payment-${action.kind}:${request.id}` : engagementId ? `payment-new:${engagementId}` : null,
+    values: { method, note, reference, refundAmount, newAmount, paidMode, partText },
+    restore: (v) => {
+      setMethod(v.method);
+      setNote(v.note);
+      setReference(v.reference);
+      setRefundAmount(v.refundAmount);
+      setNewAmount(v.newAmount);
+      setPaidMode(v.paidMode);
+      setPartText(v.partText);
+    },
+  });
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -143,6 +162,7 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
             : onMarkPaid(request.id, method, note || undefined, sendConfirmation));
         }
       }
+      kept.done();
       setNote('');
       onClose();
     } catch (err) {
@@ -158,6 +178,7 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
       size="sm"
     >
       <form onSubmit={submit} className="space-y-3">
+        <KeptTyping kept={kept} />
         {isNew ? (
           <div>
             <Label htmlFor="jpr-new-amount">

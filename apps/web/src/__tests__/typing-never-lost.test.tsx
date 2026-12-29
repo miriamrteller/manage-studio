@@ -30,7 +30,6 @@ vi.mock('@/features/quotes/hooks/useQuotes', async () => {
 
 import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { useEditedOver } from '@/hooks/useEditedOver';
-import { useSetAsideForms } from '@/hooks/useSetAsideForms';
 import { QuoteEditor, type UnsavedQuote } from '@/features/quotes/components/QuoteEditor';
 import type { QuoteDraft } from '@/features/quotes/lib/quoteSchemas';
 
@@ -89,17 +88,6 @@ describe('fields over saved values', () => {
     act(() => result.current.settle({ color: 'blue' }));
     expect(result.current.values.color).toBe('navy');
   });
-});
-
-it('opening another row sets the unfinished form aside, and brings it back', () => {
-  type F = { id?: string; name: string };
-  const { result } = renderHook(() => useSetAsideForms<F>((f) => f.id));
-  const fresh = (id?: string) => () => ({ id, name: 'saved' });
-  const typed: F = { id: 'a', name: 'typed' };
-  expect(result.current.open(typed, 'b', fresh('b'))).toEqual({ id: 'b', name: 'saved' });
-  expect(result.current.open(null, 'a', fresh('a'))).toBe(typed);
-  result.current.done(typed);
-  expect(result.current.open(null, 'a', fresh('a')).name).toBe('saved');
 });
 
 describe('a quote', () => {

@@ -2,7 +2,9 @@ import { realLoginEmail } from '@shared/studioLogin';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
@@ -43,6 +45,19 @@ export function GuardianProfileSetupPanel({
   const known = useSignedInPrefill();
   useFillWhenEmpty(known.name, setName, mode === 'create');
   useFillWhenEmpty(known.phone, setPhone, mode === 'create');
+  // What the profile filled in is not typing.
+  const startName = defaultName || (mode === 'create' ? known.name : '');
+  const startPhone = mode === 'create' ? known.phone : '';
+  const kept = useKeptTyping({
+    key: `guardian-setup:${accountMemberId}`,
+    values: { name: name === startName ? '' : name, dateOfBirth, phone: phone === startPhone ? '' : phone },
+    restore: (v) => {
+      setName(v.name || startName);
+      setDateOfBirth(v.dateOfBirth);
+      setPhone(v.phone || startPhone);
+    },
+    thisVisitOnly: true,
+  });
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -69,6 +84,7 @@ export function GuardianProfileSetupPanel({
           queryClient.invalidateQueries({ queryKey: queryKeys.accountStudents(tenant.id, user.id) }),
           queryClient.invalidateQueries({ queryKey: queryKeys.parentPortal(tenant.id, user.id) }),
         ]);
+        kept.done();
         onComplete(profile.personId, dateOfBirth);
         return;
       }
@@ -86,6 +102,7 @@ export function GuardianProfileSetupPanel({
         queryClient.invalidateQueries({ queryKey: queryKeys.enrolmentGuardian(tenant.id, user.id) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.parentPortal(tenant.id, user.id) }),
       ]);
+      kept.done();
       onComplete(person.id, person.date_of_birth ?? dateOfBirth);
     } catch (err) {
       setError(friendlyError(err, t));
@@ -96,6 +113,7 @@ export function GuardianProfileSetupPanel({
 
   return (
     <form onSubmit={handleSubmit} className="rounded-lg border border-amber-200 bg-amber-50 p-4 space-y-4">
+      <KeptTyping kept={kept} />
       <div>
         <h3 className="font-semibold text-gray-900">{t('pages.enrolment.guardian_setup_title')}</h3>
         <p className="text-sm text-gray-600 mt-1">{t('pages.enrolment.guardian_setup_desc')}</p>

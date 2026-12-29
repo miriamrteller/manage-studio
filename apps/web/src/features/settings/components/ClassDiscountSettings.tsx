@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import {
   DEFAULT_CLASS_DISCOUNTS,
   formToRow,
@@ -65,9 +67,24 @@ export function ClassDiscountSettings() {
     }
   }, [settings.isSuccess, settings.data, loaded]);
 
+  const kept = useKeptTyping({
+    key: 'class-discounts',
+    // The switches save on their own (setEnabled), so they are never "not saved yet".
+    values: { ...form, sibling_enabled: false, extra_class_enabled: false, early_bird_enabled: false },
+    restore: (v) =>
+      setForm((f) => ({
+        ...v,
+        sibling_enabled: f.sibling_enabled,
+        extra_class_enabled: f.extra_class_enabled,
+        early_bird_enabled: f.early_bird_enabled,
+      })),
+    ready: loaded,
+  });
+
   const save = useMutation({
     mutationFn: upsertRow,
     onSuccess: async () => {
+      kept.done();
       setSaved(true);
       await queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
     },
@@ -195,6 +212,7 @@ export function ClassDiscountSettings() {
 
   return (
     <section className="space-y-5" aria-labelledby={`${id}-title`}>
+      <KeptTyping kept={kept} />
       <div className="space-y-1">
         <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">
           {t(classes ? 'settings.class_discounts.title' : 'settings.class_discounts.general_title')}

@@ -14,6 +14,8 @@ import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { currencyOf } from '@shared/currency';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaidAmountChoice, paidAmountMinor, type PaidMode } from './PaidAmountChoice';
 
@@ -113,6 +115,19 @@ export function RecordPaymentModal({
   const [sendConfirmation, setSendConfirmation] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
 
+  const kept = useKeptTyping({
+    key: `record-payment:${engagementId}:${kind}`,
+    values: { amountText, paidMode, partText, method: pickedMethod, note, reference },
+    restore: (v) => {
+      setAmountText(v.amountText);
+      setPaidMode(v.paidMode);
+      setPartText(v.partText);
+      setMethod(v.method);
+      setNote(v.note);
+      setReference(v.reference);
+    },
+  });
+
   const mutation = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.functions.invoke('record-payment', {
@@ -131,6 +146,7 @@ export function RecordPaymentModal({
       return (data ?? {}) as { period?: string; leftMinor?: number; booking?: boolean };
     },
     onSuccess: (data) => {
+      kept.done();
       const done =
         monthly && data.period
           ? t('finance.record_payment.monthly_success', { month: formatPeriod(data.period, i18n.language) })
@@ -154,6 +170,7 @@ export function RecordPaymentModal({
             ? t('finance.record_payment.confirm_title')
             : t('finance.record_payment.title')}
       </h3>
+      <KeptTyping kept={kept} />
       {monthly && <p className="text-sm text-muted-foreground">{t('finance.record_payment.monthly_hint')}</p>}
       <label className="block text-sm">
         {t('finance.record_payment.method', { defaultValue: 'Method' })}
