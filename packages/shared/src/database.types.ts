@@ -9761,6 +9761,7 @@ export type Database = {
       is_platform_owner_email: { Args: { p_email: string }; Returns: boolean }
       is_reserved_subdomain: { Args: { p_subdomain: string }; Returns: boolean }
       is_service_role: { Args: never; Returns: boolean }
+      is_studio_words: { Args: { p_words: Json }; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
       is_takbull_launched: { Args: never; Returns: boolean }
       is_teacher_for_offering: {
@@ -10612,6 +10613,7 @@ export type Database = {
           p_sports_fitness?: boolean
           p_teaches_classes?: boolean
           p_tenant_id: string
+          p_words?: Json
         }
         Returns: Json
       }

@@ -7,9 +7,12 @@
  *
  * {name} in the wording is replaced by vars.name. With vars.count, a key with plural forms
  * (key_one, key_two, key_other, ...) picks the form for that count in that language.
+ * %project% and %appointment% are the studio's own words (config/studio-words.ts): pass
+ * studioWordsOf(tenant) for them; without it they are the general words.
  */
 import en from './copy-en.json' with { type: 'json' };
 import he from './copy-he.json' with { type: 'json' };
+import { GENERAL_WORDS, withStudioWords, type StudioWords } from '../config/studio-words.js';
 import { fallbackChain, languageInfo, type Language } from './languages.js';
 
 type Tree = { [key: string]: string | Tree };
@@ -30,7 +33,12 @@ function formFor(language: Language, count: number): Intl.LDMLPluralRule {
 }
 
 /** The wording for a key in a language, its fallbacks, then the key itself (never blank). */
-export function copy(language: Language, key: string, vars: Record<string, string | number> = {}): string {
+export function copy(
+  language: Language,
+  key: string,
+  vars: Record<string, string | number> = {},
+  studioWords: StudioWords = GENERAL_WORDS,
+): string {
   const count = typeof vars.count === 'number' ? vars.count : null;
   let text: string | undefined;
   for (const code of fallbackChain(language)) {
@@ -39,12 +47,15 @@ export function copy(language: Language, key: string, vars: Record<string, strin
     if (text !== undefined) break;
   }
   if (text === undefined) return key;
-  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
+  return withStudioWords(text, studioWords, language).replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
 }
 
 /** A copy() bound to one language, for code that writes a whole email in it. */
-export function copyIn(language: Language): (key: string, vars?: Record<string, string | number>) => string {
-  return (key, vars) => copy(language, key, vars);
+export function copyIn(
+  language: Language,
+  studioWords?: StudioWords,
+): (key: string, vars?: Record<string, string | number>) => string {
+  return (key, vars) => copy(language, key, vars, studioWords);
 }
 
 /**

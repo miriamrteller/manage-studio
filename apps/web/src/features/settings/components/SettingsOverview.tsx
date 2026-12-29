@@ -11,7 +11,7 @@ import { navHintKey, SETTINGS_GROUPS, SETTINGS_PATH, settingsTabPath } from '@/c
  */
 export function SettingsOverview() {
   const { t, i18n } = useTranslation();
-  const { sections, navLabel, vertical } = useVisibleNav();
+  const { sections, navLabel } = useVisibleNav();
   const tabs = sections.flatMap((section) => section.items).filter((item) => item.area === 'settings');
   const pathFor = settingsTabPath;
   const Arrow = i18n.dir() === 'rtl' ? ChevronLeft : ChevronRight;
@@ -35,7 +35,7 @@ export function SettingsOverview() {
             </h2>
             <ul className="overflow-hidden rounded-lg border border-border bg-white">
               {items.map((item) => {
-                const hint = navHintKey(item, vertical);
+                const hint = navHintKey(item);
                 return (
                   <li key={item.path} className="border-t border-border first:border-t-0">
                     <Link

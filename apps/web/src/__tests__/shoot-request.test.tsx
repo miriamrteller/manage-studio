@@ -163,6 +163,7 @@ describe('shoot request alert to the studio', () => {
     contact_email: 'studio@example.test',
     from_email: null,
     from_email_verified_at: null,
+    skin: 'photographer',
   };
   const fields = { name: 'Dana', email: 'dana@example.test', phone: null, interest: 'Family shoot', lastCommunicationNote: null };
   const service = { from: () => ({ insert: async () => ({ error: null }) }) } as never;
@@ -178,6 +179,22 @@ describe('shoot request alert to the studio', () => {
     expect(mail.html).toContain('Family shoot');
     expect(mail.html).toContain('href="https://lens.opalswift.com/admin/leads?lead=lead-9&amp;confirm=1"');
     expect(shootRequestConfirmUrl(tenant, 'lead-9')).toBe('https://lens.opalswift.com/admin/leads?lead=lead-9&confirm=1');
+  });
+
+  it.each([
+    ['generic', {}, 'en', 'Project request: Dana', 'the project is booked'],
+    ['generic', { words: { project: { word: 'events' } } }, 'en', 'Event request: Dana', 'You have a new event request'],
+    ['generic', {}, 'he', 'בקשה לפרויקט: Dana', 'הפרויקט ייקבע'],
+    ['generic', { words: { project: { word: 'jobs' } } }, 'he', 'בקשה לעבודה: Dana', 'העבודה תיקבע'],
+    ['photographer', {}, 'he', 'בקשה לצילום: Dana', 'הצילום ייקבע'],
+  ])('says the studio\'s own word (%s %j, %s)', async (skin, labels, language_default, subject, sentence) => {
+    vi.stubEnv('APP_ROOT_DOMAIN', 'opalswift.com');
+    vi.mocked(sendHtmlEmail).mockClear();
+    await notifyTenantOfLead(service, { ...tenant, skin, labels, language_default }, fields, 'created', { leadId: 'lead-9', packageName: 'Gold', date: '2026-12-04' });
+    const mail = vi.mocked(sendHtmlEmail).mock.calls[0][0] as { subject: string; html: string };
+    expect(mail.subject).toContain(subject);
+    expect(mail.html).toContain(sentence);
+    expect(`${mail.subject}${mail.html}`).not.toMatch(/%(client_|the_)?(project|appointment)/i);
   });
 
   it('still sends the alert when no link can be built', async () => {

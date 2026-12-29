@@ -5,6 +5,7 @@ import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { saveEmailTexts, translateWords, useEmailTexts } from './emailTextService';
+import { useStudioWords } from '@/hooks/useStudioWords';
 import { languageOf, otherLanguage, type Language } from '@shared/i18n/languages';
 
 type PerSlot<T> = Record<EmailTextSlot, T>;
@@ -60,7 +61,8 @@ export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
   const other: Language = otherLanguage(lang);
   const query = useEmailTexts(enabled && key !== null);
   const saved = useMemo(() => (key ? parseEmailTexts(query.data, key) : emptyEmailTextSet()), [query.data, key]);
-  const standard = useMemo(() => (key ? standardEmailWords(key, studio) : emptyEmailTextSet()), [key, studio]);
+  const studioWords = useStudioWords();
+  const standard = useMemo(() => (key ? standardEmailWords(key, studio, studioWords) : emptyEmailTextSet()), [key, studio, studioWords]);
   const [drafts, setDrafts] = useState<Partial<Record<EmailTextKey, Draft>>>({});
   const draft = key ? drafts[key] ?? null : null;
   /** The newest drafts, for what comes back from the translation later. */

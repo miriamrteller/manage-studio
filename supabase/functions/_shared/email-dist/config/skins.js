@@ -11,7 +11,8 @@
  */
 import { z } from 'zod';
 import { PRESET_QUESTIONS } from '../leadForm.js';
-import { languageOf } from '../i18n/languages.js';
+import { SUPPORTED_LANGUAGES, languageOf } from '../i18n/languages.js';
+import { copy } from '../i18n/copy.js';
 export const BUILT_IN_SKINS = ['dance-studio', 'photographer', 'beautician', 'generic'];
 export function isBuiltInSkin(id) {
     return BUILT_IN_SKINS.includes(id);
@@ -78,11 +79,31 @@ export function parseSkinLabels(raw) {
     }
     return out;
 }
+/**
+ * Built-in fields that go by a wider name than the one their row was first given. "Dance studio"
+ * is every chug and class (owner, 29 Dec 2026): dance is one example. A name or hint the platform
+ * owner typed on /platform/skins since then is kept. The names are in copy-<language>.json.
+ */
+const WIDER_FIELDS = ['dance-studio'];
+function withWiderName(skin) {
+    if (!WIDER_FIELDS.includes(skin.id))
+        return skin;
+    const out = { ...skin };
+    for (const language of SUPPORTED_LANGUAGES) {
+        for (const part of ['name', 'hint']) {
+            const column = `${part}${language.charAt(0).toUpperCase()}${language.slice(1)}`;
+            const key = `wider_fields.${skin.id}.${part}`;
+            if (out[column] === copy(language, `${key}_was`))
+                out[column] = copy(language, key);
+        }
+    }
+    return out;
+}
 export function parseSkinRow(row) {
     const colours = obj(row.colours);
     const str = (v) => (typeof v === 'string' ? v : '');
     const addon = row.legal_addon;
-    return {
+    return withWiderName({
         id: str(row.id),
         nameEn: str(row.name_en),
         nameHe: str(row.name_he),
@@ -101,7 +122,7 @@ export function parseSkinRow(row) {
             ...(typeof colours.accent === 'string' && HEX.test(colours.accent) ? { accent: colours.accent } : {}),
         },
         sortOrder: typeof row.sort_order === 'number' ? row.sort_order : 100,
-    };
+    });
 }
 /** The row written to `verticals` for a skin (empty wording pairs are dropped). */
 export function toSkinRow(skin) {

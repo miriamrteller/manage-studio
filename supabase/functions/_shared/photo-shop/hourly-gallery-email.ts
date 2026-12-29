@@ -4,8 +4,9 @@
  * to SmugMug; "Sincerely," and the studio's saved signature (else the studio name).
  * Null: nothing safe to send (e.g. only a SmugMug address), so the email is skipped.
  */
+import { studioWordsOf } from "../email-dist/config/studio-words.js";
 import type { createServiceClient } from "../edge-runtime/supabase.ts";
-import { EMAIL_TEMPLATE_NAMES, getEmailStrings } from "../email-dist/i18n/email.js";
+import { EMAIL_TEMPLATE_NAMES, getStudioEmailStrings } from "../email-dist/i18n/email.js";
 import { requireFeature } from "../feature-gate.ts";
 import type { DueShootEmail } from "../photographer-emails/variables.ts";
 import { signInIsOffFor } from "../no-receipts.ts";
@@ -20,7 +21,7 @@ type Service = ReturnType<typeof createServiceClient>;
 export async function hourlyGalleryEmailVariables(
   service: Service,
   row: DueShootEmail,
-  tenant: { id: string; name: string; email_texts?: unknown },
+  tenant: { id: string; name: string; email_texts?: unknown; skin?: string | null; labels?: unknown },
   language: Language,
 ): Promise<Record<string, string> | null> {
   const [shopRow, uploads, settings] = await Promise.all([
@@ -61,7 +62,7 @@ export async function hourlyGalleryEmailVariables(
     : null;
   if (plan.withShop && !shopLink) return null;
 
-  const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.GALLERY_READY);
+  const strings = getStudioEmailStrings(language, EMAIL_TEMPLATE_NAMES.GALLERY_READY, tenant.skin, null, studioWordsOf(tenant));
   const text = (key: string) => (typeof strings[key] === "string" ? strings[key] as string : "");
   return galleryEmailVariables({
     recipientName: row.recipient_name?.trim() || copy(language, "recipient_fallback.client"),
