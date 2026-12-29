@@ -99,9 +99,9 @@ describe('make and send are two presses', () => {
     expect(screen.queryByRole('button', { name: /whatsapp/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     await waitFor(() => expect(db.calls).toEqual([{ action: 'send', payment_id: 'p1', to_client: false, to_studio: true }]));
-    expect(screen.getByText(/not sent, this client gets no receipts/)).toBeInTheDocument();
+    expect(screen.getByText(/not sent, this client isn't sent receipts/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    expect(screen.getByRole('checkbox', { name: 'No receipts or sign-in for this client' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'No receipts sent, and no sign-in, for this client' })).toBeChecked();
   });
 
   it('Hebrew', async () => {

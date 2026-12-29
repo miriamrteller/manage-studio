@@ -99,7 +99,7 @@ interface Person {
   name: string | null;
   email: string | null;
   phone: string | null;
-  /** The studio ticked "No receipts or sign-in for this client". */
+  /** The studio ticked "No receipts sent, and no sign-in, for this client". */
   noReceipts: boolean;
 }
 
@@ -231,7 +231,7 @@ export async function handleStudioReceiptAction(
   const person = await loadPerson(service, tenantId, payment.person_id);
   const box = receiptBox(payment, { invoicingProvider: invoicing, clientEmail: person?.email });
 
-  // Ticked "No receipts or sign-in": the receipt can be made and opened, never sent.
+  // Ticked "No receipts sent, and no sign-in": the receipt can be made and opened, never sent.
   const wouldSend = (request.action === "send" && request.to_client !== false) || request.action === "whatsapp" ||
     (request.action === "create" && request.then === "email");
   if (person?.noReceipts && wouldSend) return { ok: false, reason: "no_receipts_for_client", box };

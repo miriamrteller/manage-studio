@@ -44,7 +44,7 @@ export interface ImportedIncome {
   extra?: unknown;
   /** The comment for its receipt, when the studio changed the one it starts with. */
   receipt_comment?: string | null;
-  /** "No receipts or sign-in", ticked before the payer was joined to a client. */
+  /** "No receipts sent, and no sign-in", ticked before the payer was joined to a client. */
   no_receipts_or_sign_in?: boolean;
   payment: ImportedRowPayment | null;
 }

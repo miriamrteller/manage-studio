@@ -1,5 +1,5 @@
 /**
- * "No receipts or sign-in for this client" (owner, 29 Dec 2026: "I don't want certain clients to
+ * "No receipts sent, and no sign-in, for this client" (owner, 29 Dec 2026: "I don't want certain clients to
  * get any communication for receipts whether it's an email with the receipt or login to get it").
  * Every way a receipt could reach a ticked client, and every way in to the studio's page.
  * Run: pnpm -C apps/web test client-no-receipts.test.ts
