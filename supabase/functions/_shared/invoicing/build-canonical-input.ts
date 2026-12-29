@@ -152,7 +152,7 @@ export async function buildCanonicalDocumentInput(
 
   const { data: person, error: personError } = await service
     .from("people")
-    .select("name, email")
+    .select("name, email, receipt_language")
     .eq("id", row.person_id)
     .single();
 
@@ -181,7 +181,7 @@ export async function buildCanonicalDocumentInput(
       (original?.external_document_id as string | null) ?? undefined;
   }
 
-  const language = receiptLanguage(tenant as { country?: string | null });
+  const language = receiptLanguage(tenant as Record<string, unknown>, person);
   return {
     tenantId: row.tenant_id,
     paymentId: row.id,

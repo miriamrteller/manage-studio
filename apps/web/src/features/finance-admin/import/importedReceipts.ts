@@ -31,7 +31,7 @@ export interface ImportedIncome {
   /** A likely client (same surname, or named like the job) for the studio to confirm. Never used for an email. */
   suggested_person_id: string | null;
   /** The linked client's email, read with the row, so it is never older than the link (27 Dec 2026). */
-  person?: { email: string | null; name?: string | null; no_receipts_or_sign_in?: boolean } | null;
+  person?: { email: string | null; name?: string | null; no_receipts_or_sign_in?: boolean; receipt_language?: string | null } | null;
   /** How it was paid, chosen by the studio; the sheet's own words stay in payment_method. */
   studio_method?: string | null;
   /** The sheet's own note on this payment, shown as it is. */
@@ -186,7 +186,7 @@ export const ImportedReceiptsService = {
         .from('imported_income')
         .select(
           'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, person_set_by_studio, suggested_person_id, studio_method, no_receipts_or_sign_in, description, extra, receipt_comment, ' +
-            `person:people!imported_income_person_id_fkey(email, name, no_receipts_or_sign_in), payment:payments(${NEEDS_RECEIPT_PAYMENT_SELECT})`,
+            `person:people!imported_income_person_id_fkey(email, name, no_receipts_or_sign_in, receipt_language), payment:payments(${NEEDS_RECEIPT_PAYMENT_SELECT})`,
         )
         .eq('tenant_id', tenantId)
         .order('income_date', { ascending: false })

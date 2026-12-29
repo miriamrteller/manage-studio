@@ -4,24 +4,30 @@ import { receiptLanguage } from '@shared/receiptLanguage';
 import { useReceiptSettings } from '@/features/receipts/receiptSettings';
 import { useTenant } from './useTenant';
 
+/** The client the receipt is for, when they have a receipt language of their own. */
+type ClientLanguage = { receipt_language?: string | null } | null;
+
 /**
  * The comment a receipt starts with, in the language this studio's receipts are made in: the
  * details chosen in Finance › Receipt settings (receiptComment), the same as the server's.
  */
 export function useReceiptCommentStart(): {
-  startWith: (payment: PaymentForComment) => string;
+  startWith: (payment: PaymentForComment, client?: ClientLanguage) => string;
   /** The same wording for a typed "what for" and this payment's own day. */
-  withDate: (what: string, paidOn: string | null | undefined) => string;
+  withDate: (what: string, paidOn: string | null | undefined, client?: ClientLanguage) => string;
 } {
   const tenant = useTenant();
   const settings = useReceiptSettings();
   const parts = settings.data?.commentParts;
-  const language = receiptLanguage(tenant);
+  const studio = useMemo(() => ({ country: tenant?.country, receipt_language: settings.data?.language }), [tenant?.country, settings.data?.language]);
   return useMemo(
     () => ({
-      startWith: (payment) => receiptComment(paymentCommentFacts(payment, language), parts, language),
-      withDate: (what, paidOn) => receiptCommentFor(what, paidOn, language),
+      startWith: (payment, client) => {
+        const language = receiptLanguage(studio, client);
+        return receiptComment(paymentCommentFacts(payment, language), parts, language);
+      },
+      withDate: (what, paidOn, client) => receiptCommentFor(what, paidOn, receiptLanguage(studio, client)),
     }),
-    [parts, language],
+    [parts, studio],
   );
 }

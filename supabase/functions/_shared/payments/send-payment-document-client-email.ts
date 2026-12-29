@@ -150,7 +150,7 @@ export async function sendPaymentDocumentClientEmail(
   const language = await resolveEmailLanguage(service, {
     tenantId: params.tenantId,
     personId: payment.person_id as string,
-    tenantDefault: receiptLanguage(tenant as { country?: string | null } | null),
+    tenantDefault: receiptLanguage(tenant as Record<string, unknown> | null, person),
   });
   const studioName = (tenant?.name as string | null)?.trim() ?? "";
   const amount = formatCurrency(

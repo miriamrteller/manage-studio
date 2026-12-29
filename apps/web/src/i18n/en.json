@@ -4614,7 +4614,12 @@
       "test_button": "Test email with an old receipt",
       "test_hint": "Goes only to you. It uses your latest receipt as it is. No new receipt is made, and nothing goes to your client.",
       "test_sent_old": "Test sent to {{email}}, with receipt {{number}}.",
-      "test_sent_sample": "You have no receipts yet, so the test used sample details. No real receipt. Sent to {{email}}."
+      "test_sent_sample": "You have no receipts yet, so the test used sample details. No real receipt. Sent to {{email}}.",
+      "language": "Language of receipts",
+      "language_hint": "The receipt, the comment it starts with and your own copy are in this language. A comment you typed stays as you typed it.",
+      "language_each": "One choice for the whole studio. For one client, change it on their page. Receipts you already made don’t change.",
+      "client_language": "Receipt language for this client",
+      "client_language_settings": "As in Receipt settings ({{language}})"
     },
     "receipts_page": {
       "title": "Receipts",

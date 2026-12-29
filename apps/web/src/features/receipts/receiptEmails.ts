@@ -116,6 +116,8 @@ interface PaymentIsFor {
   shoot: ReturnType<typeof shootForComment>;
   /** This client's own choice for receipt emails (people.receipt_email_client). */
   ownEmailChoice: ClientReceiptEmail;
+  /** This client's own receipt language. */
+  ownLanguage: string | null;
 }
 
 /** Who and what a payment is for: by the client's id, or by the enrolment, booking or project. */
@@ -142,20 +144,21 @@ function usePaymentIsFor(who: { personId?: string | null; engagementId?: string 
         offeringName = engagement?.offering?.name ?? null;
         shoot = shootForComment(engagement);
       }
-      if (!id) return { client: null, offeringName, shoot, ownEmailChoice: null };
+      if (!id) return { client: null, offeringName, shoot, ownEmailChoice: null, ownLanguage: null };
       const { data, error } = await supabase
         .from('people')
-        .select('email, no_receipts_or_sign_in, receipt_email_client')
+        .select('email, no_receipts_or_sign_in, receipt_email_client, receipt_language')
         .eq('tenant_id', tenant!.id)
         .eq('id', id)
         .maybeSingle();
       if (error) throw error;
-      const person = data as { email: string | null; no_receipts_or_sign_in: boolean | null; receipt_email_client?: boolean | null } | null;
+      const person = data as { email: string | null; no_receipts_or_sign_in: boolean | null; receipt_email_client?: boolean | null; receipt_language?: string | null } | null;
       return {
         client: person ? { email: person.email?.trim() || null, noReceipts: person.no_receipts_or_sign_in === true } : null,
         offeringName,
         shoot,
         ownEmailChoice: person?.receipt_email_client ?? null,
+        ownLanguage: person?.receipt_language ?? null,
       };
     },
   });
@@ -164,6 +167,7 @@ function usePaymentIsFor(who: { personId?: string | null; engagementId?: string 
     offeringName: query.data?.offeringName ?? null,
     shoot: query.data?.shoot ?? shootForComment(null),
     ownEmailChoice: query.data?.ownEmailChoice ?? null,
+    ownLanguage: query.data?.ownLanguage ?? null,
     loaded: !known || query.isFetched,
   };
 }
@@ -221,7 +225,7 @@ export function useRecordedPaymentEmails(who: {
     offeringName: who.paidFor?.offeringName ?? isFor.offeringName,
     ...isFor.shoot,
     paid_at: who.paidFor?.paid_at ?? new Date().toISOString(),
-  });
+  }, { receipt_language: isFor.ownLanguage });
   const own = typed?.trim() || null;
   return {
     shown,

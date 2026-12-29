@@ -97,7 +97,7 @@ export function ImportedReceiptRow({
   const [email, setEmail] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
   const { startWith } = useReceiptCommentStart();
-  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
+  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date }, row.person);
 
   const refresh = () =>
     Promise.all(

@@ -6,6 +6,7 @@ import { receiptForManualPaymentPossible, receiptNeedsClientEmail } from '@share
 import { Button } from '@/components/ui/button';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
 import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
+import { useClientReceiptLanguage } from '@/features/receipts/ClientReceiptLanguage';
 import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { useOnePress } from '@/hooks/useOnePress';
 import { useTenant } from '@/hooks/useTenant';
@@ -55,7 +56,7 @@ export function ImportedPaymentReceipt({
   const [email, setEmail] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
   const { startWith } = useReceiptCommentStart();
-  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
+  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date }, { receipt_language: useClientReceiptLanguage(client.id).data });
   const [askedEmail, setAskedEmail] = useState(false);
   const method = importedRowMethod(row);
   const provider = t(`settings.provider_names.${tenant?.invoicing_provider ?? 'none'}`, { defaultValue: '' });

@@ -6714,6 +6714,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Email it to the client",
      "“Email to client” starts ticked on every receipt. For one client, change it on their page.",
      "“Make receipt” never emails it by itself. Your client gets it when you press “Send receipt”, or straight away with “Make it now”.",
+     "Language of receipts",
+     "The receipt, the comment it starts with and your own copy are in this language. A comment you typed stays as you typed it.",
+     "One choice for the whole studio. For one client, change it on their page. Receipts you already made don’t change.",
      "We couldn't save that. Please try again.",
      "Your invoicing service, receipt type and business details are in",
      "Test sent to …, with receipt ….",
@@ -6744,6 +6747,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח ללקוח במייל",
      "\"מייל ללקוח\" מסומן מראש בכל קבלה. ללקוח מסוים משנים את זה בדף שלו.",
      "\"הפקת קבלה\" לא שולחת אותה בעצמה. הלקוח מקבל אותה כשלוחצים \"שליחת קבלה\", או מיד כשבוחרים \"להפיק עכשיו\".",
+     "שפת הקבלות",
+     "הקבלה, ההערה שהיא מתחילה איתה והעותק שלכם יהיו בשפה הזו. הערה שהקלדתם נשארת כמו שהקלדתם.",
+     "בחירה אחת לכל הסטודיו. ללקוח אחד אפשר לשנות בעמוד שלו. קבלות שכבר הפקתם לא משתנות.",
      "לא הצלחנו לשמור. נסו שוב.",
      "שירות החשבוניות, סוג הקבלה ופרטי העסק נמצאים ב",
      "הבדיקה נשלחה אל …, עם קבלה ….",
@@ -11018,6 +11024,17 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "מיילים של קבלות ללקוח הזה",
      "לפתוח את הגדרות קבלות"
+    ]
+   },
+   {
+    "part": "Client receipt language",
+    "en": [
+     "Receipt language for this client",
+     "As in Receipt settings (…)"
+    ],
+    "he": [
+     "שפת הקבלות ללקוח הזה",
+     "כמו בהגדרות קבלות (…)"
     ]
    },
    {

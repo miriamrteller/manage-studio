@@ -108,14 +108,17 @@ export function PaymentReceiptBox({
 
   /** The wording its comment starts with, the same as the server's. */
   const startComment = (p: ReceiptPayment) =>
-    startWith({
-      ...p,
+    startWith(
+      {
+        ...p,
       offeringName: p.offering?.name ?? p.engagement?.offering?.name,
       requestLabel: p.own_request?.label ?? p.request?.[0]?.label,
       imported: isImportedPayment(p),
       extra: p.sheet_row?.[0]?.extra,
       ...shootForComment(p.engagement),
-    });
+      },
+      p.person,
+    );
   /** The comment as the box shows it: that is what the receipt says. */
   const shownComment = () => comment?.text ?? (query.data ? query.data.document_comment || startComment(query.data) : undefined);
 

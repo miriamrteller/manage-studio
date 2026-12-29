@@ -187,7 +187,7 @@ export function buildTakbullTokenCharge(
 }
 
 /** The payer on the order: the billing account's contact person (name, email, phone, ID). */
-async function loadPayer(service: SupabaseClient, billingAccountId: string): Promise<TakbullPayer> {
+async function loadPayer(service: SupabaseClient, billingAccountId: string): Promise<TakbullPayer & { receiptLanguage: string | null }> {
   const { data: account } = await service
     .from("billing_accounts")
     .select("person_id, account_id, business_tax_id")
@@ -201,7 +201,7 @@ async function loadPayer(service: SupabaseClient, billingAccountId: string): Pro
   if (!personId) throw new Error(`Takbull: billing account ${billingAccountId} has no contact person`);
   const { data: person } = await service
     .from("people")
-    .select("name, email, emergency_contact_phone, no_receipts_or_sign_in")
+    .select("name, email, emergency_contact_phone, no_receipts_or_sign_in, receipt_language")
     .eq("id", personId)
     .maybeSingle();
   return {
@@ -212,6 +212,7 @@ async function loadPayer(service: SupabaseClient, billingAccountId: string): Pro
     // people has no own phone column: a guardian's number lives in emergency_contact_phone.
     phone: (person?.emergency_contact_phone as string | null)?.trim() || null,
     identityNumber: (account?.business_tax_id as string | null)?.trim() || null,
+    receiptLanguage: (person?.receipt_language as string | null) ?? null,
   };
 }
 
@@ -289,7 +290,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       amountMinor: params.amountMinor,
       currency: params.currency,
       // Takbull has one language for its payment page and the receipt it makes.
-      language: receiptLanguage(tenant as { country?: string | null } | null),
+      language: receiptLanguage(tenant as Record<string, unknown> | null, { receipt_language: payer.receiptLanguage }),
       documentType: Number(tenant?.takbull_document_type) === 400 ? 400 : 320,
       payer,
       lineName: params.lineItem.name,
@@ -353,7 +354,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       chargeKey: params.idempotencyKey,
       paidForPeriod: period,
     });
-    const language = receiptLanguage(tenant as { country?: string | null } | null);
+    const language = receiptLanguage(tenant as Record<string, unknown> | null, { receipt_language: payer.receiptLanguage });
 
     const request = buildTakbullTokenCharge({
       paymentId,
