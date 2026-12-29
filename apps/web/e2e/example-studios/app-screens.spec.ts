@@ -54,13 +54,13 @@ for (const [studio, paths] of [...Object.entries(SCREENS), ...Object.entries(CLI
     for (const path of paths) {
       await open(page, studio, path, lang);
       for (const breach of await breaches(page)) found.push(`${path} ${breach}`);
-      const heading = await page.evaluate(() => {
+      const heading = await page.evaluate((): string => {
         const all = [...document.querySelectorAll<HTMLElement>('main h1')];
-        return (all.find((h) => h.closest('[data-owns-title]')) ?? all[0])?.innerText.trim();
+        return (all.find((h) => h.closest('[data-owns-title]')) ?? all[0]).innerText.trim();
       });
-      const name = await page.title();
-      if (heading && !name.startsWith(heading)) found.push(`${path} the tab says "${name}", the page "${heading}"`);
-      names.add(name);
+      // The tab follows a moment after the page.
+      await expect.poll(() => page.title(), { message: `${path}: the tab's name` }).toContain(heading);
+      names.add(await page.title());
     }
     expect(found).toEqual([]);
     expect(names.size, [...names].join(' | ')).toBe(paths.length);

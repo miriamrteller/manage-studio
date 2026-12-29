@@ -14,7 +14,6 @@ import {
 import { cn } from '../lib/utils';
 import { AreaRowShownContext } from '@/components/ui/tabs';
 import { MAIN_ID, SkipLink } from '../components/SkipLink';
-import { PageName } from '../components/PageName';
 import { FocusKeeper } from '../components/FocusKeeper';
 import { LegalFooterLinks } from '../components/LegalFooterLinks';
 import { PoweredByOpalSwift } from '../components/PoweredByOpalSwift';
@@ -92,7 +91,6 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
       )}
     >
       <SkipLink />
-      <PageName />
       <FocusKeeper />
       <NavDrawer />
 

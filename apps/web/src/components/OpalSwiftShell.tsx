@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { MAIN_ID, SkipLink } from '@/components/SkipLink';
-import { PageName } from '@/components/PageName';
 import { FocusKeeper } from '@/components/FocusKeeper';
 import { useLanguage } from '@/hooks/useLanguage';
 import { OPALSWIFT_BRAND } from '@/lib/theme/opalswiftBrand';
@@ -50,7 +49,6 @@ export function OpalSwiftShell({
   return (
     <div className="flex min-h-screen flex-col bg-white text-gray-900">
       <SkipLink />
-      <PageName />
       <FocusKeeper />
       <div aria-hidden="true" className="h-1" style={{ background: OPALSWIFT_BRAND.gradient }} />
       <header role="banner" className="border-b border-gray-200">
