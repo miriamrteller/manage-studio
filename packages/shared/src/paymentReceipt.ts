@@ -1,11 +1,12 @@
+import { documentWordFor, type IssuedDocumentKind } from './documentKind.js';
 import { documentRouteFor } from './documentRoute.js';
 import { isManualPaymentMethod } from './paymentMethods.js';
+import { studioDate } from './studioTime.js';
 
 /**
- * The receipt box (owner, 24 Dec 2026). One button on every payment, Send receipt: it makes
- * the receipt and sends it by email or WhatsApp (a clear press, never a side effect). A small
- * quiet link makes it now to send later. Once made, Send receipt sends that same one, as often
- * as needed. A payment never gets a second receipt.
+ * The receipt box (owner, 24 Dec 2026; 29 Dec 2026: "the create and send must be separate").
+ * Make receipt makes it and sends nothing. Once made, Open receipt opens it and Send receipt sends
+ * that same one by email or WhatsApp, as often as needed. A payment never gets a second receipt.
  *
  * Written once here: the app shows the box from it and the Edge Function
  * (admin-resend-document) refuses anything it doesn't allow.
@@ -21,6 +22,18 @@ export type ReceiptSentVia = (typeof RECEIPT_SENT_VIA)[number];
  * nothing is assumed about them.
  */
 export const RECEIPT_NEEDS_CLIENT_EMAIL: readonly string[] = ['ypay'];
+
+/** Pure: whether this studio's invoicing service needs the client's email to make a receipt. */
+export function receiptNeedsClientEmail(invoicingProvider: string | null | undefined): boolean {
+  return RECEIPT_NEEDS_CLIENT_EMAIL.includes(invoicingProvider ?? '');
+}
+
+/**
+ * Card services that may email the client their own receipt when the client types an email on the
+ * service's page: OpalSwift can't switch that off (their API has no way), so the tick says so.
+ * YPay isn't here: it is told not to email.
+ */
+export const CARD_SERVICE_MAY_EMAIL_RECEIPT: readonly string[] = ['grow', 'icount', 'invoice4u', 'takbull'];
 
 /**
  * document_queue.last_error when the studio told us the receipt is in their invoicing service
@@ -40,6 +53,8 @@ export type ReceiptRefusal =
   | 'no_client'
   | 'no_link'
   | 'not_unsure'
+  /** The studio ticked "No receipts or sign-in for this client": it can be made and opened, never sent. */
+  | 'no_receipts_for_client'
   | 'not_sent';
 
 export interface ReceiptQueueRow {
@@ -61,7 +76,41 @@ export interface ReceiptPaymentFacts {
   document_pdf_path?: string | null;
   document_sent_at?: string | null;
   document_sent_via?: string | null;
+  /** False when the studio made it without sending it (Make receipt). */
+  document_send_after_issue?: boolean | null;
+  /** What the invoicing service issued, when it said so. */
+  issued_document_kind?: IssuedDocumentKind | string | null;
+  paid_at?: string | null;
   document_queue?: ReceiptQueueRow[] | null;
+}
+
+/** The word the box uses for a payment's document. */
+export type ReceiptWord = 'receipt' | 'invoice' | 'document';
+
+/**
+ * Pure: what to call this payment's document: what was issued (documentWordFor). When the service
+ * didn't say, money the studio recorded has a receipt, and a card payment gets the neutral word.
+ */
+export function receiptWord(payment: Pick<ReceiptPaymentFacts, 'issued_document_kind' | 'payment_method'>): ReceiptWord {
+  const word = documentWordFor(payment.issued_document_kind);
+  if (word === 'invoice_receipt') return 'invoice';
+  if (word === 'receipt') return 'receipt';
+  return !payment.issued_document_kind && isManualPaymentMethod(payment.payment_method) ? 'receipt' : 'document';
+}
+
+/** Sends are written on the payment from this day (migration 20261224144211). */
+export const RECEIPT_SENDS_KNOWN_FROM = '2026-12-24';
+
+/**
+ * Pure: may the box say "not sent yet"? Documents from before sends were written down were emailed
+ * on their own, so for those we don't know, and say nothing.
+ */
+export function receiptNotSentIsKnown(
+  payment: Pick<ReceiptPaymentFacts, 'document_sent_at' | 'document_send_after_issue' | 'paid_at'>,
+): boolean {
+  if (payment.document_sent_at) return false;
+  if (payment.document_send_after_issue === false) return true;
+  return !payment.paid_at || studioDate(new Date(payment.paid_at)) >= RECEIPT_SENDS_KNOWN_FROM;
 }
 
 export type ReceiptBox =
@@ -127,7 +176,7 @@ export function receiptBox(
   if (route.route !== 'queue') return { state: 'hidden' };
 
   const needsEmail =
-    RECEIPT_NEEDS_CLIENT_EMAIL.includes(ctx.invoicingProvider ?? '') && !(ctx.clientEmail ?? '').trim();
+    receiptNeedsClientEmail(ctx.invoicingProvider) && !(ctx.clientEmail ?? '').trim();
   return { state: 'can_create', needsEmail };
 }
 

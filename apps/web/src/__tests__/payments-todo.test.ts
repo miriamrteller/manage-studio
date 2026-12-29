@@ -95,10 +95,13 @@ describe('Needs a receipt', () => {
   });
 
   it('a sheet row is ready to send with an email, a way it was paid and a name', () => {
-    expect(importedRowReady(income(), 'a@example.com', 'cash')).toBe(true);
-    expect(importedRowReady(income(), '', 'cash')).toBe(false);
-    expect(importedRowReady(income(), 'a@example.com', null)).toBe(false);
-    expect(importedRowReady(income({ payer_name: ' ' }), 'a@example.com', 'cash')).toBe(false);
+    expect(importedRowReady(income(), 'a@example.com', 'cash', true)).toBe(true);
+    expect(importedRowReady(income(), '', 'cash', true)).toBe(false);
+    // Only where the invoicing service needs one (29 Dec 2026); half an email never passes.
+    expect(importedRowReady(income(), '', 'cash', false)).toBe(true);
+    expect(importedRowReady(income(), 'a@exa', 'cash', false)).toBe(false);
+    expect(importedRowReady(income(), 'a@example.com', null, true)).toBe(false);
+    expect(importedRowReady(income({ payer_name: ' ' }), 'a@example.com', 'cash', true)).toBe(false);
   });
 });
 

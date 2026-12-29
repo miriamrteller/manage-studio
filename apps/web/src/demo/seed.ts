@@ -64,6 +64,7 @@ function moveLatestPaymentsToToday(payments: Row[], requests: Row[], count = 2):
   latest.forEach((p, i) => {
     const paidAt = new Date(Math.max(midnight.getTime(), now - (2 + i * 3) * 3_600_000)).toISOString();
     p.paid_at = paidAt;
+    if (p.document_sent_at) p.document_sent_at = paidAt;
     p.created_at = paidAt;
     const req = requests.find((r) => r.payment_id === p.id);
     if (req) req.paid_at = paidAt;
@@ -410,6 +411,9 @@ export function buildSeed(): Tables {
           paid_at: at((dueDays ?? 0) - 1, 14),
           created_at: at((dueDays ?? 0) - 1, 14),
           external_document_number: String(30410 + payments.length),
+          issued_document_kind: 'tax_invoice_receipt',
+          document_sent_at: at((dueDays ?? 0) - 1, 14),
+          document_sent_via: 'email',
           invoice_url: `${DEMO_INVOICE_HOST}/${paymentId}`,
         });
       }

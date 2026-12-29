@@ -86,7 +86,8 @@ export const RELEASES = [
     { id: 'email_reply_screenshots', liveOn: '2026-12-24', needsAction: true, gated: false },
     // Send receipt by email or WhatsApp, or make it now and send it later, never twice (owner, 24 Dec 2026).
     // Nothing studios rely on goes away: receipts for recorded payments still go out on their own.
-    { id: 'receipt_send_later', liveOn: '2026-12-24' },
+    // For every studio at once (owner, 29 Dec 2026): receipts are opened and sent from the client's page.
+    { id: 'receipt_send_later', liveOn: '2026-12-24', gated: false },
     // Ask OpalSwift about the studio's own records, "Did Maya pay yet?" (owner, 24 Dec 2026). Off until
     // the studio's admin turns it on; nothing studios use today changes.
     { id: 'ask_about_your_studio', liveOn: '2026-12-24' },
@@ -154,6 +155,14 @@ export const RELEASES = [
     // the page that stays, and import is in Settings and the set-up checklist. For every studio at
     // once; the older addresses forward, so studios have nothing to do.
     { id: 'import_one_place', liveOn: '2026-12-29', gated: false },
+    // The client's page in the order it is used (owner yes, 29 Dec 2026): contact details, what is
+    // coming up, the newest payment with its receipt, then the rest. For every studio at once.
+    // Studios are told where Edit, Delete and Payment history went.
+    { id: 'client_page_order', liveOn: '2026-12-29', gated: false, needsAction: true },
+    // Imported payments (owner yes, 29 Dec 2026): emails save as they are typed, making a receipt no
+    // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
+    // Studios are told: sending now takes one more press.
+    { id: 'receipts_made_then_sent', liveOn: '2026-12-29', gated: false, needsAction: true },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

@@ -95,13 +95,16 @@
       "title": "לקוחות",
       "waiver_required": "יש לאשר את החוזה כדי להמשיך.",
       "waiver_status_label": "חוזה",
-      "detail_title": "פרטי לקוח",
       "projects_section": "צילומים",
       "new_project": "צילום חדש",
       "no_projects": "עדיין אין צילומים.",
       "delete_client": {
         "shoots_too": "גם הצילומים וההזמנות הקשורים יימחקו."
-      }
+      },
+      "past_projects_one": "הצגת צילום קודם אחד",
+      "past_projects_two": "הצגת 2 צילומים קודמים",
+      "past_projects_other": "הצגת {{count}} צילומים קודמים",
+      "all_projects": "הצגת כל {{count}} הצילומים"
     },
     "booking_flow": {
       "back_to_portal": "חזרה להזמנות שלי",
@@ -167,7 +170,9 @@
         }
       },
       "status_auto_hint": "הסטטוס מתעדכן מעצמו: „צולם” ביום שאחרי הצילום, ו„נמסר” כשהתמונות אצל הלקוח. אפשר תמיד לשנות אותו.",
-      "no_projects": "אין עדיין צילומים"
+      "no_projects": "אין עדיין צילומים",
+      "status_shot": "צולם",
+      "status_editing": "בעריכה"
     },
     "pay": {
       "jobDate": "צילום {{date}}"
