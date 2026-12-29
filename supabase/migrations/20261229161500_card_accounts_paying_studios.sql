@@ -42,7 +42,7 @@ COMMENT ON COLUMN tenants.invoicing_elsewhere IS
   'The studio makes its receipts in software that does not connect to OpalSwift ("Already using invoicing software?").';
 COMMENT ON COLUMN tenants.card_account_unpaid_since IS
   'The day OpalSwift stopped paying for this studio''s Takbull account (its plan ended). NULL while OpalSwift pays. Set by settle_card_accounts.';
-GRANT SELECT (invoicing_elsewhere) ON TABLE public.tenants TO authenticated;
+GRANT SELECT (invoicing_elsewhere, card_account_unpaid_since) ON TABLE public.tenants TO authenticated;
 
 UPDATE feature_definitions
    SET description = 'Card account without a paid plan (the platform owner''s tick for one studio); on the dev website also the Takbull test forms'
@@ -308,3 +308,40 @@ BEGIN
 END;
 $$;
 GRANT EXECUTE ON FUNCTION save_tenant_ypay_credentials(TEXT, TEXT, TEXT) TO authenticated;
+
+-- As in 20261229161000_studio_free_until, plus the card account's own columns: which account is
+-- open, who pays for it and how far it got are changed by our functions and server only.
+CREATE OR REPLACE FUNCTION guard_tenant_opalswift_columns()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+  -- A function of ours runs as its owner, and the server as service_role: only a direct change from
+  -- the app's own connection is checked.
+  IF current_user NOT IN ('authenticated', 'anon') OR COALESCE(is_super_admin(), false) THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.trial_ends_at IS DISTINCT FROM OLD.trial_ends_at
+     OR NEW.signup_trial_ends_at IS DISTINCT FROM OLD.signup_trial_ends_at
+     OR NEW.bookings_close_at IS DISTINCT FROM OLD.bookings_close_at
+     OR NEW.trial_emails_sent IS DISTINCT FROM OLD.trial_emails_sent
+     OR NEW.card_payments_state IS DISTINCT FROM OLD.card_payments_state
+     OR NEW.takbull_account_opened_at IS DISTINCT FROM OLD.takbull_account_opened_at
+     OR NEW.card_account_unpaid_since IS DISTINCT FROM OLD.card_account_unpaid_since THEN
+    RAISE EXCEPTION 'opalswift_only' USING ERRCODE = 'insufficient_privilege',
+      DETAIL = 'The free trial dates and the card account are set by OpalSwift.';
+  END IF;
+  -- Its plan ended, so OpalSwift stopped paying for the account: cards wait for a plan.
+  IF NEW.takes_cards AND NOT OLD.takes_cards
+     AND OLD.card_account_unpaid_since IS NOT NULL AND NOT my_card_account_open() THEN
+    RAISE EXCEPTION 'card_account_plan_ended' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS tenants_guard_opalswift_columns ON tenants;
+CREATE TRIGGER tenants_guard_opalswift_columns
+  BEFORE UPDATE OF trial_ends_at, signup_trial_ends_at, bookings_close_at, trial_emails_sent,
+    card_payments_state, takbull_account_opened_at, card_account_unpaid_since, takes_cards ON tenants
+  FOR EACH ROW EXECUTE FUNCTION guard_tenant_opalswift_columns();

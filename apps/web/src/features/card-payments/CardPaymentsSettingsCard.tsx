@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { CardAccountForm } from '@/features/settings/components/TakbullOpenAccountForm';
+import { useStudioCardSwitch } from '@/features/pay-direct/useStudioCardSwitch';
 import { useShowsPlatformPlan } from '@/features/settings/components/PlatformPlanSection';
 import { PoweredByTakbull } from './PoweredByTakbull';
 import { friendlyError } from '@/lib/userError';
@@ -170,10 +171,12 @@ export function CardPaymentsSettingsCard() {
 
 function OnNow() {
   const { t } = useTranslation();
+  // The studio's one card switch ("Card (online)"): this line always says what clients see.
+  const { on } = useStudioCardSwitch();
   return (
     <>
-      <Status label={t('card_payments.status_on')} />
-      <p className="text-sm text-muted-foreground">{t('card_payments.on_hint')}</p>
+      <Status label={t(on ? 'card_payments.status_on' : 'card_payments.off_status')} />
+      <p className="text-sm text-muted-foreground">{t(on ? 'card_payments.on_hint' : 'card_payments.off_text')}</p>
     </>
   );
 }

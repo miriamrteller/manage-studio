@@ -318,7 +318,8 @@
       "receipts_send_failed": "We couldn't send the receipts. Please try again.",
       "save_failed": "We couldn't save this. Please try again.",
       "not_found": "We couldn't find this. It may have been deleted."
-    }
+    },
+    "card_plan_ended": "Card payments need a plan. Choose one in Your OpalSwift plan, then switch cards on."
   },
   "validation": {
     "required": "This field is required.",
@@ -8095,7 +8096,9 @@
       "keep_or_close": "OpalSwift stops paying for it on that day. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
       "receipts_first": "Download your receipts first, in Finance.",
       "receipts": "Download my receipts"
-    }
+    },
+    "off_status": "Switched off",
+    "off_text": "Your card account is open, but clients aren't offered card payment. To turn it on, use \"Card (online)\" at the top of this page."
   },
   "ask_payment": {
     "button": "Ask for a payment",

@@ -77,6 +77,20 @@ UPDATE studio_subscriptions SET next_charge_on = (now() AT TIME ZONE 'Asia/Jerus
 SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'stop' AND merchant_id = 'm-1') FROM settle_card_accounts()), 'plan over: stop paying for its account');
 SELECT pg_temp.expect((SELECT NOT takes_cards AND card_account_unpaid_since IS NOT NULL AND payment_provider = 'takbull' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'plan over: card payments off, nothing else changed');
 SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'told once only');
+-- The studio can't switch cards back on, or rewrite who pays, by changing its own row directly.
+SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);
+SET ROLE authenticated;
+SELECT pg_temp.expect_fail(
+  $q$UPDATE tenants SET takes_cards = true WHERE id = 'a0000000-0000-4000-8000-000000000001'$q$,
+  'card_account_plan_ended', 'plan over: the studio can''t switch cards back on');
+SELECT pg_temp.expect_fail(
+  $q$UPDATE tenants SET card_account_unpaid_since = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001'$q$,
+  'opalswift_only', 'the studio can''t say its account is paid for');
+SELECT pg_temp.expect_fail(
+  $q$UPDATE tenants SET card_payments_state = 'waiting' WHERE id = 'a0000000-0000-4000-8000-000000000001'$q$,
+  'opalswift_only', 'the studio can''t move its card state directly');
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', false);
 UPDATE studio_subscriptions SET cancel_at_period_end = false WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
 SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'resume') FROM settle_card_accounts()), 'a plan again: pay again');
 SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);

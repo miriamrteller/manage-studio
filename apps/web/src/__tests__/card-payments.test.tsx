@@ -17,12 +17,13 @@ const h = vi.hoisted(() => ({
   mayOpen: true,
   ownConnected: false,
   showsPlan: true,
+  takesCards: true,
   rpc: vi.fn(),
   invoke: vi.fn(),
   devSite: true,
 }));
 
-vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't-1', subdomain: 'harbour' }) }));
+vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't-1', subdomain: 'harbour', takes_cards: h.takesCards }) }));
 vi.mock('@/features/settings/components/PlatformPlanSection', () => ({ useShowsPlatformPlan: () => h.showsPlan }));
 vi.mock('@/lib/devStudioPicker', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/devStudioPicker')>()),
@@ -62,6 +63,7 @@ beforeEach(async () => {
   h.mayOpen = true;
   h.ownConnected = false;
   h.showsPlan = true;
+  h.takesCards = true;
   h.row = { card_payments_state: null, takbull_account_opened_at: null, payment_provider: 'offline', invoicing_provider: 'none' };
   h.rpc.mockReset();
   h.rpc.mockImplementation(async (fn: string) => ({
@@ -203,6 +205,15 @@ describe('Settings → Payments → Card payments', () => {
     renderWith(<CardPaymentsSettingsCard />);
     expect(await screen.findByText('On')).toBeInTheDocument();
     expect(screen.getByText('Clients can pay by card on your payment pages.')).toBeInTheDocument();
+  });
+
+  it('on, but switched off in "Card (online)": never says clients can pay by card', async () => {
+    h.row = { card_payments_state: 'on', takbull_account_opened_at: '2026-12-23T08:00:00Z', payment_provider: 'takbull', invoicing_provider: 'takbull' };
+    h.takesCards = false;
+    renderWith(<CardPaymentsSettingsCard />);
+    expect(await screen.findByText('Switched off')).toBeInTheDocument();
+    expect(screen.getByText(/use "Card \(online\)" at the top of this page/)).toBeInTheDocument();
+    expect(screen.queryByText('Clients can pay by card on your payment pages.')).toBeNull();
   });
 
   it('a receipts account already open without cards: nothing offered until adding cards later is confirmed', async () => {

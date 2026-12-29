@@ -507,7 +507,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue",
      "Card payments",
      "On",
-     "Clients can pay by card on your payment pages."
+     "Switched off",
+     "Clients can pay by card on your payment pages.",
+     "Your card account is open, but clients aren't offered card payment. To turn it on, use \"Card (online)\" at the top of this page."
     ],
     "he": [
      "הקבלות יוצאות מחשבון התקבול שלך. אם UPay אישרו את החשבון הזה לאשראי, הלקוחות יכולים לשלם גם בכרטיס.",
@@ -528,7 +530,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "המשך",
      "תשלום באשראי",
      "פעיל",
-     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
+     "כבוי",
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך.",
+     "חשבון הסליקה פתוח, אבל הלקוחות לא רואים תשלום באשראי. כדי להפעיל, מפעילים ״כרטיס אשראי (אונליין)״ בראש הדף."
     ]
    },
    {
@@ -611,7 +615,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשמר. מעכשיו הלקוחות רואים את זה.",
      "השינויים עוד לא נשמרו.",
      "פועל",
-     "כבוי",
      "מה הלקוח רואה",
      "בביט, ב-PayPal ובהעברה בנקאית הלקוחות מתבקשים לשלוח צילום מסך של התשלום."
     ]
@@ -12277,7 +12280,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Before you open it:",
      "Continue",
      "Card payments",
-     "Clients can pay by card on your payment pages."
+     "Switched off",
+     "Clients can pay by card on your payment pages.",
+     "Your card account is open, but clients aren't offered card payment. To turn it on, use \"Card (online)\" at the top of this page."
     ],
     "he": [
      "בחירת מנוי",
@@ -12299,7 +12304,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "המשך",
      "תשלום באשראי",
      "פעיל",
-     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך.",
+     "חשבון הסליקה פתוח, אבל הלקוחות לא רואים תשלום באשראי. כדי להפעיל, מפעילים ״כרטיס אשראי (אונליין)״ בראש הדף."
     ]
    },
    {
@@ -13486,7 +13492,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Before you open it:",
      "Continue",
      "Card payments",
-     "Clients can pay by card on your payment pages."
+     "Switched off",
+     "Clients can pay by card on your payment pages.",
+     "Your card account is open, but clients aren't offered card payment. To turn it on, use \"Card (online)\" at the top of this page."
     ],
     "he": [
      "בחירת מנוי",
@@ -13508,7 +13516,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "המשך",
      "תשלום באשראי",
      "פעיל",
-     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך.",
+     "חשבון הסליקה פתוח, אבל הלקוחות לא רואים תשלום באשראי. כדי להפעיל, מפעילים ״כרטיס אשראי (אונליין)״ בראש הדף."
     ]
    },
    {
