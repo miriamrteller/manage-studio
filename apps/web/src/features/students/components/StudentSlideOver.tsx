@@ -109,7 +109,7 @@ export function StudentSlideOver({
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
 
-  const { person, family, guardian, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], paymentsLoading = false, paymentsFailed = false, isLoading, error } =
+  const { person, family, guardian, guardianLoading = false, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], paymentsLoading = false, paymentsFailed = false, isLoading, error } =
     useStudentDetail(personId);
   const { bookings, isLoading: bookingsLoading, isError: bookingsFailed } = usePersonBookings(personId, {
     enabled: modes.appointments,
@@ -572,7 +572,10 @@ export function StudentSlideOver({
                       )}
                     </dl>
                   )}
-                  {cameFromReleased && !isEditingPerson && <ClientCameFromSection personId={personId} />}
+                  {/* For a child it is the parent's, like the email: the family is the client. */}
+                  {cameFromReleased && !isEditingPerson && !guardianLoading && (
+                    <ClientCameFromSection personId={parent?.id ?? person.id} />
+                  )}
                   {ownColumnsReleased && !isEditingPerson && <OwnColumnsSection personId={personId} />}
                   {importUndoReleased && !isEditingPerson && <JoinedRowsSection personId={personId} />}
                 </section>
@@ -615,8 +618,13 @@ export function StudentSlideOver({
               {/* ── The newest payment with its receipt; the rest with one press ── */}
               <PersonPayments
                 client={{ id: person.id, email: person.email ?? null }}
-                // For a child it is the parent's: theirs is the email, and theirs the sign-in.
-                noReceipts={{ personId: parent?.id ?? person.id, on: (parent ?? person).no_receipts_or_sign_in === true }}
+                // For a child it is the parent's: theirs is the email, and theirs the sign-in. It waits
+                // until it is known whether there is a parent, so nothing lands on the child.
+                noReceipts={
+                  guardianLoading
+                    ? null
+                    : { personId: parent?.id ?? person.id, on: (parent ?? person).no_receipts_or_sign_in === true }
+                }
                 payments={payments}
                 importedIncome={importedIncome}
                 loading={paymentsLoading}

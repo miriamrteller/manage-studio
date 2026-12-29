@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { currencyOf } from '@shared/currency';
 import { Button } from '@/components/ui/button';
+import { RememberedFold, StatePill } from '@/components/ui/fold';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { ImportedReceiptsService, type ClientContact } from './importedReceipts';
@@ -63,10 +64,11 @@ export function CheckMatches() {
     });
 
   return (
-    <section className="space-y-3 rounded border border-border p-4" aria-labelledby="check-matches-title">
-      <h2 id="check-matches-title" className="text-xl font-semibold">
-        {t('import_matches.title')}
-      </h2>
+    <RememberedFold
+      id="import.check-matches"
+      title={t('import_matches.title')}
+      aside={<StatePill tone="attention">{t('import_matches.waiting', { count: groups.length })}</StatePill>}
+    >
       <p className="text-sm text-gray-600">{t('import_matches.intro', { count: groups.length })}</p>
       {answer.isError && (
         <p className="text-sm text-destructive" role="alert">
@@ -101,7 +103,7 @@ export function CheckMatches() {
           />
         ))}
       </ul>
-    </section>
+    </RememberedFold>
   );
 }
 
