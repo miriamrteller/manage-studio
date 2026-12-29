@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
+import { LEAD_TENANT_COLUMNS, notifyTenantOfLead, type LeadTenant } from "./crm-contract/lead-ingest-core.ts";
 
 /**
  * Trial studios show as leads in HQ (25 Dec 2026). A studio that starts the free trial becomes
@@ -9,6 +10,10 @@ import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
  * Sent nothing: no follow-up date, offering or trial class is set, and enrol-reminder-send
  * leaves out every lead in platform_hq_leads. Recording never stops a sign-up or a payment:
  * a failure is logged and the sign-up stands.
+ *
+ * HQ is told (29 Dec 2026): like every other new lead, HQ's own inbox (its contact email) gets
+ * the same "New lead" alert (notifyTenantOfLead), once, when the lead is first saved. The alert
+ * goes to HQ only, never to the trial studio.
  */
 export interface TrialLeadInput {
   studioTenantId: string;
@@ -19,9 +24,9 @@ export interface TrialLeadInput {
   trialEndsAt: string;
 }
 
-async function hqTenantId(service: SupabaseClient): Promise<string | null> {
-  const { data } = await service.from("tenants").select("id").eq("subdomain", PLATFORM_HQ_SUBDOMAIN).maybeSingle();
-  return (data as { id?: string } | null)?.id ?? null;
+async function hqTenant(service: SupabaseClient): Promise<LeadTenant | null> {
+  const { data } = await service.from("tenants").select(LEAD_TENANT_COLUMNS).eq("subdomain", PLATFORM_HQ_SUBDOMAIN).maybeSingle();
+  return (data as LeadTenant | null) ?? null;
 }
 
 /** Pure: the lead's row in HQ. */
@@ -41,17 +46,30 @@ export function trialLeadRow(hqId: string, input: TrialLeadInput) {
 /** Adds the trial studio as an HQ lead, once. */
 export async function addTrialLead(service: SupabaseClient, input: TrialLeadInput): Promise<void> {
   try {
-    const hqId = await hqTenantId(service);
-    if (!hqId || hqId === input.studioTenantId) return;
+    const hq = await hqTenant(service);
+    const hqId = hq?.id;
+    if (!hq || !hqId || hqId === input.studioTenantId) return;
     const { data: known } = await service.from("platform_hq_leads").select("lead_id").eq("tenant_id", input.studioTenantId).maybeSingle();
     if (known) return;
-    const { data: lead, error } = await service.from("leads").insert(trialLeadRow(hqId, input)).select("id").single();
+    const row = trialLeadRow(hqId, input);
+    const { data: lead, error } = await service.from("leads").insert(row).select("id").single();
     if (error || !lead?.id) throw error ?? new Error("HQ lead not saved");
     const { error: linkError } = await service
       .from("platform_hq_leads")
       .insert({ tenant_id: input.studioTenantId, hq_tenant_id: hqId, lead_id: lead.id });
-    // Another request linked one first: take ours back.
-    if (linkError) await service.from("leads").delete().eq("id", lead.id);
+    // Another request linked one first: take ours back (that request tells HQ).
+    if (linkError) {
+      await service.from("leads").delete().eq("id", lead.id);
+      return;
+    }
+    // Never throws: a failed alert is logged and the sign-up stands.
+    await notifyTenantOfLead(service, hq, {
+      name: row.name,
+      email: row.email,
+      phone: null,
+      interest: null,
+      lastCommunicationNote: row.note,
+    }, "created");
   } catch (err) {
     console.error("HQ leads: trial studio not added", input.studioTenantId, err);
   }
