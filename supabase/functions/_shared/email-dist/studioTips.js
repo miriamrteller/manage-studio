@@ -47,8 +47,10 @@ export function nextStudioEmailDay(day) {
 /** Pure: where one studio stands with one email at this moment. */
 export function studioEmailState(tip, setting, studio, now) {
     const sentAt = studio.sent[tip];
-    if (sentAt)
-        return { state: 'sent', day: studioDate(new Date(sentAt)) };
+    if (sentAt) {
+        const ended = studio.not_delivered[tip];
+        return { state: !ended ? 'sent' : ended === 'bounced' ? 'bounced' : 'unsure', day: studioDate(new Date(sentAt)) };
+    }
     if (!setting.enabled)
         return { state: 'off' };
     if (!studio.tips_on)

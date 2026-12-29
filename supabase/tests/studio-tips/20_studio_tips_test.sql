@@ -57,7 +57,10 @@ BEGIN
     RAISE EXCEPTION 'FAIL sent twice';
   EXCEPTION WHEN unique_violation THEN NULL; END;
   IF NOT (SELECT sent ? 'lead_forms' FROM studio_email_facts() WHERE tenant_id = t1) THEN RAISE EXCEPTION 'FAIL sent not shown'; END IF;
-  RAISE NOTICE 'ok  an email is recorded once per studio';
+  IF (SELECT not_delivered->>'lead_forms' FROM studio_email_facts() WHERE tenant_id = t1) <> 'sending' THEN RAISE EXCEPTION 'FAIL not known to have gone'; END IF;
+  UPDATE platform_studio_email_sends SET outcome = 'sent' WHERE tenant_id = t1;
+  IF (SELECT not_delivered FROM studio_email_facts() WHERE tenant_id = t1) <> '{}'::jsonb THEN RAISE EXCEPTION 'FAIL delivered'; END IF;
+  RAISE NOTICE 'ok  an email is recorded once per studio, with how it ended';
 
   -- The studio's own switch.
   PERFORM set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-0000000007b1', true);
@@ -91,11 +94,12 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', '', true);
   RAISE NOTICE 'ok  the owner saves the day, the hour and the switch';
 
-  -- Phone numbers: written any way, the newest lead; with p_without_email only one that has none.
-  IF find_lead_by_phone(t1, '972-50-0000001') <> '10000000-0000-4000-8000-0000000007d2' THEN RAISE EXCEPTION 'FAIL newest by phone'; END IF;
-  IF find_lead_by_phone(t1, '0500000001', true) <> '10000000-0000-4000-8000-0000000007d1' THEN RAISE EXCEPTION 'FAIL without email'; END IF;
-  IF find_lead_by_phone(t1, '0500000002') IS NOT NULL THEN RAISE EXCEPTION 'FAIL another number'; END IF;
-  IF find_lead_by_phone(t1, '12345') IS NOT NULL OR find_lead_by_phone(t1, NULL) IS NOT NULL THEN RAISE EXCEPTION 'FAIL short number'; END IF;
-  IF find_lead_by_phone('a0000000-0000-4000-8000-0000000007a2', '0500000001') IS NOT NULL THEN RAISE EXCEPTION 'FAIL another studio''s lead'; END IF;
-  RAISE NOTICE 'ok  a lead is found by phone, in its own studio only';
+  -- Phone numbers: written any way, and only with the same name (two leads here share a number).
+  IF find_lead_by_phone(t1, '972-50-0000001', ' NEW ') <> '10000000-0000-4000-8000-0000000007d2' THEN RAISE EXCEPTION 'FAIL by phone'; END IF;
+  IF find_lead_by_phone(t1, '0500000001', 'Old') <> '10000000-0000-4000-8000-0000000007d1' THEN RAISE EXCEPTION 'FAIL the other name'; END IF;
+  IF find_lead_by_phone(t1, '0500000001', 'Someone else') IS NOT NULL THEN RAISE EXCEPTION 'FAIL another name'; END IF;
+  IF find_lead_by_phone(t1, '0500000002', 'New') IS NOT NULL THEN RAISE EXCEPTION 'FAIL another number'; END IF;
+  IF find_lead_by_phone(t1, '12345', 'New') IS NOT NULL OR find_lead_by_phone(t1, NULL, 'New') IS NOT NULL OR find_lead_by_phone(t1, '0500000001', NULL) IS NOT NULL THEN RAISE EXCEPTION 'FAIL short number'; END IF;
+  IF find_lead_by_phone('a0000000-0000-4000-8000-0000000007a2', '0500000001', 'New') IS NOT NULL THEN RAISE EXCEPTION 'FAIL another studio''s lead'; END IF;
+  RAISE NOTICE 'ok  a lead is found by phone and name, in its own studio only';
 END $$;

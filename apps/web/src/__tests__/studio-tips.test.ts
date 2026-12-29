@@ -31,6 +31,7 @@ const studio = (over: Partial<StudioEmailFacts> = {}): StudioEmailFacts => ({
   is_open: true,
   shared_lead: false,
   sent: {},
+  not_delivered: {},
   ...over,
 });
 const setting = STUDIO_EMAIL_DEFAULTS.lead_forms;
@@ -60,6 +61,8 @@ describe('when a studio gets the lead forms email', () => {
     expect(state(open, at(OPEN_STUDIOS_DAY, 8))).toEqual({ state: 'waiting', day: OPEN_STUDIOS_DAY });
     expect(state(open, at(OPEN_STUDIOS_DAY, 9))).toEqual({ state: 'due', day: OPEN_STUDIOS_DAY });
     expect(state({ ...open, sent: { lead_forms: '2027-01-04T07:05:00Z' } }, at('2027-01-05', 9))).toEqual({ state: 'sent', day: OPEN_STUDIOS_DAY });
+    const ended = (how: string) => state({ ...open, sent: { lead_forms: '2027-01-04T07:05:00Z' }, not_delivered: { lead_forms: how } }, at('2027-01-05', 9)).state;
+    expect([ended('bounced'), ended('unknown'), ended('sending')]).toEqual(['bounced', 'unsure', 'unsure']);
   });
 
   it.each([
@@ -120,6 +123,7 @@ describe('the hourly job', () => {
   /** The database: settings, studios and the emails written down as sent. */
   function database(studios: StudioEmailFacts[]) {
     const sent = new Set<string>();
+    const outcomes: string[] = [];
     const service = {
       rpc: async () => ({ data: studios, error: null }),
       from: (table: string) => ({
@@ -131,6 +135,12 @@ describe('the hourly job', () => {
           sent.add(key);
           return { error: null };
         },
+        update: ({ outcome }: { outcome: string }) => ({
+          match: async (row: { tenant_id: string; tip: string }) => {
+            outcomes.push(`${row.tenant_id}:${outcome}`);
+            return { error: null };
+          },
+        }),
         delete: () => ({
           match: async (row: { tenant_id: string; tip: string }) => {
             sent.delete(`${row.tenant_id}:${row.tip}`);
@@ -139,7 +149,7 @@ describe('the hourly job', () => {
         }),
       }),
     } as unknown as SupabaseClient;
-    return { service, sent };
+    return { service, sent, outcomes };
   }
   const run = (service: SupabaseClient, send: ReturnType<typeof vi.fn>, now = at('2027-01-13', 9)) =>
     runStudioTips(service as never, { now: () => now, send: send as never, stopToken: async (_s, id) => `stop-${id}` });
@@ -174,15 +184,16 @@ describe('the hourly job', () => {
   });
 
   it.each([
-    ['no answer came, so it may have gone', new EmailResultUnknownError('timed out')],
-    ['the address takes no email', new EmailBouncedError('bounced: dana@lens.test')],
-  ])('never sent again when %s, and the log has no address', async (_why, problem) => {
-    const { service, sent } = database([studio()]);
+    ['no answer came, so it may have gone', new EmailResultUnknownError('timed out'), 'unknown'],
+    ['the address takes no email', new EmailBouncedError('bounced: dana@lens.test'), 'bounced'],
+  ])('never sent again when %s, and the log has no address', async (_why, problem, outcome) => {
+    const { service, sent, outcomes } = database([studio()]);
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     log.mockClear();
     const send = vi.fn(async () => undefined).mockRejectedValueOnce(problem);
     expect(await run(service, send)).toEqual({ sent: 0, failed: 1 });
     expect([...sent]).toEqual(['t-1:lead_forms']);
+    expect(outcomes).toEqual([`t-1:${outcome}`]);
     await run(service, send);
     expect(send).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(log.mock.calls)).not.toContain('dana@lens.test');

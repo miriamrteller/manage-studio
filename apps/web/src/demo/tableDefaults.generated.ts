@@ -79,6 +79,7 @@ export const TABLE_DEFAULTS: Readonly<Record<string, Readonly<Record<string, unk
   platform_setup_calls: {"current":true},
   platform_setup_offers: {"accepted_at":null,"answered_at":null,"charge_amount_agorot":null,"charge_error":null,"charge_status":"none","chosen_part":null,"email_sent_at":null,"expires_at":null,"first_payment_id":null,"managed_alone":null,"paid_at":null,"refund_agorot":null,"refund_attempts":0,"refund_error":null,"refund_status":"none","refunded_at":null,"takbull_order_ref":null},
   platform_setup_purchases: {"error_message":null,"live_price":false,"status":"pending","takbull_order_ref":null},
+  platform_studio_email_sends: {"outcome":"sending"},
   quote_lines: {"is_optional":false,"is_selected":true,"offering_id":null,"qty":1,"sort_order":0},
   quotes: {"accepted_at":null,"accepted_result":null,"account_id":null,"balance_max_installments":1,"balance_minor":0,"created_by":null,"currency":"ILS","decline_reason":null,"declined_at":null,"deposit_minor":0,"deposit_percent":30,"engagement_id":null,"lead_id":null,"notes":null,"optional_selected_minor":0,"required_minor":0,"send_contract_on_accept":false,"sent_at":null,"sent_via":null,"shoot_date":null,"status":"draft","title":null,"total_minor":0,"valid_until":null},
   receipt_copies_held: {"attempts":0},

@@ -100,10 +100,11 @@ export class EmailResultUnknownError extends Error {}
 /** The address takes no email: sending again won't help. */
 export class EmailBouncedError extends Error {}
 
-/** Asks the email provider to send; gives up after 20 seconds without an answer. */
+/** Asks the email provider to send. No answer in 20 seconds, or an error on its side, says nothing. */
 async function askProvider(url: string, apiKey: string, body: unknown): Promise<Response> {
+  let response: Response;
   try {
-    return await fetch(url, {
+    response = await fetch(url, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -112,6 +113,8 @@ async function askProvider(url: string, apiKey: string, body: unknown): Promise<
   } catch (err) {
     throw new EmailResultUnknownError(`Email provider gave no answer: ${err instanceof Error ? err.message : String(err)}`);
   }
+  if (response.status >= 500) throw new EmailResultUnknownError(`Email provider error: HTTP ${response.status}`);
+  return response;
 }
 
 async function sendViaResend(

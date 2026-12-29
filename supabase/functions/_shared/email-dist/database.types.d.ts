@@ -5962,16 +5962,19 @@ export type Database = {
             };
             platform_studio_email_sends: {
                 Row: {
+                    outcome: string;
                     sent_at: string;
                     tenant_id: string;
                     tip: string;
                 };
                 Insert: {
+                    outcome?: string;
                     sent_at?: string;
                     tenant_id: string;
                     tip: string;
                 };
                 Update: {
+                    outcome?: string;
                     sent_at?: string;
                     tenant_id?: string;
                     tip?: string;
@@ -9803,9 +9806,9 @@ export type Database = {
             };
             find_lead_by_phone: {
                 Args: {
+                    p_name: string;
                     p_phone: string;
                     p_tenant_id: string;
-                    p_without_email?: boolean;
                 };
                 Returns: string;
             };
@@ -12093,6 +12096,7 @@ export type Database = {
                     joined_at: string;
                     language: string;
                     name: string;
+                    not_delivered: Json;
                     sent: Json;
                     shared_lead: boolean;
                     subdomain: string;

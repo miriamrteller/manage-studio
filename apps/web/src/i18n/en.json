@@ -6595,6 +6595,8 @@
     "col_state": "Where it stands",
     "state": {
       "sent": "Sent {{day}}",
+      "bounced": "Not delivered: the address refused it, {{day}}",
+      "unsure": "Not sure it arrived, {{day}}",
       "off": "This email is off",
       "studio_off": "Studio switched tips off",
       "no_admin": "No admin email",

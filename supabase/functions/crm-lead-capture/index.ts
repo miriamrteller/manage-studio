@@ -358,8 +358,9 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
     }
 
     const email = nonEmpty(payload.email)?.toLowerCase() ?? null;
+    // The last 9 digits, as leads are matched (lead_phone_key): 050…, 972… and +972… count together.
     const phoneDigits = (payload.phone ?? "").replace(/\D/g, "");
-    const contactPoint = normaliseContactPoint(email ?? (phoneDigits ? `tel:${phoneDigits}` : `ip:${ip}`));
+    const contactPoint = normaliseContactPoint(email ?? (phoneDigits ? `tel:${phoneDigits.slice(-9)}` : `ip:${ip}`));
     const limit = await checkAndIncrementAttempt(service, leadTenant.id, contactPoint, "email");
     if (!limit.allowed) {
       return json({ error: "Too many requests. Please try again later." }, 429);
@@ -440,7 +441,8 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
       language: payload.lang ?? null,
     });
 
-    const optIns = payload.marketingConsent?.items ?? [];
+    // News by email needs an email they left themselves.
+    const optIns = (payload.marketingConsent?.items ?? []).filter((item) => email !== null || item.kind !== "marketing_email");
     if (optIns.length > 0 && result.leadId) {
       await recordLeadMarketingConsent(service, {
         tenantId: leadTenant.id,
