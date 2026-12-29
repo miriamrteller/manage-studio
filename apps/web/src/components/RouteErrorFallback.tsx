@@ -18,7 +18,7 @@ export function RouteErrorFallback() {
   const { canReport, openReportProblem } = useReportProblem();
 
   useEffect(() => {
-    // A page opened before a release asks for files that are gone: reload once for the new build.
+    // A page opened before a release asks for files that are gone: reload for the new build.
     if (reloadForStaleBuild(error)) return;
     console.error('Route error boundary caught:', error);
     // 404s and other router responses are expected; only real crashes are reported.
