@@ -126,5 +126,7 @@ export function importedPaymentRow(input: {
     created_by: input.actorUserId,
     approved_by: input.actorUserId,
     document_send_after_issue: input.sendAfterIssue ?? true,
+    // Made now, sent when the studio says: its own copy waits too.
+    document_copy_to_studio: input.sendAfterIssue ?? true,
   };
 }

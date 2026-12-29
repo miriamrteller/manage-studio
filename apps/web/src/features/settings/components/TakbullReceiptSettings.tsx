@@ -14,6 +14,8 @@ import {
 import { LIVE_LANGUAGES, parseLanguage } from '@shared/i18n/languages';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import queryClient from '@/lib/query-client';
 import { queryKeys } from '@/lib/queryKeys';
 import { loadTakbullReceiptSettings, saveTakbullReceiptSettings } from '@/services/takbullReceipts';
@@ -73,9 +75,12 @@ function ReceiptSettingsSection() {
     }
   }, [loaded.data, ours, form, language]);
 
+  const kept = useKeptTyping({ key: 'takbull-receipts', values: form, restore: setForm, ready: form !== null });
+
   const save = useMutation({
     mutationFn: saveTakbullReceiptSettings,
     onSuccess: async (_data, sent) => {
+      kept.done();
       setMessage({ kind: 'ok', text: k('saved') });
       setSavedCopy(sent.copyToStudio);
       await queryClient.invalidateQueries({ queryKey: queryKeys.takbullReceiptSettings() });
@@ -109,6 +114,7 @@ function ReceiptSettingsSection() {
 
   return (
     <section className="space-y-4 max-w-lg" aria-labelledby="takbull-receipts-title">
+      <KeptTyping kept={kept} />
       <div>
         <h2 id="takbull-receipts-title" className="text-lg font-semibold text-foreground">{k('title')}</h2>
         <p className="text-sm text-muted-foreground">{k('hint')}</p>

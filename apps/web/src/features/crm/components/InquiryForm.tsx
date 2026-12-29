@@ -1,13 +1,15 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLeadFormInvite } from '../hooks/useLeadFormInvite';
 import { useTranslation } from 'react-i18next';
 import { ConsentCheckboxes } from '@/components/legal/ConsentCheckboxes';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { PoweredByOpalSwift } from '@/components/PoweredByOpalSwift';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
 import { CONSENT_WORDING_VERSION, MARKETING_KINDS, consentWording, type ConsentState } from '@/legal/consents';
@@ -101,7 +103,7 @@ export function InquiryForm({
   }, [status, embedded]);
   // Time trap: when the form first showed (the server ignores enquiries sent within seconds).
   const [shownAt] = useState(() => Date.now());
-  const { questions, config = EMPTY_LEAD_FORM } = useLeadFormQuestions(namedForm?.question_keys ?? null);
+  const { questions, config = EMPTY_LEAD_FORM, loading: questionsLoading } = useLeadFormQuestions(namedForm?.question_keys ?? null);
   // The studio's own words where it changed them (Lead forms > Edit form), else ours.
   const words = (key: FormTextKey, fallback: string) => formText(config, key, lang) ?? fallback;
   const phoneSetting = builtinSetting(config, 'phone');
@@ -113,7 +115,9 @@ export function InquiryForm({
   // A link can choose answers for the form: /f/trial?c_cls=2 starts with the third class
   // chosen (owner, 29 Nov 2026: each class on the studio's website books its own trial).
   // Select questions only, a real answer only, and never over what the person picked.
+  const [linkRead, setLinkRead] = useState(false);
   useEffect(() => {
+    if (tenant && !questionsLoading) setLinkRead(true);
     const fromLink = answersFromLink(questions, searchParams);
     if (Object.keys(fromLink).length === 0) return;
     setAnswers((current) => {
@@ -124,10 +128,42 @@ export function InquiryForm({
       }
       return next;
     });
-  }, [questions, searchParams]);
+  }, [questions, searchParams, tenant, questionsLoading]);
   const [invalid, setInvalid] = useState<string[]>([]);
   // "Yes" to a trial question: sign the studio's form next, which books the free trial.
   const [trial, setTrial] = useState<{ token: string | null; booked: boolean } | null>(null);
+
+  // Contact details OpalSwift filled in itself are not typing.
+  const filledIn = {
+    name: known.name || invite.prefill?.name || '',
+    email: known.email || invite.prefill?.email || '',
+    phone: known.phone,
+  };
+  // Written answers can be about health, so only the answers picked from a list are kept.
+  const listQuestions = questions.filter((q) => q.type === 'select' || q.type === 'multi_select').map((q) => q.key);
+  /** Typed on an earlier visit: sending it straight away is not a robot being fast. */
+  const putBack = useRef(false);
+  const kept = useKeptTyping<Record<string, unknown>>({
+    key: `enquiry:${namedForm?.slug ?? ''}`,
+    values: {
+      name: name === filledIn.name ? '' : name,
+      email: email === filledIn.email ? '' : email,
+      phone: phone === filledIn.phone ? '' : phone,
+      message,
+      ...Object.fromEntries(listQuestions.map((key) => [`answer:${key}`, answers[key]])),
+    },
+    restore: (v) => {
+      putBack.current = true;
+      setName(String(v.name || filledIn.name));
+      setEmail(String(v.email || filledIn.email));
+      setPhone(String(v.phone || filledIn.phone));
+      setMessage(String(v.message ?? ''));
+      setAnswers((current) => ({ ...current, ...Object.fromEntries(listQuestions.map((key) => [key, v[`answer:${key}`]])) }));
+    },
+    // The studio's questions and the answers named in the link come first.
+    ready: linkRead,
+    thisVisitOnly: true,
+  });
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -166,7 +202,7 @@ export function InquiryForm({
           packageId: aboutPackage?.id ?? null,
           invite: invite.token,
           website: honeypot || null,
-          elapsedMs: Date.now() - shownAt,
+          elapsedMs: putBack.current ? null : Date.now() - shownAt,
           marketingConsent: marketingPayload(marketing, lang, tenant?.name),
           lang,
         },
@@ -185,6 +221,7 @@ export function InquiryForm({
         );
         return;
       }
+      kept.done();
       setTrial(readTrial(data));
       setStatus('sent');
     } catch {
@@ -244,6 +281,7 @@ export function InquiryForm({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4" aria-label={t('pages.crm.inquire.title')}>
+        <KeptTyping kept={kept} />
         {orderedFields(config, [...questions.filter((q) => q.trial), ...questions.filter((q) => !q.trial)].map((q) => q.key)).map(
           (key) => {
             if (key === 'name') {

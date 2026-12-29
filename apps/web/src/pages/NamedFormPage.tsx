@@ -47,7 +47,8 @@ export default function NamedFormPage({ embedded = false }: { embedded?: boolean
     );
   }
   const form = query.data;
-  if (query.isError || !form) return notice(t('pages.crm.named_form.not_found_title'), t('pages.crm.named_form.not_found'));
+  // Not on isError alone: a failed refresh in the background must not take away a form being filled in.
+  if (!form) return notice(t('pages.crm.named_form.not_found_title'), t('pages.crm.named_form.not_found'));
   if (form.status === 'closed') return notice(t('pages.crm.named_form.closed_title'), t('pages.crm.named_form.closed'));
   return <InquiryForm embedded={embedded} namedForm={form} />;
 }

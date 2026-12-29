@@ -1,10 +1,12 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import {
   DEFAULT_CLASS_DISCOUNTS,
   formToRow,
@@ -65,15 +67,32 @@ export function ClassDiscountSettings() {
     }
   }, [settings.isSuccess, settings.data, loaded]);
 
+  const kept = useKeptTyping({
+    key: 'class-discounts',
+    // The switches save on their own (setEnabled), so they are never "not saved yet".
+    values: { ...form, sibling_enabled: false, extra_class_enabled: false, early_bird_enabled: false },
+    restore: (v) =>
+      setForm((f) => ({
+        ...v,
+        sibling_enabled: f.sibling_enabled,
+        extra_class_enabled: f.extra_class_enabled,
+        early_bird_enabled: f.early_bird_enabled,
+      })),
+    ready: loaded,
+  });
+
   const save = useMutation({
     mutationFn: upsertRow,
     onSuccess: async () => {
+      kept.done();
       setSaved(true);
       await queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
     },
   });
 
   const savedUndo = useSavedUndo();
+  const latest = useRef(settings.data);
+  latest.current = settings.data;
   const switchSave = useMutation({
     mutationFn: upsertRow,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [QUERY_KEY] }),
@@ -84,15 +103,16 @@ export function ClassDiscountSettings() {
    * typed wait for Save as before. Undo puts the switch back.
    */
   const setEnabled = (key: 'sibling_enabled' | 'extra_class_enabled' | 'early_bird_enabled', on: boolean) => {
-    const base: ClassDiscountRow = settings.data ?? DEFAULT_CLASS_DISCOUNTS;
+    // Read when it is saved, so Undo keeps amounts saved in the meantime.
+    const base = (): ClassDiscountRow => latest.current ?? DEFAULT_CLASS_DISCOUNTS;
     setForm((f) => ({ ...f, [key]: on }));
     switchSave.mutate(
-      { ...base, [key]: on },
+      { ...base(), [key]: on },
       {
         onSuccess: () =>
           savedUndo.show(async () => {
             setForm((f) => ({ ...f, [key]: !on }));
-            await switchSave.mutateAsync({ ...base, [key]: !on });
+            await switchSave.mutateAsync({ ...base(), [key]: !on });
           }),
         onError: () => setForm((f) => ({ ...f, [key]: !on })),
       },
@@ -192,6 +212,7 @@ export function ClassDiscountSettings() {
 
   return (
     <section className="space-y-5" aria-labelledby={`${id}-title`}>
+      <KeptTyping kept={kept} />
       <div className="space-y-1">
         <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">
           {t(classes ? 'settings.class_discounts.title' : 'settings.class_discounts.general_title')}

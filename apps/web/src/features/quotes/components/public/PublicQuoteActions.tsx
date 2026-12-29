@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router-dom';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 
 interface PublicQuoteActionsProps {
   busy: boolean;
@@ -14,10 +17,19 @@ export function PublicQuoteActions({ busy, withDeposit = false, onAccept, onDecl
   const { t } = useTranslation();
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState('');
+  const { token } = useParams();
+  const kept = useKeptTyping({
+    // The start of the link's code tells quotes apart; the whole code opens the quote, so it isn't stored.
+    key: token ? `quote-decline:${token.slice(0, 12)}` : null,
+    values: { reason },
+    restore: (v) => setReason(v.reason),
+    thisVisitOnly: true,
+  });
 
   if (declining) {
     return (
       <div className="space-y-3">
+        <KeptTyping kept={kept} />
         <label htmlFor="decline-reason" className="block text-sm font-medium">
           {t('pages.public_quote.decline_reason')}
         </label>

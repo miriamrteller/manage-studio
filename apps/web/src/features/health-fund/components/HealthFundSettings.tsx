@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { HEALTH_FUND_APPS, HEALTH_FUND_APP_INFO, HEALTH_FUND_MIN_AGE, type HealthFundApp } from '@shared/healthFundApps';
@@ -20,16 +20,13 @@ export function HealthFundSettings() {
   const tenant = useTenant();
   const id = useId();
   const settings = useHealthFundSettings();
-  const [apps, setApps] = useState<HealthFundApp[]>([]);
-  const [rates, setRates] = useState<Partial<Record<HealthFundApp, string>>>({});
-
-  useEffect(() => {
-    if (!settings.data) return;
-    setApps(settings.data.apps);
-    setRates(
-      Object.fromEntries(HEALTH_FUND_APPS.map((a) => [a, amountInputFromMinor(settings.data!.rates[a])])),
-    );
-  }, [settings.data]);
+  // The apps ticked and what each pays: as saved, until they are changed here.
+  const [edited, setEdited] = useState<{ apps?: HealthFundApp[]; rates?: Partial<Record<HealthFundApp, string>> }>({});
+  const apps = edited.apps ?? settings.data?.apps ?? [];
+  const rates: Partial<Record<HealthFundApp, string>> = {
+    ...Object.fromEntries(HEALTH_FUND_APPS.map((a) => [a, amountInputFromMinor(settings.data?.rates[a])])),
+    ...edited.rates,
+  };
 
   const save = useMutation({
     mutationFn: (values: Settings) => saveHealthFundSettings(tenant!.id, values),
@@ -52,7 +49,7 @@ export function HealthFundSettings() {
   };
   const ratesValid = parsedRates() !== null;
   const toggleApp = (app: HealthFundApp, checked: boolean) =>
-    setApps((cur) => (checked ? [...cur.filter((a) => a !== app), app] : cur.filter((a) => a !== app)));
+    setEdited((e) => ({ ...e, apps: checked ? [...apps.filter((a) => a !== app), app] : apps.filter((a) => a !== app) }));
 
   return (
     <div className="space-y-8">
@@ -113,7 +110,7 @@ export function HealthFundSettings() {
                         step="0.01"
                         className="max-w-32"
                         value={rates[app] ?? ''}
-                        onChange={(e) => setRates((cur) => ({ ...cur, [app]: e.target.value }))}
+                        onChange={(e) => setEdited((x) => ({ ...x, rates: { ...x.rates, [app]: e.target.value } }))}
                       />
                     </div>
                   )}
@@ -129,7 +126,7 @@ export function HealthFundSettings() {
             isLoading={save.isPending}
             onClick={() => {
               const r = parsedRates();
-              if (r) save.mutate({ enabled: true, apps, rates: r });
+              if (r) save.mutate({ enabled: true, apps, rates: r }, { onSuccess: () => setEdited({}) });
             }}
           >
             {t('health_fund.settings.save')}

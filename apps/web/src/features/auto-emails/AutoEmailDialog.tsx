@@ -20,9 +20,11 @@ import {
   type AutoEmailWords,
 } from '@shared/index';
 import { directionOf, languageOf, otherLanguage, type Language } from '@shared/i18n/languages';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/form';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { translateWords } from '@/features/email-texts/emailTextService';
 import {
   eventKey,
@@ -106,6 +108,21 @@ export function AutoEmailDialog({
   const [status, setStatus] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  // Each box keeps, with its words, whether its other language is still to be written.
+  const { words, ...choices } = draft;
+  const boxOf = (slot: AutoEmailSlot) => ({ ...words[slot], stale: stale[slot], own: ownOther[slot] });
+  const kept = useKeptTyping({
+    key: open ? `auto-email:${rule?.id ?? 'new'}` : null,
+    values: { starterId, ...choices, subject: boxOf('subject'), message: boxOf('message'), signoff: boxOf('signoff') },
+    restore: ({ starterId: starter, subject, message, signoff, ...typed }) => {
+      const wordsOf = ({ en, he }: typeof subject) => ({ en, he });
+      setStarterId(starter);
+      setStale({ subject: subject.stale, message: message.stale, signoff: signoff.stale });
+      setOwnOther({ subject: subject.own, message: message.own, signoff: signoff.own });
+      setDraft({ ...typed, words: { subject: wordsOf(subject), message: wordsOf(message), signoff: wordsOf(signoff) } });
+    },
+  });
 
   const langName = (l: Language) => t(`email_texts.lang_${l}`);
   const update = (patch: Partial<AutoEmailDraft>) => {
@@ -201,6 +218,7 @@ export function AutoEmailDialog({
     try {
       await save.mutateAsync({ id: rule?.id ?? null, draft: { ...draft, name, words } });
       setSaving(false);
+      kept.done();
       onClose();
     } catch {
       setSaving(false);
@@ -217,6 +235,7 @@ export function AutoEmailDialog({
   return (
     <Modal isOpen={open} onClose={onClose} title={t(rule ? 'auto_emails.edit_title' : 'auto_emails.add_title')} size="xl">
       <div className="space-y-5">
+        <KeptTyping kept={kept} />
         {!rule && (
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">{t('auto_emails.start_from')}</legend>

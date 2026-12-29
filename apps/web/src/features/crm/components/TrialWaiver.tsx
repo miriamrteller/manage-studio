@@ -20,16 +20,17 @@ type State =
   | { kind: 'loading' }
   | { kind: 'details' }
   | { kind: 'starting' }
-  | {
-    kind: 'sign';
-    personId: string;
-    isMinor: boolean;
-    template: WaiverSigningConsentTemplate;
-    signerPrefill?: { fullName: string | null; phone: string | null; address: string | null };
-  }
+  | { kind: 'sign' }
   | { kind: 'booked' }
   | { kind: 'expired' }
   | { kind: 'error' };
+
+interface Signing {
+  personId: string;
+  isMinor: boolean;
+  template: WaiverSigningConsentTemplate;
+  signerPrefill?: { fullName: string | null; phone: string | null; address: string | null };
+}
 
 async function callTrialFunction(token: string, body: Record<string, unknown>) {
   const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/lead-trial-waiver`, {
@@ -56,6 +57,9 @@ export function TrialWaiver({ token }: { token: string }) {
   const [dob, setDob] = useState('');
   const [senderName, setSenderName] = useState('');
   const [invalid, setInvalid] = useState<string[]>([]);
+  /** The signing form stays, out of sight, when they go back a step: what they typed is still there. */
+  const [signing, setSigning] = useState<Signing | null>(null);
+  const [startFailed, setStartFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,6 +101,12 @@ export function TrialWaiver({ token }: { token: string }) {
   const start = async (event: FormEvent) => {
     event.preventDefault();
     setState({ kind: 'starting' });
+    setStartFailed(false);
+    // Nothing typed is taken away because the connection or the server failed: they press again.
+    const failed = () => {
+      setStartFailed(true);
+      setState({ kind: 'details' });
+    };
     try {
       const { ok, status, data } = await callTrialFunction(token, {
         action: 'start',
@@ -112,18 +122,18 @@ export function TrialWaiver({ token }: { token: string }) {
           setState({ kind: 'details' });
           return;
         }
-        setState({ kind: status === 401 ? 'expired' : 'error' });
+        if (status === 401) setState({ kind: 'expired' });
+        else failed();
         return;
       }
       const template = WaiverSigningConsentTemplateSchema.safeParse(data.template);
       if (!template.success || typeof data.personId !== 'string') {
-        setState({ kind: 'error' });
+        failed();
         return;
       }
       const prefill = (data.signerPrefill ?? null) as Record<string, unknown> | null;
       setInvalid([]);
-      setState({
-        kind: 'sign',
+      setSigning({
         personId: data.personId,
         isMinor: data.isMinor === true,
         template: template.data,
@@ -136,8 +146,9 @@ export function TrialWaiver({ token }: { token: string }) {
           }
           : undefined,
       });
+      setState({ kind: 'sign' });
     } catch {
-      setState({ kind: 'error' });
+      failed();
     }
   };
 
@@ -160,31 +171,32 @@ export function TrialWaiver({ token }: { token: string }) {
     return <p className="alert-error" role="alert">{t('pages.crm.trial.error')}</p>;
   }
 
-  if (state.kind === 'sign') {
-    return (
-      <div className="space-y-3">
-        <h2 className="text-xl font-semibold">{t('pages.crm.trial.sign_title')}</h2>
-        <WaiverStep
-          personId={state.personId}
-          template={state.template}
-          offeringId=""
-          waiverToken={token}
-          isMinorStudent={state.isMinor}
-          studentName={name.trim()}
-          studentDateOfBirth={dob}
-          guestSignerPrefill={state.signerPrefill}
-          onComplete={() => setState({ kind: 'booked' })}
-          onPrevious={() => setState({ kind: 'details' })}
-          canGoBack
-        />
-      </div>
-    );
-  }
+  const sign = signing && (
+    <div className="space-y-3" hidden={state.kind !== 'sign'}>
+      <h2 className="text-xl font-semibold">{t('pages.crm.trial.sign_title')}</h2>
+      <WaiverStep
+        key={`${signing.personId}-${signing.isMinor}`}
+        personId={signing.personId}
+        template={signing.template}
+        offeringId=""
+        waiverToken={token}
+        isMinorStudent={signing.isMinor}
+        studentName={name.trim()}
+        studentDateOfBirth={dob}
+        guestSignerPrefill={signing.signerPrefill}
+        onComplete={() => setState({ kind: 'booked' })}
+        onPrevious={() => setState({ kind: 'details' })}
+        canGoBack
+      />
+    </div>
+  );
 
   const nameInvalid = invalid.includes('name');
   const dobInvalid = invalid.includes('date_of_birth');
   return (
-    <form onSubmit={start} className="space-y-4 text-start" aria-labelledby={`${id}-title`}>
+    <>
+    {sign}
+    <form onSubmit={start} className="space-y-4 text-start" aria-labelledby={`${id}-title`} hidden={state.kind === 'sign'}>
       <div className="space-y-1">
         <h2 id={`${id}-title`} className="text-xl font-semibold">
           {t('pages.crm.trial.title')}
@@ -244,9 +256,11 @@ export function TrialWaiver({ token }: { token: string }) {
           </p>
         )}
       </div>
+      {startFailed && <p className="alert-error" role="alert">{t('pages.crm.trial.start_failed')}</p>}
       <Button type="submit" variant="primary" disabled={state.kind === 'starting'}>
         {state.kind === 'starting' ? t('common.loading') : t('pages.crm.trial.continue')}
       </Button>
     </form>
+    </>
   );
 }

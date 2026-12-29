@@ -1,9 +1,11 @@
 import { useId, useState, type FormEvent } from 'react';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { supabase } from '@/lib/supabase';
 import { languageOf, type Language } from '@shared/i18n/languages';
 
@@ -87,6 +89,15 @@ export function SendFormSection({
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const H = `h${headingLevel}` as 'h3' | 'h4';
   const wa = whatsappNumber(phone, country);
+  const kept = useKeptTyping({
+    key: `send-form:${formSlug ?? ''}`,
+    values: { name, email, phone },
+    restore: (v) => {
+      setName(v.name);
+      setEmail(v.email);
+      setPhone(v.phone);
+    },
+  });
   // The studio's own words in the form email (owner, 17 Dec 2026).
   const words = useReleasedEditableEmail('form_link');
 
@@ -102,6 +113,7 @@ export function SendFormSection({
     const outcome = await sendLink('form', email.trim(), name.trim() || null, lang, formSlug);
     setSending(false);
     if (outcome === 'ok') {
+      kept.done();
       setResult({ ok: true, text: t('pages.crm.get_leads.send_done', { email: email.trim() }) });
       setName('');
       setEmail('');
@@ -115,10 +127,12 @@ export function SendFormSection({
     const greeting = name.trim() ? `${t('pages.crm.get_leads.hello', { name: name.trim() })} ` : '';
     const text = `${greeting}${shareMessage} ${formLinkForWhatsApp}`;
     window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    kept.done();
   };
 
   return (
     <form onSubmit={submit} className="card p-4 space-y-3" aria-labelledby={`${id}-title`}>
+      <KeptTyping kept={kept} />
       <div className="flex flex-wrap items-center gap-1">
         <H id={`${id}-title`} className="font-semibold">
           {t('pages.crm.get_leads.send_title')}
@@ -188,6 +202,7 @@ export function EmailInstructionsForm() {
   const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const kept = useKeptTyping({ key: 'email-instructions', values: { email }, restore: (v) => setEmail(v.email) });
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -201,11 +216,15 @@ export function EmailInstructionsForm() {
         ? { ok: true, text: t('pages.crm.get_leads.send_done', { email: email.trim() }) }
         : { ok: false, text: t(errorKey(outcome)) },
     );
-    if (outcome === 'ok') setEmail('');
+    if (outcome === 'ok') {
+      kept.done();
+      setEmail('');
+    }
   };
 
   return (
     <form onSubmit={submit} className="space-y-2">
+      <KeptTyping kept={kept} />
       <label htmlFor={`${id}-email`} className="block text-sm font-medium">
         {t('pages.crm.get_leads.instructions_title')}
       </label>

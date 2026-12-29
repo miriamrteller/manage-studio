@@ -31,6 +31,8 @@ import {
 import { localeFor } from '@shared/format';
 import { MAX_OWNER_NOTE_CHARS } from '@shared/ideas';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 
 const KIND_ICONS: Record<FeedbackKind, LucideIcon> = { bug: Bug, idea: Lightbulb, help: LifeBuoy };
 
@@ -279,13 +281,10 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
  */
 function HelpAnswerPanel({ item }: { item: FeedbackItem }) {
   const { t } = useTranslation();
-  const editId = useId();
   const sendNoteId = useId();
-  const save = useSaveHelpAnswer();
   const send = useSendHelpAnswer();
   const close = useSetFeedbackStatus();
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(item.help_answer ?? '');
   const question = helpQuestionText(item.message).trim();
   const mailto = item.sender_email
     ? `mailto:${item.sender_email}?subject=${encodeURIComponent(t('platform_feedback.help.reply_subject'))}&body=${encodeURIComponent(
@@ -296,32 +295,7 @@ function HelpAnswerPanel({ item }: { item: FeedbackItem }) {
   return (
     <div className="mt-3 space-y-3">
       {editing ? (
-        <div className="space-y-2">
-          <label htmlFor={editId} className="text-sm font-medium">
-            {t('platform_feedback.help.answer')}
-          </label>
-          <Textarea
-            id={editId}
-            dir="auto"
-            rows={6}
-            maxLength={MAX_HELP_ANSWER_CHARS}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              disabled={save.isPending || !draft.trim()}
-              onClick={() => save.mutate({ id: item.id, answer: draft.trim() }, { onSuccess: () => setEditing(false) })}
-            >
-              {t('platform_feedback.help.save')}
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => (setDraft(item.help_answer ?? ''), setEditing(false))}>
-              {t('common.cancel')}
-            </Button>
-          </div>
-        </div>
+        <HelpAnswerEditor item={item} onClose={() => setEditing(false)} />
       ) : (
         <p className="whitespace-pre-wrap break-words rounded-md bg-muted p-3" dir="auto">
           {item.help_answer}
@@ -369,8 +343,61 @@ function HelpAnswerPanel({ item }: { item: FeedbackItem }) {
         {t(HELP_ANSWER_SENDING ? 'platform_feedback.help.send_note' : 'platform_feedback.help.send_off')}
       </p>
       <p role="alert" className="text-sm text-red-700">
-        {save.isError || send.isError || close.isError ? t('platform_feedback.decide_failed') : ''}
+        {send.isError || close.isError ? t('platform_feedback.decide_failed') : ''}
       </p>
+    </div>
+  );
+}
+
+/** The answer being edited. Mounted by "Edit answer", so it opens with the saved answer (or what was typed and never saved). */
+function HelpAnswerEditor({ item, onClose }: { item: FeedbackItem; onClose: () => void }) {
+  const { t } = useTranslation();
+  const editId = useId();
+  const save = useSaveHelpAnswer();
+  const [draft, setDraft] = useState(item.help_answer ?? '');
+  const kept = useKeptTyping({ key: `help-answer:${item.id}`, values: { draft }, restore: (v) => setDraft(v.draft) });
+  return (
+    <div className="space-y-2">
+      <KeptTyping kept={kept} />
+      <label htmlFor={editId} className="text-sm font-medium">
+        {t('platform_feedback.help.answer')}
+      </label>
+      <Textarea
+        id={editId}
+        dir="auto"
+        rows={6}
+        maxLength={MAX_HELP_ANSWER_CHARS}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          size="sm"
+          disabled={save.isPending || !draft.trim()}
+          onClick={() =>
+            save.mutate(
+              { id: item.id, answer: draft.trim() },
+              {
+                onSuccess: () => {
+                  kept.done();
+                  onClose();
+                },
+              },
+            )
+          }
+        >
+          {t('platform_feedback.help.save')}
+        </Button>
+        <Button type="button" size="sm" variant="outline" onClick={onClose}>
+          {t('common.cancel')}
+        </Button>
+      </div>
+      {save.isError && (
+        <p role="alert" className="text-sm text-red-700">
+          {t('platform_feedback.decide_failed')}
+        </p>
+      )}
     </div>
   );
 }
@@ -397,6 +424,11 @@ function IdeaPlanPanel({ item }: { item: FeedbackItem }) {
   // Prefilled with the plan's kind one-liner; she can change or clear it.
   const [note, setNote] = useState(plan?.decline_line ?? '');
   const final = item.idea_stage === 'with_owner';
+  const kept = useKeptTyping({
+    key: final && declining ? `idea-not-doing:${item.id}` : null,
+    values: { note },
+    restore: (v) => setNote(v.note),
+  });
   // Before the studio's version is final only the stage shows (owner, 21 Dec 2026).
   if (item.idea_stage === 'drafting' || item.idea_stage === 'with_studio') return null;
 
@@ -489,9 +521,10 @@ function IdeaPlanPanel({ item }: { item: FeedbackItem }) {
           className="space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
-            decide.mutate({ id: item.id, decision: 'not_doing', note });
+            decide.mutate({ id: item.id, decision: 'not_doing', note }, { onSuccess: kept.done });
           }}
         >
+          <KeptTyping kept={kept} />
           <label htmlFor={`${ids}-note`} className="text-sm font-medium">
             {t('platform_feedback.note_label')}
           </label>

@@ -31,6 +31,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { readTenantSetting, saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useLanguagesLoaded } from '@/i18n/useLanguagesLoaded';
 import queryClient from '@/lib/query-client';
 import { friendlyError } from '@/lib/userError';
@@ -138,6 +140,8 @@ export function LeadFormSettings({
   const [optionText, setOptionText] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  /** The saved form and both languages' wording are in the boxes. */
+  const [filled, setFilled] = useState(false);
 
   useEffect(() => {
     if (!saved.data) return;
@@ -161,13 +165,28 @@ export function LeadFormSettings({
         Bilingual
       >,
     );
-  }, [saved.data, defaults]);
+    if (bothLoaded) setFilled(true);
+  }, [saved.data, defaults, bothLoaded]);
+
+  const kept = useKeptTyping({
+    key: 'lead-form',
+    values: { config, order, optionText, ...texts },
+    restore: ({ config: c, order: o, optionText: options, ...words }) => {
+      setConfig(c);
+      setOptionText(options);
+      setTexts(words);
+      // Every question has its line in the list, also if the saved order changed since.
+      setOrder(orderedFields({ order: o }, [...presetKeysFor(c, kind), ...c.custom.map((q) => `c_${q.id}`)]));
+    },
+    ready: filled,
+  });
 
   const save = useMutation({
     mutationFn: async (next: LeadFormConfig) => {
       await saveTenantSettings(tenant!.id, { lead_form: next });
     },
     onSuccess: async () => {
+      kept.done();
       setMessage(t('settings.lead_form.saved'));
       await queryClient.invalidateQueries({ queryKey: queryKeys.leadFormConfig() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.leadFormQuestions() });
@@ -611,6 +630,7 @@ export function LeadFormSettings({
 
   return (
     <section className="space-y-5" aria-labelledby={`${id}-title`}>
+      <KeptTyping kept={kept} />
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-1">
           <Heading id={`${id}-title`} className={headingLevel === 1 ? 'text-3xl font-bold' : 'text-lg font-semibold text-foreground'}>

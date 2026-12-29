@@ -7,6 +7,8 @@ import { LegalFooterLinks } from '@/components/LegalFooterLinks';
 import { OpalSwiftShell } from '@/components/OpalSwiftShell';
 import { useAuthSession } from '@/hooks/useAuth';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { tenantOrigin } from '@/lib/tenantUrl';
 import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
 import {
@@ -132,6 +134,17 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
   const [resent, setResent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const kept = useKeptTyping({
+    key: 'create-studio-start',
+    values: { firstName, lastName, email },
+    restore: (v) => {
+      setFirstName(v.firstName);
+      setLastName(v.lastName);
+      setEmail(v.email);
+    },
+    thisVisitOnly: true,
+  });
+
   const canSend = firstName.trim() !== '' && EMAIL_RE.test(email.trim()) && checkDone;
 
   // Plain-words reason the button is greyed out.
@@ -154,6 +167,7 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
     setError(null);
     try {
       await sendSelfServeConfirmation({ email, firstName, lastName, language, captchaToken, checkUnavailable });
+      kept.done();
       setSentTo(email.trim().toLowerCase());
       setResent(false);
       // A security-check token works once; a Resend needs a fresh one.
@@ -208,6 +222,7 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
 
   return (
     <form onSubmit={(e) => void onSubmit(e)} className="space-y-4 text-start" noValidate>
+      <KeptTyping kept={kept} />
       <h1 className="text-center text-3xl font-bold">{t('self_serve.start_title')}</h1>
       <p className="text-center text-gray-700"><TrialPriceNote /></p>
       {linkFailed && (
