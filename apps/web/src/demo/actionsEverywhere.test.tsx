@@ -149,7 +149,7 @@ describe.each(['en', 'he'] as const)('actions where people look for them, in %s'
     const before = paid.map((p) => ({ ...p }));
     // Money recorded by hand: one with its receipt, one still without.
     Object.assign(paid[0], { provider: 'manual' });
-    Object.assign(paid[1], { provider: 'manual', external_document_id: null, external_document_number: null, external_document_url: null });
+    Object.assign(paid[1], { provider: 'manual', payment_method: 'cash', external_document_id: null, external_document_number: null, external_document_url: null });
     try {
       renderInApp(<ReceiptsList source="here" onSource={() => {}} />);
       for (const p of paid) {
