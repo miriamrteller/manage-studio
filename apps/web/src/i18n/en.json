@@ -4530,21 +4530,27 @@
       "comment": "What the comment says",
       "comment_hint": "Each receipt’s comment starts with these details. A detail a payment doesn’t have is left out.",
       "parts": {
-        "title": "Title (the quote’s title, or the package)",
+        "title": "Title (what it was for, such as the package)",
         "payment_name": "Payment name (Deposit, Balance)",
-        "shoot_date": "Date of the shoot or booking",
+        "shoot_date": "The day it is booked for",
         "location": "Location",
         "quote_notes": "Notes for the client (from the quote)",
         "paid_on": "Day the money came in"
       },
       "example": "For example:",
       "example_blank": "(empty: the receipt line says “Payment”)",
-      "comment_never": "Your own project notes are never put on a receipt.",
+      "comment_never": "Your own notes are never put on a receipt.",
       "client_choice": "Receipt emails for this client",
       "client_settings": "As in Receipt settings",
       "client_always": "Always email them",
       "client_never": "Don’t email them by itself",
-      "open": "Open Receipt settings"
+      "open": "Open Receipt settings",
+      "example_details": {
+        "title": "Family Session",
+        "label": "Deposit",
+        "location": "Tel Aviv",
+        "quote_notes": "Includes 30 edited photos"
+      }
     }
   },
   "enrolment": {
@@ -8006,7 +8012,7 @@
       },
       "receipt_settings": {
         "title": "Receipt settings, in Finance",
-        "body": "Choose when receipts are made, who is emailed them, and what their comment says. Make receipt now opens a short panel to check it first, for one payment or many.",
+        "body": "Choose when receipts are made, who is emailed them and what their comment says. Make receipt now opens a short panel to check it first.",
         "action": "Open Finance › Receipt settings"
       }
     }

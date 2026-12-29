@@ -72,3 +72,29 @@ export async function saveClientReceiptEmail(tenantId: string, personId: string,
 export function emailsClient(settings: Pick<ReceiptSettings, 'emailClient'> | undefined, own: ClientReceiptEmail | undefined): boolean {
   return own ?? settings?.emailClient ?? true;
 }
+
+/** One client's own choice. */
+export async function loadClientReceiptEmail(tenantId: string, personId: string): Promise<ClientReceiptEmail> {
+  const { data, error } = await supabase.from('people').select('receipt_email_client').eq('tenant_id', tenantId).eq('id', personId).maybeSingle();
+  if (error) throw error;
+  return (data as { receipt_email_client?: boolean | null } | null)?.receipt_email_client ?? null;
+}
+
+export interface ClientWithOwnChoice {
+  id: string;
+  name: string | null;
+  receipt_email_client: boolean;
+}
+
+/** The studio's clients with their own choice, by name. */
+export async function loadClientsWithOwnChoice(tenantId: string): Promise<ClientWithOwnChoice[]> {
+  const { data, error } = await supabase
+    .from('people')
+    .select('id, name, receipt_email_client')
+    .eq('tenant_id', tenantId)
+    .not('receipt_email_client', 'is', null)
+    .order('name')
+    .limit(200);
+  if (error) throw error;
+  return (data ?? []) as ClientWithOwnChoice[];
+}

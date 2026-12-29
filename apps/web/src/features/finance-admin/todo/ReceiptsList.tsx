@@ -8,6 +8,9 @@ import { currencyOf } from '@shared/currency';
 import { receiptBox } from '@shared/paymentReceipt';
 import { RECEIPT_COMMENT_MAX } from '@shared/receiptComment';
 import { Button } from '@/components/ui/button';
+import { KeptTyping } from '@/components/shared/KeptTyping';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { useTenant } from '@/hooks/useTenant';
 import { Badge } from '@/components/ui/badge';
 import { ShowMore } from '@/components/ui/show-more';
 import { queryKeys } from '@/lib/queryKeys';
@@ -387,11 +390,14 @@ export function ReceiptsList({
  */
 function MakeManyPanel({ count, busy, onMake, onCancel }: { count: number; busy: boolean; onMake: (comment?: string) => void; onCancel: () => void }) {
   const { t } = useTranslation();
+  const tenant = useTenant();
   const id = useId();
   const [comment, setComment] = useState('');
+  const kept = useKeptTyping({ key: tenant?.id ? `receipts-comment-for-all:${tenant.id}` : null, values: comment, restore: setComment });
   const typed = comment.replace(/\s+/g, ' ').trim();
   return (
     <div className="space-y-2 rounded border bg-gray-50 p-3 text-sm" role="group" aria-labelledby={id} data-testid="make-many-panel">
+      <KeptTyping kept={kept} />
       <label id={id} htmlFor={`${id}-comment`} className="font-medium">
         {t('finance.receipt_comment.for_all', { count })}
       </label>
@@ -408,7 +414,10 @@ function MakeManyPanel({ count, busy, onMake, onCancel }: { count: number; busy:
       />
       <p className="text-xs text-gray-600">{t('finance.receipt_comment.for_all_hint')}</p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="primary" size="sm" disabled={busy} isLoading={busy} onClick={() => onMake(typed || undefined)}>
+        <Button type="button" variant="primary" size="sm" disabled={busy} isLoading={busy} onClick={() => {
+            kept.done();
+            onMake(typed || undefined);
+          }}>
           {t('finance.import.receipts.make_confirm', { count })}
         </Button>
         <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onCancel}>

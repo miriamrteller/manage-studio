@@ -4,10 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSavedUndo } from '@/components/ui/saved-undo';
 import { useTenant } from '@/hooks/useTenant';
-import { supabase } from '@/lib/supabase';
 import { queryKeys } from '@/lib/queryKeys';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
-import { RECEIPT_SETTINGS_PATH, RECEIPT_SETTINGS_RELEASE, saveClientReceiptEmail, type ClientReceiptEmail } from './receiptSettings';
+import { RECEIPT_SETTINGS_PATH, RECEIPT_SETTINGS_RELEASE, loadClientReceiptEmail, saveClientReceiptEmail, type ClientReceiptEmail } from './receiptSettings';
 
 const CHOICES = [
   ['settings', null],
@@ -31,11 +30,7 @@ export function ClientReceiptEmailChoice({ personId, hidden = false }: { personI
   const query = useQuery({
     queryKey: key,
     enabled: released && !!tenant?.id,
-    queryFn: async (): Promise<ClientReceiptEmail> => {
-      const { data, error } = await supabase.from('people').select('receipt_email_client').eq('tenant_id', tenant!.id).eq('id', personId).maybeSingle();
-      if (error) throw error;
-      return (data as { receipt_email_client?: boolean | null } | null)?.receipt_email_client ?? null;
-    },
+    queryFn: () => loadClientReceiptEmail(tenant!.id, personId),
   });
   const put = async (choice: ClientReceiptEmail) => {
     await saveClientReceiptEmail(tenant!.id, personId, choice);

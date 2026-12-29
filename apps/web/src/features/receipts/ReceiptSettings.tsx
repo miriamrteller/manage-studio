@@ -7,16 +7,9 @@ import { languageOf } from '@shared/i18n/languages';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { useSavedUndo } from '@/components/ui/saved-undo';
 import { useTenant } from '@/hooks/useTenant';
-import { supabase } from '@/lib/supabase';
 import { queryKeys } from '@/lib/queryKeys';
 import { EmailMeEveryReceipt } from './EmailMeEveryReceipt';
-import { useReceiptSettings, useSaveReceiptSettings, type ReceiptSettings as Settings } from './receiptSettings';
-
-/** Made-up details for the example under the comment's ticks. */
-const EXAMPLE = {
-  en: { title: 'Family Session', label: 'Deposit', location: 'Tel Aviv', quoteNotes: 'Includes 30 edited photos' },
-  he: { title: 'צילומי משפחה', label: 'מקדמה', location: 'תל אביב', quoteNotes: 'כולל 30 תמונות ערוכות' },
-} as const;
+import { loadClientsWithOwnChoice, useReceiptSettings, useSaveReceiptSettings, type ReceiptSettings as Settings } from './receiptSettings';
 
 /**
  * Finance › Receipt settings (owner, 29 Dec 2026: "a receipt settings tab in finance, controls when
@@ -68,32 +61,41 @@ export function ReceiptSettings() {
               {t('finance.receipt_settings.when')}
             </legend>
             {([false, true] as const).map((now) => (
-              <label key={String(now)} className="flex items-start gap-2 text-sm">
-                <input
-                  type="radio"
-                  className="mt-1"
-                  name={`${whenId}-when`}
-                  checked={shown('makeNow') === now}
-                  onChange={() => set({ makeNow: now })}
-                />
-                <span>
-                  <span className="block">{t(now ? 'finance.receipt_later.now' : 'finance.receipt_later.later')}</span>
-                  <span className="block text-gray-600">{t(now ? 'finance.receipt_settings.now_hint' : 'finance.receipt_settings.later_hint')}</span>
-                </span>
-              </label>
+              <div key={String(now)} className="text-sm">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name={`${whenId}-when`}
+                    aria-describedby={`${whenId}-${String(now)}`}
+                    checked={shown('makeNow') === now}
+                    onChange={() => set({ makeNow: now })}
+                  />
+                  {t(now ? 'finance.receipt_later.now' : 'finance.receipt_later.later')}
+                </label>
+                <p id={`${whenId}-${String(now)}`} className="ms-6 text-gray-600">
+                  {t(now ? 'finance.receipt_settings.now_hint' : 'finance.receipt_settings.later_hint')}
+                </p>
+              </div>
             ))}
             <p className="text-xs text-gray-600">{t('finance.receipt_settings.when_each')}</p>
           </fieldset>
 
           <fieldset className="space-y-3 rounded border p-4" disabled={change.isPending}>
             <legend className="px-1 font-semibold">{t('finance.receipt_settings.who')}</legend>
-            <label className="flex items-start gap-2 text-sm">
-              <input type="checkbox" className="mt-1" checked={shown('emailClient') === true} onChange={(e) => set({ emailClient: e.target.checked })} />
-              <span>
-                <span className="block">{t('finance.receipt_settings.email_client')}</span>
-                <span className="block text-gray-600">{t('finance.receipt_settings.email_client_hint')}</span>
-              </span>
-            </label>
+            <div className="text-sm">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  aria-describedby={`${whenId}-client`}
+                  checked={shown('emailClient') === true}
+                  onChange={(e) => set({ emailClient: e.target.checked })}
+                />
+                {t('finance.receipt_settings.email_client')}
+              </label>
+              <p id={`${whenId}-client`} className="ms-6 text-gray-600">
+                {t('finance.receipt_settings.email_client_hint')}
+              </p>
+            </div>
             <OwnChoices />
             <EmailMeEveryReceipt />
           </fieldset>
@@ -122,9 +124,11 @@ export function ReceiptSettings() {
 function CommentParts({ parts, busy, onChange }: { parts: ReceiptCommentPart[]; busy: boolean; onChange: (parts: ReceiptCommentPart[]) => void }) {
   const { t } = useTranslation();
   const tenant = useTenant();
+  // In the language this studio's receipts are made in, with made-up details.
   const language = languageOf(tenant?.language_default, 'he');
+  const made = (key: string) => t(`finance.receipt_settings.example_details.${key}`, { lng: language });
   const example = receiptComment(
-    { ...EXAMPLE[language === 'he' ? 'he' : 'en'], shootDate: '2026-07-12', paidOn: '2026-07-03' },
+    { title: made('title'), label: made('label'), location: made('location'), quoteNotes: made('quote_notes'), shootDate: '2026-07-12', paidOn: '2026-07-03' },
     parts,
     language,
   );
@@ -161,17 +165,7 @@ function OwnChoices() {
   const query = useQuery({
     queryKey: queryKeys.receiptClientChoices(tenant?.id),
     enabled: !!tenant?.id,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('people')
-        .select('id, name, receipt_email_client')
-        .eq('tenant_id', tenant!.id)
-        .not('receipt_email_client', 'is', null)
-        .order('name')
-        .limit(200);
-      if (error) throw error;
-      return (data ?? []) as Array<{ id: string; name: string | null; receipt_email_client: boolean }>;
-    },
+    queryFn: () => loadClientsWithOwnChoice(tenant!.id),
   });
   const list = query.data ?? [];
   if (list.length === 0) return <p className="text-xs text-gray-600">{t('finance.receipt_settings.own_none')}</p>;
