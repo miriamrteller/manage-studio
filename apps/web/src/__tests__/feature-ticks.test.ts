@@ -46,18 +46,18 @@ describe('setup checklist rows follow the ticks', () => {
     expect(rows).not.toContain('season');
     expect(rows).not.toContain('levels');
     expect(rows).not.toContain('test_enrolment');
-    expect(rows).toEqual(['branding', 'packages', 'payments', 'legal', 'leads', 'first_quote']);
+    expect(rows).toEqual(['branding', 'import', 'packages', 'payments', 'legal', 'leads', 'first_quote']);
   });
 
   it('classes-only keeps the class order', () => {
     expect(rowsForModes({ classes: true, projects: false, appointments: false })).toEqual([
-      'branding', 'levels', 'season', 'classes', 'payments', 'legal', 'test_enrolment',
+      'branding', 'import', 'levels', 'season', 'classes', 'payments', 'legal', 'test_enrolment',
     ]);
   });
 
   it('appointments-only: services and leads', () => {
     expect(rowsForModes({ classes: false, projects: false, appointments: true })).toEqual([
-      'branding', 'offerings', 'payments', 'legal', 'leads',
+      'branding', 'import', 'offerings', 'payments', 'legal', 'leads',
     ]);
   });
 });

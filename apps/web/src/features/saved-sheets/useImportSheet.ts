@@ -3,10 +3,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import type { UploadAttempt } from '@/lib/uploadLog';
-import { useSaveSheet } from './useSaveSheet';
 import { SavedSheetsService, type SavedSheet, type SavedSheetBatch, type SavedTabMappings } from './savedSheetsService';
 
-/** Columns as both import pages hold them: the sheet's header and what it was matched to. */
+/** Columns as both imports hold them: the sheet's header and what it was matched to. */
 interface MatchedColumn {
   header: string;
   field: string;
@@ -39,28 +38,24 @@ export function mappingOf(columns: MatchedColumn[]): Record<string, string> {
 }
 
 /**
- * Saved sheets on an import page (owner, 24 Dec 2026). Keeps a copy of each chosen file
- * before it is read, remembers how each tab was matched and what happened, and links the
- * upload log to the saved sheet. Nothing here ever blocks or slows the import.
+ * One tab's import of a kept sheet (owner, 24 Dec 2026): remembers how the tab was matched and
+ * what happened, and links the upload log to the saved sheet. The Import page keeps the copy
+ * (useSaveSheet), once per file, before anything is read. Nothing here ever blocks the import.
  */
 export function useImportSheet(kind: string) {
-  const saveSheet = useSaveSheet();
   const queryClient = useQueryClient();
   const tenantId = useTenant()?.id;
   const sheetId = useRef<Promise<string | null>>(Promise.resolve(null));
   const lastMappings = useRef<SavedTabMappings>({});
 
-  /** A file was chosen (or a saved sheet opened again). Call right after startUpload. */
-  const fileChosen = useCallback(
-    (file: File, attempt: UploadAttempt, saved?: SavedSheet) => {
-      lastMappings.current = saved?.tab_mappings ?? {};
-      sheetId.current = saved ? Promise.resolve(saved.id) : saveSheet(file, kind);
-      void sheetId.current.then((id) => {
-        if (id) attempt.set({ saved_sheet_id: id });
-      });
-    },
-    [kind, saveSheet],
-  );
+  /** The copy this tab's file was kept as. Call right after startUpload. */
+  const openKept = useCallback((kept: Promise<string | null>, attempt: UploadAttempt, saved?: SavedSheet) => {
+    lastMappings.current = saved?.tab_mappings ?? {};
+    sheetId.current = kept;
+    void kept.then((id) => {
+      if (id) attempt.set({ saved_sheet_id: id });
+    });
+  }, []);
 
   /** How this tab's columns were matched last time (header -> field), if it was imported before. */
   const savedColumns = useCallback(
@@ -89,5 +84,5 @@ export function useImportSheet(kind: string) {
     [kind, queryClient, tenantId],
   );
 
-  return { fileChosen, savedColumns, recordImport };
+  return { openKept, savedColumns, recordImport };
 }

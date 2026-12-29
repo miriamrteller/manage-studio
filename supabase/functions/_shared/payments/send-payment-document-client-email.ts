@@ -8,6 +8,7 @@ import {
   type TenantSenderInput,
 } from "../notification-from.ts";
 import { isManualPaymentMethod } from "../email-dist/paymentMethods.js";
+import { getsNoReceipts } from "../no-receipts.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { directionOf, type Language } from "../email-dist/i18n/languages.js";
 import { copyIn } from "../email-dist/i18n/copy.js";
@@ -118,6 +119,10 @@ export async function sendPaymentDocumentClientEmail(
     .select("name, email")
     .eq("id", payment.person_id)
     .maybeSingle();
+  // The studio ticked "No receipts or sign-in for this client": never sent, pressed or not.
+  if (await getsNoReceipts(service, payment.person_id as string)) {
+    return { sent: false, skipped: "no_receipts_for_client" };
+  }
   const recipientEmail = (person?.email as string | null)?.trim();
   if (!recipientEmail) {
     await auditSkip(service, params.tenantId, params.paymentId, "no_recipient");

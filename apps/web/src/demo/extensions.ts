@@ -16,6 +16,7 @@ import {
 } from './fakeSupabase';
 import { contractSignHref, demoContractSignPath, demoDepositRequest, formatIls } from './functions';
 import { showInvoice } from './invoice';
+import { sendBlast } from './notificationBlast';
 import { sendToOutbox } from './outbox';
 import { insertJob, resolveClient } from './rpcs';
 import { canRead } from './rls';
@@ -142,6 +143,10 @@ function settleRequest(ctx: DemoContext, req: Row, method: string, provider: str
     paid_at: ctx.now(),
     created_at: ctx.now(),
     external_document_number: docNumber,
+    // The receipt is emailed as the payment comes in, as at a real studio (see the callers).
+    issued_document_kind: method === 'card' ? 'tax_invoice_receipt' : 'receipt',
+    document_sent_at: ctx.now(),
+    document_sent_via: 'email',
     invoice_url: `${DEMO_INVOICE_HOST}/${paymentId}`,
   });
   Object.assign(req, { status: 'paid', paid_at: ctx.now(), payment_id: paymentId, updated_at: ctx.now() });
@@ -724,6 +729,7 @@ export const extraFunctions: Record<string, FunctionHandler> = {
   },
 
   'send-notification': (body, ctx) => {
+    if (body.mode === 'admin_blast') return sendBlast(ctx, body);
     const vars = (body.variables ?? {}) as Row;
     if (body.templateName === 'quote_sent' && !emailEnabled(ctx, 'quote_sent')) return { success: true, skipped: true };
     const quoteUrl = vars.quoteUrl as string | undefined;
@@ -764,26 +770,8 @@ export const extraFunctions: Record<string, FunctionHandler> = {
   },
 };
 
-/**
- * Column defaults the database fills in on insert (the app leaves them out), as in
- * supabase/migrations/20260608000500_offerings.sql. Without them a class added in the
- * dance example had no offering_type and showed nowhere.
- */
-export const COLUMN_DEFAULTS: Record<string, Row> = {
-  offerings: {
-    offering_type: 'class', max_capacity: 15, price_minor: 0, currency: 'ILS', is_public: true,
-    delivery_mode: 'scheduled', billing_mode: 'one_time', renewal_policy: 'none', setup_fee_minor: 0,
-    waiver_required: true, status: 'active',
-  },
-};
-
 export const hooks: FakeHooks = {
   canRead,
-  beforeInsert: (table, row) => {
-    for (const [column, value] of Object.entries(COLUMN_DEFAULTS[table] ?? {})) {
-      if (row[column] === undefined) row[column] = value;
-    }
-  },
   onUnknown: (kind, name) => {
     console.warn(`[demo] unhandled ${kind}: ${name}`);
   },

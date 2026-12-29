@@ -133,6 +133,63 @@ export type Database = {
                     }
                 ];
             };
+            agent_links: {
+                Row: {
+                    created_at: string;
+                    created_by: string | null;
+                    id: string;
+                    key_hash: string;
+                    last_used_at: string | null;
+                    name: string;
+                    reads_count: number;
+                    reads_day: string | null;
+                    show_names: boolean;
+                    switched_off_at: string | null;
+                    tenant_id: string;
+                };
+                Insert: {
+                    created_at?: string;
+                    created_by?: string | null;
+                    id?: string;
+                    key_hash: string;
+                    last_used_at?: string | null;
+                    name: string;
+                    reads_count?: number;
+                    reads_day?: string | null;
+                    show_names?: boolean;
+                    switched_off_at?: string | null;
+                    tenant_id: string;
+                };
+                Update: {
+                    created_at?: string;
+                    created_by?: string | null;
+                    id?: string;
+                    key_hash?: string;
+                    last_used_at?: string | null;
+                    name?: string;
+                    reads_count?: number;
+                    reads_day?: string | null;
+                    show_names?: boolean;
+                    switched_off_at?: string | null;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "agent_links_created_by_fkey";
+                        columns: ["created_by"];
+                        isOneToOne: false;
+                        referencedRelation: "user_profiles";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "agent_links_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             attendance: {
                 Row: {
                     attended: boolean;
@@ -2998,6 +3055,7 @@ export type Database = {
                     id: string;
                     income_date: string;
                     job_name: string | null;
+                    no_receipts_or_sign_in: boolean;
                     original_amount_minor: number | null;
                     original_currency: string | null;
                     payer_email: string | null;
@@ -3010,6 +3068,7 @@ export type Database = {
                     receipt_book: string | null;
                     receipt_extra: Json;
                     receipt_number: string | null;
+                    studio_method: string | null;
                     suggested_person_id: string | null;
                     tenant_id: string;
                 };
@@ -3024,6 +3083,7 @@ export type Database = {
                     id?: string;
                     income_date: string;
                     job_name?: string | null;
+                    no_receipts_or_sign_in?: boolean;
                     original_amount_minor?: number | null;
                     original_currency?: string | null;
                     payer_email?: string | null;
@@ -3036,6 +3096,7 @@ export type Database = {
                     receipt_book?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    studio_method?: string | null;
                     suggested_person_id?: string | null;
                     tenant_id: string;
                 };
@@ -3050,6 +3111,7 @@ export type Database = {
                     id?: string;
                     income_date?: string;
                     job_name?: string | null;
+                    no_receipts_or_sign_in?: boolean;
                     original_amount_minor?: number | null;
                     original_currency?: string | null;
                     payer_email?: string | null;
@@ -3062,6 +3124,7 @@ export type Database = {
                     receipt_book?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    studio_method?: string | null;
                     suggested_person_id?: string | null;
                     tenant_id?: string;
                 };
@@ -4992,6 +5055,7 @@ export type Database = {
                     media_consent: boolean;
                     medical_notes: string | null;
                     name: string;
+                    no_receipts_or_sign_in: boolean;
                     photo_consent: boolean;
                     referred_by_name: string | null;
                     referred_by_person_id: string | null;
@@ -5017,6 +5081,7 @@ export type Database = {
                     media_consent?: boolean;
                     medical_notes?: string | null;
                     name: string;
+                    no_receipts_or_sign_in?: boolean;
                     photo_consent?: boolean;
                     referred_by_name?: string | null;
                     referred_by_person_id?: string | null;
@@ -5042,6 +5107,7 @@ export type Database = {
                     media_consent?: boolean;
                     medical_notes?: string | null;
                     name?: string;
+                    no_receipts_or_sign_in?: boolean;
                     photo_consent?: boolean;
                     referred_by_name?: string | null;
                     referred_by_person_id?: string | null;
@@ -9067,6 +9133,13 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            create_agent_link: {
+                Args: {
+                    p_name: string;
+                    p_show_names?: boolean;
+                };
+                Returns: Json;
+            };
             create_expense: {
                 Args: {
                     p_category_id: string;
@@ -9293,6 +9366,20 @@ export type Database = {
                 };
                 Returns: string;
             };
+            finance_summary_for_tenant: {
+                Args: {
+                    p_end_date: string;
+                    p_start_date: string;
+                    p_tenant_id: string;
+                };
+                Returns: {
+                    failed_payments_7d: number;
+                    net_expenses_minor: number;
+                    net_revenue_minor: number;
+                    outstanding_engagements: number;
+                    payment_count: number;
+                }[];
+            };
             find_contacts_by_phone: {
                 Args: {
                     p_phone: string;
@@ -9506,6 +9593,7 @@ export type Database = {
                     language: string;
                     person_id: string;
                     role: string[];
+                    sign_in_off: boolean;
                     tenant_id: string;
                     updated_at: string;
                 }[];
@@ -10925,6 +11013,20 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            save_imported_income_email: {
+                Args: {
+                    p_email: string;
+                    p_income_id: string;
+                };
+                Returns: Json;
+            };
+            save_imported_income_method: {
+                Args: {
+                    p_income_id: string;
+                    p_method: string;
+                };
+                Returns: undefined;
+            };
             save_job_photo_shop: {
                 Args: {
                     p_engagement_id: string;
@@ -11217,6 +11319,14 @@ export type Database = {
                     isSetofReturn: false;
                 };
             };
+            set_client_no_receipts: {
+                Args: {
+                    p_income_id?: string;
+                    p_on: boolean;
+                    p_person_id?: string;
+                };
+                Returns: undefined;
+            };
             set_consent_template_lawyer_reviewed: {
                 Args: {
                     p_reviewed: boolean;
@@ -11390,6 +11500,12 @@ export type Database = {
                 };
                 Returns: boolean;
             };
+            switch_off_agent_link: {
+                Args: {
+                    p_id: string;
+                };
+                Returns: boolean;
+            };
             tenant_early_features: {
                 Args: {
                     p_tenant_id: string;
@@ -11441,6 +11557,18 @@ export type Database = {
                     p_text: string;
                 };
                 Returns: string;
+            };
+            use_agent_link: {
+                Args: {
+                    p_daily_limit: number;
+                    p_key_hash: string;
+                };
+                Returns: {
+                    allowed: boolean;
+                    link_id: string;
+                    show_names: boolean;
+                    tenant_id: string;
+                }[];
             };
         };
         Enums: {

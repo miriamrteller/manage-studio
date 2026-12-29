@@ -28,6 +28,7 @@ vi.mock('@/lib/supabase', () => {
     const chain: Record<string, unknown> = {};
     chain.select = () => chain;
     chain.eq = () => chain;
+    chain.is = () => chain;
     chain.then = (resolve: (v: unknown) => unknown) => Promise.resolve(result).then(resolve);
     return chain;
   };
@@ -50,9 +51,9 @@ const ids = (m: typeof GENERIC) => buildSetupRows(EMPTY_FACTS, m).map((r) => r.i
 
 describe('setup checklist rows', () => {
   it('keeps the rows each live studio sees, from its ticks', () => {
-    expect(ids(DANCE)).toEqual(['branding', 'levels', 'season', 'classes', 'payments', 'legal', 'test_enrolment']);
-    expect(ids(PHOTOGRAPHER)).toEqual(['branding', 'packages', 'payments', 'legal', 'leads', 'first_quote']);
-    expect(ids(GENERIC)).toEqual(['branding', 'offerings', 'payments', 'legal', 'leads']);
+    expect(ids(DANCE)).toEqual(['branding', 'import', 'levels', 'season', 'classes', 'payments', 'legal', 'test_enrolment']);
+    expect(ids(PHOTOGRAPHER)).toEqual(['branding', 'import', 'packages', 'payments', 'legal', 'leads', 'first_quote']);
+    expect(ids(GENERIC)).toEqual(['branding', 'import', 'offerings', 'payments', 'legal', 'leads']);
     expect(setupFlavour(undefined)).toBe('general');
   });
 
@@ -61,11 +62,25 @@ describe('setup checklist rows', () => {
     expect(rows.filter((r) => r.done).map((r) => r.id)).toEqual(['branding', 'levels', 'classes']);
   });
 
+  // Owner, 28 Dec 2026: "shouldn't there be an import section in the setup?"
+  it('bringing in what the studio has is the second step, for every way of working, and ticks from clients or money', () => {
+    for (const modes of [DANCE, PHOTOGRAPHER, GENERIC]) {
+      expect(ids(modes)[1]).toBe('import');
+      const done = (facts: Partial<typeof EMPTY_FACTS>) =>
+        buildSetupRows({ ...EMPTY_FACTS, ...facts }, modes).find((r) => r.id === 'import')?.done;
+      expect(done({})).toBe(false);
+      expect(done({ clients: 1 })).toBe(true);
+      expect(done({ moneyImports: 1 })).toBe(true);
+    }
+    // Starting fresh: Skip counts, like any other step.
+    expect(setupProgress(buildSetupRows({ ...EMPTY_FACTS, hasLogo: true }, GENERIC), ['import']).next?.id).toBe('offerings');
+  });
+
   it('adds "Connect online payments" only for studios on online payment, and ticks it when keys are saved', () => {
     const off = buildSetupRows({ ...EMPTY_FACTS }, GENERIC);
     expect(off.map((r) => r.id)).not.toContain('connect_payments');
     const on = buildSetupRows({ ...EMPTY_FACTS, onlinePayments: true, paymentsReady: true }, GENERIC);
-    expect(on.map((r) => r.id)).toEqual(['branding', 'offerings', 'payments', 'connect_payments', 'legal', 'leads']);
+    expect(on.map((r) => r.id)).toEqual(['branding', 'import', 'offerings', 'payments', 'connect_payments', 'legal', 'leads']);
     expect(on.find((r) => r.id === 'connect_payments')?.done).toBe(false);
     const saved = buildSetupRows({ ...EMPTY_FACTS, onlinePayments: true, paymentsReady: true, paymentsConnected: true }, GENERIC);
     expect(saved.find((r) => r.id === 'connect_payments')?.done).toBe(true);
@@ -73,21 +88,21 @@ describe('setup checklist rows', () => {
 
   it('counts skipped rows as resolved, and points at the first open row', () => {
     const rows = buildSetupRows({ ...EMPTY_FACTS, hasLogo: true }, PHOTOGRAPHER);
-    const p = setupProgress(rows, ['packages']);
-    expect(p).toMatchObject({ resolved: 2, total: 6, complete: false });
+    const p = setupProgress(rows, ['import', 'packages']);
+    expect(p).toMatchObject({ resolved: 3, total: 7, complete: false });
     expect(p.next?.id).toBe('payments');
-    const all = setupProgress(rows, ['packages', 'payments', 'leads', 'first_quote']);
+    const all = setupProgress(rows, ['import', 'packages', 'payments', 'leads', 'first_quote']);
     expect(all.complete).toBe(false);
     expect(all.next?.id).toBe('legal');
   });
 
   it('the legal row cannot be skipped: going live depends on it', () => {
     const rows = buildSetupRows({ ...EMPTY_FACTS, hasLogo: true }, PHOTOGRAPHER);
-    const p = setupProgress(rows, ['packages', 'payments', 'legal', 'leads', 'first_quote']);
+    const p = setupProgress(rows, ['import', 'packages', 'payments', 'legal', 'leads', 'first_quote']);
     expect(p.complete).toBe(false);
     expect(p.next?.id).toBe('legal');
     const done = setupProgress(buildSetupRows({ ...EMPTY_FACTS, hasLogo: true, legalPublished: true }, PHOTOGRAPHER), [
-      'packages', 'payments', 'leads', 'first_quote',
+      'import', 'packages', 'payments', 'leads', 'first_quote',
     ]);
     expect(done.complete).toBe(true);
   });
@@ -130,14 +145,25 @@ afterEach(async () => {
 describe('SetupGuideCard', () => {
   it('shows progress, the next step as one big link, and ticks from data', async () => {
     h.tenant = { ...h.tenant, logo_url: 'https://x/logo.png' };
-    h.counts = { categories: 1 };
+    h.counts = { categories: 1, people: 1 };
     renderHarness();
-    // The set-up wizard counts as a step already done: 3 of 8.
-    expect(await screen.findByText("You're 38% there")).toBeInTheDocument();
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '38');
+    // The set-up wizard counts as a step already done: 4 of 9.
+    expect(await screen.findByText("You're 44% there")).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '44');
     expect(screen.getByText('Level: Open for enquiries')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Next: Set up your season\s*About 3 minutes$/ })).toHaveAttribute('href', '/admin/classes/seasons');
     expect(screen.getByRole('link', { name: 'hello@opalswift.com' })).toHaveAttribute('href', 'mailto:hello@opalswift.com');
+  });
+
+  it('the import step opens the Import page, which knows it came from the setup', async () => {
+    h.tenant = { ...h.tenant, logo_url: 'x' };
+    renderHarness();
+    expect(await screen.findByRole('link', { name: /^Next: Bring in your clients and payments\s*About 5 minutes$/ })).toHaveAttribute(
+      'href', '/admin/import?from=setup',
+    );
+    const row = screen.getByRole('link', { name: /^Bring in your clients and payments/ }).closest('li')!;
+    fireEvent.click(row.querySelector('button')!);
+    expect(await screen.findByRole('link', { name: /^Next: Add your levels/ })).toBeInTheDocument();
   });
 
   it('uses "health declaration" for dance, "contract" for photographers, "service agreement" for others', async () => {
@@ -170,26 +196,26 @@ describe('SetupGuideCard', () => {
 
   it('skip and undo update the count; the choice is kept', async () => {
     renderHarness();
-    await screen.findByText("You're 13% there");
+    await screen.findByText("You're 11% there");
     fireEvent.click(screen.getAllByRole('button', { name: 'Skip' })[0]);
-    expect(screen.getByText("You're 25% there")).toBeInTheDocument();
+    expect(screen.getByText("You're 22% there")).toBeInTheDocument();
     expect(JSON.parse(window.localStorage.getItem('setup-guide:t1')!).skipped).toEqual(['branding']);
     fireEvent.click(screen.getByRole('button', { name: 'Undo skip' }));
-    expect(screen.getByText("You're 13% there")).toBeInTheDocument();
+    expect(screen.getByText("You're 11% there")).toBeInTheDocument();
   });
 
   it('close hides it and reopen brings it back, even when everything is done', async () => {
     renderHarness();
-    await screen.findByText("You're 13% there");
+    await screen.findByText("You're 11% there");
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.getByText('hidden')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'reopen' }));
-    expect(await screen.findByText("You're 13% there")).toBeInTheDocument();
+    expect(await screen.findByText("You're 11% there")).toBeInTheDocument();
   });
 
   it('hides itself once every row is done', async () => {
     h.tenant = { ...h.tenant, logo_url: 'x', offline_payment_instructions: 'Cash' };
-    h.counts = { categories: 1, seasons: 1, offerings: 1, engagements: 1 };
+    h.counts = { categories: 1, seasons: 1, offerings: 1, engagements: 1, people: 3 };
     h.legalPublished = true;
     renderHarness();
     await waitFor(() => expect(screen.getByText('hidden')).toBeInTheDocument());
@@ -198,7 +224,7 @@ describe('SetupGuideCard', () => {
   it('is in Hebrew too', async () => {
     await i18n.changeLanguage('he');
     renderHarness();
-    expect(await screen.findByText('הגעתם ל-13%')).toBeInTheDocument();
+    expect(await screen.findByText('הגעתם ל-11%')).toBeInTheDocument();
     expect(screen.getByText('שלב: מתחילים')).toBeInTheDocument();
   });
 });

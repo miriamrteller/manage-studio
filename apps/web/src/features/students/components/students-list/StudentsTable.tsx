@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { flexRender, type Table } from '@tanstack/react-table';
-import { SortableHeader } from '@/components/shared/table';
+import { PhoneList, SortableHeader } from '@/components/shared/table';
 import type { StudentEnrolmentSummary } from '@/features/enrolment/lib/enrolmentFilterOptions';
 import type { JobRow } from '@/features/jobs/services/jobService';
 import type { Person } from '@shared/schemas';
@@ -64,11 +64,11 @@ export function StudentsTable({
   const activeField = ownSort ? ('' as PersonSortField) : sortField;
 
   return (
-    <div className="card overflow-x-auto max-sm:p-2">
+    <PhoneList className="card overflow-x-auto max-sm:p-2">
       <table className="w-full text-sm">
         <thead className="border-b" style={{ borderColor: 'var(--color-border-default)' }}>
           <tr>
-            <th className="px-1 sm:px-3 py-3" style={{ width: 32 }}>
+            <th data-phone="start" className="px-1 sm:px-3 py-3" style={{ width: 32 }}>
               <input
                 type="checkbox"
                 className="rounded border-gray-300"
@@ -80,7 +80,7 @@ export function StudentsTable({
                 aria-label={t('client_actions.select_page')}
               />
             </th>
-            <th className={`px-1 sm:px-3 py-3${phoneHidden('expander')}`} style={{ width: 32 }} />
+            <th data-phone="end" className={`px-1 sm:px-3 py-3${phoneHidden('expander')}`} style={{ width: 32 }} />
             <SortableHeader
               label={t('pages.people.name_label')}
               sortKey="name"
@@ -174,6 +174,6 @@ export function StudentsTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </PhoneList>
   );
 }

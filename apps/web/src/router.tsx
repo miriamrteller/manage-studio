@@ -76,8 +76,6 @@ const PaymentsLogPage = lazy(() => import("./pages/PaymentsLogPage"));
 const OwedPage = lazy(() => import("./pages/OwedPage"));
 const ExpensesPage = lazy(() => import("./pages/ExpensesPage"));
 const ExpenseCategoriesPage = lazy(() => import("./pages/ExpenseCategoriesPage"));
-const FinanceImportPage = lazy(() => import("./pages/FinanceImportPage"));
-const ClientImportPage = lazy(() => import("./pages/ClientImportPage"));
 const ImportPage = lazy(() => import("./pages/ImportPage"));
 const OldImportPageRedirect = lazy(() => import("./pages/OldImportPageRedirect"));
 const YourColumnsPage = lazy(() => import("./pages/YourColumnsPage"));
@@ -264,10 +262,10 @@ const router = createBrowserRouter([
           { path: "admin/leads/settings", element: <AdminRoute><LeadSettingsPage /></AdminRoute> },
           // People
           { path: "admin/people", element: <AdminRoute><StudentsPage /></AdminRoute> },
-          { path: "admin/people/import", element: <AdminRoute><ClientImportPage /></AdminRoute> },
+          { path: "admin/people/import", element: <OldImportPageRedirect query="kind=clients" /> },
           // The Import page, its own place (owner, 27 Dec 2026); the old address leads there, ?kind= kept.
           { path: "admin/import", element: <AdminRoute><ImportPage /></AdminRoute> },
-          { path: "admin/settings/import", element: <OldImportPageRedirect /> },
+          { path: "admin/settings/import", element: <OldImportPageRedirect query="from=settings" /> },
           { path: "admin/settings/your-columns", element: <AdminRoute><YourColumnsPage /></AdminRoute> },
           { path: "admin/people/families", element: <AdminRoute><FamiliesPage /></AdminRoute> },
           // Notifications: send emails, delivery history, automatic class emails (a tab of People).
@@ -302,7 +300,7 @@ const router = createBrowserRouter([
           { path: "admin/finance/discounts", element: <AdminRoute><ClassDiscountsPage /></AdminRoute> },
           { path: "admin/finance/expenses", element: <AdminRoute><ExpensesPage /></AdminRoute> },
           { path: "admin/finance/expenses/categories", element: <AdminRoute><ExpenseCategoriesPage /></AdminRoute> },
-          { path: "admin/finance/import", element: <AdminRoute><FinanceImportPage /></AdminRoute> },
+          { path: "admin/finance/import", element: <OldImportPageRedirect query="kind=money" /> },
           { path: "admin/finance/accounts", element: <AdminRoute><BillingPage /></AdminRoute> },
           // Reached only from the set-up offer email (first paying studios); not in any menu.
           { path: "admin/settings/setup-offer", element: <AdminRoute><SetupOfferPage /></AdminRoute> },

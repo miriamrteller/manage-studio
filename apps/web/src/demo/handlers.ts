@@ -10,9 +10,12 @@ import { danceFunctions, danceRpcs } from './dance';
 import { leadFunctions, leadRpcs } from './leads';
 import { setupFunctions, setupRpcs } from './setup';
 import { owedFunctions } from './owed';
+import { receiptFunctions } from './receipts';
 import { scheduleRpcs } from './schedule';
 import { assistantFunctions } from './assistant';
 import { bookingFunctions, bookingRpcs } from './booking';
+import { guestEnrolmentFunctions, guestEnrolmentRpcs } from './guestEnrolment';
+import { blastRpcs } from './notificationBlast';
 
 export const DEMO_RPCS: Record<string, RpcHandler> = {
   ...baseRpcs,
@@ -22,6 +25,8 @@ export const DEMO_RPCS: Record<string, RpcHandler> = {
   ...setupRpcs,
   ...scheduleRpcs,
   ...bookingRpcs,
+  ...guestEnrolmentRpcs,
+  ...blastRpcs,
 };
 
 export const DEMO_FUNCTIONS: Record<string, FunctionHandler> = {
@@ -31,6 +36,8 @@ export const DEMO_FUNCTIONS: Record<string, FunctionHandler> = {
   ...leadFunctions,
   ...setupFunctions,
   ...owedFunctions,
+  ...receiptFunctions,
   ...assistantFunctions,
   ...bookingFunctions,
+  ...guestEnrolmentFunctions,
 };

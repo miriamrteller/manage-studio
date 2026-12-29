@@ -95,7 +95,7 @@ export const SEPARATE_STUDIO_LOGINS_LIVE = false;
  * then does the studio have separate logins (tenants.separate_logins). Every existing studio and
  * login is unchanged: moving them waits for SEPARATE_STUDIO_LOGINS_LIVE.
  */
-export const SEPARATE_STUDIO_SIGNUP_LIVE = false;
+export const SEPARATE_STUDIO_SIGNUP_LIVE = true;
 
 /** The dev Supabase project (the live one is never this). */
 export const DEV_SUPABASE_PROJECT_REF = 'acmujrhavgbamdilzuew';

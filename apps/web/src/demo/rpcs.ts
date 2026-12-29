@@ -116,6 +116,15 @@ export function insertJob(
   return eid;
 }
 
+/** The features the studio switched off itself (tenant_feature_optouts). */
+function optedOut(ctx: DemoContext): Set<string> {
+  return new Set(
+    rows(ctx, 'tenant_feature_optouts')
+      .filter((o) => o.tenant_id === TENANT_ID)
+      .map((o) => String(o.feature_key)),
+  );
+}
+
 function tenantConfigRow(ctx: DemoContext): Row[] {
   const t = rows(ctx, 'tenants')[0];
   if (!t) return [];
@@ -171,7 +180,57 @@ function financeSummary(ctx: DemoContext, start: string, end: string): Row {
 export const baseRpcs: Record<string, RpcHandler> = {
   get_tenant_config_by_subdomain: (_args, ctx) => tenantConfigRow(ctx),
 
-  get_tenant_features: (_args, ctx) => demoFeatures((rows(ctx, 'tenants')[0] ?? {}) as FeatureTenant),
+  /** Like the database: the studio's features, less the ones it switched off itself. */
+  get_tenant_features: (_args, ctx) => {
+    const off = optedOut(ctx);
+    return demoFeatures((rows(ctx, 'tenants')[0] ?? {}) as FeatureTenant).filter((key) => !off.has(key));
+  },
+
+  /**
+   * Settings > Extra features: every feature the studio has, on unless it switched it off.
+   * The page itself picks the few it shows (STUDIO_SWITCHES), so no other filter is needed.
+   */
+  studio_feature_states: (_args, ctx) => {
+    requireAdmin(ctx);
+    const off = optedOut(ctx);
+    return demoFeatures((rows(ctx, 'tenants')[0] ?? {}) as FeatureTenant).map((key) => ({
+      feature_key: key,
+      description: '',
+      feature_set: '',
+      is_on: !off.has(key),
+    }));
+  },
+
+  set_feature_optout: (args, ctx) => {
+    requireAdmin(ctx);
+    const key = String(args.p_feature_key ?? '');
+    const list = rows(ctx, 'tenant_feature_optouts');
+    const at = list.findIndex((o) => o.tenant_id === TENANT_ID && o.feature_key === key);
+    if (args.p_off === true && at < 0) list.push({ tenant_id: TENANT_ID, feature_key: key });
+    if (args.p_off !== true && at >= 0) list.splice(at, 1);
+    return null;
+  },
+
+  /** Settings > How you work, and the whole-area switches in Extra features. */
+  set_business_profile: (args, ctx) => {
+    requireAdmin(ctx);
+    const tenant = rows(ctx, 'tenants')[0];
+    if (!tenant) throw new DemoRpcError('Studio not found');
+    const flow = args.p_payment_flow;
+    if (flow != null && !['recurring', 'project', 'both'].includes(String(flow))) {
+      throw new DemoRpcError('payment_flow must be recurring, project or both');
+    }
+    const columns: [string, string][] = [
+      ['p_payment_flow', 'payment_flow'],
+      ['p_teaches_classes', 'teaches_classes'],
+      ['p_family_accounts', 'family_accounts'],
+      ['p_client_booking', 'client_booking'],
+      ['p_health_declaration', 'health_declaration'],
+      ['p_sports_fitness', 'sports_fitness'],
+    ];
+    for (const [arg, column] of columns) if (args[arg] != null) tenant[column] = args[arg];
+    return Object.fromEntries(columns.map(([, column]) => [column, tenant[column] ?? null]));
+  },
 
   /** Legal pages (/legal/:doc): the studio's legal details. */
   get_tenant_legal_profile: (args, ctx) => {
@@ -249,8 +308,16 @@ export const baseRpcs: Record<string, RpcHandler> = {
           rows(ctx, 'people').find((x) => x.user_profile_id === p.id) ??
           rows(ctx, 'people').find((x) => x.id === p.person_id);
         const name = typeof person?.name === 'string' ? person.name.trim() : '';
-        return { ...p, full_name: name || null };
+        return { ...p, full_name: name || null, sign_in_off: person?.no_receipts_or_sign_in === true };
       });
+  },
+
+  /** "No receipts or sign-in for this client". Imported payments aren't in the example studios. */
+  set_client_no_receipts: (args, ctx) => {
+    const person = rows(ctx, 'people').find((p) => p.id === args.p_person_id);
+    if (!person) throw new DemoRpcError('Client not found');
+    person.no_receipts_or_sign_in = args.p_on === true;
+    return null;
   },
 
   get_my_last_signer_details: (_args, ctx) => {

@@ -22,7 +22,7 @@ const TWO_PARTS = helpPartsChargeAgorot(['cards', 'offer']);
 
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
 const NOW = new Date('2026-11-10T10:00:00Z');
-/** These tests are about the normal price: as from 1 April 2027, once the joining prices have ended. */
+/** These tests are about the normal price: as from 1 February 2027, once the launch offer has ended. */
 const AFTER_JOINING = { joiningPrices: [] };
 
 beforeEach(() => {
@@ -286,16 +286,23 @@ describe('the joining price (owner, 26 Dec 2026)', () => {
     return row;
   }
 
-  it('the first payment is the joining price of the day the trial started, monthly only', async () => {
+  it('the first monthly payment is the joining price of the day the trial started', async () => {
     const fake = seedTrial({ studio_subscriptions: [{ tenant_id: TENANT, monthly_amount_agorot: null, joining_price_until: null }] });
-    const row = await pay(fake, { interval: 'year' });
+    const row = await pay(fake, { interval: 'month' });
     expect(row).toMatchObject({ billing_interval: 'month', amount_agorot: 9_900, joining_price_agorot: 9_900, period_start: '2026-11-19' });
   });
 
-  it('once paid, the plan keeps it for 12 months from its first day', async () => {
+  it('founding annual: a yearly first payment is ₪1,788 while the launch offer runs', async () => {
+    const fake = seedTrial({ studio_subscriptions: [{ tenant_id: TENANT, monthly_amount_agorot: null, joining_price_until: null }] });
+    const row = await pay(fake, { interval: 'year' });
+    expect(row).toMatchObject({ billing_interval: 'year', amount_agorot: 178_800, joining_price_agorot: 178_800, period_start: '2026-11-19' });
+    expect(fake.db.tables.studio_subscriptions[0]).toMatchObject({ monthly_amount_agorot: 178_800, joining_price_until: '2027-11-19' });
+  });
+
+  it('once paid, the monthly plan keeps it for 3 months from its first day', async () => {
     const fake = seedTrial({ studio_subscriptions: [{ tenant_id: TENANT, monthly_amount_agorot: null, joining_price_until: null }] });
     await pay(fake);
-    expect(fake.db.tables.studio_subscriptions[0]).toMatchObject({ monthly_amount_agorot: 9_900, joining_price_until: '2027-11-19' });
+    expect(fake.db.tables.studio_subscriptions[0]).toMatchObject({ monthly_amount_agorot: 9_900, joining_price_until: '2027-02-19' });
   });
 
   it('a studio that comes back after a paid plan gets the price of the day it comes back', async () => {
@@ -306,7 +313,7 @@ describe('the joining price (owner, 26 Dec 2026)', () => {
     const later = new Date('2026-12-05T10:00:00Z');
     const row = await pay(fake, { now: later });
     expect(row).toMatchObject({ amount_agorot: 14_900, joining_price_agorot: 14_900 });
-    expect(fake.db.tables.studio_subscriptions[0]).toMatchObject({ monthly_amount_agorot: 14_900, joining_price_until: '2027-12-05' });
+    expect(fake.db.tables.studio_subscriptions[0]).toMatchObject({ monthly_amount_agorot: 14_900, joining_price_until: '2027-03-05' });
   });
 
   it('after the last joining price, a returning studio pays the normal price and its old joining price is cleared', async () => {

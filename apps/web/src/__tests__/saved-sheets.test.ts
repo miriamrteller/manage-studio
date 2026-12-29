@@ -62,14 +62,23 @@ describe('saved sheets on the import pages', () => {
     money: read('apps/web/src/features/finance-admin/import/FinanceImport.tsx'),
   };
 
-  it.each(Object.entries(pages))('%s: keeps the file before reading it, lists saved sheets, records each import', (kind, src) => {
-    expect(src).toContain(`useImportSheet('${kind}')`);
+  const importPage = read('apps/web/src/features/import/MagicImport.tsx');
+
+  // Bug (28 Dec 2026): the Import page kept a copy of each sheet but only the older pages listed them.
+  it('the Import page keeps the file before reading it, says so, and lists every saved sheet', () => {
     // Saved right after the upload log starts and before the file is read (never blocks the upload).
-    const handle = src.slice(src.indexOf('const handleFile'));
-    expect(handle.indexOf('importSheet.fileChosen(')).toBeGreaterThan(handle.indexOf('startUpload('));
-    expect(handle.indexOf('importSheet.fileChosen(')).toBeLessThan(handle.indexOf('readSpreadsheet('));
-    expect(src).toContain('<SavedSheetsList');
-    expect(src).toContain('<SavedSheetUploadNote');
+    const handle = importPage.slice(importPage.indexOf('const handleFile'));
+    expect(handle.indexOf("saveSheet(file, 'mixed')")).toBeGreaterThan(handle.indexOf('startUpload('));
+    expect(handle.indexOf("saveSheet(file, 'mixed')")).toBeLessThan(handle.indexOf('readSpreadsheet('));
+    expect(importPage).toContain('<SavedSheetsList');
+    expect(importPage).toContain('<SavedSheetUploadNote');
+  });
+
+  it.each(Object.entries(pages))('%s: each tab records its import on the copy the Import page kept', (kind, src) => {
+    expect(src).toContain(`useImportSheet('${kind}')`);
+    const open = src.slice(src.indexOf('const openTab'));
+    expect(open.indexOf('importSheet.openKept(')).toBeGreaterThan(open.indexOf('startUpload('));
+    expect(open.indexOf('importSheet.openKept(')).toBeLessThan(open.indexOf('readSpreadsheet('));
     expect(src.match(/importSheet\.recordImport\(/g)?.length).toBeGreaterThanOrEqual(2);
   });
 

@@ -191,6 +191,8 @@ describe('runtime resolution through LabelsProvider', () => {
 
 describe('dance overlay: health declaration for dance, neutral form for everyone else', () => {
   const danceFlat = { en: flatten(enDance as Json), he: flatten(heDance as Json) };
+  // The client's page says "Student" at a dance studio and "Client" everywhere else (29 Dec 2026).
+  const STUDENT_KEYS = ['pages.people.detail_title'];
 
   it('holds only keys from the base files; Hebrew only where the wording names the document', () => {
     for (const key of Object.keys(danceFlat.he)) expect(danceFlat.en, key).toHaveProperty([key]);
@@ -207,7 +209,7 @@ describe('dance overlay: health declaration for dance, neutral form for everyone
     for (const lng of ['en', 'he'] as const) {
       for (const [key, value] of Object.entries(danceFlat[lng])) {
         expect(value, key).not.toMatch(/waiver|ויתור/i);
-        expect(value, key).toMatch(/health declaration|הצהרת (ה)?בריאות/i);
+        if (!STUDENT_KEYS.includes(key)) expect(value, key).toMatch(/health declaration|הצהרת (ה)?בריאות/i);
       }
       for (const key of Object.keys(danceFlat.en)) {
         expect(base[lng][key], key).not.toMatch(/waiver|ויתור/i);

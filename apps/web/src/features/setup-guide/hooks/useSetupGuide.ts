@@ -48,7 +48,7 @@ function save(tenantId: string | undefined, value: Saved) {
 }
 
 /** Head-only row count for this studio (no row data is read). */
-async function count(table: 'categories' | 'seasons' | 'offerings' | 'engagements' | 'leads' | 'quotes', tenantId: string, activeOnly = false) {
+async function count(table: 'categories' | 'seasons' | 'offerings' | 'engagements' | 'leads' | 'quotes' | 'people', tenantId: string, activeOnly = false) {
   let q = supabase.from(table).select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId);
   if (activeOnly) q = q.eq('status', 'active');
   const { count: n, error } = await q;
@@ -70,6 +70,20 @@ async function countPaid(tenantId: string): Promise<number> {
   }
 }
 
+/** Payment and expense sheets brought in and not undone. 0 if unreadable. */
+async function countMoneyImports(tenantId: string): Promise<number> {
+  try {
+    const { count: n, error } = await supabase
+      .from('finance_import_batches')
+      .select('id', { count: 'exact', head: true })
+      .eq('tenant_id', tenantId)
+      .is('undone_at', null);
+    return error ? 0 : n ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 /** Everything the checklist ticks itself from. Counts only, no personal data. */
 export function useSetupFacts(): { facts: SetupFacts; isLoading: boolean } {
   const tenant = useTenant();
@@ -82,7 +96,7 @@ export function useSetupFacts(): { facts: SetupFacts; isLoading: boolean } {
     staleTime: 30 * 1000,
     queryFn: async (): Promise<Omit<SetupFacts, 'hasLogo' | 'paymentsReady' | 'onlinePayments' | 'paymentsConnected'> & { legalPublished: boolean }> => {
       const id = tenantId!;
-      const [levels, seasons, offerings, enrolments, leads, quotes, legal, paidClients] = await Promise.all([
+      const [levels, seasons, offerings, enrolments, leads, quotes, legal, paidClients, clients, moneyImports] = await Promise.all([
         classes ? count('categories', id) : Promise.resolve(0),
         classes ? count('seasons', id) : Promise.resolve(0),
         count('offerings', id, true),
@@ -91,6 +105,8 @@ export function useSetupFacts(): { facts: SetupFacts; isLoading: boolean } {
         projects ? count('quotes', id) : Promise.resolve(0),
         supabase.rpc('get_tenant_legal_profile', { p_tenant_id: id }),
         countPaid(id),
+        count('people', id),
+        countMoneyImports(id),
       ]);
       const row = Array.isArray(legal.data) ? legal.data[0] : legal.data;
       return {
@@ -102,6 +118,8 @@ export function useSetupFacts(): { facts: SetupFacts; isLoading: boolean } {
         quotes,
         legalPublished: row?.legal_pages_published === true,
         paidClients,
+        clients,
+        moneyImports,
       };
     },
   });

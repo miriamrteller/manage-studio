@@ -1,33 +1,66 @@
 // @vitest-environment jsdom
 /**
- * Finance -> Import -> "Send receipt": one press sends the row with everything prefilled; rows
- * with an old receipt are never offered one; receipts off shows where to switch them on.
+ * Finance -> Import: receipts for imported payments (owner, 29 Dec 2026). Emails, how it was paid
+ * and the "no receipts" tick save by themselves; Make receipt makes it and sends nothing; the made
+ * ones wait for Send receipt. Rows with an old receipt are never offered one; receipts off shows
+ * where to switch them on.
  */
 import type { ReactNode } from 'react';
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+const base = {
+  payer_email: null, job_name: null, receipt_book: null, receipt_number: null, payment_id: null, person_id: null,
+  person_set_by_studio: false, suggested_person_id: null, payment: null, studio_method: null, no_receipts_or_sign_in: false,
+};
+const freshRows = () => [
+  { ...base, id: 'r1', income_date: '2026-03-04', amount_minor: 120000, payer_name: 'Sam Alder', payment_method: 'BIT', job_name: 'Alder F', person_id: 'c1', person: { email: 'k@example.test', no_receipts_or_sign_in: false } },
+  { ...base, id: 'r3', income_date: '2026-03-06', amount_minor: 7000, payer_name: 'Ron Pemberly', payment_method: 'cash', suggested_person_id: 'c2' },
+  { ...base, id: 'r2', income_date: '2026-03-05', amount_minor: 5000, payer_name: 'Old Receipt', payment_method: 'cash', receipt_number: '17' },
+];
+
 const h = vi.hoisted(() => ({
-  send: vi.fn(),
+  make: vi.fn(),
+  order: [] as string[],
   setClient: vi.fn(),
+  saveEmail: vi.fn(),
+  saveMethod: vi.fn(),
+  setNoReceipts: vi.fn(),
+  invoke: vi.fn(),
+  rows: [] as Array<Record<string, unknown>>,
+  payments: {} as Record<string, Record<string, unknown>>,
   tenant: { invoicing_provider: 'ypay' } as Record<string, unknown>,
 }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', currency: 'ILS', ...h.tenant }) }));
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),
+  useTranslation: () => ({ t: (k: string | string[]) => (Array.isArray(k) ? k[0] : k), i18n: { language: 'en' } }),
+}));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
+vi.mock('@/lib/supabase', () => ({
+  supabase: {
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      if (name === 'set_client_no_receipts') h.setNoReceipts(args);
+      return { data: null, error: null };
+    },
+    from: () => {
+      let id = '';
+      const chain: Record<string, unknown> = {};
+      chain.select = () => chain;
+      chain.eq = (col: string, v: string) => { if (col === 'id') id = v; return chain; };
+      chain.maybeSingle = async () => ({ data: h.payments[id] ?? null, error: null });
+      return chain;
+    },
+    functions: { invoke: async (_n: string, o: { body: Record<string, unknown> }) => { h.invoke(o.body); return { data: { ok: true, box: { state: 'made' }, sent_to: 'x' }, error: null }; } },
+  },
 }));
 vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => {
   const actual = await orig<typeof import('@/features/finance-admin/import/importedReceipts')>();
   return {
     ...actual,
     ImportedReceiptsService: {
-      list: async () => [
-        { id: 'r1', income_date: '2026-03-04', amount_minor: 120000, payer_name: 'Sam Alder', payer_email: null, payment_method: 'BIT', job_name: 'Alder F', receipt_book: null, receipt_number: null, payment_id: null, person_id: 'c1', person_set_by_studio: false, suggested_person_id: null, payment: null },
-        { id: 'r3', income_date: '2026-03-06', amount_minor: 7000, payer_name: 'Ron Pemberly', payer_email: null, payment_method: 'cash', job_name: null, receipt_book: null, receipt_number: null, payment_id: null, person_id: null, person_set_by_studio: false, suggested_person_id: 'c2', payment: null },
-        { id: 'r2', income_date: '2026-03-05', amount_minor: 5000, payer_name: 'Old Receipt', payer_email: null, payment_method: 'cash', job_name: null, receipt_book: null, receipt_number: '17', payment_id: null, person_id: null, person_set_by_studio: false, suggested_person_id: null, payment: null },
-      ],
+      list: async () => structuredClone(h.rows),
       // r1 was linked to c1 by the database (link_imported_income).
       clients: async () => [
         { id: 'c1', name: 'Alder F', email: 'k@example.test' },
@@ -37,9 +70,17 @@ vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => {
         h.setClient(incomeId, personId);
         return Promise.resolve(3);
       },
-      send: (rows: unknown) => {
-        h.send(rows);
-        return Promise.resolve([{ income_id: 'r1', ok: true, payment_id: 'p1' }]);
+      saveEmail: async (incomeId: string, email: string) => {
+        h.order.push(`save ${incomeId} ${email}`);
+        const answer = (await h.saveEmail(incomeId, email)) ?? { ok: true };
+        if (answer.ok) h.rows.find((r) => r.id === incomeId)!.payer_email = email;
+        return answer;
+      },
+      saveMethod: async (incomeId: string, method: string) => { h.saveMethod(incomeId, method); },
+      make: (rows: unknown) => {
+        h.order.push('make');
+        h.make(rows);
+        return Promise.resolve((rows as Array<{ income_id: string }>).map((r) => ({ income_id: r.income_id, ok: true, payment_id: `p-${r.income_id}` })));
       },
     },
   };
@@ -54,23 +95,111 @@ function wrap(ui: ReactNode) {
     </MemoryRouter>
   );
 }
+const MAKE = 'finance.receipt_box.make';
+/** The box of one payer's payment. */
+const rowOf = (name: string) =>
+  within(screen.getAllByTestId('imported-receipt-row').find((li) => li.querySelector('p')!.textContent!.includes(name))!);
+const emailOf = (name: string) => rowOf(name).getByLabelText('finance.receipt_box.client_email') as HTMLInputElement;
 
+beforeEach(() => {
+  h.rows = freshRows();
+  h.payments = {};
+  window.localStorage.clear();
+});
 afterEach(() => {
   cleanup();
-  h.send.mockReset();
-  h.setClient.mockReset();
+  vi.clearAllMocks();
+  h.order = [];
+  h.saveEmail.mockReset();
   h.tenant = { invoicing_provider: 'ypay' };
 });
 
 describe('ImportedReceipts', () => {
-  it('sends a row in one press with the email of the matching client and the sheet method', async () => {
+  it('Make receipt makes the row\'s receipt with what is saved, and sends nothing', async () => {
     render(wrap(<ImportedReceipts />));
-    await waitFor(() => expect(screen.getByDisplayValue('k@example.test')).toBeTruthy());
-    fireEvent.click(screen.getAllByRole('button', { name: 'finance.import.receipts.send' })[0]);
-    await waitFor(() => expect(h.send).toHaveBeenCalledWith([{ income_id: 'r1', email: 'k@example.test', method: 'bit' }]));
-    // Only open rows have a Send button; the old-receipt row is listed apart.
-    expect(screen.getAllByRole('button', { name: 'finance.import.receipts.send' })).toHaveLength(2);
+    await screen.findByDisplayValue('k@example.test');
+    fireEvent.click(rowOf('Sam Alder').getByRole('button', { name: MAKE }));
+    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r1' }]));
+    expect(h.invoke).not.toHaveBeenCalled();
+    // Only open rows have the button; the old-receipt row is listed apart.
+    expect(screen.getAllByRole('button', { name: MAKE })).toHaveLength(2);
     expect(screen.getByText('finance.import.receipts.old_title')).toBeTruthy();
+  });
+
+  // Bug (28 Dec 2026): a studio typed 19 clients' emails here, left the page, and they were gone.
+  it('a typed email is saved on leaving the field, and is still there when the page is opened again', async () => {
+    const first = render(wrap(<ImportedReceipts />));
+    await screen.findByDisplayValue('k@example.test');
+    expect(rowOf('Ron').getByRole('button', { name: MAKE })).toHaveProperty('disabled', true);
+    fireEvent.change(emailOf('Ron'), { target: { value: 'ron@example.test' } });
+    fireEvent.blur(emailOf('Ron'));
+    await waitFor(() => expect(h.saveEmail).toHaveBeenCalledWith('r3', 'ron@example.test'));
+    await waitFor(() => expect(rowOf('Ron').getByText('common.saved_mark')).toBeTruthy());
+    expect(h.make).not.toHaveBeenCalled();
+    expect(h.invoke).not.toHaveBeenCalled();
+    first.unmount();
+    render(wrap(<ImportedReceipts />));
+    await screen.findByDisplayValue('ron@example.test');
+  });
+
+  it('Make pressed straight after typing saves the email first', async () => {
+    render(wrap(<ImportedReceipts />));
+    await screen.findByDisplayValue('k@example.test');
+    fireEvent.change(emailOf('Ron'), { target: { value: 'ron@example.test' } });
+    fireEvent.click(rowOf('Ron').getByRole('button', { name: MAKE }));
+    await waitFor(() => expect(h.order).toEqual(['save r3 ron@example.test', 'make']));
+  });
+
+  it('an email another client has isn\'t used: no receipt, the reason, and the text stays', async () => {
+    h.saveEmail.mockResolvedValue({ ok: false, reason: 'in_use', name: 'Noa Barak' });
+    render(wrap(<ImportedReceipts />));
+    await screen.findByDisplayValue('k@example.test');
+    fireEvent.change(emailOf('Ron'), { target: { value: 'noa@example.test' } });
+    fireEvent.click(rowOf('Ron').getByRole('button', { name: MAKE }));
+    await rowOf('Ron').findByText('finance.client_email.in_use');
+    expect(h.make).not.toHaveBeenCalled();
+    expect(emailOf('Ron').value).toBe('noa@example.test');
+    expect(rowOf('Ron').getByRole('button', { name: MAKE })).toHaveProperty('disabled', true);
+  });
+
+  it('a service that needs no email makes the receipt without one', async () => {
+    h.tenant = { invoicing_provider: 'takbull' };
+    render(wrap(<ImportedReceipts />));
+    await screen.findByDisplayValue('k@example.test');
+    fireEvent.click(rowOf('Ron').getByRole('button', { name: MAKE }));
+    await waitFor(() => expect(h.make).toHaveBeenCalledWith([{ income_id: 'r3' }]));
+  });
+
+  it('how it was paid and the tick are saved the moment they change', async () => {
+    render(wrap(<ImportedReceipts />));
+    await screen.findByDisplayValue('k@example.test');
+    fireEvent.change(rowOf('Ron').getByLabelText(/finance.import.receipts.method/), { target: { value: 'bank_transfer' } });
+    await waitFor(() => expect(h.saveMethod).toHaveBeenCalledWith('r3', 'bank_transfer'));
+    fireEvent.click(rowOf('Ron').getByLabelText('finance.no_receipts.tick'));
+    await waitFor(() => expect(h.setNoReceipts).toHaveBeenCalledWith({ p_on: true, p_income_id: 'r3' }));
+  });
+
+  it('ticked rows are made together, and made ones wait to be sent: one press sends them, except to a client who gets none', async () => {
+    const paid = (id: string, ticked: boolean) => ({
+      id, status: 'succeeded', charge_type: 'initial', provider: 'manual', payment_method: 'cash', external_document_id: `D-${id}`, external_document_number: '10',
+      invoice_url: 'https://x.test', document_sent_at: null, document_send_after_issue: false, document_queue: [], person: { id: `c-${id}`, name: 'N', email: 'n@example.test', no_receipts_or_sign_in: ticked },
+    });
+    h.payments = { p5: paid('p5', false), p6: paid('p6', false), p7: paid('p7', true) };
+    const madeRow = (id: string, payment: string, ticked = false) => ({
+      ...base, id, income_date: '2026-02-01', amount_minor: 100, payer_name: `Made ${id}`, payment_method: 'cash', payment_id: payment, person_id: `c-${payment}`,
+      person: { email: 'n@example.test', no_receipts_or_sign_in: ticked },
+      payment: { external_document_number: '10', invoice_url: 'https://x.test', document_sent_at: null, document_send_after_issue: false, paid_at: '2026-02-01T12:00:00Z' },
+    });
+    h.rows = [...freshRows(), madeRow('r5', 'p5'), madeRow('r6', 'p6'), madeRow('r7', 'p7', true)];
+    render(wrap(<ImportedReceipts />));
+    const list = within(await screen.findByTestId('made-not-sent'));
+    expect(list.getByText('Made r5')).toBeTruthy();
+    expect(list.queryByText('Made r7')).toBeNull();
+    fireEvent.click(await list.findByRole('button', { name: 'finance.made_not_sent.send' }));
+    await waitFor(() => expect(h.invoke.mock.calls.map((c) => c[0])).toEqual([
+      { action: 'send', payment_id: 'p5' },
+      { action: 'send', payment_id: 'p6' },
+    ]));
   });
 
   it('shows the linked client, and saves the studio\'s own choice', async () => {
@@ -87,7 +216,8 @@ describe('ImportedReceipts', () => {
     render(wrap(<ImportedReceipts />));
     await screen.findByText('finance.import.receipts.client_suggested');
     // Only r1's linked email is filled in; r3's suggestion leaves its email blank.
-    expect(screen.getAllByDisplayValue('k@example.test')).toHaveLength(1);
+    await waitFor(() => expect(screen.getAllByDisplayValue('k@example.test')).toHaveLength(1));
+    expect(emailOf('Ron').value).toBe('');
     // The full payment and the full client, so the studio can be sure (owner, 24 Dec 2026).
     expect(screen.getByText('finance.import.receipts.suggest_payment')).toBeTruthy();
     expect(screen.getAllByText('Ron Pemberly').length).toBeGreaterThan(1);
@@ -100,10 +230,13 @@ describe('ImportedReceipts', () => {
     await waitFor(() => expect(h.setClient).toHaveBeenCalledWith('r3', 'c2'));
   });
 
-  it('with receipts off, shows where to switch them on and offers no button', async () => {
+  it('with receipts off, shows where to switch them on and offers no button; emails still save', async () => {
     h.tenant = { invoicing_provider: 'none' };
     render(wrap(<ImportedReceipts />));
     await waitFor(() => expect(screen.getByText('finance.import.receipts.off_link')).toBeTruthy());
-    expect(screen.queryByRole('button', { name: 'finance.import.receipts.send' })).toBeNull();
+    expect(screen.queryByRole('button', { name: MAKE })).toBeNull();
+    fireEvent.change(emailOf('Ron'), { target: { value: 'ron@example.test' } });
+    fireEvent.blur(emailOf('Ron'));
+    await waitFor(() => expect(h.saveEmail).toHaveBeenCalledWith('r3', 'ron@example.test'));
   });
 });

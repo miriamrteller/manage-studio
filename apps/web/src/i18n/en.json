@@ -93,7 +93,11 @@
       "undo": "Undo",
       "undo_failed": "Saved. That couldn't be undone, please try again.",
       "not_saved": "Not saved yet. Press Save to keep this change."
-    }
+    },
+    "saved_mark": "Saved",
+    "save_field": "Save: {{field}}",
+    "save_later": "Not saved yet. It's kept here, and you can press the tick to try again.",
+    "email_incomplete": "Not a full email yet, but we keep it."
   },
   "person_search": {
     "label": "Search people",
@@ -782,7 +786,8 @@
       "email_me_code": "Email me a sign-in code",
       "code_needs_email": "Type your email above first.",
       "reset_sent": "If there is an account for {{email}}, we've emailed it a link to set a new password. Signing in with an emailed link or code still works.",
-      "reset_error": "We could not send the email. Try again in a minute, or sign in with an emailed link."
+      "reset_error": "We could not send the email. Try again in a minute, or sign in with an emailed link.",
+      "sign_in_off": "Sign-in is switched off for this email. Please contact the studio if you need anything."
     },
     "people": {
       "title": "Students & adults",
@@ -811,7 +816,7 @@
       "waiver_title": "Form",
       "waiver_accept_label": "I have read and accept the release of liability",
       "waiver_required": "You must accept the form to continue.",
-      "detail_title": "Student details",
+      "detail_title": "Client details",
       "edit_button": "Edit",
       "delete_button": "Delete",
       "delete_confirm": "Are you sure you want to delete {{name}}?",
@@ -859,7 +864,23 @@
       "enquiry_open": "Open in Leads",
       "emails_section": "Emails sent to them",
       "email_no_subject": "Email",
-      "emails_all": "See every email sent"
+      "emails_all": "See every email sent",
+      "all_details": "All details",
+      "hide_details": "Hide details",
+      "upcoming": "Upcoming",
+      "latest": "Latest",
+      "show_less": "Show less",
+      "past_projects_one": "Show 1 past project",
+      "past_projects_other": "Show {{count}} past projects",
+      "all_projects": "Show all {{count}} projects",
+      "past_bookings_one": "Show 1 past booking",
+      "past_bookings_other": "Show {{count}} past bookings",
+      "all_bookings": "Show all {{count}} bookings",
+      "past_classes_one": "Show 1 past class",
+      "past_classes_other": "Show {{count}} past classes",
+      "payments_receipts": "Payments and receipts",
+      "all_payments": "Show all {{count}} payments",
+      "load_failed": "We couldn't load this. Could you refresh the page?"
     },
     "families": {
       "email_family": "Email this family",
@@ -1390,7 +1411,7 @@
       "no_classes": "Not enrolled in any classes",
       "no_enrolments": "No enrolments found",
       "no_family": "No family record linked",
-      "no_billing": "No billing account linked to any enrolment",
+      "no_billing": "No billing account yet",
       "enrolments_section": "Enrolments",
       "notifications_section": "Notification preferences",
       "billing_section": "Billing",
@@ -1414,7 +1435,10 @@
       "cancel_enrolment_error_has_payment": "This enrolment cannot be cancelled because payment has already been recorded.",
       "cancel_enrolment_error_invalid_status": "This enrolment cannot be cancelled in its current state.",
       "own_price": "Fixed price: {{amount}} a month",
-      "no_emails": "No emails"
+      "no_emails": "No emails",
+      "channel_email": "Email",
+      "channel_whatsapp": "WhatsApp",
+      "channel_voice": "Phone call"
     },
     "admin_enrol": {
       "title": "Enrol {{name}}",
@@ -2075,8 +2099,8 @@
       "filter_status": "Filter by status",
       "status_enquiry": "Enquiry",
       "status_booked": "Booked",
-      "status_shot": "Shot",
-      "status_editing": "Editing",
+      "status_shot": "Work done",
+      "status_editing": "Finishing",
       "status_delivered": "Delivered",
       "status_cancelled": "Cancelled",
       "cancel": {
@@ -2282,7 +2306,8 @@
         "link_not_emailed": "We couldn't email it. Copy the link or send it on WhatsApp:",
         "order_prints_one": "{{count}} print",
         "order_prints_other": "{{count}} prints",
-        "item_digital": "Digital file"
+        "item_digital": "Digital file",
+        "link_no_sign_in": "This client can't sign in, so a shop link wouldn't open for them. To change that, untick “No receipts or sign-in” under their details."
       },
       "tabs": {
         "details": "Details",
@@ -2291,7 +2316,7 @@
       },
       "create_and_quote": "Create and send quote",
       "create_without_quote": "Create without a quote",
-      "status_auto_hint": "This moves on by itself: Shot the day after the project date, and Delivered once your client has the photos. You can still change it.",
+      "status_auto_hint": "This moves on by itself: Work done the day after the project date, and Delivered once your client has the work. You can still change it.",
       "use_shop_gallery": "Use the photo shop's SmugMug gallery",
       "send_gallery": {
         "button": "Send gallery",
@@ -2332,7 +2357,8 @@
           "cancelled": "cancelled",
           "not_found": "not found",
           "failed": "the email did not go, please try again",
-          "already_sent": "already had the gallery email"
+          "already_sent": "already had the gallery email",
+          "no_sign_in": "the client can't sign in (their details say “No receipts or sign-in”), so the photo shop wouldn't open"
         }
       },
       "galleries_to_send_only": "Showing only the galleries still to send.",
@@ -2763,7 +2789,6 @@
       "payments": "Every payment clients have made.",
       "expenses": "What the business spends.",
       "expense_categories": "Groups for your expenses, e.g. rent or equipment.",
-      "import": "Bring in your income and expenses from a spreadsheet.",
       "payers": "Who pays for whom: each payer and the students they pay for.",
       "settings_branding": "Your logo and colours.",
       "settings_profile": "Your business name and contact email.",
@@ -2779,7 +2804,7 @@
       "discounts": "Per-client discounts and coupon codes for every sale, plus sibling, extra class and early bird discounts for classes.",
       "owed": "Who still owes you money, and what for.",
       "health_funds": "Note bookings from the health funds' fitness apps.",
-      "settings_overview": "Everything you can set, in four groups.",
+      "settings_overview": "Everything you can set, in five groups.",
       "settings_plan": "Your OpalSwift plan: when your trial ends, what you pay and when.",
       "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them.",
       "import_page": "Bring in clients and payments from any spreadsheet, in one place."
@@ -2907,6 +2932,10 @@
         "title": "Add your logo and colours",
         "hint": "Parents and clients see these on every page."
       },
+      "import": {
+        "title": "Bring in your clients and payments",
+        "hint": "Upload the spreadsheets you already have. Starting fresh? Press Skip."
+      },
       "levels": {
         "title": "Add your levels",
         "hint": "Levels group your classes, for example Beginner and Advanced. Add these first."
@@ -2977,6 +3006,7 @@
     },
     "cheers": {
       "branding": "Looking good! Your studio is starting to look like yours.",
+      "import": "Your clients and payments are in. OpalSwift knows your business now.",
       "levels": "Levels added. Your classes have a home.",
       "season": "Season set. Now you know when things run.",
       "classes": "Classes are in. Clients can see what you offer.",
@@ -3042,7 +3072,7 @@
     "terms_prefix": "I accept, on behalf of the studio, the",
     "terms_and": "and",
     "free_beta_note": "14 days free, no card needed. Then from {{perMonth}} a month ({{year}} billed once a year), or {{month}} billed monthly.",
-    "trial_joining_note": "14 days free, no card needed. Join by {{date}} and pay {{price}} a month for your first 12 months, then the normal price, {{normal}} a month.",
+    "trial_joining_note": "14 days free, no card needed. Join by {{date}} and pay {{price}} a month for your first 3 months, then the normal price, {{normal}} a month; or founding annual, {{founding}} for the first year, then {{year}} a year.",
     "error_account_has_studio": "We can't set up a studio with this email address. Please use a different email address, or write to hello@opalswift.com and we'll be happy to help.",
     "error_email_not_confirmed": "Please confirm your email first, using the link we sent you.",
     "error_captcha": "The security check didn't pass. Please try again.",
@@ -3479,15 +3509,10 @@
   },
   "finance": {
     "import": {
-      "nav_title": "Import",
-      "title": "Import your income and expenses",
-      "intro": "Bring in your own spreadsheet. OpalSwift reads the columns, matches the ones it knows, and keeps every other column under its own name.",
       "google_sheets_hint": "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
-      "notice_history": "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Send receipt next to it below. Rows that already have a receipt number from your old system never get a second one.",
+      "notice_history": "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Make receipt next to it below. Rows that already have a receipt number from your old system never get a second one.",
       "notice_permission": "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
       "choose_file": "Spreadsheet file",
-      "choose_sheet": "Tab to import",
-      "sheet_hint": "Import one tab at a time. Import your income and expenses tab first, then your receipts tab, so each receipt joins its payment.",
       "error_empty": "This file has no rows to import.",
       "error_too_large": "This file is too big. The limit is 10 MB.",
       "error_unsupported": "Please upload a CSV or Excel (.xlsx) file. For older Excel files, save as .xlsx first.",
@@ -3609,27 +3634,22 @@
       "done_waiting_one": "1 row waits for a detail under \"Still to do\"",
       "done_waiting_other": "{{count}} rows wait for a detail under \"Still to do\"",
       "see_profit": "See this year's profit",
-      "history_title": "Past imports",
       "history_empty": "Nothing imported yet.",
       "history_line": "{{date}} · income {{income}} · expenses {{expenses}} · receipts {{receipts}}",
       "history_undone": "undone",
       "undo": "Undo this import",
       "undo_confirm": "Undo this import? Its income rows are removed, except those you've sent a receipt for: they are real payments now, so they stay. Expenses can't be deleted, so each one gets a correction that brings it to zero.",
       "receipts": {
-        "title": "Send receipts for imported payments",
-        "intro": "These payments came from your sheet and have no receipt yet. Send receipt records the payment on the day it was paid. Your invoicing service then issues the receipt, and it is emailed to the payer.",
-        "off_note": "Receipts are off, so none can be sent from here.",
+        "title": "Receipts for imported payments",
+        "intro": "Emails save by themselves as you type. Making a receipt sends nothing. You choose when to send each one.",
+        "off_note": "Receipts are off, so none can be made from here.",
         "off_link": "Turn them on in Settings > Receipts & invoices",
         "unavailable": "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
-        "summary_sent_one": "1 receipt is on its way.",
-        "summary_sent_other": "{{count}} receipts are on their way.",
-        "summary_failed_one": "1 couldn't be sent: see the note under it.",
-        "summary_failed_other": "{{count}} couldn't be sent: see the note under each one.",
+        "summary_failed_one": "1 couldn't be made: see the note under it.",
+        "summary_failed_other": "{{count}} couldn't be made: see the note under each one.",
         "none_open": "Every imported payment has a receipt.",
-        "select_all_one": "Select the 1 ready to send",
-        "select_all_other": "Select all {{count}} ready to send",
-        "send_selected_one": "Send 1 receipt",
-        "send_selected_other": "Send {{count}} receipts",
+        "select_all_one": "Select the 1 ready",
+        "select_all_other": "Select all {{count}} ready",
         "select_row": "Select {{name}}",
         "no_name": "No name in the sheet",
         "method": "Paid by",
@@ -3640,22 +3660,16 @@
           "bit": "Bit",
           "paypal": "PayPal"
         },
-        "email": "Email for the receipt",
-        "send": "Send receipt",
         "refusal": {
           "not_found": "This row is no longer there.",
-          "already_sent": "A receipt was already sent for this payment.",
+          "already_sent": "This payment already has its receipt.",
           "has_old_receipt": "This payment already has a receipt from your old system.",
           "not_positive": "Only payments above zero can get a receipt.",
           "no_name": "The sheet has no payer name for this row.",
-          "no_email": "Add an email.",
+          "no_email": "Could you check the email first?",
           "no_method": "Choose how it was paid.",
           "failed": "Something went wrong. Try again in a minute."
         },
-        "sent_title_one": "1 receipt sent",
-        "sent_title_other": "{{count}} receipts sent",
-        "receipt_number": "Receipt {{number}}",
-        "on_its_way": "receipt on its way",
         "old_title_one": "1 payment with a receipt from your old system",
         "old_title_other": "{{count}} payments with a receipt from your old system",
         "old_number": "receipt {{number}}",
@@ -3670,13 +3684,13 @@
         "suggest_payment": "This payment",
         "suggest_client": "Your client",
         "suggest_no_email": "No email saved",
-        "summary_made_one": "1 receipt is being made.",
-        "summary_made_other": "{{count}} receipts are being made.",
+        "summary_made_one": "1 receipt is being made. Nothing was sent.",
+        "summary_made_other": "{{count}} receipts are being made. Nothing was sent.",
         "made_title_one": "1 receipt made",
-        "made_title_other": "{{count}} receipts made"
-      },
-      "looks_like_clients": "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
-      "import_as_clients": "Import as clients"
+        "made_title_other": "{{count}} receipts made",
+        "make_selected_one": "Make 1 receipt",
+        "make_selected_other": "Make {{count}} receipts"
+      }
     },
     "no_document": {
       "send_label": "Email the payer a payment confirmation",
@@ -4078,7 +4092,6 @@
       "bundled_note": "The refund is sent to your payment provider. Any provider message is shown below if it fails."
     },
     "payment_history": {
-      "title": "Payment history",
       "empty": "No payments yet.",
       "from_spreadsheet": "From your spreadsheet"
     },
@@ -4106,7 +4119,6 @@
       "notice_open": "Confirm cash"
     },
     "receipt_box": {
-      "needs_email": "{{provider}} needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
       "client_email": "Client's email",
       "making": "Making the receipt…",
       "unsure": "{{provider}} didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in {{provider}} and tell us?",
@@ -4119,10 +4131,7 @@
       "view": "View",
       "send": "Send receipt",
       "send_again": "Send again",
-      "make_later": "Or make the receipt now and send it later",
       "not_sent_yet": "not sent yet",
-      "emailed_when_ready": "Making the receipt. It goes to {{email}} as soon as it's ready.",
-      "whatsapp_when_ready": "The receipt is still being made. Could you press Send receipt again in a moment?",
       "by_email": "By email",
       "by_whatsapp": "By WhatsApp",
       "cancel": "Cancel",
@@ -4139,10 +4148,30 @@
         "no_link": "There's no link to this receipt, so it can only be sent by email.",
         "not_unsure": "This has already been sorted. Could you refresh the page?",
         "not_sent": "The email didn't go out. Could you try again in a minute?",
-        "failed": "Something went wrong. Could you try again in a minute?"
+        "failed": "Something went wrong. Could you try again in a minute?",
+        "no_receipts_for_client": "This client gets no receipts, so it wasn't sent. You can change that on the client."
       },
       "open": "Open receipt",
-      "open_failed": "We couldn't open this receipt. Could you try again in a moment?"
+      "open_failed": "We couldn't open this receipt. Could you try again in a moment?",
+      "make": "Make receipt",
+      "made_not_sent": "The receipt is being made. Nothing is sent until you press Send.",
+      "invoice": {
+        "receipt": "Invoice {{number}}",
+        "open": "Open invoice",
+        "send": "Send invoice",
+        "whatsapp_message": "Hello, here is your invoice {{number}} from {{studio}}: {{url}}",
+        "open_failed": "We couldn't open this invoice. Could you try again in a moment?"
+      },
+      "document": {
+        "receipt": "Document {{number}}",
+        "open": "Open document",
+        "send": "Send document",
+        "sent_email": "sent by email on {{date}}",
+        "sent_whatsapp": "sent on WhatsApp on {{date}}",
+        "not_sent_yet": "not sent yet",
+        "whatsapp_message": "Hello, here is your document {{number}} from {{studio}}: {{url}}",
+        "open_failed": "We couldn't open this document. Could you try again in a moment?"
+      }
     },
     "receipts_download": {
       "title": "Receipts for your accountant",
@@ -4165,6 +4194,101 @@
       "receipt_word": "Receipt",
       "file_name": "Receipts {{period}}",
       "list_name": "List of payments {{period}}"
+    },
+    "todo": {
+      "tabs_label": "What to show",
+      "tab_all": "All payments",
+      "tab_receipts": "Needs a receipt",
+      "tab_record": "Needs recording",
+      "receipts_intro": "Paid, but no receipt yet. From the app and from your old sheet.",
+      "receipts_none": "Every payment has its receipt. Nothing to do here.",
+      "select_row": "Choose {{name}}",
+      "from_sheet": "From your sheet",
+      "show_more_one": "Show 1 more",
+      "show_more_other": "Show {{count}} more",
+      "record_intro": "Money that came in but isn't recorded yet. One tap records it, all filled in.",
+      "record_none": "Nothing to record. Every payment that came in is recorded.",
+      "tile": "To do: {{what}}",
+      "tile_receipts_one": "1 receipt",
+      "tile_receipts_other": "{{count}} receipts",
+      "tile_record_one": "1 to record",
+      "tile_record_other": "{{count}} to record"
+    },
+    "agent_link": {
+      "title": "Use your own AI assistant",
+      "intro": "Let ChatGPT, Claude or Grok read your Finance figures, so you can ask them about your money. It can only read. It can never change or send anything.",
+      "where_it_goes": "Your figures go to the AI company you choose, under your own account with them. Contact details never go.",
+      "make": "Make a private link",
+      "name": "Name",
+      "name_default": "My AI assistant",
+      "show_names": "Show client names",
+      "show_names_off": "Off: your assistant sees a code like \"Client 3FA2C1\" instead of a name.",
+      "show_names_on": "On: your assistant sees your clients' names. Contact details are never shown.",
+      "filled_in": "Details we filled in for you",
+      "filled": {
+        "read_only": "Finance only, read-only",
+        "what": "Money in and out, owed to you, payments, expenses, to do, VAT",
+        "reads": "Up to {{count}} reads a day for your studio",
+        "until_off": "Works until you switch it off"
+      },
+      "create": "Make link",
+      "too_many": "You have 10 links switched on. Could you switch one off first?",
+      "failed": "That didn't work. Could you try again?",
+      "ready": "Your private link is ready",
+      "shown_once": "Copy it now. For your safety we show it only once.",
+      "link_label": "Your private link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "like_a_password": "This link works like a password. Anyone who has it can read your Finance figures. Only paste it into your own assistant.",
+      "how_to_add": "How to add it",
+      "assistants": {
+        "claude": "Claude",
+        "chatgpt": "ChatGPT",
+        "grok": "Grok"
+      },
+      "steps": {
+        "claude_1": "In Claude, open Customize, then Connectors.",
+        "claude_2": "Click Add custom connector.",
+        "claude_3": "Paste the link and click Add.",
+        "chatgpt_1": "Needs ChatGPT Business, Enterprise or Edu, on the web.",
+        "chatgpt_2": "An admin or owner adds it under Plugins as a custom MCP server, with no sign-in.",
+        "chatgpt_3": "Paste the link as the server's address.",
+        "grok_1": "In Grok Build, run this:",
+        "grok_2": "{{command}}"
+      },
+      "done": "Done",
+      "your_links": "Your private links",
+      "on": "On",
+      "off": "Switched off",
+      "never_used": "Not used yet",
+      "last_used_one": "Last used {{when}} · {{count}} read today",
+      "last_used_other": "Last used {{when}} · {{count}} reads today",
+      "names_shown": "names shown",
+      "switch_off": "Switch off"
+    },
+    "client_email": {
+      "incomplete": "Not a full email yet, but we keep it. Nothing is sent to it.",
+      "incomplete_needed": "Not a full email yet, but we keep it. {{provider}} needs one to make a receipt. Nothing is sent to it.",
+      "needed": "{{provider}} needs an email to make a receipt. Nothing is sent to it.",
+      "in_use": "Not saved: {{name}} already has this email. Could you check it?",
+      "in_use_unknown": "Not saved: another client already has this email. Could you check it?",
+      "not_an_email": "This doesn't look like an email yet. Could you check it?"
+    },
+    "no_receipts": {
+      "tick": "No receipts or sign-in for this client",
+      "what": "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+      "card_service": "If they pay by card and type an email on {{provider}}'s page, {{provider}} may email them its own receipt.",
+      "not_sent": "not sent, this client gets no receipts",
+      "change": "Change"
+    },
+    "made_not_sent": {
+      "title_one": "1 receipt made, not sent",
+      "title_other": "{{count}} receipts made, not sent",
+      "what": "Your clients haven't been sent these.",
+      "send_one": "Send 1 receipt",
+      "send_other": "Send {{count}} receipts",
+      "sent_one": "1 receipt sent.",
+      "sent_other": "{{count}} receipts sent."
     }
   },
   "enrolment": {
@@ -4441,12 +4565,17 @@
       "yearly": "Yearly",
       "monthly": "Monthly",
       "per_month": "{{price}} a month",
-      "joining_tag": "Joining price",
+      "joining_tag": "January launch offer",
       "joining_normal": "Normal price: {{price}} a month",
-      "joining_first_months": "for your first 12 months",
+      "joining_first_months": "for your first 3 months",
       "final_price": "Final price, nothing added",
-      "joining_after": "After your 12 months: the normal price. We email you before it changes.",
-      "joining_until": "Joining price until {{date}}. Then the normal price, {{price}} a month. We email you before it changes.",
+      "joining_after": "After your 3 months: the normal price. We email you before it changes.",
+      "joining_until": "Launch offer until {{date}}. Then the normal price, {{price}} a month. We email you before it changes.",
+      "founding_tag": "Founding annual",
+      "founding_normal": "Normal price: {{price}} a year",
+      "founding_first_year": "{{total}} for the first year",
+      "founding_after": "Then {{price}} a year. We email you before it renews.",
+      "founding_until": "Founding annual until {{date}}. Then {{price}} a year. We email you before it renews.",
       "billed_yearly": "{{total}} billed once a year",
       "billed_monthly": "Billed every month",
       "setup_option": "Add set-up: {{price}} once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days). Not refunded after the session.",
@@ -5438,6 +5567,7 @@
     },
     "groups": {
       "business": "Your business",
+      "data": "Your data",
       "paid": "Getting paid",
       "forms": "Forms and legal",
       "signin": "Sign-in"
@@ -6351,13 +6481,11 @@
     "sent_total": "To pay: {{total}}"
   },
   "clients_import": {
-    "title": "Import from a spreadsheet",
-    "back": "Back to {{noun}}",
     "button": "Import from a spreadsheet",
     "intro": "Bring in your client list. Each row becomes a client. We match your columns, check who is already here, then add the rest.",
     "intro_families": "Bring in your client list. Each row becomes a client. A row with a student's name becomes a family: the parent and their students. We match your columns, check who is already here, then add the rest.",
     "notice_permission": "Only upload details you are allowed to use. Names, emails and phone numbers from the sheet are stored in OpalSwift for your studio only.",
-    "notice_no_email": "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email.",
+    "notice_no_email": "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email. If you don't want that for someone, tick “No receipts or sign-in for this client” next to their email.",
     "columns_hint": "We matched each column for you. Change any that are wrong. Columns set to \"Leave out\" are not imported.",
     "need_name": "Choose the column with the client's name (or first and last name) to carry on.",
     "family_name": "{{name}} family",
@@ -6804,6 +6932,30 @@
           "Once your legal pages are published, the phone, address and email show in the contact details on your studio's home page, and in your privacy policy and terms.",
           "If your business isn't registered yet, your legal pages show your name and your ID number (or passport number) in place of a business number.",
           "To change a detail, change it in Settings, Legal documents. Your pages update by themselves."
+        ]
+      },
+      "ai_assistant_link": {
+        "title": "Let your own AI assistant read your Finance",
+        "summary": "A private link lets ChatGPT, Claude or Grok read your money figures. It can only read. Client names stay hidden unless you allow them.",
+        "steps": [
+          "Open Finance and find Use your own AI assistant.",
+          "Press Make a private link, then Make link. Turn on Show client names first only if you want your assistant to see them.",
+          "Press Copy link. It is shown only once, and anyone who has it can read your Finance figures.",
+          "Claude: Customize › Connectors › Add custom connector. Paste the link and click Add.",
+          "ChatGPT (Business, Enterprise or Edu, on the web): an admin adds it under Plugins as a custom MCP server, with no sign-in.",
+          "Grok Build: run grok mcp add --transport http opalswift followed by the link.",
+          "Ask your assistant, for example \"How much came in this month?\" or \"Who owes me?\"",
+          "To stop it, press Switch off next to the link. It stops at once."
+        ]
+      },
+      "import_sheets": {
+        "title": "Bring in your families and payments",
+        "summary": "Import your families, students, payments and expenses from any spreadsheet, all in one place.",
+        "steps": [
+          "Open Import sheets: it is a tab in Students, Finance and Settings.",
+          "Upload your sheet. Several tabs in one file are fine: each one is sorted into clients or money.",
+          "Check how the columns were matched, change any that are wrong, then import.",
+          "Anything missing a detail waits under Still to do. To use the same sheet again, press Import again under Your saved sheets."
         ]
       }
     }
@@ -7438,7 +7590,7 @@
       },
       "receipt_send_later": {
         "title": "Send a receipt by email or WhatsApp",
-        "body": "Every payment has a Send receipt button, by email or WhatsApp. You can also make it now and send it later. A payment never gets two receipts."
+        "body": "Every payment has a Make receipt button. Once it's made, open it or send it by email or WhatsApp when you're ready. A payment never gets two receipts."
       },
       "calendar_unpaid_bookings": {
         "title": "Every booking in your Google Calendar",
@@ -7499,6 +7651,28 @@
       "client_import_undo": {
         "title": "Undo a client import",
         "body": "Undo a client import from its line on the Import page. A sheet row joined to the wrong client can be separated again on the client's page."
+      },
+      "payments_todo": {
+        "title": "See who needs a receipt or a payment recorded",
+        "body": "Finance › Payments has two new tabs, Needs a receipt and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
+      },
+      "ai_assistant_link": {
+        "title": "Use your own AI assistant with your Finance",
+        "body": "Make a private, read-only link in Finance and ask ChatGPT, Claude or Grok about your money. Switch it off at any time."
+      },
+      "import_one_place": {
+        "title": "Import is in one place",
+        "body": "Import sheets is now one page, opened from Clients, Finance and Settings. Your saved sheets are there too."
+      },
+      "client_page_order": {
+        "title": "Each client's page starts with what you need",
+        "body": "Phone and email are under the name, then what's coming up, then the newest payment with its receipt. Everything older opens with one press.",
+        "action": "Edit and Delete are now under All details, next to the client's phone and email. Payment history moved up from the bottom."
+      },
+      "receipts_made_then_sent": {
+        "title": "Emails save as you type, and receipts wait for you",
+        "body": "Emails on imported payments save as you type. Making a receipt sends nothing until you press Send receipt. One tick stops receipts and sign-in for a client.",
+        "action": "Receipts for imported payments used to be emailed as soon as they were made. Now they wait in “made, not sent” until you press Send receipt."
       }
     }
   },
@@ -7945,16 +8119,18 @@
     "all_done_hint": "Anything that still needs a detail is under Still to do below, whenever suits you.",
     "history_clients": "Past client imports",
     "history_money": "Past money imports",
-    "use_one_page": "Clients and payments in one file, or several tabs? Use the Import page",
     "nav_title": "Import sheets",
     "start_here": {
       "title": "How it works",
       "step_upload": "Upload your clients and your payments, in any order, in one file or several.",
       "step_link": "We link each payment to its client by email or full name. If we're not sure, we ask you below.",
-      "step_receipts": "Then send receipts for the imported payments, further down this page.",
-      "go_receipts_one": "Send receipts: 1 payment waiting",
-      "go_receipts_other": "Send receipts: {{count}} payments waiting"
-    }
+      "step_receipts": "Then make receipts for the imported payments, further down this page. You send each one when you choose.",
+      "go_receipts_one": "Make receipts: 1 payment waiting",
+      "go_receipts_other": "Make receipts: {{count}} payments waiting"
+    },
+    "client_sheet_title": "What a client sheet can hold",
+    "back_to_setup": "Back to your setup",
+    "continue_setup": "Continue your setup"
   },
   "import_button": {
     "label": "Import"

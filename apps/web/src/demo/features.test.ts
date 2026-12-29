@@ -4,6 +4,8 @@ import { FEATURE_DEFINITIONS } from './featureDefinitions.generated';
 import * as photographer from './seed';
 import * as ballet from './ballet/seed';
 import * as appointments from './appointments/seed';
+import * as therapist from './therapist/seed';
+import * as trainer from './trainer/seed';
 
 // Bug: the photographer example's Shoots page sent visitors to Clients, because its features
 // were a hand-kept list that lacked quotes, while real studios also get their plan's defaults.
@@ -15,7 +17,7 @@ describe('example studios get the features a real studio like them has', () => {
   });
 
   it('each example has every default feature for its own setup, and none for another skin', () => {
-    for (const demo of [photographer, ballet, appointments]) {
+    for (const demo of [photographer, ballet, appointments, therapist, trainer]) {
       const tenant = demo.buildSeed().tenants[0];
       const on = demoFeatures(tenant);
       for (const [key, , skin, gate] of FEATURE_DEFINITIONS) {

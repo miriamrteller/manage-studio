@@ -27,7 +27,7 @@
     translator: 'photographer',
     classes: 'dance', 'dance-teacher': 'dance', 'art-class': 'dance', 'music-teacher': 'dance',
     'swim-coach': 'dance', workshops: 'dance',
-    beautician: 'appointments'
+    beautician: 'appointments', therapist: 'therapist', 'personal-trainer': 'trainer'
   };
 
   /*
@@ -76,6 +76,42 @@
           done: function (p) { return p.opened.indexOf('outbox') !== -1; } }
       ]
     },
+    therapist: {
+      title: { en: 'Example therapist', he: 'מטפל/ת לדוגמה' },
+      views: { en: ['Therapist', 'Client'], he: ['מטפל/ת', 'מטופל/ת'] },
+      steps: [
+        { who: { en: 'As a client', he: 'כמטופל/ת' },
+          text: { en: 'Press Client at the top and book a session at a free time.', he: 'לחצו על "מטופל/ת" למעלה וקבעו פגישה בשעה פנויה.' },
+          done: function (p) { return did(p, ['prepare-booking-checkout']); } },
+        { who: { en: 'As the therapist', he: 'כמטפל/ת' },
+          text: { en: 'Press Therapist: the new session is in the Diary.', he: 'לחצו על "מטפל/ת": הפגישה החדשה מופיעה ביומן.' },
+          done: function (p, s) { return s.done[0] && p.view === 'admin'; } },
+        { who: { en: 'As the therapist', he: 'כמטפל/ת' },
+          text: { en: 'In the Diary, record a payment for a session.', he: 'ביומן, רשמו תשלום על פגישה.' },
+          done: function (p) { return did(p, ['record-payment']); } },
+        { who: { en: 'Anywhere', he: 'בכל מקום' },
+          text: { en: 'Open Sent messages to see the emails that would go out.', he: 'פתחו את "הודעות שנשלחו" כדי לראות את המיילים שהיו יוצאים.' },
+          done: function (p) { return p.opened.indexOf('outbox') !== -1; } }
+      ]
+    },
+    trainer: {
+      title: { en: 'Example personal trainer', he: 'מאמן/ת כושר לדוגמה' },
+      views: { en: ['Trainer', 'Client'], he: ['מאמן/ת', 'מתאמן/ת'] },
+      steps: [
+        { who: { en: 'As a client', he: 'כמתאמן/ת' },
+          text: { en: 'Press Client at the top and book a session at a free time.', he: 'לחצו על "מתאמן/ת" למעלה וקבעו אימון בשעה פנויה.' },
+          done: function (p) { return did(p, ['prepare-booking-checkout']); } },
+        { who: { en: 'As the trainer', he: 'כמאמן/ת' },
+          text: { en: 'Press Trainer: the new session is in the Diary.', he: 'לחצו על "מאמן/ת": האימון החדש מופיע ביומן.' },
+          done: function (p, s) { return s.done[0] && p.view === 'admin'; } },
+        { who: { en: 'As the trainer', he: 'כמאמן/ת' },
+          text: { en: 'In the Diary, record a payment for a session.', he: 'ביומן, רשמו תשלום על אימון.' },
+          done: function (p) { return did(p, ['record-payment']); } },
+        { who: { en: 'Anywhere', he: 'בכל מקום' },
+          text: { en: 'Open Sent messages to see the emails that would go out.', he: 'פתחו את "הודעות שנשלחו" כדי לראות את המיילים שהיו יוצאים.' },
+          done: function (p) { return p.opened.indexOf('outbox') !== -1; } }
+      ]
+    },
     photographer: {
       title: { en: 'Example photographer', he: 'צלם/ת לדוגמה' },
       views: { en: ['Photographer', 'Client'], he: ['צלם/ת', 'לקוח'] },
@@ -99,8 +135,8 @@
   var COPY = {
     en: {
       tryIt: 'See an example', tryAria: 'See an example studio:', label: 'Example studio. Made-up data. Nothing is sent or charged.',
-      tryThis: 'Try this', again: 'Start again', close: 'Close', join: 'Join the beta',
-      joinNote: 'Opens the beta form.', opening: 'Opening the example studio…', back: 'Back to the studio',
+      tryThis: 'Try this', again: 'Start again', close: 'Close', join: 'Try it free',
+      joinNote: '14 days free, no card needed.', opening: 'Opening the example studio…', back: 'Back to the studio',
       done: 'Done', frame: 'Example studio',
       tour: 'Take the 1-minute tour', tourNote: 'Add, book, pay, and see it paid. We show you where to press.',
       tourOn: 'Tour', tourLeave: 'Leave tour', tourNow: 'now',
@@ -108,8 +144,8 @@
     },
     he: {
       tryIt: 'לראות דוגמה', tryAria: 'לראות סטודיו לדוגמה:', label: 'סטודיו לדוגמה. נתונים מומצאים. שום דבר לא נשלח ולא מחויב.',
-      tryThis: 'נסו את זה', again: 'להתחיל מחדש', close: 'סגירה', join: 'הצטרפו לבטא',
-      joinNote: 'פותח את טופס הבטא.', opening: 'פותחים את הסטודיו לדוגמה…', back: 'חזרה לסטודיו',
+      tryThis: 'נסו את זה', again: 'להתחיל מחדש', close: 'סגירה', join: 'נסו בחינם',
+      joinNote: '14 יום בחינם, בלי כרטיס אשראי.', opening: 'פותחים את הסטודיו לדוגמה…', back: 'חזרה לסטודיו',
       done: 'בוצע', frame: 'סטודיו לדוגמה',
       tour: 'סיור של דקה', tourNote: 'מוסיפים, קובעים, משלמים ורואים ששולם. אנחנו מראים איפה ללחוץ.',
       tourOn: 'סיור', tourLeave: 'יציאה מהסיור', tourNow: 'עכשיו',
@@ -130,7 +166,7 @@
   document.head.appendChild(css);
 
   /* ── buttons ────────────────────────────────────────────── */
-  function button(demo, edition, extraClass) {
+  function button(demo, slug, extraClass) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'try-btn' + (extraClass ? ' ' + extraClass : '');
@@ -141,7 +177,7 @@
     b.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      open(demo, b);
+      open(demo, b, { slug: slug });
     });
     return b;
   }
@@ -149,30 +185,33 @@
   function addButtons() {
     // Home page tiles are links: the button goes beside the link, not inside it.
     document.querySelectorAll('a.edition').forEach(function (a) {
-      var demo = EDITIONS[slugOf(a.getAttribute('href'))];
+      var slug = slugOf(a.getAttribute('href'));
+      var demo = EDITIONS[slug];
       if (!demo || a.parentNode.classList.contains('edition-cell')) return;
       var cell = document.createElement('div');
       cell.className = 'edition-cell';
       a.parentNode.insertBefore(cell, a);
       cell.appendChild(a);
-      cell.appendChild(button(demo, a, 'try-btn--tile'));
+      cell.appendChild(button(demo, slug, 'try-btn--tile'));
     });
     // "Choose your field" cards.
     document.querySelectorAll('.skin-card[onclick]').forEach(function (card) {
       var m = card.getAttribute('onclick').match(/location\.href='([^']+)'/);
-      var demo = m && EDITIONS[slugOf(m[1])];
-      if (demo && !card.querySelector('.try-btn')) card.appendChild(button(demo, card, 'try-btn--card'));
+      var slug = m && slugOf(m[1]);
+      var demo = slug && EDITIONS[slug];
+      if (demo && !card.querySelector('.try-btn')) card.appendChild(button(demo, slug, 'try-btn--card'));
     });
     // An edition page: beside its hero buttons.
-    var here = EDITIONS[slugOf(location.pathname)];
+    var page = slugOf(location.pathname);
+    var here = EDITIONS[page];
     var cta = document.querySelector('.hero-cta');
-    if (here && cta && !cta.querySelector('.try-btn')) cta.appendChild(button(here, cta, 'btn try-btn--hero'));
+    if (here && cta && !cta.querySelector('.try-btn')) cta.appendChild(button(here, page, 'btn try-btn--hero'));
   }
 
 
   /* ── the tour video on a field's page ───────────────────── */
   /** Field pages showing their own example studio's tour. Other fields get one with their own example. */
-  var VIDEOS = { 'dance-teacher': 'dance', photographer: 'photographer', beautician: 'appointments' };
+  var VIDEOS = { 'dance-teacher': 'dance', photographer: 'photographer', beautician: 'appointments', therapist: 'therapist', 'personal-trainer': 'trainer' };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   var smallScreen = window.matchMedia && window.matchMedia('(max-width: 700px)');
 
@@ -217,7 +256,7 @@
       else video.pause();
     }
     toggle.addEventListener('click', function () { stopped = !stopped; draw(); });
-    openBtn.addEventListener('click', function () { video.pause(); open(demo, openBtn, { tour: true }); });
+    openBtn.addEventListener('click', function () { video.pause(); open(demo, openBtn, { tour: true, slug: slugOf(location.pathname) }); });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         // Plays only while on screen.
@@ -229,7 +268,10 @@
   }
 
   /* ── the window ─────────────────────────────────────────── */
-  var dlg, frame, stepsEls, current, state, opener, pushed = false;
+  var dlg, frame, stepsEls, current, field, state, opener, pushed = false;
+
+  /** The free trial's sign-up page, for the field whose example is open (as the field pages' own "Try it free" links). */
+  function signupUrl() { return 'https://app.opalswift.com/signup' + (field ? '?from=' + encodeURIComponent(field) : ''); }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -253,7 +295,7 @@
       '<div class="try-row"><button type="button" class="try-ghost" data-act="again" data-k="again"></button>' +
       '<button type="button" class="try-ghost" data-act="close" data-k="close"></button></div>' +
       '<div class="try-grow"></div>' +
-      '<a class="try-join" href="/#contact" data-act="join" data-k="join"></a>' +
+      '<a class="try-join" href="https://app.opalswift.com/signup" data-act="join" data-k="join"></a>' +
       '<p class="try-small" data-k="joinNote"></p>' +
       '</aside>' +
       '<div class="try-bar"><span class="try-bar-title"></span>' +
@@ -268,7 +310,7 @@
       '<ol class="try-steps"></ol>' +
       '<div class="try-row"><button type="button" class="try-ghost" data-act="again" data-k="again"></button>' +
       '<button type="button" class="try-ghost" data-act="sheet" data-k="back"></button></div>' +
-      '<a class="try-join" href="/#contact" data-act="join" data-k="join"></a>' +
+      '<a class="try-join" href="https://app.opalswift.com/signup" data-act="join" data-k="join"></a>' +
       '</div>';
     document.body.appendChild(dlg);
     frame = dlg.querySelector('.try-frame');
@@ -371,7 +413,7 @@
   function onProgress(e) {
     if (!dlg || !dlg.open || e.origin !== location.origin || e.source !== frame.contentWindow) return;
     var p = e.data;
-    if (p && p.type === 'opalswift-tour' && p.tour === 'join') { close(true); location.href = '/#contact'; return; }
+    if (p && p.type === 'opalswift-tour' && p.tour === 'join') { close(true); location.href = signupUrl(); return; }
     if (!p || p.type !== 'opalswift-demo' || !Array.isArray(p.actions) || !Array.isArray(p.opened)) return;
     var tourBefore = JSON.stringify(state.tour);
     state.tour = validTour(p.tour) ? p.tour : null;
@@ -398,11 +440,13 @@
     dlg.querySelector('.try-bar [data-act="sheet"]').setAttribute('aria-expanded', String(openNow));
   }
 
-  /* opts.tour: start the 1-minute tour straight away (the page's video opens it like this). */
+  /* opts.tour: start the 1-minute tour straight away (the page's video opens it like this). opts.slug: the field it was opened for. */
   function open(demo, from, opts) {
     if (!dlg) build();
     current = demo;
+    field = (opts && opts.slug) || null;
     opener = from;
+    dlg.querySelectorAll('.try-join').forEach(function (a) { a.href = signupUrl(); });
     load(Boolean(opts && opts.tour));
     words();
     toggleSheet(false);
@@ -415,7 +459,7 @@
   /*
    * The window's history: opening it adds one step, so the phone's Back closes it. However it
    * closes (Close, ✕, Esc, or Back, which some phones turn into a close), that one step is
-   * taken back, unless the visitor is leaving for the beta form. The example studio itself
+   * taken back, unless the visitor is leaving for the sign-up page. The example studio itself
    * adds no steps (apps/web/src/demo/framedHistory.ts), and the frame's own page changes
    * replace rather than add (frameTo), so that step is always the one removed.
    */

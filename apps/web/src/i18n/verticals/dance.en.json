@@ -3,7 +3,8 @@
     "people": {
       "waiver_title": "Health declaration",
       "waiver_required": "You must accept the health declaration to continue.",
-      "waiver_status_label": "Health declaration"
+      "waiver_status_label": "Health declaration",
+      "detail_title": "Student details"
     },
     "admin_enrol": {
       "send_link_desc": "Create the enrolment and email a link for the guardian to sign the health declaration (if required) and pay.",

@@ -8,6 +8,7 @@ import {
   type TenantSenderInput,
 } from "../notification-from.ts";
 import { paymentNeedsClientDocumentEmail } from "./send-payment-document-client-email.ts";
+import { getsNoReceipts } from "../no-receipts.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { STUDIO_TIME_ZONE } from "../email-dist/studioTime.js";
 import type { Language } from "../email-dist/i18n/languages.js";
@@ -85,6 +86,7 @@ export async function sendNoDocumentPaymentConfirmation(
     .select("name, email")
     .eq("id", payment.person_id)
     .maybeSingle();
+  if (await getsNoReceipts(service, payment.person_id as string)) return skip("no_receipts_for_client");
   const recipientEmail = (person?.email as string | null)?.trim();
   if (!recipientEmail) return skip("no_recipient");
 

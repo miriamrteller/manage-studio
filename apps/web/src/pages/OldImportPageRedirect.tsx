@@ -2,10 +2,12 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { IMPORT_PAGE_PATH } from '@/lib/importPath';
 
 /**
- * The Import page's old address (/admin/settings/import, until 27 Dec 2026) opens the page at its
- * own place, keeping ?kind= and anything else, so links studios already have keep working.
+ * The older import addresses open the one Import page, so links and bookmarks studios already
+ * have keep working: /admin/settings/import (until 27 Dec 2026), /admin/finance/import and
+ * /admin/people/import (until 28 Dec 2026). Anything in the address is kept; with nothing there,
+ * `query` says which place it was, so the menu lights that one.
  */
-export default function OldImportPageRedirect() {
+export default function OldImportPageRedirect({ query }: { query: string }) {
   const { search, hash } = useLocation();
-  return <Navigate to={{ pathname: IMPORT_PAGE_PATH, search, hash }} replace />;
+  return <Navigate to={{ pathname: IMPORT_PAGE_PATH, search: search || `?${query}`, hash }} replace />;
 }

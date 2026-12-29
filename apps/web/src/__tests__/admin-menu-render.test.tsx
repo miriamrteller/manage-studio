@@ -235,7 +235,8 @@ describe('other roles', () => {
 });
 
 // Owner, 27 Dec 2026: "where is the import page?? ... this is not in the right place". The Import
-// page is a tab of Clients and of Finance, open in the one the studio came from, never Settings.
+// page is a tab of Clients, Finance and (owner, 28 Dec 2026) Settings, open in the one the studio came
+// from, and there is only one import tab in each.
 describe('the Import page has its own place', () => {
   const active = () => within(screen.getByRole('navigation')).getByRole('link', { current: 'page' }).textContent;
   const area = () => screen.getByRole('navigation').getAttribute('aria-label');
@@ -247,12 +248,30 @@ describe('the Import page has its own place', () => {
     expect(tabLabels()).not.toContain('Look & logo');
   });
 
-  it('from Finance, it is a Finance tab, next to the money import', () => {
+  it('from Finance, it is the only import tab in Finance', () => {
     renderTabs('dance', '/admin/import?kind=money');
     expect(active()).toBe('Import sheets');
     expect(tabLabels()).toContain('Payments received');
     expect(tabLabels()).not.toContain('Students');
     expect(area()).not.toMatch(/Settings/);
+    expect(tabLabels().filter((l) => /import/i.test(l))).toEqual(['Import sheets']);
+  });
+
+  it('from Settings, it is a Settings tab, lit instead of Look & logo', () => {
+    renderTabs('dance', '/admin/import?from=settings');
+    expect(area()).toMatch(/Settings/);
+    expect(active()).toBe('Import sheets');
+    expect(screen.getByText('Bring in clients and payments from any spreadsheet, in one place.')).toBeInTheDocument();
+  });
+
+  it('in Hebrew, one import tab in each place', async () => {
+    await setLanguage('he');
+    for (const from of ['kind=clients', 'kind=money', 'from=settings']) {
+      const { unmount } = renderTabs('dance', `/admin/import?${from}`);
+      expect(active()).toBe('ייבוא גיליונות');
+      expect(tabLabels().filter((l) => /ייבוא/.test(l))).toHaveLength(1);
+      unmount();
+    }
   });
 });
 

@@ -12,8 +12,10 @@ import { computeNetProfitMinor } from '../lib/netProfit';
 import { resolvePeriodDateRange } from '../lib/periods';
 import { FinancePeriodSelector, useFinancePeriodFromUrl } from './FinancePeriodSelector';
 import { DocumentsNotIssuedCard } from './DocumentsNotIssuedCard';
+import { PaymentsTodoTile } from '../todo/PaymentsTodo';
 import { FinanceCharts } from './FinanceCharts';
 import { VatPeriodSummaryCard } from './VatPeriodSummaryCard';
+import { AgentLinkCard, useAgentLinkOn } from '../agent/AgentLinkCard';
 import { ReceiptsForAccountant, useReceiptsForAccountantOn } from '../receipts/ReceiptsForAccountant';
 import { friendlyError } from '@/lib/userError';
 import { currencyOf } from '@shared/currency';
@@ -31,6 +33,7 @@ export function FinanceHub() {
   const receiptsOn = useReceiptsForAccountantOn();
   // Calmer look (owner, 26 Dec 2026): two figures to a row on a phone, so they fit on one screen.
   const calmerLook = useIsReleased()(CALMER_LOOK_RELEASE);
+  const agentLinkOn = useAgentLinkOn();
 
   const activeSeasonQuery = useQuery({
     queryKey: queryKeys.activeSeasonRange(tenant?.id),
@@ -126,11 +129,17 @@ export function FinanceHub() {
         </section>
       )}
 
+      {/* What's waiting: receipts to send and money to record (owner, 28 Dec 2026). */}
+      <PaymentsTodoTile />
+
       {receiptsOn && <ReceiptsForAccountant />}
 
       <DocumentsNotIssuedCard />
 
       <VatPeriodSummaryCard />
+
+      {/* Use your own AI assistant: a private, read-only link (owner yes, 28 Dec 2026). */}
+      {agentLinkOn && <AgentLinkCard />}
 
       <FinanceCharts />
 

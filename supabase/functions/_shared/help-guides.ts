@@ -315,6 +315,30 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "If your business isn't registered yet, your legal pages show your name and your ID number (or passport number) in place of a business number.",
         "To change a detail, change it in Settings, Legal documents. Your pages update by themselves."
       ]
+    },
+    "ai_assistant_link": {
+      "title": "Let your own AI assistant read your Finance",
+      "summary": "A private link lets ChatGPT, Claude or Grok read your money figures. It can only read. Client names stay hidden unless you allow them.",
+      "steps": [
+        "Open Finance and find Use your own AI assistant.",
+        "Press Make a private link, then Make link. Turn on Show client names first only if you want your assistant to see them.",
+        "Press Copy link. It is shown only once, and anyone who has it can read your Finance figures.",
+        "Claude: Customize › Connectors › Add custom connector. Paste the link and click Add.",
+        "ChatGPT (Business, Enterprise or Edu, on the web): an admin adds it under Plugins as a custom MCP server, with no sign-in.",
+        "Grok Build: run grok mcp add --transport http opalswift followed by the link.",
+        "Ask your assistant, for example \"How much came in this month?\" or \"Who owes me?\"",
+        "To stop it, press Switch off next to the link. It stops at once."
+      ]
+    },
+    "import_sheets": {
+      "title": "Bring in your families and payments",
+      "summary": "Import your families, students, payments and expenses from any spreadsheet, all in one place.",
+      "steps": [
+        "Open Import sheets: it is a tab in Students, Finance and Settings.",
+        "Upload your sheet. Several tabs in one file are fine: each one is sorted into clients or money.",
+        "Check how the columns were matched, change any that are wrong, then import.",
+        "Anything missing a detail waits under Still to do. To use the same sheet again, press Import again under Your saved sheets."
+      ]
     }
   },
   "he": {
@@ -630,6 +654,30 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "אם העסק עוד לא רשום, העמודים המשפטיים מציגים את השם שלכם ואת מספר תעודת הזהות (או הדרכון) במקום מספר עסק.",
         "כדי לשנות פרט, שנו אותו בהגדרות, מסמכים משפטיים. העמודים מתעדכנים לבד."
       ]
+    },
+    "ai_assistant_link": {
+      "title": "לתת לעוזר ה-AI שלך לקרוא את הכספים",
+      "summary": "קישור פרטי מאפשר ל-ChatGPT, ל-Claude או ל-Grok לקרוא את נתוני הכסף שלך. הם יכולים רק לקרוא. שמות הלקוחות מוסתרים, אלא אם מאפשרים אותם.",
+      "steps": [
+        "פותחים את כספים ומגיעים ל\"עוזר ה-AI שלך\".",
+        "לוחצים \"יצירת קישור פרטי\" ואז \"יצירת קישור\". מפעילים \"הצגת שמות לקוחות\" רק אם רוצים שהעוזר יראה אותם.",
+        "לוחצים \"העתקת הקישור\". הוא מוצג רק פעם אחת, וכל מי שיש לו אותו יכול לראות את נתוני הכספים שלך.",
+        "Claude: ‏Customize › Connectors › Add custom connector. מדביקים את הקישור ולוחצים Add.",
+        "ChatGPT (‏Business, ‏Enterprise או Edu, באתר): מנהל מוסיף אותו תחת Plugins כשרת MCP מותאם, בלי התחברות.",
+        "Grok Build: מריצים grok mcp add --transport http opalswift ואחריו את הקישור.",
+        "שואלים את העוזר, למשל \"כמה נכנס החודש?\" או \"מי חייב לי?\"",
+        "כדי להפסיק, לוחצים \"כיבוי\" ליד הקישור. הוא מפסיק מיד."
+      ]
+    },
+    "import_sheets": {
+      "title": "ייבוא המשפחות והתשלומים",
+      "summary": "מייבאים משפחות, תלמידים, תשלומים והוצאות מכל גיליון, הכול במקום אחד.",
+      "steps": [
+        "פותחים את „ייבוא גיליונות”: זו לשונית בתלמידים, בכספים ובהגדרות.",
+        "מעלים את הגיליון. אפשר כמה לשוניות בקובץ אחד: כל אחת ממוינת ללקוחות או לכספים.",
+        "בודקים איך העמודות הותאמו, משנים את מה שלא נכון ומייבאים.",
+        "מה שחסר בו פרט מחכה ב„מה נשאר”. כדי להשתמש שוב באותו גיליון, לוחצים על „לייבא שוב” תחת „הגיליונות השמורים שלך”."
+      ]
     }
   }
 };
@@ -728,7 +776,14 @@ export const HELP_GUIDE_VERTICALS: Record<string, string[]> = {
   "email_words": [
     "dance-studio"
   ],
+  "import_sheets": [
+    "dance-studio"
+  ],
   "business_details": [
+    "photographer",
+    "dance-studio"
+  ],
+  "ai_assistant_link": [
     "photographer",
     "dance-studio"
   ]

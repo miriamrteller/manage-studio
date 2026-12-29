@@ -11,7 +11,9 @@ import { retrySetupRefunds, runSetupOffers } from "../_shared/payments/takbull/p
 import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
 import { renewalReminderEmail, runRenewalReminders, type RenewalDue } from "../_shared/payments/takbull/platform-renewal-reminder.ts";
 import { runTrialEmails, trialEmail, type TrialEmailStage } from "../_shared/platform-trial-emails.ts";
+import { studioFirstPlanPrice } from "../_shared/payments/takbull/platform-billing.ts";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
+import { studioDate } from "../_shared/email-dist/studioTime.js";
 
 /**
  * OpalSwift's own billing, step B3: the monthly charge on each studio's saved card
@@ -148,6 +150,7 @@ async function sendTrialEmails(
     service.from("tenants").select("name, language_default").eq("id", tenantId).single(),
     service.from("user_profiles").select("email, language").eq("tenant_id", tenantId).contains("role", ["tenant_admin"]).eq("is_platform_support", false),
   ]);
+  const price = await studioFirstPlanPrice(service, { tenantId, today: studioDate(), trialEndsAt });
   const planUrl = `${(await tenantBaseUrlFor(service, tenantId)).replace(/\/+$/, "")}/admin/settings/payments`;
   for (const admin of (admins ?? []) as Array<{ email: string | null; language: string | null }>) {
     if (!admin.email) continue;
@@ -157,6 +160,7 @@ async function sendTrialEmails(
       studioName: (tenant?.name as string | undefined) ?? "",
       trialEndsAt,
       planUrl,
+      price,
     });
     await sendHtmlEmail({ to: admin.email, from, replyTo, subject: message.subject, html: message.html });
   }

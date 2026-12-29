@@ -23,6 +23,7 @@ type PersonRow = {
   name: string | null;
   email: string | null;
   emergency_contact_phone: string | null;
+  no_receipts_or_sign_in?: boolean | null;
 };
 
 /**
@@ -62,7 +63,7 @@ export async function resolveInvoice4uCustomer(
 
   const { data: person, error: personError } = await service
     .from("people")
-    .select("name, email, emergency_contact_phone")
+    .select("name, email, emergency_contact_phone, no_receipts_or_sign_in")
     .eq("id", personId)
     .single();
 
@@ -81,7 +82,9 @@ export async function resolveInvoice4uCustomer(
 
   return {
     fullName,
-    email: row.email?.trim() || null,
+    // Invoice4U emails the document to the address it gets and has no "don't send" switch, so a
+    // client who gets no receipts goes without one (the email is optional there).
+    email: row.no_receipts_or_sign_in === true ? null : row.email?.trim() || null,
     phone: row.emergency_contact_phone?.trim() || null,
   };
 }

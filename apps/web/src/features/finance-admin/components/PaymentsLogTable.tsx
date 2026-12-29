@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { Link } from 'react-router-dom';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { formatCurrency, localeFor } from '@shared/format';
@@ -22,18 +23,18 @@ export function PaymentsLogTable({ rows, onRowClick }: PaymentsLogTableProps) {
   const { projects, classes } = useWorkModes();
 
   return (
-    <div className="card overflow-x-auto">
+    <PhoneList>
       <table className="w-full text-sm" aria-label={t('finance.payments.table_label')}>
         <thead className="border-b" style={{ borderColor: 'var(--color-border-default)' }}>
           <tr>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_date')}</th>
-            <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_payer')}</th>
+            <th data-phone="title" className="px-3 py-2 text-start font-medium">{t('finance.payments.col_payer')}</th>
             <th className="px-3 py-2 text-start font-medium">{t(classes ? 'finance.payments.col_class' : 'finance.payments.col_class_general')}</th>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_total')}</th>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_status')}</th>
-            <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_charge_type')}</th>
-            <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_capture_source')}</th>
-            <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_method')}</th>
+            <th data-phone="hide" className="px-3 py-2 text-start font-medium">{t('finance.payments.col_charge_type')}</th>
+            <th data-phone="hide" className="px-3 py-2 text-start font-medium">{t('finance.payments.col_capture_source')}</th>
+            <th data-phone="hide" className="px-3 py-2 text-start font-medium">{t('finance.payments.col_method')}</th>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_document')}</th>
             <th className="px-3 py-2 text-start font-medium">{t(classes ? 'finance.payments.col_engagement' : 'finance.payments.col_engagement_general')}</th>
           </tr>
@@ -80,7 +81,7 @@ export function PaymentsLogTable({ rows, onRowClick }: PaymentsLogTableProps) {
           })}
         </tbody>
       </table>
-    </div>
+    </PhoneList>
   );
 }
 

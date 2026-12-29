@@ -1,7 +1,8 @@
 import { supabase } from '@/lib/supabase';
+import { endSwitchedOffSession } from '@/lib/signInOff';
 import { ownStudioSubdomain, verifySessionBelongsToTenant } from '@/lib/tenantMembership';
 
-export type OwnStudioOutcome = 'here' | 'opening_own_studio' | 'unknown_studio';
+export type OwnStudioOutcome = 'here' | 'opening_own_studio' | 'unknown_studio' | 'sign_in_off';
 
 /**
  * One rule for every way of signing in (password, code, emailed link): an account may only
@@ -15,6 +16,10 @@ export async function goToOwnStudioIfElsewhere(
   openStudio: (subdomain: string) => Promise<void>,
 ): Promise<OwnStudioOutcome> {
   const membership = await verifySessionBelongsToTenant();
+  if (membership === 'sign_in_off') {
+    await endSwitchedOffSession();
+    return 'sign_in_off';
+  }
   if (membership !== 'wrong_tenant') return 'here';
   const own = await ownStudioSubdomain();
   if (own) {

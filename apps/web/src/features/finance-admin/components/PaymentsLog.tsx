@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
-import { useImportPath } from '@/lib/importPath';
+import { importPath } from '@/lib/importPath';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -29,6 +29,9 @@ import { CashToConfirm } from './CashToConfirm';
 import { PaymentScreenshots } from '@/features/pay-direct/PaymentScreenshots';
 import { ScreenshotsToMatch } from '@/features/pay-direct/ScreenshotsToMatch';
 import { friendlyError } from '@/lib/userError';
+import { todoTabFrom, type PaymentsTodoTab } from '../todo/paymentsTodo';
+import { usePaymentsTodo } from '../todo/usePaymentsTodo';
+import { NeedsReceiptList, NeedsRecordingList, PaymentsTodoTabs } from '../todo/PaymentsTodo';
 
 import { queryKeys } from '@/lib/queryKeys';
 export function PaymentsLog() {
@@ -89,8 +92,20 @@ export function PaymentsLog() {
   };
 
   const navigate = useNavigate();
-  const importPath = useImportPath();
   const importHere = useIsReleased()('easy_to_find');
+
+  // To do (owner, 28 Dec 2026): who needs a receipt, and money still to record. The tab is in
+  // the address (?todo=receipts|record) so the Finance page and emails can open it directly.
+  const todo = usePaymentsTodo();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const askedTab = todo.on ? todoTabFrom(searchParams.get('todo')) : 'all';
+  const todoTab: PaymentsTodoTab = askedTab === 'receipts' && !todo.receiptsOn ? 'all' : askedTab;
+  const setTodoTab = (next: PaymentsTodoTab) => {
+    const params = new URLSearchParams(searchParams);
+    if (next === 'all') params.delete('todo');
+    else params.set('todo', next);
+    setSearchParams(params, { replace: true });
+  };
 
   return (
     <div className="space-y-6">
@@ -124,79 +139,88 @@ export function PaymentsLog() {
         />
       )}
 
-      <CashToConfirm />
+      {todo.on && <PaymentsTodoTabs tab={todoTab} onChange={setTodoTab} todo={todo} />}
 
-      <ScreenshotsToMatch />
+      {todoTab === 'receipts' && <NeedsReceiptList todo={todo} />}
+      {todoTab === 'record' && <NeedsRecordingList todo={todo} />}
 
-      <PaymentScreenshots />
-
-      {/* One Export button, filters folded (audit C10). */}
-      <ExportPanel
-        files={[
-          { key: 'list', label: t('finance.export.file_payments'), onDownload: handleExport },
-          {
-            key: 'accountant',
-            label: t('finance.accountant_export.title'),
-            render: (language) => <AccountantExportCard language={language} />,
-          },
-          ...(receiptsOn
-            ? [{ key: 'receipts', label: t('finance.receipts_download.title'), render: () => <ReceiptsForAccountant /> }]
-            : []),
-        ]}
-      />
-
-      <details className="rounded border border-gray-200 bg-white p-3">
-        <summary className="cursor-pointer text-sm font-medium">{t('common.filters.title')}</summary>
-        <div className="pt-3">
-          <PaymentsLogFiltersBar
-            filters={filters}
-            onChange={setFilters}
-            payerSearch={payerSearch}
-            onPayerSearchChange={setPayerSearch}
-          />
-        </div>
-      </details>
-
-      {exportError && (
-        <div className="alert-error" role="alert">{exportError}</div>
-      )}
-
-      {isLoading && (
-        <p role="status">{t('finance.payments.loading')}</p>
-      )}
-
-      {error && (
-        <div className="alert-error" role="alert">{friendlyError(error, t)}</div>
-      )}
-
-      {!isLoading && rows.length === 0 && (
-        <EmptyState title={t('finance.payments.empty')} message="" />
-      )}
-
-      {rows.length > 0 && (
+      {todoTab === 'all' && (
         <>
-          <PaymentsLogTable rows={rows} onRowClick={setSelectedRow} />
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-sm text-gray-600">
-              {t('common.page_n', { page })}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                disabled={page <= 1}
-                onClick={() => setPage(page - 1)}
-              >
-                {t('common.previous')}
-              </Button>
-              <Button
-                variant="outline"
-                disabled={page * pageSize >= totalCount}
-                onClick={() => setPage(page + 1)}
-              >
-                {t('common.next')}
-              </Button>
+          <CashToConfirm />
+
+          <ScreenshotsToMatch />
+
+          <PaymentScreenshots />
+
+          {/* One Export button, filters folded (audit C10). */}
+          <ExportPanel
+            files={[
+              { key: 'list', label: t('finance.export.file_payments'), onDownload: handleExport },
+              {
+                key: 'accountant',
+                label: t('finance.accountant_export.title'),
+                render: (language) => <AccountantExportCard language={language} />,
+              },
+              ...(receiptsOn
+                ? [{ key: 'receipts', label: t('finance.receipts_download.title'), render: () => <ReceiptsForAccountant /> }]
+                : []),
+            ]}
+          />
+
+          <details className="rounded border border-gray-200 bg-white p-3">
+            <summary className="cursor-pointer text-sm font-medium">{t('common.filters.title')}</summary>
+            <div className="pt-3">
+              <PaymentsLogFiltersBar
+                filters={filters}
+                onChange={setFilters}
+                payerSearch={payerSearch}
+                onPayerSearchChange={setPayerSearch}
+              />
             </div>
-          </div>
+          </details>
+
+          {exportError && (
+            <div className="alert-error" role="alert">{exportError}</div>
+          )}
+
+          {isLoading && (
+            <p role="status">{t('finance.payments.loading')}</p>
+          )}
+
+          {error && (
+            <div className="alert-error" role="alert">{friendlyError(error, t)}</div>
+          )}
+
+          {!isLoading && rows.length === 0 && (
+            <EmptyState title={t('finance.payments.empty')} message="" />
+          )}
+
+          {rows.length > 0 && (
+            <>
+              <PaymentsLogTable rows={rows} onRowClick={setSelectedRow} />
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-sm text-gray-600">
+                  {t('common.page_n', { page })}
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    disabled={page <= 1}
+                    onClick={() => setPage(page - 1)}
+                  >
+                    {t('common.previous')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={page * pageSize >= totalCount}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    {t('common.next')}
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
         </>
       )}
 

@@ -79,4 +79,6 @@ test('one code file among docs still runs its suites', () => {
 test("the example studios' feature list runs the database job that checks it", () => {
   assert.equal(classify(['apps/web/src/demo/featureDefinitions.generated.ts']).db, true);
   assert.equal(classify(['scripts/gen-feature-definitions.mjs']).db, true);
+  assert.equal(classify(['apps/web/src/demo/tableDefaults.generated.ts']).db, true);
+  assert.equal(classify(['scripts/gen-table-defaults.mjs']).db, true);
 });

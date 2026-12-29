@@ -202,6 +202,13 @@ app's `X-Zippy-Secret` header and saves to `blog_posts`, `site_settings` and the
 - **Our own articles win.** A post can't take the address of a live file article (409).
 - **No Edge Function place used:** folded into `crm-lead-ingest` (the project is at its limit).
 
+## The AI assistant link
+
+`POST /api/agent/<key>` (`apps/marketing/functions/api/agent/[key].js`) is a studio's private, read-only Finance link for its own AI assistant (ChatGPT, Claude or Grok connect to it as a remote MCP server). It passes each request to the `owed` Edge Function (`supabase/functions/owed/agent.ts`) with the key in `X-Agent-Key`, and keeps no secret. Only POST; GET answers 405. Studios make and switch off links on Finance; the rules are in `packages/shared/src/agentLink.ts`.
+
+- `AGENT_FUNCTION_URL` (optional, Pages variable): the owed function's agent address. Default: the live project's. Set it to the dev project's address on the dev site.
+- Each read is one Pages Function request (counts toward Cloudflare's daily limit, see `public/_routes.json`). A studio gets at most 300 reads a day.
+
 ## How to edit
 
 1. Branch from `main`, edit files in `apps/marketing/public/`.
