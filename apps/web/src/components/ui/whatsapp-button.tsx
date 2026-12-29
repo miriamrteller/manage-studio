@@ -1,6 +1,10 @@
+import { useTranslation } from 'react-i18next';
+
 export interface WhatsAppButtonProps {
   phoneNumber: string;
   message?: string;
+  /** Who it opens a chat with, read out by a screen reader. */
+  name?: string;
   variant?: 'floating' | 'inline' | 'compact' | 'outline' | 'icon';
   className?: string;
 }
@@ -42,9 +46,11 @@ function WhatsAppIcon({ className }: { className?: string }) {
 export function WhatsAppButton({
   phoneNumber,
   message,
+  name,
   variant = 'inline',
   className = '',
 }: WhatsAppButtonProps) {
+  const { t } = useTranslation();
   const cleanedNumber = cleanPhoneNumber(phoneNumber);
   
   const url = message
@@ -73,7 +79,7 @@ export function WhatsAppButton({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Contact via WhatsApp"
+      aria-label={name ? t('client_actions.contact.whatsapp_named', { name }) : t('client_actions.contact.whatsapp')}
       className={`${baseStyles} ${variantStyles[variant]} ${className}`}
       style={floatingPosition}
     >
