@@ -9050,6 +9050,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Refund recorded.",
      "Refund processed.",
+     "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
      "Refund payment",
      "… refunds cannot be made from OpalSwift. First refund the payment in your … dashboard, then press \"Record refund\" so OpalSwift shows it as refunded. No money i…",
      "Grow typically allows a full refund only on the same day as the charge. The provider message is shown below if it rejects the refund.",
@@ -9062,6 +9063,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "ההחזר נרשם.",
      "ההחזר בוצע.",
+     "ייתכן שההחזר כבר בוצע. כדאי לבדוק קודם אצל ספק התשלומים. כדי להחזיר סכום נוסף, סגרו את החלון ופתחו החזר חדש.",
      "החזר תשלום",
      "לא ניתן לבצע החזרים של … מתוך OpalSwift. קודם בצעו את ההחזר בלוח הבקרה של …, ואז לחצו על \"רישום החזר\" כדי ש‑OpalSwift יציג את התשלום כמוחזר. הכפתור הזה לא מעבי…",
      "ב‑Grow ניתן בדרך כלל לבצע החזר מלא רק ביום החיוב עצמו. הודעת הספק תוצג למטה אם ההחזר נדחה.",

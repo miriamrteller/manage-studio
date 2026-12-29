@@ -12,6 +12,9 @@
  *    listed below with the reason the server already refuses a second one.
  * 3. App: every button that records a payment is off from the very first click
  *    (useRecordRequestKey's press, or a pressed ref).
+ * 4. Refunds, the same kind (#1222): the refund row carries the key, process-refund looks for the
+ *    refund already made first, every caller sends the key (or can only refund in full), and the
+ *    refund buttons are off from the first click.
  * Run: pnpm -C apps/web test record-payment-once-guard
  */
 import { describe, expect, it } from 'vitest';
@@ -100,6 +103,29 @@ describe('one Save records one payment (bug 29 Dec 2026), for every way of recor
     expect(callers.length).toBeGreaterThan(0);
     const unkeyed = callers.filter((f) => !/request_key/.test(f.src) && !(f.path in NO_KEY_NEEDED)).map((f) => f.path);
     expect(unkeyed).toEqual([]);
+  });
+
+  it('refunds: one press gives back once', () => {
+    const refund = read('supabase/functions/_shared/payments/refund-payment.ts');
+    const inserts = paymentInserts(refund);
+    expect(inserts.length).toBeGreaterThan(0);
+    expect(inserts.filter((i) => !/requestKeyColumn\(/.test(i))).toEqual([]);
+
+    const entry = read('supabase/functions/process-refund/index.ts');
+    expect(entry).toMatch(/REQUEST_KEY_SHAPE/);
+    const check = entry.indexOf('alreadyRecorded(service, tenantId');
+    expect(check).toBeGreaterThan(-1);
+    expect(check).toBeLessThan(entry.indexOf('refundPayment(service'));
+
+    // A full refund only: a second press finds nothing left to give back.
+    const FULL_REFUND_ONLY = ['apps/web/src/features/scheduling/appointmentsService.ts'];
+    const callers = appFiles.filter((f) => /['"]process-refund['"]/.test(f.src));
+    expect(callers.length).toBeGreaterThan(0);
+    expect(callers.filter((f) => !/request_key/.test(f.src) && !FULL_REFUND_ONLY.includes(f.path)).map((f) => f.path)).toEqual([]);
+
+    const buttons = appFiles.filter((f) => f.path.endsWith('.tsx') && /finance\.refund_payment\.submit|pages\.jobs\.payments\.manual\.confirmRefund/.test(f.src));
+    expect(buttons.length).toBeGreaterThan(0);
+    expect(buttons.filter((f) => !/\.press\(|pressed\.current/.test(f.src)).map((f) => f.path)).toEqual([]);
   });
 
   it('every button that records a payment is off from the very first click', () => {
