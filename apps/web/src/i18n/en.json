@@ -4551,7 +4551,12 @@
         "label": "Deposit",
         "location": "Tel Aviv",
         "quote_notes": "Includes 30 edited photos"
-      }
+      },
+      "make_never_sends": "“Make receipt” never emails it by itself. Your client gets it when you press “Send receipt”, or straight away with “Make it now”.",
+      "test_button": "Test email with an old receipt",
+      "test_hint": "Goes only to you. It uses your latest receipt as it is. No new receipt is made, and nothing goes to your client.",
+      "test_sent_old": "Test sent to {{email}}, with receipt {{number}}.",
+      "test_sent_sample": "You have no receipts yet, so the test used sample details. No real receipt. Sent to {{email}}."
     }
   },
   "enrolment": {
