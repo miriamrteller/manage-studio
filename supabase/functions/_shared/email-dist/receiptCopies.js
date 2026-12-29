@@ -69,9 +69,15 @@ export function matchReceiptCopy(number, candidates) {
         return { kind: 'ambiguous' };
     return hits[0].document_pdf_path ? { kind: 'already_saved', paymentId: hits[0].id } : { kind: 'match', paymentId: hits[0].id };
 }
-/** Pure: a copy's file name in the download, e.g. "2026-11-03 Receipt 1042 Maya Cohen.pdf". */
+/**
+ * A downloaded receipt's file name (owner, 29 Dec 2026): "receipt number - client - what was paid
+ * for" (the package for a project or shoot, the class or item otherwise). A part that isn't known
+ * is left out, never guessed; with none known it is just the word. Hebrew is kept; characters
+ * Windows won't take are removed, and the name stays short enough to unzip anywhere.
+ */
 export function receiptFileName(input) {
-    const clean = (v) => v.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim();
-    const parts = [input.date.slice(0, 10), `${input.word} ${input.number ?? ''}`.trim(), input.client ?? ''];
-    return `${clean(parts.filter(Boolean).join(' ')).slice(0, 120)}.pdf`;
+    const clean = (v) => (v ?? '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
+    const parts = [clean(input.number), clean(input.client), clean(input.item)].filter(Boolean);
+    const name = parts.length ? parts.join(' - ') : clean(input.word);
+    return `${name.slice(0, 100).trim()}.pdf`;
 }

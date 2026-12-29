@@ -75,9 +75,9 @@ export function receiptFileNames(rows: readonly PaymentLogRow[], word: string): 
   const out = new Map<string, string>();
   for (const row of rows) {
     let name = receiptFileName({
-      date: row.paid_at ?? row.created_at,
       number: row.external_document_number ?? null,
       client: row.person?.name ?? null,
+      item: row.offering?.name ?? null,
       word,
     });
     for (let n = 2; used.has(name.toLowerCase()); n += 1) name = name.replace(/( \(\d+\))?\.pdf$/, ` (${n}).pdf`);

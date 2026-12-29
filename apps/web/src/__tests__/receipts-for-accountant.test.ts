@@ -153,15 +153,23 @@ describe('what the download holds', () => {
     });
   });
 
-  it('file names: date, receipt number and client, never two the same', () => {
+  it('file names: receipt number - client - what was paid for, never two the same (owner, 29 Dec 2026)', () => {
+    const person = { id: '00000000-0000-4000-8000-000000000001', name: 'Maya Cohen' };
+    const offering = { id: '00000000-0000-4000-8000-000000000002', name: 'Family shoot' };
     const rows = [
-      row({ id: 'a', external_document_number: '1042', person: { id: '00000000-0000-4000-8000-000000000001', name: 'Maya Cohen' } }),
-      row({ id: 'b', external_document_number: '1042', person: { id: '00000000-0000-4000-8000-000000000001', name: 'Maya Cohen' } }),
+      row({ id: 'a', external_document_number: '1042', person, offering } as Partial<PaymentLogRow>),
+      row({ id: 'b', external_document_number: '1042', person, offering } as Partial<PaymentLogRow>),
+      row({ id: 'c', external_document_number: '1043', person }),
     ];
     const names = receiptFileNames(rows, 'Receipt');
-    expect(names.get('a')).toBe('2026-11-03 Receipt 1042 Maya Cohen.pdf');
-    expect(names.get('b')).toBe('2026-11-03 Receipt 1042 Maya Cohen (2).pdf');
-    expect(receiptFileName({ date: '2026-11-03', number: '7', client: 'A/B: C', word: 'קבלה' })).toBe('2026-11-03 קבלה 7 A B C.pdf');
+    expect(names.get('a')).toBe('1042 - Maya Cohen - Family shoot.pdf');
+    expect(names.get('b')).toBe('1042 - Maya Cohen - Family shoot (2).pdf');
+    // A part that isn't known is left out: no gaps, no guesses.
+    expect(names.get('c')).toBe('1043 - Maya Cohen.pdf');
+    expect(receiptFileName({ number: null, client: null, item: null, word: 'קבלה' })).toBe('קבלה.pdf');
+    // Hebrew kept; characters Windows won't take removed; short enough to unzip.
+    expect(receiptFileName({ number: '7', client: 'A/B: C', item: 'שיעור בלט', word: 'Receipt' })).toBe('7 - A B C - שיעור בלט.pdf');
+    expect(receiptFileName({ number: '7', client: 'x'.repeat(300), item: null, word: 'Receipt' }).length).toBeLessThanOrEqual(104);
   });
 });
 
