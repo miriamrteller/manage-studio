@@ -140,7 +140,6 @@
       "verify-whatsapp-otp"
     ],
     "to_add": [
-      "admin-resend-document",
       "cancel-job",
       "change-booking",
       "client-pay-direct",

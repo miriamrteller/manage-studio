@@ -1,24 +1,35 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { useTenant } from '@/hooks/useTenant';
-import { AppointmentsService } from '@/features/scheduling/appointmentsService';
+import type { AppointmentRow } from '@/features/scheduling/appointmentsService';
 import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
+import { ShowMore } from '@/components/ui/show-more';
+import { ComingUpLabel } from '@/features/people/components/ComingUpLabel';
+import { comingUp, type ComingUpFacts } from '@/features/people/lib/comingUp';
 
-import { queryKeys } from '@/lib/queryKeys';
+/** When a booking counts as coming up on the client's page. */
+export const BOOKING_FACTS: ComingUpFacts<AppointmentRow> = {
+  startsAt: (row) => row.booked_starts_at,
+  over: () => false,
+  cancelled: (row) => row.status === 'cancelled',
+};
+
 /**
- * A person's bookings (appointments), newest first, each linking to the calendar.
- * `excludeIds`: engagements shown elsewhere on the page (their projects), so nothing shows twice.
+ * A person's bookings (appointments): the next one, and the others with one press (owner, 29 Dec
+ * 2026), with a link to the calendar.
  */
-export function PersonBookings({ personId, excludeIds }: { personId: string; excludeIds?: ReadonlySet<string> }) {
+export function PersonBookings({ bookings, failed }: { bookings: AppointmentRow[]; failed: boolean }) {
   const { t, i18n } = useTranslation();
-  const tenant = useTenant();
-  const { data: allRows = [], isLoading } = useQuery({
-    queryKey: queryKeys.personBookings(tenant?.id, personId),
-    queryFn: () => AppointmentsService.list(tenant as never, personId),
-    enabled: !!tenant?.id,
-  });
-  const rows = excludeIds ? allRows.filter((row) => !excludeIds.has(row.id)) : allRows;
+  const { first, ahead, rest, restIsPast } = comingUp(bookings, BOOKING_FACTS);
+
+  const row = (booking: AppointmentRow) => (
+    <li key={booking.id} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 py-1.5">
+      <span className="font-medium">{booking.offering_name ?? '—'}</span>
+      <span className="text-gray-600">{formatAppointmentWhen(booking.booked_starts_at, i18n.language)}</span>
+      <span className="text-gray-500">
+        {t(`scheduling.appointments.status_${booking.status}`, { defaultValue: booking.status })}
+      </span>
+    </li>
+  );
 
   return (
     <section className="space-y-2">
@@ -28,22 +39,23 @@ export function PersonBookings({ personId, excludeIds }: { personId: string; exc
           {t('pages.people.open_calendar')}
         </Link>
       </div>
-      {isLoading ? (
-        <p className="text-sm text-gray-400">{t('common.loading')}</p>
-      ) : rows.length === 0 ? (
+      {failed ? (
+        <p role="alert" className="text-sm text-destructive">{t('pages.people.load_failed')}</p>
+      ) : !first ? (
         <p className="text-sm text-gray-400">{t('pages.people.no_bookings')}</p>
       ) : (
-        <ul className="divide-y text-sm">
-          {rows.map((row) => (
-            <li key={row.id} className="flex justify-between gap-2 py-1.5">
-              <span>{formatAppointmentWhen(row.booked_starts_at, i18n.language)}</span>
-              <span className="text-gray-600">{row.offering_name ?? '—'}</span>
-              <span className="text-gray-500">
-                {t(`scheduling.appointments.status_${row.status}`, { defaultValue: row.status })}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-2 rounded border border-gray-100 bg-white px-2 py-1.5">
+          <ComingUpLabel ahead={ahead} dated />
+          <ul className="text-sm">{row(first)}</ul>
+          {rest.length > 0 && (
+            <ShowMore
+              label={restIsPast ? t('pages.people.past_bookings', { count: rest.length }) : t('pages.people.all_bookings', { count: bookings.length })}
+              lessLabel={t('pages.people.show_less')}
+            >
+              <ul className="divide-y text-sm">{rest.map(row)}</ul>
+            </ShowMore>
+          )}
+        </div>
       )}
     </section>
   );

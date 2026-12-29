@@ -45,7 +45,7 @@ export const PaymentReceiptService = {
       .from('payments')
       .select(
         'id, status, charge_type, provider, payment_method, external_document_id, external_document_number, invoice_url, document_pdf_path, ' +
-          'document_sent_at, document_sent_via, total_amount_minor, currency, ' +
+          'document_sent_at, document_sent_via, document_send_after_issue, issued_document_kind, paid_at, total_amount_minor, currency, ' +
           'document_queue(status, document_kind, created_at, last_error), ' +
           'person:people!payments_person_id_fkey(id, name, email)',
       )
@@ -56,7 +56,7 @@ export const PaymentReceiptService = {
     return (data as unknown as ReceiptPayment | null) ?? null;
   },
 
-  /** then 'email': Send receipt (emailed once made). then 'later': the small "make it now" link. */
+  /** then 'later': Make receipt (nothing is sent). then 'email': Send all on Finance > Payments (emailed once made). */
   create: (paymentId: string, then: 'email' | 'later', email?: string) =>
     call({ action: 'create', payment_id: paymentId, then, ...(email ? { email } : {}) }),
   sendEmail: (paymentId: string, email?: string) => call({ action: 'send', payment_id: paymentId, ...(email ? { email } : {}) }),
