@@ -114,6 +114,7 @@
     "by_cheque": "by cheque",
     "by_own": "by {name}",
     "by_own_gone": "another way",
+    "other_way": "Other",
     "way_bit": "By Bit",
     "way_paypal": "By PayPal",
     "way_bank": "By bank transfer",

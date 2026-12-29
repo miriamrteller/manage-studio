@@ -13,6 +13,7 @@ import {
 } from "../types.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
+import { copy } from "../../email-dist/i18n/copy.js";
 
 /**
  * Takbull invoicing adapter (docs/plans/TAKBULL-INTEGRATION.md, PR 5).
@@ -52,7 +53,7 @@ export function takbullCustomMethodName(
 ): string {
   if (method === "paypal") return "PayPal";
   if (method === "bit") return "Bit";
-  return ownName?.trim() || (language === "he" ? "אחר" : "Other");
+  return ownName?.trim() || copy(language, "pay_direct.other_way");
 }
 
 /**
