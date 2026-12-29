@@ -95,6 +95,14 @@ describe('Emails to studios', () => {
     expect(h.rpc).not.toHaveBeenCalledWith('save_platform_studio_email', expect.anything());
   });
 
+  it('a page that did not load says so and can be tried again', async () => {
+    h.rpc.mockResolvedValueOnce({ data: null, error: { message: 'down' } });
+    show(<StudioEmails />);
+    expect(await screen.findByRole('alert')).toHaveTextContent("This page couldn't be loaded.");
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('dana@lens.test')).toBeInTheDocument();
+  });
+
   it('switches the email off', async () => {
     show(<StudioEmails />);
     fireEvent.click(await screen.findByRole('switch', { name: 'Lead forms: on or off' }));

@@ -219,8 +219,7 @@ Always pair animated classes with `motion-safe:`.
 
 | Unit | Limit |
 |---|---|
-| File | 250 lines |
-| Component | 150 lines |
+| New file | 500 lines (checked: `scripts/ci/code/ratchets.mjs`) |
 | No `any` | Use `unknown` or `never` |
 | No non-null assertions (`!`) | Handle nullability explicitly |
 
