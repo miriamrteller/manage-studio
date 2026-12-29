@@ -6209,6 +6209,58 @@ export type Database = {
           },
         ]
       }
+      refund_request_claims: {
+        Row: {
+          created_at: string
+          original_payment_id: string
+          payment_id: string | null
+          request_key: string
+          state: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          original_payment_id: string
+          payment_id?: string | null
+          request_key: string
+          state?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          original_payment_id?: string
+          payment_id?: string | null
+          request_key?: string
+          state?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refund_request_claims_original_payment_id_fkey"
+            columns: ["original_payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refund_request_claims_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refund_request_claims_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       requirement_overrides: {
         Row: {
           admin_notes: string | null

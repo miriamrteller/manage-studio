@@ -110,6 +110,12 @@ export function RefundPaymentModal({
         setMessage(null);
         return;
       }
+      if (err instanceof RefundError && err.code === 'refund_unsure') {
+        // The same refund was pressed at the same moment, or the provider gave no clear answer:
+        // it is never tried again by itself (bug 29 Dec 2026 kind).
+        setMessage(t('finance.refund_payment.unsure'));
+        return;
+      }
       setMessage(friendlyError(err, t));
     },
   });
