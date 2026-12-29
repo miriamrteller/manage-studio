@@ -108,6 +108,11 @@ SELECT b.id, replace(replace(p.path, 'STUDIO', sep.id_of('tenants', k)::text), '
 FROM storage.buckets b, generate_series(0, 2) k,
      (VALUES ('STUDIO/PERSON/file.pdf'), ('documents/STUDIO/file.pdf'), ('receipts/STUDIO/PERSON/file.pdf')) p(path)
 WHERE NOT b.public OR p.path LIKE 'STUDIO/%';
+-- And a file of another client of studio A itself: the studio's admin may open it, a client may not.
+INSERT INTO storage.objects (bucket_id, name, metadata)
+SELECT b.id, sep.id_of('tenants', 0) || '/' || sep.id_of('people', 100) || '/file.pdf',
+       jsonb_build_object('studio', sep.id_of('tenants', 0), 'of_another_client', true)
+FROM storage.buckets b WHERE NOT b.public;
 -- Row security alone has to keep studios apart, whatever a migration granted or took away.
 DO $$ DECLARE t RECORD; BEGIN
   FOR t IN SELECT * FROM sep.tables LOOP

@@ -125,6 +125,12 @@ BEGIN
       SELECT count(*) INTO n FROM storage.objects o WHERE o.bucket_id = t.tbl AND o.metadata ->> 'studio' <> a::text;
       RESET ROLE;
       IF n > 0 AND NOT t.open_to_all THEN bad := bad || format('%s can open files of other studios in the bucket %s', who.label, t.tbl); END IF;
+      IF who.label NOT LIKE 'admin%' THEN
+        EXECUTE format('SET LOCAL ROLE %I', who.role);
+        SELECT count(*) INTO n FROM storage.objects o WHERE o.bucket_id = t.tbl AND o.metadata ? 'of_another_client';
+        RESET ROLE;
+        IF n > 0 THEN bad := bad || format('%s can open files of another client in the bucket %s', who.label, t.tbl); END IF;
+      END IF;
       FOREACH col IN ARRAY ARRAY['UPDATE storage.objects SET name = name', 'DELETE FROM storage.objects'] LOOP
         BEGIN
           EXECUTE format('SET LOCAL ROLE %I', who.role);
