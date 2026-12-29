@@ -5,6 +5,7 @@ import { readLangParam } from '@/lib/resolve-language'
 import { BASE_NAMESPACE } from './verticalNamespace'
 import { NAMESPACES, type Bundle } from './bundles'
 import { localStore } from '@/lib/browserStorage'
+import { studioLanguageFromPage } from '@/lib/pageStudio'
 
 // Note: FullCalendar locales are registered in plugins/calendar configuration
 
@@ -48,10 +49,19 @@ const lazyWording: BackendModule = {
   },
 }
 
-/** The language the first screen is drawn in: a ?lang= link, else this browser's last choice. */
+/**
+ * The language the first screen is drawn in: a ?lang= link, else this browser's last choice, else
+ * the studio's own language when the page brought it (so a new visitor to a Hebrew studio doesn't
+ * download the English wording first). The build's preload follows the same order (startupPreload.ts).
+ */
 function firstLanguage(): Language {
   if (typeof window === 'undefined') return 'en'
-  return readLangParam(window.location.href).lang ?? parseLiveLanguage(localStore.getItem('language')) ?? 'en'
+  return (
+    readLangParam(window.location.href).lang ??
+    parseLiveLanguage(localStore.getItem('language')) ??
+    parseLiveLanguage(studioLanguageFromPage()) ??
+    'en'
+  )
 }
 
 /** Resolves once the first language's wording is in; main.tsx waits for it before drawing. */
