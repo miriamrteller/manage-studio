@@ -28,16 +28,22 @@ const median = (list) => Math.round([...list].sort((a, b) => a - b)[Math.floor(l
 const tenant = sql("select id from tenants where subdomain = 'creativeballet'");
 const waiting = sql(`
   set session_replication_role = replica;
-  update offerings set price_per_class_minor = 6000, price_minor = coalesce(price_minor, 32000),
-    day_of_week = coalesce(day_of_week, 2),
-    season_id = coalesce(season_id, (select id from seasons where tenant_id = '${tenant}' order by end_date desc limit 1))
-    where tenant_id = '${tenant}' and id in (select offering_id from engagements where tenant_id = '${tenant}');
   update seasons set start_date = current_date - 7, end_date = current_date + 90 where tenant_id = '${tenant}';
-  update engagements set status = 'pending_payment', term_price = null
-    where id in (select id from engagements where tenant_id = '${tenant}' and offering_id is not null order by created_at, id limit 6);
-  update billing_schedules set attempt_count = 1, first_failed_at = now() - interval '3 days'
-    where id in (select b.id from billing_schedules b join engagements e on e.id = b.engagement_id
-                 where e.tenant_id = '${tenant}' and e.status = 'active' order by b.id limit 2);
+  update offerings set price_per_class_minor = 6000
+    where tenant_id = '${tenant}' and season_id is not null and day_of_week is not null and price_minor is not null;
+  -- Everyone waits to pay for one class priced by the term; two more have a failed month.
+  insert into engagements (tenant_id, person_id, offering_id, season_id, status, created_at)
+    select '${tenant}', p.id, o.id, o.season_id, 'pending_payment', now() - (row_number() over (order by p.id)) * interval '1 hour'
+    from (select id from people where tenant_id = '${tenant}' order by id limit 8) p,
+         (select id, season_id from offerings where tenant_id = '${tenant}' and price_per_class_minor is not null order by id limit 1) o;
+  with failed as (
+    insert into engagements (tenant_id, person_id, offering_id, season_id, status, discount_minor)
+      select '${tenant}', p.id, o.id, o.season_id, 'active', 1500
+      from (select id from people where tenant_id = '${tenant}' order by id limit 2) p,
+           (select id, season_id from offerings where tenant_id = '${tenant}' and price_per_class_minor is not null order by id offset 1 limit 1) o
+      returning id)
+  insert into billing_schedules (tenant_id, engagement_id, next_billing_date, attempt_count, first_failed_at)
+    select '${tenant}', id, date_trunc('month', current_date)::date, 1, now() - interval '3 days' from failed;
   select count(*) from engagements where tenant_id = '${tenant}' and status = 'pending_payment';
 `).split('\n').pop();
 console.log(`${waiting} places wait for their first payment`);
@@ -107,7 +113,7 @@ try {
     '', `Owed lines: ${JSON.stringify(kinds)}`].join('\n');
   console.log(table);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${table}\n`);
-  if (!kinds.class_place) failed = 'nothing waits for its first payment, so this compared too little';
+  if (!kinds.class_place || !kinds.monthly_failed) failed = 'a waiting place or a failed month is missing, so this compared too little';
   for (const v of rest) {
     if (!isDeepStrictEqual(v.answer, old.answer)) {
       failed = `${v.name} gives another answer than ${old.name}`;
