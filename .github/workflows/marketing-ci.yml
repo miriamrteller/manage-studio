@@ -9,6 +9,7 @@ on:
     paths:
       - "apps/marketing/**"
       - "docs/legal/**"
+      - "packages/shared/src/markdownEmailLinks.ts"
       - "pnpm-lock.yaml"
       - "scripts/ci/check-marketing-links.mjs"
       - ".github/workflows/marketing-ci.yml"
