@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
-import { continueSignupUrl, runSignupReminders, signupReminderEmail } from '../../../../supabase/functions/_shared/signup-reminder';
+import { continueSignupUrl, REMINDERS_PER_RUN, runSignupReminders, signupReminderEmail } from '../../../../supabase/functions/_shared/signup-reminder';
 import { signupLeadAnswer } from '@shared/signupLead';
 
 const HQ = '00000000-0000-4000-8000-0000000000f0';
@@ -110,6 +110,35 @@ describe('who gets it', () => {
     const sunday = await run(fake, new Date('2027-01-03T04:41:00Z'));
     expect(sunday.sent).toHaveLength(1);
     expect(sunday.sent[0].html).not.toContain('אתמול');
+  });
+
+  it('one that failed may still have arrived, so it never goes again', async () => {
+    const fake = seed([lead(1)], [tick(1, '2026-12-29T10:00:00Z')]);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let tries = 0;
+    const send = (async () => { tries += 1; throw new Error('timed out'); }) as never;
+    const deps = { from: 'OpalSwift <no-reply@opalswift.com>', send };
+    expect(await runSignupReminders(fake.client as never, { ...deps, now: () => WED })).toEqual({ sent: 0, failed: 1 });
+    expect(fake.db.tables.notification_log).toEqual([expect.objectContaining({ status: 'failed' })]);
+    expect(await runSignupReminders(fake.client as never, { ...deps, now: () => new Date('2026-12-31T04:41:00Z') })).toEqual({ sent: 0, failed: 0 });
+    expect(tries).toBe(1);
+  });
+
+  it('a flood of addresses never becomes a flood of emails: who ticked first goes first, the rest the next day', async () => {
+    const n = REMINDERS_PER_RUN + 5;
+    const uid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+    const many = Array.from({ length: n }, (_, i) => i);
+    const fake = seed(
+      many.map((i) => lead(1, { id: uid(i), email: `f${i}@example.com` })),
+      many.map((i) => tick(1, i === n - 1 ? '2026-12-28T10:00:00Z' : '2026-12-29T10:00:00Z', { id: `c${i}`, lead_id: uid(i) })),
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const first = await run(fake);
+    expect(first.sent).toHaveLength(REMINDERS_PER_RUN);
+    expect(first.sent[0].to).toBe(`f${n - 1}@example.com`);
+    const next = await run(fake, new Date('2026-12-31T04:41:00Z'));
+    expect(next.sent).toHaveLength(5);
+    expect(new Set([...first.sent, ...next.sent].map((m) => m.to)).size).toBe(n);
   });
 
   it('without a stop link it is not sent, and is tried again the next day', async () => {

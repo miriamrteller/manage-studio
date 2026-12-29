@@ -9,7 +9,7 @@ interface PersonFormMessagesProps {
 /**
  * PersonFormMessages: Renders success and error message alerts
  * - Stateless display component
- * - Keep under 150 lines per .instructions.md
+ * - Keep under 150 lines
  */
 
 export const PersonFormMessages = ({

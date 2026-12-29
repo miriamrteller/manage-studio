@@ -105,6 +105,7 @@ async function sendViaResend(
     replyTo?: string;
     text?: string;
     attachments?: EmailAttachment[];
+    signal?: AbortSignal;
   },
 ): Promise<SendEmailResult> {
   const body: Record<string, unknown> = {
@@ -130,6 +131,7 @@ async function sendViaResend(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
+    signal: options.signal,
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) {
@@ -195,6 +197,8 @@ export async function sendHtmlEmail(options: {
   attachments?: EmailAttachment[];
   /** The email's language, for the "Powered by OpalSwift" line. Read from its <html lang/dir> when left out. */
   language?: Language;
+  /** Gives up waiting, for a run with many emails. The email may still have gone: don't send it again. */
+  signal?: AbortSignal;
 }): Promise<SendEmailResult> {
   options = withPoweredBy(options);
   // Transport selection. Both pipes stay wired; EMAIL_TRANSPORT flips between
@@ -262,6 +266,7 @@ export async function sendHtmlEmail(options: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
+      signal: options.signal,
     },
   );
 

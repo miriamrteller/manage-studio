@@ -10,6 +10,7 @@ import {
   cardExpiry,
   processPlatformBillingIpn,
   startPlatformCardSetup,
+  studioFirstPlanPrice,
 } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 import { firstPaymentAgorot, helpPartsChargeAgorot, planPaymentAgorot } from '@shared/platformPlan';
@@ -60,6 +61,19 @@ describe('the order', () => {
       IPNAddress: 'https://ipn', RedirectAddress: 'https://ok', CancelReturnAddress: 'https://no', Currency: 'ILS',
       Customer: { CustomerFullName: 'Lens Studio Ltd', Email: 'b@x.test', IdentityNumber: '515555555' },
     });
+  });
+});
+
+describe('a price that can\'t be read', () => {
+  it.each(['studio_subscriptions', 'platform_payments', 'tenants'])('%s down: no price, never another one', async (table) => {
+    const { client } = seed();
+    const from = client.from;
+    const down: Record<string, unknown> = {};
+    for (const k of ['select', 'eq', 'limit']) down[k] = () => down;
+    down.maybeSingle = async () => ({ data: null, error: new Error('down') });
+    down.then = (r: (v: unknown) => unknown) => r({ data: null, error: new Error('down') });
+    const broken = { ...client, from: (t: string) => (t === table ? down : from(t)) };
+    await expect(studioFirstPlanPrice(broken as never, { tenantId: TENANT, today: '2027-01-10', trialEndsAt: null })).rejects.toThrow('down');
   });
 });
 

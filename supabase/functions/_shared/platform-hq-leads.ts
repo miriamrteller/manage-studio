@@ -110,7 +110,8 @@ async function leadToMoveOn(service: SupabaseClient, hqId: string, email: string
     .select("id, name, stage, company, note, answers")
     .eq("tenant_id", hqId)
     .ilike("email", escapeLike(email.trim()))
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(50);
   if (error) throw error;
   const leads = (data ?? []) as KnownLead[];
   if (leads.length === 0) return null;
@@ -255,9 +256,10 @@ export async function recordSignupLead(service: SupabaseClient, input: SignupLea
   });
 
   if (result.leadId && input.consent) {
-    // The same yes sent again (the box, then the link) is one record, not two.
+    // The same yes sent again (the box, then the link) is one record, not two. And anyone can type
+    // anyone's address here, so a tick never undoes a stop that came from the person's own email.
     const now = (await leadEmailNewsAnswers(service, tenant.id, [result.leadId])).get(result.leadId);
-    if (now !== true) {
+    if (now === undefined) {
       await recordLeadMarketingConsent(service, {
         tenantId: tenant.id,
         leadId: result.leadId,

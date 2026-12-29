@@ -68,9 +68,9 @@ function wrap(ui: ReactNode) {
 
 /** A query builder that resolves to `rows` however it is chained. */
 function builder(rows: unknown[]) {
-  const result = Promise.resolve({ data: rows, error: null });
+  const result = Promise.resolve({ data: rows, count: rows.length, error: null });
   const b: Record<string, unknown> = {};
-  for (const name of ['select', 'eq', 'not', 'in', 'or', 'order', 'delete']) b[name] = () => b;
+  for (const name of ['select', 'eq', 'not', 'in', 'or', 'order', 'range', 'delete']) b[name] = () => b;
   b.upsert = upsert;
   b.then = (ok: (v: unknown) => unknown, bad: (e: unknown) => unknown) => result.then(ok, bad);
   return b;

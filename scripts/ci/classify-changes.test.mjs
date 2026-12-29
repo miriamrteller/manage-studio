@@ -16,7 +16,7 @@ test('a pipeline change runs everything', () => {
 });
 
 test('docs-only skips the code suites', () => {
-  assert.deepEqual(classify(['docs/deployment/CUSTOM-DOMAIN.md', 'CLAUDE.md']), {
+  assert.deepEqual(classify(['docs/deployment/CUSTOM-DOMAIN.md', 'CLAUDE.md', '.claude/rules/server.md']), {
     web: false, edge: false, a11y: false, db: false,
   });
 });

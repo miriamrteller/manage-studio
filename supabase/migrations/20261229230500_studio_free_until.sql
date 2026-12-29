@@ -4,12 +4,14 @@
 --
 -- * platform_set_free_until(studio, day): free to the end of that day, Israel time. It moves the
 --   trial end itself, so everything that follows it (the banner, the emails, when bookings pause,
---   the first payment) follows the new day, with nothing else to keep in step.
+--   the first payment, how long a founder's price is held) follows the new day.
 -- * tenants.signup_trial_ends_at: the end the studio signed up with, kept the first time the day is
 --   moved. The price a studio was promised at sign-up goes by it (joiningPriceDay in
 --   packages/shared/src/platformPlan.ts), so free time never costs a studio its price.
--- No data is changed.
+-- No data is changed. To undo: drop the trigger and the two functions, and put my_studio_subscription
+-- back as in 20261227003000_joining_price; the new column can stay, unused.
 -- =============================================================================
+SET lock_timeout = '10s';
 
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS signup_trial_ends_at TIMESTAMPTZ;
 COMMENT ON COLUMN tenants.signup_trial_ends_at IS
@@ -56,6 +58,12 @@ BEGIN
     trial_emails_sent    = '{}',
     updated_at           = now()
   WHERE id = p_tenant_id;
+
+  -- A founder's price is held as long as its trial and the days after it (claim_private_offer_for),
+  -- so free time never costs a founder its price. Never shorter, and a place that ran out stays free.
+  UPDATE platform_private_claims
+     SET held_until = greatest(held_until, coalesce(v_new + (v_close - v_old), v_new))
+   WHERE tenant_id = p_tenant_id AND held_until > now();
 
   INSERT INTO audit_log (tenant_id, actor_id, action, entity_type, entity_id, before_state, after_state)
   VALUES (p_tenant_id, auth.uid(), 'UPDATE', 'free_until', p_tenant_id,

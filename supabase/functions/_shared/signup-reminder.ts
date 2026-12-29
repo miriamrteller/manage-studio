@@ -15,6 +15,7 @@ import {
 import { NEWS_CONSENT_PARAM, signupLeadStep } from "./email-dist/signupLead.js";
 import { studioDate } from "./email-dist/studioTime.js";
 import { trialLeadIds } from "./platform-hq-leads.ts";
+import { readAllFor } from "./read-all.ts";
 import { appRootDomain, tenantBaseUrl } from "./tenant-url.ts";
 import { signUnsubscribeToken } from "./unsubscribe-token.ts";
 
@@ -31,6 +32,13 @@ export const SIGNUP_REMINDER_TEMPLATE = "platform_signup_reminder";
 const MIN_HOURS = 12;
 /** Longest wait: the holidays and Shabbat in between, and a daily run or two that didn't happen. */
 const MAX_DAYS = 8;
+/** One run sends at most this many, so a flood of typed-in addresses never becomes a flood of emails. */
+export const REMINDERS_PER_RUN = 100;
+const SEND_TIMEOUT_MS = 15_000;
+/** No new email is started after this long: the rest wait for the next day's run. */
+const RUN_MS = 60_000;
+
+const reminderKey = (email: string) => `signup-reminder:${email}`;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
 
@@ -104,16 +112,30 @@ export interface SignupReminderDeps {
 
 /** Emails of these that already run a studio: nothing to remind them of. */
 async function studioOwners(service: SupabaseClient, emails: string[]): Promise<Set<string>> {
-  const { data, error } = await service.from("user_profiles").select("email").in("email", emails).contains("role", ["tenant_admin"]);
-  if (error) throw error;
-  return new Set(((data ?? []) as Array<{ email: string | null }>).map((p) => (p.email ?? "").trim().toLowerCase()));
+  const rows = await readAllFor<{ email: string | null }>(emails, (some, from, to) =>
+    service.from("user_profiles").select("email").in("email", some).contains("role", ["tenant_admin"]).order("id").range(from, to));
+  return new Set(rows.map((p) => (p.email ?? "").trim().toLowerCase()));
 }
 
 /** Emails with a founder place still open: their price is another one, so the public price would be wrong. */
 async function founderPlaces(service: SupabaseClient, emails: string[]): Promise<Set<string>> {
-  const { data, error } = await service.from("platform_private_codes").select("email").in("email", emails).is("ended_at", null);
-  if (error) throw error;
-  return new Set(((data ?? []) as Array<{ email: string }>).map((p) => p.email.trim().toLowerCase()));
+  const rows = await readAllFor<{ email: string }>(emails, (some, from, to) =>
+    service.from("platform_private_codes").select("email").in("email", some).is("ended_at", null).order("id").range(from, to));
+  return new Set(rows.map((p) => p.email.trim().toLowerCase()));
+}
+
+/** Emails already tried, whatever came of it: one that failed may still have arrived, so it never goes again. */
+async function alreadyTried(service: SupabaseClient, hqId: string, emails: string[]): Promise<Set<string>> {
+  const rows = await readAllFor<{ recipient_email: string | null }>(emails, (some, from, to) =>
+    service.from("notification_log").select("recipient_email").eq("tenant_id", hqId).eq("template_name", SIGNUP_REMINDER_TEMPLATE)
+      .in("recipient_email", some).order("id").range(from, to));
+  return new Set(rows.map((r) => r.recipient_email ?? ""));
+}
+
+/** What became of a claimed email. If this can't be saved the claim stays, so it still never goes twice. */
+async function saveResult(service: SupabaseClient, claimId: string, result: Record<string, unknown>): Promise<void> {
+  const { error } = await service.from("notification_log").update(result).eq("id", claimId);
+  if (error) console.error("sign-up reminders: result not saved", claimId, error.message);
 }
 
 /** Daily: each lead the reminder is due for, once ever. */
@@ -152,16 +174,8 @@ export async function runSignupReminders(service: SupabaseClient, deps: SignupRe
   if (ids.length === 0) return counts;
 
   const withStudio = await trialLeadIds(service, hq.id);
-  const leads: LeadRow[] = [];
-  for (let i = 0; i < ids.length; i += 100) {
-    const { data, error } = await service
-      .from("leads")
-      .select("id, email, stage, language, answers")
-      .eq("tenant_id", hq.id)
-      .in("id", ids.slice(i, i + 100));
-    if (error) throw error;
-    leads.push(...((data ?? []) as LeadRow[]));
-  }
+  const leads = await readAllFor<LeadRow>(ids, (some, from, to) =>
+    service.from("leads").select("id, email, stage, language, answers").eq("tenant_id", hq.id).in("id", some).order("id").range(from, to));
   const open = leads.filter((l) => {
     const step = signupLeadStep(l.answers);
     return !!l.email && !withStudio.has(l.id) && !["won", "lost", "trial_booked"].includes(l.stage ?? "") && (step === "email" || step === "link");
@@ -172,6 +186,15 @@ export async function runSignupReminders(service: SupabaseClient, deps: SignupRe
   const agreed = await leadsWhoAgreedToNews(service, hq.id, emails);
   const owners = await studioOwners(service, emails);
   const founders = await founderPlaces(service, emails);
+  const tried = await alreadyTried(service, hq.id, emails);
+  const due = open
+    .filter((l) => {
+      const email = (l.email as string).trim().toLowerCase();
+      return agreed.has(email) && !owners.has(email) && !founders.has(email) && !tried.has(email);
+    })
+    // Who ticked first goes first, so nobody waits past MAX_DAYS behind newer ones.
+    .sort((a, b) => (tickedOn.get(a.id) as string).localeCompare(tickedOn.get(b.id) as string));
+  if (due.length > REMINDERS_PER_RUN) console.error(`sign-up reminders: ${due.length} due, sending ${REMINDERS_PER_RUN} today`);
 
   const address = (hq.legal_profile as { address?: unknown } | null)?.address;
   const sender = {
@@ -179,9 +202,10 @@ export async function runSignupReminders(service: SupabaseClient, deps: SignupRe
     address: typeof address === "string" && address.trim() ? address.trim() : null,
     email: (hq.contact_email as string | null)?.trim() || "hello@opalswift.com",
   };
-  for (const lead of open) {
+  const startedAt = Date.now();
+  for (const lead of due.slice(0, REMINDERS_PER_RUN)) {
+    if (Date.now() - startedAt > RUN_MS) break;
     const email = (lead.email as string).trim().toLowerCase();
-    if (!agreed.has(email) || owners.has(email) || founders.has(email)) continue;
     const language = languageOf(lead.language ?? hq.language_default);
     let message: { subject: string; html: string };
     try {
@@ -200,7 +224,7 @@ export async function runSignupReminders(service: SupabaseClient, deps: SignupRe
       counts.failed += 1;
       continue;
     }
-    // Claimed first, one row per email for good (the database refuses a second): never sent twice.
+    // Claimed first (the database refuses a second claim while one runs): never sent twice.
     const { data: claim, error: claimError } = await service
       .from("notification_log")
       .insert({
@@ -210,21 +234,26 @@ export async function runSignupReminders(service: SupabaseClient, deps: SignupRe
         template_name: SIGNUP_REMINDER_TEMPLATE,
         subject: message.subject,
         status: "pending",
-        variables: { dunning_key: `signup-reminder:${email}`, lead_id: lead.id },
+        variables: { dunning_key: reminderKey(email), lead_id: lead.id },
       })
       .select("id")
       .single();
-    if (claimError || !claim) continue;
+    if (claimError || !claim) {
+      // 23505: another run has it. Anything else is ours to know about, and is tried again tomorrow.
+      if (claimError?.code !== "23505") {
+        console.error("sign-up reminders: not claimed", lead.id, claimError?.message);
+        counts.failed += 1;
+      }
+      continue;
+    }
     try {
-      const sent = await (deps.send ?? sendHtmlEmail)({ to: email, from: deps.from, replyTo: sender.email, language, ...message });
-      await service.from("notification_log")
-        .update({ status: "sent", sent_at: new Date().toISOString(), external_msg_id: sent.id ?? null })
-        .eq("id", claim.id);
+      const sent = await (deps.send ?? sendHtmlEmail)({ to: email, from: deps.from, replyTo: sender.email, language, signal: AbortSignal.timeout(SEND_TIMEOUT_MS), ...message });
       counts.sent += 1;
+      await saveResult(service, claim.id as string, { status: "sent", sent_at: new Date().toISOString(), external_msg_id: sent.id ?? null });
     } catch (err) {
       console.error("sign-up reminders: send failed", lead.id, err);
-      await service.from("notification_log").update({ status: "failed", failure_reason: String(err).slice(0, 500) }).eq("id", claim.id);
       counts.failed += 1;
+      await saveResult(service, claim.id as string, { status: "failed", failure_reason: String(err).slice(0, 500) });
     }
   }
   return counts;

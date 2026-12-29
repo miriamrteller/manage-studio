@@ -120,8 +120,13 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
     }
   }
 
+  const result = await runPlatformBilling(
+    service,
+    tenantId ? { tenantId, force: true } : {},
+    { notifyDeclined: (email) => sendDeclineEmails(service, email) },
+  );
   // People who left an email on opalswift.com, ticked news, and haven't opened a studio: one
-  // reminder, the day after.
+  // reminder, the day after. After the charges, so a slow email never holds them up.
   if (!tenantId) {
     try {
       const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
@@ -133,11 +138,6 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
     }
   }
 
-  const result = await runPlatformBilling(
-    service,
-    tenantId ? { tenantId, force: true } : {},
-    { notifyDeclined: (email) => sendDeclineEmails(service, email) },
-  );
   if (!result.ok) return jsonResponse({ ok: false, code: result.code }, tenantId ? 409 : 200);
   const counts: Record<string, number> = {};
   for (const s of result.studios) counts[s.result] = (counts[s.result] ?? 0) + 1;

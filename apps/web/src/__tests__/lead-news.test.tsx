@@ -40,7 +40,13 @@ vi.mock('@/lib/supabase', () => ({
     rpc: h.rpc,
     functions: { invoke: h.invoke },
     from: () => {
-      const q = { select: () => q, eq: () => q, not: () => q, then: (r: (v: unknown) => unknown) => r({ data: h.agreed, error: null }) };
+      // As the API answers: only the rows asked for, never more than 1,000.
+      let [from, to] = [0, 999];
+      const q = {
+        select: () => q, eq: () => q, not: () => q, order: () => q,
+        range: (a: number, b: number) => { [from, to] = [a, Math.min(b, a + 999)]; return q; },
+        then: (r: (v: unknown) => unknown) => r({ data: h.agreed.slice(from, to + 1), count: h.agreed.length, error: null }),
+      };
       return q;
     },
   },
@@ -113,6 +119,11 @@ describe('Notifications to leads', () => {
     h.agreed = [{ email: 'YES@example.test' }];
     expect((await previewRecipients({ scope: 'leads', purpose: 'marketing' })).map((r) => r.recipient_email)).toEqual(['yes@example.test']);
     expect(await previewRecipients({ scope: 'leads', purpose: 'service' })).toHaveLength(2);
+  });
+
+  it('someone who agreed is on the list however many leads agreed before them', async () => {
+    h.agreed = [...Array.from({ length: 1000 }, (_, i) => ({ email: `p${i}@example.test` })), { email: 'yes@example.test' }];
+    expect((await previewRecipients({ scope: 'leads', purpose: 'marketing' })).map((r) => r.recipient_email)).toEqual(['yes@example.test']);
     expect(await previewRecipients({ scope: 'all', purpose: 'marketing' })).toHaveLength(2);
   });
 

@@ -47,5 +47,5 @@ const prompt = match[1];
 
 console.log(`# Finance Stage ${stageArg} — paste into Cursor Agent\n`);
 console.log('@docs/plans/finance/AGENT-RUNBOOK.md');
-console.log('@.cursor/rules/finance-stages.mdc\n');
+console.log('@CLAUDE.md\n');
 console.log(prompt);

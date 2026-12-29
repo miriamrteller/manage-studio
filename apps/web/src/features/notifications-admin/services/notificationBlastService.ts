@@ -4,6 +4,7 @@ import {
   parseFunctionInvokeBody,
 } from '@/lib/parseFunctionInvokeError';
 import type { Tenant } from '@shared/schemas';
+import { fetchAllPages } from '@/features/finance-admin/lib/pagedFetch';
 import { pickAccountExclusion, type AccountExclusion } from '../lib/accountExclusion';
 import type {
   BlastAccountSearchResult,
@@ -46,9 +47,18 @@ function blastRpcParams(
  */
 export async function onlyLeadsWhoAgreed(rows: BlastRecipientPreview[]): Promise<BlastRecipientPreview[]> {
   if (rows.length === 0) return rows;
-  const { data, error } = await supabase.from('leads').select('email').eq('marketing_consent', true).not('email', 'is', null);
-  if (error) throw new Error(error.message);
-  const agreed = new Set((data ?? []).map((l) => (l.email ?? '').trim().toLowerCase()));
+  const leads = await fetchAllPages(async (page, size) => {
+    const { data, error, count } = await supabase
+      .from('leads')
+      .select('email', { count: 'exact' })
+      .eq('marketing_consent', true)
+      .not('email', 'is', null)
+      .order('id')
+      .range((page - 1) * size, page * size - 1);
+    if (error) throw new Error(error.message);
+    return { rows: data ?? [], totalCount: count ?? 0 };
+  });
+  const agreed = new Set(leads.map((l) => (l.email ?? '').trim().toLowerCase()));
   return rows.filter((row) => agreed.has(row.recipient_email.trim().toLowerCase()));
 }
 

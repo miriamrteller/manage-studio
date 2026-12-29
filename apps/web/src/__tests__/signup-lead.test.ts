@@ -129,6 +129,15 @@ describe('the tick for news', () => {
     expect(db.tables.leads[0].marketing_consent).toBe(false);
   });
 
+  it("a tick typed on the website never undoes a person's own stop", async () => {
+    const { client, db } = seed();
+    await recordSignupLead(client as never, { ...visitor, consent: ticked });
+    db.tables.consent_records.push({ id: 'z', tenant_id: HQ, lead_id: db.tables.leads[0].id, kind: 'marketing_email', granted: false, source: 'unsubscribe', created_at: '2099-01-01' });
+    await recordSignupLead(client as never, { ...visitor, consent: ticked });
+    expect(db.tables.consent_records).toHaveLength(2);
+    expect((await leadsWhoAgreedToNews(client as never, HQ, [visitor.email])).size).toBe(0);
+  });
+
   it("a later stop wins over the tick, also when the same email has another lead", async () => {
     const { client } = makeFakeSupabase({
       leads: [
