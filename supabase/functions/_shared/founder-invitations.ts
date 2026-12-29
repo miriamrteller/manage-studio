@@ -26,6 +26,8 @@ interface Place {
   last_day: string;
   coupon_id: string | null;
   ended_at: string | null;
+  step_agorot?: number | null;
+  step_months?: number | null;
 }
 
 export async function sendFounderInvitations(
@@ -35,7 +37,7 @@ export async function sendFounderInvitations(
 ): Promise<Record<string, InvitationResult>> {
   const out: Record<string, InvitationResult> = {};
   const [{ data: places, error }, { data: offer }, { data: hq }] = await Promise.all([
-    service.from("platform_private_codes").select("id, code, email, monthly_agorot, last_day, coupon_id, ended_at").in("id", [...placeIds]),
+    service.from("platform_private_codes").select("id, code, email, monthly_agorot, last_day, coupon_id, ended_at, step_agorot, step_months").in("id", [...placeIds]),
     service.from("platform_private_offer").select("places").maybeSingle(),
     service.from("tenants").select("id, name").eq("subdomain", PLATFORM_HQ_SUBDOMAIN).maybeSingle(),
   ]);
@@ -66,6 +68,7 @@ export async function sendFounderInvitations(
       const email = buildFounderInvitation({
         code: place.code,
         monthlyAgorot: place.monthly_agorot,
+        step: { step_agorot: place.step_agorot ?? null, step_months: place.step_months ?? null },
         freeCall: place.coupon_id != null,
         lastDay: place.last_day,
         signUpUrl: founderLink(tenantBaseUrl(PLATFORM_APP_SUBDOMAIN), place.code),

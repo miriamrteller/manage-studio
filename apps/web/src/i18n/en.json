@@ -2976,7 +2976,35 @@
     "founder_row_failed": "It didn't go out. Try again.",
     "founder_no_places": "Every place is in use. End one below, or change the number of places.",
     "founder_offer_not_set": "Save the price and places first.",
-    "founder_last_day_passed": "Pick a last day that is today or later."
+    "founder_last_day_passed": "Pick a last day that is today or later.",
+    "founders_title": "Founders: what they pay next",
+    "founders_hint": "We email you 30 days before a founder's price ends, and the founder 14 days before. Founders see the soft step before they pay, so you can only keep it or be kinder.",
+    "founders_none": "No founder price is ending yet.",
+    "founders_now": "{{price}} a month until {{date}}",
+    "founders_next": "Next: {{next}}",
+    "founders_step_one": "{{price}} a month for 1 month, then {{normal}}",
+    "founders_step_other": "{{price}} a month for {{count}} months, then {{normal}}",
+    "founders_step_ask_one": "{{price}} a month for 1 month, then you choose again",
+    "founders_step_ask_other": "{{price}} a month for {{count}} months, then you choose again",
+    "founders_normal": "the normal price, {{normal}} a month",
+    "founders_not_chosen": "Not chosen yet. The soft step goes on by itself on {{date}}.",
+    "founders_chosen": "Chosen. We'll email the founder on {{date}}.",
+    "founders_told": "The founder has been told. You can only lower it now.",
+    "founders_choose": "Choose the next price",
+    "founders_choose_for": "Next price for {{studio}}",
+    "founders_only_lower": "The founder has already been told this price, so you can only lower it.",
+    "founders_opt_step": "Soft step: {{next}} (suggested)",
+    "founders_opt_keep_one": "Keep {{price}} for 1 more month, then ask me again",
+    "founders_opt_keep_other": "Keep {{price}} for {{count}} more months, then ask me again",
+    "founders_opt_normal": "The normal price, {{normal}} a month",
+    "founders_opt_other": "Another price…",
+    "founders_price": "Price a month (₪)",
+    "founders_months": "For how many months",
+    "founders_too_high": "That's the normal price or more. Choose the normal price, {{normal}}, instead.",
+    "founders_save": "Save",
+    "founders_soft_title": "Soft step, if you haven't chosen in time",
+    "founders_soft_then": "Then the normal price, {{normal}} a month.",
+    "founders_shown_limit": "The founder saw this step before paying, so you can only choose it or something lower."
   },
   "platform_welcome": {
     "platform_billing": "Billing",
@@ -3208,9 +3236,11 @@
     "unavailable_title": "Studio signup isn't open yet",
     "unavailable_body": "Contact OpalSwift to set up a studio.",
     "founder_saved": "Your founder place is saved",
-    "founder_note": "{{price}} a month for 3 months, or {{year}} for the first year. You choose after 14 free days, with no card needed now. About two weeks before the 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month.",
-    "founder_note_call": "{{price}} a month for 3 months, or {{year}} for the first year. Your set-up call is free. You choose after 14 free days, with no card needed now. About two weeks before the 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month.",
-    "founder_same_email": "Use the email address your code was given to."
+    "founder_note": "{{price}} a month for your first 3 months, then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. Or {{year}} for your first year, then the normal {{yearNormal}} a year. You choose after 14 free days, with no card needed now. We email you two weeks before any price change.",
+    "founder_note_call": "{{price}} a month for your first 3 months, then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. Or {{year}} for your first year, then the normal {{yearNormal}} a year. Your set-up call is free. You choose after 14 free days, with no card needed now. We email you two weeks before any price change.",
+    "founder_same_email": "Use the email address your code was given to.",
+    "months_one": "1 month",
+    "months_other": "{{count}} months"
   },
   "studio_setup": {
     "need_name": "Enter the studio's name to continue.",
@@ -4970,7 +5000,7 @@
       "help_suggest_full_rest": "Two or more parts? Full set-up covers all three: {{amount}} more.",
       "code_other_email": "This code was given to another email address. Sign in with that one, or write to hello@opalswift.com.",
       "call_credit": "{{amount}} you paid for your set-up call comes off this payment.",
-      "private_after": "About two weeks before your 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month. You can cancel before it starts."
+      "private_after": "Then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. We email you two weeks before each change, and you can cancel before it starts."
     },
     "takbull": {
       "title": "Takbull (testing)",
