@@ -980,6 +980,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "Job payment format",
     "shared": true,
     "en": [
@@ -2419,6 +2437,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "Saved email field",
     "shared": true,
     "en": [
@@ -3451,6 +3487,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "Job payment format",
     "shared": true,
     "en": [
@@ -4396,6 +4450,24 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
      "מתחיל במחיר. אפשר לשנות אם שולם סכום אחר."
+    ]
+   },
+   {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
     ]
    },
    {
@@ -5577,6 +5649,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "Job payment format",
     "shared": true,
     "en": [
@@ -6447,6 +6537,24 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מי שלח אותם? (לא חובה)",
      "לקוחות בשם הזה",
      "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
+    ]
+   },
+   {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
     ]
    }
   ]
@@ -8096,6 +8204,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "Pay pal reference field",
     "shared": true,
     "en": [
@@ -8680,6 +8806,24 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
+   },
+   {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
    }
   ]
  },
@@ -8904,6 +9048,24 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
+    ]
+   },
+   {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
     ]
    }
   ]
@@ -10772,6 +10934,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "Notification blast form",
     "shared": true,
     "en": [
@@ -11618,6 +11798,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "Job payment format",
     "shared": true,
     "en": [
@@ -12258,6 +12456,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "בחרו תמונת JPEG, PNG או WebP."
+    ]
+   },
+   {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
     ]
    }
   ]
@@ -13122,6 +13338,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "Ask for payment dialog",
     "shared": true,
     "en": [
@@ -13796,6 +14030,24 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור לפחות אדם אחד לשליחה.",
      "יותר מדי נמענים (מקסימום …). צמצם את הבחירה ורענן את הרשימה.",
      "לשלוח ל-… נמענים?"
+    ]
+   },
+   {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
     ]
    },
    {
@@ -18685,6 +18937,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "No times left",
     "shared": true,
     "en": [
@@ -19757,6 +20027,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "Takbull bit button",
     "en": [
      "We couldn't open Bit. Please pay by card below, or try again.",
@@ -20771,6 +21059,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
+    ]
+   },
+   {
     "part": "No times left",
     "shared": true,
     "en": [
@@ -20958,6 +21264,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
     ]
    },
    {
@@ -23014,6 +23338,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "חיפוש לפי שם משפחה, איש קשר או אימייל"
+    ]
+   },
+   {
+    "part": "Email test button",
+    "shared": true,
+    "en": [
+     "Send a test email to me",
+     "Test email with an example link. Goes only to you. Nothing real is sent, paid or made.",
+     "Test email sent to you at …. Please check your inbox.",
+     "That's the most test emails for today. You can send more tomorrow.",
+     "The test email couldn't be sent just now. Please try again."
+    ],
+    "he": [
+     "שליחת מייל ניסיון אליי",
+     "מייל ניסיון עם קישור לדוגמה. נשלח רק אליך. שום דבר אמיתי לא נשלח, לא משולם ולא נוצר.",
+     "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
     ]
    },
    {
