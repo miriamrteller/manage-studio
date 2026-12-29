@@ -226,7 +226,7 @@ export function AuthenticatedCompletionView({ engagementId }: AuthenticatedCompl
       <div className="max-w-lg mx-auto p-6 space-y-4">
         <p className="text-destructive">{t('enrolment.payment_setup_failed')}</p>
         <Button variant="outline" onClick={() => void bootstrap.refetch()}>
-          {t('common.retry', { defaultValue: 'Retry' })}
+          {t('common.try_again')}
         </Button>
       </div>
     );

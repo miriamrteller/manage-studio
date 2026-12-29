@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PhoneList } from '@/components/shared/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FormInput } from '@/components/ui/form';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import type { BlastRecipientPreview } from '../lib/notificationBlastSchema';
 import {
   isHumanRecipientSearchQuery,
@@ -25,6 +26,7 @@ export function RecipientPreviewTable({
   emptyMessage,
 }: RecipientPreviewTableProps) {
   const { t } = useTranslation();
+  const { classes } = useWorkModes();
   const selectAllRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -135,7 +137,7 @@ export function RecipientPreviewTable({
                   <th className="px-3 py-2 font-medium">{t('form.person.name')}</th>
                   <th className="px-3 py-2 font-medium">{t('form.person.email')}</th>
                   <th className="px-3 py-2 font-medium">{t('pages.notifications.family_column')}</th>
-                  <th className="px-3 py-2 font-medium">{t('pages.notifications.classes_column')}</th>
+                  <th className="px-3 py-2 font-medium">{t(classes ? 'pages.notifications.classes_column' : 'pages.notifications.classes_column_general')}</th>
                 </tr>
               </thead>
               <tbody>

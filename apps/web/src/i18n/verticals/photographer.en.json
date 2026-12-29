@@ -82,7 +82,8 @@
     "notifications": {
       "account_search_placeholder": "Search by client name, contact name, or email",
       "class_label": "Package",
-      "scope_all": "All clients"
+      "scope_all": "All clients",
+      "family_column": "Client"
     },
     "people": {
       "description": "Manage your clients and their contact details.",
