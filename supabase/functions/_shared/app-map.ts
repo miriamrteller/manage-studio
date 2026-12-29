@@ -2042,6 +2042,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Auto email service",
+    "shared": true,
+    "en": [
+     "each client's birthday"
+    ],
+    "he": [
+     "יום ההולדת של כל לקוח"
+    ]
+   },
+   {
     "part": "Recipient preview table",
     "shared": true,
     "en": [
@@ -6203,6 +6213,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Auto email service",
+    "shared": true,
+    "en": [
+     "each client's birthday"
+    ],
+    "he": [
+     "יום ההולדת של כל לקוח"
+    ]
+   },
+   {
     "part": "Recipient preview table",
     "shared": true,
     "en": [
@@ -7221,6 +7241,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "מחיר קבוע: … לחודש"
+    ]
+   },
+   {
+    "part": "Student slide over",
+    "gate": "release:birthday_every_studio",
+    "en": [
+     "Birthday"
+    ],
+    "he": [
+     "יום הולדת"
     ]
    },
    {
@@ -9024,6 +9054,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Auto email service",
+    "shared": true,
+    "en": [
+     "each client's birthday"
+    ],
+    "he": [
+     "יום ההולדת של כל לקוח"
+    ]
+   },
+   {
     "part": "Recipient preview table",
     "shared": true,
     "en": [
@@ -9409,6 +9449,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Auto email service",
+    "shared": true,
+    "en": [
+     "each client's birthday"
+    ],
+    "he": [
+     "יום ההולדת של כל לקוח"
+    ]
+   },
+   {
     "part": "Recipient preview table",
     "shared": true,
     "en": [
@@ -9677,6 +9727,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Auto email service",
+    "shared": true,
+    "en": [
+     "each client's birthday"
+    ],
+    "he": [
+     "יום ההולדת של כל לקוח"
+    ]
+   },
+   {
     "part": "Recipient preview table",
     "shared": true,
     "en": [
@@ -9807,6 +9867,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "That's the most tests for today. You can send more tomorrow.",
      "The test couldn't be sent just now. Please try again.",
      "Pupils enrolled now, with a date of birth on their details.",
+     "Clients with a birthday on their details. Clients marked inactive are left out.",
      "It also goes to people you marked Inactive or Withdrawn, as long as they haven't enrolled or booked again since.",
      "The list shows only what your studio does: classes, %appointments% or %projects%. Not sent to people you marked Inactive or Withdrawn.",
      "Edit automatic email",
@@ -9816,6 +9877,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "How many days",
      "Before or after",
      "What happens",
+     "None of your clients has a birthday saved yet. You can add it on a client's page (Details, Edit), or bring it in with a spreadsheet import (a \"Birthday\" column…",
+     "Got it",
      "For",
      "Everyone",
      "… (cancelled)",
@@ -9840,6 +9903,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב.",
      "לא הצלחנו לשמור. אפשר לנסות שוב.",
      "תלמידים שרשומים עכשיו, שתאריך הלידה שלהם מופיע בפרטים.",
+     "לקוחות שיום ההולדת שלהם מופיע בפרטים. לקוחות שסומנו כלא פעילים לא מקבלים.",
      "הוא נשלח גם למי שסימנתם \"לא פעיל\" או \"הפסיק\", כל עוד הם לא נרשמו ולא הזמינו שוב מאז.",
      "ברשימה מופיע רק מה שהסטודיו שלכם עושה: שיעורים, %appointments% או %projects%. לא נשלח למי שסימנתם \"לא פעיל\" או \"הפסיק\".",
      "עריכת מייל אוטומטי",
@@ -9849,6 +9913,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כמה ימים",
      "לפני או אחרי",
      "מה קורה",
+     "עדיין לא שמור יום הולדת לאף לקוח. אפשר להוסיף אותו בדף הלקוח (פרטים, עריכה), או להביא אותו בייבוא מגיליון (עמודה \"יום הולדת\").",
+     "הבנתי",
      "למי",
      "כולם",
      "… (בוטל)",

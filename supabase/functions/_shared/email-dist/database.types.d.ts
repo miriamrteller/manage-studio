@@ -8997,6 +8997,12 @@ export type Database = {
                 Args: never;
                 Returns: string;
             };
+            client_import_birthday: {
+                Args: {
+                    p_row: Json;
+                };
+                Returns: string;
+            };
             client_import_client_in_use: {
                 Args: {
                     p_batch_id: string;

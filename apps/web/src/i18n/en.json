@@ -7745,7 +7745,7 @@
       },
       "birthday_every_studio": {
         "title": "Birthday emails for every studio",
-        "body": "Add a “Happy birthday” email in Notifications › Automatic emails. A client's birthday shows on their page, and a “Birthday” column comes in with a spreadsheet import."
+        "body": "Add a “Happy birthday” email in Notifications › Automatic emails. Birthdays show on the client's page and come in with an import."
       }
     }
   },
