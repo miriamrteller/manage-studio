@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { TakbullApiError, takbullTokenOutcome, type TakbullApi, type TakbullChargeTokenRequest } from "./client.ts";
 import { takbullApiForPlatform } from "./index.ts";
-import { planAfterCharge, settleSavedPlanCharge } from "./platform-billing-settle.ts";
+import { PLAN_AFTER_CHARGE_COLUMNS, planAfterCharge, settleSavedPlanCharge } from "./platform-billing-settle.ts";
 import {
   loadStudioPayer,
   PLATFORM_ORDER_PREFIX,
@@ -55,6 +55,12 @@ export interface DueSubscription {
   cancel_at_period_end?: boolean | null;
   /** The joining price runs until this day (monthly only), then the normal price. */
   joining_price_until?: string | null;
+  /** A founder price: the next price is the owner's choice (PlanAfterChargeInput). */
+  founder_price_ask?: boolean | null;
+  next_price_agorot?: number | null;
+  next_price_months?: number | null;
+  next_price_ask?: boolean | null;
+  next_price_told_for?: string | null;
 }
 
 /** Pure: "YYYY-MM-DD" plus n days. */
@@ -174,7 +180,7 @@ export async function runPlatformBilling(
   const today = studioDate(now());
   let query = service
     .from("studio_subscriptions")
-    .select("tenant_id, monthly_amount_agorot, founder, free_until, next_charge_on, failed_attempts, billing_interval, pending_interval, cancel_at_period_end, joining_price_until")
+    .select(`tenant_id, founder, free_until, next_charge_on, failed_attempts, cancel_at_period_end, ${PLAN_AFTER_CHARGE_COLUMNS}`)
     .not("card_token_enc", "is", null);
   if (opts.tenantId) query = query.eq("tenant_id", opts.tenantId);
   else query = query.lte("next_charge_on", today);

@@ -21,6 +21,7 @@ import {
 import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
+import { fetchFounderStep } from '@/features/platform/services/founderPriceService';
 import { formatCurrency, formatDate, formatCalendarDay, localeFor } from '@shared/format';
 import { buildFounderInvitation } from '@shared/founderInvitation';
 import { majorToMinor, minorToMajor } from '@shared/money';
@@ -268,9 +269,12 @@ function Invite({ offer }: { offer: FounderOffer }) {
 function InvitationPreview({ offer, lastDay, onClose }: { offer: FounderOffer; lastDay: string; onClose: () => void }) {
   const { t } = useTranslation();
   const code = `${FOUNDER_CODE_PREFIX}-7K2M9Q`;
+  // A new place is given with the soft step saved on Founders (founder_place_keeps_step).
+  const step = useQuery({ queryKey: queryKeys.platformFounderStep(), queryFn: fetchFounderStep });
   const email = buildFounderInvitation({
     code,
     monthlyAgorot: offer.monthly_agorot,
+    step: step.data ?? null,
     freeCall: offer.free_call,
     lastDay,
     signUpUrl: founderPlaceLink(code),

@@ -24,3 +24,4 @@ done
 "${PSQL[@]}" -f "$HERE/50_setup_offer_choice_test.sql"
 "${PSQL[@]}" -f "$HERE/60_setup_offer_one_a_week_test.sql"
 "${PSQL[@]}" -f "$HERE/70_private_offer_test.sql"
+"${PSQL[@]}" -f "$HERE/80_founder_next_price_test.sql"

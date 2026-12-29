@@ -6,6 +6,11 @@ export type InvitationResult = 'sent' | 'no_consent' | 'ended' | 'failed';
 export interface FounderInvitationInput {
     code: string;
     monthlyAgorot: number;
+    /** The soft step this place was given with (platform_private_codes.step_*); null: the default step. */
+    step?: {
+        step_agorot: number | null;
+        step_months: number | null;
+    } | null;
     /** The place includes a free set-up call. */
     freeCall: boolean;
     /** yyyy-mm-dd: the last day the code can be used. */
