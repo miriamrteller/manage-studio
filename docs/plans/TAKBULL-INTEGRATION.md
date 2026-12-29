@@ -106,7 +106,7 @@ What already exists and Takbull plugs into:
      - Refunds recorded by hand: `isNegativeDocument`, 401 for a receipt studio and 330 for a tax invoice-receipt studio (lawyer list row 23, `[[ACCOUNTANT: confirm]]`).
      - Card money is never documented here: a Takbull card payment's document comes with the charge (`documentRouteFor`: `skip_issued_with_charge`). A refund of a Takbull card payment recorded by hand is `not_issued`, to be done in Takbull.
      - Takbull returns the document number and id but no link (none in the docs), so the client email has no link.
-     - Pairing: `takbull` invoicing pairs with `takbull` or `offline` payments (web + edge), but is **not** in `PAIRABLE_INVOICING_PROVIDERS`, so it isn't offered until PR 8.
+     - Pairing: `takbull` invoicing pairs with `takbull` or `offline` payments (web + edge).
      - The accountant export uses the issued document kind; "Takbull" / "תקבול" added to the provider names.
      - `documentDate` is not sent (its format isn't documented), so Takbull dates the document itself.
 6. **Online Bit, instalments and project payment links.**
@@ -133,6 +133,15 @@ What already exists and Takbull plugs into:
      - **Server:** `provision_studio` accepts `takbull` for payments and documents only while the switch is on. It changes no existing studio.
      - **Settings → Payments:** a studio whose payments or documents are Takbull sees the Takbull keys form on every site, without "(testing)". Settings still never offers Takbull to an existing studio as a new choice.
      - Not built: the business-status question in the wizard (a studio that isn't registered can't take cards through Takbull; owner-confirmed, support email 2026-11-08). For now the studio owner picks pay at the studio.
+
+9. **On the live website, for paying studios** (owner, 29 Dec 2026: "takbul needs to be on"; "not for trials"; five drawings approved). This replaces the wizard and launch switch of PR 8.
+   - **One switch, in code:** `CARD_ONBOARDING_LIVE` (web) and `card_onboarding_live()` (database), kept equal by a test. `is_takbull_launched()` gives the same answer; `platform_billing_settings.takbull_launched` is no longer read.
+   - **Who may open an account:** `card_account_open_for(studio)`: on a paid plan, or ticked "Card account without a paid plan" in Platform → Features while its free time lasts. `takbull-open-account` asks it before anything is sent; the studio's screens ask the same through `my_card_account_open()`.
+   - **Costs, before VAT** (`CARD_ACCOUNT_COSTS`, Takbull's offer of 21 Dec 2026): OpalSwift pays ₪100 to open and ₪20 a month, plus ₪10 a month with saved cards. The studio pays UPay 1.4% plus VAT of each card payment.
+   - **The package id** is typed in Platform → Billing. Without it nothing is opened, because Takbull would open a free account that takes no cards.
+   - **Takbull's half-way answers:** 600111 (UPay's part failed) keeps the keys, receipts work and OpalSwift is emailed. 600125 is sent once more. 600126 is never sent again.
+   - **When a plan ends:** the daily run (`settle_card_accounts`) switches the studio's card payments off and emails OpalSwift to stop paying for the account. The account stays the studio's. A new plan emails OpalSwift to start again.
+   - **Sign-up** asks "Already using invoicing software?" (No, YPay, Takbull, something else). Every new studio starts with cash, cheque, Bit and bank transfer; a studio with its own Takbull connects it in Settings and turns cards on itself.
 
 ## What changes elsewhere
 

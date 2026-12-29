@@ -349,6 +349,16 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "To use your own word, choose Type your own, fill in one and many in English and in Hebrew, and press Save this word.",
         "The line under the list shows what your menu says and what your clients read."
       ]
+    },
+    "card_payments": {
+      "title": "Take card payments",
+      "summary": "A card account in your business's name. It opens once you're on a paid plan, and OpalSwift pays for it.",
+      "steps": [
+        "Open Settings, then Online payments, then Card payments. Read what it costs and press Continue.",
+        "Fill in your ID number, bank account and a password, then press Open my card account. OpalSwift passes these on and doesn't keep them.",
+        "UPay checks your business: documents, a digital contract and a short online meeting. Keep taking cash, cheque, Bit and bank transfer meanwhile.",
+        "Once UPay approves you, press UPay approved me: turn on cards. Clients can then pay by card."
+      ]
     }
   },
   "he": {
@@ -698,6 +708,16 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "כדי להשתמש במילה משלכם בוחרים \"מילה משלכם\", ממלאים יחיד ורבים בעברית ובאנגלית, ולוחצים על \"שמירת המילה\".",
         "השורה שמתחת לרשימה מראה מה יופיע בתפריט ומה הלקוחות שלכם יקראו."
       ]
+    },
+    "card_payments": {
+      "title": "קבלת תשלום באשראי",
+      "summary": "חשבון סליקה על שם העסק שלך. הוא נפתח כשיש מנוי בתשלום, ו־OpalSwift משלמת עליו.",
+      "steps": [
+        "פותחים את הגדרות, תשלומים אונליין, ואז תשלום באשראי. קוראים כמה זה עולה ולוחצים על המשך.",
+        "ממלאים תעודת זהות, חשבון בנק וסיסמה, ולוחצים על פתיחת חשבון סליקה. OpalSwift מעבירה את הפרטים ולא שומרת אותם.",
+        "UPay בודקים את העסק: מסמכים, חוזה דיגיטלי ופגישה מקוונת קצרה. בינתיים ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית.",
+        "אחרי ש־UPay מאשרים, לוחצים על UPay אישרו אותי: להפעיל אשראי. מעכשיו הלקוחות יכולים לשלם בכרטיס."
+      ]
     }
   }
 };
@@ -804,6 +824,10 @@ export const HELP_GUIDE_VERTICALS: Record<string, string[]> = {
     "dance-studio"
   ],
   "own_words": [
+    "photographer",
+    "dance-studio"
+  ],
+  "card_payments": [
     "photographer",
     "dance-studio"
   ],

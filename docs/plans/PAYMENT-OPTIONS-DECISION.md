@@ -4,7 +4,7 @@
 
 The only payment choices are the studio's own YPay account, OpalSwift's Takbull, or pay at the studio.
 
-- **Takbull** is listed first but greyed out, marked "Coming soon", until it launches. When it launches it becomes the default.
+- **Takbull** opens for studios on a paid plan, from Settings → Payments → Card payments (owner, 29 Dec 2026; docs/plans/TAKBULL-INTEGRATION.md, step 9). It is never chosen for a studio.
 - **Own YPay** is pre-selected until then; **pay at the studio** is shown next to it.
 - **Grow and Invoice4U** are no longer offered anywhere (no "Have a different provider?"). **Green Invoice** is no longer offered for documents either.
 - **Hidden, not deleted:** their code stays until Takbull is live, then goes in one tidy-up. A studio already on one of them keeps it and still sees it in Settings.
@@ -19,7 +19,7 @@ Until OpalSwift has its own registered business:
 - **Behind "Have a different provider?":** Grow, and Invoice4U for studios that don't charge monthly fees. They stay available for now.
 - **Nothing is removed from the code** until the new set-up is working.
 - **YPay and monthly fees:** not hidden. It is to be tested before deciding. Today OpalSwift can't charge monthly fees through YPay (no saved cards in our integration, and the database refuses a monthly class for a YPay studio), so YPay shows a short note for studios that charge monthly fees.
-- **Later (after January 2027):** Takbull, which creates the studio's account automatically, becomes the default. Takbull stays hidden until then (docs/plans/TAKBULL-INTEGRATION.md).
+- **Card accounts through Takbull:** since 29 Dec 2026, see step 9 of docs/plans/TAKBULL-INTEGRATION.md.
 - **Marketing site:** no provider names, only OpalSwift's own features. Legal pages (terms, privacy, accessibility, cookies, DPA) are not changed here: whether they must name providers is for the owner and the lawyer.
 
 ## Where this lives in the code

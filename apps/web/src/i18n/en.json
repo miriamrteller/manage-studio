@@ -2876,7 +2876,7 @@
     "failed_attempts_one": "{{count}} failed charge",
     "failed_attempts_other": "{{count}} failed charges",
     "package_title": "Package for new studio accounts",
-    "package_hint": "The Takbull package id that studio accounts OpalSwift opens get (OpalSwift pays for it). Leave it empty for Takbull's free package.",
+    "package_hint": "The id of the Takbull card package that studio accounts get. OpalSwift pays for it. Until it's saved here, no studio can open a card account.",
     "package_label": "Takbull package id",
     "package_save": "Save package",
     "package_saved": "Package saved.",
@@ -2884,7 +2884,7 @@
   },
   "platform_welcome": {
     "platform_billing": "Billing (testing)",
-    "platform_billing_hint": "OpalSwift's own Takbull account and what each studio pays. Dev website only.",
+    "platform_billing_hint": "OpalSwift's own Takbull account and what each studio pays.",
     "slow_title": "This is taking longer than expected",
     "slow_body": "We could not finish loading your account. Try again, or sign in again.",
     "slow_reload": "Try again",
@@ -6966,6 +6966,16 @@
           "To use your own word, choose Type your own, fill in one and many in English and in Hebrew, and press Save this word.",
           "The line under the list shows what your menu says and what your clients read."
         ]
+      },
+      "card_payments": {
+        "title": "Take card payments",
+        "summary": "A card account in your business's name. It opens once you're on a paid plan, and OpalSwift pays for it.",
+        "steps": [
+          "Open Settings, then Online payments, then Card payments. Read what it costs and press Continue.",
+          "Fill in your ID number, bank account and a password, then press Open my card account. OpalSwift passes these on and doesn't keep them.",
+          "UPay checks your business: documents, a digital contract and a short online meeting. Keep taking cash, cheque, Bit and bank transfer meanwhile.",
+          "Once UPay approves you, press UPay approved me: turn on cards. Clients can then pay by card."
+        ]
       }
     }
   },
@@ -7694,6 +7704,10 @@
       "own_words": {
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
+      },
+      "card_onboarding": {
+        "title": "Your own card account, opened from OpalSwift",
+        "body": "On a paid plan and not taking cards yet? Open a card account in Settings, Online payments. OpalSwift pays for it; UPay takes 1.4% plus VAT of each payment."
       }
     }
   },

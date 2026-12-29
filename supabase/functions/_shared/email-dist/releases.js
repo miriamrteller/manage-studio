@@ -174,6 +174,9 @@ export const RELEASES = [
     // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
     // as it worked before, and stay as the studio leaves them.
     { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+    // Card payments through the studio's own Takbull account (owner yes, 29 Dec 2026), for studios on
+    // a paid plan. For every studio at once: nothing changes for one that already takes cards.
+    { id: 'card_onboarding', liveOn: '2026-12-31', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
