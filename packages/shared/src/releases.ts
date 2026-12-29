@@ -231,9 +231,9 @@ export const RELEASES: readonly Release[] = [
   { id: 'receipts_tab', liveOn: '2026-12-29', gated: false },
   // Finance › Receipt settings (owner yes, 29 Dec 2026: "perfect get this going"; inline panels
   // 13:33Z "go for it inline then"): when a receipt is made, who is emailed it, and what its comment
-  // starts with, plus a choice per client. Changes something studios rely on: Make receipt now opens
-  // a short panel and "Make the receipt" in it makes it (one more press), and the payment form no
-  // longer remembers ticks. Studios are told where the settings are. For every studio at once.
+  // starts with, plus a choice per client. Changes something studios rely on: the payment form no
+  // longer remembers ticks. (The panel Make receipt opened is gone since the same evening: one press
+  // makes it and sends nothing.) Studios are told where the settings are. For every studio at once.
   { id: 'receipt_settings', liveOn: '2026-12-29', gated: false, needsAction: true },
   // Forms keep what was typed until it is saved (owner yes, 29 Dec 2026), on the same device. For
   // every studio at once: it changes nothing they do.

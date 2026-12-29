@@ -8162,7 +8162,7 @@
       },
       "receipt_settings": {
         "title": "Receipt settings, in Finance",
-        "body": "Choose when receipts are made, who is emailed them and what their comment says. Make receipt now opens a short panel to check it first.",
+        "body": "Choose when receipts are made, who is emailed them and what their comment says. Make receipt makes it in one press and never sends it.",
         "action": "Open Finance › Receipt settings"
       },
       "old_payments_tab": {
