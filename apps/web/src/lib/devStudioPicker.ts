@@ -12,7 +12,7 @@
  * never has the picker.
  */
 
-import { appRootHostname } from './tenantUrl';
+import { appRootHostname, tenantOrigin } from './tenantUrl';
 import { localStore, sessionStore, type SafeStorage } from '@/lib/browserStorage';
 
 const STORAGE_KEY = 'opalswift.devStudio';
@@ -96,6 +96,14 @@ export function chooseDevStudio(choice: string | null, path = '/'): void {
     storage('local')?.removeItem(STORAGE_KEY);
   }
   window.location.assign(path);
+}
+
+/** A page of another studio: its own address, or on the dev website the same address with ?studio=. */
+export function studioPageUrl(subdomain: string, path: string): string {
+  if (!isDevPickerActive()) return `${tenantOrigin(subdomain)}${path}`;
+  const url = new URL(path, window.location.origin);
+  url.searchParams.set('studio', subdomain);
+  return url.toString();
 }
 
 /**

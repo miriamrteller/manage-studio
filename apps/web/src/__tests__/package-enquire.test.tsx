@@ -80,7 +80,7 @@ describe('Enquire on packages that cannot be booked online', () => {
     expect(list).toHaveTextContent('Big event');
     expect(list).toHaveTextContent('Price on request');
     expect(screen.getByRole('link', { name: 'Enquire' })).toHaveAttribute('href', `/inquire?package=${PKG_ASK}`);
-    expect(screen.getByTestId('single-service')).toHaveTextContent('Quick session');
+    expect(screen.getByRole('heading', { name: 'Quick session' })).toBeInTheDocument();
   });
 
   it('with nothing bookable online, the Book page still offers Enquire instead of "not available"', async () => {

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { deleteEvent, getValidAccessToken, insertEvent, patchEventSummary } from "./google-calendar.ts";
 import { bookingCalendarTitle, bookingHoldsTime } from "./email-dist/bookingCalendar.js";
 import { languageOf } from "./email-dist/i18n/languages.js";
+import { bookingAnswerIn, packageNameIn } from "./email-dist/bookingTexts.js";
 
 /**
  * Put a booking in the studio's Google Calendar as soon as it takes its time, paid or not
@@ -19,7 +20,7 @@ export async function syncBookingEventInsert(
   try {
     const { data: eng } = await service
       .from("engagements")
-      .select("id, status, booked_starts_at, booked_ends_at, google_event_id, offering_id, person_id")
+      .select("id, status, booked_starts_at, booked_ends_at, google_event_id, offering_id, person_id, booking_answer")
       .eq("id", engagementId)
       .maybeSingle();
 
@@ -30,13 +31,17 @@ export async function syncBookingEventInsert(
     if (!conn) return; // Google not connected — non-blocking skip
 
     const [{ data: offering }, { data: person }, { data: tenant }] = await Promise.all([
-      service.from("offerings").select("name").eq("id", eng.offering_id).maybeSingle(),
+      service.from("offerings").select("name, video_link, booking_texts").eq("id", eng.offering_id).maybeSingle(),
       service.from("people").select("name, email").eq("id", eng.person_id).maybeSingle(),
       service.from("tenants").select("language_default, skin, labels").eq("id", tenantId).maybeSingle(),
     ]);
     // The studio's own calendar: in the studio's language.
-    const summary = bookingCalendarTitle(languageOf(tenant?.language_default as string | null), {
-      offeringName: offering?.name as string | null,
+    const language = languageOf(tenant?.language_default as string | null);
+    const picked = bookingAnswerIn(eng.booking_answer, language);
+    const summary = bookingCalendarTitle(language, {
+      offeringName: offering
+        ? packageNameIn({ name: (offering.name as string | null) ?? "", booking_texts: offering.booking_texts }, language)
+        : null,
       personName: person?.name as string | null,
       status: eng.status as string,
     }, studioWordsOf(tenant));
@@ -49,7 +54,11 @@ export async function syncBookingEventInsert(
 
     const eventId = await insertEvent(conn, {
       summary,
-      description: person?.email ? `Client: ${person.email}` : "",
+      description: [
+        person?.email ? `Client: ${person.email}` : "",
+        picked ? `${picked.question} ${picked.answer}` : "",
+      ].filter(Boolean).join("\n"),
+      location: (offering?.video_link as string | null) ?? null,
       start: eng.booked_starts_at as string,
       end: eng.booked_ends_at as string,
       attendeeEmail: (person?.email as string | null) ?? null,

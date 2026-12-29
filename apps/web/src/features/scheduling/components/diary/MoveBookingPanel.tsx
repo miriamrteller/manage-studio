@@ -14,6 +14,8 @@ export interface MoveBookingPanelProps {
   offeringId: string;
   /** The studio moves (may email the client); a client moves their own booking. */
   asStudio: boolean;
+  /** The booking's own secure link: a client who isn't signed in. */
+  token?: string | null;
   onMoved: () => void | Promise<void>;
   onCancel: () => void;
 }
@@ -22,7 +24,7 @@ export interface MoveBookingPanelProps {
  * Pick a new day and time for a booking (owner, 21 Dec 2026: Diary "Move", and clients move from
  * My bookings). Only free times are offered. The booking keeps its length and its payment.
  */
-export function MoveBookingPanel({ subdomain, engagementId, offeringId, asStudio, onMoved, onCancel }: MoveBookingPanelProps) {
+export function MoveBookingPanel({ subdomain, engagementId, offeringId, asStudio, token, onMoved, onCancel }: MoveBookingPanelProps) {
   const { t } = useTranslation();
   const [slot, setSlot] = useState<AvailableSlot | null>(null);
   const [notify, setNotify] = useState(true);
@@ -37,7 +39,7 @@ export function MoveBookingPanel({ subdomain, engagementId, offeringId, asStudio
     setError(null);
     try {
       if (asStudio && notify && !(await words.save())) return;
-      await ChangeBookingService.move(engagementId, slot.starts_at, asStudio && notify);
+      await ChangeBookingService.move(engagementId, slot.starts_at, asStudio && notify, token);
       await onMoved();
     } catch (e) {
       if (e instanceof ChangeBookingError && e.problem !== 'failed') {

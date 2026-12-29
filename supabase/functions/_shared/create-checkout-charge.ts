@@ -8,6 +8,8 @@ import type { CheckoutChargePayload, ClassCouponResult } from "./email-dist/chec
 import { ypayEnrolmentReturnUrls } from "./payments/ypay/enrolment-return.ts";
 import { hasDiscount } from "./email-dist/classCharge.js";
 import { currencyOf } from "./email-dist/currency.js";
+import { BOOKING_LET_GO_ERROR } from "./email-dist/linkStopped.js";
+import { confirmFreeBooking } from "./confirm-free-booking.ts";
 
 export type CreateCheckoutChargeResult =
   | { ok: true; charge: CheckoutChargePayload; coupon?: ClassCouponResult | null }
@@ -26,6 +28,8 @@ export async function createCheckoutCharge(
     is_mobile?: boolean;
     /** A coupon code the parent typed (classes). A bad code is reported, never an error. */
     coupon_code?: string;
+    /** A booking with nothing to pay: confirm it now. */
+    confirm_free?: boolean;
   },
 ): Promise<CreateCheckoutChargeResult> {
   const earlyService = createServiceClient();
@@ -107,6 +111,41 @@ export async function createCheckoutCharge(
     },
     coupon: session.coupon,
   });
+
+  // Nothing to pay (a free code, or a package at 0): the client confirms, with no card, whatever
+  // way the studio takes money. Confirming works the price out again.
+  if (session.freeToConfirm) {
+    const confirmed = body.confirm_free === true
+      ? await confirmFreeBooking(service, { tenantId: session.tenantId, engagementId: session.engagement.id })
+      : null;
+    if (confirmed !== null && confirmed !== "confirmed" && confirmed !== "already") {
+      return { ok: false, error: BOOKING_LET_GO_ERROR, status: 409 };
+    }
+    return {
+      ok: true,
+      charge: {
+        clientSecret: null,
+        paymentIntentId: null,
+        publishableKey: null,
+        amountMinor: 0,
+        currency: session.currency,
+        paymentProvider: null,
+        mockCompleted: false,
+        mockPending: false,
+        pageUrl: null,
+        pendingWebhook: false,
+        alreadyPaid: confirmed !== null,
+        freeToConfirm: true,
+        billingMode: session.offering.billing_mode,
+        billingInterval: session.offering.billing_interval,
+        ...discountFields,
+      },
+      coupon: session.coupon,
+    };
+  }
+  if (body.confirm_free === true) {
+    return { ok: false, error: "This booking still has something to pay", status: 409 };
+  }
 
   if (isOfflinePaymentProvider(tenant.payment_provider)) return payAtTheStudio(false);
   // The studio switched card off (Settings > Online payments): pay the studio's own ways.

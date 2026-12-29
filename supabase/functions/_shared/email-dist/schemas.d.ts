@@ -467,9 +467,9 @@ export declare const NotificationLogSchema: z.ZodObject<{
     status: z.ZodDefault<z.ZodEnum<{
         delivered: "delivered";
         sent: "sent";
+        failed: "failed";
         pending: "pending";
         read: "read";
-        failed: "failed";
         bounced: "bounced";
     }>>;
     failure_reason: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -600,8 +600,8 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     total_amount_minor: z.ZodNumber;
     currency: z.ZodString;
     status: z.ZodEnum<{
-        pending: "pending";
         failed: "failed";
+        pending: "pending";
         succeeded: "succeeded";
         refunded: "refunded";
         partially_refunded: "partially_refunded";
