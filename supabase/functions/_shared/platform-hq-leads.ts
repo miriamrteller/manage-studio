@@ -120,7 +120,7 @@ async function leadToMoveOn(service: SupabaseClient, hqId: string, email: string
 
 /**
  * Adds the trial studio as an HQ lead, once: the lead they already are, or a new one. HQ is emailed
- * once either way; for a lead it already heard about, as news from that lead.
+ * once either way; for someone it already knew, that their studio opened.
  */
 export async function addTrialLead(service: SupabaseClient, input: TrialLeadInput): Promise<void> {
   try {
@@ -134,7 +134,7 @@ export async function addTrialLead(service: SupabaseClient, input: TrialLeadInpu
 
     const row = trialLeadRow(hqId, input);
     // Never throws: a failed alert is logged and the sign-up stands.
-    const tellHq = (outcome: "created" | "updated") =>
+    const tellHq = (outcome: "created" | "studio_opened") =>
       notifyTenantOfLead(service, hq, {
         name: row.name,
         email: row.email,
@@ -149,7 +149,7 @@ export async function addTrialLead(service: SupabaseClient, input: TrialLeadInpu
       if (linkError) throw linkError;
       const { error } = await service.from("leads").update(trialLeadUpdate(known, input)).eq("id", known.id);
       if (error) throw error;
-      await tellHq("updated");
+      await tellHq("studio_opened");
       return;
     }
 

@@ -15,12 +15,14 @@ const STUDIO = '00000000-0000-4000-8000-0000000000aa';
 type Rows = Array<Record<string, unknown>>;
 
 let alerts: Array<{ to: string; subject: string }>;
+let lastAlert = '';
 beforeEach(() => {
   alerts = [];
   const env: Record<string, string> = { RESEND_API_KEY: 'k', NOTIFICATION_FROM_EMAIL: 'OpalSwift <no-reply@opalswift.com>', APP_ROOT_DOMAIN: 'opalswift.com', PLATFORM_EMAIL_DOMAIN: 'opalswift.com' };
   vi.stubGlobal('Deno', { env: { get: (k: string) => env[k] } });
   vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
-    const body = JSON.parse(init.body) as { to: string[]; subject: string };
+    const body = JSON.parse(init.body) as { to: string[]; subject: string; html: string };
+    lastAlert = body.html;
     alerts.push({ to: body.to[0], subject: body.subject });
     return new Response('{"id":"m"}');
   });
@@ -72,7 +74,7 @@ describe('one person is one lead', () => {
     // HQ hears about a new person, and again when their studio opens (#1219), not at every step.
     expect(alerts).toEqual([
       { to: 'hello@opalswift.com', subject: 'New lead: maya' },
-      { to: 'hello@opalswift.com', subject: 'New message from lead: Maya Marlow' },
+      { to: 'hello@opalswift.com', subject: 'Studio opened: Maya Marlow' },
     ]);
   });
 
@@ -96,7 +98,9 @@ describe('one person is one lead', () => {
       note: 'Called on Monday\nFree trial: maya.opalswift.com, ends 2027-01-12',
     });
     expect((db.tables.leads[0].answers as Record<string, unknown>).goal).toBeTruthy();
-    expect(alerts).toEqual([{ to: 'hello@opalswift.com', subject: 'New message from lead: Maya Marlow' }]);
+    expect(alerts).toEqual([{ to: 'hello@opalswift.com', subject: 'Studio opened: Maya Marlow' }]);
+    expect(lastAlert).toContain('opened their studio and started the free trial');
+    expect(lastAlert).toContain('maya.opalswift.com');
   });
 
   it("a second studio of the same person is its own lead: the first studio's lead is left alone", async () => {
