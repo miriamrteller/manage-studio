@@ -4257,7 +4257,8 @@
       "manual_note": "{{provider}} refunds cannot be made from OpalSwift. First refund the payment in your {{provider}} dashboard, then press \"Record refund\" so OpalSwift shows it as refunded. No money is moved by this button.",
       "manual_submit": "Record refund",
       "manual_success": "Refund recorded.",
-      "bundled_note": "The refund is sent to your payment provider. Any provider message is shown below if it fails."
+      "bundled_note": "The refund is sent to your payment provider. Any provider message is shown below if it fails.",
+      "unsure": "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund."
     },
     "payment_history": {
       "empty": "No payments yet.",
