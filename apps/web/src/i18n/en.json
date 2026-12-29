@@ -94,6 +94,7 @@
       "undo_failed": "Saved. That couldn't be undone, please try again.",
       "not_saved": "Not saved yet. Press Save to keep this change."
     },
+    "sending": "Sending…",
     "saved_mark": "Saved",
     "save_field": "Save: {{field}}",
     "save_later": "Not saved yet. It's kept here, and you can press the tick to try again.",
@@ -1387,7 +1388,11 @@
         "projects": "%Projects%",
         "payments": "Payments and forms"
       },
-      "scope_leads_general": "Leads (not booked yet)"
+      "scope_leads_general": "Leads (not booked yet)",
+      "family_column": "Family",
+      "classes_column": "Classes",
+      "recipient_list_search_id_rejected": "Search by name or email.",
+      "classes_column_general": "Booked"
     },
     "students": {
       "title": "Students",
@@ -1487,7 +1492,13 @@
       "other_ways_to_pay": "Other ways to pay",
       "link_not_emailed": "The pay link was made but the email did not go out. Copy the link below and send it yourself.",
       "waiting_for_payment": "{{name}} already has a place in this class, waiting for payment. Once the money is in, confirm the payment here.",
-      "payment_confirmed": "Payment confirmed. {{name}}'s enrolment is confirmed."
+      "payment_confirmed": "Payment confirmed. {{name}}'s enrolment is confirmed.",
+      "show_full_link": "Show full link",
+      "hide_full_link": "Hide full link",
+      "copy_link_action": "Copy completion link",
+      "pending_finalization_notice": "The enrolment is not final yet. It becomes final once the form is signed and the payment is made.",
+      "email_not_sent_heading": "The email was not sent.",
+      "email_sent_pending_heading": "Completion link sent. The enrolment is still waiting."
     },
     "enrol_pay": {
       "title": "Complete payment",
@@ -1755,7 +1766,10 @@
       "location_label": "Location",
       "status_label": "Status",
       "date_label": "Date",
-      "waiting_for_payment_class": "Waiting for payment"
+      "waiting_for_payment_class": "Waiting for payment",
+      "status_minor": "Under 18: a parent or guardian is needed",
+      "status_adult": "Adult: no guardian needed",
+      "minor_requires_guardian": "This student is under 18. Please add the parent or guardian’s details."
     },
     "levels_terms": {
       "title": "Levels & seasons",
@@ -4598,7 +4612,9 @@
       "trial": "Your trial class ({{amount}}) is taken off this payment.",
       "pay_now": "To pay now: {{amount}}"
     },
-    "booking_later": "The rest, {{amount}}, is due on {{date}}. We’ll send you a reminder."
+    "booking_later": "The rest, {{amount}}, is due on {{date}}. We’ll send you a reminder.",
+    "waiver_guardian_required": "This student is under 18. Please confirm you are signing as their parent or guardian.",
+    "waiver_required_before_checkout": "Please sign the form before paying."
   },
   "settings": {
     "custom_domain": {

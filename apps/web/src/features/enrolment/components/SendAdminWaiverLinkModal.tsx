@@ -124,7 +124,7 @@ export function SendAdminWaiverLinkModal({
                 className="w-full"
                 onClick={() => setShowFullLink((v) => !v)}
               >
-                {showFullLink ? t('common.hide', { defaultValue: 'Hide full link' }) : t('common.show', { defaultValue: 'Show full link' })}
+                {showFullLink ? t('pages.admin_enrol.hide_full_link') : t('pages.admin_enrol.show_full_link')}
               </Button>
               <Button
                 variant="outline"

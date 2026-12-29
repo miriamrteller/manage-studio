@@ -2302,9 +2302,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search this list",
      "Name or email",
      "Filters the list below so you can find people to include or exclude. It does not change who is eligible — use the checkboxes.",
+     "Search by name or email.",
      "No one in this list matches your search.",
      "Showing … of …",
-     "Select all recipients"
+     "Select all recipients",
+     "Family",
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -2312,9 +2315,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיפוש ברשימה",
      "שם או אימייל",
      "מסנן את הרשימה למטה כדי למצוא אנשים לכלול או להוציא. זה לא משנה מי זכאי לקבל. השתמשו בתיבות הסימון.",
+     "אפשר לחפש לפי שם או אימייל.",
      "אף אחד ברשימה לא תואם את החיפוש.",
      "מציג … מתוך …",
-     "בחירת כל הנמענים"
+     "בחירת כל הנמענים",
+     "משפחה",
+     "שיעורים",
+     "הוזמן"
     ]
    },
    {
@@ -6519,9 +6526,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search this list",
      "Name or email",
      "Filters the list below so you can find people to include or exclude. It does not change who is eligible — use the checkboxes.",
+     "Search by name or email.",
      "No one in this list matches your search.",
      "Showing … of …",
-     "Select all recipients"
+     "Select all recipients",
+     "Family",
+     "Classes",
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -6529,9 +6540,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיפוש ברשימה",
      "שם או אימייל",
      "מסנן את הרשימה למטה כדי למצוא אנשים לכלול או להוציא. זה לא משנה מי זכאי לקבל. השתמשו בתיבות הסימון.",
+     "אפשר לחפש לפי שם או אימייל.",
      "אף אחד ברשימה לא תואם את החיפוש.",
      "מציג … מתוך …",
-     "בחירת כל הנמענים"
+     "בחירת כל הנמענים",
+     "משפחה",
+     "שיעורים",
+     "הוזמן"
     ]
    },
    {
@@ -7574,8 +7589,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrol and email the pay link to …",
      "Other ways to pay",
      "Completion link",
+     "Hide full link",
+     "Show full link",
      "Link copied to clipboard.",
-     "Could not copy automatically. Select and copy the link manually."
+     "Could not copy automatically. Select and copy the link manually.",
+     "Copy completion link"
     ],
     "he": [
      "קישור השלמה נשלח ל-…. ההרשמה ממתינה לחתימה על הטופס ולהשלמת התשלום.",
@@ -7591,8 +7609,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום ושליחת קישור לתשלום ל-…",
      "דרכי תשלום אחרות",
      "קישור השלמה",
+     "הסתרת הקישור המלא",
+     "הצגת הקישור המלא",
      "הקישור הועתק ללוח.",
-     "לא ניתן להעתיק אוטומטית. בחרו והעתיקו את הקישור ידנית."
+     "לא ניתן להעתיק אוטומטית. בחרו והעתיקו את הקישור ידנית.",
+     "העתקת קישור ההשלמה"
     ]
    },
    {
@@ -7851,11 +7872,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Person form",
     "en": [
      "Create",
-     "You must accept the form to continue."
+     "You must accept the form to continue.",
+     "I have read and accept the release of liability",
+     "Confirm"
     ],
     "he": [
      "יצירה",
-     "יש לאשר את הטופס כדי להמשיך."
+     "יש לאשר את הטופס כדי להמשיך.",
+     "אני קורא וקבל את הצהרת השחרור",
+     "אישור"
     ]
    },
    {
@@ -7889,7 +7914,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך לידה",
      "גילאים",
      "ספרו לנו מדוע התלמיד/ה צריך/ה להיבחן",
-     "אישור",
      "דחייה",
      "הערה אופציונלית לעקיפה זו",
      "לדחות את בקשת בדיקת הגיל?",
@@ -9323,8 +9347,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search this list",
      "Name or email",
      "Filters the list below so you can find people to include or exclude. It does not change who is eligible — use the checkboxes.",
+     "Search by name or email.",
      "No one in this list matches your search.",
-     "Select all recipients"
+     "Select all recipients",
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -9332,8 +9358,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיפוש ברשימה",
      "שם או אימייל",
      "מסנן את הרשימה למטה כדי למצוא אנשים לכלול או להוציא. זה לא משנה מי זכאי לקבל. השתמשו בתיבות הסימון.",
+     "אפשר לחפש לפי שם או אימייל.",
      "אף אחד ברשימה לא תואם את החיפוש.",
-     "בחירת כל הנמענים"
+     "בחירת כל הנמענים",
+     "שיעורים",
+     "הוזמן"
     ]
    },
    {
@@ -9703,8 +9732,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search this list",
      "Name or email",
      "Filters the list below so you can find people to include or exclude. It does not change who is eligible — use the checkboxes.",
+     "Search by name or email.",
      "No one in this list matches your search.",
-     "Select all recipients"
+     "Select all recipients",
+     "Family",
+     "Classes",
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -9712,8 +9745,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיפוש ברשימה",
      "שם או אימייל",
      "מסנן את הרשימה למטה כדי למצוא אנשים לכלול או להוציא. זה לא משנה מי זכאי לקבל. השתמשו בתיבות הסימון.",
+     "אפשר לחפש לפי שם או אימייל.",
      "אף אחד ברשימה לא תואם את החיפוש.",
-     "בחירת כל הנמענים"
+     "בחירת כל הנמענים",
+     "משפחה",
+     "שיעורים",
+     "הוזמן"
     ]
    },
    {
@@ -9963,9 +10000,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search this list",
      "Name or email",
      "Filters the list below so you can find people to include or exclude. It does not change who is eligible — use the checkboxes.",
+     "Search by name or email.",
      "No one in this list matches your search.",
      "Showing … of …",
-     "Select all recipients"
+     "Select all recipients",
+     "Family",
+     "Classes",
+     "Booked"
     ],
     "he": [
      "אף אחד לא תואם את המסננים הנוכחיים.",
@@ -9973,9 +10014,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיפוש ברשימה",
      "שם או אימייל",
      "מסנן את הרשימה למטה כדי למצוא אנשים לכלול או להוציא. זה לא משנה מי זכאי לקבל. השתמשו בתיבות הסימון.",
+     "אפשר לחפש לפי שם או אימייל.",
      "אף אחד ברשימה לא תואם את החיפוש.",
      "מציג … מתוך …",
-     "בחירת כל הנמענים"
+     "בחירת כל הנמענים",
+     "משפחה",
+     "שיעורים",
+     "הוזמן"
     ]
    },
    {
@@ -14629,6 +14674,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "These details are correct",
      "A parent or guardian must sign",
@@ -14652,6 +14698,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -15027,6 +15074,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -15051,6 +15099,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -15728,11 +15777,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Person form",
     "en": [
      "Create",
-     "You must accept the form to continue."
+     "You must accept the form to continue.",
+     "I have read and accept the release of liability",
+     "Confirm"
     ],
     "he": [
      "יצירה",
-     "יש לאשר את הטופס כדי להמשיך."
+     "יש לאשר את הטופס כדי להמשיך.",
+     "אני קורא וקבל את הצהרת השחרור",
+     "אישור"
     ]
    },
    {
@@ -15896,6 +15949,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The form link was created but email delivery failed for …. Copy the link below and send it manually.",
      "Send form link — …",
      "Form link",
+     "Hide full link",
+     "Show full link",
      "Link copied to clipboard.",
      "Could not copy automatically. Select and copy the link manually.",
      "Copy form link",
@@ -15912,6 +15967,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקישור נוצר אך שליחת האימייל ל-… נכשלה. העתיקו את הקישור למטה ושלחו ידנית.",
      "שליחת קישור לחתימה על הטופס — …",
      "קישור לחתימה",
+     "הסתרת הקישור המלא",
+     "הצגת הקישור המלא",
      "הקישור הועתק ללוח.",
      "לא ניתן להעתיק אוטומטית. בחרו והעתיקו את הקישור ידנית.",
      "העתקת קישור לחתימה",
@@ -16159,6 +16216,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "These details are correct",
      "A parent or guardian must sign",
@@ -16182,6 +16240,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
@@ -16406,10 +16465,14 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Step confirmation",
     "en": [
+     "The enrolment is not final yet. It becomes final once the form is signed and the payment is made.",
      "Enrolment complete",
+     "The email was not sent.",
+     "Completion link sent. The enrolment is still waiting.",
      "Completion link",
      "Link copied to clipboard.",
      "Could not copy automatically. Select and copy the link manually.",
+     "Copy completion link",
      "Payment received — form required",
      "Enrolment Successful!",
      "Your payment has been processed, but your enrolment is NOT yet active.",
@@ -16420,10 +16483,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We will email … with a link to access your family portal."
     ],
     "he": [
+     "ההרשמה עדיין לא סופית. היא תהיה סופית אחרי חתימה על הטופס ותשלום.",
      "ההרשמה הושלמה",
+     "המייל לא נשלח.",
+     "קישור ההשלמה נשלח. ההרשמה עדיין ממתינה.",
      "קישור השלמה",
      "הקישור הועתק ללוח.",
      "לא ניתן להעתיק אוטומטית. בחרו והעתיקו את הקישור ידנית.",
+     "העתקת קישור ההשלמה",
      "התשלום התקבל — נדרשת חתימה על טופס",
      "ההרשמה הושלמה בהצלחה!",
      "תשלומך עובד, אך ההרשמה שלך עדיין אינה פעילה.",
@@ -16528,9 +16595,11 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Use checkout preparation",
     "en": [
+     "Please sign the form before paying.",
      "We couldn't start the payment. Please try again."
     ],
     "he": [
+     "יש לחתום על הטופס לפני התשלום.",
      "לא הצלחנו להתחיל את התשלום. נסו שוב."
     ]
    },
@@ -16645,11 +16714,17 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "New adult form",
     "en": [
      "Enter your details to enrol. No account needed yet — you will receive portal access by email after payment.",
-     "An adult solo record will be created. No family is required."
+     "An adult solo record will be created. No family is required.",
+     "Under 18: a parent or guardian is needed",
+     "Adult: no guardian needed",
+     "This student is under 18. Please add the parent or guardian’s details."
     ],
     "he": [
      "הזינו את פרטיכם להרשמה. אין צורך בחשבון כעת — גישה לפורטל תישלח בדוא\"ל לאחר התשלום.",
-     "תיווצר רשומת תלמיד מבוגר עצמאי. אין צורך במשפחה."
+     "תיווצר רשומת תלמיד מבוגר עצמאי. אין צורך במשפחה.",
+     "מתחת לגיל 18: נדרש הורה או אפוטרופוס",
+     "מבוגר/ת: אין צורך באפוטרופוס",
+     "התלמיד/ה מתחת לגיל 18. יש להוסיף פרטי הורה או אפוטרופוס."
     ]
    },
    {
@@ -16837,6 +16912,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "These details are correct",
      "A parent or guardian must sign",
@@ -16860,6 +16936,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
@@ -17351,6 +17428,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -17373,6 +17451,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
@@ -17648,6 +17727,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -17672,6 +17752,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -18505,6 +18586,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -18529,6 +18611,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -18715,6 +18798,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -18739,6 +18823,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -19798,6 +19883,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -19822,6 +19908,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -20195,6 +20282,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could not confirm reading. Please try scrolling again.",
      "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
      "Some details were not accepted. They are marked below. Please check them and sign again.",
+     "This student is under 18. Please confirm you are signing as their parent or guardian.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
      "Something went wrong. Please try again.",
      "These details are correct",
@@ -20219,6 +20307,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
      "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
      "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
+     "התלמיד/ה מתחת לגיל 18. יש לאשר שהחתימה היא של ההורה או האפוטרופוס.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
      "משהו השתבש. נסו שוב.",
      "הפרטים נכונים",
@@ -20274,6 +20363,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Enquiries that haven't become clients yet, and anything else still in the pipeline.": "Enquiries that haven't booked yet — weddings, events, portrait sessions, anything in the pipeline. Booked clients live under Clients.",
    "e.g. birthday party, trial class": "e.g. wedding, family portrait session",
    "e.g. what they asked about": "e.g. wedding, family portrait session",
+   "Family": "Client",
    "Search by family name, contact name, or email": "Search by client name, contact name, or email",
    "No active season — outstanding enrolments are not shown.": "No active period — outstanding bookings are not shown.",
    "Outstanding enrolments": "Outstanding bookings",
@@ -20381,6 +20471,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "פניות שעדיין לא הפכו ללקוחות, וכל מה שעוד בצנרת.": "פניות שעדיין לא הוזמנו — חתונות, אירועים, צילומי תדמית וכל מה שבצנרת. לקוחות שהזמינו נמצאים תחת לקוחות.",
    "למשל יום הולדת, שיעור ניסיון": "למשל חתונה, צילומי משפחה",
    "למשל על מה שאלו": "למשל חתונה, צילומי משפחה",
+   "משפחה": "לקוח",
    "חיפוש לפי שם משפחה, איש קשר או אימייל": "חיפוש לפי שם לקוח, איש קשר או אימייל",
    "אין עונה פעילה, ולכן הרשמות שממתינות לתשלום לא מוצגות.": "אין תקופה פעילה — הזמנות ממתינות לתשלום לא מוצגות.",
    "הרשמות ממתינות לתשלום": "הזמנות ממתינות לתשלום",

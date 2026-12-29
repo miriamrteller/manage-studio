@@ -17,6 +17,8 @@ const SEEDS: Record<string, () => Promise<unknown>> = {
 };
 /** An error, or a place for the studio's word (%project%) that nothing filled in. */
 const BROKEN = /Something went wrong|%[a-z_]*(project|appointment)/i;
+/** Words nobody wrote: the page shows their key ("pages.notifications.family_column", seen 29 Dec 2026). */
+const BARE_KEY = /(?:(?:pages|form|settings|enrolment)\.[a-z0-9_]+|common|nav|teachers|errors)\.[a-z0-9]*[a-z0-9_]+/;
 
 /** Pages a visitor's menu never leads to: sign-in and links from emails, OpalSwift's own pages. */
 const NOT_IN_THE_MENU = /^\/(login|signup|auth|create|platform|reset|new-password|legal\/print)/;
@@ -65,6 +67,8 @@ describe('every page of every example studio opens', () => {
     for (const p of demoClient.db.user_profiles ?? []) p.language = 'en';
     const { default: router } = await import('../router');
     const { default: App } = await import('../App');
+    // A browser loads the second language when a page needs it; here both are in from the start.
+    await (await import('@/i18n/i18n')).loadLanguages(['en', 'he']);
     const pages = [...new Set(addresses(router.routes as RouteObject[]))].filter((p) => !NOT_IN_THE_MENU.test(p));
 
     render(<App />);
@@ -79,7 +83,10 @@ describe('every page of every example studio opens', () => {
         if (opened.has(`${who} ${pathname}`)) continue;
         await settled();
         opened.add(`${who} ${router.state.location.pathname}`);
-        if (BROKEN.test(document.body.textContent ?? '')) broken.push(`${who} ${router.state.location.pathname}`);
+        const text = document.body.textContent ?? '';
+        if (BROKEN.test(text)) broken.push(`${who} ${router.state.location.pathname}`);
+        const bare = BARE_KEY.exec(text);
+        if (bare) broken.push(`${who} ${router.state.location.pathname}: ${bare[0]}`);
       }
     }
     expect(broken).toEqual([]);

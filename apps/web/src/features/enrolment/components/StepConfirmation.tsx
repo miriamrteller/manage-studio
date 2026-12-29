@@ -46,10 +46,7 @@ export function StepConfirmation({
     const adminSendLinkFlow = adminPaymentChoice === 'send_link';
     const emailFailed = adminSendLinkFlow && adminLinkEmailSent === false;
     const adminIcon = emailFailed ? 'ℹ️' : adminSendLinkFlow ? '⏳' : '✅';
-    const pendingFinalizationMessage = t('pages.admin_enrol.pending_finalization_notice', {
-      defaultValue:
-        'Enrolment is not final yet. It becomes final only after the waiver is signed and payment is completed.',
-    });
+    const pendingFinalizationMessage = t('pages.admin_enrol.pending_finalization_notice');
 
     return (
       <div className="space-y-4 text-center">
@@ -68,12 +65,8 @@ export function StepConfirmation({
           >
             <p className="font-semibold">
               {emailFailed
-                ? t('pages.admin_enrol.email_not_sent_heading', {
-                    defaultValue: 'Email was not sent.',
-                  })
-                : t('pages.admin_enrol.email_sent_pending_heading', {
-                    defaultValue: 'Completion link sent. Enrolment still pending.',
-                  })}
+                ? t('pages.admin_enrol.email_not_sent_heading')
+                : t('pages.admin_enrol.email_sent_pending_heading')}
             </p>
             <p>{pendingFinalizationMessage}</p>
             {adminLinkWarning && <p className="text-xs">{adminLinkWarning}</p>}
@@ -108,7 +101,7 @@ export function StepConfirmation({
                 }
               }}
             >
-              {t('pages.admin_enrol.copy_link_action', { defaultValue: 'Copy completion link' })}
+              {t('pages.admin_enrol.copy_link_action')}
             </Button>
             {copyFeedback && <p className="text-xs text-gray-600">{copyFeedback}</p>}
           </div>
