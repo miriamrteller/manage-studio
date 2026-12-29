@@ -1,6 +1,6 @@
 export { AppHeader } from './AppHeader';
 export { NavDrawer } from './NavDrawer';
-export { AreaTabs } from './AreaTabs';
+export { AreaTabs, useAreaRowShown } from './AreaTabs';
 export { NavDrawerProvider, useNavDrawer } from './NavDrawerContext';
 export { useNavItems } from './useNavItems';
 export {

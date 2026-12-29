@@ -67,14 +67,8 @@ export function FeedbackInbox() {
           {FEEDBACK_TABS.map((k) => {
             const n = waiting(k);
             return (
-              <TabsTrigger key={k} value={k} className="inline-flex items-center gap-2">
+              <TabsTrigger key={k} value={k} count={n} countLabel={t('platform_feedback.waiting', { count: n })}>
                 {t(`platform_feedback.tabs.${k}`)}
-                {n > 0 && (
-                  <span className="rounded-full bg-[var(--color-primary-ink)] px-2 text-xs text-white">
-                    <span aria-hidden>{n}</span>
-                    <span className="sr-only">{t('platform_feedback.waiting', { count: n })}</span>
-                  </span>
-                )}
               </TabsTrigger>
             );
           })}

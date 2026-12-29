@@ -32,8 +32,11 @@ describe('a sideways-scrolling row never shows an up/down scrollbar', () => {
   });
 
   it('the area tab row scrolls only sideways', () => {
-    const text = readFileSync(join(SRC, 'components/Navigation/AreaTabs.tsx'), 'utf8');
-    expect(text).toMatch(/overflow-x-auto (md:)?overflow-y-hidden/);
-    expect(text).not.toMatch(/-mb-px/);
+    // Since 29 Dec 2026 the area row's classes live in the one shared tabs piece (tabs-one-look-guard).
+    const area = readFileSync(join(SRC, 'components/Navigation/AreaTabs.tsx'), 'utf8');
+    const shared = readFileSync(join(SRC, 'components/ui/tabs.tsx'), 'utf8');
+    expect(area).toMatch(/className=\{TOP_TAB_LIST_CLASS\}/);
+    expect(shared).toMatch(/TOP_TAB_LIST_CLASS =\s*'[^']*overflow-x-auto (md:)?overflow-y-hidden/);
+    for (const text of [area, shared]) expect(text).not.toMatch(/-mb-px/);
   });
 });

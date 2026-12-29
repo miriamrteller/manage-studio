@@ -105,9 +105,10 @@ describe('tabs', () => {
     expect(active).toHaveAttribute('aria-selected', 'true');
     expect(active.className).toContain('rounded-none');
     expect(active.className).toContain('border-b-2');
-    expect(active.className).toContain('--color-primary-ink');
+    // text-primary is the brand ink (tailwind.config.js textColor.primary = --color-primary-ink)
+    expect(active.className).toContain('text-primary');
     // direction-neutral spacing (gap, not space-x) so RTL is mirrored
-    expect(screen.getByRole('tablist').className).toContain('gap-1');
+    expect(screen.getByRole('tablist').className).toContain('gap-x-1');
     expect(screen.getByRole('tablist').className).not.toContain('space-x');
   });
 });
