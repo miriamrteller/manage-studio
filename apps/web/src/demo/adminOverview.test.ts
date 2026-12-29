@@ -72,4 +72,19 @@ describe('demo admin overview / finance / booking RPCs', () => {
     expect(list.length).toBeGreaterThan(0);
     expect(list.every((o) => typeof o.duration_mins === 'number')).toBe(true);
   });
+
+  it('booking stops at the last bookable day the studio set, as in the app', async () => {
+    const { c, tables } = adminClient();
+    const settings = { tenant_id: TENANT_ID, is_booking_enabled: true, slot_duration_mins: 60, advance_notice_hrs: 0, bookable_until: '2020-01-02' };
+    tables.tenant_scheduling_settings = [settings];
+    const read = async () => ((await c.rpc('get_bookable_offerings_by_subdomain', { p_subdomain: TENANT_SUBDOMAIN })).data as Array<Record<string, unknown>>)[0];
+    const closed = await read();
+    expect(closed).toMatchObject({ booking_closed: true, bookable_until: '2020-01-02', refund_on_client_cancel: false });
+    const day = (await import('@shared/studioTime')).studioDate();
+    settings.bookable_until = '2999-01-01';
+    expect((await read()).booking_closed).toBe(false);
+    Object.assign(settings, { bookable_from: '2999-01-01' });
+    const { data } = await c.functions.invoke('get-available-slots', { body: { subdomain: TENANT_SUBDOMAIN, offering_id: closed.id, date: day } });
+    expect(data).toEqual({ slots: [] });
+  });
 });
