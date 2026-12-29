@@ -187,7 +187,7 @@ describe('the form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() =>
       expect(h.invoke).toHaveBeenCalledWith('record-payment', {
-        body: { new_person: { name: 'Noa' }, amount_minor: 12000, method: 'bank_transfer' },
+        body: { new_person: { name: 'Noa' }, amount_minor: 12000, method: 'bank_transfer', request_key: expect.any(String) },
       }),
     );
   });
@@ -211,7 +211,7 @@ describe('the form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() =>
       expect(h.invoke).toHaveBeenCalledWith('record-payment', {
-        body: { engagement_id: 'e1', amount_minor: 25000, method: 'cash' },
+        body: { engagement_id: 'e1', amount_minor: 25000, method: 'cash', request_key: expect.any(String) },
       }),
     );
   });

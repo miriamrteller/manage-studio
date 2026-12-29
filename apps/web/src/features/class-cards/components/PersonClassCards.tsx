@@ -21,6 +21,7 @@ import {
   sellClassCardAtStudio,
   type PersonClassCard,
 } from '../service';
+import { useRecordRequestKey } from '@/features/finance/hooks/useRecordRequestKey';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { studioDate } from '@shared/studioTime';
 import { localeFor } from '@shared/format';
@@ -159,6 +160,8 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
         ? lastMethod
         : 'cash';
 
+  // One press records one payment (bug 29 Dec 2026): off with a loader from the first click.
+  const once = useRecordRequestKey({ personId, type: type?.id, amountMinor, method, reference });
   const sell = useMutation({
     mutationFn: () =>
       sellClassCardAtStudio({
@@ -171,6 +174,7 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
         sendConfirmation,
         note: t('class_cards.person.payment_note', { name: type!.name }),
         paymentId: pendingPaymentId,
+        requestKey: once.key,
       }),
     onSuccess: async () => {
       invalidateAfterOfflinePayment(queryClient, tenant?.id, personId);
@@ -263,11 +267,11 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
           type="button"
           variant="primary"
           size="sm"
-          disabled={!type || amountMinor === null}
-          isLoading={sell.isPending}
+          disabled={!type || amountMinor === null || once.saving}
+          isLoading={once.saving || sell.isPending}
           onClick={() => {
             setMessage(null);
-            sell.mutate();
+            once.press(() => sell.mutateAsync());
           }}
         >
           {pendingPaymentId ? t('class_cards.person.retry_give') : t('class_cards.person.sell_submit')}

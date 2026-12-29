@@ -8,6 +8,7 @@ import { PersonSearchCombobox } from '@/components/shared/PersonSearchCombobox';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { useRecordRequestKey } from '../hooks/useRecordRequestKey';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { recordMethodBody, type RecordMethod } from '@shared/paymentMethods';
 import { OwnWayOptions } from './OwnWayOptions';
@@ -56,6 +57,8 @@ export function recordPaymentRequest(input: {
   sendConfirmation: boolean;
   /** "Email to client" and "Email to me", where a recorded payment gets a receipt. */
   emails?: RecordedReceiptEmails;
+  /** The form's key: Save pressed again for the same payment records nothing new. */
+  requestKey?: string;
 }): { fn: 'record-payment' | 'record-job-payment'; body: Record<string, unknown> } {
   const shared: Record<string, unknown> = {
     ...recordMethodBody(input.method),
@@ -65,6 +68,7 @@ export function recordPaymentRequest(input: {
     // Only an untick is sent: the server's default is to confirm.
     ...(input.sendConfirmation ? {} : { send_confirmation: false }),
     ...receiptEmailsBody(input.emails),
+    ...(input.requestKey ? { request_key: input.requestKey } : {}),
   };
   const item = input.item;
   if (item?.kind === 'first' || item?.kind === 'monthly') {
@@ -261,6 +265,9 @@ export function RecordAnyPaymentForm({
     },
   });
 
+  // One press of Save records one payment: the same key until the form says something else.
+  const once = useRecordRequestKey({ payer, item: chosenKey, amountMinor, method, note, reference, paidOn });
+
   const mutation = useMutation({
     mutationFn: async () => {
       if (!payer || amountMinor === null) throw new Error(t('common.error'));
@@ -275,6 +282,7 @@ export function RecordAnyPaymentForm({
         today,
         sendConfirmation,
         emails: emails.toSend,
+        requestKey: once.key,
       });
       const { data, error } = await supabase.functions.invoke(fn, { body });
       if (error) throw error;
@@ -283,6 +291,7 @@ export function RecordAnyPaymentForm({
     },
     onSuccess: (result) => {
       kept.done();
+      once.markRecorded();
       // Part of a month: say what is still to pay; it stays under Owes (owner, 17 Dec 2026).
       const left = partLeftText(t, result, (minor) => formatCurrency(minor, currencyOf(tenant?.currency), i18n.language), i18n.language);
       setMessage({ kind: 'ok', text: left ? `${t('finance.record_payment.success')} ${left}` : t('finance.record_payment.success') });
@@ -489,16 +498,29 @@ export function RecordAnyPaymentForm({
           {message.text}
         </p>
       )}
-      <Button
-        type="button"
-        variant="primary"
-        disabled={!ready || mutation.isPending}
-        isLoading={mutation.isPending}
-        aria-describedby={!payer ? `${id}-need-payer` : undefined}
-        onClick={() => mutation.mutate()}
-      >
-        {t('finance.record_payment.submit')}
-      </Button>
+      {once.recorded ? (
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            once.recordAnother();
+            setMessage(null);
+          }}
+        >
+          {t('finance.record_payment.record_another')}
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="primary"
+          disabled={!ready || once.saving || mutation.isPending}
+          isLoading={once.saving || mutation.isPending}
+          aria-describedby={!payer ? `${id}-need-payer` : undefined}
+          onClick={() => once.press(() => mutation.mutateAsync())}
+        >
+          {t('finance.record_payment.submit')}
+        </Button>
+      )}
     </section>
   );
 }

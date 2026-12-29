@@ -171,6 +171,8 @@ export async function sellClassCardAtStudio(input: {
   reference?: string;
   /** Set on a retry after the payment was recorded but the card was not given. */
   paymentId?: string | null;
+  /** The form's key: the same press again records no second payment (record-request-key.ts). */
+  requestKey?: string;
 }): Promise<{ cardId: string; paymentId: string | null }> {
   let paymentId: string | null = input.paymentId ?? null;
   if (!paymentId && input.amountMinor > 0) {
@@ -182,6 +184,7 @@ export async function sellClassCardAtStudio(input: {
         note: input.note,
         ...referenceBody(input.method, input.reference ?? ''),
         ...(input.sendConfirmation ? {} : { send_confirmation: false }),
+        ...(input.requestKey ? { request_key: input.requestKey } : {}),
       },
     });
     if (error) throw error;

@@ -14,6 +14,7 @@ import { notifyIfPhotoOrderPaid } from "../_shared/photo-shop/emails.ts";
 import { notifyIfShopOrderPaid } from "../_shared/studio-shop/emails.ts";
 import { isPartOfRequest } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns, rememberReceiptEmails } from "../_shared/payments/receipt-emails.ts";
+import { alreadyRecorded, isRequestKeyClash, REQUEST_KEY_SHAPE, requestKeyColumn } from "../_shared/payments/record-request-key.ts";
 
 /**
  * Admin "mark paid (cash / bank transfer)" for one job payment request.
@@ -36,6 +37,7 @@ const BodySchema = z.object({
   /** Email the payer a "not a tax document" confirmation (invoicing "none" only). Default on. */
   send_confirmation: z.boolean().optional(),
   ...RECEIPT_EMAILS_SHAPE,
+  ...REQUEST_KEY_SHAPE,
 });
 
 /** A plain "not a tax document" confirmation for studios with no invoicing; never fails the request. */
@@ -77,6 +79,11 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
   // One of the studio's own ways (Zelle …): its name, read from the studio's ways.
   const methodName = await recordedMethodName(service, tenantId, body.method, body.own_way);
   if (methodName === undefined) return jsonResponse({ error: "Unknown payment way" }, 400);
+
+  // Save pressed again for the same payment (or a retry): the payment already recorded, never a
+  // second one with a second receipt.
+  const earlier = await alreadyRecorded(service, tenantId, body.request_key);
+  if (earlier) return jsonResponse({ ok: true, paymentId: earlier, alreadyRecorded: true });
 
   const paid = paidAtFor(body.paid_on);
   if (!paid.ok) return jsonResponse({ error: paid.error }, 400);
@@ -182,9 +189,13 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
       created_by: auth.user.id,
       approved_by: auth.user.id,
       ...receiptEmailColumns(body),
+      ...requestKeyColumn(body.request_key),
     })
     .select("id")
     .single();
+  if (isRequestKeyClash(insertError)) {
+    return jsonResponse({ ok: true, paymentId: await alreadyRecorded(service, tenantId, body.request_key), alreadyRecorded: true });
+  }
   if (insertError || !paymentRow) {
     return internalError("record-job-payment", insertError ?? "Insert failed");
   }

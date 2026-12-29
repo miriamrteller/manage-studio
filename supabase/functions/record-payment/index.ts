@@ -17,6 +17,7 @@ import { leftAfter, PERIOD_PATTERN, periodPaid } from "../_shared/payments/perio
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { currencyOf } from "../_shared/email-dist/currency.js";
 import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns, rememberReceiptEmails } from "../_shared/payments/receipt-emails.ts";
+import { alreadyRecorded, isRequestKeyClash, REQUEST_KEY_SHAPE, requestKeyColumn } from "../_shared/payments/record-request-key.ts";
 
 const RecordPaymentBodySchema = z.object({
   engagement_id: z.string().guid(),
@@ -30,6 +31,7 @@ const RecordPaymentBodySchema = z.object({
   /** Email the payer a "not a tax document" confirmation (invoicing "none" only). Default on. */
   send_confirmation: z.boolean().optional(),
   ...RECEIPT_EMAILS_SHAPE,
+  ...REQUEST_KEY_SHAPE,
   /** YYYY-MM-DD the money was received; defaults to today. */
   paid_on: z.string().optional(),
   /**
@@ -92,6 +94,13 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
 
   const tenantId = profile.tenant_id as string;
 
+  // Save pressed again for the same payment (or a retry): the payment already recorded, never a
+  // second one with a second receipt.
+  const requestKey = linked.success ? linked.data.request_key : standalone?.success ? standalone.data.request_key : undefined;
+  const earlier = await alreadyRecorded(service, tenantId, requestKey);
+  if (earlier) return jsonResponse({ ok: true, paymentId: earlier, alreadyRecorded: true });
+  const sameAsEarlier = async () =>
+    jsonResponse({ ok: true, paymentId: await alreadyRecorded(service, tenantId, requestKey), alreadyRecorded: true });
   // One of the studio's own ways (Zelle …): its name, read from the studio's ways.
   const asked = linked.success ? linked.data : standalone?.success ? standalone.data : null;
   const methodName = asked ? await recordedMethodName(service, tenantId, asked.method, asked.own_way) : null;
@@ -107,7 +116,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       paidAt: paid.paidAt,
       methodName,
     });
-    if (!result.ok) return jsonResponse({ error: result.error }, result.status);
+    if (!result.ok) return result.clash ? await sameAsEarlier() : jsonResponse({ error: result.error }, result.status);
     // Offline money still gets its receipt from the studio's invoicing service, where it can.
     await enqueueDocument(service, { tenantId, paymentId: result.paymentId, documentKind: "sale" });
     await rememberReceiptEmails(service, tenantId, input);
@@ -178,9 +187,11 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
           created_by: auth.user.id,
           approved_by: auth.user.id,
           ...receiptEmailColumns(body),
+          ...requestKeyColumn(body.request_key),
         })
         .select("id")
         .single();
+      if (isRequestKeyClash(partError)) return await sameAsEarlier();
       if (partError || !partRow) return internalError("record-payment", partError ?? "Insert failed");
       await service.from("audit_log").insert({
         tenant_id: tenantId,
@@ -223,11 +234,12 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       paidAt: paid.paidAt,
       actorUserId: auth.user.id,
       receiptEmails: body,
+      requestKey: body.request_key,
     }, {
       finalise: finalisePayment,
       priceMinor: (priceMinor) => resolveOfferingPrice({ price_minor: priceMinor }).totalMinor,
     });
-    if (!result.ok) return jsonResponse({ error: result.error, code: result.code }, result.status);
+    if (!result.ok) return result.code === "already_recorded" ? await sameAsEarlier() : jsonResponse({ error: result.error, code: result.code }, result.status);
     await rememberReceiptEmails(service, tenantId, body);
     await confirmToPayer(service, tenantId, result.paymentId, body.send_confirmation);
     return jsonResponse({ ok: true, paymentId: result.paymentId, period: result.period, leftMinor: result.leftMinor });
@@ -334,10 +346,12 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       created_by: auth.user.id,
       approved_by: auth.user.id,
       ...receiptEmailColumns(body),
+      ...requestKeyColumn(body.request_key),
     })
     .select("id, engagement_id, charge_type")
     .single();
 
+  if (isRequestKeyClash(insertError)) return await sameAsEarlier();
   if (insertError || !paymentRow) {
     return internalError("record-payment", insertError ?? "Insert failed");
   }

@@ -4865,6 +4865,7 @@ export type Database = {
           provider_transaction_id: string | null
           provider_transaction_token: string | null
           receipt_link_token: string | null
+          record_request_key: string | null
           refund_amount_minor: number | null
           refunded_at: string | null
           refunds_payment_id: string | null
@@ -4923,6 +4924,7 @@ export type Database = {
           provider_transaction_id?: string | null
           provider_transaction_token?: string | null
           receipt_link_token?: string | null
+          record_request_key?: string | null
           refund_amount_minor?: number | null
           refunded_at?: string | null
           refunds_payment_id?: string | null
@@ -4981,6 +4983,7 @@ export type Database = {
           provider_transaction_id?: string | null
           provider_transaction_token?: string | null
           receipt_link_token?: string | null
+          record_request_key?: string | null
           refund_amount_minor?: number | null
           refunded_at?: string | null
           refunds_payment_id?: string | null
