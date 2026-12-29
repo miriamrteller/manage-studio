@@ -1,4 +1,4 @@
-# Temporary: reads the public website's example studios to see why they don't start. Not for merging.
+# Temporary: replays a returning visit to the public website's example studios. Not for merging.
 name: marketing-ci
 on:
   workflow_dispatch:
@@ -7,30 +7,9 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          mkdir -p p && cd p
-          cat > probe.mjs <<'J'
-          import { chromium } from 'playwright';
-          const b = await chromium.launch();
-          for (const id of ['dance','photographer','appointments','therapist','trainer']) {
-            const c = await b.newContext({ locale: 'en-GB' }); const p = await c.newPage();
-            const bad = []; let docs = 0;
-            p.on('response', async (r) => { const u = r.url(); if (r.request().resourceType()==='document') docs++; const h = r.headers(); if (r.status() >= 400 || (/\.js$/.test(u) && !/javascript/.test(h['content-type']||''))) bad.push(`${r.status()} ${h['content-type']} cc=${h['cache-control']} cf=${h['cf-cache-status']} ${u}`); });
-            p.on('requestfailed', (r) => bad.push(`FAILED ${r.failure()?.errorText} ${r.url()}`));
-            p.on('console', (m) => { if (['error','warning'].includes(m.type())) bad.push(`console ${m.type()}: ${m.text().slice(0,400)}`); });
-            p.on('pageerror', (e) => bad.push(`pageerror: ${String(e.stack||e).slice(0,900)}`));
-            await p.goto(`https://opalswift.com/try/${id}/index.html?lang=en#/admin`);
-            await p.waitForTimeout(8000);
-            console.log(`== ${id}: opened ${docs}x, url ${p.url()}, text ${(await p.evaluate(()=>document.getElementById('root')?.innerText||'')).length} chars, started ${await p.evaluate(()=>window.__appStarted)}`);
-            console.log([...new Set(bad)].slice(0,12).join('\n'));
-            await c.close();
-          }
-          await b.close();
-          J
-          for id in dance photographer appointments therapist trainer; do
-            for f in $(curl -s https://opalswift.com/try/$id/ | grep -o 'assets/[A-Za-z0-9_.-]*\.js' | sort -u); do
-              curl -sD h -o b "https://opalswift.com/try/$id/$f"; echo "$id $(head -1 h | cut -c1-12) $(grep -i '^content-type' h | tr -d '\r') | $(grep -i '^cache-control' h | tr -d '\r') | $(grep -i '^cf-cache-status' h | tr -d '\r') | $(grep -i '^age' h | tr -d '\r') | $(wc -c < b) $f"
-            done
-          done > all.txt; grep -v javascript all.txt || echo 'every file is a script'; echo "files: $(wc -l < all.txt)"; head -6 all.txt
+          mkdir -p /tmp/p && cd /tmp/p && cp "$GITHUB_WORKSPACE/probe/"*.mjs . && npm init -y >/dev/null && npm i playwright@1.59.1 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          node compare.mjs & node visit.mjs; wait
