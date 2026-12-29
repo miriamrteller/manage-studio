@@ -53,3 +53,10 @@ export function suggestedAmountMinor(
   const match = offerings.find((o) => o.name.trim().toLowerCase() === wanted);
   return match?.amountMinor && match.amountMinor > 0 ? match.amountMinor : null;
 }
+
+/** Pure: is this choice about the project (or class place) the window was opened from? */
+export function aboutEngagement(choice: AskChoice, engagementId: string | undefined): boolean {
+  if (!engagementId) return false;
+  if (choice.kind === 'project') return choice.engagementId === engagementId;
+  return choice.kind === 'owed' && choice.item.engagementId === engagementId;
+}
