@@ -7,6 +7,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { OwedItem } from '@shared/owed';
 import { RELEASES } from '@shared/releases';
+import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import en from '../i18n/en.json';
 import he from '../i18n/he.json';
 
@@ -84,6 +85,11 @@ describe('Needs a receipt', () => {
     expect(paymentsNeedingReceipt([payment()], 'none')).toEqual([]);
   });
 
+  it('is only for services that make receipts for payments recorded by hand', () => {
+    expect(['ypay', 'takbull', 'green_invoice'].map(receiptForManualPaymentPossible)).toEqual([true, true, true]);
+    expect(['none', 'grow', 'icount', 'invoice4u', 'tranzila', 'yesh', null].some(receiptForManualPaymentPossible)).toBe(false);
+  });
+
   it('takes only sheet rows that can still get one (never a row with an old receipt number)', () => {
     const rows = [
       income({ id: 'open' }),
@@ -121,7 +127,8 @@ describe('tabs and words', () => {
   });
 
   it('is on the release list, with What\'s new words in English and Hebrew', () => {
-    expect(RELEASES.some((r) => r.id === PAYMENTS_TODO_RELEASE)).toBe(true);
+    // For every studio at once, "Get new features early" or not (owner, 29 Dec 2026).
+    expect(RELEASES.find((r) => r.id === PAYMENTS_TODO_RELEASE)).toMatchObject({ gated: false });
     for (const lang of [en, he] as Array<{ whats_new: { items: Record<string, { title?: string; body?: string }> } }>) {
       expect(lang.whats_new.items[PAYMENTS_TODO_RELEASE]?.title).toBeTruthy();
       expect(lang.whats_new.items[PAYMENTS_TODO_RELEASE]?.body).toBeTruthy();

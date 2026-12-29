@@ -156,6 +156,8 @@ export function NeedsReceiptList({ todo }: { todo: Todo }) {
     await queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
     await queryClient.invalidateQueries({ queryKey: queryKeys.paymentReceipt() });
     await queryClient.invalidateQueries({ queryKey: queryKeys.paymentsLog() });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailPayments() });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailImportedIncome() });
   };
 
   const make = useMutation({

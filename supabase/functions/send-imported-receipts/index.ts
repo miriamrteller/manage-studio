@@ -27,7 +27,7 @@ type RowResult = { income_id: string; ok: true; payment_id: string } | { income_
 
 const ROW_COLUMNS =
   "id, tenant_id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, studio_method, " +
-  "person:people!imported_income_person_id_fkey(email)";
+  "person:people!imported_income_person_id_fkey(email, name)";
 
 Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
   const options = handleOptions(req);
@@ -94,7 +94,6 @@ Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
           actorUserId: auth.user.id,
           row,
           currency,
-          sendAfterIssue: !parsed.data.create_only,
           ...plan,
         }),
       );
@@ -117,7 +116,6 @@ async function sendOne(
     email: string | null;
     name: string;
     method: ManualPaymentMethod;
-    sendAfterIssue: boolean;
   },
 ): Promise<RowResult> {
   const { tenantId, row } = params;
@@ -205,7 +203,6 @@ async function sendOne(
       method: params.method,
       currency: params.currency,
       actorUserId: params.actorUserId,
-      sendAfterIssue: params.sendAfterIssue,
     }))
     .select("id")
     .single();
