@@ -20,7 +20,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      card_account_open_for: { Args: { p_tenant_id: string }; Returns: boolean }
       graphql: {
         Args: {
           extensions?: Json
@@ -4234,7 +4233,6 @@ export type Database = {
           },
         ]
       }
-      my_card_account_open: { Args: never; Returns: boolean }
       notification_log: {
         Row: {
           body_preview: string | null
@@ -6356,15 +6354,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      settle_card_accounts: {
-        Args: never
-        Returns: {
-          change: string
-          merchant_id: string
-          name: string
-          tenant_id: string
-        }[]
       }
       shop_order_lines: {
         Row: {
@@ -8887,6 +8876,7 @@ export type Database = {
         Returns: Json
       }
       cancel_shop_order: { Args: { p_order_id: string }; Returns: undefined }
+      card_account_open_for: { Args: { p_tenant_id: string }; Returns: boolean }
       card_onboarding_live: { Args: never; Returns: boolean }
       card_onboarding_open_for: {
         Args: { p_tenant_id: string }
@@ -9962,6 +9952,7 @@ export type Database = {
         }
         Returns: string
       }
+      my_card_account_open: { Args: never; Returns: boolean }
       my_login_has_password: { Args: never; Returns: boolean }
       my_setup_offer: {
         Args: never
@@ -10738,6 +10729,15 @@ export type Database = {
       set_tenant_smugmug_oauth_pending: {
         Args: { p_pending: string; p_tenant_id: string }
         Returns: undefined
+      }
+      settle_card_accounts: {
+        Args: never
+        Returns: {
+          change: string
+          merchant_id: string
+          name: string
+          tenant_id: string
+        }[]
       }
       sign_waiver: {
         Args: {
