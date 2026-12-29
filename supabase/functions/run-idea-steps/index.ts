@@ -20,8 +20,13 @@ Deno.serve(withMonitoring("run-idea-steps", async (req) => {
   const denied = rejectUnlessCron(req);
   if (denied) return denied;
   const service = createServiceClient();
-  const counts = await runIdeaSteps(service);
-  const bugs = await runBugNotices(service);
-  const tips = await runStudioTips(service);
-  return jsonResponse({ ok: true, ...counts, bugs, tips });
+  // Three separate jobs: one that fails is reported, and never holds the others up.
+  const [ideas, bugs, tips] = await Promise.allSettled([runIdeaSteps(service), runBugNotices(service), runStudioTips(service)]);
+  for (const job of [ideas, bugs, tips]) if (job.status === "rejected") throw job.reason;
+  return jsonResponse({
+    ok: true,
+    ...(ideas.status === "fulfilled" ? ideas.value : {}),
+    bugs: bugs.status === "fulfilled" ? bugs.value : null,
+    tips: tips.status === "fulfilled" ? tips.value : null,
+  });
 }));
