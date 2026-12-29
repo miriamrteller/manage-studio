@@ -157,6 +157,8 @@ export const PersonSchema = z.object({
   waiver_version: z.string().nullable().optional(),
   created_at: TimestampSchema,
   updated_at: TimestampSchema.optional(),
+  /** "No receipts or sign-in for this client" (set_client_no_receipts). */
+  no_receipts_or_sign_in: z.boolean().optional(),
   /** Computed client-side from date_of_birth; not a DB column */
   is_minor: z.boolean().optional(),
 });

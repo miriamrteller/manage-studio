@@ -96,7 +96,7 @@ Deno.serve(withMonitoring("send-shoot-gallery", async (req) => {
 
   // Everything for the selected shoots, limited to this studio.
   const [engagements, details, shops, photos, tenantRow, sentLog, settings] = await Promise.all([
-    service.from("engagements").select("id, status, person_id, people:person_id(name, email)")
+    service.from("engagements").select("id, status, person_id, people:person_id(name, email, no_receipts_or_sign_in)")
       .eq("tenant_id", tenantId).in("id", ids),
     service.from("job_details").select("engagement_id, job_status, auto_status, gallery_url, gallery_released_at, gallery_shared_at")
       .eq("tenant_id", tenantId).in("engagement_id", ids),
@@ -185,6 +185,7 @@ Deno.serve(withMonitoring("send-shoot-gallery", async (req) => {
       galleryUrl: detail.gallery_url ?? null,
       shop: shopById.get(engagementId) ?? null,
       hasUploads: withUploads.has(engagementId),
+      signInOff: engagement.people?.no_receipts_or_sign_in === true,
       shopFeature,
     });
     if (!plan.send) {

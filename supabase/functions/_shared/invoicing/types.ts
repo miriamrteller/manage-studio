@@ -16,7 +16,12 @@ export interface CanonicalDocumentInput {
   vatAmountMinor: number;
   totalAmountMinor: number;
   vatRate: number;
-  payer: { name: string; email?: string };
+  payer: {
+    name: string;
+    email?: string;
+    /** The studio ticked "No receipts or sign-in for this client": the service must not email them. */
+    noReceipts?: boolean;
+  };
   buyer?: { businessTaxId?: string; businessName?: string };
   originalExternalDocumentId?: string;
   /**

@@ -1,6 +1,7 @@
 import { realLoginEmail } from '@shared/studioLogin';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
+import { endSwitchedOffSession } from '../lib/signInOff';
 import { useAuthSession } from './useAuth';
 import { AUTH_WAIT_MS, withTimeout } from '../lib/withTimeout';
 import type { UserProfile } from '../types/auth';
@@ -99,6 +100,12 @@ export function useCurrentUser(): {
       const profileRow = Array.isArray(data) ? data[0] : data;
       if (!profileRow) {
         console.warn('No user_profiles row for auth user:', currentSession.user.id);
+        return null;
+      }
+
+      // The studio switched this client's sign-in off: they are signed out, wherever they are.
+      if (profileRow.sign_in_off === true) {
+        await endSwitchedOffSession();
         return null;
       }
 

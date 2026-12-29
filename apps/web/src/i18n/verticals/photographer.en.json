@@ -97,13 +97,15 @@
       "title": "Clients",
       "waiver_required": "You must accept the contract to continue.",
       "waiver_status_label": "Contract",
-      "detail_title": "Client details",
       "projects_section": "Shoots",
       "new_project": "New shoot",
       "no_projects": "No shoots yet.",
       "delete_client": {
         "shoots_too": "Their shoots and bookings are deleted too."
-      }
+      },
+      "past_projects_one": "Show 1 past shoot",
+      "past_projects_other": "Show {{count}} past shoots",
+      "all_projects": "Show all {{count}} shoots"
     },
     "booking_flow": {
       "back_to_portal": "Back to my bookings",
@@ -169,7 +171,9 @@
         }
       },
       "status_auto_hint": "This moves on by itself: Shot the day after the shoot, and Delivered once your client has the photos. You can still change it.",
-      "no_projects": "No shoots yet"
+      "no_projects": "No shoots yet",
+      "status_shot": "Shot",
+      "status_editing": "Editing"
     },
     "pay": {
       "jobDate": "Shoot {{date}}"

@@ -6,6 +6,7 @@ import { currentView, demoClient, signInAs, type DemoView } from './demoClient';
 import { switchView } from './view';
 import { getOutbox, subscribeOutbox, type OutboxMessage } from './outbox';
 import { DEMO_CONTRACT_HOST, DEMO_GALLERY_HOST, DEMO_INVOICE_HOST } from './seed';
+import { DEMO_RECEIPT_TOKEN } from './receipts';
 import { closeContract, getContract, showContract, subscribeContract } from './contractView';
 import { invoiceForPayment } from './extensions';
 import { demoGallery } from './images/manifest';
@@ -157,6 +158,11 @@ export function DemoBar() {
         if (view) showContract(view);
         return true;
       }
+      // A receipt sent by WhatsApp: no real message goes out, it is under "Sent messages".
+      if (url.startsWith('https://wa.me/') && url.includes(DEMO_RECEIPT_TOKEN)) {
+        setOutboxOpen(true);
+        return true;
+      }
       if (url.startsWith(DEMO_INVOICE_HOST)) {
         const inv = invoiceForPayment(demoClient.ctx(), url.slice(DEMO_INVOICE_HOST.length + 1));
         if (inv) showInvoice(inv);
@@ -197,7 +203,9 @@ export function DemoBar() {
     // Window capture runs before any document-level listener.
     window.addEventListener('click', onClick, true);
     const realOpen = window.open.bind(window);
-    window.open = (url?: string | URL, ...rest) => (openDemoTarget(String(url ?? '')) ? null : realOpen(url, ...rest));
+    // An empty window opened first and given its address after (receipts) would stay blank here:
+    // answer "no window", and the app opens the address itself, which lands in openDemoTarget.
+    window.open = (url?: string | URL, ...rest) => (!url || openDemoTarget(String(url)) ? null : realOpen(url, ...rest));
     return () => {
       observer.disconnect();
       window.removeEventListener('click', onClick, true);

@@ -186,8 +186,11 @@ describe('Clients page (photographer)', () => {
       extraRoutes: jobsRoute,
     });
     expect(await screen.findByRole('heading', { name: 'Shoots' })).toBeInTheDocument();
+    // The details open from the line under the name (owner, 29 Dec 2026).
+    expect(screen.queryByRole('heading', { name: 'Client details' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'All details' }));
     expect(screen.getByRole('heading', { name: 'Client details' })).toBeInTheDocument();
-    expect(screen.queryByText(baseValue('pages.people.detail_title'))).toBeNull();
+    expect(screen.queryByText('Student details')).toBeNull();
     expect(screen.getByRole('link', { name: 'Wedding Full Day' })).toHaveAttribute('href', '/admin/projects/eng-1');
     expect(screen.queryByText(baseValue('pages.students.contact_section_guardian'))).toBeNull();
     expect(screen.queryByText(baseValue('pages.students.enrolments_section'))).toBeNull();

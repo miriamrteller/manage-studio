@@ -2,6 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import type { CanonicalDocumentInput, DocumentKind } from "./types.ts";
 import { InvoicingProviderError } from "./types.ts";
 import { languageOf } from "../email-dist/i18n/languages.js";
+import { getsNoReceipts } from "../no-receipts.ts";
 
 interface BuildParams {
   paymentId: string;
@@ -137,6 +138,7 @@ export async function buildCanonicalDocumentInput(
     payer: {
       name: row.document_name?.trim() || (person.name as string),
       email: (person.email as string | null) ?? undefined,
+      noReceipts: await getsNoReceipts(service, row.person_id),
     },
     buyer,
     originalExternalDocumentId,
