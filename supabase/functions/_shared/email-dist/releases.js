@@ -194,6 +194,10 @@ export const RELEASES = [
     // folds and the next opens, and a tab of totals starts left out. For every studio at once; nothing
     // moves to another page, so studios have nothing to do.
     { id: 'import_folds', liveOn: '2026-12-29', gated: false },
+    // Every action where people look for it (owner yes, 29 Dec 2026: "Build and release"): the
+    // client's name opens their page, Call / WhatsApp / Email, Ask for and Record a payment, receipt
+    // and refund on the screens that lacked them. For every studio at once: only buttons are added.
+    { id: 'actions_everywhere', liveOn: '2026-12-29', gated: false },
     // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
     // everyone"): a first and last bookable day, a video call link, a question when booking, names
     // per language, letting an unpaid time go, free codes, codes for one email, and money back when
