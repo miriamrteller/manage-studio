@@ -35,18 +35,19 @@ export function FreeUntil({ tenantId }: { tenantId: string }) {
         {t('platform_features.free_until.label')}
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <Input
-          id="free-until"
-          type="date"
-          className="w-auto"
-          value={day}
-          min={today}
-          aria-describedby="free-until-hint"
-          onChange={(e) => {
-            save.reset();
-            setTyped(e.target.value);
-          }}
-        />
+        <div className="w-44">
+          <Input
+            id="free-until"
+            type="date"
+            value={day}
+            min={today}
+            aria-describedby="free-until-hint"
+            onChange={(e) => {
+              save.reset();
+              setTyped(e.target.value);
+            }}
+          />
+        </div>
         <Button
           type="button"
           variant="outline"

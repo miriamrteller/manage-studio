@@ -38,6 +38,7 @@ The platform owner can sign up as a new studio on the live site while sign-up st
 1. **Supabase → Edge Functions → Secrets:** add `SELF_SERVE_PRIVATE_EMAILS` = the test address (for example a Gmail address with `+test1`, never signed in before). Nothing else changes.
 2. Open `https://app.opalswift.com/create-studio?private=1` and sign up with that address. Without `?private=1` the page still goes to sign-in, and any other address is refused by the server.
 3. To try the OpalSwift plan before prices are live: **Platform → Features**, that studio, switch on "Show the OpalSwift plan page to this studio before prices go live". It pays test amounts of ₪1.
+4. To give a studio longer for free (a friend trying it): **Platform → Features**, that studio, **Free until**: press **3 more months** or pick a day, then Save. It is free to the end of that day, then asked to choose a plan at the price it signed up for.
 4. Afterwards, delete the secret.
 
 ## Switch it on
