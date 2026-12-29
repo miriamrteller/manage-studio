@@ -5646,6 +5646,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "platform_payments_setup_call_payment_id_fkey"
+            columns: ["setup_call_payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "platform_payments_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
