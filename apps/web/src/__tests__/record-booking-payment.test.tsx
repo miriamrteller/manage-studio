@@ -8,6 +8,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 
 const { rows, modalProps } = vi.hoisted(() => ({
   rows: [] as Record<string, unknown>[],
@@ -59,7 +60,9 @@ describe('bookings: Record a payment', () => {
     rows.push(row('e1', 'pending_payment'), row('e2', 'active'));
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <AdminAppointmentsPage />
+        <MemoryRouter>
+          <AdminAppointmentsPage />
+        </MemoryRouter>
       </QueryClientProvider>,
     );
     const buttons = await screen.findAllByRole('button', { name: 'finance.record_payment.open' });

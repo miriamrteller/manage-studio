@@ -100,7 +100,10 @@
     "save_later": "Not saved yet. It's kept here, and you can press the tick to try again.",
     "email_incomplete": "Not a full email yet, but we keep it.",
     "kept_typing": "Not saved yet. We kept what you typed last time.",
-    "start_again": "Start again"
+    "start_again": "Start again",
+    "search_by_name": "Search by name",
+    "search_none": "Nothing matches “{{query}}”.",
+    "clear_search": "Clear the search"
   },
   "person_search": {
     "label": "Search people",
@@ -854,6 +857,7 @@
       "open_family": "Open family",
       "bookings_section": "Bookings",
       "open_calendar": "Calendar",
+      "book_button": "New booking",
       "no_bookings": "No bookings yet.",
       "projects_section": "%Projects%",
       "new_project": "New %project%",
@@ -951,6 +955,8 @@
         "converted": "Converted",
         "last_contacted": "Last contacted",
         "follow_up": "Follow-up",
+        "follow_up_for": "When to get back to {{name}}",
+        "follow_up_saved": "Saved",
         "copied": "Copied!",
         "capture_title": "Lead capture links",
         "capture_hint": "Share these anywhere — every inquiry lands here automatically. The links tag where the lead came from.",
@@ -2049,8 +2055,8 @@
       "payments": {
         "title": "Payments",
         "summary": "Paid: {{paid}} · Outstanding: {{outstanding}}",
-        "empty": "No payment requests yet. Add a deposit and balance to send the client a pay link.",
-        "add": "Add payment request",
+        "empty": "Nothing asked for yet. Ask for a payment now, or set a deposit and balance with dates.",
+        "add": "Set a deposit and balance",
         "deposit": "Deposit",
         "balance": "Balance",
         "dueOn": "Due {{date}}",
@@ -2795,7 +2801,10 @@
       "overview": "Overview",
       "studio_shop": "Studio shop",
       "lead_settings": "Lead settings",
-      "diary": "Diary"
+      "diary": "Diary",
+      "old_payments": "Old payment receipts",
+      "waiting_count_one": "1 waiting for a receipt",
+      "waiting_count_other": "{{count}} waiting for a receipt"
     },
     "full_menu": "Show full menu",
     "icons_only_menu": "Show icons only",
@@ -2842,7 +2851,8 @@
       "settings_plan": "Your OpalSwift plan: when your trial ends, what you pay and when.",
       "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them.",
       "import_page": "Bring in clients and payments from any spreadsheet, in one place.",
-      "receipt_settings": "When receipts are made, who gets them, and what their comment says."
+      "receipt_settings": "When receipts are made, who gets them, and what their comment says.",
+      "old_payments": "Payments from your imported sheets. Make their receipts here."
     },
     "messages": "Messages"
   },
@@ -3619,6 +3629,7 @@
       "request": "Request",
       "waiting_payment": "Waiting for payment",
       "nothing_on_day": "Nothing on this day.",
+      "open_project": "Open the %project%",
       "pick_event": "Tap anything in the Diary to see it here.",
       "take_register": "Take attendance",
       "remove_block": "Remove this block",
@@ -3928,7 +3939,7 @@
       "filter_capture_source": "Payment source",
       "filter_date_from": "Paid from",
       "filter_date_to": "Paid to",
-      "filter_payer_search": "Search payer",
+      "filter_payer_search": "Search by the payer's name",
       "export": "Export CSV",
       "detail_title": "Payment details",
       "col_vat_split": "Before VAT / VAT",
@@ -4128,7 +4139,8 @@
       "receipt_reading_sub": "This takes a few seconds. You can start filling in the form meanwhile.",
       "receipt_filled": "Filled in from your receipt by AI. Check it and save.",
       "receipt_failed": "We couldn't read this receipt. It is attached; please fill in the rest.",
-      "category_needed": "Choose a category, or press Add beside the new one."
+      "category_needed": "Choose a category, or press Add beside the new one.",
+      "search": "Search by supplier or what it was for"
     },
     "categories": {
       "title": "Expense categories",
@@ -6387,7 +6399,8 @@
       "send_note": "Goes to the studio by email, in their language, starting \"Thanks for asking. Here's the answer:\"",
       "send_off": "Sending answers to studios is switched off until you say yes. Until then, use Reply by email.",
       "sent_on": "Answer sent {{date}}"
-    }
+    },
+    "search": "Search by studio or words"
   },
   "skins": {
     "title": "Skins",
@@ -6548,6 +6561,7 @@
       "nobody": "No students are enrolled in this class yet.",
       "summary": "{{here}} here · {{away}} not here · {{unmarked}} not marked",
       "everyone_here": "Mark the rest as here",
+      "email_class": "Email everyone in the class",
       "here": "Here",
       "not_here": "Not here",
       "mark_for": "Attendance for {{name}}",
@@ -6971,7 +6985,7 @@
         "summary": "Each %project% has its payments: usually a deposit and a balance due on the %project% date.",
         "steps": [
           "Open the %project%. Payments shows what is paid and what is still owed.",
-          "To ask for money, press Add payment request, choose a deposit and balance or a single amount, then send the pay link.",
+          "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
           "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
           "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt on the payment, check the comment, then press Make the receipt.",
           "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
@@ -7481,6 +7495,12 @@
   },
   "client_actions": {
     "group_label": "Actions for this client",
+    "contact": {
+      "group_label": "Contact {{name}}",
+      "call": "Call",
+      "call_named": "Call {{name}}",
+      "email_named": "Email {{name}}"
+    },
     "selection_label": "Actions for the ticked rows",
     "selected_one": "{{count}} ticked",
     "selected_other": "{{count}} ticked",
@@ -8003,6 +8023,10 @@
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
       },
+      "actions_everywhere": {
+        "title": "Every action where you'd look for it",
+        "body": "A client's name opens their page. Call, WhatsApp, email, ask for or record a payment, and refund, right where you are: diary, leads, payments and Home."
+      },
       "receipt_later": {
         "title": "Record a payment now, make its receipt when you’re ready",
         "body": "Recording money no longer makes the receipt by itself. Press Make receipt straight after, or later from Finance › Payments › Receipts.",
@@ -8016,10 +8040,18 @@
         "title": "Receipts in one tab, with a comment you can change",
         "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
       },
+      "search_by_name": {
+        "title": "Search by name in every list",
+        "body": "Every list with filters now has a search box at the top. Type part of a name, in Hebrew or English; it works with the filter you chose."
+      },
       "receipt_settings": {
         "title": "Receipt settings, in Finance",
         "body": "Choose when receipts are made, who is emailed them and what their comment says. Make receipt now opens a short panel to check it first.",
         "action": "Open Finance › Receipt settings"
+      },
+      "old_payments_tab": {
+        "title": "Old payments have their own tab",
+        "body": "Receipts for the payments you imported are now in Finance › Old payment receipts, next to Import sheets."
       }
     }
   },
@@ -8468,7 +8500,8 @@
       "step_link": "We link each payment to its client by email or full name. If we're not sure, we ask you below.",
       "step_receipts": "Then make receipts for the imported payments, in Finance. You send each one when you choose.",
       "go_receipts_one": "Make receipts: 1 payment waiting",
-      "go_receipts_other": "Make receipts: {{count}} payments waiting"
+      "go_receipts_other": "Make receipts: {{count}} payments waiting",
+      "see_old_payments": "See your old payments and their receipts"
     },
     "client_sheet_title": "What a client sheet can hold",
     "back_to_setup": "Back to your setup",

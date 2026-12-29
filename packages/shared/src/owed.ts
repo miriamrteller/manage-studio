@@ -13,6 +13,7 @@
 
 import { studioDate } from './studioTime.js';
 import { isCollectable } from './jobPaymentRequestState.js';
+import { matchesSearch } from './nameSearch.js';
 
 export type OwedKind = 'request' | 'class_place' | 'monthly_failed' | 'month_part';
 
@@ -267,8 +268,7 @@ export type OwedSort = 'oldest' | 'biggest' | 'name';
 
 /** Pure: the clients to show for a search and a sort. */
 export function filterOwedClients(clients: OwedClient[], search: string, sort: OwedSort): OwedClient[] {
-  const q = search.trim().toLocaleLowerCase();
-  const list = q ? clients.filter((c) => c.personName.toLocaleLowerCase().includes(q)) : [...clients];
+  const list = clients.filter((c) => matchesSearch(search, [c.personName]));
   if (sort === 'biggest') list.sort((a, b) => b.totalMinor - a.totalMinor);
   else if (sort === 'name') list.sort((a, b) => a.personName.localeCompare(b.personName));
   else list.sort((a, b) => a.since.localeCompare(b.since) || b.totalMinor - a.totalMinor);

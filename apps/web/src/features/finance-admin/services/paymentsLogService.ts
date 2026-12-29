@@ -1,3 +1,4 @@
+import { containsPatterns } from '@shared/nameSearch';
 import { BaseService } from '@/services/base.service';
 import { supabase } from '@/lib/supabase';
 import { PaymentLogRowSchema } from '@shared/schemas';
@@ -39,14 +40,14 @@ export class PaymentsLogService extends BaseService {
         .select(
           `
           id, person_id, account_id, offering_id, engagement_id,
-          pretax_amount_minor, vat_amount_minor, total_amount_minor, currency,
+          pretax_amount_minor, vat_amount_minor, total_amount_minor, refund_amount_minor, currency,
           status, charge_type, provider, payment_method,
           paid_at, created_at, external_document_number, invoice_url, document_pdf_path,
           external_document_id, issued_document_kind, invoice_issued_at, allocation_number, refunds_payment_id,
           document_queue(status, document_kind, created_at),
           person:people!payments_person_id_fkey(id, name),
           offering:offerings!payments_offering_id_fkey(id, name),
-          engagement:engagements!payments_engagement_id_fkey(id, status)${
+          engagement:engagements!payments_engagement_id_fkey(id, status, booked_starts_at, job_details(engagement_id))${
             forExport
               ? ', billing_account:billing_accounts!payments_billing_account_id_fkey(business_name, business_tax_id)'
               : ''
@@ -121,15 +122,13 @@ export class PaymentsLogService extends BaseService {
   }
 
   static async searchPayerPersonIds(tenant: Tenant, search: string): Promise<string[]> {
-    const trimmed = search.trim();
-    if (!trimmed) return [];
+    const patterns = containsPatterns(search);
+    if (patterns.length === 0) return [];
 
-    const { data, error } = await supabase
-      .from('people')
-      .select('id')
-      .eq('tenant_id', tenant.id)
-      .ilike('name', `%${trimmed}%`)
-      .limit(100);
+    // Every typed word, in any order: "cohen sara" finds Sara Cohen.
+    let query = supabase.from('people').select('id').eq('tenant_id', tenant.id);
+    for (const pattern of patterns) query = query.ilike('name', pattern);
+    const { data, error } = await query.limit(100);
 
     if (error) throw error;
     return (data ?? []).map((row) => row.id as string);

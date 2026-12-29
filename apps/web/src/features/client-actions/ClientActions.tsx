@@ -1,20 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Modal } from '@/components/ui/modal';
 import { useWorkModes } from '@/hooks/useWorkModes';
-import { useTenant } from '@/hooks/useTenant';
-import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
-import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPaymentForm';
 import { EmailClientsDialog } from './EmailClientsDialog';
 import { ClientDiscountDialog } from './ClientDiscountDialog';
+import { RecordPaymentDialog } from './RecordPaymentDialog';
 import { SendLinkDialog } from './SendLinkDialog';
 import type { ClientTarget } from './clientActionsService';
 import { AskForPaymentDialog } from '@/features/ask-payment/AskForPaymentDialog';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
-import { queryKeys } from '@/lib/queryKeys';
 type Open = 'email' | 'discount' | 'link' | 'enrol_reminder' | 'payment' | 'ask' | null;
 
 /**
@@ -32,8 +27,6 @@ export function ClientActions({
   size?: 'sm' | 'md';
 }) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const tenant = useTenant();
   const { classes } = useWorkModes();
   const askReleased = useIsReleased()('ask_for_payment');
   const [open, setOpen] = useState<Open>(null);
@@ -92,15 +85,7 @@ export function ClientActions({
         <AskForPaymentDialog person={{ id: one.personId, name: one.name }} onClose={close} />
       )}
       {open === 'payment' && one && (
-        <Modal isOpen title={t('client_actions.payment.title', { name: one.name })} onClose={close} size="xl">
-          <RecordAnyPaymentForm
-            prefill={{ person: { id: one.personId, name: one.name } }}
-            onRecorded={() => {
-              invalidateAfterOfflinePayment(queryClient, tenant?.id, one.personId);
-              void queryClient.invalidateQueries({ queryKey: queryKeys.paymentsLog() });
-            }}
-          />
-        </Modal>
+        <RecordPaymentDialog person={{ id: one.personId, name: one.name }} onClose={close} />
       )}
     </>
   );

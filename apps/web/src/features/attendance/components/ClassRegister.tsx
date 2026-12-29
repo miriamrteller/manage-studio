@@ -1,7 +1,11 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { ClientMoneyButtons } from '@/features/client-actions/ClientMoneyButtons';
+import { EmailClientsDialog } from '@/features/client-actions/EmailClientsDialog';
+import { personPagePath } from '@/features/people/lib/personPagePath';
 import queryClient from '@/lib/query-client';
 import { ClassCardRegister } from '@/features/class-cards/components/ClassCardRegister';
 import { useClassCardsEnabled } from '@/features/class-cards/hooks/useClassCardsEnabled';
@@ -37,6 +41,7 @@ export function ClassRegister({
   const healthFundOn = useHealthFundAppsOn();
   const [date, setDate] = useState(() => initialDate ?? lastSessionDate(dayOfWeek));
   const [failed, setFailed] = useState(false);
+  const [emailing, setEmailing] = useState(false);
   const key = queryKeys.attendance('register', offeringId, date);
 
   const register = useQuery({ queryKey: key, queryFn: () => fetchClassRegister(offeringId, date) });
@@ -55,6 +60,7 @@ export function ClassRegister({
   const students = data?.students ?? [];
   const here = students.filter((s) => s.attended === true).length;
   const away = students.filter((s) => s.attended === false).length;
+  const inClass = students.filter((s) => s.enrolled);
   const unmarked = students.filter((s) => s.attended === null && s.enrolled);
 
   const toggle = (s: RegisterStudent, attended: boolean) =>
@@ -94,16 +100,24 @@ export function ClassRegister({
                 ? t('attendance.register.nobody')
                 : t('attendance.register.summary', { here, away, unmarked: unmarked.length })}
             </p>
-            {unmarked.length > 0 && (
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={mark.isPending}
-                onClick={() => mark.mutate({ ids: unmarked.map((s) => s.person_id), attended: true })}
-              >
-                {t('attendance.register.everyone_here')}
-              </Button>
-            )}
+            <div className="flex flex-wrap gap-2">
+              {unmarked.length > 0 && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={mark.isPending}
+                  onClick={() => mark.mutate({ ids: unmarked.map((s) => s.person_id), attended: true })}
+                >
+                  {t('attendance.register.everyone_here')}
+                </Button>
+              )}
+              {/* The office only: teachers don't see clients' contact details or payments. */}
+              {isAdmin && inClass.length > 0 && (
+                <Button size="sm" variant="outline" onClick={() => setEmailing(true)}>
+                  {t('attendance.register.email_class')}
+                </Button>
+              )}
+            </div>
           </div>
 
           {students.length > 0 && (
@@ -111,7 +125,15 @@ export function ClassRegister({
               {students.map((s) => (
                 <li key={s.person_id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
                   <div>
-                    <p className="text-sm font-medium">{s.name}</p>
+                    <p className="text-sm font-medium">
+                      {isAdmin ? (
+                        <Link to={personPagePath(s.person_id)} className="underline underline-offset-2">
+                          {s.name}
+                        </Link>
+                      ) : (
+                        s.name
+                      )}
+                    </p>
                     {!s.enrolled && (
                       <p className="text-xs text-muted-foreground">{t('attendance.register.left_class')}</p>
                     )}
@@ -136,6 +158,9 @@ export function ClassRegister({
                       {t('attendance.register.not_here')}
                     </Button>
                   </div>
+                  {isAdmin && (
+                    <ClientMoneyButtons person={{ id: s.person_id, name: s.name }} offeringId={offeringId} ask={false} />
+                  )}
                   {!isAdmin && (
                     <CashCollected
                       offeringId={offeringId}
@@ -150,6 +175,13 @@ export function ClassRegister({
             </ul>
           )}
         </div>
+      )}
+
+      {emailing && (
+        <EmailClientsDialog
+          target={{ kind: 'people', personIds: inClass.map((s) => s.person_id) }}
+          onClose={() => setEmailing(false)}
+        />
       )}
 
       {failed && (

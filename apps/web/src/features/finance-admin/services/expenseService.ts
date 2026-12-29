@@ -1,3 +1,4 @@
+import { containsAnyColumnFilters } from '@shared/nameSearch';
 import { BaseService } from '@/services/base.service';
 import { TenantDB } from '@/lib/db';
 import { supabase } from '@/lib/supabase';
@@ -36,6 +37,8 @@ export interface ExpensesListFilters {
   dateFrom?: string | null;
   dateTo?: string | null;
   categoryIds?: string[];
+  /** Search by name: every typed word in the supplier's name or the description. */
+  search?: string;
 }
 
 export class ExpenseService extends BaseService {
@@ -75,6 +78,10 @@ export class ExpenseService extends BaseService {
       }
       if (filters.categoryIds?.length) {
         query = query.in('category_id', filters.categoryIds);
+      }
+      // Search by name: the supplier, or what was bought.
+      for (const filter of containsAnyColumnFilters(filters.search ?? '', ['supplier_name', 'description'])) {
+        query = query.or(filter);
       }
 
       const { data, error, count } = await query;

@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { memberRoleLabel, personStatusLabel } from '@/lib/recordLabels';
+import { ClientMoneyButtons } from '@/features/client-actions/ClientMoneyButtons';
+import { ContactButtons } from '@/features/client-actions/ContactButtons';
+import { personPagePath } from '@/features/people/lib/personPagePath';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { EmailClientsDialog } from '@/features/client-actions/EmailClientsDialog';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
@@ -180,6 +183,12 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
               <dt className="font-medium text-gray-600 w-40">{t('form.family.contact_phone')}</dt>
               <dd>{family.contact_phone ?? '—'}</dd>
             </div>
+            <ContactButtons
+              name={family.contact_person_name ?? family.name ?? ''}
+              phone={family.contact_phone}
+              email={family.contact_email}
+              personIds={people.map((person) => person.id)}
+            />
           </dl>
         )}
       </section>
@@ -192,9 +201,14 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
         ) : (
           <ul className="divide-y text-sm">
             {people.map((p) => (
-              <li key={p.id} className="py-2 flex justify-between items-center">
-                <span>{p.name}</span>
-                <span className="text-xs text-gray-400">{personStatusLabel(t, p.status)}</span>
+              <li key={p.id} className="py-2 flex flex-wrap justify-between items-center gap-2">
+                <span className="flex flex-wrap items-center gap-2">
+                  <Link to={personPagePath(p.id)} className="font-medium underline underline-offset-2">{p.name}</Link>
+                  <span className="text-xs text-gray-400">{personStatusLabel(t, p.status)}</span>
+                </span>
+                <span className="flex flex-wrap gap-2">
+                  <ClientMoneyButtons person={{ id: p.id, name: p.name }} />
+                </span>
               </li>
             ))}
           </ul>

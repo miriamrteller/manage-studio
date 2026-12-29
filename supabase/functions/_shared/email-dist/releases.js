@@ -194,11 +194,24 @@ export const RELEASES = [
     // folds and the next opens, and a tab of totals starts left out. For every studio at once; nothing
     // moves to another page, so studios have nothing to do.
     { id: 'import_folds', liveOn: '2026-12-29', gated: false },
+    // Old payments in their own tab (owner, 29 Dec 2026: "not stuck at the bottom under all the
+    // imports"): Finance › Old payment receipts, beside Import sheets, shown while a studio has imported
+    // payments waiting for a receipt. The same list as before; the Import page and Payments › Receipts still lead to it.
+    // For every studio at once: nothing moves away, so studios have nothing to do.
+    { id: 'old_payments_tab', liveOn: '2026-12-29', gated: false },
+    // Every action where people look for it (owner yes, 29 Dec 2026: "Build and release"): the
+    // client's name opens their page, Call / WhatsApp / Email, Ask for and Record a payment, receipt
+    // and refund on the screens that lacked them. For every studio at once: only buttons are added.
+    { id: 'actions_everywhere', liveOn: '2026-12-29', gated: false },
     // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
     // everyone"): a first and last bookable day, a video call link, a question when booking, names
     // per language, letting an unpaid time go, free codes, codes for one email, and money back when
     // a client cancels in time. Everything starts empty or off, so nothing studios rely on changes.
     { id: 'booking_more', liveOn: '2026-12-31' },
+    // Search by name in every list with filters (owner, 29 Dec 2026: "every filter needs to search
+    // by name"): one search box at the top of each list, working with whichever filter is on.
+    // Nothing studios rely on changes; lists that had a search keep it. For every studio at once.
+    { id: 'search_by_name', liveOn: '2026-12-29', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
