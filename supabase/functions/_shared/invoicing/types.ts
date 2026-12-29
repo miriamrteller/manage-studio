@@ -36,6 +36,8 @@ export interface CanonicalDocumentInput {
   paymentMethod?: PaymentMethod | null;
   /** PayPal only: the reference the studio typed when recording it (payments.payer_reference). */
   payerReference?: string | null;
+  /** 'other' only: the studio's own way it was paid by, such as "Zelle" (payments.payment_method_name). */
+  paymentMethodName?: string | null;
   /** When the money was received (payments.paid_at); the document is dated by it. */
   paidAt?: string | null;
   /** Free-text line description (payments.description), e.g. "Deposit — manual bank_transfer". */

@@ -115,7 +115,7 @@ describe('recording a payment', () => {
   it('the comment is filled in from Receipt settings’ details (the package and the shoot’s day), can be changed, and goes along as shown', async () => {
     const field = () => screen.findByRole('textbox', { name: 'Comment on the receipt' }) as Promise<HTMLTextAreaElement>;
     const first = record();
-    await waitFor(async () => expect((await field()).value).toBe('Family Session, 20 July 2026'));
+    await waitFor(async () => expect((await field()).value).toBe('Family Session, 20.7.2026'));
     const filledIn = (await field()).value;
     save();
     await waitFor(() => expect(db.calls).toHaveLength(1));
@@ -135,7 +135,7 @@ describe('recording a payment', () => {
     await waitFor(async () => expect((await field()).value).toMatch(/Family Session/));
     fireEvent.change(await field(), { target: { value: '' } });
     fireEvent.blur(await field());
-    expect((await field()).value).toBe('Family Session, 20 July 2026');
+    expect((await field()).value).toBe('Family Session, 20.7.2026');
     fireEvent.change(await field(), { target: { value: 'Photos in the park' } });
     first.unmount();
     record();
@@ -169,7 +169,7 @@ describe('recording a payment', () => {
     expect(onMarkPaid.mock.calls[0].at(-1)).toEqual({
       client: false,
       makeNow: true,
-      comment: 'Family Session, 20 July 2026',
+      comment: 'Family Session, 20.7.2026',
     });
     first.unmount();
     renderInApp(dialog('refund'));

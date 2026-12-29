@@ -60,7 +60,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "Open the %project%. Payments shows what is paid and what is still owed.",
         "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
         "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
-        "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt on the payment, check the comment, then press Make the receipt.",
+        "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment on the payment, then press Make receipt. Making it never sends it to your client.",
         "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
         "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings.",
         "Gave money back? Press Record refund on the payment, after you have refunded the client."
@@ -150,7 +150,10 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "steps": [
         "Open Quotes and scroll to the automatic emails.",
         "They cover: quote sent, booking confirmed, a reminder two days before the %project%, gallery ready, and a review request five days after the gallery.",
-        "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent."
+        "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent.",
+        "Press Send a test email to me beside Edit email text to see any email in your own inbox first. It goes only to you, with an example link.",
+        "Your own automatic emails are under Clients › Notifications › Automatic emails. A thank-you after a client's first booking and a one-year anniversary email are ready there, switched off: press Edit to change the words, then switch them on. Add an automatic email adds others, such as Happy birthday.",
+        "In a news and offers email (such as Happy birthday) you can add a gift under the message: a discount, where each client gets their own one-use code, or an offer in your own words."
       ]
     },
     "seasons": {
@@ -220,7 +223,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "Press Record a payment.",
         "Choose who paid and what it's for. The amount is filled in from the price; change it if a different amount was paid.",
         "Choose the method (cash or bank transfer) and press Record payment.",
-        "Its receipt waits for you, unless Receipt settings say to make it straight away. Press Make receipt, check the comment, then press Make the receipt.",
+        "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment, then press Make receipt. Making it never sends it to your client.",
         "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
         "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings."
       ]
@@ -290,7 +293,9 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "Open Students, then the Notifications tab, then the Automatic emails tab.",
         "Tick Morning-of reminder and write what to wear, in English and Hebrew.",
         "Holidays are skipped by themselves. For another day off, choose the date under Add a date and press Add.",
-        "Press Save."
+        "Press Save.",
+        "Your own automatic emails are at the top of the same tab: press Add an automatic email for a welcome, a happy birthday or a we miss you email, and change the words as you like.",
+        "In a news and offers email (such as Happy birthday) you can add a gift under the message: a discount, where each client gets their own one-use code, or an offer in your own words."
       ]
     },
     "client_notifications": {
@@ -415,7 +420,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "פותחים את %the_project%. בתשלומים רואים מה שולם ומה עוד פתוח.",
         "כדי לבקש תשלום עכשיו לוחצים על בקשת תשלום: מה שנשאר לשלם כבר מלא, והלקוח מקבל קישור לתשלום. כדי לתכנן עם תאריכים לוחצים על קביעת מקדמה ויתרה, ושולחים כל קישור לתשלום בזמנו.",
         "שילמו במזומן או בהעברה בנקאית? לוחצים על רישום תשלום ליד הבקשה. הסכום כבר ממולא, ואפשר לשנות אותו אם שולם סכום אחר.",
-        "הקבלה מחכה לכם, אלא אם בהגדרות קבלות בחרתם להפיק אותה מיד. לוחצים על הפקת קבלה ליד התשלום, בודקים את ההערה ולוחצים על להפיק את הקבלה.",
+        "הקבלה מחכה לכם, אלא אם בהגדרות קבלות בחרתם להפיק אותה מיד. בודקים את ההערה ליד התשלום ולוחצים על הפקת קבלה. ההפקה אף פעם לא שולחת את הקבלה ללקוח.",
         "אחרי שהקבלה הופקה, לוחצים על שליחת קבלה כדי לשלוח אותה במייל, או על וואטסאפ כדי לפתוח הודעה מוכנה איתה.",
         "בכספים › הגדרות קבלות בוחרים מתי מפיקים קבלות, מי מקבל אותן ומה כתוב בהערה שלהן.",
         "החזרתם כסף? אחרי ההחזר ללקוח לוחצים על רישום החזר ליד התשלום."
@@ -505,7 +510,10 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "steps": [
         "פותחים את הצעות המחיר וגוללים עד המיילים האוטומטיים.",
         "יש מייל על שליחת הצעת מחיר, אישור הזמנה, תזכורת יומיים לפני %the_project%, גלריה מוכנה, ובקשה לביקורת חמישה ימים אחרי הגלריה.",
-        "לבקשת הביקורת מוסיפים קישור לביקורות (למשל הביקורות שלכם בגוגל). בלי קישור, המייל הזה לא נשלח."
+        "לבקשת הביקורת מוסיפים קישור לביקורות (למשל הביקורות שלכם בגוגל). בלי קישור, המייל הזה לא נשלח.",
+        "כדי לראות מייל בתיבת הדואר שלך קודם, לוחצים על שליחת מייל ניסיון אליי ליד עריכת נוסח המייל. הוא נשלח רק אליך, עם קישור לדוגמה.",
+        "המיילים האוטומטיים שלכם נמצאים בלקוחות › התראות › מיילים אוטומטיים. מחכים שם מייל תודה אחרי ההזמנה הראשונה של לקוח ומייל שנה אחרי, כבויים: לוחצים על עריכה כדי לשנות את הנוסח, ואז מפעילים. בהוספת מייל אוטומטי מוסיפים עוד, למשל יום הולדת שמח.",
+        "במייל של חדשות והצעות (כמו יום הולדת שמח) אפשר להוסיף מתנה מתחת להודעה: הנחה, שבה כל לקוח מקבל קוד משלו לשימוש אחד, או הטבה במילים שלכם."
       ]
     },
     "seasons": {
@@ -575,7 +583,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "לחצו על רישום תשלום.",
         "בחרו מי שילם ועבור מה. הסכום ממולא לפי המחיר; שנו אותו אם שולם סכום אחר.",
         "בחרו את אמצעי התשלום (מזומן או העברה בנקאית) ולחצו על רישום תשלום.",
-        "הקבלה מחכה לכם, אלא אם בהגדרות קבלות בחרתם להפיק אותה מיד. לחצו על הפקת קבלה, בדקו את ההערה ולחצו על להפיק את הקבלה.",
+        "הקבלה מחכה לכם, אלא אם בהגדרות קבלות בחרתם להפיק אותה מיד. בדקו את ההערה ולחצו על הפקת קבלה. ההפקה אף פעם לא שולחת את הקבלה ללקוח.",
         "אחרי שהקבלה הופקה, לחצו על שליחת קבלה כדי לשלוח אותה במייל, או על וואטסאפ כדי לפתוח הודעה מוכנה איתה.",
         "בכספים › הגדרות קבלות בוחרים מתי מפיקים קבלות, מי מקבל אותן ומה כתוב בהערה שלהן."
       ]
@@ -645,7 +653,9 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "פתחו את תלמידים, אחר כך את הלשונית התראות, ואז את הלשונית מיילים אוטומטיים.",
         "סמנו את תזכורת בבוקר יום השיעור וכתבו מה ללבוש, באנגלית ובעברית.",
         "חגים מדולגים לבד. ליום חופשי אחר, בחרו את התאריך תחת הוספת תאריך ולחצו על הוספה.",
-        "לחצו על שמירה."
+        "לחצו על שמירה.",
+        "המיילים האוטומטיים שלכם נמצאים בראש אותה לשונית: לוחצים על הוספת מייל אוטומטי למייל ברוכים הבאים, יום הולדת שמח או מתגעגעים, ומשנים את הנוסח כמו שרוצים.",
+        "במייל של חדשות והצעות (כמו יום הולדת שמח) אפשר להוסיף מתנה מתחת להודעה: הנחה, שבה כל לקוח מקבל קוד משלו לשימוש אחד, או הטבה במילים שלכם."
       ]
     },
     "client_notifications": {

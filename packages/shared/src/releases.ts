@@ -231,9 +231,9 @@ export const RELEASES: readonly Release[] = [
   { id: 'receipts_tab', liveOn: '2026-12-29', gated: false },
   // Finance › Receipt settings (owner yes, 29 Dec 2026: "perfect get this going"; inline panels
   // 13:33Z "go for it inline then"): when a receipt is made, who is emailed it, and what its comment
-  // starts with, plus a choice per client. Changes something studios rely on: Make receipt now opens
-  // a short panel and "Make the receipt" in it makes it (one more press), and the payment form no
-  // longer remembers ticks. Studios are told where the settings are. For every studio at once.
+  // starts with, plus a choice per client. Changes something studios rely on: the payment form no
+  // longer remembers ticks. (The panel Make receipt opened is gone since the same evening: one press
+  // makes it and sends nothing.) Studios are told where the settings are. For every studio at once.
   { id: 'receipt_settings', liveOn: '2026-12-29', gated: false, needsAction: true },
   // Forms keep what was typed until it is saved (owner yes, 29 Dec 2026), on the same device. For
   // every studio at once: it changes nothing they do.
@@ -268,6 +268,23 @@ export const RELEASES: readonly Release[] = [
   // by name"): one search box at the top of each list, working with whichever filter is on.
   // Nothing studios rely on changes; lists that had a search keep it. For every studio at once.
   { id: 'search_by_name', liveOn: '2026-12-29', gated: false },
+  // Your own ways to be paid (owner, 29 Dec 2026: "add other in payment options, eg zell, custom"):
+  // ways the studio names itself (Zelle, Venmo …) next to Bit, PayPal, bank, cash and cheque, and in
+  // Record a payment. Nothing studios rely on changes: it starts off for everyone.
+  { id: 'own_pay_ways', liveOn: '2026-12-30' },
+  // Birthday emails for every studio, not only class studios; the birthday shows on the client's
+  // page and comes in with a spreadsheet import (owner yes, 29 Dec 2026). Class studios: unchanged.
+  { id: 'birthday_every_studio', liveOn: '2026-12-29' },
+  // "Send a test email to me" on every email the studio can edit (owner yes, 29 Dec 2026), beside
+  // "Edit email text": the words as typed, an example link, only to the admin. Nothing changes.
+  { id: 'email_test_button', liveOn: '2026-12-29' },
+  // Ready-made thank-you after a client's first booking and one-year anniversary emails, switched off
+  // in every appointments or projects studio's list (owner, 29 Dec 2026). Nothing changes until a
+  // studio switches one on.
+  { id: 'ready_made_auto_emails', liveOn: '2026-12-29' },
+  // A gift in news-and-offers automatic emails: a discount (each client's own one-use code) or an
+  // offer (owner, 29 Dec 2026). Off until a studio adds one.
+  { id: 'email_gifts', liveOn: '2026-12-29' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

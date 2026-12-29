@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
 import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
 import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
+import { useOnePress } from '@/hooks/useOnePress';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
@@ -53,8 +54,6 @@ export function ImportedPaymentReceipt({
   const { startWith } = useReceiptCommentStart();
   const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
   const [askedEmail, setAskedEmail] = useState(false);
-  // Make receipt opens its panel; "Make the receipt" in it makes it (owner, 29 Dec 2026: two presses).
-  const [open, setOpen] = useState(false);
   const method = importedRowMethod(row);
   const provider = t(`settings.provider_names.${tenant?.invoicing_provider ?? 'none'}`, { defaultValue: '' });
   const savedEmail = client.email?.trim() || row.payer_email?.trim() || '';
@@ -93,6 +92,8 @@ export function ImportedPaymentReceipt({
     onSettled: refresh,
   });
 
+  const press = useOnePress(() => make.mutateAsync());
+
   if (row.payment_id) return <PaymentReceiptBox paymentId={row.payment_id} onChanged={() => void refresh()} />;
 
   const state = rowState(row);
@@ -116,18 +117,8 @@ export function ImportedPaymentReceipt({
           : friendlyError(make.error, t)
         : null;
 
-  if (!open) {
-    return (
-      <div className="mt-1 text-sm" data-testid="imported-payment-receipt">
-        <Button type="button" variant="primary" size="sm" aria-expanded={false} onClick={() => setOpen(true)}>
-          {t('finance.receipt_box.make')}
-        </Button>
-      </div>
-    );
-  }
-
   return (
-    <div className="mt-1 space-y-2 rounded border bg-gray-50 p-3 text-sm" data-testid="imported-payment-receipt">
+    <div className="mt-1 space-y-2 text-sm" data-testid="imported-payment-receipt">
       <SavedCommentField
         stored={row.receipt_comment}
         start={startComment}
@@ -187,14 +178,12 @@ export function ImportedPaymentReceipt({
           size="sm"
           disabled={busy || !method || !emailReady}
           isLoading={make.isPending}
-          onClick={() => make.mutate()}
+          onClick={() => void press()}
         >
-          {t('finance.receipt_box.make_confirm')}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setOpen(false)}>
-          {t('finance.receipt_box.cancel')}
+          {t('finance.receipt_box.make')}
         </Button>
       </div>
+      <p className="text-xs text-gray-600">{t('finance.receipt_box.make_sends_nothing')}</p>
       {refusal && <p className="text-xs text-destructive" role="alert">{refusal}</p>}
     </div>
   );

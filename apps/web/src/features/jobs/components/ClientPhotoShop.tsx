@@ -152,7 +152,7 @@ function ShopBody({
     c === 'card'
       ? t('pages.client_portal.photo_shop.pay_card')
       : c === 'direct'
-        ? payWaysLabel(t, payDirectWays(data.shop).map((w) => w.method))
+        ? payWaysLabel(t, payDirectWays(data.shop).map((w) => w.method), payDirectWays(data.shop))
         : t('pages.client_portal.photo_shop.pay_cash');
   const orderedCashMessage = t(
     hasDirect ? 'pages.client_portal.photo_shop.ordered_direct' : 'pages.client_portal.photo_shop.ordered_cash',

@@ -6,6 +6,7 @@ import {
   AUTO_EMAIL_MAX_DAYS,
   AUTO_EMAIL_SLOTS,
   autoEmailEventsFor,
+  autoEmailGiftAllowed,
   autoEmailSlotMax,
   autoEmailStartersFor,
   autoEmailWordsReady,
@@ -25,12 +26,18 @@ import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/form';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { GiftSection } from './GiftSection';
+import { giftFormOf, giftFromForm, type GiftForm, type GiftProblem } from './giftForm';
 import { translateWords } from '@/features/email-texts/emailTextService';
 import {
+  BIRTHDAY_EVERY_STUDIO_RELEASE,
+  EMAIL_GIFTS_RELEASE,
   eventKey,
   offeringsForEvent,
   sendAutoEmailTest,
   useAutoEmailMutations,
+  useHasBirthdays,
   useOfferingChoices,
   type AutoEmailDraft,
 } from './autoEmailService';
@@ -79,11 +86,14 @@ export function AutoEmailDialog({
   rule,
   studio,
   modes,
+  readyMade = null,
 }: {
   open: boolean;
   onClose: () => void;
   /** Editing this one; null to add. */
   rule: AutoEmailRule | null;
+  /** Editing a ready-made email the studio hasn't saved yet: saved switched off, with its starter. */
+  readyMade?: AutoEmailStarter | null;
   studio: string;
   modes: AutoEmailModes;
 }) {
@@ -91,15 +101,31 @@ export function AutoEmailDialog({
   const id = useId();
   const lang: Language = languageOf(i18n.language);
   const other: Language = otherLanguage(lang);
-  const starters = useMemo(() => autoEmailStartersFor(studio, modes), [studio, modes]);
-  const events = useMemo(() => autoEmailEventsFor(modes), [modes]);
+  // Birthday emails for studios without classes come with the birthday_every_studio release.
+  const birthdayShown = useIsReleased()(BIRTHDAY_EVERY_STUDIO_RELEASE) || modes.classes;
+  const giftsShown = useIsReleased()(EMAIL_GIFTS_RELEASE);
+  const starters = useMemo(
+    () => autoEmailStartersFor(studio, modes).filter((s) => birthdayShown || s.event !== 'birthday'),
+    [studio, modes, birthdayShown],
+  );
+  const events = useMemo(
+    () => autoEmailEventsFor(modes).filter((e) => birthdayShown || e !== 'birthday'),
+    [modes, birthdayShown],
+  );
   const offerings = useOfferingChoices();
   const { save } = useAutoEmailMutations();
 
-  const [starterId, setStarterId] = useState<string | null>(rule ? null : (starters[0]?.id ?? null));
+  const editing = rule !== null || readyMade !== null;
+  const [starterId, setStarterId] = useState<string | null>(editing ? null : (starters[0]?.id ?? null));
   const [draft, setDraft] = useState<AutoEmailDraft>(() =>
-    rule ? draftFromRule(rule) : draftFromStarter(starters[0], t(`auto_emails.starter.${starters[0].id}`)),
+    rule
+      ? draftFromRule(rule)
+      : readyMade
+        ? draftFromStarter(readyMade, t(`auto_emails.starter.${readyMade.id}`))
+        : draftFromStarter(starters[0], t(`auto_emails.starter.${starters[0].id}`)),
   );
+  const [giftForm, setGiftForm] = useState<GiftForm>(() => giftFormOf(rule?.gift ?? null));
+  const [giftProblem, setGiftProblem] = useState<GiftProblem | null>(null);
   const [stale, setStale] = useState<PerSlot<boolean>>(falses);
   const [ownOther, setOwnOther] = useState<PerSlot<boolean>>(falses);
   const [changingOther, setChangingOther] = useState<PerSlot<boolean>>(falses);
@@ -113,9 +139,10 @@ export function AutoEmailDialog({
   const { words, ...choices } = draft;
   const boxOf = (slot: AutoEmailSlot) => ({ ...words[slot], stale: stale[slot], own: ownOther[slot] });
   const kept = useKeptTyping({
-    key: open ? `auto-email:${rule?.id ?? 'new'}` : null,
-    values: { starterId, ...choices, subject: boxOf('subject'), message: boxOf('message'), signoff: boxOf('signoff') },
-    restore: ({ starterId: starter, subject, message, signoff, ...typed }) => {
+    key: open ? `auto-email:${rule?.id ?? (readyMade ? `ready-${readyMade.id}` : 'new')}` : null,
+    values: { starterId, giftForm, ...choices, subject: boxOf('subject'), message: boxOf('message'), signoff: boxOf('signoff') },
+    restore: ({ starterId: starter, giftForm: keptGift, subject, message, signoff, ...typed }) => {
+      setGiftForm(keptGift);
       const wordsOf = ({ en, he }: typeof subject) => ({ en, he });
       setStarterId(starter);
       setStale({ subject: subject.stale, message: message.stale, signoff: signoff.stale });
@@ -196,7 +223,19 @@ export function AutoEmailDialog({
       setStatus({ tone: 'error', text: t('auto_emails.words_needed') });
       return;
     }
-    const result = await sendAutoEmailTest({ words, kind: draft.kind, offering_id: draft.offering_id });
+    const giftResult = giftAllowed ? giftFromForm(giftForm) : { gift: null };
+    if ('problem' in giftResult) {
+      setTesting(false);
+      setGiftProblem(giftResult.problem);
+      return;
+    }
+    const result = await sendAutoEmailTest({
+      words,
+      kind: draft.kind,
+      offering_id: draft.offering_id,
+      gift: giftResult.gift,
+      event: draft.event,
+    });
     setTesting(false);
     setStatus(
       result.ok
@@ -214,9 +253,20 @@ export function AutoEmailDialog({
       setStatus({ tone: 'error', text: t('auto_emails.words_needed') });
       return;
     }
+    const giftResult = giftAllowed ? giftFromForm(giftForm) : { gift: null };
+    if ('problem' in giftResult) {
+      setSaving(false);
+      setGiftProblem(giftResult.problem);
+      return;
+    }
+    const gift = giftResult.gift;
     const name = draft.name.trim() || words.subject[lang] || words.subject[other];
     try {
-      await save.mutateAsync({ id: rule?.id ?? null, draft: { ...draft, name, words } });
+      await save.mutateAsync(
+        readyMade && !rule
+          ? { id: null, draft: { ...draft, name, words, gift }, starter: readyMade.id, enabled: false }
+          : { id: rule?.id ?? null, draft: { ...draft, name, words, gift } },
+      );
       setSaving(false);
       kept.done();
       onClose();
@@ -229,14 +279,20 @@ export function AutoEmailDialog({
   const rules = AUTO_EMAIL_EVENT_RULES[draft.event];
   const forChoices = offeringsForEvent(draft.event, offerings.data ?? [], draft.offering_id);
   const eventHint =
-    draft.event === 'birthday' ? t('auto_emails.birthday_hint') : draft.event === 'last_visit' ? t('auto_emails.last_visit_hint') : t('auto_emails.event_hint');
+    draft.event === 'birthday' ? t(modes.classes ? 'auto_emails.birthday_hint' : 'auto_emails.birthday_hint_general') : draft.event === 'last_visit' ? t('auto_emails.last_visit_hint') : t('auto_emails.event_hint');
   const busy = saving || testing;
+  // A gift goes only in news and offers (owner, 29 Dec 2026).
+  const giftAllowed = giftsShown && autoEmailGiftAllowed(draft.kind);
+  // A friendly note when no client has a birthday yet; "Got it" puts it away (never blocks Save).
+  const hasBirthdays = useHasBirthdays(open && draft.event === 'birthday');
+  const [birthdayNoteSeen, setBirthdayNoteSeen] = useState(false);
+  const showBirthdayNote = draft.event === 'birthday' && hasBirthdays.data === false && !birthdayNoteSeen;
 
   return (
-    <Modal isOpen={open} onClose={onClose} title={t(rule ? 'auto_emails.edit_title' : 'auto_emails.add_title')} size="xl">
+    <Modal isOpen={open} onClose={onClose} title={t(editing ? 'auto_emails.edit_title' : 'auto_emails.add_title')} size="xl">
       <div className="space-y-5">
         <KeptTyping kept={kept} />
-        {!rule && (
+        {!editing && (
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">{t('auto_emails.start_from')}</legend>
             <div className="flex flex-wrap gap-2">
@@ -303,6 +359,14 @@ export function AutoEmailDialog({
             </div>
           </div>
           <p className="text-xs text-muted-foreground">{eventHint}</p>
+          {showBirthdayNote && (
+            <div role="status" className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950">
+              <p className="min-w-0 flex-1">{t('auto_emails.no_birthdays')}</p>
+              <Button type="button" size="sm" variant="outline" onClick={() => setBirthdayNoteSeen(true)}>
+                {t('auto_emails.no_birthdays_ok')}
+              </Button>
+            </div>
+          )}
         </fieldset>
 
         {rules.narrows && forChoices.length > 0 && (
@@ -439,6 +503,20 @@ export function AutoEmailDialog({
           })}
         </div>
 
+        {giftAllowed && (
+          <GiftSection
+            id={id}
+            form={giftForm}
+            onChange={(f) => {
+              setGiftProblem(null);
+              setGiftForm(f);
+            }}
+            birthday={draft.event === 'birthday'}
+            problem={giftProblem}
+            disabled={busy}
+          />
+        )}
+
         <FormInput
           htmlFor={`${id}-name`}
           label={t('auto_emails.name_label')}
@@ -462,7 +540,7 @@ export function AutoEmailDialog({
             {t('auto_emails.send_test')}
           </Button>
           <Button type="button" variant="primary" onClick={() => void onSave()} isLoading={saving} disabled={busy}>
-            {t(rule ? 'auto_emails.save_changes' : 'auto_emails.save')}
+            {t(editing ? 'auto_emails.save_changes' : 'auto_emails.save')}
           </Button>
         </div>
       </div>

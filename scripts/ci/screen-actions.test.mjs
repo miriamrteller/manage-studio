@@ -60,6 +60,7 @@ test('nothing missing: nothing is written', () => assert.equal(report({}), ''));
 
 test("a client's name on the screen counts; labels, choices and products don't", () => {
   assert.ok(showsClient('const id = row.person_id; <td>{row.payer_name}</td>'));
+  assert.ok(showsClient("<span>{r.person?.name ?? ''}</span>"), 'a receipt knows whose it is');
   assert.ok(showsClient('<h1>\n {family.name ?? <i>{t("x")}</i>}</h1>; useFamily(id)'));
   assert.ok(!showsClient("person_id; <th>{t('form.person.name')}</th>"));
   assert.ok(!showsClient('student_id; <option key={s.id} value={s.id}>{s.name}</option>'));

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
 import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
 import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
+import { useOnePress } from '@/hooks/useOnePress';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -63,8 +64,6 @@ export function PaymentReceiptBox({
   const { startWith } = useReceiptCommentStart();
   const [changeOpen, setChangeOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
-  // Make receipt opens its panel; "Make the receipt" in it makes it (owner, 29 Dec 2026: two presses).
-  const [makeOpen, setMakeOpen] = useState(false);
   const settings = useReceiptSettings(on);
   const [sendTo, setSendTo] = useState<ReceiptEmails>(SEND_NOW);
   const [notice, setNotice] = useState<string | null>(null);
@@ -122,7 +121,7 @@ export function PaymentReceiptBox({
   type Press =
     | { kind: 'make' }
     | { kind: 'email'; to: ReceiptEmails }
-    | { kind: 'whatsapp'; win: Window | null }
+    | { kind: 'whatsapp'; win?: Window | null }
     | { kind: 'resolve'; found: boolean };
 
   const action = useMutation({
@@ -155,7 +154,6 @@ export function PaymentReceiptBox({
       }
       if (a.kind === 'make') {
         setNotice(t('finance.receipt_box.made_not_sent'));
-        setMakeOpen(false);
         onMade?.();
       }
       if (a.kind === 'whatsapp' && r?.token) {
@@ -178,6 +176,8 @@ export function PaymentReceiptBox({
       await refresh();
     },
   });
+
+  const press = useOnePress((a: Press) => action.mutateAsync(a.kind === 'whatsapp' ? { ...a, win: window.open('', '_blank') } : a));
 
   if (!on || !query.data) return null;
   const payment = query.data;
@@ -233,14 +233,9 @@ export function PaymentReceiptBox({
 
   return (
     <div className="mt-1 space-y-1 text-sm" data-testid="receipt-box" data-state={box.state}>
-      {box.state === 'can_create' && !makeOpen && (
-        <Button type="button" variant="primary" size="sm" aria-expanded={false} data-tour="receipt-make" onClick={() => setMakeOpen(true)}>
-          {t('finance.receipt_box.make')}
-        </Button>
-      )}
-
-      {box.state === 'can_create' && makeOpen && (
-        <div className="w-full space-y-3 rounded border bg-gray-50 p-3" role="group" aria-label={t('finance.receipt_box.make')} data-testid="make-receipt-panel">
+      {/* One press makes it, and sends nothing (owner, 29 Dec 2026: "make doesn't need a panel, only send"). */}
+      {box.state === 'can_create' && (
+        <div className="w-full space-y-2" data-testid="make-receipt">
           <SavedCommentField
             stored={payment.document_comment}
             start={startComment(payment)}
@@ -253,23 +248,19 @@ export function PaymentReceiptBox({
             onState={setComment}
           />
           {(box.needsEmail || askEmail) && emailField}
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            data-tour="receipt-make"
+            disabled={busy || (box.needsEmail && !emailReady)}
+            isLoading={busy && action.variables?.kind === 'make'}
+            onClick={() => void press({ kind: 'make' })}
+          >
+            {t('finance.receipt_box.make')}
+          </Button>
           <p className="text-xs text-gray-600">{t('finance.receipt_box.make_sends_nothing')}</p>
           <StudioCopyLine />
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              disabled={busy || (box.needsEmail && !emailReady)}
-              isLoading={busy && action.variables?.kind === 'make'}
-              onClick={() => action.mutate({ kind: 'make' })}
-            >
-              {t('finance.receipt_box.make_confirm')}
-            </Button>
-            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setMakeOpen(false)}>
-              {t('finance.receipt_box.cancel')}
-            </Button>
-          </div>
         </div>
       )}
 
@@ -283,10 +274,10 @@ export function PaymentReceiptBox({
         <>
           <p>{t('finance.receipt_box.unsure', { provider })}</p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => action.mutate({ kind: 'resolve', found: true })}>
+            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void press({ kind: 'resolve', found: true })}>
               {t('finance.receipt_box.unsure_found', { provider })}
             </Button>
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => action.mutate({ kind: 'resolve', found: false })}>
+            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void press({ kind: 'resolve', found: false })}>
               {t('finance.receipt_box.unsure_not_found')}
             </Button>
           </div>
@@ -367,7 +358,7 @@ export function PaymentReceiptBox({
                   size="sm"
                   disabled={busy || (!goesToClient && !sendTo.me) || (goesToClient && !emailReady)}
                   isLoading={busy && action.variables?.kind === 'email'}
-                  onClick={() => action.mutate({ kind: 'email', to: { client: goesToClient, me: sendTo.me } })}
+                  onClick={() => void press({ kind: 'email', to: { client: goesToClient, me: sendTo.me } })}
                 >
                   {t('finance.receipt_emails.send')}
                 </Button>
@@ -378,7 +369,7 @@ export function PaymentReceiptBox({
                     size="sm"
                     disabled={busy}
                     isLoading={busy && action.variables?.kind === 'whatsapp'}
-                    onClick={() => action.mutate({ kind: 'whatsapp', win: window.open('', '_blank') })}
+                    onClick={() => void press({ kind: 'whatsapp' })}
                   >
                     {t('finance.receipt_box.by_whatsapp')}
                   </Button>

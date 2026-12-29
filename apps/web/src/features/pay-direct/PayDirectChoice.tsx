@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { PROOF_METHODS, type PayDirectMethod } from '@shared/paymentMethods';
+import { methodAsksForProof, type PayDirectMethod } from '@shared/paymentMethods';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { PayDirectError, PayDirectService, type PayDirectTarget } from './payDirectService';
@@ -43,7 +43,7 @@ export function PayDirectChoice({
   const way: PayDirectMethod | null =
     chosen && ways.includes(chosen) ? chosen : saved && ways.includes(saved) ? saved : ways[0] ?? null;
   const details = allWays.find((w) => w.method === way)?.details ?? null;
-  const needsProof = way !== null && PROOF_METHODS.includes(way);
+  const needsProof = methodAsksForProof(way, allWays);
 
   const confirm = useMutation({
     mutationFn: (method: PayDirectMethod) => PayDirectService.choose(target, method),
@@ -70,7 +70,7 @@ export function PayDirectChoice({
   if (doneState) {
     return (
       <div className="space-y-2">
-        <PaidDirectDone state={doneState} way={way} price={money} isOrder={false} next={t('pay_direct.next')}>
+        <PaidDirectDone state={doneState} way={way} ways={allWays} price={money} isOrder={false} next={t('pay_direct.next')}>
           {doneState === 'sent' ? (
             <label htmlFor={fileId} className="cursor-pointer text-center text-sm text-gray-600 underline">
               {t('pay_direct.proof_replace')}
@@ -114,13 +114,13 @@ export function PayDirectChoice({
             {ways.map((w) => (
               <label key={w} className="flex items-center gap-2">
                 <input type="radio" name={wayId} value={w} checked={way === w} onChange={() => setChosen(w)} />
-                {payWaysLabel(t, [w])}
+                {payWaysLabel(t, [w], allWays)}
               </label>
             ))}
           </div>
         </fieldset>
       ) : (
-        <p className="text-sm font-medium">{payWaysLabel(t, [way])}</p>
+        <p className="text-sm font-medium">{payWaysLabel(t, [way], allWays)}</p>
       )}
 
       <div className="space-y-1 rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-800">
@@ -164,7 +164,7 @@ export function PayDirectChoice({
         </div>
       ) : saved === way ? (
         <p role="status" className="text-sm text-green-800">
-          {t('pay_direct.confirmed', { how: payWaysLabel(t, [way]) })}
+          {t('pay_direct.confirmed', { how: payWaysLabel(t, [way], allWays) })}
         </p>
       ) : (
         <Button variant="primary" isLoading={confirm.isPending} onClick={() => { setReopened(false); confirm.mutate(way); }}>

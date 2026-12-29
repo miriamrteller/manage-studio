@@ -65,7 +65,7 @@ import { decodeProof, detectProofImageType, PROOF_BUCKET, PROOF_EXTENSION } from
 import { studioPayDirect } from "../_shared/photo-shop/pay-direct.ts";
 import { photoOrderByToken } from "../_shared/photo-shop/order-by-token.ts";
 import { photoShopTakesCards } from "../_shared/payments/card-offered.ts";
-import { asksForProof, isPayDirectMethod, PROOF_METHODS } from "../_shared/email-dist/paymentMethods.js";
+import { asksForProof, isOwnWayMethod, isPayDirectMethod, methodAsksForProof } from "../_shared/email-dist/paymentMethods.js";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 import { copy } from "../_shared/email-dist/i18n/copy.js";
 
@@ -121,18 +121,21 @@ async function saveMethod(service: Service, ctx: OrderCtx, method: unknown): Pro
   if (!isPayDirectMethod(method)) return jsonResponse({ error: "bad_request" }, 400);
   const { data: target } = await service
     .from("job_photo_orders")
-    .select("id, status, pay_by_cash")
+    .select("id, tenant_id, status, pay_by_cash")
     .eq("id", orderId)
     .eq("engagement_id", engagementId)
     .eq("person_id", personId)
     .maybeSingle();
   if (!target || target.pay_by_cash !== true) return jsonResponse({ error: "not_found" }, 404);
   if (target.status !== "awaiting_payment") return jsonResponse({ error: "already_paid" }, 409);
+  // An own way must still be on offer; its tick decides the screenshot.
+  const pay = await studioPayDirect(service, target.tenant_id as string);
+  if (isOwnWayMethod(method) && !pay?.ways.some((w) => w.method === method)) return jsonResponse({ error: "bad_request" }, 400);
   // Bit / bank transfer ask for the screenshot (also on an order sent in before the studio had
   // them); cash / cheque stop the reminders.
   const { error: saveError } = await service
     .from("job_photo_orders")
-    .update({ pay_method: method, proof_requested: PROOF_METHODS.includes(method) })
+    .update({ pay_method: method, proof_requested: methodAsksForProof(method, pay?.ways) })
     .eq("id", orderId);
   if (saveError) return jsonResponse({ error: "server_error" }, 500);
   return jsonResponse({ ok: true });
@@ -187,7 +190,8 @@ async function saveProof(service: Service, ctx: OrderCtx, body: Record<string, u
     return jsonResponse({ error: "server_error" }, 500);
   }
   const sentAt = new Date().toISOString();
-  const method = isPayDirectMethod(body?.method) && PROOF_METHODS.includes(body.method) ? body.method : null;
+  const pay = isOwnWayMethod(body?.method) ? await studioPayDirect(service, tenantId) : null;
+  const method = isPayDirectMethod(body?.method) && methodAsksForProof(body.method, pay?.ways) ? body.method : null;
   const { error: saveError } = await service
     .from("job_photo_orders")
     .update({ proof_path: path, proof_sent_at: sentAt, proof_requested: true, ...(method ? { pay_method: method } : {}) })

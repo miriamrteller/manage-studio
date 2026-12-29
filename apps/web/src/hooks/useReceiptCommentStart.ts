@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { paymentCommentFacts, receiptComment, receiptCommentFor, type PaymentForComment } from '@shared/receiptComment';
-import { languageOf } from '@shared/i18n/languages';
+import { receiptLanguage } from '@shared/receiptLanguage';
 import { useReceiptSettings } from '@/features/receipts/receiptSettings';
 import { useTenant } from './useTenant';
 
@@ -16,7 +16,7 @@ export function useReceiptCommentStart(): {
   const tenant = useTenant();
   const settings = useReceiptSettings();
   const parts = settings.data?.commentParts;
-  const language = languageOf(tenant?.language_default, 'he');
+  const language = receiptLanguage(tenant);
   return useMemo(
     () => ({
       startWith: (payment) => receiptComment(paymentCommentFacts(payment, language), parts, language),

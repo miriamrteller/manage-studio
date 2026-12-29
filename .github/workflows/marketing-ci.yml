@@ -17,6 +17,9 @@ on:
       # What opens the "Try it" example studios (job example-studios).
       - "apps/web/src/demo/**"
       - "apps/web/scripts/startupPreload.ts"
+      - "apps/web/src/lib/staleBuildReload.ts"
+      - "apps/web/src/lib/lazyPage.ts"
+      - "apps/web/src/i18n/i18n.ts"
       - "apps/web/vite.config.ts"
       - "apps/web/playwright.example-studios.config.ts"
       - "apps/web/e2e/example-studios/**"

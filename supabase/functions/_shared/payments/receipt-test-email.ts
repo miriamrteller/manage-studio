@@ -4,6 +4,7 @@ import { formatCurrency } from "../email-dist/format.js";
 import { currencyOf } from "../email-dist/currency.js";
 import { copyIn } from "../email-dist/i18n/copy.js";
 import { languageOf } from "../email-dist/i18n/languages.js";
+import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../email-dist/receiptLanguage.js";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../notification-from.ts";
 import { DOCUMENT_SETTING_COLUMNS, paymentDocumentWord } from "./document-word.ts";
 import { renderClientDocumentEmail } from "./send-payment-document-client-email.ts";
@@ -44,7 +45,7 @@ export async function sendReceiptTestEmail(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`name, language_default, currency, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
+    .select(`name, language_default, ${RECEIPT_LANGUAGE_COLUMNS}, currency, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", params.tenantId)
     .maybeSingle();
   let sender;
@@ -53,8 +54,9 @@ export async function sendReceiptTestEmail(
   } catch {
     return { ok: false, reason: "sender_not_configured" };
   }
-  const language = languageOf(tenant?.language_default as string | null, "he");
-  const t = copyIn(language);
+  const language = receiptLanguage(tenant as { country?: string | null } | null);
+  // "This is a test" is for the studio, in its own language.
+  const t = copyIn(languageOf(tenant?.language_default as string | null, "he"));
   const studioName = ((tenant?.name as string | null) ?? "").trim();
 
   // Read only: the newest receipt made for a payment (never a refund's).

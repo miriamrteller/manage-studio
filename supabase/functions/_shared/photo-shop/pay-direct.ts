@@ -10,12 +10,15 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import {
+  isOwnWayMethod,
+  ownWayName,
   PAY_WAYS_COLUMNS,
   payDirectFromSettings,
   payPalMeText,
   type PayDirect,
   type PayDirectMethod,
   type PayDirectSettingsRow,
+  type PayDirectWay,
 } from "../email-dist/paymentMethods.js";
 import type { Language } from "../email-dist/i18n/languages.js";
 import { copy } from "../email-dist/i18n/copy.js";
@@ -36,9 +39,22 @@ export async function studioPayDirect(service: SupabaseClient, tenantId: string)
   return payDirectFromSettings(data as PayDirectSettingsRow | null);
 }
 
+/** Pure: "by Bit" for one way; a studio's own way by its name ("by Zelle"), "another way" once it is gone. */
+export function payDirectBy(language: Language, method: PayDirectMethod, ways?: readonly PayDirectWay[] | null): string {
+  if (isOwnWayMethod(method)) {
+    const name = ownWayName(method, ways);
+    return name ? copy(language, "pay_direct.by_own", { name }) : copy(language, "pay_direct.by_own_gone");
+  }
+  return copy(language, `pay_direct.by_${method}`);
+}
+
 /** Pure: "by Bit, by bank transfer or in cash" (pay_direct.by_* in the translation files). */
-export function payDirectHow(language: Language, methods: readonly PayDirectMethod[]): string {
-  const parts = methods.map((m) => copy(language, `pay_direct.by_${m}`));
+export function payDirectHow(
+  language: Language,
+  methods: readonly PayDirectMethod[],
+  ways?: readonly PayDirectWay[] | null,
+): string {
+  const parts = methods.map((m) => payDirectBy(language, m, ways));
   if (parts.length <= 1) return parts[0] ?? "";
   return copy(language, "pay_direct.or_join", { rest: parts.slice(0, -1).join(", "), last: parts[parts.length - 1] });
 }
@@ -48,7 +64,9 @@ export function payDirectWaysText(language: Language, pay: PayDirect | null): st
   if (!pay) return "";
   return pay.ways
     .map((w) => {
-      const way = copy(language, `pay_direct.way_${w.method}`);
+      const way = isOwnWayMethod(w.method)
+        ? copy(language, "pay_direct.way_own", { name: w.name ?? "" })
+        : copy(language, `pay_direct.way_${w.method}`);
       if (!w.details) return `• ${way}`;
       if (w.method === "bit") return `• ${copy(language, "pay_direct.way_bit_to", { way, details: w.details })}`;
       if (w.method === "paypal") return `• ${way}: ${payPalMeText(w.details)}`;

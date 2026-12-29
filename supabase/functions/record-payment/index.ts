@@ -4,6 +4,7 @@ import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/su
 import { resolveOfferingPrice } from "../_shared/email-dist/pricing.js";
 import { dueMonth, enrolmentFirstPayment, firstPaymentPeriod } from "../_shared/email-dist/classCharge.js";
 import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../_shared/email-dist/paymentMethods.js";
+import { OWN_WAY_ID, recordedMethodName } from "../_shared/payments/own-way-name.ts";
 import { finalisePayment } from "../_shared/payments/finalise-payment.ts";
 import { recordManualRenewal } from "../_shared/payments/record-manual-renewal.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
@@ -25,6 +26,8 @@ const RecordPaymentBodySchema = z.object({
   note: z.string().max(500).optional(),
   /** PayPal only: the reference the studio typed (optional; kept on the payment). */
   reference: z.string().max(200).optional(),
+  /** 'other' only: which of the studio's own ways it was paid by (its id; the name is read from the studio's ways). */
+  own_way: z.string().regex(OWN_WAY_ID).optional(),
   /** Email the payer a "not a tax document" confirmation (invoicing "none" only). Default on. */
   send_confirmation: z.boolean().optional(),
   ...RECEIPT_EMAILS_SHAPE,
@@ -98,6 +101,10 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
   if (earlier) return jsonResponse({ ok: true, paymentId: earlier, alreadyRecorded: true });
   const sameAsEarlier = async () =>
     jsonResponse({ ok: true, paymentId: await alreadyRecorded(service, tenantId, requestKey), alreadyRecorded: true });
+  // One of the studio's own ways (Zelle …): its name, read from the studio's ways.
+  const asked = linked.success ? linked.data : standalone?.success ? standalone.data : null;
+  const methodName = asked ? await recordedMethodName(service, tenantId, asked.method, asked.own_way) : null;
+  if (methodName === undefined) return jsonResponse({ error: "Unknown payment way" }, 400);
 
   if (!linked.success) {
     const input = standalone?.success ? standalone.data : null;
@@ -107,6 +114,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       actorUserId: auth.user.id,
       body: input,
       paidAt: paid.paidAt,
+      methodName,
     });
     if (!result.ok) return result.clash ? await sameAsEarlier() : jsonResponse({ error: result.error }, result.status);
     // Offline money still gets its receipt from the studio's invoicing service, where it can.
@@ -164,6 +172,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
           provider_payment_ref: `manual_part_${engagement.id}_${body.period}_${Date.now()}`,
           payment_method: body.method,
           payer_reference: payerReferenceFor(body.method, body.reference),
+          payment_method_name: methodName,
           pretax_amount_minor: 0,
           vat_rate: 0,
           vat_amount_minor: 0,
@@ -217,6 +226,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       },
       method: body.method,
       reference: body.reference,
+      methodName,
       amountMinor: body.amount_minor,
       note: body.note,
       paidAt: paid.paidAt,
@@ -319,6 +329,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       provider_payment_ref: manualRef,
       payment_method: body.method,
       payer_reference: payerReferenceFor(body.method, body.reference),
+      payment_method_name: methodName,
       pretax_amount_minor: 0,
       vat_rate: 0,
       vat_amount_minor: 0,

@@ -4,9 +4,10 @@ import { takbullApiForPlatform } from "./index.ts";
 import type { TakbullIpn } from "./ipn.ts";
 import { processCardCheckIpn, type RefundAlert } from "./platform-card-check.ts";
 import { recordHqPayment } from "./platform-hq-ledger.ts";
-import { planAfterCharge, PLATFORM_ORDER_PREFIX, settleSavedPlanCharge } from "./platform-billing-settle.ts";
+import { PLAN_AFTER_CHARGE_COLUMNS, planAfterCharge, PLATFORM_ORDER_PREFIX, settleSavedPlanCharge } from "./platform-billing-settle.ts";
 import { takbullOrderIsOurs, takbullOutcome } from "./process-ipn.ts";
-import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
+import type { Language } from "../../email-dist/i18n/languages.js";
+import { OPALSWIFT_RECEIPT_LANGUAGE } from "../../email-dist/receiptLanguage.js";
 import { copy } from "../../email-dist/i18n/copy.js";
 import {
   firstPaymentAgorot,
@@ -27,6 +28,7 @@ import {
   type HelpPart,
   type PlanInterval,
   type PrivateOffer,
+  founderShownStep,
 } from "../../email-dist/platformPlan.js";
 import { studioDate } from "../../email-dist/studioTime.js";
 import { minorToMajor } from "../../email-dist/money.js";
@@ -75,7 +77,7 @@ export function planLine(language: Language, interval?: PlanInterval): string {
   return copy(language, interval === "year" ? "platform.plan_line_year" : interval === "month" ? "platform.plan_line_month" : "platform.plan_line");
 }
 
-/** The receipt line for one help part, in the studio's language. */
+/** The receipt line for one help part, in the receipt's language. */
 export function helpPartLine(part: HelpPart, language: Language): string {
   return copy(language, `platform.help_part_${part}`);
 }
@@ -157,11 +159,11 @@ export type StartCardResult =
   | { ok: true; url: string; paymentId: string; amountAgorot: number }
   | { ok: false; code: "already_paid" | "not_set_up" | "takbull_error"; message?: string };
 
-/** The studio's name, email and business number for OpalSwift's receipt (from its legal details). */
+/** The studio's name, email and business number for OpalSwift's receipt (from its legal details), and that receipt's language. */
 export async function loadStudioPayer(service: SupabaseClient, tenantId: string): Promise<{ payer: StudioPayer; language: Language }> {
   const { data } = await service
     .from("tenants")
-    .select("name, contact_email, legal_profile, language_default")
+    .select("name, contact_email, legal_profile")
     .eq("id", tenantId)
     .single();
   const profile = (data?.legal_profile ?? {}) as Record<string, unknown>;
@@ -172,7 +174,7 @@ export async function loadStudioPayer(service: SupabaseClient, tenantId: string)
       email: text(profile.email) ?? text(data?.contact_email),
       businessNumber: text(profile.business_number),
     },
-    language: languageOf(data?.language_default, "he"),
+    language: OPALSWIFT_RECEIPT_LANGUAGE,
   };
 }
 
@@ -373,12 +375,13 @@ interface PlatformPaymentRow {
   document_url?: string | null;
   error_code?: string | null;
   joining_price_agorot?: number | null;
+  private_offer?: boolean | null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function loadPlatformPayment(service: SupabaseClient, ipn: TakbullIpn): Promise<PlatformPaymentRow | null> {
-  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref, takbull_transaction_id, document_url, error_code, joining_price_agorot";
+  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref, takbull_transaction_id, document_url, error_code, joining_price_agorot, private_offer";
   const ref = ipn.orderReference?.startsWith(PLATFORM_ORDER_PREFIX) ? ipn.orderReference.slice(PLATFORM_ORDER_PREFIX.length) : null;
   if (ref && UUID.test(ref)) {
     const { data } = await service.from("platform_payments").select(cols).eq("id", ref).maybeSingle();
@@ -483,12 +486,27 @@ export async function processPlatformBillingIpn(
   // joiningPriceEndsOn (3 months monthly, 12 months for a first year at once), or ends an earlier
   // one (the offer of the day the studio came back).
   const joiningAgorot = Number(row.joining_price_agorot) > 0 ? Number(row.joining_price_agorot) : null;
+  const firstDay = row.period_start ?? row.period_month;
+  // A monthly founder price ends with the owner's choice of the next price (platform-founder-price.ts),
+  // never dearer than the step the founder was shown before paying, kept here.
+  const founder = row.private_offer === true && (row.billing_interval ?? "month") === "month";
+  let shown: { shown_step_agorot: number | null; shown_step_months: number | null } = { shown_step_agorot: null, shown_step_months: null };
+  if (founder) {
+    const { data: claim, error: claimError } = await service
+      .from("platform_private_claims").select("code:platform_private_codes(step_agorot, step_months)").eq("tenant_id", row.tenant_id).maybeSingle();
+    if (claimError) throw claimError;
+    const code = (claim as { code: { step_agorot: number | null; step_months: number | null } | null } | null)?.code ?? null;
+    const step = founderShownStep(code);
+    shown = { shown_step_agorot: step.agorot, shown_step_months: step.months };
+  }
   const joining = joiningAgorot
     ? {
       monthly_amount_agorot: joiningAgorot,
-      joining_price_until: joiningPriceEndsOn(row.period_start ?? row.period_month, row.billing_interval ?? "month"),
+      joining_price_until: joiningPriceEndsOn(firstDay, row.billing_interval ?? "month"),
+      founder_price_ask: founder,
+      ...shown,
     }
-    : { monthly_amount_agorot: null, joining_price_until: null };
+    : { monthly_amount_agorot: null, joining_price_until: null, founder_price_ask: false };
   let update = service.from("studio_subscriptions").update({ ...joining, updated_at: nowIso }).eq("tenant_id", row.tenant_id);
   if (!joiningAgorot) update = update.not("joining_price_until", "is", null);
   const { error: joiningError } = await update;
@@ -611,7 +629,7 @@ async function processSavedChargeIpn(
   const periodStart = row.period_start ?? row.period_month;
   const { data: sub } = await service
     .from("studio_subscriptions")
-    .select("billing_interval, pending_interval, monthly_amount_agorot, joining_price_until")
+    .select(PLAN_AFTER_CHARGE_COLUMNS)
     .eq("tenant_id", row.tenant_id)
     .maybeSingle();
   const settled = await settleSavedPlanCharge(service, {

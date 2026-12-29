@@ -76,7 +76,7 @@ export function PaymentsLogTable({ rows, onRowClick }: PaymentsLogTableProps) {
                 </td>
                 <td className="px-3 py-2">
                   {row.payment_method
-                    ? t(`finance.payment_method.${row.payment_method}`, { defaultValue: row.payment_method })
+                    ? row.payment_method_name ?? t(`finance.payment_method.${row.payment_method}`, { defaultValue: row.payment_method })
                     : '—'}
                 </td>
                 <td className="px-3 py-2">

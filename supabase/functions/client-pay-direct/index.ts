@@ -9,7 +9,13 @@ import { TENANT_SENDER_COLUMNS } from "../_shared/notification-from.ts";
 import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { decodeProof, detectProofImageType, PROOF_EXTENSION } from "../_shared/photo-shop/payment-proof.ts";
 import { payDirectHow, studioPayDirect } from "../_shared/photo-shop/pay-direct.ts";
-import { isPayDirectMethod, type PayDirectMethod, PROOF_METHODS } from "../_shared/email-dist/paymentMethods.js";
+import {
+  isOwnWayMethod,
+  isPayDirectMethod,
+  methodAsksForProof,
+  type PayDirect,
+  type PayDirectMethod,
+} from "../_shared/email-dist/paymentMethods.js";
 import { buildStudioPaymentProofEmail } from "../_shared/pay-direct/email-copy.ts";
 import { enrolThanksSent, thankClientForEnrolment, thankClientForProof } from "../_shared/client-thanks/send.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
@@ -161,7 +167,14 @@ async function saveRow(service: SupabaseClient, s: Subject, values: Record<strin
   return { id: (data?.id as string | undefined) ?? "", previous: null, error };
 }
 
-async function notifyStudio(service: SupabaseClient, s: Subject, proofId: string, sentAt: string, method: PayDirectMethod | null) {
+async function notifyStudio(
+  service: SupabaseClient,
+  s: Subject,
+  proofId: string,
+  sentAt: string,
+  method: PayDirectMethod | null,
+  pay: PayDirect | null,
+) {
   const key = `payment_proof:${proofId}:${sentAt}`;
   if (await announcementAlreadySent(service, s.tenantId, key)) return;
   const { data: tenantRow } = await service
@@ -182,7 +195,7 @@ async function notifyStudio(service: SupabaseClient, s: Subject, proofId: string
     clientName: (person?.name as string | undefined) ?? "—",
     what: s.what || "—",
     totalFormatted: formatCurrency(s.amountMinor, s.currency, language),
-    payHow: method ? payDirectHow(language, [method]) : "",
+    payHow: method ? payDirectHow(language, [method], pay?.ways) : "",
     proofsUrl: `${tenantBaseUrl(tenant as unknown as { subdomain: string; custom_domain?: string | null })}/admin/finance/payments`,
   });
   await sendLoggedAnnouncement(service, {
@@ -547,7 +560,7 @@ Deno.serve(withMonitoring("client-pay-direct", async (req) => {
       const [pay, row] = await Promise.all([studioPayDirect(service, subject.tenantId), loadRow(service, subject)]);
       // Bit / bank transfer on offer: a screenshot is asked for, and reminders follow at
       // 1, 3 and 7 days from now (owner, 23 Nov 2026). Not again once cash / cheque was picked.
-      const asks = (pay?.ways ?? []).some((w) => PROOF_METHODS.includes(w.method));
+      const asks = (pay?.ways ?? []).some((w) => methodAsksForProof(w.method, pay?.ways));
       if (subject.payable && asks && !row) {
         await saveRow(service, subject, { proof_requested: true }).catch(() => undefined);
       }
@@ -583,12 +596,17 @@ Deno.serve(withMonitoring("client-pay-direct", async (req) => {
       return jsonResponse({ error: "already_paid" }, 409);
     }
 
+    // The studio's ways now: an own way must still be on offer, and its tick decides the screenshot.
+    const pay = await studioPayDirect(service, subject.tenantId);
+    const offered = (m: unknown): m is PayDirectMethod =>
+      isPayDirectMethod(m) && (!isOwnWayMethod(m) || Boolean(pay?.ways.some((w) => w.method === m)));
+
     if (action === "method") {
-      if (!isPayDirectMethod(body.method)) return jsonResponse({ error: "bad_request" }, 400);
+      if (!offered(body.method)) return jsonResponse({ error: "bad_request" }, 400);
       // Bit / bank transfer keep asking for the screenshot; cash / cheque stop the reminders.
       const saved = await saveRow(service, subject, {
         pay_method: body.method,
-        proof_requested: PROOF_METHODS.includes(body.method),
+        proof_requested: methodAsksForProof(body.method, pay?.ways),
       });
       if (saved.error) return jsonResponse({ error: "server_error" }, 500);
       await keepShopOrder(service, subject);
@@ -616,7 +634,7 @@ Deno.serve(withMonitoring("client-pay-direct", async (req) => {
       await logProof("proof_not_image", "file_read");
       return jsonResponse({ error: "proof_not_image" }, 422);
     }
-    const method = isPayDirectMethod(body.method) && PROOF_METHODS.includes(body.method) ? body.method : null;
+    const method = offered(body.method) && methodAsksForProof(body.method, pay?.ways) ? body.method : null;
     const folder = Object.values(subject.key)[0];
     const path = `${subject.tenantId}/${folder}/${crypto.randomUUID()}.${PROOF_EXTENSION[type]}`;
     const { error: upError } = await service.storage.from(BUCKET).upload(path, bytes, { contentType: type, upsert: false });
@@ -642,7 +660,7 @@ Deno.serve(withMonitoring("client-pay-direct", async (req) => {
     if (old) await service.storage.from(BUCKET).remove([old]).catch(() => undefined);
     await logProof(null, "finished", { fileType: type });
     await keepShopOrder(service, subject);
-    await notifyStudio(service, subject, saved.id, sentAt, method).catch((e) =>
+    await notifyStudio(service, subject, saved.id, sentAt, method, pay).catch((e) =>
       console.error("[client-pay-direct] studio email failed", e)
     );
     await thankClient(service, subject, saved.id, sentAt, method);

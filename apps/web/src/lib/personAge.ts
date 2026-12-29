@@ -1,4 +1,4 @@
-import { formatDate, localeFor } from '@shared/format';
+import { formatCalendarDay, formatDate, localeFor } from '@shared/format';
 import type { TFunction } from 'i18next';
 import { ageAt, isAdultAge, parseLocalDate } from '@shared/age';
 
@@ -38,6 +38,12 @@ export function formatPersonDateOfBirthDisplay(
   if (isAdultAge(age)) return t('pages.students.age_adult');
   // "12 September 2020": never 12/09/2020, which reads as December in some places.
   return formatDate(parseLocalDate(dateOfBirth), localeFor(locale));
+}
+
+/** A birthday without the year: "14 March" / "14 במרץ". Null when none is saved. */
+export function formatPersonBirthday(dateOfBirth: string | null | undefined, locale?: string): string | null {
+  if (!dateOfBirth || !/^\d{4}-\d{2}-\d{2}/.test(dateOfBirth)) return null;
+  return formatCalendarDay(dateOfBirth.slice(0, 10), localeFor(locale), { month: 'long', year: undefined });
 }
 
 export function enrolmentShowingForAgeMessage(studentAge: number, t: TFunction): string {
