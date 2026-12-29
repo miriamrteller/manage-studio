@@ -76,19 +76,14 @@ export function reloadForStaleBuild(
 /**
  * Loads a file of this build. When it isn't there and the page is about to reload for it, the answer
  * is held back, so the page stays on "Loading" until then instead of showing an error.
- *
- * Once vite:preloadError was dealt with, Vite lets the import go on without a module: it answers
- * `undefined`, or fails with an error of its own where the caller reads from it. Both are held back.
  */
 export function loadOrReload<T>(load: () => Promise<T>): Promise<T> {
-  const held = (error: unknown) => new Promise<never>((_, reject) => givenUp.push(() => reject(error)));
-  return load().then(
-    (loaded) => (loaded === undefined && planned ? held(new Error('This page could not be loaded')) : loaded),
-    (error: unknown) => {
-      if (!planned && !reloadForStaleBuild(error)) throw error;
-      return held(error);
-    },
-  );
+  return load().catch((error: unknown) => {
+    // `planned` first: once vite:preloadError was dealt with, the import goes on with no module and
+    // fails with an error of its own.
+    if (!planned && !reloadForStaleBuild(error)) throw error;
+    return new Promise<never>((_, reject) => givenUp.push(() => reject(error)));
+  });
 }
 
 /** Vite fires this when a lazy page's file can't be loaded. */
