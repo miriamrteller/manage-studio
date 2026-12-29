@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { ListSearchInput } from '@/components/shared/table/ListSearchInput';
 
 interface PersonSearchProps {
   value: string;
@@ -9,59 +8,19 @@ interface PersonSearchProps {
 }
 
 /**
- * PersonSearch: Debounced search input field for people search
- * - Controlled input with local state
- * - Clear button with aria-label
- * - sr-only label for accessibility
- * - Logical CSS (ps-, pe-, ms-)
+ * The clients search: the one shared list search box, with the clients wording. The clients
+ * list waits for typing to pause itself, so every letter is passed on straight away here.
  */
-export function PersonSearch({
-  value,
-  onChange,
-  isSearching = false,
-}: PersonSearchProps) {
+export function PersonSearch({ value, onChange, isSearching = false }: PersonSearchProps) {
   const { t } = useTranslation();
-  const [localValue, setLocalValue] = useState(value);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = e.target.value;
-    setLocalValue(newValue);
-    onChange(newValue);
-  };
-
-  const handleClear = () => {
-    setLocalValue('');
-    onChange('');
-  };
-
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor="person-search" className="sr-only">
-        {t('pages.people.search_placeholder')}
-      </label>
-      <input
-        id="person-search"
-        type="text"
-        placeholder={t('pages.people.search_placeholder')}
-        value={localValue}
-        onChange={handleChange}
-        aria-busy={isSearching}
-        className="form-input flex-1"
-        aria-label={t('pages.people.search_placeholder')}
-      />
-      {localValue && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={handleClear}
-          aria-label={t('common.clear')}
-          className="text-gray-500"
-          title={t('common.clear')}
-        >
-          ✕
-        </Button>
-      )}
-    </div>
+    <ListSearchInput
+      id="person-search"
+      value={value}
+      onChange={onChange}
+      isSearching={isSearching}
+      placeholder={t('pages.people.search_placeholder')}
+      debounceMs={0}
+    />
   );
 }

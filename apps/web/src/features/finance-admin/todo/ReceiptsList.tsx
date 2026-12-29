@@ -1,5 +1,4 @@
 import { useCallback, useId, useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatCalendarDay, formatCurrency, formatDate, localeFor } from '@shared/format';
@@ -13,6 +12,7 @@ import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { Badge } from '@/components/ui/badge';
 import { ShowMore } from '@/components/ui/show-more';
+import { ListSearchInput, NoSearchMatches } from '@/components/shared/table';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { MadeNotSent } from '@/features/receipts/MadeNotSent';
@@ -209,22 +209,12 @@ export function ReceiptsList({
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative w-full max-w-sm">
-          <label htmlFor={searchId} className="sr-only">
-            {t('finance.import.receipts.search')}
-          </label>
-          <Search aria-hidden className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-gray-500" />
-          <input
-            id={searchId}
-            className="form-input w-full"
-            style={{ paddingInlineStart: '2.25rem' }}
-            dir="auto"
-            placeholder={t('finance.import.receipts.search')}
-            autoComplete="off"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+        <ListSearchInput
+          id={searchId}
+          value={search}
+          onChange={setSearch}
+          placeholder={t('finance.import.receipts.search')}
+        />
         {!importedOnly && onSource && imported.length > 0 && (
           <div className="inline-flex rounded border p-0.5 text-sm" role="group" aria-label={t('finance.receipts_tab.show')}>
             {SOURCES.map((s) => (
@@ -241,17 +231,14 @@ export function ReceiptsList({
             ))}
           </div>
         )}
-        {searching && (
-          <>
-            <span className="text-sm text-gray-600" role="status">
-              {t('finance.import.receipts.found', { shown: lists.shown, count: lists.total })}
-            </span>
-            <button type="button" className="text-sm text-primary underline" onClick={() => setSearch('')}>
-              {t('common.clear')}
-            </button>
-          </>
+        {/* The box's own ✕ clears it. */}
+        {searching && lists.shown > 0 && (
+          <span className="text-sm text-gray-600" role="status">
+            {t('finance.import.receipts.found', { shown: lists.shown, count: lists.total })}
+          </span>
         )}
       </div>
+      <NoSearchMatches query={search} found={lists.shown} onClear={() => setSearch('')} />
 
       <MadeNotSent
         items={notSent.map((line) => ({ paymentId: line.paymentId!, name: nameOf(line), facts: factsOf(line) }))}
