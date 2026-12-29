@@ -68,8 +68,9 @@ interface Props {
 
 /** The values that were given: what is left out at the end isn't passed on. */
 function given<T extends unknown[]>(...values: T): T {
-  const last = values.findLastIndex((v) => v !== undefined);
-  return values.slice(0, last + 1) as T;
+  let count = values.length;
+  while (count > 0 && values[count - 1] === undefined) count -= 1;
+  return values.slice(0, count) as T;
 }
 
 /**
