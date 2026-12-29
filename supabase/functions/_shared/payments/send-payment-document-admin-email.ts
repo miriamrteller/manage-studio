@@ -87,8 +87,8 @@ export async function sendPaymentDocumentAdminEmail(
     return { sent: false, skipped: "no_document" };
   }
 
-  // "Email to me" was unticked, or the receipt was made to send later: the studio asks for its copy
-  // itself. Never sent on its own, by the queue or by the missing-documents check.
+  // Receipts made before the studio's copy always went (29 Dec 2026) and marked as not wanting one:
+  // never sent on its own now, long after, by the missing-documents check. "Email to me" still sends it.
   if (!params.byStudio && payment.document_copy_to_studio === false) {
     return { sent: false, skipped: "studio_sends_it" };
   }
