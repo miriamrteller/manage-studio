@@ -52,6 +52,8 @@ export function ypayDocTypeFor(documentType: number | string | null | undefined)
 export const METHOD_FIELD = "methods";
 
 /** YPay "Payment Methods" table (v2.1 p.20): 1 cash, 2 bank transfer, 3 cheque, 4 credit card, 5 PayPal, 6 app. */
+/* A studio's own way (Zelle, Venmo …) is a payment application: method 6 with app_type "other",
+   one of the application types in API documentation 7.3 (p.17). */
 export const YPAY_METHOD_TYPE: Record<ManualPaymentMethod, number> = {
   cash: 1,
   bank_transfer: 2,
@@ -59,6 +61,7 @@ export const YPAY_METHOD_TYPE: Record<ManualPaymentMethod, number> = {
   bit: 6,
   // PayPal has its own method (API documentation 7.2 "Payment Method Types", p.17).
   paypal: 5,
+  other: 6,
 };
 
 export interface YpayDocumentPayloadInput {
@@ -131,6 +134,7 @@ export function buildYpayDocumentPayload(input: YpayDocumentPayloadInput): Recor
         date,
         // v2.1: app_type names the app for method 6 ("bit" / "paybox"). We record one Bit / PayBox method.
         ...(input.paymentMethod === "bit" ? { app_type: "bit" } : {}),
+        ...(input.paymentMethod === "other" ? { app_type: "other" } : {}),
         // 7.7 Method: transactionId is required for PayPal ("the reference number"). The
         // studio's PayPal reference when it gave one, else the day it was paid, so recording is
         // never blocked and no code of ours is on the document. Nothing looks a document up by it: the queue and the payment's

@@ -23,6 +23,7 @@ const NOT_NEEDED: Record<string, string> = {
   'features/enrolment/components/SignerDetailsForm.tsx': 'holds an ID number and a signature, which are never kept',
   'features/paste-message/PasteMessage.tsx': 'pasted text; the form it fills keeps the result',
   'features/people/components/PersonFormFields.tsx': 'part of PersonForm, which keeps it',
+  'features/settings/components/OwnPayWaysFields.tsx': 'part of PayWaysSetting, which keeps it',
   'features/quotes/components/QuoteLineRow.tsx': 'part of QuoteEditor, which keeps it',
   'features/quotes/components/QuoteTermsFields.tsx': 'part of QuoteEditor, which keeps it',
   'features/scheduling/components/PackageBookingFields.tsx': 'part of BookingServicesPage, which keeps it',

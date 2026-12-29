@@ -4860,6 +4860,7 @@ export type Database = {
           paid_for_period: string | null
           payer_reference: string | null
           payment_method: string | null
+          payment_method_name: string | null
           period_due_minor: number | null
           person_id: string | null
           pretax_amount_minor: number
@@ -4920,6 +4921,7 @@ export type Database = {
           paid_for_period?: string | null
           payer_reference?: string | null
           payment_method?: string | null
+          payment_method_name?: string | null
           period_due_minor?: number | null
           person_id?: string | null
           pretax_amount_minor: number
@@ -4980,6 +4982,7 @@ export type Database = {
           paid_for_period?: string | null
           payer_reference?: string | null
           payment_method?: string | null
+          payment_method_name?: string | null
           period_due_minor?: number | null
           person_id?: string | null
           pretax_amount_minor?: number
@@ -7621,11 +7624,13 @@ export type Database = {
           accepts_bit: boolean
           accepts_cash: boolean
           accepts_cheque: boolean
+          accepts_own: boolean
           accepts_paypal: boolean
           bank_details: string | null
           bit_phone: string | null
           cash_instructions: string | null
           cheque_instructions: string | null
+          own_ways: Json
           paypal_me: string | null
           tenant_id: string
           updated_at: string
@@ -7635,11 +7640,13 @@ export type Database = {
           accepts_bit?: boolean
           accepts_cash?: boolean
           accepts_cheque?: boolean
+          accepts_own?: boolean
           accepts_paypal?: boolean
           bank_details?: string | null
           bit_phone?: string | null
           cash_instructions?: string | null
           cheque_instructions?: string | null
+          own_ways?: Json
           paypal_me?: string | null
           tenant_id: string
           updated_at?: string
@@ -7649,11 +7656,13 @@ export type Database = {
           accepts_bit?: boolean
           accepts_cash?: boolean
           accepts_cheque?: boolean
+          accepts_own?: boolean
           accepts_paypal?: boolean
           bank_details?: string | null
           bit_phone?: string | null
           cash_instructions?: string | null
           cheque_instructions?: string | null
+          own_ways?: Json
           paypal_me?: string | null
           tenant_id?: string
           updated_at?: string
