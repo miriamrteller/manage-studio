@@ -2,9 +2,15 @@
  * Trial studios show as leads in HQ (25 Dec 2026): a studio starting the free trial becomes one
  * HQ lead (stage trial_booked, no follow-up date, no marketing consent), and "won" when it first
  * pays. Nothing is sent to these leads: enrol-reminder-send leaves them out (trialLeadIds).
+ * HQ's own inbox gets the usual "New lead" alert once (29 Dec 2026, "Email HQ about every new lead").
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
+
+vi.mock('../../../../supabase/functions/_shared/email-client.ts', () => ({
+  sendHtmlEmail: vi.fn(async () => ({ id: 'email-1' })),
+}));
+import { sendHtmlEmail } from '../../../../supabase/functions/_shared/email-client.ts';
 import { addTrialLead, markTrialLeadWon, trialLeadIds, trialLeadRow } from '../../../../supabase/functions/_shared/platform-hq-leads';
 import { recordHqPayment } from '../../../../supabase/functions/_shared/payments/takbull/platform-hq-ledger';
 
@@ -20,13 +26,15 @@ const lead = {
 };
 
 beforeEach(() => {
-  vi.stubGlobal('Deno', { env: { get: () => undefined } });
+  vi.stubGlobal('Deno', { env: { get: (k: string) => (k === 'PLATFORM_EMAIL_DOMAIN' ? 'example.test' : undefined) } });
+  vi.mocked(sendHtmlEmail).mockReset();
+  vi.mocked(sendHtmlEmail).mockResolvedValue({ id: 'email-1' } as never);
 });
 
 function seed() {
   const fake = makeFakeSupabase({
     tenants: [
-      { id: HQ, subdomain: 'hq', name: 'OpalSwift' },
+      { id: HQ, subdomain: 'hq', name: 'OpalSwift', language_default: 'en', contact_email: 'hq@example.test', from_email: null, from_email_verified_at: null },
       { id: STUDIO, subdomain: 'lens', name: 'Lens Studio', contact_email: 'studio@example.test' },
     ],
     leads: [],
@@ -77,5 +85,30 @@ describe('trial studios as HQ leads', () => {
     const { client, db } = seed();
     await addTrialLead(client as never, { ...lead, studioTenantId: HQ });
     expect(db.tables.leads).toEqual([]);
+  });
+
+  it('emails HQ once about a new trial studio, and never the studio itself', async () => {
+    const { client, db } = seed();
+    await addTrialLead(client as never, lead);
+    await addTrialLead(client as never, lead);
+    expect(sendHtmlEmail).toHaveBeenCalledTimes(1);
+    const mail = vi.mocked(sendHtmlEmail).mock.calls[0][0];
+    expect(mail.to).toBe('hq@example.test');
+    expect(mail.subject).toBe('New lead: Sam Example');
+    expect(mail.replyTo).toBe('owner@example.test');
+    expect(mail.html).toContain('lens.opalswift.com');
+    expect(db.tables.notification_log).toEqual([
+      expect.objectContaining({ tenant_id: HQ, recipient_email: 'hq@example.test', template_name: 'crm_new_lead' }),
+    ]);
+  });
+
+  it('a failed HQ email never stops the sign-up', async () => {
+    const { client, db } = seed();
+    vi.mocked(sendHtmlEmail).mockRejectedValueOnce(new Error('mail down'));
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(addTrialLead(client as never, lead)).resolves.toBeUndefined();
+    expect(db.tables.leads).toHaveLength(1);
+    expect(db.tables.platform_hq_leads).toHaveLength(1);
+    errors.mockRestore();
   });
 });
