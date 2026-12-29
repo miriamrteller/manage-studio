@@ -4,6 +4,7 @@ name: CI
 #
 #   checks          always: migration guard, env docs, actionlint, and which
 #                   suites this change needs (scripts/ci/classify-changes.mjs)
+#   pr-questions    the six questions in the description have an answer
 #   lint, test, build (+ wrangler dry-run), edge-functions, accessibility
 #   sql-tests, definer-drift, local-stack (database changes only)
 #   e2e-flows       app or database changes: the real app on a throwaway
@@ -44,6 +45,7 @@ concurrency:
 
 env:
   SUPABASE_TELEMETRY_DISABLED: "1"
+  CHECKS_FROM: "2026-12-29T23:30:00Z"
 
 jobs:
   checks:
@@ -54,13 +56,23 @@ jobs:
       edge: ${{ steps.plan.outputs.edge }}
       a11y: ${{ steps.plan.outputs.a11y }}
       db: ${{ steps.plan.outputs.db }}
+      warn: ${{ steps.old.outputs.warn }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
+
+      # Pull requests opened before the December 2026 checks landed only get warnings from them, so
+      # work already under way isn't stopped. Remove once none of those is open.
+      - name: Opened before the new checks?
+        id: old
+        env:
+          OPENED: ${{ github.event.pull_request.created_at }}
+        run: |
+          if [ -n "$OPENED" ] && [[ "$OPENED" < "$CHECKS_FROM" ]]; then echo "warn=--warn" >> "$GITHUB_OUTPUT"; fi
 
       - name: Which suites this change needs
         id: classify
@@ -84,7 +96,7 @@ jobs:
       - name: Marker for this tree
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: echo "${{ github.run_id }}" > tested-tree.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         with:
           name: tested-tree-${{ steps.classify.outputs.tree }}
@@ -143,6 +155,19 @@ jobs:
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then BASE=origin/main; fi
           bash scripts/ci/check-migrations.sh "$BASE"
 
+      # Safe to run while people use the app (.claude/rules/database.md). See CHECKS_FROM for --warn.
+      - name: New migrations are safe
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/migration-safety.mjs "$BASE" ${{ steps.old.outputs.warn }}
+
+      - name: New workflow steps name an exact commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/pinned-actions.mjs "$BASE" ${{ steps.old.outputs.warn }}
+
       # Every setting the code reads must be documented in .env.example (prod is
       # configured from it); no secret may sit in a VITE_ var. Same check
       # deploy-prod runs, so a gap shows up on the PR instead of on a prod deploy.
@@ -162,7 +187,9 @@ jobs:
       - name: Actions missing on a screen
         if: github.event_name == 'pull_request'
         continue-on-error: true
-        run: node scripts/ci/screen-actions.mjs "origin/${{ github.base_ref }}" --summary "$GITHUB_STEP_SUMMARY"
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/screen-actions.mjs "$BASE" --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Edge Function count (Supabase plan limit)
         run: node scripts/ci/edge-function-limit.mjs repo
@@ -175,9 +202,11 @@ jobs:
     if: needs.checks.outputs.web == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # the code checks compare with the base branch
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "pnpm"
@@ -186,15 +215,52 @@ jobs:
         run: pnpm run lint
       - name: Lead email worker points at prod
         run: node workers/lead-email-ingest/scripts/check-config.mjs
+      # CLAUDE.md, "Always". Each compares the change with the branch it goes into, so old cases
+      # don't stop anyone; only new ones do.
+      - name: Tests of the code checks
+        run: node --test scripts/ci/code/*.test.mjs
+      - name: No new ignored errors, calls without a time limit, unlimited lists, any or long files
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/code/ratchets.mjs "$BASE" ${{ needs.checks.outputs.warn }}
+      - name: Every new promise is waited for
+        if: github.event_name == 'pull_request' && !cancelled()
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/code/unwatched-promises.mjs "$BASE" ${{ needs.checks.outputs.warn }}
+      - name: No new package with a known serious weakness
+        if: github.event_name == 'pull_request' && !cancelled()
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/ci/code/new-weak-packages.mjs "$BASE" ${{ needs.checks.outputs.warn }}
+
+  # The rules no program can check: six questions in the description. On its own, so that after
+  # filling them in "Re-run failed jobs" takes seconds.
+  pr-questions:
+    needs: checks
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && (needs.checks.outputs.web == 'true' || needs.checks.outputs.db == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: Six questions answered
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/ci/pr-questions.mjs ${{ needs.checks.outputs.warn }}
 
   test:
     needs: checks
     if: needs.checks.outputs.web == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "pnpm"
@@ -223,9 +289,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "pnpm"
@@ -252,12 +318,12 @@ jobs:
     if: needs.checks.outputs.edge == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
         with:
           deno-version: v2.x
       # Downloaded npm:/https: modules. A miss only means a slower run.
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cache/deno
           key: deno-${{ runner.os }}-${{ hashFiles('supabase/functions/**/deno.json', 'supabase/functions/**/deno.lock', 'supabase/functions/**/*.ts') }}
@@ -287,9 +353,9 @@ jobs:
     if: needs.checks.outputs.a11y == 'true'
     continue-on-error: false
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "pnpm"
@@ -321,8 +387,8 @@ jobs:
       PGUSER: postgres
       PGPASSWORD: postgres
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
       - name: SQL suites (each in its own copy of a database with the full migration chain)
@@ -367,7 +433,7 @@ jobs:
       PGPORT: "54398"
       PGPASSWORD: postgres
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Drift first, then all migrations
         run: bash supabase/tests/definer-drift/run.sh
 
@@ -377,9 +443,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "pnpm"
@@ -448,7 +514,7 @@ jobs:
       # it in one go instead of guessing and pushing again.
       - name: Keep the regenerated types as a patch
         if: failure() && hashFiles('db-types.patch') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: db-types-patch
           path: db-types.patch
@@ -470,9 +536,9 @@ jobs:
     runs-on: ubuntu-24.04  # Playwright 1.59 cannot install browsers on ubuntu-latest (26.04)
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 70 || 40 }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "pnpm"
@@ -485,7 +551,7 @@ jobs:
   # need it counts as passed; a failed or cancelled job fails this.
   all-checks:
     if: always()
-    needs: [checks, lint, test, build, edge-functions, accessibility, sql-tests, definer-drift, local-stack, e2e-flows]
+    needs: [checks, lint, pr-questions, test, build, edge-functions, accessibility, sql-tests, definer-drift, local-stack, e2e-flows]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

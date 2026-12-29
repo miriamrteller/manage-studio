@@ -1,7 +1,7 @@
 # Finance Module — Overview (Stages 1–9 baseline + Grow extension G0–G7)
 
 This is the on-disk runbook for the finance module. Read this file, then the active
-`stage-gN-*.md`, then `.instructions.md` before implementing any stage.
+`stage-gN-*.md`, then `CLAUDE.md` before implementing any stage.
 
 ## Already shipped (Stages 1–9 baseline)
 
@@ -140,7 +140,7 @@ without a standalone document API, `GrowInvoicingProvider.issueDocument` throws 
 
 ## Per-session workflow
 
-1. Read `00-overview.md` + the active `stage-gN-*.md` + `.instructions.md`.
+1. Read `00-overview.md` + the active `stage-gN-*.md` + `CLAUDE.md`.
 2. Implement **only** that stage's scope.
 3. Run stage tests + `pnpm -C apps/web test` (+ Playwright if the stage specifies).
 4. Return the DoD checklist (pass/fail), files changed, commands run, blockers.
