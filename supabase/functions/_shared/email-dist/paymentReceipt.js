@@ -2,6 +2,7 @@
 import { documentWordFor } from './documentKind.js';
 import { documentRouteFor } from './documentRoute.js';
 import { isManualPaymentMethod } from './paymentMethods.js';
+import { receiptProblemFrom } from './receiptProblems.js';
 import { studioDate } from './studioTime.js';
 /**
  * The receipt box (owner, 24 Dec 2026; 29 Dec 2026: "the create and send must be separate").
@@ -92,8 +93,9 @@ export function receiptBox(payment, ctx) {
     if (payment.status !== 'succeeded' && payment.status !== 'partially_refunded')
         return { state: 'hidden' };
     const latest = latestSaleRow(payment.document_queue);
-    if (latest?.status === 'pending' || latest?.status === 'processing')
-        return { state: 'making' };
+    if (latest?.status === 'pending' || latest?.status === 'processing') {
+        return { state: 'making', ...(latest.last_error ? { retrying: true } : {}) };
+    }
     if (latest?.status === 'unsure')
         return { state: 'unsure' };
     if (latest?.status === 'not_issued' && latest.last_error === RECEIPT_FOUND_IN_PROVIDER) {
@@ -110,8 +112,15 @@ export function receiptBox(payment, ctx) {
     });
     if (route.route !== 'queue')
         return { state: 'hidden' };
-    const needsEmail = receiptNeedsClientEmail(ctx.invoicingProvider) && !(ctx.clientEmail ?? '').trim();
-    return { state: 'can_create', needsEmail };
+    const hasEmail = !!(ctx.clientEmail ?? '').trim();
+    const needsEmail = receiptNeedsClientEmail(ctx.invoicingProvider) && !hasEmail;
+    if (latest?.status !== 'dead')
+        return { state: 'can_create', needsEmail };
+    const problem = receiptProblemFrom(latest.last_error);
+    // The client's email was added since: nothing is in the way any more.
+    if (problem === 'email_missing')
+        return { state: 'can_create', needsEmail };
+    return { state: 'can_create', needsEmail, problem, answer: latest.last_error ?? null };
 }
 /**
  * Pure: an invoicing service's call ended without a clear answer, so it may have made the

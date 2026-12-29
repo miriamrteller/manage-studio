@@ -1,4 +1,5 @@
 import { type IssuedDocumentKind } from './documentKind.js';
+import { type ReceiptProblem } from './receiptProblems.js';
 /**
  * The receipt box (owner, 24 Dec 2026; 29 Dec 2026: "the create and send must be separate").
  * Make receipt makes it and sends nothing. Once made, Open receipt opens it and Send receipt sends
@@ -83,10 +84,14 @@ export type ReceiptBox =
  | {
     state: 'can_create';
     needsEmail: boolean;
+    /** It was tried and the invoicing service refused: why, and the service's own answer. */
+    problem?: ReceiptProblem;
+    answer?: string | null;
 }
-/** Asked for; the invoicing service hasn't answered yet. */
+/** Asked for; the invoicing service hasn't answered yet. retrying: it had trouble, and is asked again on its own. */
  | {
     state: 'making';
+    retrying?: boolean;
 }
 /** The invoicing service didn't answer in time: it may or may not have made it. Never retried on its own. */
  | {

@@ -2,7 +2,7 @@
  * Payments from the studio's own sheet in the example studios, and their receipts: the same presses
  * as the real ones (supabase/functions/send-imported-receipts and the save_imported_income_* functions). Making sends nothing. Made-up names and amounts.
  */
-import { receiptNeedsClientEmail } from '@shared/paymentReceipt';
+import { receiptBox, receiptNeedsClientEmail, type ReceiptPaymentFacts } from '@shared/paymentReceipt';
 import { rowState, type ImportedRowFacts } from '@shared/importedReceipts';
 import { manualPaymentMethodFromText } from '@shared/paymentMethods';
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
@@ -59,9 +59,10 @@ export const importedReceiptFunctions: Record<string, FunctionHandler> = {
       const client = rows(ctx, 'people').find((p) => p.id === row.person_id);
       const email = ((client?.email || row.payer_email) as string | null) ?? null;
       const method = manualPaymentMethodFromText(row.studio_method as string) ?? manualPaymentMethodFromText(row.payment_method as string);
+      if (!row.payer_name && !client?.name) return no('no_name');
       if (!method) return no('no_method');
       if (!email && receiptNeedsClientEmail(tenant?.invoicing_provider as string)) return no('no_email');
-      const person = resolveClient(ctx, { personId: (row.person_id as string | null) ?? null, name: row.payer_name as string, email });
+      const person = resolveClient(ctx, { personId: (row.person_id as string | null) ?? null, name: (row.payer_name ?? client?.name) as string, email });
       const id = ctx.uuid();
       const number = String(30800 + rows(ctx, 'payments').length);
       rows(ctx, 'payments').push({
@@ -73,8 +74,14 @@ export const importedReceiptFunctions: Record<string, FunctionHandler> = {
         external_document_number: number, issued_document_kind: 'receipt',
         invoice_url: `${DEMO_INVOICE_HOST}/${id}`,
       });
-      if (studioCopyGoes(ctx)) sendStudioCopy(ctx, number, String(row.payer_name ?? ''), `${DEMO_INVOICE_HOST}/${id}`);
       Object.assign(row, { payment_id: id, person_id: person.person_id, person_set_by_studio: true });
+      const made = rows(ctx, 'payments').find((p) => p.id === id)!;
+      const box = receiptBox(
+        { ...made, document_queue: rows(ctx, 'document_queue').filter((q) => q.payment_id === id) } as unknown as ReceiptPaymentFacts,
+        { invoicingProvider: tenant?.invoicing_provider as string, clientEmail: email },
+      );
+      if (box.state === 'can_create') return { income_id, ok: false, reason: 'refused', problem: box.problem, answer: box.answer, payment_id: id };
+      if (studioCopyGoes(ctx)) sendStudioCopy(ctx, number, String(row.payer_name ?? ''), `${DEMO_INVOICE_HOST}/${id}`);
       return { income_id, ok: true, payment_id: id };
     });
     return { results, sent: results.filter((r) => r.ok).length };
