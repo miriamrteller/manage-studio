@@ -1,7 +1,7 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { EXISTING_STUDIO_PROFILE, type StudioProfile } from '@shared/index';
+import { EXISTING_STUDIO_PROFILE, wordIdFor, type StudioProfile, type WordChoices } from '@shared/index';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
@@ -11,6 +11,7 @@ import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useSavedUndo } from '@/components/ui/saved-undo';
 import { useSaveBusinessProfile, type BusinessProfileChange } from '../lib/useSaveBusinessProfile';
 import { HEALTH_FUND_KEY, fetchSportsFitness } from '@/features/health-fund/service';
+import { StudioWordField } from './StudioWordField';
 import { BusinessFieldSetting } from './BusinessFieldSetting';
 
 /** Active enrolments, so switching classes off can say they keep running. Never blocks. */
@@ -49,6 +50,10 @@ export function BusinessSettings() {
   });
   const savedSports = sportsQuery.data;
   const [sports, setSports] = useState<boolean | undefined>(savedSports);
+  // The studio's words, as last chosen here: both are saved together, so a second choice made
+  // while the first is still saving must carry the first.
+  const savedWords = JSON.stringify(tenant?.word_choices ?? {});
+  const [words, setWords] = useState<WordChoices>(tenant?.word_choices ?? {});
 
   useEffect(() => {
     if (saved) setDraft(saved);
@@ -61,6 +66,13 @@ export function BusinessSettings() {
   }, [savedSports]);
 
   const save = useSaveBusinessProfile();
+  const saving = useRef(false);
+  useEffect(() => {
+    saving.current = save.isPending;
+  }, [save.isPending]);
+  useEffect(() => {
+    if (!saving.current) setWords(JSON.parse(savedWords) as WordChoices);
+  }, [savedWords]);
   const savedUndo = useSavedUndo();
 
   /**
@@ -71,12 +83,14 @@ export function BusinessSettings() {
     if (change.profile) setDraft(change.profile);
     if (change.healthDeclaration !== undefined) setHealth(change.healthDeclaration);
     if (change.sportsFitness !== undefined) setSports(change.sportsFitness);
+    if (change.words) setWords(change.words);
     save.mutate(change, {
       onSuccess: async () => {
         savedUndo.show(() => {
           if (before.profile) setDraft(before.profile);
           if (before.healthDeclaration !== undefined) setHealth(before.healthDeclaration);
           if (before.sportsFitness !== undefined) setSports(before.sportsFitness);
+          if (before.words) setWords(before.words);
           return save.mutateAsync(before);
         });
         // Informational only: running enrolments keep running when classes are hidden.
@@ -88,6 +102,7 @@ export function BusinessSettings() {
         if (before.profile) setDraft(before.profile);
         if (before.healthDeclaration !== undefined) setHealth(before.healthDeclaration);
         if (before.sportsFitness !== undefined) setSports(before.sportsFitness);
+        if (before.words) setWords(before.words);
       },
     });
   };
@@ -124,6 +139,18 @@ export function BusinessSettings() {
             <p id={`${id}-${mode}-hint`} className="ms-6 text-xs text-muted-foreground">
               {t(`settings.business.work_${mode}_hint`)}
             </p>
+            {mode !== 'classes' && modes[mode] && (
+              <StudioWordField
+                kind={mode === 'projects' ? 'project' : 'appointment'}
+                value={words[mode === 'projects' ? 'project' : 'appointment']}
+                skin={tenant.skin}
+                taken={modes[mode === 'projects' ? 'appointments' : 'projects'] ? wordIdFor(words, mode === 'projects' ? 'appointment' : 'project', tenant.skin) : null}
+                saveOwn
+                onChange={(choice) =>
+                  apply({ words: { ...words, [mode === 'projects' ? 'project' : 'appointment']: choice } }, { words })
+                }
+              />
+            )}
             {mode === 'classes' && modes.classes && (
               <div className="ms-6 mt-2">
                 <label className="flex items-center gap-2">

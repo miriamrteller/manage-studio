@@ -78,6 +78,8 @@ async function renderShell(templateName, language, include = [], vertical = null
     variables,
     subject: 'unused',
     vertical,
+    // %project% stays in the shell: renderPhotographerEmail puts the studio's own word there.
+    studioWords: null,
   });
   const branded = await brandShellHtml(html, root, BUILD_PRIMARY, BUILD_ACCENT);
   return branded

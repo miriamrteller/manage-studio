@@ -47,6 +47,8 @@ export type TenantConfig = {
   vertical: string;
   /** The studio's skin id as stored (tenants.skin); `vertical` is its built-in code skin ('generic' for a data skin). */
   skin?: string;
+  /** The studio's own words for its work (tenants.labels.words). */
+  word_choices?: import('@shared/index').WordChoices;
   entity_label_overrides?: Record<string, Record<string, string>>;
   entity_labels?: Record<string, string>;
   modules?: string[];

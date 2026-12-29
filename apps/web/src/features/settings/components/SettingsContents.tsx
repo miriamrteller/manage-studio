@@ -10,7 +10,7 @@ import { navHintKey } from '@/components/Navigation/navigationConfig';
  */
 export function SettingsContents() {
   const { t } = useTranslation();
-  const { sections, navLabel, vertical } = useVisibleNav();
+  const { sections, navLabel } = useVisibleNav();
   const tabs = sections.flatMap((section) => section.items).filter((item) => item.area === 'settings');
   if (tabs.length < 2) return null;
   return (
@@ -20,7 +20,7 @@ export function SettingsContents() {
       </summary>
       <ul className="mt-2 space-y-1 text-sm">
         {tabs.map((item) => {
-          const hint = navHintKey(item, vertical);
+          const hint = navHintKey(item);
           return (
             <li key={item.path}>
               <Link to={item.path} className="font-medium underline">

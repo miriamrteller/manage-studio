@@ -34,13 +34,12 @@ export function useSendShootGallery({ resend = false }: { resend?: boolean } = {
 export function useGalleryEmailStandardBody(enabled: boolean) {
   const tenant = useTenant();
   const language = languageOf(tenant?.language_default);
+  const skin = tenant?.skin ?? tenant?.vertical ?? null;
   const query = useQuery({
-    queryKey: queryKeys.galleryEmailStandardBody(language),
+    queryKey: [...queryKeys.galleryEmailStandardBody(language), skin],
     queryFn: async () => {
-      const strings = language === 'he'
-        ? (await import('@shared/i18n/email-templates-he.json')).default
-        : (await import('@shared/i18n/email-templates-en.json')).default;
-      return strings.gallery_ready.body;
+      const { getStudioEmailStrings } = await import('@shared/i18n/email');
+      return String(getStudioEmailStrings(language, 'gallery_ready', skin).body ?? '');
     },
     enabled,
     staleTime: Infinity,

@@ -38,6 +38,12 @@ choice (`parseLiveLanguage`). Never write `language === 'he'` or `'en' | 'he'`:
    and list them in `EMAIL_WORDING` in `email.ts`. Add `copy-<code>.json`
    (wording server code writes, read with `copy()` in `copy.ts`) and list it
    in `COPY`. Then `pnpm email:bundle`.
+   Then give the language its studio words in
+   `packages/shared/src/i18n/studio-word-grammar.ts`: every word a studio can
+   choose (projects, shoots, jobs, appointments and so on) and how the language
+   writes "a", "the" and "my" around it. Texts say `%project%`,
+   `%a_project%`, `%the_projects%` and so on, never a fixed word:
+   `studio-words-guard.test.ts` checks it.
 4. **Plural forms.** Counted wording (`lesson_one`, `lesson_other`) needs a key
    for each form the language has (`pluralFormsOf`): Russian has
    `_one`, `_few`, `_many`, `_other`; French and Spanish have `_many` for

@@ -5,7 +5,7 @@ import { rememberCustomHostSubdomain, resolveTenantSite, type TenantSite } from 
 import { studioFromPage, type StudioConfigRow } from '../lib/pageStudio';
 import type { TenantConfig } from '../types/auth';
 import { parseLogoTone } from '../lib/theme/logoTone';
-import { parseEntityLabelOverrides, profileFromTenant, resolvePresetModules, resolveStudioLabels, safePreset, safeVertical } from '@shared/index';
+import { parseEntityLabelOverrides, parseWordChoices, profileFromTenant, resolvePresetModules, resolveStudioLabels, safePreset, safeVertical } from '@shared/index';
 
 import { queryKeys } from '@/lib/queryKeys';
 /** The studio as the app uses it, from the database's row (looked up here or sent with the page). */
@@ -45,6 +45,7 @@ function tenantFromRow(row: StudioConfigRow, site: TenantSite): TenantConfig {
     business_preset: preset,
     vertical,
     skin: typeof row.skin === 'string' ? row.skin : vertical,
+    word_choices: parseWordChoices(row.labels),
     entity_label_overrides: overrides,
     profile,
     entity_labels: resolveStudioLabels(profile, overrides, 'en', vertical),

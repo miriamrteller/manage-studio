@@ -15,7 +15,8 @@ const SEEDS: Record<string, () => Promise<unknown>> = {
   therapist: () => import('./therapist/seed'),
   trainer: () => import('./trainer/seed'),
 };
-const BROKEN = /Something went wrong/;
+/** An error, or a place for the studio's word (%project%) that nothing filled in. */
+const BROKEN = /Something went wrong|%[a-z_]*(project|appointment)/i;
 
 /** Pages a visitor's menu never leads to: sign-in and links from emails, OpalSwift's own pages. */
 const NOT_IN_THE_MENU = /^\/(login|signup|auth|create|platform|reset|new-password|legal\/print)/;

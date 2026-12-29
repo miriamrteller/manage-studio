@@ -3,13 +3,14 @@
  * Photographer screens beyond the Clients page: no class/level/season/family
  * wording or options. Dance tenants keep everything.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { NotificationBlastForm } from '@/features/notifications-admin/components/NotificationBlastForm';
 import { FinancePeriodSelector } from '@/features/finance-admin/components/FinancePeriodSelector';
 import { managePackagesPath } from '@/features/classes/lib/managePackagesPath';
 import i18n from '@/i18n/i18n';
-import { resolveClassLabels } from '@shared/index';
+import { setStudioWords } from '@/i18n/studioWords';
+import { GENERAL_WORDS, resolveClassLabels, resolveStudioWords } from '@shared/index';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
 
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
@@ -73,6 +74,9 @@ describe('manage packages link', () => {
 });
 
 describe('photographer overlay wording', () => {
+  // As a photographer studio reads it: the overlay, with its word for the work.
+  beforeAll(() => setStudioWords(resolveStudioWords({}, 'photographer')));
+  afterAll(() => setStudioWords(GENERAL_WORDS));
   const t = (lng: 'en' | 'he', key: string) => i18n.getFixedT(lng, 'photographer')(key);
   it.each([
     ['finance.charge_type.initial', 'Shoot payment', 'תשלום צילום'],

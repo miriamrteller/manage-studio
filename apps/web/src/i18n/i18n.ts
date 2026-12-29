@@ -4,6 +4,7 @@ import { SUPPORTED_LANGUAGES, fallbackChain, isLanguage, parseLiveLanguage, type
 import { readLangParam } from '@/lib/resolve-language'
 import { BASE_NAMESPACE } from './verticalNamespace'
 import { NAMESPACES, type Bundle } from './bundles'
+import { STUDIO_WORDS_CHANGED, studioWordsProcessor } from './studioWords'
 import { localStore } from '@/lib/browserStorage'
 import { studioLanguageFromPage } from '@/lib/pageStudio'
 
@@ -67,6 +68,7 @@ function firstLanguage(): Language {
 /** Resolves once the first language's wording is in; main.tsx waits for it before drawing. */
 export const i18nReady = i18n
   .use(lazyWording)
+  .use(studioWordsProcessor)
   .use(initReactI18next)
   .init({
     lng: firstLanguage(),
@@ -86,7 +88,8 @@ export const i18nReady = i18n
       escapeValue: false,
     },
     // A language switch keeps the current wording on screen until the new one has loaded.
-    react: { useSuspense: false },
+    react: { useSuspense: false, bindI18n: `languageChanged ${STUDIO_WORDS_CHANGED}` },
+    postProcess: [studioWordsProcessor.name],
     saveMissing: import.meta.env.DEV,
     missingKeyHandler: import.meta.env.DEV
       ? (_lngs, _ns, key) => {

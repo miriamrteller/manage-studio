@@ -37,7 +37,7 @@ vi.mock('@/features/health-fund/service', () => ({
   fetchSportsFitness: async () => sports.saved,
 }));
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string, o?: { count?: number }) => (o?.count !== undefined ? `${k}:${o.count}` : k) }),
+  useTranslation: () => ({ t: (k: string, o?: { count?: number }) => (o?.count !== undefined ? `${k}:${o.count}` : k), i18n: { language: 'en' } }),
 }));
 
 afterEach(() => {
@@ -188,5 +188,63 @@ describe('BusinessSettings', () => {
     tenantState.profile = profile();
     wrap();
     expect(screen.queryByRole('checkbox', { name: 'settings.business.sports_label' })).toBeNull();
+  });
+
+  describe('what the studio calls its work', () => {
+    const both = () => profile({ paymentFlow: 'both', teachesClasses: false, familyAccounts: false });
+    const list = (index: number) => screen.getAllByRole('combobox')[index];
+
+    it('a word saves the moment it is picked, and Undo puts the old one back', async () => {
+      tenantState.profile = both();
+      tenantState.word_choices = { appointment: { word: 'treatments' } };
+      rpc.mockResolvedValue({ error: null });
+      wrap();
+      expect(list(0)).toHaveValue('projects');
+      expect(list(1)).toHaveValue('treatments');
+      fireEvent.change(list(0), { target: { value: 'jobs' } });
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith('set_business_profile', {
+          p_tenant_id: 'tenant-1',
+          p_words: { appointment: { word: 'treatments' }, project: { word: 'jobs' } },
+        }),
+      );
+      expect(list(0)).toHaveValue('jobs');
+      fireEvent.click(await screen.findByRole('button', { name: 'common.saved_undo.undo' }));
+      await waitFor(() => expect(rpc).toHaveBeenLastCalledWith('set_business_profile', { p_tenant_id: 'tenant-1', p_words: { appointment: { word: 'treatments' } } }));
+      expect(list(0)).toHaveValue('projects');
+    });
+
+    it('two words picked quickly: the second save carries the first, and they go in order', async () => {
+      tenantState.profile = both();
+      const answers: ((v: unknown) => void)[] = [];
+      rpc.mockImplementation(() => new Promise((done) => answers.push(done)));
+      wrap();
+      fireEvent.change(list(0), { target: { value: 'jobs' } });
+      fireEvent.change(list(1), { target: { value: 'sessions' } });
+      await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
+      expect(rpc.mock.calls[0][1].p_words).toEqual({ project: { word: 'jobs' } });
+      answers[0]({ error: null });
+      await waitFor(() => expect(rpc).toHaveBeenCalledTimes(2));
+      expect(rpc.mock.calls[1][1].p_words).toEqual({ project: { word: 'jobs' }, appointment: { word: 'sessions' } });
+      answers[1]({ error: null });
+      expect(await screen.findByText('common.saved_undo.saved')).toBeTruthy();
+      expect(list(0)).toHaveValue('jobs');
+      expect(list(1)).toHaveValue('sessions');
+    });
+
+    it('a save that fails shows the word that is really saved, and says so', async () => {
+      tenantState.profile = both();
+      rpc.mockResolvedValue({ error: { message: 'nope' } });
+      wrap();
+      fireEvent.change(list(0), { target: { value: 'jobs' } });
+      expect(await screen.findByRole('alert')).toBeTruthy();
+      expect(list(0)).toHaveValue('projects');
+    });
+
+    it('a studio with only classes is not asked', () => {
+      tenantState.profile = profile({ clientBooking: false });
+      wrap();
+      expect(screen.queryByRole('combobox')).toBeNull();
+    });
   });
 });
