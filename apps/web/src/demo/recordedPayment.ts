@@ -8,6 +8,7 @@ import { currencyOf } from '@shared/currency';
 import { documentRouteFor } from '@shared/documentRoute';
 import { DemoRpcError, type DemoContext, type Row } from './fakeSupabase';
 import { sendToOutbox } from './outbox';
+import { fillCameFrom } from './rpcs';
 import { DEMO_INVOICE_HOST, TENANT_ID } from './seed';
 import { TABLE_DEFAULTS } from './tableDefaults.generated';
 
@@ -69,13 +70,14 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
  * a client, or someone not in the list who is added as one; an offering, or "Other" with a note.
  */
 export function recordStandalonePayment(body: Row, ctx: DemoContext): Row {
-  const typed = body.new_person as { name: string; email?: string } | undefined;
-  let person = rows(ctx, 'people').find((p) => p.id === body.person_id);
+  const typed = body.new_person as { name: string; email?: string; came_from?: Row } | undefined;
+  let person = rows(ctx, 'people').find((p) => p.id === body.person_id || (!!typed?.email && p.email === typed.email.toLowerCase()));
+  if (person && typed) fillCameFrom(ctx, String(person.id), typed.came_from);
   if (!person && typed) {
     person = {
       ...TABLE_DEFAULTS.people,
       id: ctx.uuid(), tenant_id: TENANT_ID, name: typed.name, email: typed.email ?? null,
-      created_at: ctx.now(), updated_at: ctx.now(),
+      ...typed.came_from, created_at: ctx.now(), updated_at: ctx.now(),
     };
     rows(ctx, 'people').push(person);
   }

@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const svc = vi.hoisted(() => ({
@@ -31,9 +31,17 @@ vi.mock('@/lib/supabase', () => {
   return { supabase: { from: () => q } };
 });
 
+import { ClientSourceService } from '@/features/client-sources/clientSourceService';
 import { BookForClientPanel } from '@/features/scheduling/components/BookForClientPanel';
 
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
 beforeEach(() => {
+  vi.clearAllMocks();
   svc.listBookableOfferings.mockResolvedValue([{ id: 'o-1', name: 'Facial', duration_mins: 60, price_minor: 20000, currency: 'ILS' }]);
   svc.createHold.mockResolvedValue({ hold_id: 'h-1', expires_at: '2030-01-01T00:00:00Z' });
   svc.prepareCheckout.mockResolvedValue({ engagement_id: 'e-1', hold_id: 'h-1', token: 'x', redirect_path: '/enrol/pay/e-1?t=x' });
@@ -67,5 +75,43 @@ describe('Diary: Book for a client', () => {
     expect(svc.prepareCheckout).toHaveBeenCalledWith(expect.objectContaining({ holdId: 'h-1' }));
     expect(screen.getByRole('status').textContent).toContain('scheduling.diary.booked_for_client');
     expect(screen.getByRole('button', { name: 'scheduling.diary.copy_pay_link' })).toBeTruthy();
+  });
+
+  // "new client form is missing where it came from" (owner, 29 Dec 2026).
+  describe('where they came from', () => {
+    const answer = { came_from_channel: 'phone', came_from_source_id: null, referred_by_person_id: null, referred_by_name: 'Rena' };
+    async function book() {
+      render(
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <BookForClientPanel onBooked={() => {}} />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'scheduling.diary.book_for_client' }));
+      fireEvent.change(screen.getByLabelText('scheduling.book.name'), { target: { value: 'New Person' } });
+      fireEvent.change(screen.getByLabelText('scheduling.book.email'), { target: { value: 'new@example.test' } });
+      fireEvent.change(screen.getByLabelText('client_sources.from_label'), { target: { value: 'c:phone' } });
+      fireEvent.change(screen.getByLabelText('client_sources.who_label'), { target: { value: 'Rena' } });
+      fireEvent.click(await screen.findByRole('button', { name: 'slot' }));
+      fireEvent.click(screen.getByRole('button', { name: 'scheduling.diary.book_at' }));
+      await screen.findByText('scheduling.diary.booked_for_client');
+    }
+
+    it('is saved on the client the booking is for', async () => {
+      const fill = vi.spyOn(ClientSourceService, 'fillForBooking').mockResolvedValue();
+      await book();
+      expect(fill).toHaveBeenCalledWith('e-1', answer);
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it("if it can't be saved: the booking stands, it says so, and Try again saves it", async () => {
+      const fill = vi.spyOn(ClientSourceService, 'fillForBooking').mockRejectedValueOnce(new Error('offline')).mockResolvedValue();
+      await book();
+      expect(screen.getByRole('alert').textContent).toContain('client_sources.booked_not_saved');
+      fireEvent.click(screen.getByRole('button', { name: 'common.try_again' }));
+      await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+      expect(fill).toHaveBeenCalledTimes(2);
+      expect(fill).toHaveBeenLastCalledWith('e-1', answer);
+      expect(svc.createHold).toHaveBeenCalledTimes(1);
+    });
   });
 });

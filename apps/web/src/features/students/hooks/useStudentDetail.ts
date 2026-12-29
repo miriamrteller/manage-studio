@@ -289,6 +289,8 @@ export function useStudentDetail(personId: string | null) {
     person: personQuery.data,
     family: familyQuery.data ?? null,
     guardian: guardianQuery.data ?? null,
+    /** Whose client page it is (the child's parent) isn't known yet. */
+    guardianLoading: familyQuery.isLoading || guardianQuery.isLoading,
     members: membersWithNames,
     contactPrefs: contactPrefsQuery.data ?? null,
     enrolments: enrolmentsWithDetails,

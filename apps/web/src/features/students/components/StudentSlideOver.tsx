@@ -110,7 +110,7 @@ export function StudentSlideOver({
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
 
-  const { person, family, guardian, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], paymentsLoading = false, paymentsFailed = false, isLoading, error } =
+  const { person, family, guardian, guardianLoading = false, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], paymentsLoading = false, paymentsFailed = false, isLoading, error } =
     useStudentDetail(personId);
   const { bookings, isLoading: bookingsLoading, isError: bookingsFailed } = usePersonBookings(personId, {
     enabled: modes.appointments,
@@ -573,7 +573,8 @@ export function StudentSlideOver({
                       )}
                     </dl>
                   )}
-                  {!isEditingPerson && (
+                  {/* Both wait until it is known whether there is a parent, so nothing lands on the child. */}
+                  {!isEditingPerson && !guardianLoading && (
                     <div className="border-t pt-3">
                       {/* For a child it is the parent's: theirs is the email, and theirs the sign-in. */}
                       <NoReceiptsTick
@@ -582,7 +583,10 @@ export function StudentSlideOver({
                       />
                     </div>
                   )}
-                  {cameFromReleased && !isEditingPerson && <ClientCameFromSection personId={personId} />}
+                  {/* For a child it is the parent's, like the email: the family is the client. */}
+                  {cameFromReleased && !isEditingPerson && !guardianLoading && (
+                    <ClientCameFromSection personId={parent?.id ?? person.id} />
+                  )}
                   {ownColumnsReleased && !isEditingPerson && <OwnColumnsSection personId={personId} />}
                   {importUndoReleased && !isEditingPerson && <JoinedRowsSection personId={personId} />}
                 </section>

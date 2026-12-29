@@ -8328,7 +8328,10 @@
     "hide_hint": "Hiding a source keeps it on the leads and clients that already have it.",
     "counts_title": "Where your leads come from (this year)",
     "counts_line": "{{source}}: {{count}}",
-    "counts_hint": "Tap one to see those leads."
+    "counts_hint": "Tap one to see those leads.",
+    "already_client": "{{name}} is already your client with this email.",
+    "change_on_page": "Change it on their page",
+    "booked_not_saved": "The booking is made, but where they came from wasn't saved."
   },
   "import_page": {
     "title": "Import your sheets",

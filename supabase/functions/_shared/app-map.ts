@@ -812,6 +812,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "New client came from",
+    "shared": true,
+    "en": [
+     "… is already your client with this email.",
+     "Change it on their page"
+    ],
+    "he": [
+     "… כבר אצלך עם האימייל הזה.",
+     "לשינוי בדף הלקוח"
+    ]
+   },
+   {
     "part": "Class card register",
     "shared": true,
     "en": [
@@ -899,6 +911,34 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
+    ]
+   },
+   {
+    "part": "Came from fields",
+    "shared": true,
+    "en": [
+     "Where did they come from?",
+     "+ Add a new one…",
+     "For example: Networking, Word of mouth"
+    ],
+    "he": [
+     "מאיפה הגיעו?",
+     "+ להוסיף חדש…",
+     "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
+    "part": "Who sent them input",
+    "shared": true,
+    "en": [
+     "Who sent them? (optional)",
+     "Clients with this name",
+     "Pick a client above, or keep the name as typed."
+    ],
+    "he": [
+     "מי שלח אותם? (לא חובה)",
+     "לקוחות בשם הזה",
+     "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
    }
   ]
@@ -1222,6 +1262,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Booked: …, …",
      "Pay link emailed to …. It is in the Diary below too.",
      "It is in the Diary below, where you can record a payment. Or send them the pay link.",
+     "The booking is made, but where they came from wasn't saved.",
      "Pay link copied",
      "Book another",
      "Phone (optional)",
@@ -1234,6 +1275,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נקבע: …, …",
      "הקישור לתשלום נשלח במייל אל …. %the_appointment% %appointment:מופיע|מופיעה% גם ביומן למטה.",
      "%the_appointment% %appointment:מופיע|מופיעה% ביומן למטה, ושם אפשר לרשום תשלום. אפשר גם לשלוח ללקוח את קישור התשלום.",
+     "נקבע, אבל המקור שממנו הגיעו לא נשמר.",
      "הקישור לתשלום הועתק",
      "קביעת %appointment% %appointment:נוסף|נוספת%",
      "טלפון (אופציונלי)",
@@ -1385,18 +1427,15 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Came from fields",
+    "shared": true,
     "en": [
      "Where did they come from?",
-     "Not known",
      "+ Add a new one…",
-     "New source",
      "For example: Networking, Word of mouth"
     ],
     "he": [
      "מאיפה הגיעו?",
-     "לא ידוע",
      "+ להוסיף חדש…",
-     "מקור חדש",
      "למשל: נטוורקינג, פה לאוזן"
     ]
    },
@@ -1766,6 +1805,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "New client came from",
+    "shared": true,
+    "en": [
+     "… is already your client with this email.",
+     "Change it on their page"
+    ],
+    "he": [
+     "… כבר אצלך עם האימייל הזה.",
+     "לשינוי בדף הלקוח"
+    ]
+   },
+   {
     "part": "Pay pal reference field",
     "shared": true,
     "en": [
@@ -1949,15 +2000,14 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Who sent them input",
+    "shared": true,
     "en": [
      "Who sent them? (optional)",
-     "… · client",
      "Clients with this name",
      "Pick a client above, or keep the name as typed."
     ],
     "he": [
      "מי שלח אותם? (לא חובה)",
-     "… · מהלקוחות",
      "לקוחות בשם הזה",
      "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
@@ -3725,6 +3775,46 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הכרטיסייה מתחילה עכשיו, כמו בתשלום מלא. היתרה נשארת בחוב.",
      "ההזמנה נחשבת משולמת ואפשר למסור אותה. היתרה נשארת בחוב."
     ]
+   },
+   {
+    "part": "New client came from",
+    "shared": true,
+    "en": [
+     "… is already your client with this email.",
+     "Change it on their page"
+    ],
+    "he": [
+     "… כבר אצלך עם האימייל הזה.",
+     "לשינוי בדף הלקוח"
+    ]
+   },
+   {
+    "part": "Came from fields",
+    "shared": true,
+    "en": [
+     "Where did they come from?",
+     "+ Add a new one…",
+     "For example: Networking, Word of mouth"
+    ],
+    "he": [
+     "מאיפה הגיעו?",
+     "+ להוסיף חדש…",
+     "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
+    "part": "Who sent them input",
+    "shared": true,
+    "en": [
+     "Who sent them? (optional)",
+     "Clients with this name",
+     "Pick a client above, or keep the name as typed."
+    ],
+    "he": [
+     "מי שלח אותם? (לא חובה)",
+     "לקוחות בשם הזה",
+     "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
+    ]
    }
   ]
  },
@@ -4457,6 +4547,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "New client came from",
+    "shared": true,
+    "en": [
+     "… is already your client with this email.",
+     "Change it on their page"
+    ],
+    "he": [
+     "… כבר אצלך עם האימייל הזה.",
+     "לשינוי בדף הלקוח"
+    ]
+   },
+   {
     "part": "Job payment format",
     "shared": true,
     "en": [
@@ -4468,6 +4570,34 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
+    ]
+   },
+   {
+    "part": "Came from fields",
+    "shared": true,
+    "en": [
+     "Where did they come from?",
+     "+ Add a new one…",
+     "For example: Networking, Word of mouth"
+    ],
+    "he": [
+     "מאיפה הגיעו?",
+     "+ להוסיף חדש…",
+     "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
+    "part": "Who sent them input",
+    "shared": true,
+    "en": [
+     "Who sent them? (optional)",
+     "Clients with this name",
+     "Pick a client above, or keep the name as typed."
+    ],
+    "he": [
+     "מי שלח אותם? (לא חובה)",
+     "לקוחות בשם הזה",
+     "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
    }
   ]
@@ -4953,6 +5083,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "New client came from",
+    "shared": true,
+    "en": [
+     "… is already your client with this email.",
+     "Change it on their page"
+    ],
+    "he": [
+     "… כבר אצלך עם האימייל הזה.",
+     "לשינוי בדף הלקוח"
+    ]
+   },
+   {
     "part": "Job payment format",
     "shared": true,
     "en": [
@@ -5072,6 +5214,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Came from fields",
+    "shared": true,
+    "en": [
+     "Where did they come from?",
+     "+ Add a new one…",
+     "For example: Networking, Word of mouth"
+    ],
+    "he": [
+     "מאיפה הגיעו?",
+     "+ להוסיף חדש…",
+     "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
     "part": "Edit email section",
     "shared": true,
     "en": [
@@ -5114,6 +5270,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כן, לקשר בבקשה",
      "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
      "קבלה …"
+    ]
+   },
+   {
+    "part": "Who sent them input",
+    "shared": true,
+    "en": [
+     "Who sent them? (optional)",
+     "Clients with this name",
+     "Pick a client above, or keep the name as typed."
+    ],
+    "he": [
+     "מי שלח אותם? (לא חובה)",
+     "לקוחות בשם הזה",
+     "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
    }
   ]
@@ -5768,18 +5938,15 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Came from fields",
+    "shared": true,
     "en": [
      "Where did they come from?",
-     "Not known",
      "+ Add a new one…",
-     "New source",
      "For example: Networking, Word of mouth"
     ],
     "he": [
      "מאיפה הגיעו?",
-     "לא ידוע",
      "+ להוסיף חדש…",
-     "מקור חדש",
      "למשל: נטוורקינג, פה לאוזן"
     ]
    },
@@ -6101,15 +6268,14 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Who sent them input",
+    "shared": true,
     "en": [
      "Who sent them? (optional)",
-     "… · client",
      "Clients with this name",
      "Pick a client above, or keep the name as typed."
     ],
     "he": [
      "מי שלח אותם? (לא חובה)",
-     "… · מהלקוחות",
      "לקוחות בשם הזה",
      "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
@@ -6373,6 +6539,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הכרטיסייה מתחילה עכשיו, כמו בתשלום מלא. היתרה נשארת בחוב.",
      "ההזמנה נחשבת משולמת ואפשר למסור אותה. היתרה נשארת בחוב."
+    ]
+   },
+   {
+    "part": "New client came from",
+    "shared": true,
+    "en": [
+     "… is already your client with this email.",
+     "Change it on their page"
+    ],
+    "he": [
+     "… כבר אצלך עם האימייל הזה.",
+     "לשינוי בדף הלקוח"
     ]
    },
    {
@@ -7205,11 +7383,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Client sources settings",
     "en": [
-     "New source",
      "For example: Networking, Word of mouth"
     ],
     "he": [
-     "מקור חדש",
      "למשל: נטוורקינג, פה לאוזן"
     ]
    },
@@ -8042,22 +8218,11 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Client came from section",
-    "en": [
-     "Not known"
-    ],
-    "he": [
-     "לא ידוע"
-    ]
-   },
-   {
-    "part": "Client came from section",
     "gate": "release:came_from",
     "en": [
-     "Came from",
      "Clients they sent you"
     ],
     "he": [
-     "הגיעו דרך",
      "לקוחות שהגיעו בהמלצה"
     ]
    },
@@ -8479,6 +8644,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "New client came from",
+    "shared": true,
+    "en": [
+     "… is already your client with this email.",
+     "Change it on their page"
+    ],
+    "he": [
+     "… כבר אצלך עם האימייל הזה.",
+     "לשינוי בדף הלקוח"
+    ]
+   },
+   {
     "part": "Send trial dialog",
     "en": [
      "Trial …",
@@ -8870,16 +9047,15 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Came from fields",
+    "shared": true,
     "en": [
      "Where did they come from?",
      "+ Add a new one…",
-     "New source",
      "For example: Networking, Word of mouth"
     ],
     "he": [
      "מאיפה הגיעו?",
      "+ להוסיף חדש…",
-     "מקור חדש",
      "למשל: נטוורקינג, פה לאוזן"
     ]
    },
@@ -9169,15 +9345,14 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Who sent them input",
+    "shared": true,
     "en": [
      "Who sent them? (optional)",
-     "… · client",
      "Clients with this name",
      "Pick a client above, or keep the name as typed."
     ],
     "he": [
      "מי שלח אותם? (לא חובה)",
-     "… · מהלקוחות",
      "לקוחות בשם הזה",
      "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
@@ -10635,6 +10810,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "New client came from",
+    "shared": true,
+    "en": [
+     "… is already your client with this email.",
+     "Change it on their page"
+    ],
+    "he": [
+     "… כבר אצלך עם האימייל הזה.",
+     "לשינוי בדף הלקוח"
+    ]
+   },
+   {
     "part": "Job gallery gate",
     "en": [
      "Released",
@@ -10828,6 +11015,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Came from fields",
+    "shared": true,
+    "en": [
+     "Where did they come from?",
+     "+ Add a new one…",
+     "For example: Networking, Word of mouth"
+    ],
+    "he": [
+     "מאיפה הגיעו?",
+     "+ להוסיף חדש…",
+     "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
@@ -10975,6 +11176,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לקוח קנה את התמונה הזו או באמצע תשלום עליה, ולכן היא נשארת.",
      "לא הצלחנו להסיר את התמונה. אפשר לנסות שוב.",
      "הסרת …"
+    ]
+   },
+   {
+    "part": "Who sent them input",
+    "shared": true,
+    "en": [
+     "Who sent them? (optional)",
+     "Clients with this name",
+     "Pick a client above, or keep the name as typed."
+    ],
+    "he": [
+     "מי שלח אותם? (לא חובה)",
+     "לקוחות בשם הזה",
+     "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
    },
    {
@@ -16961,6 +17176,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "New client came from",
+    "shared": true,
+    "en": [
+     "… is already your client with this email.",
+     "Change it on their page"
+    ],
+    "he": [
+     "… כבר אצלך עם האימייל הזה.",
+     "לשינוי בדף הלקוח"
+    ]
+   },
+   {
     "part": "Guardian profile setup panel",
     "en": [
      "Your details",
@@ -17105,6 +17332,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Came from fields",
+    "shared": true,
+    "en": [
+     "Where did they come from?",
+     "+ Add a new one…",
+     "For example: Networking, Word of mouth"
+    ],
+    "he": [
+     "מאיפה הגיעו?",
+     "+ להוסיף חדש…",
+     "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
     "part": "Offering image storage",
     "shared": true,
     "en": [
@@ -17207,6 +17448,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת"
+    ]
+   },
+   {
+    "part": "Who sent them input",
+    "shared": true,
+    "en": [
+     "Who sent them? (optional)",
+     "Clients with this name",
+     "Pick a client above, or keep the name as typed."
+    ],
+    "he": [
+     "מי שלח אותם? (לא חובה)",
+     "לקוחות בשם הזה",
+     "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
    },
    {

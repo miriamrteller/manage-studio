@@ -34,6 +34,18 @@ function audit(ctx: DemoContext, action: string, entityType: string, entityId: s
   });
 }
 
+/** client_came_from_fill: only where the client's own answers are still empty. */
+export function fillCameFrom(ctx: DemoContext, personId: string, from: Row | null | undefined): void {
+  const person = rows(ctx, 'people').find((p) => p.id === personId);
+  if (!person || !from) return;
+  if (!person.came_from_channel && !person.came_from_source_id) {
+    Object.assign(person, { came_from_channel: from.came_from_channel, came_from_source_id: from.came_from_source_id });
+  }
+  if (!person.referred_by_person_id && !person.referred_by_name && from.referred_by_person_id !== personId) {
+    Object.assign(person, { referred_by_person_id: from.referred_by_person_id, referred_by_name: from.referred_by_name });
+  }
+}
+
 /** job_resolve_client: reuse a person by email, else create person + account. */
 export function resolveClient(
   ctx: DemoContext,
@@ -470,6 +482,7 @@ export const baseRpcs: Record<string, RpcHandler> = {
       email: args.p_client_email as string | undefined,
       phone: args.p_client_phone as string | undefined,
     });
+    fillCameFrom(ctx, client.person_id, args.p_came_from as Row | undefined);
     const eid = insertJob(ctx, {
       personId: client.person_id,
       offeringId: args.p_offering_id as string,
@@ -480,6 +493,12 @@ export const baseRpcs: Record<string, RpcHandler> = {
     });
     audit(ctx, 'INSERT', 'job_details', eid, { person_id: client.person_id });
     return { engagement_id: eid, person_id: client.person_id, account_id: client.account_id, client_created: client.created };
+  },
+
+  fill_client_came_from: (args, ctx) => {
+    requireAdmin(ctx);
+    fillCameFrom(ctx, String(args.p_person_id), args.p_came_from as Row | undefined);
+    return null;
   },
 
   convert_lead_to_job: (args, ctx) => {
