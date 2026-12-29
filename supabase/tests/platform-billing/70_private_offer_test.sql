@@ -27,7 +27,7 @@ BEGIN
   PERFORM set_config('request.jwt.claims', '{"role":"authenticated"}', false);
   PERFORM set_config('request.jwt.claim.sub', admin::text, false);
   BEGIN
-    PERFORM save_platform_private_offer(100000, NULL, 5, today);
+    PERFORM save_platform_private_offer(100000, NULL, NULL, 5, today);
     RAISE EXCEPTION 'FAIL a studio admin set the offer';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
@@ -42,12 +42,12 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   PERFORM set_config('request.jwt.claim.sub', owner_id::text, false);
-  PERFORM save_platform_private_offer(5100, 6100, 2, today);
+  PERFORM save_platform_private_offer(5100, 52000, 6100, 2, today);
   PERFORM add_platform_private_code(' test-ab12 ', 'Test group');
   RAISE NOTICE 'ok  only the platform owner sets the offer and its codes';
 
   SELECT * INTO r FROM private_offer_by_code('Test-AB12');
-  IF r.monthly_agorot IS DISTINCT FROM 5100 OR r.setup_agorot IS DISTINCT FROM 6100 THEN RAISE EXCEPTION 'FAIL lookup %', r; END IF;
+  IF r.monthly_agorot IS DISTINCT FROM 5100 OR r.yearly_agorot IS DISTINCT FROM 52000 OR r.setup_agorot IS DISTINCT FROM 6100 THEN RAISE EXCEPTION 'FAIL lookup %', r; END IF;
   IF EXISTS (SELECT 1 FROM private_offer_by_code('NOPE-0000')) THEN RAISE EXCEPTION 'FAIL unknown code found'; END IF;
   IF claim_private_offer_for(p1, 'NOPE-0000') <> 'unknown_code' THEN RAISE EXCEPTION 'FAIL unknown code used'; END IF;
   RAISE NOTICE 'ok  a code is found however it is typed; an unknown one is not';
@@ -59,9 +59,9 @@ BEGIN
   IF EXISTS (SELECT 1 FROM private_offer_by_code('TEST-AB12')) THEN RAISE EXCEPTION 'FAIL a full offer still shows'; END IF;
   RAISE NOTICE 'ok  the places can''t be overrun, and a full offer looks ended';
 
-  PERFORM save_platform_private_offer(7700, NULL, 2, today);
+  PERFORM save_platform_private_offer(7700, NULL, NULL, 2, today);
   SELECT * INTO r FROM private_offer_for_studio(p1);
-  IF r.monthly_agorot IS DISTINCT FROM 5100 OR r.setup_agorot IS DISTINCT FROM 6100 THEN RAISE EXCEPTION 'FAIL a shown price changed %', r; END IF;
+  IF r.monthly_agorot IS DISTINCT FROM 5100 OR r.yearly_agorot IS DISTINCT FROM 52000 OR r.setup_agorot IS DISTINCT FROM 6100 THEN RAISE EXCEPTION 'FAIL a shown price changed %', r; END IF;
   RAISE NOTICE 'ok  a studio keeps the prices it was shown';
 
   UPDATE platform_private_claims SET held_until = now() - interval '1 minute' WHERE tenant_id = p2;
@@ -80,9 +80,9 @@ BEGIN
   IF r.paid <> 1 THEN RAISE EXCEPTION 'FAIL paid count %', r; END IF;
   RAISE NOTICE 'ok  paying keeps the place for good, once per studio';
 
-  PERFORM save_platform_private_offer(5100, 6100, 50, today - 1);
+  PERFORM save_platform_private_offer(5100, 52000, 6100, 50, today - 1);
   IF claim_private_offer_for(p2, 'TEST-AB12') <> 'ended' THEN RAISE EXCEPTION 'FAIL used after the last day'; END IF;
-  PERFORM save_platform_private_offer(5100, 6100, 50, today);
+  PERFORM save_platform_private_offer(5100, 52000, 6100, 50, today);
   PERFORM set_platform_private_code_active((SELECT id FROM platform_private_codes), false);
   IF claim_private_offer_for(p2, 'TEST-AB12') <> 'unknown_code' THEN RAISE EXCEPTION 'FAIL a switched-off code worked'; END IF;
   RAISE NOTICE 'ok  the last day and the switch both stop a code';

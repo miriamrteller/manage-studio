@@ -5631,6 +5631,7 @@ export type Database = {
                     monthly_agorot: number;
                     setup_agorot: number | null;
                     tenant_id: string;
+                    yearly_agorot: number | null;
                 };
                 Insert: {
                     claimed_at?: string;
@@ -5639,6 +5640,7 @@ export type Database = {
                     monthly_agorot: number;
                     setup_agorot?: number | null;
                     tenant_id: string;
+                    yearly_agorot?: number | null;
                 };
                 Update: {
                     claimed_at?: string;
@@ -5647,6 +5649,7 @@ export type Database = {
                     monthly_agorot?: number;
                     setup_agorot?: number | null;
                     tenant_id?: string;
+                    yearly_agorot?: number | null;
                 };
                 Relationships: [
                     {
@@ -5697,6 +5700,7 @@ export type Database = {
                     setup_agorot: number | null;
                     singleton: boolean;
                     updated_at: string;
+                    yearly_agorot: number | null;
                 };
                 Insert: {
                     last_day: string;
@@ -5705,6 +5709,7 @@ export type Database = {
                     setup_agorot?: number | null;
                     singleton?: boolean;
                     updated_at?: string;
+                    yearly_agorot?: number | null;
                 };
                 Update: {
                     last_day?: string;
@@ -5713,6 +5718,7 @@ export type Database = {
                     setup_agorot?: number | null;
                     singleton?: boolean;
                     updated_at?: string;
+                    yearly_agorot?: number | null;
                 };
                 Relationships: [];
             };
@@ -10551,6 +10557,7 @@ export type Database = {
                 Returns: {
                     monthly_agorot: number;
                     setup_agorot: number;
+                    yearly_agorot: number;
                 }[];
             };
             my_setup_offer: {
@@ -10775,6 +10782,7 @@ export type Database = {
                     places: number;
                     setup_agorot: number;
                     taken: number;
+                    yearly_agorot: number;
                 }[];
             };
             platform_set_feature_override: {
@@ -10846,6 +10854,7 @@ export type Database = {
                 Returns: {
                     monthly_agorot: number;
                     setup_agorot: number;
+                    yearly_agorot: number;
                 }[];
             };
             private_offer_for_studio: {
@@ -10855,6 +10864,7 @@ export type Database = {
                 Returns: {
                     monthly_agorot: number;
                     setup_agorot: number;
+                    yearly_agorot: number;
                 }[];
             };
             private_offer_open: {
@@ -11234,6 +11244,7 @@ export type Database = {
                     p_monthly_agorot: number;
                     p_places: number;
                     p_setup_agorot: number;
+                    p_yearly_agorot: number;
                 };
                 Returns: undefined;
             };
