@@ -1,15 +1,18 @@
 import { ColourPresets } from '@/components/colour/ColourPresets';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
+import { useEditedOver } from '@/hooks/useEditedOver';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import queryClient from '@/lib/query-client';
 import { TENANT_ASSETS_BUCKET, logoPathFromUrl } from '@/lib/tenantLogoStorage';
 import { MAX_LOGO_BYTES, prepareLogoFile, uploadTenantLogo } from '@/lib/tenantLogoUpload';
 import { ChromeStyleSettings } from './ChromeStyleSettings';
-import { DEFAULT_FONT_PAIR, FONT_PAIRS, FontPairId, resolveFontPair } from '@/hooks/useFontLoader';
+import { FONT_PAIRS, FontPairId, resolveFontPair } from '@/hooks/useFontLoader';
 
 import { queryKeys } from '@/lib/queryKeys';
 interface BrandingFormData {
@@ -22,11 +25,14 @@ export function BrandingSettingsForm() {
   const { t } = useTranslation();
   const tenant = useTenant();
 
-  const [formData, setFormData] = useState<BrandingFormData>({
-    primary_color: '#6366f1',
-    accent_color: '#ec4899',
-    font_pair: DEFAULT_FONT_PAIR,
+  const { values: formData, edit, settle } = useEditedOver<BrandingFormData>({
+    primary_color: tenant?.white_label?.primary_color ?? '#6366f1',
+    accent_color: tenant?.white_label?.accent_color ?? '#ec4899',
+    // No choice yet → the OpalSwift pairing, shown selected and changeable.
+    font_pair: resolveFontPair(tenant?.font_pair).id,
   });
+
+  const kept = useKeptTyping({ key: 'branding', values: formData, restore: edit, ready: !!tenant });
 
   const [isUploadingLight, setIsUploadingLight] = useState(false);
   const [isUploadingDark, setIsUploadingDark] = useState(false);
@@ -34,17 +40,6 @@ export function BrandingSettingsForm() {
 
   const lightInputRef = useRef<HTMLInputElement>(null);
   const darkInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (tenant) {
-      setFormData({
-        primary_color: tenant.white_label?.primary_color ?? '#6366f1',
-        accent_color: tenant.white_label?.accent_color ?? '#ec4899',
-        // No choice yet → the OpalSwift pairing, shown selected and changeable.
-        font_pair: resolveFontPair(tenant.font_pair).id,
-      });
-    }
-  }, [tenant]);
 
   const saveBrandingMutation = useMutation({
     mutationFn: async (data: BrandingFormData) => {
@@ -59,17 +54,19 @@ export function BrandingSettingsForm() {
         .eq('id', tenant.id);
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
+    onSuccess: async (_data, stored) => {
+      kept.done();
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
+      settle(stored);
     },
   });
 
   const handleColorChange = (field: 'primary_color' | 'accent_color', value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    edit({ [field]: value });
   };
 
   const handleFontPairChange = (value: FontPairId) => {
-    setFormData((prev) => ({ ...prev, font_pair: value }));
+    edit({ font_pair: value });
   };
 
   const handleSaveBranding = () => {
@@ -159,6 +156,7 @@ export function BrandingSettingsForm() {
 
   return (
     <div className="space-y-8">
+      <KeptTyping kept={kept} />
       {/* Section 1: Colors */}
       <section>
         <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-4">
@@ -169,7 +167,7 @@ export function BrandingSettingsForm() {
             primary={formData.primary_color}
             accent={formData.accent_color}
             onPick={(primary, accent) =>
-              setFormData((prev) => ({ ...prev, primary_color: primary, accent_color: accent }))
+              edit({ primary_color: primary, accent_color: accent })
             }
           />
         </div>

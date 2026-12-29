@@ -3,6 +3,8 @@ import { cellText, normalise, parseDate } from '@/features/finance-admin/import/
 import type { LeadChannel } from '@shared/leadChannels';
 import { cleanSourceName, SENT_BY_NAME_MAX } from '@shared/clientSources';
 import { OWN_LABEL_MAX, OWN_VALUE_MAX } from '@shared/ownColumns';
+import type { Word } from '@shared/config/studio-words';
+import { WORD_GRAMMAR } from '@shared/i18n/studio-word-grammar';
 
 /**
  * Where a sheet column goes on the client import. 'skip' leaves it out. 'own' keeps it under the
@@ -146,6 +148,15 @@ const SINGLE_USE = new Set<ClientFieldKey>([
   'referred_by',
 ]);
 
+/** Headings for the work's name and date in the studio's own word, English and Hebrew. */
+function projectNameHeadings({ en, he }: Word): string[] {
+  const the = WORD_GRAMMAR.he.the(he.one);
+  return [en.one, en.many, `${en.one} name`, `${en.one} type`, he.one, the, he.many, `שם ${the}`, `שם ${he.one}`, `סוג ${the}`].map(normalise);
+}
+function projectDateHeadings({ en, he }: Word): string[] {
+  return [`${en.one} date`, `${en.many} date`, `date of ${en.one}`, `date of the ${en.one}`, `תאריך ${WORD_GRAMMAR.he.the(he.one)}`, `תאריך ${he.one}`].map(normalise);
+}
+
 /**
  * The prefilled match for one column. A column OpalSwift has no place for (an unknown header, or
  * one for a field this studio doesn't use) is kept under its own name when `own` is on, so the
@@ -158,9 +169,15 @@ export function guessClientField(
   galleries = false,
   cameFrom = false,
   own = false,
+  projectWord?: Word,
 ): ClientFieldKey {
   const noPlace: ClientFieldKey = own && header.trim() ? 'own' : 'skip';
   const h = normalise(header);
+  // The columns the page asks for carry the studio's own word ("Job", "Job date").
+  if (projects && projectWord) {
+    if (projectDateHeadings(projectWord).includes(h)) return 'shoot_date';
+    if (projectNameHeadings(projectWord).includes(h)) return 'shoot_name';
+  }
   for (const [field, re] of HEADER_RULES) {
     if (!re.test(h)) continue;
     if (!cameFrom && (field === 'came_from' || field === 'referred_by')) continue;
@@ -180,10 +197,11 @@ export function guessClientColumns(
   galleries = false,
   cameFrom = false,
   own = false,
+  projectWord?: Word,
 ): ClientColumn[] {
   const used = new Set<ClientFieldKey>();
   return headers.map((header, index) => {
-    let field = guessClientField(header, families, projects, galleries, cameFrom, own);
+    let field = guessClientField(header, families, projects, galleries, cameFrom, own, projectWord);
     if (SINGLE_USE.has(field)) {
       // A second email or phone column: kept as the studio's own, never lost.
       if (used.has(field)) field = own && header.trim() ? 'own' : 'skip';

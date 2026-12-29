@@ -2,6 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { z } from "npm:zod@4.6.7";
 import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../email-dist/paymentMethods.js";
 import { currencyOf } from "../email-dist/currency.js";
+import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns, type ReceiptEmailsInput } from "./receipt-emails.ts";
 
 /**
  * Finance -> Payments -> "Record a payment" when it isn't linked to an enrolment, monthly plan,
@@ -28,6 +29,7 @@ export const StandalonePaymentSchema = z
     reference: z.string().max(200).optional(),
     paid_on: z.string().optional(),
     send_confirmation: z.boolean().optional(),
+    ...RECEIPT_EMAILS_SHAPE,
   })
   .refine((v) => Boolean(v.person_id) !== Boolean(v.new_person), {
     message: "Choose who paid",
@@ -57,6 +59,8 @@ export function standalonePaymentRow(input: {
   paidAt: string;
   actorUserId: string;
   ref: string;
+  /** Who is emailed the receipt once it is made. */
+  receiptEmails?: ReceiptEmailsInput;
 }) {
   const note = input.note?.trim();
   return {
@@ -81,6 +85,7 @@ export function standalonePaymentRow(input: {
     description: note || [input.offering?.name, `manual ${METHOD_TEXT[input.method]}`].filter(Boolean).join(" — "),
     created_by: input.actorUserId,
     approved_by: input.actorUserId,
+    ...receiptEmailColumns(input.receiptEmails ?? {}),
   };
 }
 
@@ -149,6 +154,7 @@ export async function recordStandalonePayment(
     reference: body.reference,
     paidAt: params.paidAt,
     actorUserId: params.actorUserId,
+    receiptEmails: body,
     ref: `manual_standalone_${personId}_${Date.now()}`,
   });
   const { data: payment, error: insertError } = await service.from("payments").insert(row).select("id").single();

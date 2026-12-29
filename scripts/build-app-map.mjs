@@ -345,7 +345,13 @@ function clean(text) {
     .replace(/<\/?\d+>/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-  return plain.length > MAX_STRING_CHARS ? `${plain.slice(0, MAX_STRING_CHARS - 1)}…` : plain;
+  if (plain.length <= MAX_STRING_CHARS) return plain;
+  let cut = MAX_STRING_CHARS - 1;
+  // %project% stays whole: the assistant puts the studio's own word there (config/studio-words.ts).
+  for (const token of plain.matchAll(/%[a-zA-Z_]+(?::[^%]*)?%/g)) {
+    if (token.index < cut && token.index + token[0].length > cut) cut = token.index;
+  }
+  return `${plain.slice(0, cut)}…`;
 }
 
 /** RecordAnyPaymentForm.tsx → "Record any payment form"; features/foo/index.tsx → "Foo". */

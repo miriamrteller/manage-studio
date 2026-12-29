@@ -38,7 +38,7 @@ export function QuoteLineRow({ index, line, onChange, onRemove }: QuoteLineRowPr
           max={100}
           className="w-full border rounded px-2 py-1"
           value={line.qty}
-          onChange={(e) => onChange({ ...line, qty: Math.max(1, Math.min(100, Number(e.target.value) || 1)) })}
+          onChange={(e) => onChange({ ...line, qty: Math.max(1, Number(e.target.value) || 1) })}
         />
       </td>
       <td className="px-2 py-1 w-32">
@@ -52,8 +52,9 @@ export function QuoteLineRow({ index, line, onChange, onRemove }: QuoteLineRowPr
           value={priceText}
           onChange={(e) => {
             setPriceText(e.target.value);
-            const minor = parseAmountInput(e.target.value, { allowZero: true });
-            if (minor !== null) onChange({ ...line, unit_price_minor: minor });
+            // Not an amount (or empty): kept as "no price", so saving stops and says so. Before, it
+            // saved with the old price while the box showed something else.
+            onChange({ ...line, unit_price_minor: parseAmountInput(e.target.value, { allowZero: true }) ?? NaN });
           }}
         />
       </td>

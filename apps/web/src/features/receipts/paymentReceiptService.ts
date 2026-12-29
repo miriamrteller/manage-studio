@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { SEND_NOW, type ReceiptEmails } from './receiptEmails';
 import type { ReceiptBox, ReceiptPaymentFacts, ReceiptRefusal } from '@shared/paymentReceipt';
 
 /**
@@ -32,7 +33,16 @@ export class ReceiptActionError extends Error {
   }
 }
 
-type ActionResult = { ok: true; box: ReceiptBox; sent_to?: string; token?: string; phone?: string | null; name?: string | null };
+type ActionResult = {
+  ok: true;
+  box: ReceiptBox;
+  sent_to?: string;
+  /** The studio's own addresses, when its copy went. */
+  copy_to?: string[];
+  copy_failed?: boolean;
+  token?: string; phone?: string | null;
+  name?: string | null;
+};
 
 async function call(body: Record<string, unknown>): Promise<ActionResult> {
   const { data, error } = await supabase.functions.invoke('admin-resend-document', { body });
@@ -65,7 +75,9 @@ export const PaymentReceiptService = {
   /** then 'later': Make receipt (nothing is sent). then 'email': Send all on Finance > Payments (emailed once made). */
   create: (paymentId: string, then: 'email' | 'later', email?: string) =>
     call({ action: 'create', payment_id: paymentId, then, ...(email ? { email } : {}) }),
-  sendEmail: (paymentId: string, email?: string) => call({ action: 'send', payment_id: paymentId, ...(email ? { email } : {}) }),
+  /** Send receipt: to the client, to the studio itself, or both. */
+  sendEmail: (paymentId: string, to: ReceiptEmails = SEND_NOW) =>
+    call({ action: 'send', payment_id: paymentId, to_client: to.client, to_studio: to.me }),
   whatsapp: (paymentId: string) => call({ action: 'whatsapp', payment_id: paymentId }),
   resolveUnsure: (paymentId: string, found: boolean) => call({ action: 'resolve_unsure', payment_id: paymentId, found }),
 

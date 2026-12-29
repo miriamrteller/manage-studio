@@ -7,9 +7,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { useCancelEnrolment } from '@/features/enrolment/hooks/useCancelEnrolment';
 import { mapCancelEnrolmentError } from '@/features/enrolment/lib/enrolmentTransitions';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 
 interface CancelEnrolmentDialogProps {
   open: boolean;
@@ -37,10 +39,17 @@ export function CancelEnrolmentDialog({
     null,
   );
 
+  const kept = useKeptTyping({
+    key: `cancel-enrolment:${engagementId}`,
+    values: { reason },
+    restore: (v) => setReason(v.reason),
+  });
+
   const cancelMutation = useCancelEnrolment({
     personId,
     active,
     onSuccess: () => {
+      kept.done();
       setReason('');
       setErrorKey(null);
       onOpenChange(false);
@@ -94,6 +103,7 @@ export function CancelEnrolmentDialog({
         </DialogHeader>
 
         <div className="space-y-3">
+          <KeptTyping kept={kept} />
           <label htmlFor="cancel-enrolment-reason" className="block text-sm font-medium">
             {t('pages.students.cancel_enrolment_reason_label')}
           </label>

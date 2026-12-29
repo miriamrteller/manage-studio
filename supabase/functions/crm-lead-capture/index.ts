@@ -267,7 +267,7 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
 
     const { data: tenant, error: tenantError } = await service
       .from("tenants")
-      .select(`${LEAD_TENANT_COLUMNS}, skin, business_preset, payment_flow, teaches_classes, lead_form, lead_thank_you, class_reminders`)
+      .select(`${LEAD_TENANT_COLUMNS}, business_preset, payment_flow, teaches_classes, lead_form, lead_thank_you, class_reminders`)
       .eq("subdomain", payload.tenantSubdomain.toLowerCase())
       .single();
     if (tenantError || !tenant) {

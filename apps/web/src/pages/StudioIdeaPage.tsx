@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { studioIdea, type StudioIdea } from '@/features/ideas/ideaService';
 
 const MAX_CHANGE_CHARS = 1000;
@@ -24,6 +26,7 @@ export default function StudioIdeaPage() {
   const [suggesting, setSuggesting] = useState(false);
   const [text, setText] = useState('');
   const started = useRef(false);
+  const kept = useKeptTyping({ key: `studio-idea:${id}`, values: { text }, restore: (v) => setText(v.text) });
 
   useEffect(() => {
     if (started.current) return;
@@ -49,6 +52,7 @@ export default function StudioIdeaPage() {
     setFailed(false);
     try {
       setIdea(await studioIdea(id, action));
+      kept.done();
       setSuggesting(false);
       setText('');
     } catch {
@@ -124,6 +128,7 @@ export default function StudioIdeaPage() {
                 if (text.trim()) void act({ action: 'suggest', text: text.trim() });
               }}
             >
+              <KeptTyping kept={kept} />
               <Label htmlFor={`${ids}-changes`} required>
                 {t('studio_idea.changes_label')}{' '}
                 <span className="text-sm font-normal text-muted-foreground">

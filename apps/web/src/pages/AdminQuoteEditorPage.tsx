@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
-import { QuoteEditor } from '@/features/quotes/components/QuoteEditor';
+import { QuoteEditor, type UnsavedQuote } from '@/features/quotes/components/QuoteEditor';
 import { QuoteSendPanel } from '@/features/quotes/components/QuoteSendPanel';
 import { AcceptedQuotePanel } from '@/features/quotes/components/AcceptedQuotePanel';
 import { QuoteStatusBadge } from '@/features/quotes/components/QuoteStatusBadge';
@@ -85,6 +85,7 @@ export default function AdminQuoteEditorPage() {
   const [ownFlash, setFlash] = useState<Flash | null | undefined>(undefined);
   const flash = ownFlash === undefined ? stateFlash : ownFlash;
   const { canEmail, emailing, emailQuote } = useEmailAfterSave();
+  const unsaved = useRef<UnsavedQuote>(null);
   const currency = currencyOf(quote?.currency, tenant?.currency);
 
   const back = <Link to="/admin/projects/quotes" className="text-sm underline">{t('pages.quotes.back')}</Link>;
@@ -105,7 +106,8 @@ export default function AdminQuoteEditorPage() {
   }
 
   if (isLoading) return <p role="status">{t('common.loading')}</p>;
-  if (error instanceof Error) return <div className="alert-error" role="alert">{friendlyError(error, t)}</div>;
+  // With the quote already here, a failed refresh in the background must not take the form away.
+  if (error instanceof Error && !quote) return <div className="alert-error" role="alert">{friendlyError(error, t)}</div>;
   if (!quote) return <div className="space-y-4">{back}<p>{t('pages.quotes.errors.not_found')}</p></div>;
 
   const editable = quote.status === 'draft' || quote.status === 'sent';
@@ -121,10 +123,12 @@ export default function AdminQuoteEditorPage() {
           {flash.text}
         </p>
       )}
-      <QuoteSendPanel quote={quote} />
+      <QuoteSendPanel quote={quote} unsaved={unsaved} />
       <AcceptedQuotePanel quote={quote} />
       <QuoteEditor
-        key={`${quote.id}-${quote.status}`}
+        // Not the status: sending a draft would start the form again and drop what was typed in it.
+        key={`${quote.id}-${editable}`}
+        unsaved={unsaved}
         initial={draftFromQuote(quote)}
         currency={currency}
         editable={editable}

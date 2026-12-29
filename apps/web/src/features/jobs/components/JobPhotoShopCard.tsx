@@ -2,11 +2,13 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { Input } from '@/components/ui/input';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useJobPhotoShop, useJobPhotoShopPhotos, usePhotoShopEnabled } from '../hooks/usePhotoShop';
 import { JobPhotoShopSource } from './JobPhotoShopSource';
 import { PhotoShopLinkError, PhotoShopLinkService, shopLinkMessage, type PhotoShopLink } from '../services/photoShopLinkService';
@@ -81,6 +83,16 @@ function PhotoShopCardBody({ engagementId }: { engagementId: string }) {
     if (shop.data && !draft) setDraft(draftFrom(shop.data));
   }, [shop.data, draft]);
 
+  const kept = useKeptTyping({
+    key: `photo-shop:${engagementId}`,
+    values: draft,
+    restore: (v) => {
+      setSaved(false);
+      setDraft(v);
+    },
+    ready: draft !== null,
+  });
+
   if (shop.isLoading || !draft) {
     return (
       <section className="card p-4" aria-labelledby={headingId}>
@@ -126,7 +138,7 @@ function PhotoShopCardBody({ engagementId }: { engagementId: string }) {
         all_photos_price_minor: allPhotos,
         closes_at: closesAt,
       },
-      { onSuccess: (next) => { setDraft(draftFrom(next)); setSaved(true); } },
+      { onSuccess: (next) => { kept.done(); setDraft(draftFrom(next)); setSaved(true); } },
     );
 
   return (
@@ -153,6 +165,8 @@ function PhotoShopCardBody({ engagementId }: { engagementId: string }) {
 
       {data.gallery_key && <SendShopLink engagementId={engagementId} />}
 
+      {/* Above the folded box, so it is seen while the box is closed. */}
+      <KeptTyping kept={kept} />
       <details className="rounded-md border p-3">
         <summary className="cursor-pointer text-sm font-medium">{t('studio_setup.filled_for_you')}</summary>
         <p className="mt-2 text-xs text-muted-foreground">{t('pages.jobs.photo_shop.filled_hint')}</p>
@@ -283,7 +297,14 @@ function PhotoOrderRow({
   // The studio's own words in the "photos are ready to download" email (owner, 17 Dec 2026).
   const words = useReleasedEditableEmail('photos_delivered');
   const linkId = useId();
-  const [link, setLink] = useState(order.delivery_url ?? lastLink ?? '');
+  const [startLink] = useState(order.delivery_url ?? lastLink ?? '');
+  const [link, setLink] = useState(startLink);
+  // The last order's link is only a suggestion: left as it is, it is kept as ''.
+  const kept = useKeptTyping({
+    key: `photo-order-link:${order.id}`,
+    values: { link: !order.delivery_url && link === startLink ? '' : link },
+    restore: (v) => setLink(v.link || startLink),
+  });
   const [editing, setEditing] = useState(order.status === 'paid');
   const canDeliver = order.status === 'paid' || order.status === 'delivered';
   const valid = isDeliveryLink(link);
@@ -374,6 +395,7 @@ function PhotoOrderRow({
 
       {canDeliver && editing && (
         <div className="space-y-1">
+          <KeptTyping kept={kept} />
           <label htmlFor={linkId} className="block font-medium">{t('pages.jobs.photo_shop.delivery_link')}</label>
           <div className="flex flex-wrap gap-2">
             <Input id={linkId} dir="ltr" type="url" inputMode="url" placeholder="https://"
@@ -382,7 +404,7 @@ function PhotoOrderRow({
             <Button size="sm" variant="primary" disabled={!valid} isLoading={deliver.isPending}
               onClick={async () => {
                 if (!(await words.save())) return;
-                deliver.mutate({ orderId: order.id, url: link }, { onSuccess: () => setEditing(false) });
+                deliver.mutate({ orderId: order.id, url: link }, { onSuccess: () => { kept.done(); setEditing(false); } });
               }}>
               {t('pages.jobs.photo_shop.send')}
             </Button>

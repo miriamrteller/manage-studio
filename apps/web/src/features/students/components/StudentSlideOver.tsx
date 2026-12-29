@@ -10,11 +10,13 @@ import { PersonEmails } from '@/features/people/components/PersonEmails';
 import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { PersonSignedForms } from '@/features/people/components/PersonSignedForms';
 import { NEW_SHOOT_PATH, newShootState } from '@/features/jobs/lib/newShootRoute';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { PersonForm } from '@/features/people/components/PersonForm';
 import { PersonService } from '@/features/people/service';
 import { FamilyService } from '@/features/families/service';
 import { refreshFamilyCaches } from '@/features/families/lib/invalidateFamilyCaches';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useStudentDetail } from '../hooks/useStudentDetail';
@@ -137,6 +139,15 @@ export function StudentSlideOver({
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
+  const keptContact = useKeptTyping({
+    key: isEditingContact ? `client-contact:${personId}` : null,
+    values: { contactName, contactEmail, contactPhone },
+    restore: (v) => {
+      setContactName(v.contactName);
+      setContactEmail(v.contactEmail);
+      setContactPhone(v.contactPhone);
+    },
+  });
   const [contactSaveError, setContactSaveError] = useState<string | null>(null);
   const [contactSaving, setContactSaving] = useState(false);
   const [enrolModalOpen, setEnrolModalOpen] = useState(false);
@@ -177,6 +188,7 @@ export function StudentSlideOver({
           contact_email: contactEmail || undefined,
           contact_phone: contactPhone || undefined,
         });
+      keptContact.done();
       await refreshFamilyCaches(queryClient, tenant.id, updatedFamily, updatedMembers);
       await queryClient.invalidateQueries({
         queryKey: queryKeys.studentDetailGuardian(tenant.id),
@@ -671,6 +683,7 @@ export function StudentSlideOver({
 
                     {family && isEditingContact && (
                       <div className="space-y-3">
+                        <KeptTyping kept={keptContact} />
                         <div>
                           <label className="block text-sm font-medium mb-1">
                             {t('form.family.contact_person_name')}

@@ -65,6 +65,8 @@ export function JobsList() {
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const selectable = visible.filter((job) => job.job_status !== 'cancelled');
   const selectedIds = selectable.filter((job) => selected.has(job.engagement_id)).map((job) => job.engagement_id);
+  const [barUsed, setBarUsed] = useState(false);
+  if (selectedIds.length > 0 && !barUsed) setBarUsed(true);
   const allSelected = selectable.length > 0 && selectedIds.length === selectable.length;
   const toggle = (id: string, on: boolean) =>
     setSelected((prev) => {
@@ -89,7 +91,12 @@ export function JobsList() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('pages.jobs.title')}</h1>
+        <div>
+          <h1 className="text-3xl font-bold">{t('pages.jobs.title')}</h1>
+          <Link to="/admin/settings?tab=business" className="text-sm underline">
+            {t('settings.business.words.change')}
+          </Link>
+        </div>
         <div className="flex flex-wrap gap-2">
           {/* Past shoots come in with the client sheet (owner, 17 Nov 2026). */}
           <Button variant="outline" onClick={() => navigate(importPath('projects'))}>
@@ -149,12 +156,13 @@ export function JobsList() {
         <EmptyState title={t('pages.jobs.empty_title')} message={t('pages.jobs.empty_message')} />
       )}
 
-      {selectedIds.length > 0 && (
-        <SendGalleryBulkBar
+      {(selectedIds.length > 0 || barUsed) && (
+        // Out of sight, not removed, with nothing ticked: the message being written stays.
+        <div hidden={selectedIds.length === 0}><SendGalleryBulkBar
           engagementIds={selectedIds}
           owingCount={selectable.filter((job) => selected.has(job.engagement_id) && summaryOf(job).openMinor > 0).length}
           onClear={() => setSelected(new Set())}
-        />
+        /></div>
       )}
 
       {visible.length > 0 && (

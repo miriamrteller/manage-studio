@@ -8,12 +8,16 @@ import { formatCurrency } from '@shared/format';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
+import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
+import { receiptEmailsBody, useRecordedPaymentEmails } from '@/features/receipts/receiptEmails';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { currencyOf } from '@shared/currency';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaidAmountChoice, paidAmountMinor, type PaidMode } from './PaidAmountChoice';
 
@@ -111,7 +115,21 @@ export function RecordPaymentModal({
   const [note, setNote] = useState('');
   const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
+  const emails = useRecordedPaymentEmails({ engagementId });
   const [message, setMessage] = useState<string | null>(null);
+
+  const kept = useKeptTyping({
+    key: `record-payment:${engagementId}:${kind}`,
+    values: { amountText, paidMode, partText, method: pickedMethod, note, reference },
+    restore: (v) => {
+      setAmountText(v.amountText);
+      setPaidMode(v.paidMode);
+      setPartText(v.partText);
+      setMethod(v.method);
+      setNote(v.note);
+      setReference(v.reference);
+    },
+  });
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -124,6 +142,7 @@ export function RecordPaymentModal({
           amount_minor: amountMinor ?? undefined,
           // Only an untick is sent: the server's default is to confirm.
           ...(sendConfirmation ? {} : { send_confirmation: false }),
+          ...receiptEmailsBody(emails.toSend),
         },
       });
       if (error) throw error;
@@ -131,6 +150,7 @@ export function RecordPaymentModal({
       return (data ?? {}) as { period?: string; leftMinor?: number; booking?: boolean };
     },
     onSuccess: (data) => {
+      kept.done();
       const done =
         monthly && data.period
           ? t('finance.record_payment.monthly_success', { month: formatPeriod(data.period, i18n.language) })
@@ -154,6 +174,7 @@ export function RecordPaymentModal({
             ? t('finance.record_payment.confirm_title')
             : t('finance.record_payment.title')}
       </h3>
+      <KeptTyping kept={kept} />
       {monthly && <p className="text-sm text-muted-foreground">{t('finance.record_payment.monthly_hint')}</p>}
       <label className="block text-sm">
         {t('finance.record_payment.method', { defaultValue: 'Method' })}
@@ -206,6 +227,7 @@ export function RecordPaymentModal({
         />
       </label>
       <NoDocumentConfirmationOption checked={sendConfirmation} onChange={setSendConfirmation} />
+      <RecordedPaymentEmailBoxes emails={emails} disabled={mutation.isPending} />
       {message && (
         <p className="text-sm text-muted-foreground" role="status">
           {message}

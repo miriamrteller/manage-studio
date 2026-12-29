@@ -1,9 +1,11 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { EnrolmentOnboardingService } from '@/features/enrolment/onboardingService';
@@ -52,6 +54,7 @@ export function AddClientDialog({
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<(AddedClient & { existingFamily: boolean }) | null>(null);
   const [next, setNext] = useState<'trial' | 'link' | null>(null);
+  const kept = useKeptTyping({ key: 'add-client', values: form, restore: setForm });
 
   const filled = useFilledFromMessage();
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -91,6 +94,7 @@ export function AddClientDialog({
         email: form.email.trim().toLowerCase() || null,
         phone: form.phone.trim() || null,
       };
+      kept.done();
       setAdded({ ...person, existingFamily: result.existingFamily });
       onAdded?.(person);
       void refreshClientLists(queryClient);
@@ -154,6 +158,7 @@ export function AddClientDialog({
             void save();
           }}
         >
+          <KeptTyping kept={kept} />
           <PasteMessage form="family" showOther onReading={fillFromMessage} />
           <div className="space-y-1">
             <label htmlFor={`${id}-child`} className="block text-sm font-medium">

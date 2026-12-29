@@ -8,36 +8,36 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "summary": "Packages are what clients can book with you, each with its price. They show on your Book page.",
       "steps": [
         "Open Packages.",
-        "Press Add package and give it a name, a price and how long the shoot takes.",
-        "Fill in how many photos are included. The photo shop uses this for every shoot with this package.",
+        "Press Add package and give it a name, a price and how long the %project% takes.",
+        "Fill in how many photos are included. The photo shop uses this for every %project% with this package.",
         "Save. The package now shows on your Book page and in your quotes."
       ]
     },
     "contract": {
       "title": "Set up your contract",
-      "summary": "One contract template is used for every new booking. The client's name, shoot date, location, package and price are filled in for each shoot.",
+      "summary": "One contract template is used for every new booking. The client's name, %project% date, location, package and price are filled in for each %project%.",
       "steps": [
         "Open Contracts.",
         "Create a template and paste in your contract text.",
-        "Where the shoot details should go, type {{client_name}}, {{shoot_date}}, {{location}}, {{package}} or {{price}}.",
+        "Where the %project% details should go, type {{client_name}}, {{shoot_date}}, {{location}}, {{package}} or {{price}}.",
         "Make it the active template. Contracts already signed are not changed."
       ]
     },
     "shoot_requests": {
-      "title": "Confirm a shoot request",
-      "summary": "Clients can ask for a shoot on your Book page by choosing a package and a day. Nothing is charged until you confirm.",
+      "title": "Confirm %a_project% request",
+      "summary": "Clients can ask for %a_project% on your Book page by choosing a package and a day. Nothing is charged until you confirm.",
       "steps": [
         "You get an email for each request. It also shows in the Diary under Requests to confirm.",
         "Press Confirm, in the email or in the Diary.",
         "Check the date, time and location, then press Confirm.",
-        "The shoot is booked on that day and the client is emailed a quote at the package price, to accept and pay the deposit."
+        "The %project% is booked on that day and the client is emailed a quote at the package price, to accept and pay the deposit."
       ]
     },
     "new_shoot": {
-      "title": "Add a shoot and send a quote",
-      "summary": "Add a shoot yourself when a client gets in touch by phone, WhatsApp or email.",
+      "title": "Add %a_project% and send a quote",
+      "summary": "Add %a_project% yourself when a client gets in touch by phone, WhatsApp or email.",
       "steps": [
-        "Open Shoots and press New shoot.",
+        "Open %Projects% and press New %project%.",
         "Choose an existing client or add a new one with their email.",
         "Choose the package, the date and the location.",
         "Press Create and send quote. The client gets the quote by email. Or press Create without a quote if you agreed the price another way."
@@ -45,7 +45,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
     },
     "quotes": {
       "title": "How quotes work",
-      "summary": "A quote is a price offer the client accepts online. Accepting books the shoot and creates the deposit and balance payments.",
+      "summary": "A quote is a price offer the client accepts online. Accepting books the %project% and creates the deposit and balance payments.",
       "steps": [
         "Open Quotes to see every quote and whether it is a draft, sent, accepted, declined or expired.",
         "Open a quote to change the price, add-ons, deposit percentage or how long it is valid.",
@@ -54,20 +54,20 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       ]
     },
     "payments": {
-      "title": "Payments for a shoot",
-      "summary": "Each shoot has its payments: usually a deposit and a balance due on the shoot date.",
+      "title": "Payments for %a_project%",
+      "summary": "Each %project% has its payments: usually a deposit and a balance due on the %project% date.",
       "steps": [
-        "Open the shoot. Payments shows what is paid and what is still owed.",
+        "Open the %project%. Payments shows what is paid and what is still owed.",
         "To ask for money, press Add payment request, choose a deposit and balance or a single amount, then send the pay link.",
         "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
         "Gave money back? Press Record refund on the payment, after you have refunded the client."
       ]
     },
     "cancel_shoot": {
-      "title": "Cancel a shoot",
+      "title": "Cancel %a_project%",
       "summary": "Cancelling frees the date in your calendar and stops pay links and payment reminders.",
       "steps": [
-        "Open the shoot and press Cancel shoot.",
+        "Open the %project% and press Cancel %project%.",
         "Choose whether to email the client to let them know.",
         "Money already paid is not refunded by itself. To give money back, use Record refund on the payment."
       ]
@@ -83,10 +83,10 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       ]
     },
     "check_gallery": {
-      "title": "Check a shoot's gallery",
+      "title": "Check %a_project%'s gallery",
       "summary": "Before clients can see a SmugMug gallery in the photo shop, it must pass Check gallery. Nothing is changed in SmugMug.",
       "steps": [
-        "Open the shoot, then the Photo shop tab.",
+        "Open the %project%, then the Photo shop tab.",
         "Choose In a SmugMug gallery and pick the gallery. You can type its name to search.",
         "Press Check gallery. Lines marked ✗ must be fixed in SmugMug; lines marked ⚠ are only tips.",
         "Added photos to the gallery later? Press Check again."
@@ -96,26 +96,26 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "Send a client their gallery",
       "summary": "Send gallery emails the client their gallery and, when there is a photo shop, a button to choose their photos.",
       "steps": [
-        "Open the shoot and press Send gallery. To send several at once, select shoots on the Shoots page and press Send gallery to selected.",
+        "Open the %project% and press Send gallery. To send several at once, select %projects% on the %Projects% page and press Send gallery to selected.",
         "The gallery must pass Check gallery first, and the client needs an email address.",
-        "On the client's page the gallery stays locked until every payment is made. To open it sooner, press Release anyway on the shoot's payments."
+        "On the client's page the gallery stays locked until every payment is made. To open it sooner, press Release anyway on the %project%'s payments."
       ]
     },
     "photo_prices": {
       "title": "Set your photo prices",
-      "summary": "Your photo shop prices are the starting point for every shoot. You can change them for one shoot.",
+      "summary": "Your photo shop prices are the starting point for every %project%. You can change them for one %project%.",
       "steps": [
         "Open Photo shop, then the Prices tab, and set your price per photo.",
         "Optional: set a price for all the photos together.",
         "Each package can include a number of photos at no extra cost.",
-        "To change prices for one shoot, open the shoot, then the Photo shop tab, and change them there."
+        "To change prices for one %project%, open the %project%, then the Photo shop tab, and change them there."
       ]
     },
     "photo_orders": {
       "title": "Deliver a photo order",
-      "summary": "When a client orders photos, the order shows on the shoot and in Photo shop, under Orders.",
+      "summary": "When a client orders photos, the order shows on the %project% and in Photo shop, under Orders.",
       "steps": [
-        "Open the order's shoot, then the Photo shop tab. The order lists the photos and their file names.",
+        "Open the order's %project%, then the Photo shop tab. The order lists the photos and their file names.",
         "Put the finished photos in a download folder (for example Google Drive or WeTransfer).",
         "Paste the folder's link and press Send. The client gets an email with the link.",
         "Sent the photos another way? Press Mark as sent.",
@@ -126,18 +126,18 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "See what your client sees",
       "summary": "You can try the photo shop exactly as your client sees it. Nothing is ordered or charged.",
       "steps": [
-        "Open Photo shop, then the Preview tab, and choose a shoot.",
-        "Or open a shoot and choose the What your client sees tab.",
+        "Open Photo shop, then the Preview tab, and choose %a_project%.",
+        "Or open %a_project% and choose the What your client sees tab.",
         "Pick photos and try the buttons. It is only a preview."
       ]
     },
     "import_clients": {
       "title": "Bring in your existing clients",
-      "summary": "Import your client list from a spreadsheet. Each row becomes a client, and can bring a past shoot with its SmugMug gallery.",
+      "summary": "Import your client list from a spreadsheet. Each row becomes a client, and can bring a past %project% with its SmugMug gallery.",
       "steps": [
         "Open Clients and press Import.",
         "Upload your sheet. Each column is matched for you; change any that are wrong.",
-        "Add a SmugMug gallery column to link each shoot to its gallery. Connect SmugMug first.",
+        "Add a SmugMug gallery column to link each %project% to its gallery. Connect SmugMug first.",
         "Check the preview, which shows who is already here, then import the rest."
       ]
     },
@@ -146,7 +146,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "summary": "Clients get some emails by themselves, in your studio's language. You can switch off any you don't want.",
       "steps": [
         "Open Quotes and scroll to the automatic emails.",
-        "They cover: quote sent, booking confirmed, a reminder two days before the shoot, gallery ready, and a review request five days after the gallery.",
+        "They cover: quote sent, booking confirmed, a reminder two days before the %project%, gallery ready, and a review request five days after the gallery.",
         "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent."
       ]
     },
@@ -339,6 +339,16 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "Check how the columns were matched, change any that are wrong, then import.",
         "Anything missing a detail waits under Still to do. To use the same sheet again, press Import again under Your saved sheets."
       ]
+    },
+    "own_words": {
+      "title": "Choose what you call your work",
+      "summary": "Projects, shoots, jobs, appointments or a word of your own: OpalSwift uses it in your menu, on your pages and in your emails, in English and Hebrew.",
+      "steps": [
+        "Open Settings and press How you work.",
+        "Under Projects or Appointments (tick them if you use them), choose a word from the list. It saves straight away.",
+        "To use your own word, choose Type your own, fill in one and many in English and in Hebrew, and press Save this word.",
+        "The line under the list shows what your menu says and what your clients read."
+      ]
     }
   },
   "he": {
@@ -347,36 +357,36 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "summary": "חבילות הן מה שלקוחות יכולים להזמין אצלכם, כל אחת עם המחיר שלה. הן מופיעות בדף ההזמנה שלכם.",
       "steps": [
         "פותחים את החבילות.",
-        "לוחצים על הוספת חבילה, ונותנים לה שם, מחיר ומשך צילום.",
-        "ממלאים כמה תמונות כלולות. חנות התמונות משתמשת בזה בכל צילום עם החבילה הזאת.",
+        "לוחצים על הוספת חבילה, ונותנים לה שם, מחיר ומשך %project%.",
+        "ממלאים כמה תמונות כלולות. חנות התמונות משתמשת בזה בכל %project% עם החבילה הזאת.",
         "שומרים. החבילה מופיעה עכשיו בדף ההזמנה ובהצעות המחיר."
       ]
     },
     "contract": {
       "title": "הגדרת החוזה",
-      "summary": "תבנית חוזה אחת משמשת לכל הזמנה חדשה. שם הלקוח, תאריך הצילום, המיקום, החבילה והמחיר נכנסים לבד לכל צילום.",
+      "summary": "תבנית חוזה אחת משמשת לכל הזמנה חדשה. שם הלקוח, תאריך %the_project%, המיקום, החבילה והמחיר נכנסים לבד לכל %project%.",
       "steps": [
         "פותחים את החוזים.",
         "יוצרים תבנית ומדביקים את נוסח החוזה.",
-        "במקום שבו צריכים להופיע פרטי הצילום כותבים {{client_name}}, {{shoot_date}}, {{location}}, {{package}} או {{price}}.",
+        "במקום שבו צריכים להופיע פרטי %the_project% כותבים {{client_name}}, {{shoot_date}}, {{location}}, {{package}} או {{price}}.",
         "מגדירים אותה כתבנית הפעילה. חוזים שכבר נחתמו לא משתנים."
       ]
     },
     "shoot_requests": {
-      "title": "אישור בקשה לצילום",
-      "summary": "לקוחות יכולים לבקש צילום בדף ההזמנה: בוחרים חבילה ויום. שום דבר לא נגבה עד שאתם מאשרים.",
+      "title": "אישור בקשה ל%project%",
+      "summary": "לקוחות יכולים לבקש %project% בדף ההזמנה: בוחרים חבילה ויום. שום דבר לא נגבה עד שאתם מאשרים.",
       "steps": [
         "על כל בקשה מגיע אליכם מייל. היא מופיעה גם ביומן, תחת בקשות לאישור.",
         "לוחצים על לאשר, במייל או ביומן.",
         "בודקים תאריך, שעה ומיקום, ולוחצים על אישור.",
-        "הצילום נקבע ליום הזה, והלקוח מקבל במייל הצעת מחיר לפי מחיר החבילה, לאישור ולתשלום המקדמה."
+        "%the_project% %project:נקבע|נקבעה% ליום הזה, והלקוח מקבל במייל הצעת מחיר לפי מחיר החבילה, לאישור ולתשלום המקדמה."
       ]
     },
     "new_shoot": {
-      "title": "הוספת צילום ושליחת הצעת מחיר",
-      "summary": "מוסיפים צילום בעצמכם כשלקוח פונה בטלפון, בוואטסאפ או במייל.",
+      "title": "הוספת %project% ושליחת הצעת מחיר",
+      "summary": "מוסיפים %project% בעצמכם כשלקוח פונה בטלפון, בוואטסאפ או במייל.",
       "steps": [
-        "פותחים את הצילומים ולוחצים על צילום חדש.",
+        "פותחים את %the_projects% ולוחצים על %project% %project:חדש|חדשה%.",
         "בוחרים לקוח קיים, או מוסיפים לקוח חדש עם המייל שלו.",
         "בוחרים חבילה, תאריך ומיקום.",
         "לוחצים על יצירה ושליחת הצעת מחיר, והלקוח מקבל אותה במייל. סיכמתם מחיר בדרך אחרת? לוחצים על יצירה בלי הצעת מחיר."
@@ -384,7 +394,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
     },
     "quotes": {
       "title": "איך הצעות מחיר עובדות",
-      "summary": "הצעת מחיר היא הצעה שהלקוח מאשר באינטרנט. האישור קובע את הצילום ויוצר את תשלומי המקדמה והיתרה.",
+      "summary": "הצעת מחיר היא הצעה שהלקוח מאשר באינטרנט. האישור קובע את %the_project% ויוצר את תשלומי המקדמה והיתרה.",
       "steps": [
         "בהצעות המחיר רואים כל הצעה ואם היא טיוטה, נשלחה, אושרה, נדחתה או פגה.",
         "פותחים הצעה כדי לשנות מחיר, תוספות, אחוז מקדמה או תוקף.",
@@ -393,20 +403,20 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       ]
     },
     "payments": {
-      "title": "תשלומים על צילום",
-      "summary": "לכל צילום יש תשלומים משלו: בדרך כלל מקדמה ויתרה שמועד התשלום שלה הוא יום הצילום.",
+      "title": "תשלומים על %project%",
+      "summary": "לכל %project% יש תשלומים %project:משלו|משלה%: בדרך כלל מקדמה ויתרה שמועד התשלום שלה הוא יום %the_project%.",
       "steps": [
-        "פותחים את הצילום. בתשלומים רואים מה שולם ומה עוד פתוח.",
+        "פותחים את %the_project%. בתשלומים רואים מה שולם ומה עוד פתוח.",
         "כדי לבקש כסף לוחצים על הוספת בקשת תשלום, בוחרים מקדמה ויתרה או סכום אחד, ושולחים את הקישור לתשלום.",
         "שילמו במזומן או בהעברה בנקאית? לוחצים על רישום תשלום ליד הבקשה. הסכום כבר ממולא, ואפשר לשנות אותו אם שולם סכום אחר.",
         "החזרתם כסף? אחרי ההחזר ללקוח לוחצים על רישום החזר ליד התשלום."
       ]
     },
     "cancel_shoot": {
-      "title": "ביטול צילום",
+      "title": "ביטול %project%",
       "summary": "ביטול משחרר את התאריך ביומן ומפסיק את הקישורים לתשלום ואת התזכורות.",
       "steps": [
-        "פותחים את הצילום ולוחצים על ביטול הצילום.",
+        "פותחים את %the_project% ולוחצים על ביטול %the_project%.",
         "בוחרים אם לשלוח ללקוח מייל עדכון.",
         "כסף ששולם לא מוחזר לבד. כדי להחזיר כסף משתמשים ברישום החזר ליד התשלום."
       ]
@@ -422,10 +432,10 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       ]
     },
     "check_gallery": {
-      "title": "בדיקת הגלריה של צילום",
+      "title": "בדיקת הגלריה של %project%",
       "summary": "לפני שלקוחות יכולים לראות גלריה מ-SmugMug בחנות, היא צריכה לעבור בדיקת גלריה. שום דבר לא משתנה ב-SmugMug.",
       "steps": [
-        "פותחים את הצילום, ואז את הלשונית חנות תמונות.",
+        "פותחים את %the_project%, ואז את הלשונית חנות תמונות.",
         "בוחרים בגלריה ב-SmugMug ובוחרים את הגלריה. אפשר להקליד את השם שלה כדי לחפש.",
         "לוחצים על בדיקת הגלריה. שורות עם ✗ צריך לתקן ב-SmugMug; שורות עם ⚠ הן רק טיפים.",
         "הוספתם תמונות לגלריה אחר כך? לוחצים על לבדוק שוב."
@@ -435,26 +445,26 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "שליחת הגלריה ללקוח",
       "summary": "שליחת הגלריה שולחת ללקוח מייל עם הגלריה, וכשיש חנות תמונות גם כפתור לבחירת התמונות.",
       "steps": [
-        "פותחים את הצילום ולוחצים על שליחת הגלריה. כדי לשלוח לכמה לקוחות יחד, מסמנים צילומים בדף הצילומים ושולחים למסומנים.",
+        "פותחים את %the_project% ולוחצים על שליחת הגלריה. כדי לשלוח לכמה לקוחות יחד, מסמנים %projects% בדף %the_projects% ושולחים למסומנים.",
         "הגלריה צריכה לעבור קודם בדיקת גלריה, וללקוח צריכה להיות כתובת מייל.",
-        "בדף של הלקוח הגלריה נשארת נעולה עד שכל התשלומים שולמו. כדי לפתוח אותה קודם, לוחצים על שחרור בכל זאת בתשלומים של הצילום."
+        "בדף של הלקוח הגלריה נשארת נעולה עד שכל התשלומים שולמו. כדי לפתוח אותה קודם, לוחצים על שחרור בכל זאת בתשלומים של %the_project%."
       ]
     },
     "photo_prices": {
       "title": "קביעת מחירי התמונות",
-      "summary": "המחירים בחנות התמונות הם נקודת ההתחלה לכל צילום. אפשר לשנות אותם לצילום מסוים.",
+      "summary": "המחירים בחנות התמונות הם נקודת ההתחלה לכל %project%. אפשר לשנות אותם ל%project% %project:מסוים|מסוימת%.",
       "steps": [
         "פותחים את חנות התמונות, ואז את הלשונית מחירים, וקובעים מחיר לתמונה.",
         "אפשר גם לקבוע מחיר לכל התמונות יחד.",
         "כל חבילה יכולה לכלול מספר תמונות בלי תוספת תשלום.",
-        "כדי לשנות מחירים לצילום אחד, פותחים את הצילום, ואז את הלשונית חנות תמונות, ומשנים שם."
+        "כדי לשנות מחירים ל%project% %project:אחד|אחת%, פותחים את %the_project%, ואז את הלשונית חנות תמונות, ומשנים שם."
       ]
     },
     "photo_orders": {
       "title": "מסירת הזמנת תמונות",
-      "summary": "כשלקוח מזמין תמונות, ההזמנה מופיעה בצילום ובחנות התמונות, תחת הזמנות.",
+      "summary": "כשלקוח מזמין תמונות, ההזמנה מופיעה ב%project% ובחנות התמונות, תחת הזמנות.",
       "steps": [
-        "פותחים את הצילום של ההזמנה, ואז את הלשונית חנות תמונות. בהזמנה רואים את התמונות ואת שמות הקבצים.",
+        "פותחים את %the_project% של ההזמנה, ואז את הלשונית חנות תמונות. בהזמנה רואים את התמונות ואת שמות הקבצים.",
         "שמים את התמונות המוכנות בתיקיית הורדה (למשל Google Drive או WeTransfer).",
         "מדביקים את הקישור לתיקייה ולוחצים על שליחה. הלקוח מקבל מייל עם הקישור.",
         "שלחתם את התמונות בדרך אחרת? לוחצים על סימון כנשלח.",
@@ -465,18 +475,18 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "לראות מה הלקוח רואה",
       "summary": "אפשר לנסות את חנות התמונות בדיוק כמו שהלקוח רואה אותה. שום דבר לא מוזמן ושום דבר לא נגבה.",
       "steps": [
-        "פותחים את חנות התמונות, ואז את הלשונית תצוגה מקדימה, ובוחרים צילום.",
-        "או פותחים צילום ובוחרים בלשונית מה הלקוח רואה.",
+        "פותחים את חנות התמונות, ואז את הלשונית תצוגה מקדימה, ובוחרים %project%.",
+        "או פותחים %project% ובוחרים בלשונית מה הלקוח רואה.",
         "בוחרים תמונות ומנסים את הכפתורים. זו רק תצוגה מקדימה."
       ]
     },
     "import_clients": {
       "title": "העברת הלקוחות הקיימים",
-      "summary": "מייבאים את רשימת הלקוחות מגיליון. כל שורה הופכת ללקוח, ויכולה להביא איתה צילום קודם עם הגלריה שלו ב-SmugMug.",
+      "summary": "מייבאים את רשימת הלקוחות מגיליון. כל שורה הופכת ללקוח, ויכולה להביא איתה %project% %project:קודם|קודמת% עם הגלריה שלו ב-SmugMug.",
       "steps": [
         "פותחים את הלקוחות ולוחצים על ייבוא.",
         "מעלים את הגיליון. כל עמודה מותאמת בשבילכם; משנים את מה שלא נכון.",
-        "מוסיפים עמודה של גלריית SmugMug כדי לקשר כל צילום לגלריה שלו. קודם מחברים את SmugMug.",
+        "מוסיפים עמודה של גלריית SmugMug כדי לקשר כל %project% לגלריה שלו. קודם מחברים את SmugMug.",
         "בודקים את התצוגה המקדימה, שמראה מי כבר קיים, ומייבאים את השאר."
       ]
     },
@@ -485,7 +495,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "summary": "חלק מהמיילים יוצאים ללקוחות לבד, בשפה של העסק שלכם. אפשר לכבות כל מייל שלא רוצים.",
       "steps": [
         "פותחים את הצעות המחיר וגוללים עד המיילים האוטומטיים.",
-        "יש מייל על שליחת הצעת מחיר, אישור הזמנה, תזכורת יומיים לפני הצילום, גלריה מוכנה, ובקשה לביקורת חמישה ימים אחרי הגלריה.",
+        "יש מייל על שליחת הצעת מחיר, אישור הזמנה, תזכורת יומיים לפני %the_project%, גלריה מוכנה, ובקשה לביקורת חמישה ימים אחרי הגלריה.",
         "לבקשת הביקורת מוסיפים קישור לביקורות (למשל הביקורות שלכם בגוגל). בלי קישור, המייל הזה לא נשלח."
       ]
     },
@@ -678,6 +688,16 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "בודקים איך העמודות הותאמו, משנים את מה שלא נכון ומייבאים.",
         "מה שחסר בו פרט מחכה ב„מה נשאר”. כדי להשתמש שוב באותו גיליון, לוחצים על „לייבא שוב” תחת „הגיליונות השמורים שלך”."
       ]
+    },
+    "own_words": {
+      "title": "בוחרים איך לקרוא לעבודה שלכם",
+      "summary": "פרויקטים, צילומים, עבודות, תורים או מילה משלכם: OpalSwift משתמשת בה בתפריט, בדפים ובמיילים, בעברית ובאנגלית.",
+      "steps": [
+        "פותחים את ההגדרות ולוחצים על \"איך עובדים איתך\".",
+        "מתחת ל\"פרויקטים\" או ל\"תורים\" (מסמנים אותם אם משתמשים בהם) בוחרים מילה מהרשימה. היא נשמרת מיד.",
+        "כדי להשתמש במילה משלכם בוחרים \"מילה משלכם\", ממלאים יחיד ורבים בעברית ובאנגלית, ולוחצים על \"שמירת המילה\".",
+        "השורה שמתחת לרשימה מראה מה יופיע בתפריט ומה הלקוחות שלכם יקראו."
+      ]
     }
   }
 };
@@ -780,6 +800,10 @@ export const HELP_GUIDE_VERTICALS: Record<string, string[]> = {
     "dance-studio"
   ],
   "business_details": [
+    "photographer",
+    "dance-studio"
+  ],
+  "own_words": [
     "photographer",
     "dance-studio"
   ],

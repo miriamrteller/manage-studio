@@ -87,6 +87,8 @@ export function CardAccountForm({
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [badFields, setBadFields] = useState<string[]>([]);
+  /** A box being typed in stays where it is: it never folds away on the first letter. */
+  const [typedIn, setTypedIn] = useState<string[]>([]);
 
   const prefill = useQuery({
     queryKey: queryKeys.takbullOpenAccountPrefill(tenant?.id),
@@ -163,6 +165,7 @@ export function CardAccountForm({
     const value = e.target.value;
     setFields((f) => ({ ...f, [k]: value }));
     setBadFields((b) => b.filter((x) => x !== k));
+    if (shown.includes(k)) setTypedIn((keys) => (keys.includes(k) ? keys : [...keys, k]));
   };
   const field = (k: keyof Fields, opts: { type?: string; ltr?: boolean; autoComplete?: string; hint?: string; numeric?: boolean } = {}) => (
     <label key={k} className="block min-w-0 text-sm font-medium">
@@ -197,7 +200,7 @@ export function CardAccountForm({
   );
   const render = (k: keyof Fields) => (k === 'businessType' ? typeSelect : field(k, k === 'businessEmail' || k === 'phone' ? { ltr: true } : {}));
   // A prefilled field stays out of sight until it's missing or Takbull didn't accept it.
-  const hidden = FILLED.filter((k) => fields[k].trim() && !badFields.includes(k));
+  const hidden = FILLED.filter((k) => fields[k].trim() && !badFields.includes(k) && !typedIn.includes(k));
   const shown = FILLED.filter((k) => !hidden.includes(k));
   const pwBad = fields.password.length > 0 && !passwordOk(fields.password);
 

@@ -1,37 +1,31 @@
 {
   "quote_sent": {
-    "shoot_date_label": "תאריך הצילום"
+    "shoot_date_label": "תאריך %client_the_project%"
   },
   "booking_confirmed": {
-    "body": "תודה שאישרת את הצעת המחיר. הצילום שלך שוריין! פרטי התשלום יישלחו בהודעה נפרדת.",
-    "shoot_date_label": "תאריך הצילום",
-    "body_next_steps": "תודה שאישרת את הצעת המחיר. הצילום שלך שוריין! כדי להשלים את ההזמנה:"
+    "body": "תודה שאישרת את הצעת המחיר. %client_the_project% שלך %client_project:שוריין|שוריינה%! פרטי התשלום יישלחו בהודעה נפרדת.",
+    "shoot_date_label": "תאריך %client_the_project%",
+    "body_next_steps": "תודה שאישרת את הצעת המחיר. %client_the_project% שלך %client_project:שוריין|שוריינה%! כדי להשלים את ההזמנה:"
   },
   "shoot_reminder": {
-    "subject": "תזכורת: הצילום שלך ב{schoolName}",
-    "preview": "הצילום שלך ב{schoolName} מתקרב",
-    "body": "תזכורת קצרה: הצילום שלך בעוד יומיים.",
-    "details_heading": "פרטי הצילום"
+    "preview": "%client_the_project% שלך ב{schoolName} %client_project:מתקרב|מתקרבת%",
+    "body": "תזכורת קצרה: %client_the_project% שלך בעוד יומיים."
   },
   "shoot_thank_you": {
-    "body": "תודה על הצילום! אנחנו עורכים עכשיו את התמונות ונעדכן ברגע שהגלריה תהיה מוכנה."
-  },
-  "shoot_cancelled": {
-    "subject": "הצילום שלך ב{schoolName} בוטל",
-    "preview": "הצילום שלך ב{schoolName} בוטל",
-    "body": "הצילום שקבענו בוטל. קישורי התשלום ששלחנו עבורו כבר לא פעילים.",
-    "details_heading": "הצילום שבוטל"
+    "body": "תודה על %client_the_project%! אנחנו עורכים עכשיו את התמונות ונעדכן ברגע שהגלריה תהיה מוכנה."
   },
   "review_request": {
-    "subject": "איך היה הצילום עם {schoolName}?",
-    "preview": "איך היה הצילום עם {schoolName}?",
+    "subject": "איך %client_project:היה|הייתה% %client_the_project% עם {schoolName}?",
+    "preview": "איך %client_project:היה|הייתה% %client_the_project% עם {schoolName}?",
     "body": "מקווים שאתם נהנים מהתמונות! אם יש לכם דקה, נשמח מאוד לכמה מילים על החוויה. זה עוזר לאחרים למצוא אותנו."
   },
   "contract_signed_client": {
-    "shoot_date_label": "תאריך הצילום"
+    "shoot_date_label": "תאריך %client_the_project%"
   },
-  "contract_signed_studio": {
-    "body": "{clientName} חתם/ה על חוזה הצילום. אפשר להוריד את ה-PDF החתום בכפתור למטה או מעמוד הצילום בכל עת.",
-    "shoot_date_label": "תאריך הצילום"
+  "gallery_ready": {
+    "subject": "הגלריה שלך מ{schoolName} מוכנה",
+    "preview": "הגלריה שלך מ{schoolName} מוכנה",
+    "body": "התמונות מוכנות! אפשר לפתוח את הגלריה ולבחור את התמונות שלך.",
+    "cta": "לפתיחת הגלריה"
   }
 }

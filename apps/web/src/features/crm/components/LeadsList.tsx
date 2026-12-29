@@ -15,9 +15,11 @@ import { answerText, FEATURES, leadInterestText } from '@shared/index';
 import { answerFilterOptions, filterByAnswer } from '../lib/leadAnswers';
 import { useTranslation } from 'react-i18next';
 import { PhoneList } from '@/components/shared/table';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
 import { useHasFeature } from '@/hooks/useHasFeature';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useLeads } from '../hooks/useLeads';
 import { ConvertLeadPanel, SendLeadQuoteButton } from '@/features/jobs/components/ConvertLeadPanel';
 import { CreateQuoteButton } from '@/features/quotes/components/CreateQuoteButton';
@@ -344,6 +346,20 @@ export function LeadsList() {
   const [note, setNote] = useState('');
   // A lead added by hand gets a follow-up tomorrow (editable or clearable).
   const [followUp, setFollowUp] = useState(() => tomorrowLocal());
+  const kept = useKeptTyping({
+    key: 'new-lead',
+    values: { name, email, phone, channel, cameFrom, interest, note, followUp },
+    restore: (v) => {
+      setName(v.name);
+      setEmail(v.email);
+      setPhone(v.phone);
+      setChannel(v.channel);
+      setCameFrom(v.cameFrom);
+      setInterest(v.interest);
+      setNote(v.note);
+      setFollowUp(v.followUp);
+    },
+  });
 
   const resetForm = () => {
     setName('');
@@ -383,6 +399,7 @@ export function LeadsList() {
           } else {
             rememberLeadChannel(channel);
           }
+          kept.done();
           resetForm();
           setShowForm(false);
         },
@@ -413,6 +430,7 @@ export function LeadsList() {
 
       {showForm && (
         <form onSubmit={handleCreate} className="card p-4 space-y-3" aria-label={t('pages.crm.leads.add')}>
+          <KeptTyping kept={kept} />
           <h2 className="font-semibold">{t('pages.crm.leads.add')}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>

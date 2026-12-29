@@ -4819,6 +4819,7 @@ export type Database = {
           created_by: string | null
           currency: string
           description: string | null
+          document_copy_to_studio: boolean
           document_name: string | null
           document_pdf_path: string | null
           document_send_after_issue: boolean
@@ -4875,6 +4876,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           description?: string | null
+          document_copy_to_studio?: boolean
           document_name?: string | null
           document_pdf_path?: string | null
           document_send_after_issue?: boolean
@@ -4931,6 +4933,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           description?: string | null
+          document_copy_to_studio?: boolean
           document_name?: string | null
           document_pdf_path?: string | null
           document_send_after_issue?: boolean
@@ -7765,6 +7768,8 @@ export type Database = {
           plan: Database["public"]["Enums"]["tenant_plan"]
           primary_color: string
           privacy_policy_url: string | null
+          receipt_email_client: boolean
+          receipt_email_studio: boolean
           require_admin_mfa: boolean
           review_url: string | null
           separate_logins: boolean
@@ -7874,6 +7879,8 @@ export type Database = {
           plan?: Database["public"]["Enums"]["tenant_plan"]
           primary_color?: string
           privacy_policy_url?: string | null
+          receipt_email_client?: boolean
+          receipt_email_studio?: boolean
           require_admin_mfa?: boolean
           review_url?: string | null
           separate_logins?: boolean
@@ -7983,6 +7990,8 @@ export type Database = {
           plan?: Database["public"]["Enums"]["tenant_plan"]
           primary_color?: string
           privacy_policy_url?: string | null
+          receipt_email_client?: boolean
+          receipt_email_studio?: boolean
           require_admin_mfa?: boolean
           review_url?: string | null
           separate_logins?: boolean
@@ -9752,6 +9761,7 @@ export type Database = {
       is_platform_owner_email: { Args: { p_email: string }; Returns: boolean }
       is_reserved_subdomain: { Args: { p_subdomain: string }; Returns: boolean }
       is_service_role: { Args: never; Returns: boolean }
+      is_studio_words: { Args: { p_words: Json }; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
       is_takbull_launched: { Args: never; Returns: boolean }
       is_teacher_for_offering: {
@@ -10603,6 +10613,7 @@ export type Database = {
           p_sports_fitness?: boolean
           p_teaches_classes?: boolean
           p_tenant_id: string
+          p_words?: Json
         }
         Returns: Json
       }

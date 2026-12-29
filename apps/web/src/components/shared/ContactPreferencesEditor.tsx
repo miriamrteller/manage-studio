@@ -62,9 +62,13 @@ export function ContactPreferencesEditor({
     defaultValues: toFormValues(preferences),
   });
 
+  // Read here so the form keeps track of which fields were changed (keepDirtyValues needs it).
+  void form.formState.dirtyFields;
+
   useEffect(() => {
     if (open && preferences) {
-      form.reset(toFormValues(preferences));
+      // Fields already changed here keep what was chosen.
+      form.reset(toFormValues(preferences), { keepDirtyValues: true });
       setSubmitError(null);
     }
   }, [open, preferences, form]);

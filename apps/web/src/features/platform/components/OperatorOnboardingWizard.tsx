@@ -1,4 +1,6 @@
+import { wordIdFor } from '@shared/config/studio-words';
 import { realLoginEmail } from '@shared/studioLogin';
+import { StudioWordField } from '@/features/settings/components/StudioWordField';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -8,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { COLOUR_PRESETS, ColourPresets } from '@/components/colour/ColourPresets';
 import { LOGO_ACCEPT, MAX_LOGO_BYTES, prepareLogoFile, uploadTenantLogo } from '@/lib/tenantLogoUpload';
 import { Alert } from '@/components/ui/alert';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { supabase } from '@/lib/supabase';
 import { tenantOrigin } from '@/lib/tenantUrl';
 import {
@@ -119,12 +123,17 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   const selfServe = mode === 'self_serve';
   const STEPS: readonly Step[] = selfServe ? SELF_SERVE_STEPS : OPERATOR_STEPS;
   const [stepIndex, setStepIndex] = useState(0);
+  /** The person has changed something themselves (what the page fills in doesn't count). */
+  const [started, setStarted] = useState(false);
+  /** Goes up with "Start again": the page then fills in its own choices once more. */
+  const [round, setRound] = useState(0);
   // The studio's language starts as the one the person is using; the web
   // address follows the name until they type their own (both editable).
-  const [form, setForm] = useState<StudioSetupForm>(() => ({
+  const [blank] = useState<StudioSetupForm>(() => ({
     ...INITIAL_FORM,
     languageDefault: defaultStudioLanguage(i18n.language),
   }));
+  const [form, setForm] = useState<StudioSetupForm>(blank);
   const [subdomainTouched, setSubdomainTouched] = useState(false);
   // Optional logo (self-serve): uploaded right after the studio is created.
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -196,7 +205,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
     const preset = fieldFromSearch(signupFieldSearch(search), liveSkins);
     if (preset && form.vertical === INITIAL_FORM.vertical) chooseField(preset);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the skins arrive
-  }, [liveSkins]);
+  }, [liveSkins, round]);
 
   const checkSubdomain = useMutation({
     mutationFn: async (subdomain: string) => {
@@ -244,6 +253,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       });
     },
     onSuccess: async (result) => {
+      kept.done();
       // Never blocks: if the logo can't be saved now, it can be added in Settings → Branding.
       if (logoFile) {
         try {
@@ -271,7 +281,10 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
 
   const provision = useMutation({
     mutationFn: () => createStudio(toSetupRequest(form)),
-    onSuccess: (result) => setCreated(result),
+    onSuccess: (result) => {
+      kept.done();
+      setCreated(result);
+    },
     onError: (err: Error) => {
       setError(
         err.message === 'email_in_other_studio'
@@ -312,12 +325,55 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   useEffect(() => {
     if (!cardOnboarding) return;
     setForm((prev) => ({ ...prev, paymentProvider: 'offline', invoicingProvider: 'none' }));
-  }, [cardOnboarding]);
+  }, [cardOnboarding, round]);
   useEffect(() => {
     if (cardOnboarding || !takbullLaunched || paymentTouched.current) return;
     if (form.paymentProvider === INITIAL_FORM.paymentProvider) choosePayment('takbull');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the launch answer arrives
-  }, [takbullLaunched]);
+  }, [takbullLaunched, round]);
+
+  // Kept until the studio is created: the answers and the step. Never the logo file, the terms
+  // tick or the security check: those are given again.
+  const atStart = !started && stepIndex === 0;
+  const notStarted = {
+    ...blank,
+    step: 0,
+    subdomainTouched: false,
+    invoicingOther: false,
+    wantsCards: false,
+    paymentTouched: false,
+    fieldPrefilled: false,
+  };
+  const kept = useKeptTyping({
+    key: selfServe ? 'create-studio' : 'operator-new-studio',
+    values: atStart
+      ? notStarted
+      : {
+          ...form,
+          step: stepIndex,
+          subdomainTouched,
+          invoicingOther,
+          wantsCards,
+          paymentTouched: paymentTouched.current,
+          fieldPrefilled: fieldPrefilled.current,
+        },
+    restore: (v) => {
+      const again = JSON.stringify(v) === JSON.stringify(notStarted);
+      const { step: at, subdomainTouched: own, invoicingOther: other, wantsCards: cards, ...rest } = v;
+      const { paymentTouched: paid, fieldPrefilled: prefilled, ...answers } = rest;
+      paymentTouched.current = paid;
+      fieldPrefilled.current = prefilled;
+      setForm(answers);
+      setSubdomainTouched(own);
+      setSubdomainStatus('idle');
+      setInvoicingOther(other);
+      setWantsCards(cards);
+      setStepIndex(Math.min(at, STEPS.length - 1));
+      setStarted(!again);
+      if (again) setRound((n) => n + 1);
+    },
+    thisVisitOnly: selfServe,
+  });
 
   function choosePayment(slug: StudioPaymentProvider) {
     const keepOther = invoicingOther && otherInvoicingFor(slug).includes(form.invoicingProvider);
@@ -460,7 +516,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   );
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-2xl space-y-6" onChange={() => setStarted(true)}>
+      <KeptTyping kept={kept} />
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">{t(selfServe ? 'self_serve.wizard_title' : 'studio_setup.title')}</h1>
         <p className="text-gray-700">{t(selfServe ? 'self_serve.wizard_description' : 'studio_setup.description')}</p>
@@ -572,6 +629,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   </label>
                 ))}
               </div>
+              {form.paymentFlow !== 'recurring' && (
+                <StudioWordField key={`p-${form.vertical}`} kind="project" value={form.words.project} skin={form.vertical} taken={form.clientBooking ? wordIdFor(form.words, 'appointment', form.vertical) : null} onChange={(project) => update('words', { ...form.words, project })} />
+              )}
             </fieldset>
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">{t('settings.business.switches_legend')}</legend>
@@ -595,6 +655,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   <p id={`ss-${key}-hint`} className="ms-6 text-xs text-muted-foreground">
                     {t(`settings.business.${key}_hint`)}
                   </p>
+                  {field === 'clientBooking' && form.clientBooking && (
+                    <StudioWordField key={`a-${form.vertical}`} kind="appointment" value={form.words.appointment} skin={form.vertical} taken={form.paymentFlow !== 'recurring' ? wordIdFor(form.words, 'project', form.vertical) : null} onChange={(appointment) => update('words', { ...form.words, appointment })} />
+                  )}
                 </div>
               ))}
             </fieldset>

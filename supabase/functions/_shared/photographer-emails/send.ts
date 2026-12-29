@@ -3,6 +3,7 @@
  * (claim_automatic_email RPC) is what makes a cron overlap or a double-click
  * send at most once; it also returns NULL when the tenant switched the email off.
  */
+import { studioWordsOf } from "../email-dist/config/studio-words.js";
 import { type EmailAttachment, sendHtmlEmail } from "../email-client.ts";
 import { resolveTenantSender, type TenantSenderInput } from "../notification-from.ts";
 import type { PhotographerEmailKey } from "../photographer-email-shells/generated.ts";
@@ -45,6 +46,8 @@ export interface AutomaticEmailTenant extends TenantSenderInput {
   accent_color: string | null;
   /** The studio's skin (vertical): photographers keep their own email wording. */
   skin?: string | null;
+  /** The studio's other wording; labels.words is what it calls its work (studioWordsOf). */
+  labels?: unknown;
   /** Link the review request email opens; NULL = no review request. */
   review_url?: string | null;
   /** The studio's own words for its emails (emailTexts). */
@@ -52,7 +55,7 @@ export interface AutomaticEmailTenant extends TenantSenderInput {
 }
 
 export const AUTOMATIC_EMAIL_TENANT_COLUMNS =
-  "id, name, language_default, primary_color, accent_color, skin, review_url, email_texts, subdomain, custom_domain, contact_email, from_email, from_email_verified_at";
+  "id, name, language_default, primary_color, accent_color, skin, labels, review_url, email_texts, subdomain, custom_domain, contact_email, from_email, from_email_verified_at";
 
 export type AutomaticEmailOutcome = "sent" | "skipped" | "failed";
 
@@ -111,6 +114,7 @@ export async function sendAutomaticEmail(
       accentColor: input.tenant.accent_color ?? "#dc2626",
       variables: input.variables,
       vertical: input.tenant.skin ?? null,
+      studioWords: studioWordsOf(input.tenant),
     });
     // Words passed in win; otherwise the words the studio saved for this email, else our own.
     const words = input.words ?? savedAutomaticWords(input.tenant, input.key, language);

@@ -141,8 +141,9 @@ export function MonthlyPlanSection({
         throw new Error(key ? t(`finance.monthly_plan.error_${key}`) : friendlyError(error, t));
       }
     },
-    onSuccess: async () => {
-      setEditing(null);
+    onSuccess: async (_data, input) => {
+      // Removing a one-off month leaves the amount being typed below as it is.
+      if (!(input.kind === 'month' && input.amountMinor === null)) setEditing(null);
       setMessage(t('finance.monthly_plan.saved'));
       await queryClient.invalidateQueries({ queryKey: [MONTHLY_PLAN_QUERY, engagementId] });
     },
