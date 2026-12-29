@@ -189,7 +189,7 @@ export async function loadTermPrice(
   return { price: withOwnMonthlyPrice(price, own, rules.round_minor, ownUpfront), trialPaymentId: trial?.paymentId ?? null };
 }
 
-/** A paid trial class, not yet taken off another enrolment of the same girl. */
+/** A paid trial class, not yet taken off another enrolment of the same person. */
 async function paidTrial(
   service: SupabaseClient,
   input: { tenantId: string; engagementId: string; personId: string; trialOfferingId: string },
