@@ -47,7 +47,11 @@ export function OwnColumnsSection({ personId }: { personId: string }) {
       useSheet
         ? OwnColumnsService.takeDifference(tenant!.id, personId, difference)
         : OwnColumnsService.dropDifference(difference.id),
-    onSuccess: refresh,
+    onSuccess: async (_data, { difference, useSheet }) => {
+      // With the form open, the chosen value goes in it too, so Save doesn't put the old one back.
+      if (useSheet) setEditing((e) => (e ? { ...e, [difference.column_id]: difference.value } : e));
+      await refresh();
+    },
   });
 
   const columns = (columnsQuery.data ?? []).filter((c) => !c.hidden);

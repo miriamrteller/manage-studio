@@ -97,7 +97,9 @@
     "saved_mark": "Saved",
     "save_field": "Save: {{field}}",
     "save_later": "Not saved yet. It's kept here, and you can press the tick to try again.",
-    "email_incomplete": "Not a full email yet, but we keep it."
+    "email_incomplete": "Not a full email yet, but we keep it.",
+    "kept_typing": "Not saved yet. We kept what you typed last time.",
+    "start_again": "Start again"
   },
   "person_search": {
     "label": "Search people",
@@ -1240,7 +1242,8 @@
         "booked_title": "Your free trial class is booked",
         "booked_body": "Thank you. The form is signed and your free trial class is booked.",
         "link_expired": "This link has expired or is not valid. Please send the enquiry form again.",
-        "error": "Something went wrong. Please try again, or use the link in the email we sent you."
+        "error": "Something went wrong. Please try again, or use the link in the email we sent you.",
+        "start_failed": "Your details are still here, but we couldn't go on. Please try again."
       }
     },
     "notifications": {
@@ -3962,7 +3965,8 @@
       "receipt_reading": "Reading your receipt…",
       "receipt_reading_sub": "This takes a few seconds. You can start filling in the form meanwhile.",
       "receipt_filled": "Filled in from your receipt by AI. Check it and save.",
-      "receipt_failed": "We couldn't read this receipt. It is attached; please fill in the rest."
+      "receipt_failed": "We couldn't read this receipt. It is attached; please fill in the rest.",
+      "category_needed": "Choose a category, or press Add beside the new one."
     },
     "categories": {
       "title": "Expense categories",

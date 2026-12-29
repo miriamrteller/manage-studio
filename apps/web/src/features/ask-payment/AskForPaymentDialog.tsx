@@ -78,6 +78,14 @@ export function AskForPaymentDialog({
     onError: (err) => setError(friendlyError(err, t)),
   });
 
+  /**
+   * Typing is a choice too: what the client owes can still be loading, and must not take the place
+   * of what is being typed once it arrives.
+   */
+  const keepChoice = () => {
+    if (picked && !pickedKey) setPickedKey(picked.key);
+  };
+
   const choose = (key: string) => {
     setPickedKey(key);
     setAmountText(null);
@@ -191,7 +199,7 @@ export function AskForPaymentDialog({
                   placeholder={t('ask_payment.words_placeholder')}
                   onChange={(e) => {
                     setWords(e.target.value);
-                    setAmountText(null);
+                    keepChoice();
                   }}
                 />
                 <datalist id={`${id}-sells`}>
@@ -210,7 +218,10 @@ export function AskForPaymentDialog({
                 dir="ltr"
                 value={isOwed ? amountInputFromMinor(picked.amountMinor) : amountShown}
                 readOnly={isOwed}
-                onChange={(e) => setAmountText(e.target.value)}
+                onChange={(e) => {
+                  setAmountText(e.target.value);
+                  keepChoice();
+                }}
               />
               {isOwed && <p className="mt-1 text-xs text-muted-foreground">{t('ask_payment.owed_amount_hint')}</p>}
             </div>

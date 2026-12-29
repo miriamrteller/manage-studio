@@ -102,10 +102,18 @@ export function ClassRemindersSetting() {
     setMessage(null);
     setDraft({ ...draft, ...patch });
   };
+  const withNewDate = (): ClassReminders =>
+    ISO_DATE.test(newDate)
+      ? { ...draft, closed_dates: [...new Set([...draft.closed_dates, newDate])].sort() }
+      : draft;
   const addDate = () => {
-    if (!ISO_DATE.test(newDate)) return;
-    update({ closed_dates: [...new Set([...draft.closed_dates, newDate])].sort() });
+    update(withNewDate());
     setNewDate('');
+  };
+  /** A date picked but not added yet counts too: Save never says "Saved" with it left out. */
+  const saveAll = () => {
+    save.mutate(withNewDate());
+    addDate();
   };
   const dayLabel = (iso: string) =>
     new Intl.DateTimeFormat(localeFor(i18n.language), {
@@ -246,7 +254,7 @@ export function ClassRemindersSetting() {
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="primary" onClick={() => save.mutate(draft)} disabled={save.isPending}>
+        <Button variant="primary" onClick={saveAll} disabled={save.isPending}>
           {t('common.save')}
         </Button>
         {message && (

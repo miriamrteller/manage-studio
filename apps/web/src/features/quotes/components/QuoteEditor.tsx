@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useImperativeHandle, useMemo, useState, type FormEvent, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { computeQuoteTotals } from '@shared/index';
@@ -11,7 +11,16 @@ import { friendlyError } from '@/lib/userError';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
+/** What was changed in the form and not saved yet, for the panel that sends the quote. */
+export interface UnsavedQuote {
+  /** False when it can't be saved as it is (the form then says what is wrong). */
+  ready: () => boolean;
+  /** Saves it. Nothing to save is fine; throws the reason when it can't be saved. */
+  save: () => Promise<void>;
+}
+
 interface QuoteEditorProps {
+  unsaved?: Ref<UnsavedQuote>;
   initial: QuoteDraft;
   currency: string;
   /** False once a quote is accepted/declined/expired: shown read-only. */
@@ -23,7 +32,7 @@ interface QuoteEditorProps {
   emailing?: boolean;
 }
 
-export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = false, emailing = false }: QuoteEditorProps) {
+export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = false, emailing = false, unsaved }: QuoteEditorProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<QuoteDraft>(initial);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -34,32 +43,55 @@ export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = f
 
   // Preview only; the database recomputes and stores the authoritative totals.
   const totals = useMemo(
-    () => computeQuoteTotals(draft.lines, draft.deposit_percent),
+    () =>
+      computeQuoteTotals(
+        draft.lines.map((l) => (Number.isNaN(l.unit_price_minor) ? { ...l, unit_price_minor: 0 } : l)),
+        draft.deposit_percent,
+      ),
     [draft.lines, draft.deposit_percent],
   );
 
-  const handleSubmit = (event: FormEvent) => {
+  const check = () => {
+    const parsed = quoteDraftSchema.safeParse(draft);
+    setValidationError(parsed.success ? null : t('pages.quotes.errors.invalid'));
+    return parsed.success ? parsed.data : null;
+  };
+  // Sending the quote from the panel above saves what was changed here first, so the client gets
+  // what the screen shows and nothing typed is dropped.
+  const [stored, setStored] = useState(() => JSON.stringify(initial));
+  const changed = editable && JSON.stringify(draft) !== stored;
+  useImperativeHandle(unsaved, () => ({
+    ready: () => !changed || check() !== null,
+    save: async () => {
+      if (!(await words.save())) throw new Error(t('email_texts.save_error'));
+      if (!changed) return;
+      const data = check();
+      if (!data) throw new Error(t('pages.quotes.errors.invalid'));
+      await save.mutateAsync(data);
+      setStored(JSON.stringify(draft));
+    },
+  }));
+
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     // Which button sent the form: "Save and email quote" or "Save quote".
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
     const email = canEmail && submitter?.dataset.email === 'yes';
-    const parsed = quoteDraftSchema.safeParse(draft);
-    if (!parsed.success) {
-      setValidationError(t('pages.quotes.errors.invalid'));
-      return;
-    }
-    setValidationError(null);
-    save.mutate(parsed.data, {
-      onSuccess: async (id) => {
-        // Her words are saved before the email goes; if they can't be, the quote is saved but not emailed.
-        const wordsSaved = email ? await words.save() : true;
-        onSaved(id, { email: email && wordsSaved });
+    const data = check();
+    if (!data) return;
+    // The email's words first, with either button: a new quote leaves this page once it is saved.
+    // If they can't be saved, everything stays on the screen and it says so.
+    if (!(await words.save())) return;
+    save.mutate(data, {
+      onSuccess: (id) => {
+        setStored(JSON.stringify(draft));
+        onSaved(id, { email });
       },
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" aria-label={t('pages.quotes.editor_title')}>
+    <form onSubmit={(event) => void handleSubmit(event)} className="space-y-6" aria-label={t('pages.quotes.editor_title')}>
       <fieldset disabled={!editable || save.isPending} className="space-y-6">
         <section className="card p-4">
           <QuoteTermsFields value={draft} onChange={(patch) => setDraft({ ...draft, ...patch })} />

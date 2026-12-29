@@ -17,6 +17,8 @@ interface Row {
   name_he: string;
   size: string;
   price: string;
+  /** A suggestion nobody has typed in: dropped on Save, like before. */
+  untouched?: boolean;
 }
 
 let rowSeq = 0;
@@ -44,6 +46,7 @@ function suggestedRows(language: string): Row[] {
     name_he,
     size: `${size} ${cm}`,
     price: '',
+    untouched: true,
   });
   return [
     make('Canvas print', 'הדפסה על קנבס', '20x30'),
@@ -89,7 +92,7 @@ function PhotoProductsForm() {
 
   const update = (key: string, patch: Partial<Row>) => {
     setSaved(false);
-    setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+    setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch, untouched: false } : r)));
   };
   const remove = (key: string) => {
     setSaved(false);
@@ -105,9 +108,15 @@ function PhotoProductsForm() {
     .map((r) => ({ r, price: parseAmountInput(r.price) }))
     .filter(({ r, price }) => price != null && (r.name_en.trim() || r.name_he.trim()));
 
-  const onSave = () =>
+  const isReady = (r: Row) => ready.some((x) => x.r === r);
+
+  const onSave = () => {
+    // A row that isn't whole stays on the screen as typed. If it is a product already saved, it
+    // keeps its saved name and price until then: leaving a price empty never deletes a product.
+    const unfinished = rows.filter((r) => !isReady(r) && !r.untouched);
+    const kept = (products.data ?? []).filter((p) => unfinished.some((r) => r.id === p.id));
     save.mutate(
-      ready.map(({ r, price }, i) => ({
+      [...ready.map(({ r, price }, i) => ({
         id: r.id,
         name_en: r.name_en.trim() || r.name_he.trim(),
         name_he: r.name_he.trim() || r.name_en.trim(),
@@ -115,14 +124,16 @@ function PhotoProductsForm() {
         price_minor: price as number,
         position: i,
       })),
+      ...kept.map((p, i) => ({ ...p, position: ready.length + i }))],
       {
         onSuccess: (fresh) => {
-          setRows(toRows(fresh));
+          setRows([...toRows(fresh.filter((p) => !unfinished.some((r) => r.id === p.id))), ...unfinished]);
           setSaved(true);
           setSuggested(false);
         },
       },
     );
+  };
 
   if (products.isLoading) return null;
 

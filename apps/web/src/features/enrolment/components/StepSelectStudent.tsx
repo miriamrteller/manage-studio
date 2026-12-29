@@ -230,9 +230,6 @@ export function StepSelectStudent({
         }}
         onNewFamily={() => {
           setLinkedFamily(null);
-          fields.setGuardianEmail('');
-          fields.setGuardianName('');
-          fields.setGuardianPhone('');
           setSubMode('new_family');
         }}
         onNewAdult={() => setSubMode('new_adult')}

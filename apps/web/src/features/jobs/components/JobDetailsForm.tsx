@@ -62,21 +62,8 @@ export function JobDetailsForm({ job }: { job: JobRow }) {
   const shopGalleryUrl = safeGalleryUrl(shop?.gallery_web_url ?? '');
   const offerShopGallery = Boolean(shopGalleryUrl) && !galleryUrl.trim();
 
-  const fillFromShopGallery = async () => {
-    if (!shopGalleryUrl) return;
-    setMessage(null);
-    setError(null);
-    setGalleryUrl(shopGalleryUrl);
-    try {
-      await updateDetails({ job_status: status, location, notes, gallery_url: shopGalleryUrl });
-      setMessage(t('pages.jobs.saved'));
-    } catch (err) {
-      setError(friendlyError(err, t, 'pages.jobs.error_generic'));
-    }
-  };
-
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
+  /** Saves the whole form, with either button: "Saved" is never said with something left out. */
+  const saveAll = async (gallery: string) => {
     setMessage(null);
     setError(null);
     try {
@@ -88,11 +75,22 @@ export function JobDetailsForm({ job }: { job: JobRow }) {
       if (nextStarts !== job.booked_starts_at || nextEnds !== job.booked_ends_at) {
         await updateSchedule({ booked_starts_at: nextStarts, booked_ends_at: nextStarts ? nextEnds : null });
       }
-      await updateDetails({ job_status: status, location, notes, gallery_url: galleryUrl });
+      await updateDetails({ job_status: status, location, notes, gallery_url: gallery });
       setMessage(t('pages.jobs.saved'));
     } catch (err) {
       setError(friendlyError(err, t, 'pages.jobs.error_generic'));
     }
+  };
+
+  const fillFromShopGallery = async () => {
+    if (!shopGalleryUrl) return;
+    setGalleryUrl(shopGalleryUrl);
+    await saveAll(shopGalleryUrl);
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    await saveAll(galleryUrl);
   };
 
   return (

@@ -140,6 +140,8 @@ function SkinEditor({ initial, isNew, wasLive, studios, takenIds, onDone, onCanc
   const { t, i18n } = useTranslation();
   const uid = useId();
   const [skin, setSkin] = useState<Skin>(initial);
+  /** The marketing pages box while it is being typed in. */
+  const [pagesText, setPagesText] = useState<string | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const save = useSaveSkin();
@@ -257,16 +259,19 @@ function SkinEditor({ initial, isNew, wasLive, studios, takenIds, onDone, onCanc
             id={field('pages')}
             className="form-input w-full"
             dir="ltr"
-            value={skin.marketingPages.join(', ')}
-            onChange={(e) =>
+            value={pagesText ?? skin.marketingPages.join(', ')}
+            onBlur={() => setPagesText(null)}
+            onChange={(e) => {
+              // The text as typed, so a comma stays; the list is what it says.
+              setPagesText(e.target.value);
               set(
                 'marketingPages',
                 e.target.value
                   .split(',')
                   .map((p) => p.trim().toLowerCase())
                   .filter(Boolean),
-              )
-            }
+              );
+            }}
             aria-describedby={field('pages-hint')}
           />
           <p id={field('pages-hint')} className="text-sm text-gray-700">{t('skins.marketing_pages_hint')}</p>

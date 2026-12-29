@@ -1,10 +1,11 @@
 import type { TFunction } from 'i18next';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useSetAsideForms } from '@/hooks/useSetAsideForms';
 import { useTenant } from '@/hooks/useTenant';
 import { makePreview, PREVIEW_ACCEPT, PreviewError } from '@/features/jobs/lib/photoPreview';
 import { useStudioShopProducts } from '../hooks/useStudioShop';
@@ -70,10 +71,18 @@ export function ShopProducts() {
   const { t, i18n } = useTranslation();
   const { products, save, remove } = useStudioShopProducts();
   const [draft, setDraft] = useState<Draft | null>(null);
+  /** The open form as typed so far, so opening another item sets it aside instead of dropping it. */
+  const typed = useRef<Draft | null>(null);
+  const forms = useSetAsideForms<Draft>((d) => d.id);
+  const close = () => {
+    forms.done(typed.current);
+    typed.current = null;
+    setDraft(null);
+  };
   const list = products.data ?? [];
 
   if (products.isLoading) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>;
-  if (products.error) {
+  if (products.error && !products.data) {
     return <p role="alert" className="text-sm text-error">{t('studio_shop.errors.failed')}</p>;
   }
 
@@ -81,10 +90,13 @@ export function ShopProducts() {
     <div className="space-y-4">
       {draft ? (
         <ProductForm
+          key={draft.id ?? 'new'}
           draft={draft}
+          original={list.find((p) => p.id === draft.id)?.image_path ?? null}
+          onTyped={(d) => { typed.current = d; }}
           saving={save.isPending}
           error={save.error ? friendlyError(save.error, t) : null}
-          onCancel={() => { save.reset(); setDraft(null); }}
+          onCancel={() => { save.reset(); close(); }}
           onSave={(d, oldImage) =>
             save.mutate(
               {
@@ -103,7 +115,7 @@ export function ShopProducts() {
               {
                 onSuccess: () => {
                   if (oldImage && oldImage !== d.imagePath) void StudioShopService.removeImage(oldImage);
-                  setDraft(null);
+                  close();
                 },
               },
             )
@@ -138,7 +150,7 @@ export function ShopProducts() {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="ghost" aria-label={t('studio_shop.items.edit_label', { name: p.name })}
-                    onClick={() => setDraft(draftFrom(p))}>
+                    onClick={() => { if (draft?.id !== p.id) setDraft(forms.open(draft ? typed.current ?? draft : null, p.id, () => draftFrom(p))); }}>
                     {t('studio_shop.items.edit')}
                   </Button>
                   <Button size="sm" variant="ghost" isLoading={remove.isPending && remove.variables === p.id}
@@ -168,12 +180,17 @@ function sizeSummary(t: TFunction, v: ShopVariant): string {
 
 function ProductForm({
   draft: initial,
+  original,
+  onTyped,
   saving,
   error,
   onCancel,
   onSave,
 }: {
   draft: Draft;
+  /** The picture the saved item has now. */
+  original: string | null;
+  onTyped: (draft: Draft) => void;
   saving: boolean;
   error: string | null;
   onCancel: () => void;
@@ -184,6 +201,7 @@ function ProductForm({
   const id = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const [d, setD] = useState<Draft>(initial);
+  useEffect(() => onTyped(d));
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const patch = (p: Partial<Draft>) => setD((cur) => ({ ...cur, ...p }));
@@ -202,7 +220,7 @@ function ProductForm({
       const blob = await makePreview(file, null, SHOP_IMAGE_MAX_EDGE);
       const path = await StudioShopService.uploadImage(tenant.id, blob);
       // A picture uploaded in this form but replaced again is never used: remove it.
-      if (d.imagePath && d.imagePath !== initial.imagePath) void StudioShopService.removeImage(d.imagePath);
+      if (d.imagePath && d.imagePath !== original) void StudioShopService.removeImage(d.imagePath);
       patch({ imagePath: path });
     } catch (e) {
       setImageError(e instanceof PreviewError ? t('studio_shop.items.picture_unreadable') : t('studio_shop.errors.failed'));
@@ -215,7 +233,7 @@ function ProductForm({
     <form
       className="card space-y-4 p-4"
       aria-labelledby={`${id}-title`}
-      onSubmit={(e) => { e.preventDefault(); if (canSave) onSave(d, initial.imagePath); }}
+      onSubmit={(e) => { e.preventDefault(); if (canSave) onSave(d, original); }}
     >
       <h2 id={`${id}-title`} className="font-semibold">
         {d.id ? t('studio_shop.items.edit_title') : t('studio_shop.items.add_title')}

@@ -144,9 +144,8 @@ export function RecordAnyPaymentForm({
   const offerings = useStudioOfferings();
 
   const [itemKey, setItemKey] = useState<string | null>(null);
-  const [amountText, setAmountText] = useState<string | null>(
-    prefill?.amountMinor ? amountInputFromMinor(prefill.amountMinor) : null,
-  );
+  const prefillAmount = prefill?.amountMinor ? amountInputFromMinor(prefill.amountMinor) : null;
+  const [amountText, setAmountText] = useState<string | null>(prefillAmount);
   const [methodChoice, setMethodChoice] = useState<ManualPaymentMethod | null>(prefill?.method ?? null);
   const [paidOn, setPaidOn] = useState(prefill?.paidOn && prefill.paidOn <= today ? prefill.paidOn : today);
   const [note, setNote] = useState(prefill?.note ?? '');
@@ -167,7 +166,7 @@ export function RecordAnyPaymentForm({
   // paid stays owed (owner, 22 Dec 2026). A sale with nothing owed keeps the plain amount.
   const choiceReleased = useIsReleased()('part_payment_choice');
   const [pickedMode, setPaidMode] = useState<PaidMode | null>(null);
-  const [partText, setPartText] = useState(prefill?.amountMinor ? amountInputFromMinor(prefill.amountMinor) : '');
+  const [partTyped, setPartText] = useState<string | null>(prefillAmount);
   const fullMinor =
     choiceReleased &&
     chosenKey !== OTHER &&
@@ -176,10 +175,15 @@ export function RecordAnyPaymentForm({
     item.amountMinor > 0
       ? item.amountMinor
       : null;
+  // An amount typed before who paid (or before what they owe had loaded) stays the amount: it is
+  // never replaced by the full one.
+  const typedMinor = amountText !== null && amountText !== prefillAmount ? parseAmountInput(amountText) : null;
+  const typedOther = typedMinor !== null && typedMinor !== fullMinor;
   // A known amount below the item's (e.g. a teacher's cash note) starts on "Part of it".
   const paidMode: PaidMode =
     pickedMode ??
-    (prefill?.amountMinor && fullMinor != null && prefill.amountMinor < fullMinor ? 'part' : 'all');
+    (fullMinor != null && ((prefill?.amountMinor && prefill.amountMinor < fullMinor) || typedOther) ? 'part' : 'all');
+  const partText = partTyped ?? (typedOther ? (amountText ?? '') : '');
   const afterPart = item?.kind === 'job' ? afterPartKey({ forWhat: item.forWhat }) : null;
   const afterPartText = afterPart ? t(afterPart) : null;
   const amountMinor = fullMinor != null ? paidAmountMinor(paidMode, fullMinor, partText) : parseAmountInput(shownAmount);
@@ -245,7 +249,7 @@ export function RecordAnyPaymentForm({
     setItemKey(key);
     setAmountText(null); // the new item's amount, until the admin types one
     setPaidMode('all');
-    setPartText('');
+    setPartText(null);
   };
 
   return (
@@ -265,7 +269,6 @@ export function RecordAnyPaymentForm({
               onClick={() => {
                 setPerson(null);
                 setItemKey(null);
-                setAmountText(null);
               }}
             >
               {t('finance.record_payment.any.change_client')}
@@ -313,7 +316,6 @@ export function RecordAnyPaymentForm({
               onSelect={(p) => {
                 setPerson({ id: p.id, name: p.name });
                 setItemKey(null);
-                setAmountText(null);
               }}
             />
             <button

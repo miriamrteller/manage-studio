@@ -259,7 +259,8 @@ export function NewFamilyForm({
       <div className="flex gap-2">
         {mode !== 'guest' && (
           <Button type="button" variant="outline" className="flex-1" onClick={() => {
-            clearLinkedFamily();
+            // What was typed stays for when they come back; only an existing family is let go of.
+            if (resolvedLinkedFamily) clearLinkedFamily();
             onBack();
           }}>
             {t('common.back')}

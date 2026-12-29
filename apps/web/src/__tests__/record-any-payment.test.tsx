@@ -123,6 +123,26 @@ describe('where the payment goes', () => {
   });
 });
 
+
+// Bug kind (29 Dec 2026): choosing who paid after typing the amount replaced it with the full one.
+describe('an amount typed first', () => {
+  it('stays when the client is chosen, and is what gets recorded', async () => {
+    h.chosen = { id: 'p1', name: 'Dana' };
+    h.tables = {
+      engagements: [{ id: 'e2', status: 'active', offering: { id: 'o2', name: 'Jazz', price_minor: 25000, billing_mode: 'recurring' } }],
+    };
+    h.invoke.mockResolvedValue({ data: {}, error: null });
+    wrap();
+    fireEvent.change(screen.getByRole('textbox', { name: /record_payment.amount/ }), { target: { value: '100' } });
+    fireEvent.click(screen.getByRole('button', { name: /^pick:/ }));
+    await screen.findByRole('option', { name: /Jazz/ });
+    expect(screen.getByRole('textbox', { name: /record_payment.amount/ })).toHaveValue('100');
+    fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
+    await waitFor(() => expect(h.invoke).toHaveBeenCalled());
+    expect(h.invoke.mock.calls[0][1].body).toMatchObject({ engagement_id: 'e2', amount_minor: 10000 });
+  });
+});
+
 describe('open items and the standalone row', () => {
   it('lists first payments, monthly plans and open project payments only', () => {
     const items = openItemsFrom(

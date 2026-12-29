@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -94,6 +95,15 @@ export function NewAdultForm({
     take('adultDob', reading.birthDate, setAdultDob);
     filled.mark(keys);
   };
+
+  // Under 18 after all: the email and phone they typed become the parent's (still editable), instead
+  // of going out of sight and being dropped.
+  useEffect(() => {
+    if (!adultNeedsGuardian) return;
+    if (!guardianEmail && adultEmail) setGuardianEmail(adultEmail);
+    if (!guardianPhone && adultPhone) setGuardianPhone(adultPhone);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the parent's fields open
+  }, [adultNeedsGuardian]);
 
   return (
     <form

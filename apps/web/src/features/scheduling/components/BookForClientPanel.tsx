@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useRef, useId, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
@@ -75,13 +75,17 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
   });
   const byName = useMemo(() => new Map(clients.map((c) => [c.name.trim().toLowerCase(), c])), [clients]);
 
+  const filledIn = useRef<{ email: string | null; phone: string | null }>({ email: null, phone: null });
   // A known client's email and phone fill in by themselves (still editable).
   const onNameChange = (value: string) => {
     setName(value);
     const known = byName.get(value.trim().toLowerCase());
     if (known) {
-      if (known.email) setEmail(known.email);
-      if (known.phone) setPhone(known.phone);
+      // Over an empty box, or what an earlier name filled in; never over what was typed.
+      const last = filledIn.current;
+      if (known.email) setEmail((now) => (!now.trim() || now === last.email ? known.email! : now));
+      if (known.phone) setPhone((now) => (!now.trim() || now === last.phone ? known.phone! : now));
+      filledIn.current = { email: known.email, phone: known.phone };
     }
   };
 

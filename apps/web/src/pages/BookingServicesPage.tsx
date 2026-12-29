@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { FEATURES } from '@shared/index';
+import { useSetAsideForms } from '@/hooks/useSetAsideForms';
 import { useTenant } from '@/hooks/useTenant';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
@@ -104,6 +105,7 @@ export default function BookingServicesPage() {
   const depositAtBooking = isReleased('booking_deposit');
 
   const [form, setForm] = useState<ServiceFormState | null>(null);
+  const forms = useSetAsideForms<ServiceFormState>((f) => f.id ?? undefined);
   // Ask OpalSwift's "Fill it in for me" lands here with a new package filled in; the admin saves it.
   const location = useLocation();
   const newPackage = (location.state as { newPackage?: PackagePrefill } | null)?.newPackage ?? null;
@@ -126,12 +128,13 @@ export default function BookingServicesPage() {
 
   function startAdd() {
     setStatus(null);
-    setForm({ ...EMPTY_FORM, currency: tenant?.currency || EMPTY_FORM.currency });
+    setForm(forms.open(form, undefined, () => ({ ...EMPTY_FORM, currency: tenant?.currency || EMPTY_FORM.currency })));
   }
 
   function startEdit(svc: AppointmentService) {
     setStatus(null);
-    setForm({
+    if (form?.id === svc.id) return;
+    setForm(forms.open(form, svc.id, () => ({
       id: svc.id,
       name: svc.name,
       duration_mins: svc.duration_mins || 60,
@@ -146,7 +149,7 @@ export default function BookingServicesPage() {
       // Starts on what the package does today (owner, 22 Dec 2026).
       booking_mode: packageBookingMode(svc, projects) === 'quote' ? 'quote' : 'book',
       pay_deposit: svc.booking_deposit,
-    });
+    })));
   }
 
   function patchForm(patch: Partial<ServiceFormState>) {
@@ -192,6 +195,7 @@ export default function BookingServicesPage() {
       } else {
         await ServicesService.create(tenant as never, input);
       }
+      forms.done(form);
       setForm(null);
       setStatus({ kind: 'ok', msg: t('scheduling.services.saved') });
       await servicesQuery.refetch();
@@ -438,7 +442,7 @@ export default function BookingServicesPage() {
             >
               {t('scheduling.services.save')}
             </Button>
-            <Button variant="ghost" onClick={() => setForm(null)}>
+            <Button variant="ghost" onClick={() => { forms.done(form); setForm(null); }}>
               {t('scheduling.services.cancel')}
             </Button>
           </div>

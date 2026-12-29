@@ -215,8 +215,15 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
       const rows = await previewRecipients(parsed.data);
       if (seq !== previewSeq.current || !mounted.current) return;
       setPreviewRows(rows);
+      // Someone unticked stays unticked when the list loads again (another purpose, more people).
+      const before = new Set((previewRows ?? []).map((row) => normalizeRecipientEmail(row.recipient_email)));
       setSelectedRecipientEmails(
-        new Set(rows.map((row) => normalizeRecipientEmail(row.recipient_email))),
+        (picked) =>
+          new Set(
+            rows
+              .map((row) => normalizeRecipientEmail(row.recipient_email))
+              .filter((email) => picked.has(email) || !before.has(email)),
+          ),
       );
       setPreviewValidated(true);
       setAccountExclusion(null);

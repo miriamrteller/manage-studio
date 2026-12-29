@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useRef, useEffect, useId, useState } from 'react';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useHasClassEnrolments } from '@/hooks/useHasClassEnrolments';
 import { useTranslation } from 'react-i18next';
@@ -61,6 +61,8 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
   const [upfrontEdited, setUpfrontEdited] = useState(false);
   const [valueText, setValueText] = useState('10');
   const [note, setNote] = useState('');
+  /** Typed in already: what is on file, once it has loaded, no longer fills the form in. */
+  const typed = useRef(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -77,7 +79,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
         setExisting(rows);
         // Prefill with what is on file (the first one when several differ).
         const first = rows[0];
-        if (first) {
+        if (first && !typed.current) {
           setUnit(first.unit);
           setValueText(valueToText(first.unit, first.value));
           setNote(first.note ?? '');
@@ -92,6 +94,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
           setOwnTerm({ term: upfrontReleased ? term : null, roundMinor });
           if (rows.length === 0) return;
           setOwnOnFile(rows);
+          if (typed.current) return;
           // An own price on file is what they pay: start from it.
           setUnit('fixed');
           setValueText(valueToText('amount', rows[0].own_monthly_minor));
@@ -262,6 +265,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
                 className="h-9 rounded-md border border-input bg-background px-2 text-sm"
                 value={unit}
                 onChange={(e) => {
+                  typed.current = true;
                   setUnit(e.target.value as DiscountUnit | 'fixed');
                   setInvalid(false);
                 }}
@@ -285,6 +289,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
                 value={valueText}
                 aria-invalid={invalid || undefined}
                 onChange={(e) => {
+                  typed.current = true;
                   setValueText(e.target.value);
                   setInvalid(false);
                 }}
@@ -294,7 +299,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
               <label htmlFor={`${id}-note`} className="block text-sm font-medium">
                 {t('settings.class_discounts.note')}
               </label>
-              <Input id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} />
+              <Input id={`${id}-note`} value={note} onChange={(e) => { typed.current = true; setNote(e.target.value); }} />
             </div>
           </div>
         )}
@@ -310,6 +315,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
               inputMode="decimal"
               value={upfrontShown}
               onChange={(e) => {
+                typed.current = true;
                 setUpfrontText(e.target.value);
                 setUpfrontEdited(true);
                 setInvalid(false);

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { checkEmailWords, cleanEmailText, EMAIL_TEXT_SLOTS, emailSlotMax, emptyEmailTextSet, isCriticalEmailTextWarning, parseEmailTexts, standardEmailWords, type EmailTextKey, type EmailTextSet, type EmailTextSlot, type EmailTextWarning } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
@@ -62,6 +62,9 @@ export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
   const standard = useMemo(() => (key ? standardEmailWords(key, studio) : emptyEmailTextSet()), [key, studio]);
   const [drafts, setDrafts] = useState<Partial<Record<EmailTextKey, Draft>>>({});
   const draft = key ? drafts[key] ?? null : null;
+  /** The newest drafts, for what comes back from the translation later. */
+  const latest = useRef(drafts);
+  latest.current = drafts;
   const [translating, setTranslating] = useState<PerSlot<boolean>>(falses);
   const [translateFailed, setTranslateFailed] = useState<PerSlot<boolean>>(falses);
   const [saveError, setSaveError] = useState(false);
@@ -109,6 +112,23 @@ export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
     setDraft(() => ({ set: { message: { ...standard.message }, signoff: { ...standard.signoff } }, stale: falses(), ownOther: falses() }));
   };
 
+  /**
+   * Puts what was written for one box into the newest draft. Writing takes a moment, and the studio
+   * goes on typing: only this box's other language is touched, and only while its words are still
+   * the ones it was written from. (Bug, 29 Dec 2026: the whole draft from before was put back, so a
+   * sign-off typed meanwhile disappeared.)
+   */
+  const putWritten = (draftKey: EmailTextKey, slot: EmailTextSlot, from: Draft, written: Draft) =>
+    setDrafts((all) => {
+      const now = all[draftKey];
+      if (!now || now.set[slot][lang] !== from.set[slot][lang] || now.ownOther[slot]) return all;
+      const words = { ...now.set[slot], [other]: written.set[slot][other] };
+      return {
+        ...all,
+        [draftKey]: { ...now, set: { ...now.set, [slot]: words }, stale: { ...now.stale, [slot]: written.stale[slot] } },
+      };
+    });
+
   /** Writes the other language from the studio's words. Returns the words to use. */
   const writeOther = async (slot: EmailTextSlot, current: Draft): Promise<Draft> => {
     const source = cleanEmailText(current.set[slot][lang], emailSlotMax(slot));
@@ -132,8 +152,7 @@ export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
   /** When the studio leaves a box: write the other language now, so it can see it before sending. */
   const refreshOther = async (slot: EmailTextSlot) => {
     if (!key || !draft?.stale[slot]) return;
-    const next = await writeOther(slot, draft);
-    setDrafts((all) => ({ ...all, [key]: next }));
+    putWritten(key, slot, draft, await writeOther(slot, draft));
   };
 
   /**
@@ -141,10 +160,14 @@ export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
    * Returns false only when saving failed (the email must not go out with old words).
    */
   const save = async (): Promise<boolean> => {
-    if (!key || !draft || !tenant?.id) return true;
-    let next = draft;
-    for (const slot of EMAIL_TEXT_SLOTS) if (next.stale[slot]) next = await writeOther(slot, next);
-    setDrafts((all) => ({ ...all, [key]: next }));
+    const pressed = key ? latest.current[key] : undefined;
+    if (!key || !pressed || !tenant?.id) return true;
+    let next = pressed;
+    for (const slot of EMAIL_TEXT_SLOTS) {
+      if (!next.stale[slot]) continue;
+      next = await writeOther(slot, next);
+      putWritten(key, slot, pressed, next);
+    }
     const toSave = emailTextsToSave(next.set, saved, standard);
     if (sameSet(toSave, saved)) return true;
     try {

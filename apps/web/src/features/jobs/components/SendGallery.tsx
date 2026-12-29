@@ -87,14 +87,8 @@ function useGalleryMessage() {
       });
     },
     removePhoto,
-    toggle: () => {
-      if (open) {
-        setText(null);
-        setSignature(null);
-        removePhoto();
-      }
-      setOpen(!open);
-    },
+    // "Use the standard email" sends the standard one, and keeps the words for if they come back.
+    toggle: () => setOpen(!open),
   };
 }
 

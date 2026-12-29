@@ -58,13 +58,15 @@ export default function PublicShopPage() {
   const items = catalogue.data ?? [];
 
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartUsed, setCartUsed] = useState(false);
   const [sent, setSent] = useState<{ payBy: GuestPayBy; result: GuestCheckoutResult; currency: string } | null>(null);
   const coupons = useQuery({
     queryKey: queryKeys.studioShop('offers-coupons', tenant?.id),
     queryFn: () => ShopOrdersService.studioOffersCoupons(tenant!.id),
     enabled: !!tenant?.id,
   });
-  const addToCart = (item: PublicCatalogueItem, variant: PublicCatalogueVariant, quantity: number) =>
+  const addToCart = (item: PublicCatalogueItem, variant: PublicCatalogueVariant, quantity: number) => {
+    setCartUsed(true);
     setCart((prev) => {
       const at = prev.findIndex((c) => c.variant.id === variant.id);
       if (at < 0) return [...prev, { item, variant, quantity }];
@@ -72,10 +74,12 @@ export default function PublicShopPage() {
       next[at] = { ...next[at], quantity: Math.min(MAX_QTY, next[at].quantity + quantity) };
       return next;
     });
+  };
 
   const onPlaced = async (payBy: GuestPayBy, result: GuestCheckoutResult) => {
     const currency = currencyOf(cart[0]?.item.currency);
     setCart([]);
+    setCartUsed(false);
     await queryClient.invalidateQueries({ queryKey });
     if (payBy === 'card' && result.payToken) navigate(`/pay/${result.payToken}`);
     else setSent({ payBy, result, currency });
@@ -110,7 +114,7 @@ export default function PublicShopPage() {
             {t('public_shop.shop_again')}
           </Button>
         </div>
-      ) : catalogue.isError ? (
+      ) : catalogue.isError && !catalogue.data ? (
         <p role="alert" className="alert-error">{t('public_shop.error')}</p>
       ) : catalogue.isLoading || !tenant ? (
         <p role="status">{t('common.loading')}</p>
@@ -123,8 +127,9 @@ export default function PublicShopPage() {
               <PublicItem key={item.id} item={item} onAdd={addToCart} />
             ))}
           </ul>
-          {cart.length > 0 && (
-            <div className="card space-y-3 p-4" aria-label={t('public_shop.cart')}>
+          {(cart.length > 0 || cartUsed) && (
+            // Hidden, not removed, once the last item is taken out: the details typed for the order stay.
+            <div className="card space-y-3 p-4" aria-label={t('public_shop.cart')} hidden={cart.length === 0}>
               <h2 className="text-lg font-semibold">{t('public_shop.cart')}</h2>
               <ul className="space-y-1 text-sm">
                 {cart.map((c) => (
@@ -152,7 +157,7 @@ export default function PublicShopPage() {
                 {t('public_shop.total', {
                   total: formatCurrency(
                     shopCartTotalMinor(cart),
-                    cart[0].item.currency,
+                    cart[0]?.item.currency ?? currencyOf(null),
                     i18n.language,
                   ),
                 })}

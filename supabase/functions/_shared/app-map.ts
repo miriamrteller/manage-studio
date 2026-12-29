@@ -3820,6 +3820,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Expense form",
     "en": [
+     "Choose a category, or press Add beside the new one.",
      "The VAT must be less than the amount.",
      "Reading your receipt…",
      "This takes a few seconds. You can start filling in the form meanwhile.",
@@ -3834,6 +3835,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Save expense"
     ],
     "he": [
+     "צריך לבחור קטגוריה, או ללחוץ על הוספה ליד החדשה.",
      "המע\"מ צריך להיות קטן מהסכום.",
      "קוראים את הקבלה…",
      "זה לוקח כמה שניות. אפשר להתחיל למלא בינתיים.",
@@ -10633,12 +10635,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Quote editor",
     "en": [
      "Check the quote: each line needs a description and a valid price, and there must be at least one line.",
+     "Could not save your words. Please try again.",
      "Write your own words. The greeting with their name, the quote details, prices and the button are added for you.",
      "Save quote",
      "Save and email quote"
     ],
     "he": [
      "יש לבדוק את ההצעה: לכל שורה נדרשים תיאור ומחיר תקין, ונדרשת לפחות שורה אחת.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
      "כתבו את המילים שלכם. הפתיחה עם השם, פרטי ההצעה, המחירים והכפתור מתווספים לבד.",
      "שמירת ההצעה",
      "שמירה ושליחה במייל"
@@ -10647,7 +10651,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Quote send panel",
     "en": [
-     "Could not save your words. Please try again.",
      "Quote emailed.",
      "Hi …, here is your quote: …",
      "Quote marked as sent.",
@@ -10658,7 +10661,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The “Quote sent” email is switched off below."
     ],
     "he": [
-     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
      "ההצעה נשלחה במייל.",
      "שלום …, זו הצעת המחיר שלך: …",
      "ההצעה סומנה כנשלחה.",
@@ -13852,6 +13854,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -13866,6 +13869,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -14204,6 +14208,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -14218,6 +14223,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -15304,6 +15310,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -15318,6 +15325,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -17317,6 +17325,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -17331,6 +17340,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -17515,6 +17525,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -17529,6 +17540,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -18576,6 +18588,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -18590,6 +18603,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },
@@ -18971,6 +18985,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Child's date of birth",
      "Your date of birth",
      "Please choose a date of birth in the past.",
+     "Your details are still here, but we couldn't go on. Please try again.",
      "Continue to the form"
     ],
     "he": [
@@ -18985,6 +19000,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה של הילד/ה",
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
+     "הפרטים שהקלדתם עדיין כאן, אבל לא הצלחנו להמשיך. נסו שוב.",
      "המשך לטופס"
     ]
    },

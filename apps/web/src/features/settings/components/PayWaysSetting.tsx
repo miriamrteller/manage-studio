@@ -168,10 +168,13 @@ function PayWaysForm({
    * they were last saved (an empty Bit number takes the prefilled business phone). Details being
    * typed still wait for Save. Undo puts the switch back.
    */
+  const latest = useRef(stored.data);
+  latest.current = stored.data;
   const saveSwitch = async (kind: SwitchKind, on: boolean) => {
     if (kind === 'studio_card') return studioCards.save(on);
     if (kind === 'photo_card') return photoShopCard?.save(on);
-    const base = stored.data ?? NO_PAY_WAYS;
+    // Read when it is saved, so Undo keeps details saved in the meantime.
+    const base = latest.current ?? NO_PAY_WAYS;
     const values = { ...base, [`accepts_${kind}`]: on };
     if (kind === 'bit' && on && !base.bit_phone && shownBitPhoneFor(true)) values.bit_phone = shownBitPhoneFor(true);
     if (kind === 'paypal' && on && !base.paypal_me && paypalName) values.paypal_me = paypalName;

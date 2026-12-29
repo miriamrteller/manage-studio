@@ -164,7 +164,12 @@ export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCanc
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!tenant || !categoryId) return;
+    if (!tenant) return;
+    if (!categoryId) {
+      // The new category being typed isn't added yet: say so, never do nothing.
+      setError(t('finance.expenses.category_needed'));
+      return;
+    }
     if (!vatValid) {
       setError(t('finance.expenses.vat_too_high'));
       return;

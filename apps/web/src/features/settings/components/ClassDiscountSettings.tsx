@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -74,6 +74,8 @@ export function ClassDiscountSettings() {
   });
 
   const savedUndo = useSavedUndo();
+  const latest = useRef(settings.data);
+  latest.current = settings.data;
   const switchSave = useMutation({
     mutationFn: upsertRow,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [QUERY_KEY] }),
@@ -84,15 +86,16 @@ export function ClassDiscountSettings() {
    * typed wait for Save as before. Undo puts the switch back.
    */
   const setEnabled = (key: 'sibling_enabled' | 'extra_class_enabled' | 'early_bird_enabled', on: boolean) => {
-    const base: ClassDiscountRow = settings.data ?? DEFAULT_CLASS_DISCOUNTS;
+    // Read when it is saved, so Undo keeps amounts saved in the meantime.
+    const base = (): ClassDiscountRow => latest.current ?? DEFAULT_CLASS_DISCOUNTS;
     setForm((f) => ({ ...f, [key]: on }));
     switchSave.mutate(
-      { ...base, [key]: on },
+      { ...base(), [key]: on },
       {
         onSuccess: () =>
           savedUndo.show(async () => {
             setForm((f) => ({ ...f, [key]: !on }));
-            await switchSave.mutateAsync({ ...base, [key]: !on });
+            await switchSave.mutateAsync({ ...base(), [key]: !on });
           }),
         onError: () => setForm((f) => ({ ...f, [key]: !on })),
       },
