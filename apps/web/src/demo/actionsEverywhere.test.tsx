@@ -26,6 +26,9 @@ import { JobDetail } from '@/features/jobs/components/JobDetail';
 import { LeadsList } from '@/features/crm/components/LeadsList';
 import { LeadService } from '@/features/crm/services/leadService';
 import { PaymentsLog } from '@/features/finance-admin/components/PaymentsLog';
+import { ReceiptsPage } from '@/features/finance-admin/receipts/ReceiptsPage';
+import { ReceiptsList } from '@/features/finance-admin/todo/ReceiptsList';
+import OldPaymentsPage from '@/pages/OldPaymentsPage';
 import AdminAppointmentsPage from '@/pages/AdminAppointmentsPage';
 import AdminQuoteEditorPage from '@/pages/AdminQuoteEditorPage';
 
@@ -111,6 +114,54 @@ describe.each(['en', 'he'] as const)('actions where people look for them, in %s'
     fireEvent.click(within(drawer).getByRole('button', { name: t('finance.refund_payment.open') }));
     // The usual box: nothing goes back until it is confirmed.
     expect(within(drawer).getByRole('heading', { name: t('finance.refund_payment.title') })).toBeInTheDocument();
+  });
+
+  it("Finance › Receipts: the client's name on each receipt opens their page", async () => {
+    renderInApp(<ReceiptsPage />);
+    const rows = await screen.findAllByTestId('receipts-row');
+    for (const row of rows) {
+      const link = within(row).getAllByRole('link')[0];
+      const person = db().people.find((p) => link.textContent === p.name)!;
+      expect(link.getAttribute('href')).toContain(`/admin/people/${person.id}`);
+    }
+  });
+
+  it('Finance › Old payments: a name opens the client the payment is linked to, and is plain text with none', async () => {
+    const income = db().imported_income;
+    const [linked, unlinked] = income.filter((r) => !r.payment_id && !r.receipt_number);
+    const client = db().people.find((p) => p.name)!;
+    const before = [linked, unlinked].map((r) => ({ ...r }));
+    Object.assign(linked, { person_id: client.id, payer_name: 'Linked Client' });
+    Object.assign(unlinked, { person_id: null, payer_name: 'Nobody Yet' });
+    try {
+      renderInApp(<OldPaymentsPage />);
+      expect(await screen.findByRole('link', { name: 'Linked Client' })).toHaveAttribute('href', `/admin/people/${client.id}`);
+      expect(screen.getAllByText(/Nobody Yet/).length).toBeGreaterThan(0);
+      expect(screen.queryByRole('link', { name: 'Nobody Yet' })).toBeNull();
+    } finally {
+      Object.assign(linked, before[0]);
+      Object.assign(unlinked, before[1]);
+    }
+  });
+
+  it('Payments received › Receipts: with a receipt, sent or not, or none yet, the names open their pages', async () => {
+    const paid = db().payments.filter((p) => p.status === 'succeeded' && p.external_document_number).slice(0, 2);
+    const before = paid.map((p) => ({ ...p }));
+    // Money recorded by hand: one with its receipt, one still without.
+    Object.assign(paid[0], { provider: 'manual' });
+    Object.assign(paid[1], { provider: 'manual', payment_method: 'cash', external_document_id: null, external_document_number: null, external_document_url: null });
+    try {
+      renderInApp(<ReceiptsList source="here" onSource={() => {}} />);
+      for (const p of paid) {
+        const payer = db().people.find((x) => x.id === p.person_id)!;
+        // A search also opens the folded lists.
+        fireEvent.change(await screen.findByPlaceholderText(t('finance.import.receipts.search')), { target: { value: String(payer.name) } });
+        const links = await screen.findAllByRole('link', { name: String(payer.name) });
+        for (const link of links) expect(link).toHaveAttribute('href', `/admin/people/${payer.id}`);
+      }
+    } finally {
+      paid.forEach((p, n) => Object.assign(p, before[n]));
+    }
   });
 
   it('leads: contact buttons, and a new follow-up day is saved and says so', async () => {

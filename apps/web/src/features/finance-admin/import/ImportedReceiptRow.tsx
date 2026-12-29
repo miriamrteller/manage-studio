@@ -10,6 +10,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
 import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
+import { PersonName } from '@/features/people/components/PersonName';
 import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
 import { IncomeClientSelect } from './IncomeClientSelect';
@@ -134,7 +135,7 @@ export function ImportedReceiptRow({
         )}
         <div className="min-w-[8rem] flex-1">
           <p className="font-medium" dir="auto">
-            {row.payer_name ?? t('finance.import.receipts.no_name')} {badge}
+            <PersonName personId={row.person_id}>{row.payer_name ?? t('finance.import.receipts.no_name')}</PersonName> {badge}
           </p>
           <p className="text-gray-600" dir="auto">
             {facts}

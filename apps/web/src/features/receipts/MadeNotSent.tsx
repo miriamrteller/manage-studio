@@ -5,6 +5,7 @@ import { receiptBox } from '@shared/paymentReceipt';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
+import { PersonName } from '@/features/people/components/PersonName';
 import { PaymentReceiptBox } from './PaymentReceiptBox';
 import { ReceiptEmailBoxes } from './ReceiptEmailBoxes';
 import { sendStartsWith, type ReceiptEmails } from './receiptEmails';
@@ -12,6 +13,8 @@ import { PaymentReceiptService, ReceiptActionError } from './paymentReceiptServi
 
 export interface MadeReceipt {
   paymentId: string;
+  /** The client, whose page the name opens. */
+  personId?: string | null;
   name: string;
   /** Date and amount, as the list shows them. */
   facts: string;
@@ -120,7 +123,7 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
           <li key={item.paymentId} className="flex flex-wrap items-center gap-3 rounded border p-3">
             <div className="min-w-[10rem] flex-1">
               <p className="font-medium" dir="auto">
-                {item.name}
+                <PersonName personId={item.personId}>{item.name}</PersonName>
               </p>
               <p className="text-gray-600" dir="auto">
                 {item.facts}

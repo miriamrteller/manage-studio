@@ -15,6 +15,7 @@ import { ShowMore } from '@/components/ui/show-more';
 import { ListSearchInput, NoSearchMatches } from '@/components/shared/table';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
+import { PersonName } from '@/features/people/components/PersonName';
 import { MadeNotSent } from '@/features/receipts/MadeNotSent';
 import { WhoGetsReceipts } from '@/features/receipts/WhoGetsReceipts';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
@@ -159,6 +160,7 @@ export function ReceiptsList({
   const money = (minor: number, cur?: string) => formatCurrency(minor, cur ? currencyOf(cur) : currency, i18n.language);
   const day = (iso: string) =>
     iso.length === 10 ? formatCalendarDay(iso, locale) : formatDate(iso, locale, { timeZone: STUDIO_TIME_ZONE });
+  const personOf = (line: ReceiptLine) => (line.kind === 'imported' ? line.income.person_id : line.payment.person?.id);
   const nameOf = (line: ReceiptLine) => line.name ?? t('finance.import.receipts.no_name');
   const methodOf = (line: ReceiptLine) =>
     line.kind === 'payment' && line.payment.payment_method
@@ -241,7 +243,7 @@ export function ReceiptsList({
       <NoSearchMatches query={search} found={lists.shown} onClear={() => setSearch('')} />
 
       <MadeNotSent
-        items={notSent.map((line) => ({ paymentId: line.paymentId!, name: nameOf(line), facts: factsOf(line) }))}
+        items={notSent.map((line) => ({ paymentId: line.paymentId!, personId: personOf(line), name: nameOf(line), facts: factsOf(line) }))}
         onChanged={() => void refresh()}
       />
 
@@ -315,7 +317,9 @@ export function ReceiptsList({
                       onChange={(e) => toggle(line.key, e.target.checked)}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium" dir="auto">{nameOf(line)}</p>
+                      <p className="font-medium" dir="auto">
+                        <PersonName personId={personOf(line)}>{nameOf(line)}</PersonName>
+                      </p>
                       <p className="text-gray-600" dir="auto">{factsOf(line)}</p>
                       <PaymentReceiptBox
                         paymentId={line.paymentId}
@@ -341,7 +345,7 @@ export function ReceiptsList({
         <Fold key={`done-${searching}`} open={searching} label={t('finance.import.receipts.made_title', { count: done.length })} lines={done}>
           {(line) => (
             <>
-              <LineFacts name={nameOf(line)} facts={factsOf(line)} />
+              <LineFacts personId={personOf(line)} name={nameOf(line)} facts={factsOf(line)} />
               {line.kind === 'imported' && <IncomeClientSelect row={line.income} clients={clients} />}
               {line.paymentId && <PaymentReceiptBox paymentId={line.paymentId} onChanged={() => void refresh()} />}
             </>
@@ -355,6 +359,7 @@ export function ReceiptsList({
             line.kind === 'imported' && (
               <>
                 <LineFacts
+                  personId={personOf(line)}
                   name={nameOf(line)}
                   facts={`${factsOf(line)} · ${t('finance.import.receipts.old_number', {
                     number: [line.income.receipt_book, line.income.receipt_number].filter(Boolean).join('/'),
@@ -415,10 +420,10 @@ function MakeManyPanel({ count, busy, onMake, onCancel }: { count: number; busy:
   );
 }
 
-function LineFacts({ name, facts }: { name: string; facts: string }) {
+function LineFacts({ personId, name, facts }: { personId?: string | null; name: string; facts: string }) {
   return (
     <p dir="auto">
-      <span className="font-medium">{name}</span> · <span className="text-gray-600">{facts}</span>
+      <span className="font-medium"><PersonName personId={personId}>{name}</PersonName></span> · <span className="text-gray-600">{facts}</span>
     </p>
   );
 }
