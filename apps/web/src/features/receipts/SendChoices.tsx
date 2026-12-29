@@ -44,7 +44,7 @@ export function SendChoices({
 }) {
   const { t } = useTranslation();
   const label = (to: 'me' | 'client', line: SendLine) =>
-    line.count !== undefined
+    line.count
       ? t(`finance.send_to.${to}_several`, { count: line.count })
       : t(line.sent ? `finance.send_to.${to}_again` : `finance.send_to.${to}`);
   const button = (to: SendTo, text: string, cannot?: string | null) => (
@@ -83,9 +83,9 @@ export function SendChoicesWaiting() {
   const { t } = useTranslation();
   return (
     <div className="space-y-1" data-testid="send-choices-waiting">
-      <div className="flex flex-wrap gap-2">
+      <div className="grid max-w-md grid-cols-3 gap-2">
         {(['me', 'client', 'both'] as const).map((to) => (
-          <Button key={to} type="button" variant="outline" size="sm" disabled>
+          <Button key={to} type="button" variant="outline" size="sm" className="justify-center px-1 text-xs" disabled>
             {t(`finance.send_to.${to}`)}
           </Button>
         ))}

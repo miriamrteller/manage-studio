@@ -4350,15 +4350,8 @@
       "unsure_not_found": "It's not there, try again",
       "made_in_provider": "This receipt is in {{provider}}. You can send it from there.",
       "receipt": "Receipt {{number}}",
-      "sent_email": "sent by email on {{date}}",
-      "sent_whatsapp": "opened in WhatsApp on {{date}}",
       "view": "View",
-      "send": "Send receipt",
-      "send_again": "Send again",
       "not_sent_yet": "not sent yet",
-      "by_whatsapp": "WhatsApp",
-      "whatsapp_hint": "Opens WhatsApp with the message ready. It goes when you press send there.",
-      "cancel": "Cancel",
       "sent_to": "Sent to {{email}}.",
       "whatsapp_message": "Hello, here is your receipt {{number}} from {{studio}}: {{url}}",
       "link_opening": "Opening your receipt…",
@@ -4378,20 +4371,16 @@
       "open": "Open receipt",
       "open_failed": "We couldn't open this receipt. Could you try again in a moment?",
       "make": "Make receipt",
-      "made_not_sent": "The receipt is being made. Nothing is sent until you press Send.",
+      "made_not_sent": "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
       "invoice": {
         "receipt": "Invoice {{number}}",
         "open": "Open invoice",
-        "send": "Send invoice",
         "whatsapp_message": "Hello, here is your invoice {{number}} from {{studio}}: {{url}}",
         "open_failed": "We couldn't open this invoice. Could you try again in a moment?"
       },
       "document": {
         "receipt": "Document {{number}}",
         "open": "Open document",
-        "send": "Send document",
-        "sent_email": "sent by email on {{date}}",
-        "sent_whatsapp": "opened in WhatsApp on {{date}}",
         "not_sent_yet": "not sent yet",
         "whatsapp_message": "Hello, here is your document {{number}} from {{studio}}: {{url}}",
         "open_failed": "We couldn't open this document. Could you try again in a moment?",
@@ -4514,7 +4503,6 @@
     "receipt_emails": {
       "client": "Email to client",
       "me": "Email to me",
-      "send": "Send",
       "no_email": "no email saved yet",
       "no_receipts": "isn't sent receipts",
       "when_saved": "When it’s saved, the receipt is made. Send it now?",
@@ -4527,8 +4515,6 @@
       "title_one": "1 receipt made, not sent",
       "title_other": "{{count}} receipts made, not sent",
       "what": "Your clients haven't been sent these.",
-      "send_one": "Send 1 receipt",
-      "send_other": "Send {{count}} receipts",
       "sent_one": "1 receipt sent.",
       "sent_other": "{{count}} receipts sent."
     },
@@ -4584,7 +4570,7 @@
       "when_each": "The payment form starts on this. You can pick the other for one payment.",
       "who": "Who gets it by email",
       "email_client": "Email it to the client",
-      "email_client_hint": "“Email to client” starts ticked on every receipt. For one client, change it on their page.",
+      "email_client_hint": "“Email to client” starts ticked when you record a payment. For one client, change it on their page.",
       "own_one": "1 client has their own choice",
       "own_other": "{{count}} clients have their own choice",
       "own_none": "No client has their own choice yet.",
@@ -4614,7 +4600,7 @@
         "location": "Tel Aviv",
         "quote_notes": "Includes 30 edited photos"
       },
-      "make_never_sends": "“Make receipt” never emails it by itself. Your client gets it when you press “Send receipt”, or straight away with “Make it now”.",
+      "make_never_sends": "“Make receipt” never emails it by itself. Your client gets it when you press “Send to client”, or straight away with “Make it now”.",
       "test_button": "Test email with an old receipt",
       "test_hint": "Goes only to you. It uses your latest receipt as it is. No new receipt is made, and nothing goes to your client.",
       "test_sent_old": "Test sent to {{email}}, with receipt {{number}}.",
@@ -4728,7 +4714,8 @@
       "me_several_one": "Send 1 to me",
       "me_several_other": "Send {{count}} to me",
       "client_several_one": "Send 1 to its client",
-      "client_several_other": "Send {{count}} to clients"
+      "client_several_other": "Send {{count}} to clients",
+      "whatsapp_hint": "Opens with the message ready. You press send there."
     },
     "dont_send": {
       "tick": "Don’t send this receipt to the client",

@@ -7,7 +7,7 @@ import { rowState, type ImportedRowFacts } from '@shared/importedReceipts';
 import { manualPaymentMethodFromText } from '@shared/paymentMethods';
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
 import { resolveClient } from './rpcs';
-import { sendStudioCopy, studioCopyGoes } from './recordedPayment';
+import { sendStudioCopy, studioCopyGoes, studioCopyWent } from './recordedPayment';
 import { DEMO_INVOICE_HOST } from './seed';
 
 const rows = (ctx: DemoContext, table: string): Row[] => ctx.db[table] ?? (ctx.db[table] = []);
@@ -86,7 +86,10 @@ export const importedReceiptFunctions: Record<string, FunctionHandler> = {
         { invoicingProvider: tenant?.invoicing_provider as string, clientEmail: email },
       );
       if (box.state === 'can_create') return { income_id, ok: false, reason: 'refused', problem: box.problem, answer: box.answer, payment_id: id };
-      if (studioCopyGoes(ctx)) sendStudioCopy(ctx, number, String(row.payer_name ?? ''), `${DEMO_INVOICE_HOST}/${id}`);
+      if (studioCopyGoes(ctx)) {
+        sendStudioCopy(ctx, number, String(row.payer_name ?? ''), `${DEMO_INVOICE_HOST}/${id}`);
+        studioCopyWent(ctx, id);
+      }
       return { income_id, ok: true, payment_id: id };
     });
     return { results, sent: results.filter((r) => r.ok).length };

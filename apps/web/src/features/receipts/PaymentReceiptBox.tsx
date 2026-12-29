@@ -204,7 +204,7 @@ export function PaymentReceiptBox({
   const sentLine = (): string | null => {
     if (box.state !== 'made') return null;
     // When it went stands beside the button that sent it.
-    if (box.sentAt) return null;
+    if (box.sentAt || payment.studio_sent_at) return null;
     if (noReceipts) return t('finance.no_receipts.not_sent');
     return receiptNotSentIsKnown(payment) ? say('not_sent_yet') : null;
   };
@@ -222,7 +222,7 @@ export function PaymentReceiptBox({
           ? t('finance.send_to.no_email')
           : null;
 
-  const when = (iso: string) => formatDate(iso, localeFor(i18n.language), { dateStyle: 'medium', timeStyle: 'short', timeZone: STUDIO_TIME_ZONE });
+  const when = (iso: string) => formatDate(iso, localeFor(i18n.language), { month: 'short', hour: '2-digit', minute: '2-digit', timeZone: STUDIO_TIME_ZONE });
 
   const person = payment.person;
   const emailField = person && (
@@ -316,7 +316,7 @@ export function PaymentReceiptBox({
       )}
 
       {box.state === 'made' && (
-        <>
+        <div className="w-full space-y-3">
           <p>
             <span>{say('receipt', { number: box.number ?? '' })}</span>
             {sentLine() && (
@@ -343,13 +343,11 @@ export function PaymentReceiptBox({
             <NoReceiptsTick target={{ personId: person.id }} on={noReceipts} onChanged={() => void refresh()} />
           )}
           {openError && <p className="text-muted-foreground">{say('open_failed')}</p>}
-          <span className="inline-flex flex-wrap gap-2">
-            {box.canOpen && (
-              <Button type="button" variant="primary" size="sm" onClick={openReceipt}>
-                {say('open')}
-              </Button>
-            )}
-          </span>
+          {box.canOpen && (
+            <Button type="button" variant="primary" size="sm" onClick={openReceipt}>
+              {say('open')}
+            </Button>
+          )}
           {sheetRow?.id && !noReceipts && <DontSendTick incomeIds={[sheetRow.id]} on={marked} disabled={busy} />}
           {!noReceipts && person && (!hasEmail || askEmail) && emailField}
           <SendChoices
@@ -368,21 +366,22 @@ export function PaymentReceiptBox({
             onSend={(to) => void press({ kind: 'email', to })}
           />
           {box.canOpen && !noReceipts && person && !marked && (
-            <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
+                className="min-w-[10.5rem] justify-center"
                 disabled={busy}
                 isLoading={busy && action.variables?.kind === 'whatsapp'}
                 onClick={() => void press({ kind: 'whatsapp' })}
               >
                 {t('finance.send_to.whatsapp')}
               </Button>
-              <p className="text-xs text-gray-600">{t('finance.receipt_box.whatsapp_hint')}</p>
+              <span className="min-w-[9rem] flex-1 text-xs text-gray-600">{t('finance.send_to.whatsapp_hint')}</span>
             </div>
           )}
-        </>
+        </div>
       )}
 
       {notice && (
