@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { currencyOf } from '@shared/currency';
+import { currencySymbol } from '@shared/format';
 import { Button } from '@/components/ui/button';
 import { FormInput } from '@/components/ui/form';
 import { useTenant } from '@/hooks/useTenant';
@@ -27,9 +28,7 @@ export function GiftSection({
 }) {
   const { t } = useTranslation();
   const tenant = useTenant();
-  const symbol = new Intl.NumberFormat('en', { style: 'currency', currency: currencyOf(tenant?.currency) })
-    .formatToParts(0)
-    .find((p) => p.type === 'currency')?.value;
+  const symbol = currencySymbol(currencyOf(tenant?.currency));
   const set = (patch: Partial<GiftForm>) => onChange({ ...form, ...patch });
   return (
     <fieldset className="space-y-3 rounded-md border p-3">
