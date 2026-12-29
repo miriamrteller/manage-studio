@@ -15,14 +15,16 @@ describe('receipt emails after a client import', () => {
     expect(prefilledEmail(row, [])).toBe('new@example.test');
   });
 
-  it('the row\'s own email still comes first, and an unlinked row gets none', () => {
-    expect(prefilledEmail({ payer_email: 'own@example.test', person_id: 'p', person: { email: 'x@example.test' } }, [])).toBe('own@example.test');
+  // Changed 29 Dec 2026: the receipt goes to the linked client's email, so that is the one shown.
+  it('the linked client\'s email comes first, and an unlinked row gets none but its own', () => {
+    expect(prefilledEmail({ payer_email: 'own@example.test', person_id: 'p', person: { email: 'x@example.test' } }, [])).toBe('x@example.test');
+    expect(prefilledEmail({ payer_email: 'own@example.test', person_id: null, person: null }, [])).toBe('own@example.test');
     expect(prefilledEmail({ payer_email: null, person_id: null, person: null }, [{ id: 'p', name: 'Orla Pemberly', email: 'x@example.test' }])).toBe('');
   });
 
   it('the payments list reads the linked client\'s email with each row', () => {
     const src = readFileSync(join(__dirname, '../features/finance-admin/import/importedReceipts.ts'), 'utf8');
-    expect(src).toMatch(/person:people!imported_income_person_id_fkey\(email\)/);
+    expect(src).toMatch(/person:people!imported_income_person_id_fkey\(email,/);
   });
 
   it('a client import refreshes the old payments and their clients list', () => {

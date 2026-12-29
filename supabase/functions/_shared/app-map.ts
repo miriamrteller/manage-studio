@@ -1000,7 +1000,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payment retained",
      "When",
      "Service",
-     "Client",
      "Requests to confirm",
      "Confirm",
      "Coming up",
@@ -1018,7 +1017,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום נשמר",
      "מתי",
      "שירות",
-     "לקוח",
      "בקשות לאישור",
      "לאשר",
      "בקרוב",
@@ -3122,16 +3120,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Needs a receipt",
      "Needs recording",
      "What to show",
+     "No name in the sheet",
+     "Could you check the email first?",
      "Every payment has its receipt. Nothing to do here.",
      "Paid, but no receipt yet. From the app and from your old sheet.",
-     "Choose …",
-     "No name in the sheet",
+     "Emails save by themselves as you type. Making a receipt sends nothing. You choose when to send each one.",
      "From your sheet",
-     "Paid by",
-     "Choose (sheet says “…”)",
-     "Email for the receipt",
-     "Client's email",
-     "Send receipt",
+     "Choose …",
      "Nothing to record. Every payment that came in is recorded.",
      "Money that came in but isn't recorded yet. One tap records it, all filled in.",
      "Open screenshot",
@@ -3142,16 +3137,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "צריך קבלה",
      "צריך לרשום",
      "מה להציג",
+     "אין שם בגיליון",
+     "אפשר לבדוק קודם את המייל?",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
      "שולם, אבל עוד אין קבלה. מהאפליקציה ומהגיליון הישן שלך.",
-     "לבחור את …",
-     "אין שם בגיליון",
+     "המיילים נשמרים לבד תוך כדי הקלדה. הפקת קבלה לא שולחת כלום. אתם בוחרים מתי לשלוח כל אחת.",
      "מהגיליון שלך",
-     "אמצעי תשלום",
-     "לבחור (בגיליון כתוב „…”)",
-     "מייל לשליחת הקבלה",
-     "המייל של הלקוח",
-     "שליחת קבלה",
+     "לבחור את …",
      "אין מה לרשום. כל תשלום שהגיע כבר רשום.",
      "כסף שהגיע ועוד לא נרשם. לחיצה אחת רושמת אותו, הכול כבר ממולא.",
      "פתיחת צילום המסך",
@@ -3207,13 +3199,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Made not sent",
+    "en": [
+     "Your clients haven't been sent these."
+    ],
+    "he": [
+     "הן עוד לא נשלחו ללקוחות."
+    ]
+   },
+   {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
+     "not sent, this client gets no receipts",
+     "Client's email",
+     "… needs an email to make a receipt. Nothing is sent to it.",
      "Make receipt",
-     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
      "Making the receipt…",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's in …",
@@ -3226,8 +3229,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, הלקוח הזה לא מקבל קבלות",
+     "המייל של הלקוח",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
      "הפקת קבלה",
-     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
      "מפיקים את הקבלה…",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא מופיעה ב־…",
@@ -3327,6 +3332,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Imported receipt row",
+    "en": [
+     "Select …",
+     "Paid by",
+     "Choose (sheet says “…”)",
+     "We couldn't save that. Please try again.",
+     "Not a full email yet, but we keep it. … needs one to make a receipt. Nothing is sent to it.",
+     "Not a full email yet, but we keep it. Nothing is sent to it."
+    ],
+    "he": [
+     "אמצעי תשלום",
+     "לבחור (בגיליון כתוב „…”)",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן. … צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן. לא נשלח אליו כלום."
+    ]
+   },
+   {
     "part": "Payments log service",
     "en": [
      "Manual",
@@ -3353,6 +3376,48 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלום משפחה",
      "מסמך שהפיק …",
      "(המקור ללא מסמך)"
+    ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it.",
+     "Save: …"
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן.",
+     "שמירה: …"
+    ]
+   },
+   {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts or sign-in for this client",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי קבלות ובלי כניסה ללקוח הזה",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
     ]
    },
    {
@@ -3425,6 +3490,31 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
+    ]
+   },
+   {
+    "part": "Income client select",
+    "en": [
+     "Client for …",
+     "No client",
+     "Is this …?",
+     "This payment",
+     "Your client",
+     "No email saved",
+     "Yes, please link",
+     "Sorry, we couldn't save the client. Please try again.",
+     "receipt …"
+    ],
+    "he": [
+     "הלקוח של …",
+     "בלי לקוח",
+     "האם זה …?",
+     "התשלום הזה",
+     "הלקוח/ה שלך",
+     "אין אימייל שמור",
+     "כן, לקשר בבקשה",
+     "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
+     "קבלה …"
     ]
    },
    {
@@ -4457,16 +4547,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Needs a receipt",
      "Needs recording",
      "What to show",
+     "No name in the sheet",
+     "Could you check the email first?",
      "Every payment has its receipt. Nothing to do here.",
      "Paid, but no receipt yet. From the app and from your old sheet.",
-     "Choose …",
-     "No name in the sheet",
+     "Emails save by themselves as you type. Making a receipt sends nothing. You choose when to send each one.",
      "From your sheet",
-     "Paid by",
-     "Choose (sheet says “…”)",
-     "Email for the receipt",
-     "Client's email",
-     "Send receipt",
+     "Choose …",
      "Nothing to record. Every payment that came in is recorded.",
      "Money that came in but isn't recorded yet. One tap records it, all filled in.",
      "To do: …"
@@ -4476,16 +4563,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "צריך קבלה",
      "צריך לרשום",
      "מה להציג",
+     "אין שם בגיליון",
+     "אפשר לבדוק קודם את המייל?",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
      "שולם, אבל עוד אין קבלה. מהאפליקציה ומהגיליון הישן שלך.",
-     "לבחור את …",
-     "אין שם בגיליון",
+     "המיילים נשמרים לבד תוך כדי הקלדה. הפקת קבלה לא שולחת כלום. אתם בוחרים מתי לשלוח כל אחת.",
      "מהגיליון שלך",
-     "אמצעי תשלום",
-     "לבחור (בגיליון כתוב „…”)",
-     "מייל לשליחת הקבלה",
-     "המייל של הלקוח",
-     "שליחת קבלה",
+     "לבחור את …",
      "אין מה לרשום. כל תשלום שהגיע כבר רשום.",
      "כסף שהגיע ועוד לא נרשם. לחיצה אחת רושמת אותו, הכול כבר ממולא.",
      "לטיפול: …"
@@ -4506,8 +4590,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
+     "not sent, this client gets no receipts",
+     "Client's email",
+     "… needs an email to make a receipt. Nothing is sent to it.",
      "Make receipt",
-     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
      "Making the receipt…",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's in …",
@@ -4519,8 +4605,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, הלקוח הזה לא מקבל קבלות",
+     "המייל של הלקוח",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
      "הפקת קבלה",
-     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
      "מפיקים את הקבלה…",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא מופיעה ב־…",
@@ -4640,6 +4728,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Made not sent",
+    "en": [
+     "Your clients haven't been sent these."
+    ],
+    "he": [
+     "הן עוד לא נשלחו ללקוחות."
+    ]
+   },
+   {
     "part": "Owed item row",
     "shared": true,
     "en": [
@@ -4676,6 +4773,66 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Imported receipt row",
+    "en": [
+     "Select …",
+     "Paid by",
+     "Choose (sheet says “…”)",
+     "We couldn't save that. Please try again.",
+     "Not a full email yet, but we keep it. … needs one to make a receipt. Nothing is sent to it.",
+     "Not a full email yet, but we keep it. Nothing is sent to it."
+    ],
+    "he": [
+     "אמצעי תשלום",
+     "לבחור (בגיליון כתוב „…”)",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן. … צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן. לא נשלח אליו כלום."
+    ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it.",
+     "Save: …"
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן.",
+     "שמירה: …"
+    ]
+   },
+   {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts or sign-in for this client",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי קבלות ובלי כניסה ללקוח הזה",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
+    ]
+   },
+   {
     "part": "Edit email section",
     "shared": true,
     "en": [
@@ -4694,6 +4851,31 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
     ]
+   },
+   {
+    "part": "Income client select",
+    "en": [
+     "Client for …",
+     "No client",
+     "Is this …?",
+     "This payment",
+     "Your client",
+     "No email saved",
+     "Yes, please link",
+     "Sorry, we couldn't save the client. Please try again.",
+     "receipt …"
+    ],
+    "he": [
+     "הלקוח של …",
+     "בלי לקוח",
+     "האם זה …?",
+     "התשלום הזה",
+     "הלקוח/ה שלך",
+     "אין אימייל שמור",
+     "כן, לקשר בבקשה",
+     "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
+     "קבלה …"
+    ]
    }
   ]
  },
@@ -4710,8 +4892,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
      "Only upload details you are allowed to use. Names, emails and phone numbers from the sheet are stored in OpalSwift for your studio only.",
      "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
-     "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email.",
-     "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Send receipt next to it below. Rows that…",
+     "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email. If you don't want that for someone, tick “No rece…",
+     "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Make receipt next to it below. Rows that…",
      "What a client sheet can hold",
      "Bring in your client list. Each row becomes a client. A row with a student's name becomes a family: the parent and their students. We match your columns, check…",
      "Bring in your client list. Each row becomes a client. We match your columns, check who is already here, then add the rest.",
@@ -4736,8 +4918,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "CSV או Excel (‎.xlsx). מ-Google Sheets: קובץ ← הורדה ← Microsoft Excel, ואז להעלות את הקובץ.",
      "יש להעלות רק פרטים שמותר לך להשתמש בהם. שמות, כתובות מייל ומספרי טלפון מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
      "יש להעלות רק נתונים שמותר לך להשתמש בהם. שמות ופרטי תשלום מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
-     "לא נשלח שום מייל ללקוחות. לקוח עם כתובת מייל יכול להתחבר בדף של הסטודיו עם המייל הזה.",
-     "ההכנסות מהגיליון נשמרות כהיסטוריית תשלומים ונספרות בסיכומי הכספים. כדי להפיק קבלה על תשלום, לוחצים על \"שליחת קבלה\" לידו למטה. שורות שכבר יש להן מספר קבלה מהמער…",
+     "לא נשלח שום מייל ללקוחות. לקוח עם כתובת מייל יכול להתחבר בדף של הסטודיו עם המייל הזה. אם זה לא מתאים ללקוח מסוים, מסמנים „בלי קבלות ובלי כניסה ללקוח הזה” ליד ה…",
+     "ההכנסות מהגיליון נשמרות כהיסטוריית תשלומים ונספרות בסיכומי הכספים. כדי להפיק קבלה על תשלום, לוחצים על \"הפקת קבלה\" לידו למטה. שורות שכבר יש להן מספר קבלה מהמערכ…",
      "מה אפשר לשים בגיליון לקוחות",
      "אפשר להעלות את רשימת הלקוחות שלך. כל שורה הופכת ללקוח. שורה עם שם של תלמיד הופכת למשפחה: ההורה והתלמידים שלו. אנחנו מתאימים את העמודות, בודקים מי כבר נמצא במער…",
      "אפשר להעלות את רשימת הלקוחות שלך. כל שורה הופכת ללקוח. אנחנו מתאימים את העמודות, בודקים מי כבר נמצא במערכת ומוסיפים את השאר.",
@@ -4957,75 +5139,36 @@ export const APP_PAGES: Record<string, AppPage> = {
      "How it works",
      "Upload your clients and your payments, in any order, in one file or several.",
      "We link each payment to its client by email or full name. If we're not sure, we ask you below.",
-     "Then send receipts for the imported payments, further down this page."
+     "Then make receipts for the imported payments, further down this page. You send each one when you choose."
     ],
     "he": [
      "איך זה עובד",
      "מעלים את הלקוחות ואת התשלומים, בכל סדר, בקובץ אחד או בכמה.",
      "אנחנו מקשרים כל תשלום ללקוח לפי אימייל או שם מלא. כשאנחנו לא בטוחים, נשאל אתכם למטה.",
-     "אחר כך שולחים קבלות על התשלומים שיובאו, בהמשך הדף."
+     "אחר כך מפיקים קבלות על התשלומים שיובאו, בהמשך הדף. אתם בוחרים מתי לשלוח כל אחת."
     ]
    },
    {
     "part": "Imported receipts",
     "en": [
-     "Send receipts for imported payments",
-     "These payments came from your sheet and have no receipt yet. Send receipt records the payment on the day it was paid. Your invoicing service then issues the re…",
-     "Receipts are off, so none can be sent from here.",
+     "Receipts for imported payments",
+     "Emails save by themselves as you type. Making a receipt sends nothing. You choose when to send each one.",
+     "Receipts are off, so none can be made from here.",
      "Turn them on in Settings > Receipts & invoices",
      "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
      "Every imported payment has a receipt.",
-     "Select …",
      "No name in the sheet",
-     "Paid by",
-     "Choose (sheet says “…”)",
-     "Email for the receipt",
-     "Send receipt",
-     "receipt …",
-     "Client for …",
-     "No client",
-     "Is this …?",
-     "This payment",
-     "Your client",
-     "No email saved",
-     "Yes, please link",
-     "Sorry, we couldn't save the client. Please try again.",
-     "Client"
+     "receipt …"
     ],
     "he": [
-     "שליחת קבלות על תשלומים מיובאים",
-     "התשלומים האלה הגיעו מהגיליון שלך ועדיין אין להם קבלה. בלחיצה על \"שליחת קבלה\" התשלום נרשם ביום שבו שולם. שירות החשבוניות שלך מפיק את הקבלה, והיא נשלחת במייל למש…",
-     "הפקת קבלות כבויה, ולכן אי אפשר לשלוח קבלות מכאן.",
+     "קבלות על תשלומים מיובאים",
+     "המיילים נשמרים לבד תוך כדי הקלדה. הפקת קבלה לא שולחת כלום. אתם בוחרים מתי לשלוח כל אחת.",
+     "הפקת קבלות כבויה, ולכן אי אפשר להפיק קבלות מכאן.",
      "אפשר להפעיל אותה בהגדרות > קבלות וחשבוניות",
      "שירות החשבוניות שלך לא מפיק קבלות על תשלומים שנרשמו ידנית. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "לכל התשלומים המיובאים יש קבלה.",
-     "לבחור את …",
      "אין שם בגיליון",
-     "אמצעי תשלום",
-     "לבחור (בגיליון כתוב „…”)",
-     "מייל לשליחת הקבלה",
-     "שליחת קבלה",
-     "קבלה …",
-     "הלקוח של …",
-     "בלי לקוח",
-     "האם זה …?",
-     "התשלום הזה",
-     "הלקוח/ה שלך",
-     "אין אימייל שמור",
-     "כן, לקשר בבקשה",
-     "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
-     "לקוח"
-    ]
-   },
-   {
-    "part": "Imported receipts",
-    "gate": "release:receipt_send_later",
-    "en": [
-     "Receipt …",
-     "receipt on its way"
-    ],
-    "he": [
-     "הקבלה בדרך"
+     "קבלה …"
     ]
    },
    {
@@ -5063,7 +5206,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Could you check these for us?",
      "Sorry, we couldn't save that. Please try again.",
      "Maybe later",
+     "Your client",
+     "No email saved",
      "Not them, please",
+     "Paid by",
      "Job",
      "Notes",
      "Old receipt",
@@ -5073,7 +5219,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תוכלו לבדוק את אלה בשבילנו?",
      "מצטערים, לא הצלחנו לשמור. אפשר לנסות שוב?",
      "אולי אחר כך",
+     "הלקוח/ה שלך",
+     "אין אימייל שמור",
      "זה לא הם, תודה",
+     "אמצעי תשלום",
      "עבודה",
      "הערות",
      "קבלה ישנה",
@@ -5100,9 +5249,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
+     "not sent, this client gets no receipts",
      "Client's email",
+     "… needs an email to make a receipt. Nothing is sent to it.",
      "Make receipt",
-     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
      "Making the receipt…",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's in …",
@@ -5115,9 +5265,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, הלקוח הזה לא מקבל קבלות",
      "המייל של הלקוח",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
      "הפקת קבלה",
-     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
      "מפיקים את הקבלה…",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא מופיעה ב־…",
@@ -5126,6 +5277,93 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחה שוב",
      "במייל",
      "בוואטסאפ"
+    ]
+   },
+   {
+    "part": "Made not sent",
+    "en": [
+     "Your clients haven't been sent these."
+    ],
+    "he": [
+     "הן עוד לא נשלחו ללקוחות."
+    ]
+   },
+   {
+    "part": "Imported receipt row",
+    "en": [
+     "Select …",
+     "Choose (sheet says “…”)",
+     "We couldn't save that. Please try again.",
+     "Not a full email yet, but we keep it. … needs one to make a receipt. Nothing is sent to it.",
+     "Not a full email yet, but we keep it. Nothing is sent to it."
+    ],
+    "he": [
+     "לבחור את …",
+     "לבחור (בגיליון כתוב „…”)",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן. … צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן. לא נשלח אליו כלום."
+    ]
+   },
+   {
+    "part": "Income client select",
+    "en": [
+     "Client for …",
+     "No client",
+     "Is this …?",
+     "This payment",
+     "Yes, please link",
+     "Sorry, we couldn't save the client. Please try again."
+    ],
+    "he": [
+     "הלקוח של …",
+     "בלי לקוח",
+     "האם זה …?",
+     "התשלום הזה",
+     "כן, לקשר בבקשה",
+     "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב."
+    ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it.",
+     "Save: …"
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן.",
+     "שמירה: …"
+    ]
+   },
+   {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts or sign-in for this client",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי קבלות ובלי כניסה ללקוח הזה",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
     ]
    }
   ]
@@ -7274,6 +7512,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts or sign-in for this client",
+     "We couldn't save that. Please try again.",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי קבלות ובלי כניסה ללקוח הזה",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
+    ]
+   },
+   {
     "part": "Person payments",
     "en": [
      "Refund",
@@ -7937,7 +8191,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Show all",
      "Create %a_project% or convert a lead to get started.",
      "Select all",
-     "Client",
      "Package",
      "Date & time",
      "Select …",
@@ -7951,7 +8204,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין %projects% עדיין",
      "צרו %project% או המירו ליד כדי להתחיל.",
      "בחירת הכול",
-     "לקוח",
      "חבילה",
      "תאריך ושעה",
      "בחירת …",
@@ -8147,6 +8399,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
     "part": "Refund payment modal",
     "en": [
      "Refund recorded.",
@@ -8180,9 +8446,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
+     "not sent, this client gets no receipts",
      "Client's email",
+     "… needs an email to make a receipt. Nothing is sent to it.",
      "Make receipt",
-     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
      "Making the receipt…",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's in …",
@@ -8195,9 +8462,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, הלקוח הזה לא מקבל קבלות",
      "המייל של הלקוח",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
      "הפקת קבלה",
-     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
      "מפיקים את הקבלה…",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא מופיעה ב־…",
@@ -8501,6 +8769,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "החזר חלקי",
      "סכום להחזר (…)",
      "הזינו סכום עד …"
+    ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it.",
+     "Save: …"
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן.",
+     "שמירה: …"
     ]
    },
    {
@@ -9397,7 +9679,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No %projects% yet",
      "Create %a_project% or convert a lead to get started.",
      "Select all",
-     "Client",
      "Package",
      "Date & time",
      "Files",
@@ -9422,7 +9703,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין %projects% עדיין",
      "צרו %project% או המירו ליד כדי להתחיל.",
      "בחירת הכול",
-     "לקוח",
      "חבילה",
      "תאריך ושעה",
      "קבצים",
@@ -9675,6 +9955,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sent the photos yourself another way?",
      "Mark as sent",
      "Add the client's email first, so the link can sign them in.",
+     "This client can't sign in, so a shop link wouldn't open for them. To change that, untick “No receipts or sign-in” under their details.",
      "We couldn't make the link. Please try again.",
      "Your photos are ready to choose. Open this link to see them and order (it works for 3 days):",
      "Email shop link to client",
@@ -9727,6 +10008,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שלחת את התמונות בעצמך בדרך אחרת?",
      "סימון כנשלח",
      "צריך קודם להוסיף מייל ללקוח, כדי שהקישור יוכל לחבר אותו.",
+     "הלקוח הזה לא יכול להיכנס, ולכן קישור לחנות לא ייפתח אצלו. כדי לשנות, מבטלים את הסימון „בלי קבלות ובלי כניסה” בפרטי הלקוח.",
      "לא הצלחנו ליצור את הקישור. אפשר לנסות שוב.",
      "התמונות שלך מוכנות לבחירה. בקישור הזה אפשר לראות ולהזמין (פעיל 3 ימים):",
      "שליחת הקישור לחנות במייל ללקוח",
@@ -10122,9 +10404,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "The receipt is being made. Nothing is sent until you press Send.",
      "Something went wrong. Could you try again in a minute?",
+     "not sent, this client gets no receipts",
      "Client's email",
+     "… needs an email to make a receipt. Nothing is sent to it.",
      "Make receipt",
-     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
      "Making the receipt…",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's in …",
@@ -10137,9 +10420,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "לא נשלחה, הלקוח הזה לא מקבל קבלות",
      "המייל של הלקוח",
+     "… צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
      "הפקת קבלה",
-     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
      "מפיקים את הקבלה…",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא מופיעה ב־…",
@@ -10251,6 +10535,50 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו להסיר את התמונה. אפשר לנסות שוב.",
      "הסרת …"
     ]
+   },
+   {
+    "part": "Saved email field",
+    "shared": true,
+    "en": [
+     "Not saved yet. It's kept here, and you can press the tick to try again.",
+     "Not a full email yet, but we keep it.",
+     "Save: …"
+    ],
+    "he": [
+     "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן.",
+     "שמירה: …"
+    ]
+   },
+   {
+    "part": "Client receipt settings",
+    "shared": true,
+    "en": [
+     "This doesn't look like an email yet. Could you check it?",
+     "Not saved: … already has this email. Could you check it?",
+     "Not saved: another client already has this email. Could you check it?"
+    ],
+    "he": [
+     "זה עוד לא נראה כמו מייל. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ל…. אפשר לבדוק אותו?",
+     "לא נשמר: המייל הזה כבר שייך ללקוח אחר. אפשר לבדוק אותו?"
+    ]
+   },
+   {
+    "part": "No receipts tick",
+    "shared": true,
+    "en": [
+     "No receipts or sign-in for this client",
+     "We couldn't save that. Please try again.",
+     "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
+     "If they pay by card and type an email on …'s page, … may email them its own receipt."
+    ],
+    "he": [
+     "בלי קבלות ובלי כניסה ללקוח הזה",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "לא נשלחים ללקוח מיילים עם קבלות, ואי אפשר להיכנס עם המייל הזה לעמוד הסטודיו. קישורי תשלום ששלחתם עדיין עובדים.",
+     "אם הלקוח משלם בכרטיס ומקליד מייל בעמוד של …, ייתכן ש־… תשלח אליו קבלה משלה."
+    ]
    }
   ]
  },
@@ -10288,7 +10616,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Priced proposals for leads and %projects%. The client picks add-ons and accepts online; accepting books the %project% and creates the deposit and balance payme…",
      "No quotes yet",
      "Create a quote from a lead or %a_project%.",
-     "Client",
      "Total",
      "%Project% date",
      "Valid until",
@@ -10300,7 +10627,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הצעות מחיר ללידים ול%projects%. הלקוח בוחר תוספות ומאשר באונליין; האישור משריין את %the_project% ויוצר בקשות תשלום למקדמה וליתרה.",
      "עדיין אין הצעות מחיר",
      "אפשר ליצור הצעת מחיר מליד או מ%project%.",
-     "לקוח",
      "סה״כ",
      "תאריך %the_project%",
      "בתוקף עד",
@@ -17311,6 +17637,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Login",
      "Enter your login details",
      "You were signed out after … without activity, to keep your account safe.",
+     "Sign-in is switched off for this email. Please contact the studio if you need anything.",
      "A client of a studio? Type your email anyway and we'll send you a link to your studio.",
      "Don't have an account?",
      "Sign up here"
@@ -17322,6 +17649,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התחברות",
      "הזינו את פרטי ההתחברות שלכם",
      "התנתקת לאחר … ללא פעילות, כדי לשמור על החשבון שלך.",
+     "הכניסה עם המייל הזה כבויה. אם צריך משהו, אפשר לפנות לעסק.",
      "לקוחות של סטודיו? הקלידו את האימייל, ונשלח לכם קישור לסטודיו שלכם.",
      "אין לך חשבון?",
      "להרשמה"
@@ -18365,12 +18693,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Sign in link page",
     "en": [
      "Signing you in",
+     "Sign-in is switched off for this email. Please contact the studio if you need anything.",
      "This link has expired. Sign in with your email instead, no password needed.",
      "Sign in",
      "Opening your page…"
     ],
     "he": [
      "מתחברים",
+     "הכניסה עם המייל הזה כבויה. אם צריך משהו, אפשר לפנות לעסק.",
      "הקישור הזה כבר לא בתוקף. אפשר להתחבר עם כתובת המייל שלכם, בלי סיסמה.",
      "התחברות",
      "פותחים את הדף שלכם…"

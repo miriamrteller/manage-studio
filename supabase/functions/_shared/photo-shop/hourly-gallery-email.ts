@@ -9,6 +9,7 @@ import type { createServiceClient } from "../edge-runtime/supabase.ts";
 import { EMAIL_TEMPLATE_NAMES, getStudioEmailStrings } from "../email-dist/i18n/email.js";
 import { requireFeature } from "../feature-gate.ts";
 import type { DueShootEmail } from "../photographer-emails/variables.ts";
+import { signInIsOffFor } from "../no-receipts.ts";
 import { createShopLink } from "./shop-link.ts";
 import { cleanSignature, galleryEmailVariables, planGallerySend } from "./send-gallery.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
@@ -51,6 +52,7 @@ export async function hourlyGalleryEmailVariables(
     // deno-lint-ignore no-explicit-any
     shop: (shopRow.data as any) ?? null,
     hasUploads: (uploads.data ?? []).length > 0,
+    signInOff: await signInIsOffFor(service, { tenantId: tenant.id, email: row.recipient_email ?? "" }),
     shopFeature,
   });
   if (!plan.send) return null;

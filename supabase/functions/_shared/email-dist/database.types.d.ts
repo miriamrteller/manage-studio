@@ -3055,6 +3055,7 @@ export type Database = {
                     id: string;
                     income_date: string;
                     job_name: string | null;
+                    no_receipts_or_sign_in: boolean;
                     original_amount_minor: number | null;
                     original_currency: string | null;
                     payer_email: string | null;
@@ -3067,6 +3068,7 @@ export type Database = {
                     receipt_book: string | null;
                     receipt_extra: Json;
                     receipt_number: string | null;
+                    studio_method: string | null;
                     suggested_person_id: string | null;
                     tenant_id: string;
                 };
@@ -3081,6 +3083,7 @@ export type Database = {
                     id?: string;
                     income_date: string;
                     job_name?: string | null;
+                    no_receipts_or_sign_in?: boolean;
                     original_amount_minor?: number | null;
                     original_currency?: string | null;
                     payer_email?: string | null;
@@ -3093,6 +3096,7 @@ export type Database = {
                     receipt_book?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    studio_method?: string | null;
                     suggested_person_id?: string | null;
                     tenant_id: string;
                 };
@@ -3107,6 +3111,7 @@ export type Database = {
                     id?: string;
                     income_date?: string;
                     job_name?: string | null;
+                    no_receipts_or_sign_in?: boolean;
                     original_amount_minor?: number | null;
                     original_currency?: string | null;
                     payer_email?: string | null;
@@ -3119,6 +3124,7 @@ export type Database = {
                     receipt_book?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    studio_method?: string | null;
                     suggested_person_id?: string | null;
                     tenant_id?: string;
                 };
@@ -5049,6 +5055,7 @@ export type Database = {
                     media_consent: boolean;
                     medical_notes: string | null;
                     name: string;
+                    no_receipts_or_sign_in: boolean;
                     photo_consent: boolean;
                     referred_by_name: string | null;
                     referred_by_person_id: string | null;
@@ -5074,6 +5081,7 @@ export type Database = {
                     media_consent?: boolean;
                     medical_notes?: string | null;
                     name: string;
+                    no_receipts_or_sign_in?: boolean;
                     photo_consent?: boolean;
                     referred_by_name?: string | null;
                     referred_by_person_id?: string | null;
@@ -5099,6 +5107,7 @@ export type Database = {
                     media_consent?: boolean;
                     medical_notes?: string | null;
                     name?: string;
+                    no_receipts_or_sign_in?: boolean;
                     photo_consent?: boolean;
                     referred_by_name?: string | null;
                     referred_by_person_id?: string | null;
@@ -9584,6 +9593,7 @@ export type Database = {
                     language: string;
                     person_id: string;
                     role: string[];
+                    sign_in_off: boolean;
                     tenant_id: string;
                     updated_at: string;
                 }[];
@@ -11009,6 +11019,20 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            save_imported_income_email: {
+                Args: {
+                    p_email: string;
+                    p_income_id: string;
+                };
+                Returns: Json;
+            };
+            save_imported_income_method: {
+                Args: {
+                    p_income_id: string;
+                    p_method: string;
+                };
+                Returns: undefined;
+            };
             save_job_photo_shop: {
                 Args: {
                     p_engagement_id: string;
@@ -11301,6 +11325,14 @@ export type Database = {
                     isOneToOne: true;
                     isSetofReturn: false;
                 };
+            };
+            set_client_no_receipts: {
+                Args: {
+                    p_income_id?: string;
+                    p_on: boolean;
+                    p_person_id?: string;
+                };
+                Returns: undefined;
             };
             set_consent_template_lawyer_reviewed: {
                 Args: {

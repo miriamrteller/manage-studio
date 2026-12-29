@@ -14,10 +14,17 @@ vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantStat
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
 
-const db = vi.hoisted(() => ({ row: {} as Record<string, unknown>, calls: [] as Array<Record<string, unknown>> }));
+const db = vi.hoisted(() => ({ row: {} as Record<string, unknown>, calls: [] as Array<Record<string, unknown>>, updates: [] as Array<Record<string, unknown>> }));
 vi.mock('@/lib/supabase', () => {
   const chain: Record<string, unknown> = {};
   for (const m of ['select', 'eq']) chain[m] = () => chain;
+  chain.update = (payload: Record<string, unknown>) => {
+    db.updates.push(payload);
+    db.row = { ...db.row, person: { ...(db.row.person as object), ...payload } };
+    return chain;
+  };
+  // update().eq().eq() is awaited itself.
+  chain.then = (done: (v: unknown) => unknown) => Promise.resolve({ data: null, error: null }).then(done);
   chain.maybeSingle = async () => ({ data: db.row, error: null });
   return {
     supabase: {
@@ -45,6 +52,7 @@ const show = () => renderInApp(<PaymentReceiptBox paymentId="p1" />);
 
 beforeEach(async () => {
   db.calls = [];
+  db.updates = [];
   db.row = { ...unpaidFor };
   setTenant('generic', { invoicing_provider: 'takbull' });
   await setLanguage('en');
@@ -71,9 +79,22 @@ describe('make and send are two presses', () => {
     show();
     const make = await screen.findByRole('button', { name: 'Make receipt' });
     expect(make).toBeDisabled();
-    fireEvent.change(screen.getByPlaceholderText("Client's email"), { target: { value: 'dana@example.com' } });
+    fireEvent.change(screen.getByLabelText("Client's email"), { target: { value: 'dana@example.com' } });
+    expect(make).toBeEnabled();
     fireEvent.click(make);
-    await waitFor(() => expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later', email: 'dana@example.com' }]));
+    // The press saves the email on the client first (29 Dec 2026: it saves by itself), then makes it.
+    await waitFor(() => expect(db.calls).toEqual([{ action: 'create', payment_id: 'p1', then: 'later' }]));
+    expect(db.updates).toEqual([{ email: 'dana@example.com' }]);
+  });
+
+  it('a client who gets no receipts: made and opened, never sent, and the studio can change that', async () => {
+    db.row = { ...unpaidFor, external_document_id: 'd1', external_document_number: '1042', invoice_url: 'https://x.test/1', person: { ...unpaidFor.person, no_receipts_or_sign_in: true } };
+    show();
+    expect(await screen.findByRole('button', { name: 'Open receipt' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /send/i })).toBeNull();
+    expect(screen.getByText(/not sent, this client gets no receipts/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    expect(screen.getByRole('checkbox', { name: 'No receipts or sign-in for this client' })).toBeChecked();
   });
 
   it('Hebrew', async () => {

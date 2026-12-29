@@ -16,6 +16,8 @@ export type YpayCustomer = {
   email: string;
   phone: string | null;
   businessId: string | null;
+  /** The studio ticked "No receipts or sign-in for this client": YPay must not email them. */
+  noReceipts: boolean;
 };
 
 export async function resolveYpayCustomer(
@@ -48,7 +50,7 @@ export async function resolveYpayCustomer(
 
   const { data: person, error: personError } = await service
     .from("people")
-    .select("name, email, emergency_contact_phone")
+    .select("name, email, emergency_contact_phone, no_receipts_or_sign_in")
     .eq("id", personId)
     .single();
 
@@ -69,5 +71,6 @@ export async function resolveYpayCustomer(
     email,
     phone: (person.emergency_contact_phone as string | null)?.trim() || null,
     businessId: (billingAccount.business_tax_id as string | null)?.trim() || null,
+    noReceipts: person.no_receipts_or_sign_in === true,
   };
 }

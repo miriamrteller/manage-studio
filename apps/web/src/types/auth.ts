@@ -81,6 +81,8 @@ export type UserProfile = Partial<Omit<ProfileRow, 'id' | 'role' | 'language'>> 
   id: string;
   role: string[];
   language?: Language | null;
+  /** The studio switched this client's sign-in off ("No receipts or sign-in for this client"). */
+  sign_in_off?: boolean;
 };
 
 export type LoginCredentials = {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -6,28 +6,20 @@ import { formatCurrency, formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 import { receiptBox } from '@shared/paymentReceipt';
-import {
-  MANUAL_PAYMENT_METHODS,
-  manualPaymentMethodFromText,
-  type ManualPaymentMethod,
-} from '@shared/paymentMethods';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
+import { MadeNotSent, type MadeReceipt } from '@/features/receipts/MadeNotSent';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 import { PaymentReceiptService } from '@/features/receipts/paymentReceiptService';
 import { PayDirectService } from '@/features/pay-direct/payDirectService';
 import { ScreenshotsToMatch } from '@/features/pay-direct/ScreenshotsToMatch';
 import { OwedItemRow } from '../components/OwedItemRow';
 import { CashToConfirm } from '../components/CashToConfirm';
-import {
-  ImportedReceiptsService,
-  importedRowReady,
-  prefilledEmail,
-  type ImportedIncome,
-} from '../import/importedReceipts';
+import { ImportedReceiptRow, type RowState } from '../import/ImportedReceiptRow';
+import { ImportedReceiptsService, type ImportedIncome } from '../import/importedReceipts';
 import type { PaymentToReceipt, PaymentsTodoTab } from './paymentsTodo';
 import { usePaymentsTodo } from './usePaymentsTodo';
 
@@ -94,8 +86,9 @@ type Row =
 
 /**
  * Needs a receipt: every payment with no receipt yet, new ones and rows from an imported sheet,
- * newest first. Each new payment has its own receipt box; each sheet row works as on the Import
- * page. "Send all" sends every row that is ready (has an email), one receipt each, never twice.
+ * newest first. Each new payment has its own receipt box; each sheet row is the same row as on the
+ * Import page. "Make N receipts" makes every ticked one, one receipt each, never twice, and sends
+ * nothing (owner, 29 Dec 2026); the made ones wait at the top for Send receipt.
  */
 export function NeedsReceiptList({ todo }: { todo: Todo }) {
   const { t, i18n } = useTranslation();
@@ -105,10 +98,15 @@ export function NeedsReceiptList({ todo }: { todo: Todo }) {
   const currency = currencyOf(tenant?.currency);
   const [shown, setShown] = useState(PAGE);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [emails, setEmails] = useState<Record<string, string>>({});
-  const [methods, setMethods] = useState<Record<string, ManualPaymentMethod>>({});
+  const [states, setStates] = useState<Record<string, RowState>>({});
   const [refusals, setRefusals] = useState<Record<string, string>>({});
-  const [summary, setSummary] = useState<{ sent: number; failed: number } | null>(null);
+  const [summary, setSummary] = useState<{ made: number; failed: number } | null>(null);
+  /** Made on this visit: they leave the list above, and wait here to be opened or sent. */
+  const [made, setMade] = useState<MadeReceipt[]>([]);
+
+  const onState = useCallback((id: string, state: RowState) => {
+    setStates((prev) => (prev[id]?.ready === state.ready && prev[id]?.save === state.save ? prev : { ...prev, [id]: state }));
+  }, []);
 
   const clientsQuery = useQuery({
     queryKey: queryKeys.importedIncomeClients(tenant?.id),
@@ -125,15 +123,33 @@ export function NeedsReceiptList({ todo }: { todo: Todo }) {
     return out.sort((a, b) => b.date.localeCompare(a.date));
   }, [todo.needsReceipt, todo.importedOpen]);
 
-  const emailFor = (r: ImportedIncome) => (emails[r.id] ?? prefilledEmail(r, clients)).trim().toLowerCase();
-  const methodFor = (r: ImportedIncome) => methods[r.id] ?? manualPaymentMethodFromText(r.payment_method);
-  /** Ready to go in "Send all": a receipt can be made and emailed with nothing more to fill in. */
+  /** Ready for "Make N receipts": a receipt can be made with nothing more to fill in. */
   const ready = (row: Row): boolean => {
-    if (row.kind === 'imported') return importedRowReady(row.income, emailFor(row.income), methodFor(row.income));
+    if (row.kind === 'imported') return states[row.income.id]?.ready === true;
     const p = row.payment;
     const box = receiptBox(p, { invoicingProvider: tenant?.invoicing_provider, clientEmail: p.person?.email });
-    return box.state === 'can_create' && !!p.person?.email?.trim();
+    return box.state === 'can_create' && !box.needsEmail;
   };
+
+  const money = (minor: number, cur?: string) => formatCurrency(minor, cur ? currencyOf(cur) : currency, locale);
+  const day = (iso: string) =>
+    iso.length === 10
+      ? formatDate(`${iso}T12:00:00Z`, locale, { timeZone: STUDIO_TIME_ZONE })
+      : formatDate(iso, locale, { timeZone: STUDIO_TIME_ZONE });
+  const nameOf = (row: Row) =>
+    (row.kind === 'payment' ? row.payment.person?.name : row.income.payer_name) ?? t('finance.import.receipts.no_name');
+  const madeItem = (row: Row, paymentId: string): MadeReceipt => ({
+    paymentId,
+    name: nameOf(row),
+    facts: [
+      row.date ? day(row.date) : null,
+      row.kind === 'payment' ? money(row.payment.total_amount_minor, row.payment.currency) : money(row.income.amount_minor),
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  });
+  const addMade = (items: MadeReceipt[]) =>
+    setMade((prev) => [...prev, ...items.filter((m) => !prev.some((x) => x.paymentId === m.paymentId))]);
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.paymentsTodoReceipts() });
@@ -142,57 +158,68 @@ export function NeedsReceiptList({ todo }: { todo: Todo }) {
     await queryClient.invalidateQueries({ queryKey: queryKeys.paymentsLog() });
   };
 
-  const send = useMutation({
-    mutationFn: async ({ list, createOnly }: { list: Row[]; createOnly?: boolean }) => {
-      let sent = 0;
+  const make = useMutation({
+    mutationFn: async (list: Row[]) => {
+      const done: MadeReceipt[] = [];
       const failed: Record<string, string> = {};
-      const imported = list.filter((r): r is Extract<Row, { kind: 'imported' }> => r.kind === 'imported');
+      const imported: Array<Extract<Row, { kind: 'imported' }>> = [];
+      for (const r of list) {
+        if (r.kind !== 'imported') continue;
+        // An email still being typed is saved first; the receipt is made with what is saved.
+        if ((await states[r.income.id]?.save()) === false) failed[r.key] = t('finance.import.receipts.refusal.no_email');
+        else imported.push(r);
+      }
       if (imported.length > 0) {
-        const results = await ImportedReceiptsService.send(
-          imported.map((r) => ({ income_id: r.income.id, email: emailFor(r.income), method: methodFor(r.income) ?? undefined })),
-          { createOnly },
-        );
+        const results = await ImportedReceiptsService.make(imported.map((r) => ({ income_id: r.income.id })));
         for (const res of results) {
-          if (res.ok) sent += 1;
-          else failed[`i:${res.income_id}`] = t(`finance.import.receipts.refusal.${res.reason}`);
+          const row = imported.find((r) => r.income.id === res.income_id)!;
+          if (res.ok) done.push(madeItem(row, res.payment_id));
+          else failed[row.key] = t(`finance.import.receipts.refusal.${res.reason}`);
         }
       }
       // One at a time: the receipt service is asked once per payment, and a refusal stops only that row.
       for (const r of list) {
         if (r.kind !== 'payment') continue;
         try {
-          await PaymentReceiptService.create(r.payment.id, 'email');
-          sent += 1;
+          await PaymentReceiptService.create(r.payment.id, 'later');
+          done.push(madeItem(r, r.payment.id));
         } catch (err) {
           const reason = (err as { reason?: string }).reason;
           failed[r.key] = reason ? t(`finance.receipt_box.refusal.${reason}`) : friendlyError(err, t);
         }
       }
-      return { sent, failed };
+      return { done, failed, asked: list.map((r) => r.key) };
     },
-    onSuccess: async ({ sent, failed }) => {
-      setRefusals((prev) => ({ ...prev, ...failed }));
-      setSummary({ sent, failed: Object.keys(failed).length });
+    onSuccess: ({ done, failed, asked }) => {
+      setRefusals((prev) => {
+        const next = { ...prev };
+        for (const key of asked) delete next[key];
+        return { ...next, ...failed };
+      });
+      addMade(done);
+      setSummary({ made: done.length, failed: Object.keys(failed).length });
       setSelected(new Set());
-      await refresh();
     },
+    onSettled: () => refresh(),
   });
 
   if (todo.isLoading) return <p role="status">{t('common.loading')}</p>;
   if (todo.error) return <div className="alert-error" role="alert">{friendlyError(todo.error, t)}</div>;
+
+  const madeList = <MadeNotSent items={made} onChanged={() => void refresh()} />;
   if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground" data-testid="todo-receipts-empty">{t('finance.todo.receipts_none')}</p>;
+    return (
+      <section className="space-y-3">
+        <p className="text-sm text-muted-foreground" data-testid="todo-receipts-empty">{t('finance.todo.receipts_none')}</p>
+        {madeList}
+      </section>
+    );
   }
 
-  const readyRows = rows.filter(ready);
+  const readyRows = rows.slice(0, shown).filter(ready);
   const chosen = readyRows.filter((r) => selected.has(r.key));
-  const allChosen = readyRows.length > 0 && readyRows.every((r) => selected.has(r.key));
-  const busy = send.isPending;
-  const money = (minor: number, cur?: string) => formatCurrency(minor, cur ? currencyOf(cur) : currency, locale);
-  const day = (iso: string) =>
-    iso.length === 10
-      ? formatDate(`${iso}T12:00:00Z`, locale, { timeZone: STUDIO_TIME_ZONE })
-      : formatDate(iso, locale, { timeZone: STUDIO_TIME_ZONE });
+  const allChosen = readyRows.length > 0 && chosen.length === readyRows.length;
+  const busy = make.isPending;
   const toggle = (key: string, on: boolean) =>
     setSelected((prev) => {
       const next = new Set(prev);
@@ -203,17 +230,20 @@ export function NeedsReceiptList({ todo }: { todo: Todo }) {
 
   return (
     <section className="space-y-3" data-testid="todo-receipts">
-      <p className="text-sm text-muted-foreground">{t('finance.todo.receipts_intro')}</p>
+      <p className="text-sm text-muted-foreground">
+        {t('finance.todo.receipts_intro')} {t('finance.import.receipts.intro')}
+      </p>
 
-      {send.error && <div className="alert-error" role="alert">{friendlyError(send.error, t)}</div>}
+      {make.error && <div className="alert-error" role="alert">{friendlyError(make.error, t)}</div>}
       {summary && (
         <p className="text-sm" role="status">
-          {t('finance.todo.summary_sent', { count: summary.sent })}
+          {summary.made > 0 && t('finance.import.receipts.summary_made', { count: summary.made })}
           {summary.failed > 0 && ` ${t('finance.import.receipts.summary_failed', { count: summary.failed })}`}
         </p>
       )}
+      {madeList}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -221,128 +251,70 @@ export function NeedsReceiptList({ todo }: { todo: Todo }) {
             disabled={readyRows.length === 0 || busy}
             onChange={(e) => setSelected(e.target.checked ? new Set(readyRows.map((r) => r.key)) : new Set())}
           />
-          {t('finance.todo.select_ready', { count: readyRows.length })}
+          {t('finance.import.receipts.select_all', { count: readyRows.length })}
         </label>
         <Button
           type="button"
           variant="primary"
           size="sm"
           disabled={chosen.length === 0 || busy}
-          isLoading={busy && (send.variables?.list.length ?? 0) > 1}
-          onClick={() => send.mutate({ list: chosen })}
+          isLoading={busy && (make.variables?.length ?? 0) > 1}
+          onClick={() => make.mutate(chosen)}
         >
-          {t('finance.todo.send_n', { count: chosen.length })}
+          {t('finance.import.receipts.make_selected', { count: chosen.length })}
         </Button>
       </div>
 
       <ul className="space-y-2 text-sm">
         {rows.slice(0, shown).map((row) => {
-          const isReady = ready(row);
           const refusal = refusals[row.key];
-          const check = (
-            <input
-              type="checkbox"
-              className="mt-1"
-              aria-label={t('finance.todo.select_row', {
-                name: (row.kind === 'payment' ? row.payment.person?.name : row.income.payer_name) ?? '',
-              })}
-              checked={selected.has(row.key)}
-              disabled={!isReady || busy}
-              onChange={(e) => toggle(row.key, e.target.checked)}
-            />
-          );
-          if (row.kind === 'payment') {
-            const p = row.payment;
+          if (row.kind === 'imported') {
+            const r = row.income;
             return (
-              <li key={row.key} className="rounded border p-3" data-testid="todo-receipt-row">
-                <div className="flex items-start gap-2">
-                  {check}
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium" dir="auto">{p.person?.name ?? t('finance.import.receipts.no_name')}</p>
-                    <p className="text-muted-foreground">
-                      {[
-                        p.paid_at ? day(p.paid_at) : null,
-                        money(p.total_amount_minor, p.currency),
-                        p.payment_method ? t(`finance.payment_method.${p.payment_method}`, { defaultValue: p.payment_method }) : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                    <PaymentReceiptBox paymentId={p.id} onChanged={() => void refresh()} />
-                  </div>
-                </div>
-                {refusal && <p className="mt-1 text-destructive" role="alert">{refusal}</p>}
-              </li>
+              <ImportedReceiptRow
+                key={row.key}
+                row={r}
+                clients={clients}
+                facts={[day(r.income_date), money(r.amount_minor), r.job_name].filter(Boolean).join(' · ')}
+                badge={<Badge variant="secondary">{t('finance.todo.from_sheet')}</Badge>}
+                selected={selected.has(row.key)}
+                busy={busy}
+                making={busy && make.variables?.length === 1 && make.variables[0].key === row.key}
+                refusal={refusal}
+                onSelect={(on) => toggle(row.key, on)}
+                onMake={() => make.mutate([row])}
+                onState={onState}
+              />
             );
           }
-          const r = row.income;
-          const method = methodFor(r);
+          const p = row.payment;
           return (
             <li key={row.key} className="rounded border p-3" data-testid="todo-receipt-row">
-              <div className="flex items-start gap-2">
-                {check}
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div>
-                    <p className="font-medium" dir="auto">
-                      {r.payer_name ?? t('finance.import.receipts.no_name')}{' '}
-                      <Badge variant="secondary">{t('finance.todo.from_sheet')}</Badge>
-                    </p>
-                    <p className="text-muted-foreground" dir="auto">
-                      {[day(r.income_date), money(r.amount_minor), method ? t(`finance.import.receipts.methods.${method}`) : null, r.job_name]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-end gap-2">
-                    {!manualPaymentMethodFromText(r.payment_method) && (
-                      <label className="block">
-                        <span className="mb-1 block text-xs text-muted-foreground">{t('finance.import.receipts.method')}</span>
-                        <select
-                          className="form-input"
-                          value={method ?? ''}
-                          disabled={busy}
-                          onChange={(e) => setMethods((prev) => ({ ...prev, [r.id]: e.target.value as ManualPaymentMethod }))}
-                        >
-                          {!method && <option value="">{t('finance.import.receipts.method_choose', { value: r.payment_method ?? '' })}</option>}
-                          {MANUAL_PAYMENT_METHODS.map((m) => (
-                            <option key={m} value={m}>
-                              {t(`finance.import.receipts.methods.${m}`)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
-                    <label className="block min-w-[14rem] flex-1">
-                      <span className="sr-only">{t('finance.import.receipts.email')}</span>
-                      <input
-                        type="email"
-                        className="form-input w-full"
-                        dir="ltr"
-                        placeholder={t('finance.receipt_box.client_email')}
-                        value={emails[r.id] ?? prefilledEmail(r, clients)}
-                        disabled={busy}
-                        onChange={(e) => setEmails((prev) => ({ ...prev, [r.id]: e.target.value }))}
-                      />
-                    </label>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={!isReady || busy}
-                      isLoading={busy && send.variables?.list.length === 1 && send.variables.list[0].key === row.key}
-                      onClick={() => send.mutate({ list: [row] })}
-                    >
-                      {t('finance.receipt_box.send')}
-                    </Button>
-                  </div>
-                  <button
-                    type="button"
-                    className="block text-start text-xs text-muted-foreground underline hover:text-foreground disabled:opacity-50"
-                    disabled={!isReady || busy}
-                    onClick={() => send.mutate({ list: [row], createOnly: true })}
-                  >
-                    {t('finance.receipt_box.make_later')}
-                  </button>
+              <div className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  aria-label={t('finance.todo.select_row', { name: p.person?.name ?? '' })}
+                  checked={selected.has(row.key) && ready(row)}
+                  disabled={!ready(row) || busy}
+                  onChange={(e) => toggle(row.key, e.target.checked)}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium" dir="auto">{nameOf(row)}</p>
+                  <p className="text-muted-foreground">
+                    {[
+                      p.paid_at ? day(p.paid_at) : null,
+                      money(p.total_amount_minor, p.currency),
+                      p.payment_method ? t(`finance.payment_method.${p.payment_method}`, { defaultValue: p.payment_method }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  <PaymentReceiptBox
+                    paymentId={p.id}
+                    onMade={() => addMade([madeItem(row, p.id)])}
+                    onChanged={() => void refresh()}
+                  />
                 </div>
               </div>
               {refusal && <p className="mt-1 text-destructive" role="alert">{refusal}</p>}

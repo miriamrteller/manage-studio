@@ -14,6 +14,7 @@ import {
 } from '../../../../supabase/functions/_shared/payments/imported-receipt.ts';
 import { manualPaymentMethodFromText } from '@shared/paymentMethods';
 import { MAX_RECEIPTS_PER_REQUEST } from '@shared/importedReceipts';
+import { receiptNeedsClientEmail } from '@shared/paymentReceipt';
 import { buildImportRows, guessColumns, type ImportSettings } from '@/features/finance-admin/import/importRows';
 
 describe('method from the sheet', () => {
@@ -40,11 +41,15 @@ const clients: ClientContact[] = [
 // Which client a row came from is decided once, in the database (link_imported_income,
 // tested in supabase/tests/income-linked-to-clients). The screen only prefills from it.
 describe('prefilledEmail', () => {
-  it('keeps the email from the sheet', () => {
-    expect(prefilledEmail({ payer_email: 'sheet@example.test', person_id: 'c4' }, clients)).toBe('sheet@example.test');
-  });
-  it('else uses the linked client\'s email', () => {
+  // Changed 29 Dec 2026: a receipt always went to the linked client's own email, so the field shows
+  // that one. Before, it showed the sheet's while the receipt went to the client's.
+  it('shows the linked client\'s own email, where their receipt goes', () => {
+    expect(prefilledEmail({ payer_email: 'sheet@example.test', person_id: 'c4' }, clients)).toBe('dana@example.test');
     expect(prefilledEmail({ payer_email: null, person_id: 'c4' }, clients)).toBe('dana@example.test');
+  });
+  it('else keeps the email from the sheet', () => {
+    expect(prefilledEmail({ payer_email: 'sheet@example.test', person_id: 'c5' }, clients)).toBe('sheet@example.test');
+    expect(prefilledEmail({ payer_email: 'sheet@example.test', person_id: null }, clients)).toBe('sheet@example.test');
   });
   it('never uses a suggested client: a receipt must not go to a guess', () => {
     expect(prefilledEmail({ payer_email: null, person_id: null }, clients)).toBe('');
@@ -71,7 +76,7 @@ const base: ImportedIncomeRow = {
 
 describe('planImportedReceipt', () => {
   it('sends with everything from the row and the email the studio typed', () => {
-    expect(planImportedReceipt(base, 't1', { email: 'Dana@Example.test' })).toEqual({
+    expect(planImportedReceipt(base, 't1', { email: 'Dana@Example.test' }, true)).toEqual({
       ok: true,
       email: 'dana@example.test',
       method: 'bank_transfer',
@@ -79,14 +84,22 @@ describe('planImportedReceipt', () => {
     });
   });
   it('never sends a row with an old receipt, one already sent, or another studio\'s row', () => {
-    expect(planImportedReceipt({ ...base, receipt_number: '17' }, 't1', { email: 'a@b.co' })).toEqual({ ok: false, reason: 'has_old_receipt' });
-    expect(planImportedReceipt({ ...base, payment_id: 'p1' }, 't1', { email: 'a@b.co' })).toEqual({ ok: false, reason: 'already_sent' });
-    expect(planImportedReceipt(base, 't2', { email: 'a@b.co' })).toEqual({ ok: false, reason: 'not_found' });
+    expect(planImportedReceipt({ ...base, receipt_number: '17' }, 't1', { email: 'a@b.co' }, true)).toEqual({ ok: false, reason: 'has_old_receipt' });
+    expect(planImportedReceipt({ ...base, payment_id: 'p1' }, 't1', { email: 'a@b.co' }, true)).toEqual({ ok: false, reason: 'already_sent' });
+    expect(planImportedReceipt(base, 't2', { email: 'a@b.co' }, true)).toEqual({ ok: false, reason: 'not_found' });
   });
   it('asks for what the sheet lacks', () => {
-    expect(planImportedReceipt(base, 't1', {})).toEqual({ ok: false, reason: 'no_email' });
-    expect(planImportedReceipt({ ...base, payment_method: 'AD' }, 't1', { email: 'a@b.co' })).toEqual({ ok: false, reason: 'no_method' });
-    expect(planImportedReceipt({ ...base, payment_method: 'AD' }, 't1', { email: 'a@b.co', method: 'cash' })).toMatchObject({ ok: true, method: 'cash' });
+    expect(planImportedReceipt(base, 't1', {}, true)).toEqual({ ok: false, reason: 'no_email' });
+    expect(planImportedReceipt({ ...base, payment_method: 'AD' }, 't1', { email: 'a@b.co' }, true)).toEqual({ ok: false, reason: 'no_method' });
+    expect(planImportedReceipt({ ...base, payment_method: 'AD' }, 't1', { email: 'a@b.co', method: 'cash' }, true)).toMatchObject({ ok: true, method: 'cash' });
+  });
+  it('asks for an email only where the invoicing service needs one', () => {
+    expect(planImportedReceipt(base, 't1', {}, receiptNeedsClientEmail('takbull'))).toMatchObject({ ok: true, email: null });
+    expect(planImportedReceipt(base, 't1', {}, receiptNeedsClientEmail('ypay'))).toEqual({ ok: false, reason: 'no_email' });
+  });
+  it('uses what the studio saved on the row: the client\'s own email first, and how it was paid', () => {
+    const saved = { ...base, payer_email: 'sheet@example.test', person: { email: 'dana@example.test' }, payment_method: 'AD', studio_method: 'paypal' };
+    expect(planImportedReceipt(saved, 't1', {}, true)).toMatchObject({ ok: true, email: 'dana@example.test', method: 'paypal' });
   });
 });
 

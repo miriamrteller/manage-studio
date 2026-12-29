@@ -21,7 +21,8 @@ export function isMemberOfTenant(
   return !!profile.tenant_id && profile.tenant_id === tenantId;
 }
 
-export type TenantMembershipCheck = 'ok' | 'wrong_tenant';
+/** sign_in_off: the studio switched this client's sign-in off (get_my_profile). */
+export type TenantMembershipCheck = 'ok' | 'wrong_tenant' | 'sign_in_off';
 
 /**
  * Verifies that the CURRENT session's profile belongs to the tenant of the
@@ -48,7 +49,8 @@ export async function verifySessionBelongsToTenant(): Promise<TenantMembershipCh
   const tenant = Array.isArray(tenantRes.data) ? tenantRes.data[0] : tenantRes.data;
   if (!profile || !tenant?.id) return 'ok';
 
-  return isMemberOfTenant(profile, tenant.id) ? 'ok' : 'wrong_tenant';
+  if (!isMemberOfTenant(profile, tenant.id)) return 'wrong_tenant';
+  return profile.sign_in_off === true ? 'sign_in_off' : 'ok';
 }
 
 /**

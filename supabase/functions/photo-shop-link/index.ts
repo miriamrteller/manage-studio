@@ -45,7 +45,7 @@ type Service = ReturnType<typeof createServiceClient>;
 async function shootClient(service: Service, engagementId: string) {
   const { data } = await service
     .from("engagements")
-    .select("tenant_id, person_id, people:person_id(email), tenants:tenant_id(subdomain)")
+    .select("tenant_id, person_id, people:person_id(email, no_receipts_or_sign_in), tenants:tenant_id(subdomain)")
     .eq("id", engagementId)
     .maybeSingle();
   if (!data) return null;
@@ -56,6 +56,8 @@ async function shootClient(service: Service, engagementId: string) {
     tenantId: row.tenant_id as string,
     personId: (row.person_id as string | null) ?? null,
     email,
+    /** The studio ticked "No receipts or sign-in": the link can't sign them in, so none is made. */
+    signInOff: row.people?.no_receipts_or_sign_in === true,
     subdomain: (row.tenants?.subdomain as string | null) ?? null,
   };
 }
@@ -106,6 +108,7 @@ Deno.serve(withMonitoring("photo-shop-link", async (req) => {
     throw res;
   }
   if (!client.email) return jsonResponse({ ok: false, code: "no_email" }, 400);
+  if (client.signInOff) return jsonResponse({ ok: false, code: "no_sign_in" }, 400);
 
   const link = await createShopLink(service, { tenantId: client.tenantId, engagementId, createdBy: auth.user.id });
   if (!link) return jsonResponse({ ok: false, code: "failed" }, 500);
@@ -176,7 +179,7 @@ async function resendLink(service: Service, token: string): Promise<Response> {
   if (!old) return jsonResponse({ ok: false, code: "expired" }, 400);
   const engagementId = old.engagement_id as string;
   const client = await shootClient(service, engagementId);
-  if (!client || client.tenantId !== old.tenant_id || !client.email) {
+  if (!client || client.tenantId !== old.tenant_id || !client.email || client.signInOff) {
     return jsonResponse({ ok: false, code: "sign_in" }, 400);
   }
   try {

@@ -309,8 +309,16 @@ export const baseRpcs: Record<string, RpcHandler> = {
           rows(ctx, 'people').find((x) => x.user_profile_id === p.id) ??
           rows(ctx, 'people').find((x) => x.id === p.person_id);
         const name = typeof person?.name === 'string' ? person.name.trim() : '';
-        return { ...p, full_name: name || null };
+        return { ...p, full_name: name || null, sign_in_off: person?.no_receipts_or_sign_in === true };
       });
+  },
+
+  /** "No receipts or sign-in for this client". Imported payments aren't in the example studios. */
+  set_client_no_receipts: (args, ctx) => {
+    const person = rows(ctx, 'people').find((p) => p.id === args.p_person_id);
+    if (!person) throw new DemoRpcError('Client not found');
+    person.no_receipts_or_sign_in = args.p_on === true;
+    return null;
   },
 
   get_my_last_signer_details: (_args, ctx) => {

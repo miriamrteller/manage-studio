@@ -206,6 +206,10 @@ export const RELEASES: readonly Release[] = [
   // work to choose Projects, Shoots, Jobs, Appointments or a typed word, used by every page and
   // email in both languages (config/studio-words.ts). For every studio at once.
   { id: 'own_words', liveOn: '2026-12-29', gated: false, tour: 'own_words' },
+  // Imported payments (owner yes, 29 Dec 2026): emails save as they are typed, making a receipt no
+  // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
+  // Studios are told: sending now takes one more press.
+  { id: 'receipts_made_then_sent', liveOn: '2026-12-29', gated: false, needsAction: true },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

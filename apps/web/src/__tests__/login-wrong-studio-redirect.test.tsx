@@ -14,7 +14,7 @@ import type { ReactNode } from 'react';
 const h = vi.hoisted(() => ({
   signInWithPassword: vi.fn(async () => ({ error: null })),
   signOut: vi.fn(async () => ({ error: null })),
-  verify: vi.fn(async () => 'wrong_tenant' as 'ok' | 'wrong_tenant'),
+  verify: vi.fn(async () => 'wrong_tenant' as 'ok' | 'wrong_tenant' | 'sign_in_off'),
   own: vi.fn(async () => 'photostudio' as string | null),
   openStudioSignedIn: vi.fn(async () => {}),
 }));
@@ -73,5 +73,13 @@ describe('signing in on another studio address', () => {
     await signIn();
     expect(h.openStudioSignedIn).not.toHaveBeenCalled();
     expect(h.own).not.toHaveBeenCalled();
+  });
+
+  it('a client whose sign-in the studio switched off is signed out and told so', async () => {
+    h.verify.mockImplementation(async () => 'sign_in_off');
+    const result = await signIn();
+    expect(h.signOut).toHaveBeenCalledTimes(1);
+    expect(h.openStudioSignedIn).not.toHaveBeenCalled();
+    expect(result.current.message).toEqual({ type: 'error', text: 'pages.login.sign_in_off' });
   });
 });
