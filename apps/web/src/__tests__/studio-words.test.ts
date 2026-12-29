@@ -7,9 +7,9 @@ import {
   GENERAL_WORDS,
   WORDS,
   WORD_IDS,
-  WordChoicesSchema,
   defaultWord,
   hasStudioWord,
+  checkWordChoices,
   parseWordChoices,
   resolveStudioWords,
   studioWordsOf,
@@ -114,8 +114,8 @@ describe('a saved choice', () => {
     for (const labels of [null, undefined, {}, { words: null }, 'x', []]) expect(parseWordChoices(labels)).toEqual({});
   });
   it('the set-up refuses a word that is not on the list', () => {
-    expect(WordChoicesSchema.safeParse({ project: { word: 'jobs' } }).success).toBe(true);
-    expect(WordChoicesSchema.safeParse({ project: { word: '<b>' } }).success).toBe(false);
+    expect(checkWordChoices({ project: { word: 'jobs' } })).toEqual({ project: { word: 'jobs' } });
+    for (const bad of [{ project: { word: '<b>' } }, { project: { word: 'toString' } }, { project: null }, null, [], 'jobs']) expect(checkWordChoices(bad)).toBeNull();
   });
 });
 

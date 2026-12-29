@@ -18,7 +18,6 @@
  *   %project:חדש|חדשה%                              Hebrew: the form that agrees (masculine|feminine)
  *   %client_project% %client_the_project% ...      the same, with the word the studio's client reads
  */
-import { z } from 'zod';
 import { type WordForms, type WordId } from '../i18n/studio-word-grammar.js';
 import { type Language } from '../i18n/languages.js';
 export type { WordForms, WordId } from '../i18n/studio-word-grammar.js';
@@ -36,65 +35,10 @@ export type WordChoice = {
     own: Word;
 };
 export type WordChoices = Partial<Record<WorkKind, WordChoice>>;
-/** The choices as the set-up sends them. */
-export declare const WordChoicesSchema: z.ZodObject<{
-    project: z.ZodOptional<z.ZodUnion<readonly [z.ZodObject<{
-        word: z.ZodEnum<{
-            projects: "projects";
-            shoots: "shoots";
-            jobs: "jobs";
-            appointments: "appointments";
-            sessions: "sessions";
-            meetings: "meetings";
-            treatments: "treatments";
-            events: "events";
-            visits: "visits";
-            cases: "cases";
-        }>;
-    }, z.core.$strip>, z.ZodObject<{
-        own: z.ZodPipe<z.ZodRecord<z.ZodString, z.ZodObject<{
-            one: z.ZodString;
-            many: z.ZodString;
-            gender: z.ZodOptional<z.ZodEnum<{
-                m: "m";
-                f: "f";
-            }>>;
-        }, z.core.$strip>>, z.ZodTransform<Word, Record<string, {
-            one: string;
-            many: string;
-            gender?: "m" | "f" | undefined;
-        }>>>;
-    }, z.core.$strip>]>>;
-    appointment: z.ZodOptional<z.ZodUnion<readonly [z.ZodObject<{
-        word: z.ZodEnum<{
-            projects: "projects";
-            shoots: "shoots";
-            jobs: "jobs";
-            appointments: "appointments";
-            sessions: "sessions";
-            meetings: "meetings";
-            treatments: "treatments";
-            events: "events";
-            visits: "visits";
-            cases: "cases";
-        }>;
-    }, z.core.$strip>, z.ZodObject<{
-        own: z.ZodPipe<z.ZodRecord<z.ZodString, z.ZodObject<{
-            one: z.ZodString;
-            many: z.ZodString;
-            gender: z.ZodOptional<z.ZodEnum<{
-                m: "m";
-                f: "f";
-            }>>;
-        }, z.core.$strip>>, z.ZodTransform<Word, Record<string, {
-            one: string;
-            many: string;
-            gender?: "m" | "f" | undefined;
-        }>>>;
-    }, z.core.$strip>]>>;
-}, z.core.$strip>;
+/** The choices as the set-up sends them, or null when any of them is not one. */
+export declare function checkWordChoices(raw: unknown): WordChoices | null;
 /** Reads tenants.labels.words. Anything unreadable counts as not chosen. */
-export declare function parseWordChoices(raw: unknown): WordChoices;
+export declare function parseWordChoices(labels: unknown): WordChoices;
 /** The word a business type starts with, until the studio chooses. */
 export declare function defaultWord(kind: WorkKind, skin: string | null | undefined): WordId;
 /** The word from the list a studio uses for one way of working; null when it typed its own. */

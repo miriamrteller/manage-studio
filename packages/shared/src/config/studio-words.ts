@@ -18,7 +18,6 @@
  *   %project:חדש|חדשה%                              Hebrew: the form that agrees (masculine|feminine)
  *   %client_project% %client_the_project% ...      the same, with the word the studio's client reads
  */
-import { z } from 'zod'
 import { WORD_GRAMMAR, type WordForms, type WordId } from '../i18n/studio-word-grammar.js'
 import { SUPPORTED_LANGUAGES, type Language } from '../i18n/languages.js'
 
@@ -47,23 +46,49 @@ const CLIENTS_READ_BOOKING: readonly WordId[] = ['projects', 'jobs', 'cases']
 export type WordChoice = { word: WordId } | { own: Word }
 export type WordChoices = Partial<Record<WorkKind, WordChoice>>
 
-const form = z.string().trim().min(1).max(30)
-const Own = z
-  .record(z.string(), z.object({ one: form, many: form, gender: z.enum(['m', 'f']).optional() }))
-  .refine((own) => SUPPORTED_LANGUAGES.every((code) => own[code] && (!WORD_GRAMMAR[code].gendered || own[code].gender)))
-  .transform((own) => own as Word)
-const Choice = z.union([z.object({ word: z.enum(WORD_IDS as [WordId, ...WordId[]]) }), z.object({ own: Own })])
+/** One written form as typed: 1 to 30 letters once trimmed (is_studio_words() in the database checks the same). */
+function formOf(raw: unknown): string | null {
+  const text = typeof raw === 'string' ? raw.trim() : ''
+  return text.length > 0 && text.length <= 30 ? text : null
+}
 
-/** The choices as the set-up sends them. */
-export const WordChoicesSchema = z.object({ project: Choice.optional(), appointment: Choice.optional() })
+/** One choice, or null when it is not a word from the list or a whole word of the studio's own. */
+function choiceOf(raw: unknown): WordChoice | null {
+  const { word, own } = (raw ?? {}) as { word?: unknown; own?: Record<string, Record<string, unknown> | null> | null }
+  if (word !== undefined) return WORD_IDS.includes(word as WordId) ? { word: word as WordId } : null
+  const typed: Partial<Word> = {}
+  for (const code of SUPPORTED_LANGUAGES) {
+    const forms = own?.[code]
+    const one = formOf(forms?.one)
+    const many = formOf(forms?.many)
+    const gender = forms?.gender === 'm' || forms?.gender === 'f' ? forms.gender : undefined
+    if (!one || !many || (WORD_GRAMMAR[code].gendered && !gender)) return null
+    typed[code] = gender ? { one, many, gender } : { one, many }
+  }
+  return { own: typed as Word }
+}
 
-/** Reads tenants.labels.words. Anything unreadable counts as not chosen. */
-export function parseWordChoices(raw: unknown): WordChoices {
-  const words = (raw as { words?: Record<string, unknown> } | null | undefined)?.words
+/** The choices as the set-up sends them, or null when any of them is not one. */
+export function checkWordChoices(raw: unknown): WordChoices | null {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null
   const out: WordChoices = {}
   for (const kind of WORK_KINDS) {
-    const parsed = Choice.safeParse(words?.[kind])
-    if (parsed.success) out[kind] = parsed.data
+    const given = (raw as Record<string, unknown>)[kind]
+    if (given === undefined) continue
+    const choice = choiceOf(given)
+    if (!choice) return null
+    out[kind] = choice
+  }
+  return out
+}
+
+/** Reads tenants.labels.words. Anything unreadable counts as not chosen. */
+export function parseWordChoices(labels: unknown): WordChoices {
+  const words = (labels as { words?: Record<string, unknown> | null } | null | undefined)?.words
+  const out: WordChoices = {}
+  for (const kind of WORK_KINDS) {
+    const choice = choiceOf(words?.[kind])
+    if (choice) out[kind] = choice
   }
   return out
 }
