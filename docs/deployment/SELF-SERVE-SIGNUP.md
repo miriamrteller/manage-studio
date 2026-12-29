@@ -40,6 +40,10 @@ The platform owner can sign up as a new studio on the live site while sign-up st
 3. To try the OpalSwift plan before prices are live: **Platform → Features**, that studio, switch on "Show the OpalSwift plan page to this studio before prices go live". It pays test amounts of ₪1.
 4. Afterwards, delete the secret.
 
+## Give one studio longer for free
+
+For a friend trying OpalSwift, once they have signed up: **Platform → Features**, choose their studio, **Free until**, press **3 more months** or pick a day, then Save. The studio is free to the end of that day, then asked to choose a plan at the price it signed up for.
+
 ## Switch it on
 
 1. **Supabase → Authentication → Sign In / Providers:** "Allow new users to sign up" must be ON (it already is, from the platform-owner setup).

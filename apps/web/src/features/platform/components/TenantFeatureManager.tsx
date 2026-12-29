@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { profileFromTenant } from '@shared/index';
 import { useFeatureStates, useTenants } from '../hooks/useFeatureAdmin';
 import { FeatureTogglePanel } from './FeatureTogglePanel';
+import { FreeUntil } from './FreeUntil';
 
 /** /platform/features: the owner chooses a studio and sets which features it has. */
 export function TenantFeatureManager() {
@@ -38,6 +39,8 @@ export function TenantFeatureManager() {
           ))}
         </select>
       </div>
+
+      {tenantId && tenant && <FreeUntil key={tenantId} tenantId={tenantId} />}
 
       {!tenantId && (
         <p className="rounded-lg border border-dashed border-border p-12 text-center text-sm text-muted-foreground">

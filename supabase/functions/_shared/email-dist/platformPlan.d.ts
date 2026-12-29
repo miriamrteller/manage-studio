@@ -193,6 +193,13 @@ export declare function trialAccess(s: {
 }, now?: Date): TrialAccess;
 /** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
 export declare function bookingsCloseAfterTrial(trialEndsAt: string): string;
+/** "3 more months": how much free time the platform owner's button gives a studio. */
+export declare const FREE_UNTIL_MONTHS = 3;
+/**
+ * The day "3 more months" fills in (yyyy-mm-dd): from today for a studio on its ordinary trial, or
+ * from its last free day for one that already has longer.
+ */
+export declare function moreFreeUntil(today: string, freeUntil: string): string;
 /**
  * The January launch offer: a lower monthly price for studios that start their free trial by
  * 31 January 2027, kept for JOINING_PRICE_MONTHS from the first payment, then the normal monthly
@@ -226,11 +233,13 @@ export declare function joiningPriceOn(day: string, steps?: readonly JoiningPric
 export declare function joiningPriceRisesOn(step: JoiningPriceStep): string;
 /**
  * The Israel day that sets a studio's joining price: the day its free trial started, for its first
- * plan; the day it pays, for a studio coming back after a plan it had before.
+ * plan; the day it pays, for a studio coming back after a plan it had before. A studio given more
+ * free time (platform_set_free_until) goes by the trial end it signed up with.
  */
 export declare function joiningPriceDay(s: {
     today: string;
     trialEndsAt: string | null;
+    signupTrialEndsAt?: string | null;
     hadPlanBefore: boolean;
 }): string;
 /**
@@ -266,6 +275,7 @@ export declare function savedPlanCharge(sub: {
 export declare function studioJoiningPrice(s: {
     today: string;
     trialEndsAt: string | null;
+    signupTrialEndsAt?: string | null;
     hadPlanBefore: boolean;
     monthlyAmountAgorot: number | null;
     joiningPriceUntil: string | null;

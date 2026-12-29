@@ -198,9 +198,11 @@ export async function studioFirstPlanPrice(
     .eq("status", "succeeded")
     .eq("live_price", true)
     .limit(1);
+  const { data: tenant } = await service.from("tenants").select("signup_trial_ends_at").eq("id", input.tenantId).maybeSingle();
   const joining = studioJoiningPrice({
     today: input.today,
     trialEndsAt: input.trialEndsAt,
+    signupTrialEndsAt: (tenant?.signup_trial_ends_at as string | null | undefined) ?? null,
     hadPlanBefore: (paidBefore ?? []).length > 0,
     monthlyAmountAgorot: sub?.monthly_amount_agorot ?? null,
     joiningPriceUntil: sub?.joining_price_until ?? null,
