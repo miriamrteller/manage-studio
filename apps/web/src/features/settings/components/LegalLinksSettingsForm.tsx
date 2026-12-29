@@ -4,6 +4,8 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import queryClient from '@/lib/query-client';
 import { friendlyError } from '@/lib/userError';
 
@@ -32,14 +34,20 @@ export function LegalLinksSettingsForm() {
   });
   const [message, setMessage] = useState<string | null>(null);
 
+  const [filled, setFilled] = useState(false);
+
+  // On the saved links, not the tenant object: saving something else never puts these back.
+  const hasTenant = !!tenant;
+  const privacyUrl = tenant?.privacy_policy_url ?? '';
+  const termsUrl = tenant?.terms_url ?? '';
+  const accessibilityUrl = tenant?.accessibility_statement_url ?? '';
   useEffect(() => {
-    if (!tenant) return;
-    setValues({
-      privacy_policy_url: tenant.privacy_policy_url ?? '',
-      terms_url: tenant.terms_url ?? '',
-      accessibility_statement_url: tenant.accessibility_statement_url ?? '',
-    });
-  }, [tenant]);
+    if (!hasTenant) return;
+    setValues({ privacy_policy_url: privacyUrl, terms_url: termsUrl, accessibility_statement_url: accessibilityUrl });
+    setFilled(true);
+  }, [hasTenant, privacyUrl, termsUrl, accessibilityUrl]);
+
+  const kept = useKeptTyping({ key: 'legal-links', values, restore: setValues, ready: filled });
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -61,6 +69,7 @@ export function LegalLinksSettingsForm() {
       if (error) throw error;
     },
     onSuccess: async () => {
+      kept.done();
       setMessage(t('legal.settings_saved'));
       await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     },
@@ -71,6 +80,7 @@ export function LegalLinksSettingsForm() {
 
   return (
     <section className="space-y-4 max-w-lg">
+      <KeptTyping kept={kept} />
       <h2 className="text-lg font-semibold text-foreground">{t('legal.settings_title')}</h2>
       <p className="text-sm text-muted-foreground">{t('legal.settings_description')}</p>
       {FIELDS.map(({ key, label }) => (

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguagesLoaded } from '@/i18n/useLanguagesLoaded';
 import { directionOf, SUPPORTED_LANGUAGES } from '@shared/i18n/languages';
@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { FormInput, FormTextarea } from '@/components/ui/form';
 import { readTenantSetting, saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import queryClient from '@/lib/query-client';
 import { useSavedUndo } from '@/components/ui/saved-undo';
 
@@ -64,17 +66,36 @@ export function LeadThankYouSetting() {
     },
   });
 
+  /** The settings as last saved: wording that differs from them is being typed, and stays. */
+  const asSaved = useRef<LeadThankYou | null>(null);
   useEffect(() => {
     if (saved.data === undefined || !bothLanguages) return;
-    setDraft(withThankYouDefaults(saved.data, defaults));
+    const next = withThankYouDefaults(saved.data, defaults);
+    const before = asSaved.current;
+    asSaved.current = next;
+    setDraft((d) => {
+      if (!d || !before) return next;
+      const typed = TEXT_FIELDS.filter((field) => d[field] !== before[field]).map((field) => [field, d[field]]);
+      return { ...next, ...Object.fromEntries(typed) };
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- defaults come from static translations
   }, [saved.data, bothLanguages]);
+
+  const kept = useKeptTyping({
+    key: 'lead-thank-you',
+    // The tick saves on its own (setEnabled), so it is never "not saved yet".
+    values: { ...(draft ?? defaults), enabled: false },
+    restore: (v) => setDraft((d) => ({ ...v, enabled: d?.enabled ?? false })),
+    ready: draft !== null,
+  });
 
   const save = useMutation({
     mutationFn: async (next: LeadThankYou) => {
       await saveTenantSettings(tenant!.id, { lead_thank_you: next });
     },
-    onSuccess: async () => {
+    onSuccess: async (_d, stored) => {
+      kept.done();
+      asSaved.current = stored;
       setMessage(t('settings.lead_thank_you.saved'));
       await queryClient.invalidateQueries({ queryKey: queryKeys.leadThankYou() });
     },
@@ -120,6 +141,7 @@ export function LeadThankYouSetting() {
 
   return (
     <section className="space-y-3" aria-labelledby={`${id}-title`}>
+      <KeptTyping kept={kept} />
       <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">
         {t('settings.lead_thank_you.title')}
       </h2>

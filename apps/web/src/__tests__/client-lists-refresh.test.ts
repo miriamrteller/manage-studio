@@ -35,6 +35,7 @@ const NOT_CLIENT_LISTS = new Set<string>([
   'person-consents',
   'person-existing-enrolments',
   'person-signed-forms',
+  'receipt-client', // one client's email, for the receipt boxes
   'students-list-class-names', // class names, not clients
   'waiver-person-display',
 ]);

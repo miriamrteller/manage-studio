@@ -62,7 +62,8 @@ export const receiptFunctions: Record<string, FunctionHandler> = {
     };
 
     // "No receipts or sign-in for this client": made and opened, never sent.
-    const sendsIt = body.action === 'send' || body.action === 'whatsapp' || body.then === 'email';
+    const toClient = body.action !== 'send' || body.to_client !== false;
+    const sendsIt = (body.action === 'send' && toClient) || body.action === 'whatsapp' || body.then === 'email';
     if (person?.no_receipts_or_sign_in === true && sendsIt) return { ok: false, reason: 'no_receipts_for_client', box };
 
     if (body.action === 'create') {
@@ -80,6 +81,18 @@ export const receiptFunctions: Record<string, FunctionHandler> = {
       return { ok: false, reason: 'not_possible', box };
     }
 
+    // "Email to me": the studio's own copy.
+    const copyTo = body.action === 'send' && body.to_studio === true ? [ctx.user?.email ?? ''].filter(Boolean) : [];
+    for (const to of copyTo) {
+      sendToOutbox({
+        to,
+        subject: `Receipt ${String(payment.external_document_number)} for ${String(person?.name ?? '')}`,
+        body: 'Your copy of the receipt.',
+        link: { label: 'Open the receipt', href: `${DEMO_INVOICE_HOST}/${String(payment.id)}` },
+      });
+    }
+    if (!toClient) return { ok: true, box: boxNow(), copy_to: copyTo };
+
     const byWhatsApp = body.action === 'whatsapp';
     const to = byWhatsApp ? ((person?.phone ?? person?.name ?? '') as string) : emailTo();
     if (!byWhatsApp && !to) return { ok: false, reason: 'email_needed', box };
@@ -90,7 +103,7 @@ export const receiptFunctions: Record<string, FunctionHandler> = {
       body: `Hi ${String(person?.name ?? '')}, here is your receipt. Thank you!`,
       link: { label: 'Open the receipt', href: `${DEMO_INVOICE_HOST}/${String(payment.id)}` },
     });
-    if (!byWhatsApp) return { ok: true, box: boxNow(), sent_to: to };
+    if (!byWhatsApp) return { ok: true, box: boxNow(), sent_to: to, ...(copyTo.length > 0 ? { copy_to: copyTo } : {}) };
     return { ok: true, box: boxNow(), token: `${DEMO_RECEIPT_TOKEN}${String(payment.id)}`, phone: null, name: person?.name ?? null };
   },
 };

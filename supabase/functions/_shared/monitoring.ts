@@ -13,6 +13,7 @@
  */
 import { jsonResponse } from "./edge-runtime/cors.ts";
 import { getEnv } from "./edge-runtime/env.ts";
+import { isLiveSupabaseUrl } from "./email-dist/supabaseProjects.js";
 
 type Dsn = { envelopeUrl: string; publicKey: string; dsn: string };
 
@@ -30,6 +31,15 @@ export function parseDsn(dsn: string | undefined): Dsn | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Sentry environment for an edge event. SENTRY_ENVIRONMENT wins when it is set. Otherwise the
+ * project the function runs in decides it, so errors from dev never show as production (#283
+ * kept coming back from dev, where the secret isn't set).
+ */
+export function edgeEnvironment(): string {
+  return getEnv("SENTRY_ENVIRONMENT") || (isLiveSupabaseUrl(getEnv("SUPABASE_URL")) ? "production" : "development");
 }
 
 export function isEdgeMonitoringEnabled(): boolean {
@@ -107,7 +117,7 @@ export function buildEvent(error: unknown, fn: string, tags: EdgeErrorTags = {})
     logger: "edge-function",
     server_name: fn,
     release: getEnv("SENTRY_RELEASE") || undefined,
-    environment: getEnv("SENTRY_ENVIRONMENT") || "production",
+    environment: edgeEnvironment(),
     tags: cleanTags,
     exception: {
       values: [{ type, value: scrubMessage(message), stacktrace: { frames: parseStack(stack) } }],

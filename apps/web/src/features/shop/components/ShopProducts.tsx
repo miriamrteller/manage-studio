@@ -1,10 +1,12 @@
 import type { TFunction } from 'i18next';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { makePreview, PREVIEW_ACCEPT, PreviewError } from '@/features/jobs/lib/photoPreview';
 import { useStudioShopProducts } from '../hooks/useStudioShop';
@@ -73,7 +75,7 @@ export function ShopProducts() {
   const list = products.data ?? [];
 
   if (products.isLoading) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>;
-  if (products.error) {
+  if (products.error && !products.data) {
     return <p role="alert" className="text-sm text-error">{t('studio_shop.errors.failed')}</p>;
   }
 
@@ -81,11 +83,13 @@ export function ShopProducts() {
     <div className="space-y-4">
       {draft ? (
         <ProductForm
+          key={draft.id ?? 'new'}
           draft={draft}
+          original={list.find((p) => p.id === draft.id)?.image_path ?? null}
           saving={save.isPending}
           error={save.error ? friendlyError(save.error, t) : null}
           onCancel={() => { save.reset(); setDraft(null); }}
-          onSave={(d, oldImage) =>
+          onSave={(d, oldImage, saved) =>
             save.mutate(
               {
                 id: d.id,
@@ -103,6 +107,7 @@ export function ShopProducts() {
               {
                 onSuccess: () => {
                   if (oldImage && oldImage !== d.imagePath) void StudioShopService.removeImage(oldImage);
+                  saved();
                   setDraft(null);
                 },
               },
@@ -138,7 +143,7 @@ export function ShopProducts() {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="ghost" aria-label={t('studio_shop.items.edit_label', { name: p.name })}
-                    onClick={() => setDraft(draftFrom(p))}>
+                    onClick={() => { if (draft?.id !== p.id) setDraft(draftFrom(p)); }}>
                     {t('studio_shop.items.edit')}
                   </Button>
                   <Button size="sm" variant="ghost" isLoading={remove.isPending && remove.variables === p.id}
@@ -168,22 +173,28 @@ function sizeSummary(t: TFunction, v: ShopVariant): string {
 
 function ProductForm({
   draft: initial,
+  original,
   saving,
   error,
   onCancel,
   onSave,
 }: {
   draft: Draft;
+  /** The picture the saved item has now. */
+  original: string | null;
   saving: boolean;
   error: string | null;
   onCancel: () => void;
-  onSave: (draft: Draft, oldImage: string | null) => void;
+  /** `saved` is called once it is saved. */
+  onSave: (draft: Draft, oldImage: string | null, saved: () => void) => void;
 }) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const id = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const [d, setD] = useState<Draft>(initial);
+  // Kept per item, so opening another one, or leaving, never drops this one.
+  const kept = useKeptTyping({ key: `shop-item:${d.id ?? 'new'}`, values: d, restore: setD });
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const patch = (p: Partial<Draft>) => setD((cur) => ({ ...cur, ...p }));
@@ -202,7 +213,7 @@ function ProductForm({
       const blob = await makePreview(file, null, SHOP_IMAGE_MAX_EDGE);
       const path = await StudioShopService.uploadImage(tenant.id, blob);
       // A picture uploaded in this form but replaced again is never used: remove it.
-      if (d.imagePath && d.imagePath !== initial.imagePath) void StudioShopService.removeImage(d.imagePath);
+      if (d.imagePath && d.imagePath !== original) void StudioShopService.removeImage(d.imagePath);
       patch({ imagePath: path });
     } catch (e) {
       setImageError(e instanceof PreviewError ? t('studio_shop.items.picture_unreadable') : t('studio_shop.errors.failed'));
@@ -215,8 +226,9 @@ function ProductForm({
     <form
       className="card space-y-4 p-4"
       aria-labelledby={`${id}-title`}
-      onSubmit={(e) => { e.preventDefault(); if (canSave) onSave(d, initial.imagePath); }}
+      onSubmit={(e) => { e.preventDefault(); if (canSave) onSave(d, original, kept.done); }}
     >
+      <KeptTyping kept={kept} />
       <h2 id={`${id}-title`} className="font-semibold">
         {d.id ? t('studio_shop.items.edit_title') : t('studio_shop.items.add_title')}
       </h2>

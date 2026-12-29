@@ -21,7 +21,10 @@ export function ClientSourcesSettings() {
   const id = useId();
   const { rows, hiddenChannels } = useClientSources();
   const [newName, setNewName] = useState('');
-  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  // By name, so renaming a second one leaves what was typed in the first.
+  const [renaming, setRenaming] = useState<Record<string, string>>({});
+  const stopRenaming = (sourceId: string) =>
+    setRenaming((all) => Object.fromEntries(Object.entries(all).filter(([key]) => key !== sourceId)));
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.clientSources(tenant?.id) });
   const run = useMutation({
@@ -50,9 +53,11 @@ export function ClientSourcesSettings() {
                   type="checkbox"
                   checked={!hidden}
                   disabled={run.isPending}
-                  onChange={(e) =>
-                    run.mutate(() => ClientSourceService.setChannelHidden(tenant.id, channel, !e.target.checked, rows))
-                  }
+                  onChange={(e) => {
+                    // Read now: the save starts a moment later, when the box shows the saved state again.
+                    const hide = !e.target.checked;
+                    run.mutate(() => ClientSourceService.setChannelHidden(tenant.id, channel, hide, rows));
+                  }}
                 />
                 {t(channelLabelKey(channel))}
               </label>
@@ -67,26 +72,26 @@ export function ClientSourcesSettings() {
       <ul className="divide-y">
         {own.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-            {renaming?.id === r.id ? (
+            {renaming[r.id] !== undefined ? (
               <form
                 className="flex grow flex-wrap gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (!cleanSourceName(renaming.name)) return;
-                  run.mutate(() => ClientSourceService.rename(r.id, renaming.name), { onSuccess: () => setRenaming(null) });
+                  if (!cleanSourceName(renaming[r.id])) return;
+                  run.mutate(() => ClientSourceService.rename(r.id, renaming[r.id]), { onSuccess: () => stopRenaming(r.id) });
                 }}
               >
                 <input
                   className="grow border rounded px-2 py-1"
                   aria-label={t('client_sources.rename_label', { name: r.name })}
-                  value={renaming.name}
+                  value={renaming[r.id]}
                   maxLength={SOURCE_NAME_MAX}
-                  onChange={(e) => setRenaming({ id: r.id, name: e.target.value })}
+                  onChange={(e) => setRenaming((all) => ({ ...all, [r.id]: e.target.value }))}
                 />
                 <Button type="submit" size="sm" variant="secondary" disabled={run.isPending}>
                   {t('common.save')}
                 </Button>
-                <Button type="button" size="sm" variant="ghost" onClick={() => setRenaming(null)}>
+                <Button type="button" size="sm" variant="ghost" onClick={() => stopRenaming(r.id)}>
                   {t('common.cancel')}
                 </Button>
               </form>
@@ -97,7 +102,7 @@ export function ClientSourcesSettings() {
                   {r.hidden && ` (${t('client_sources.hidden')})`}
                 </span>
                 <span className="flex gap-1">
-                  <Button size="sm" variant="ghost" onClick={() => setRenaming({ id: r.id, name: r.name })}>
+                  <Button size="sm" variant="ghost" onClick={() => setRenaming((all) => ({ ...all, [r.id]: r.name }))}>
                     {t('client_sources.rename')}
                   </Button>
                   <Button

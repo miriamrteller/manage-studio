@@ -269,7 +269,7 @@ export function appointmentsStudio<S extends string>(spec: AppointmentsSpec<S>) 
       tenants: [tenant],
       user_profiles: [
         {
-          id: ADMIN_USER_ID, tenant_id: TENANT_ID, email: ADMIN_EMAIL, role: ['tenant_admin'], person_id: null,
+          id: ADMIN_USER_ID, tenant_id: TENANT_ID, email: ADMIN_EMAIL, role: ['tenant_admin'], is_platform_support: false, person_id: null,
           language: 'en', country: 'IL', created_at: at(-300), updated_at: at(-300),
         },
         {

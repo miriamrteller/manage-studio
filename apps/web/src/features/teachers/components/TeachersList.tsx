@@ -8,7 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
 import { EmptyState } from '@/components/shared';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { supabase } from '@/lib/supabase';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { useTeachers } from '../hooks/useTeachers';
 
@@ -103,7 +105,8 @@ function TeacherForm({
   error,
 }: {
   teacher?: Staff;
-  onSubmit: (values: TeacherFormValues) => void;
+  /** `saved` is called once the teacher is saved. */
+  onSubmit: (values: TeacherFormValues, saved: () => void) => void;
   onCancel: () => void;
   isSaving: boolean;
   error: string | null;
@@ -114,15 +117,17 @@ function TeacherForm({
     email: teacher?.email ?? '',
     phone: teacher?.phone ?? '',
   });
+  const kept = useKeptTyping({ key: `teacher:${teacher?.id ?? 'new'}`, values, restore: setValues });
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!values.name.trim()) return;
-    onSubmit(values);
+    onSubmit(values, kept.done);
   };
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate={false}>
+      <KeptTyping kept={kept} />
       {error && (
         <div className="alert-error" role="alert">
           {error}
@@ -239,7 +244,7 @@ export function TeachersList() {
     setFormError(null);
   };
 
-  const save = (values: TeacherFormValues) => {
+  const save = (values: TeacherFormValues, clearKept: () => void) => {
     setFormError(null);
     const onError = () => setFormError(t('teachers.error'));
     if (editing) {
@@ -248,6 +253,7 @@ export function TeachersList() {
         { ...editing, ...values },
         {
           onSuccess: (saved) => {
+            clearKept();
             closeForm();
             if (emailChanged && saved.email) setSharing(saved);
           },
@@ -257,6 +263,7 @@ export function TeachersList() {
     } else {
       data.createTeacher(values, {
         onSuccess: (saved) => {
+          clearKept();
           closeForm();
           if (saved.email) setSharing(saved);
         },

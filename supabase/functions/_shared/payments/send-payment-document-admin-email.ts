@@ -47,9 +47,15 @@ export async function sendPaymentDocumentAdminEmail(
   params: {
     tenantId: string;
     paymentId: string;
+    /**
+     * The studio pressed Send with "Email to me" ticked (owner, 29 Dec 2026): send now, even if it
+     * went before. Automatic sends leave this off.
+     */
+    byStudio?: boolean;
   },
-): Promise<{ sent: boolean; skipped?: string }> {
+): Promise<{ sent: boolean; skipped?: string; to?: string[] }> {
   if (
+    !params.byStudio &&
     await auditExists(
       service,
       params.tenantId,
@@ -63,7 +69,7 @@ export async function sendPaymentDocumentAdminEmail(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, issued_document_kind, invoice_url, document_pdf_path, engagement_id, offering_id, paid_at, provider",
+      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, issued_document_kind, invoice_url, document_pdf_path, engagement_id, offering_id, paid_at, provider, document_copy_to_studio",
     )
     .eq("id", params.paymentId)
     .eq("tenant_id", params.tenantId)
@@ -79,6 +85,12 @@ export async function sendPaymentDocumentAdminEmail(
       after_state: { reason: "no_document" },
     });
     return { sent: false, skipped: "no_document" };
+  }
+
+  // "Email to me" was unticked, or the receipt was made to send later: the studio asks for its copy
+  // itself. Never sent on its own, by the queue or by the missing-documents check.
+  if (!params.byStudio && payment.document_copy_to_studio === false) {
+    return { sent: false, skipped: "studio_sends_it" };
   }
 
   const { data: tenant } = await service
@@ -185,10 +197,11 @@ export async function sendPaymentDocumentAdminEmail(
         recipient_emails: sentTo,
         external_document_id: payment.external_document_id,
         external_document_number: payment.external_document_number,
+        by_studio: params.byStudio === true,
         ...(failed.length > 0 ? { failed } : {}),
       },
     });
-    return { sent: true };
+    return { sent: true, to: sentTo };
   }
 
   await service.from("audit_log").insert({

@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
@@ -33,11 +35,20 @@ export function OwnColumnsSection({ personId }: { personId: string }) {
     queryFn: () => OwnColumnsService.forClient(personId),
   });
 
+  // Private columns (health, ID, bank ...) are never kept on the device.
+  const isPrivate = new Set((columnsQuery.data ?? []).filter((c) => c.private).map((c) => c.id));
+  const kept = useKeptTyping<Record<string, string>>({
+    key: editing ? `own-columns:${personId}` : null,
+    values: Object.fromEntries(Object.entries(editing ?? {}).filter(([columnId]) => !isPrivate.has(columnId))),
+    restore: (v) => setEditing((e) => ({ ...e, ...v })),
+  });
+
   const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.ownValues() });
 
   const save = useMutation({
     mutationFn: (values: Record<string, string>) => OwnColumnsService.saveForClient(tenant!.id, personId, values),
     onSuccess: async () => {
+      kept.done();
       setEditing(null);
       await refresh();
     },
@@ -47,7 +58,11 @@ export function OwnColumnsSection({ personId }: { personId: string }) {
       useSheet
         ? OwnColumnsService.takeDifference(tenant!.id, personId, difference)
         : OwnColumnsService.dropDifference(difference.id),
-    onSuccess: refresh,
+    onSuccess: async (_data, { difference, useSheet }) => {
+      // With the form open, the chosen value goes in it too, so Save doesn't put the old one back.
+      if (useSheet) setEditing((e) => (e ? { ...e, [difference.column_id]: difference.value } : e));
+      await refresh();
+    },
   });
 
   const columns = (columnsQuery.data ?? []).filter((c) => !c.hidden);
@@ -80,6 +95,7 @@ export function OwnColumnsSection({ personId }: { personId: string }) {
             save.mutate(editing);
           }}
         >
+          <KeptTyping kept={kept} />
           {columns.map((c) => (
             <label key={c.id} className="block space-y-1 text-sm">
               <span className="text-gray-600" dir="auto">

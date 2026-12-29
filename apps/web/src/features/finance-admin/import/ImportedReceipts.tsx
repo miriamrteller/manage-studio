@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useState } from 'react';
+import { Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,6 +17,7 @@ import { IncomeClientSelect } from './IncomeClientSelect';
 import {
   ImportedReceiptsService,
   importedRowNoReceipts,
+  matchesName,
   rowState,
   type ImportedIncome,
   type SendRefusal,
@@ -26,7 +28,7 @@ import {
  * Finance -> Import: receipts for imported payments (owner, 29 Dec 2026). Emails save by
  * themselves; "Make receipt" turns the row into a payment recorded by hand and the studio's
  * invoicing service issues the receipt, with everything from the row; nothing is sent. The made
- * ones wait below for "Send receipt". Rows with a receipt from the old system are never offered one.
+ * ones wait below for "Send receipt". Search by name finds a payment in every part of the list. Rows with a receipt from the old system are never offered one.
  */
 export function ImportedReceipts() {
   const { t, i18n } = useTranslation();
@@ -52,13 +54,17 @@ export function ImportedReceipts() {
   const [summary, setSummary] = useState<{ made: number; failed: number } | null>(null);
   /** Made on this visit: a client who gets no receipts stays in view, so it can be opened. */
   const [madeNow, setMadeNow] = useState<Set<string>>(new Set());
+  const [search, setSearch] = useState('');
+  const searchId = useId();
 
   const onState = useCallback((id: string, state: RowState) => {
     setStates((prev) => (prev[id]?.ready === state.ready && prev[id]?.save === state.save ? prev : { ...prev, [id]: state }));
   }, []);
 
-  const rows = useMemo(() => rowsQuery.data ?? [], [rowsQuery.data]);
+  const allRows = useMemo(() => rowsQuery.data ?? [], [rowsQuery.data]);
   const clients = useMemo(() => clientsQuery.data ?? [], [clientsQuery.data]);
+  const searching = search.trim() !== '';
+  const rows = useMemo(() => allRows.filter((r) => matchesName(r, clients, search)), [allRows, clients, search]);
   const open = rows.filter((r) => rowState(r) === 'needs_receipt');
   const receipted = rows.filter((r) => rowState(r) === 'sent');
   const oldReceipts = rows.filter((r) => rowState(r) === 'old_receipt');
@@ -105,7 +111,7 @@ export function ImportedReceipts() {
     onSettled: () => refresh(),
   });
 
-  if (!rowsQuery.data || rows.length === 0) return null;
+  if (!rowsQuery.data || allRows.length === 0) return null;
 
   const money = (minor: number) => formatCurrency(minor, currency, i18n.language);
   const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(i18n.language);
@@ -153,7 +159,36 @@ export function ImportedReceipts() {
         </p>
       )}
 
-      {open.length === 0 ? (
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full max-w-sm">
+          <label htmlFor={searchId} className="sr-only">
+            {t('finance.import.receipts.search')}
+          </label>
+          <Search aria-hidden className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-gray-500" />
+          <input
+            id={searchId}
+            className="form-input w-full"
+            style={{ paddingInlineStart: '2.25rem' }}
+            dir="auto"
+            placeholder={t('finance.import.receipts.search')}
+            autoComplete="off"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        {searching && (
+          <>
+            <span className="text-sm text-gray-600" role="status">
+              {t('finance.import.receipts.found', { shown: rows.length, count: allRows.length })}
+            </span>
+            <button type="button" className="text-sm text-primary underline" onClick={() => setSearch('')}>
+              {t('common.clear')}
+            </button>
+          </>
+        )}
+      </div>
+
+      {searching && open.length === 0 ? null : open.length === 0 ? (
         <p className="text-sm text-gray-600">{t('finance.import.receipts.none_open')}</p>
       ) : (
         <>
@@ -212,7 +247,7 @@ export function ImportedReceipts() {
       />
 
       {done.length > 0 && (
-        <details className="text-sm">
+        <details className="text-sm" {...(searching ? { open: true } : {})}>
           <summary className="cursor-pointer font-medium">{t('finance.import.receipts.made_title', { count: done.length })}</summary>
           <ul className="mt-2 space-y-1">
             {done.map((r) => (
@@ -232,7 +267,7 @@ export function ImportedReceipts() {
       )}
 
       {oldReceipts.length > 0 && (
-        <details className="text-sm">
+        <details className="text-sm" {...(searching ? { open: true } : {})}>
           <summary className="cursor-pointer font-medium">
             {t('finance.import.receipts.old_title', { count: oldReceipts.length })}
           </summary>

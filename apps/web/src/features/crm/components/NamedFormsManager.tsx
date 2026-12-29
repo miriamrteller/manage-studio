@@ -13,8 +13,10 @@ import {
   parseLeadFormConfig,
   suggestFormSlug,
 } from '@shared/index';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { readTenantSetting } from '@/services/tenantSettings';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { useNamedForms } from '../hooks/useNamedForms';
@@ -214,6 +216,14 @@ function NamedFormEditor({ form, onDone }: { form: NamedLeadForm | null; onDone:
   const [slugFree, setSlugFree] = useState<boolean | null>(form ? true : null);
   const [message, setMessage] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const kept = useKeptTyping({
+    key: `named-form:${form?.id ?? 'new'}`,
+    values: { ...draft, slugTouched },
+    restore: ({ slugTouched: touched, ...typed }) => {
+      setDraft(typed);
+      setSlugTouched(touched);
+    },
+  });
   const choices = useStudioQuestionChoices();
   const offerings = useQuery({
     queryKey: queryKeys.formOfferings(tenant?.id),
@@ -261,6 +271,7 @@ function NamedFormEditor({ form, onDone }: { form: NamedLeadForm | null; onDone:
         form?.id,
       ),
     onSuccess: async () => {
+      kept.done();
       await queryClient.invalidateQueries({ queryKey: queryKeys.namedLeadForms() });
       onDone();
     },
@@ -307,6 +318,7 @@ function NamedFormEditor({ form, onDone }: { form: NamedLeadForm | null; onDone:
 
   return (
     <form onSubmit={onSubmit} className="card p-4 space-y-4" aria-labelledby={`${id}-title`}>
+      <KeptTyping kept={kept} />
       <h2 id={`${id}-title`} className="font-semibold">
         {form ? t('pages.crm.named_forms.edit_title') : t('pages.crm.named_forms.new_title')}
       </h2>

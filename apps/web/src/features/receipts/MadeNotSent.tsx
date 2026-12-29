@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { PaymentReceiptBox } from './PaymentReceiptBox';
+import { ReceiptEmailBoxes } from './ReceiptEmailBoxes';
+import { SEND_NOW, type ReceiptEmails } from './receiptEmails';
 import { PaymentReceiptService, ReceiptActionError } from './paymentReceiptService';
 
 export interface MadeReceipt {
@@ -21,13 +23,15 @@ const PAGE = 20;
 /**
  * Receipts that were made and not sent yet (owner, 29 Dec 2026: "the create and send must be
  * separate"). Each has its own Open receipt and Send receipt (the receipt box); one button sends
- * all that can be sent. Nothing here is sent without a press.
+ * all that can be sent, to whoever is ticked
+ * beside it ("Email to client", "Email to me"). Nothing here is sent without a press.
  */
 export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChanged?: () => void }) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const [shown, setShown] = useState(PAGE);
+  const [to, setTo] = useState<ReceiptEmails>(SEND_NOW);
   const visible = items.slice(0, shown);
 
   // The same records the receipt boxes below read, so the button and the rows always agree.
@@ -38,10 +42,12 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
       enabled: !!tenant?.id,
     })),
   });
-  const sendable = visible.filter((_, i) => {
+  const canSend = visible.filter((_, i) => {
     const p = loaded[i]?.data;
-    if (!p?.person?.email?.trim() || p.person.no_receipts_or_sign_in) return false;
-    const box = receiptBox(p, { invoicingProvider: tenant?.invoicing_provider, clientEmail: p.person.email });
+    if (!p) return false;
+    // Only "Email to me": the client's email doesn't matter.
+    if (to.client && (!p.person?.email?.trim() || p.person.no_receipts_or_sign_in)) return false;
+    const box = receiptBox(p, { invoicingProvider: tenant?.invoicing_provider, clientEmail: p.person?.email });
     return box.state === 'made' && !box.sentAt;
   });
 
@@ -52,7 +58,7 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
       // One at a time: a refusal stops only its own receipt.
       for (const item of list) {
         try {
-          await PaymentReceiptService.sendEmail(item.paymentId);
+          await PaymentReceiptService.sendEmail(item.paymentId, to);
           sent += 1;
         } catch (err) {
           const reason = err instanceof ReceiptActionError ? err.reason : 'failed';
@@ -72,26 +78,30 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
   return (
     <section className="space-y-2 pt-2" aria-labelledby="made-not-sent" data-testid="made-not-sent">
       {items.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <>
           <div>
             <h3 id="made-not-sent" className="font-semibold">
               {t('finance.made_not_sent.title', { count: items.length })}
             </h3>
             <p className="text-sm text-gray-600">{t('finance.made_not_sent.what')}</p>
           </div>
-          {sendable.length > 1 && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              isLoading={sendAll.isPending}
-              disabled={sendAll.isPending}
-              onClick={() => sendAll.mutate(sendable)}
-            >
-              {t('finance.made_not_sent.send', { count: sendable.length })}
-            </Button>
+          {(canSend.length > 1 || sendAll.isPending) && (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded border bg-gray-50 p-3">
+              <ReceiptEmailBoxes value={to} onChange={setTo} disabled={sendAll.isPending} />
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                className="ms-auto"
+                isLoading={sendAll.isPending}
+                disabled={sendAll.isPending || canSend.length === 0 || (!to.client && !to.me)}
+                onClick={() => sendAll.mutate(canSend)}
+              >
+                {t('finance.made_not_sent.send', { count: canSend.length })}
+              </Button>
+            </div>
           )}
-        </div>
+        </>
       )}
       {sendAll.data && !sendAll.isPending && (
         <div className="text-sm" role="status">

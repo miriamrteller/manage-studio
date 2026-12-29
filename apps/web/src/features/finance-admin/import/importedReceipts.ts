@@ -51,6 +51,15 @@ export interface ClientContact {
   phone?: string | null;
 }
 
+/** Pure: whether a payment is this person's: the name on the sheet, or the client it is joined to. Every typed word must be there. */
+export function matchesName(row: ImportedIncome, clients: ClientContact[], typed: string): boolean {
+  const words = typed.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const joined = row.person_id ? (clients.find((c) => c.id === row.person_id)?.name ?? '') : '';
+  const names = `${row.payer_name ?? ''} ${joined}`.toLocaleLowerCase();
+  return words.every((w) => names.includes(w));
+}
+
 type ClientRow = PersonPhoneRow & {
   id: string;
   name: string;

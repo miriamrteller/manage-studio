@@ -3,10 +3,12 @@ import { memberRoleLabel, personStatusLabel } from '@/lib/recordLabels';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { EmailClientsDialog } from '@/features/client-actions/EmailClientsDialog';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { useFamilyDetail } from '../hooks/useFamilyDetail';
 import { FamilyService } from '../service';
 import { refreshFamilyCaches } from '../lib/invalidateFamilyCaches';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { useQueryClient } from '@tanstack/react-query';
 import { friendlyError } from '@/lib/userError';
@@ -40,6 +42,15 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
+  const kept = useKeptTyping({
+    key: isEditing ? `family-contact:${id}` : null,
+    values: { contactName, contactEmail, contactPhone },
+    restore: (v) => {
+      setContactName(v.contactName);
+      setContactEmail(v.contactEmail);
+      setContactPhone(v.contactPhone);
+    },
+  });
 
   const startEditing = () => {
     setContactName(family?.contact_person_name ?? '');
@@ -58,6 +69,7 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
           contact_email: contactEmail || undefined,
           contact_phone: contactPhone || undefined,
         });
+      kept.done();
       await refreshFamilyCaches(queryClient, tenant.id, updatedFamily, updatedMembers);
       setIsEditing(false);
     } catch (err) {
@@ -120,6 +132,7 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
         <h2 className="font-semibold text-gray-700">{t('pages.families.contact_section')}</h2>
         {isEditing ? (
           <div className="space-y-3">
+            <KeptTyping kept={kept} />
             <div>
               <label className="block text-sm font-medium mb-1">{t('form.family.contact_person_name')}</label>
               <input

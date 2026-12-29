@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import type { Kept } from '@/hooks/useKeptTyping';
 import { SelectedClassAgeAlert } from '../../lib/selectedClassAgeValidation';
 import type { GuardianProfile } from '../../onboardingService';
 import type { SelectStudentFields } from '../../hooks/useSelectStudentFields';
@@ -8,6 +10,7 @@ import { friendlyError } from '@/lib/userError';
 
 /** A signed-in parent adds a new child to their own family. */
 export function NewChildForm({
+  kept,
   guardian,
   fields,
   formState,
@@ -16,6 +19,8 @@ export function NewChildForm({
   onCreateMinor,
   onBack,
 }: {
+  /** What was typed on this step before, kept by the step itself. */
+  kept: Kept;
   guardian: GuardianProfile | null;
   fields: SelectStudentFields;
   formState: SelectStudentFormState;
@@ -45,6 +50,7 @@ export function NewChildForm({
         }
       }}
     >
+      <KeptTyping kept={kept} />
       <p className="text-sm text-gray-600">{t('pages.enrolment.new_child_desc')}</p>
       {guardian && (
         <div className="rounded border border-gray-200 bg-gray-50 p-4 text-sm space-y-1">
