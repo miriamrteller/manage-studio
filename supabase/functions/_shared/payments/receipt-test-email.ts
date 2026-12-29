@@ -54,7 +54,7 @@ export async function sendReceiptTestEmail(
   } catch {
     return { ok: false, reason: "sender_not_configured" };
   }
-  const language = receiptLanguage(tenant as { country?: string | null } | null);
+  const language = receiptLanguage(tenant as Record<string, unknown> | null);
   // "This is a test" is for the studio, in its own language.
   const t = copyIn(languageOf(tenant?.language_default as string | null, "he"));
   const studioName = ((tenant?.name as string | null) ?? "").trim();

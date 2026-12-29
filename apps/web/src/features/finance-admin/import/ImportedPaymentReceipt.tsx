@@ -6,6 +6,7 @@ import { receiptForManualPaymentPossible, receiptNeedsClientEmail } from '@share
 import { Button } from '@/components/ui/button';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
 import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
+import { useReceiptLanguageClient } from '@/features/receipts/ClientReceiptLanguage';
 import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { useOnePress } from '@/hooks/useOnePress';
 import { useTenant } from '@/hooks/useTenant';
@@ -13,8 +14,10 @@ import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
+import { SendChoicesWaiting } from '@/features/receipts/SendChoices';
+import { DontSendTick } from '@/features/receipts/DontSendTick';
 import { WhyNoReceipt } from '@/features/receipts/WhyNoReceipt';
-import { ImportedReceiptsService, importedRowMethod, importedRowNeeds, rowState } from './importedReceipts';
+import { ImportedReceiptsService, importedRowMethod, importedRowNeeds, importedRowNotSent, rowState } from './importedReceipts';
 import { ReceiptMethodOptions } from './ReceiptMethodOptions';
 import { useRowNeedText } from './rowNeedText';
 
@@ -32,6 +35,7 @@ export interface ImportedPaymentFacts {
   description?: string | null;
   extra?: unknown;
   receipt_comment?: string | null;
+  send_to_client?: boolean | null;
 }
 
 /**
@@ -43,10 +47,13 @@ export interface ImportedPaymentFacts {
 export function ImportedPaymentReceipt({
   row,
   client,
+  noReceipts = false,
   onChanged,
 }: {
   row: ImportedPaymentFacts;
   client: { id: string; email: string | null };
+  /** "No receipts sent" is ticked for this client, or for the parent. */
+  noReceipts?: boolean;
   onChanged: () => void;
 }) {
   const { t } = useTranslation();
@@ -55,7 +62,7 @@ export function ImportedPaymentReceipt({
   const [email, setEmail] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
   const { startWith } = useReceiptCommentStart();
-  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date });
+  const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date }, useReceiptLanguageClient(client.id));
   const [askedEmail, setAskedEmail] = useState(false);
   const method = importedRowMethod(row);
   const provider = t(`settings.provider_names.${tenant?.invoicing_provider ?? 'none'}`, { defaultValue: '' });
@@ -89,7 +96,7 @@ export function ImportedPaymentReceipt({
       if (email && !(await email.save())) return null;
       await comment?.save();
       const [result] = await ImportedReceiptsService.make([
-        { income_id: row.id, comment: comment?.text ?? (row.receipt_comment || startComment) },
+        { income_id: row.id, comment: comment ? comment.own : row.receipt_comment || undefined },
       ]);
       return result ?? null;
     },
@@ -157,6 +164,7 @@ export function ImportedPaymentReceipt({
         }}
         onState={setComment}
       />
+      {!noReceipts && <DontSendTick incomeIds={[row.id]} on={importedRowNotSent(row)} disabled={busy} />}
       <div className="flex flex-wrap items-end gap-2">
         {(needsEmail || askedEmail) && (
           <div className="min-w-[14rem] flex-1">
@@ -209,6 +217,7 @@ export function ImportedPaymentReceipt({
         </Button>
       </div>
       <p className="text-xs text-gray-600">{t('finance.receipt_box.make_sends_nothing')}</p>
+      <SendChoicesWaiting notToClient={noReceipts} />
       {refusal && <p className="text-xs text-destructive" role="alert">{refusal}</p>}
     </div>
   );
