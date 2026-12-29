@@ -97,6 +97,30 @@ describe('bug 29 Dec 2026: one Save, one payment, one receipt', () => {
     expect(keyOf(1)).not.toBe(first);
   });
 
+  it('Save is off with a loader from the very first click: a quick second click records nothing', async () => {
+    h.chosen = { id: 'p1', name: 'Dana' };
+    let reply: (v: unknown) => void = () => {};
+    h.invoke.mockReturnValue(new Promise((resolve) => (reply = resolve)));
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <RecordAnyPaymentForm onRecorded={() => {}} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'pick:finance.record_payment.any.client' }));
+    fireEvent.change(screen.getByLabelText(/finance.record_payment.amount/), { target: { value: '1535' } });
+    const save = screen.getByRole('button', { name: 'finance.record_payment.submit' });
+    fireEvent.click(save);
+    fireEvent.click(save);
+    fireEvent.click(save);
+    await waitFor(() => expect(save).toBeDisabled());
+    expect(h.invoke).toHaveBeenCalledTimes(1);
+    reply({ data: { ok: true, paymentId: 'pay-1' }, error: null });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'finance.record_payment.record_another' })).toBeInTheDocument());
+    expect(h.invoke).toHaveBeenCalledTimes(1);
+  });
+
   it('a press that failed (lost reply) is tried again with the same key', async () => {
     h.chosen = { id: 'p1', name: 'Dana' };
     h.invoke.mockResolvedValueOnce({ data: null, error: new Error('timeout') });

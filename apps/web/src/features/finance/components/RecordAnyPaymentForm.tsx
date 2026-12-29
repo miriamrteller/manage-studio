@@ -511,10 +511,10 @@ export function RecordAnyPaymentForm({
         <Button
           type="button"
           variant="primary"
-          disabled={!ready || mutation.isPending}
-          isLoading={mutation.isPending}
+          disabled={!ready || once.saving || mutation.isPending}
+          isLoading={once.saving || mutation.isPending}
           aria-describedby={!payer ? `${id}-need-payer` : undefined}
-          onClick={() => mutation.mutate()}
+          onClick={() => once.press(() => mutation.mutateAsync())}
         >
           {t('finance.record_payment.submit')}
         </Button>

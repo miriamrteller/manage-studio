@@ -254,9 +254,9 @@ export function RecordPaymentModal({
         <Button
           type="button"
           variant="primary"
-          disabled={mutation.isPending || amountMinor == null}
-          isLoading={mutation.isPending}
-          onClick={() => mutation.mutate()}
+          disabled={once.saving || mutation.isPending || amountMinor == null}
+          isLoading={once.saving || mutation.isPending}
+          onClick={() => once.press(() => mutation.mutateAsync())}
         >
           {confirming
             ? t('finance.record_payment.confirm_submit')
