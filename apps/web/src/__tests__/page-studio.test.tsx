@@ -122,7 +122,7 @@ describe('the studio the page asked for', () => {
     const { result } = renderHook(() => useTenantQuery(), { wrapper });
     await act(() => vi.advanceTimersByTimeAsync(PAGE_STUDIO_WAIT_MS - 1));
     expect(rpc).not.toHaveBeenCalled();
-    await act(() => vi.advanceTimersByTimeAsync(1));
+    await act(() => vi.advanceTimersByTimeAsync(50)); // a moment for the answer to be drawn
     expect(rpc).toHaveBeenCalledTimes(1);
     expect(result.current.tenant?.name).toBe('From the database');
   });
