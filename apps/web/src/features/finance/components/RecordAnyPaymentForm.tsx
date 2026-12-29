@@ -2,7 +2,8 @@ import { useId, useState } from 'react';
 import { PayPalReferenceField } from './PayPalReferenceField';
 import { referenceBody } from '../lib/payerReference';
 import { useTranslation } from 'react-i18next';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { refreshClientLists } from '@/lib/clientLists';
 import { Button } from '@/components/ui/button';
 import { PersonSearchCombobox } from '@/components/shared/PersonSearchCombobox';
 import { supabase } from '@/lib/supabase';
@@ -25,6 +26,10 @@ import { currencyOf } from '@shared/currency';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaidAmountChoice, paidAmountMinor, type PaidMode } from './PaidAmountChoice';
 import { afterPartKey } from '../lib/afterPart';
+import type { ClientCameFromColumns } from '@shared/clientSources';
+import { NO_CAME_FROM } from '@/features/client-sources/cameFromValue';
+import { ClientSourceService } from '@/features/client-sources/clientSourceService';
+import { NewClientCameFrom } from '@/features/client-sources/NewClientCameFrom';
 
 const OTHER = 'other';
 
@@ -57,6 +62,8 @@ export function recordPaymentRequest(input: {
   sendConfirmation: boolean;
   /** "Email to client" and "Email to me", where a recorded payment gets a receipt. */
   emails?: RecordedReceiptEmails;
+  /** Where someone not in the list came from. */
+  cameFrom?: ClientCameFromColumns | null;
   /** The form's key: Save pressed again for the same payment records nothing new. */
   requestKey?: string;
 }): { fn: 'record-payment' | 'record-job-payment'; body: Record<string, unknown> } {
@@ -90,6 +97,7 @@ export function recordPaymentRequest(input: {
           new_person: {
             name: input.payer.newName.trim(),
             ...(input.payer.newEmail.trim() ? { email: input.payer.newEmail.trim() } : {}),
+            ...(input.cameFrom ? { came_from: input.cameFrom } : {}),
           },
         };
   return {
@@ -143,6 +151,7 @@ export function RecordAnyPaymentForm({
 }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
+  const queryClient = useQueryClient();
   const id = useId();
   const today = localToday();
   const methods = useManualPaymentMethods();
@@ -152,6 +161,7 @@ export function RecordAnyPaymentForm({
   const [notInList, setNotInList] = useState(false);
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
+  const [cameFrom, setCameFrom] = useState(NO_CAME_FROM);
   const openItems = useOpenItems(person?.id ?? null);
   const offerings = useStudioOfferings();
 
@@ -246,6 +256,7 @@ export function RecordAnyPaymentForm({
       notInList,
       newName,
       newEmail,
+      cameFrom,
       itemKey,
       amountText,
       method: methodChoice,
@@ -261,6 +272,7 @@ export function RecordAnyPaymentForm({
       setNotInList(v.notInList);
       setNewName(v.newName);
       setNewEmail(v.newEmail);
+      setCameFrom(v.cameFrom ?? NO_CAME_FROM);
       setItemKey(v.itemKey);
       setAmountText(v.amountText);
       setMethodChoice(v.method);
@@ -290,6 +302,7 @@ export function RecordAnyPaymentForm({
         today,
         sendConfirmation,
         emails: emails.toSend,
+        cameFrom: tenant && 'newName' in payer ? await ClientSourceService.columnsForNewClient(tenant.id, cameFrom) : null,
         requestKey: once.key,
       });
       const { data, error } = await supabase.functions.invoke(fn, { body });
@@ -299,6 +312,8 @@ export function RecordAnyPaymentForm({
     },
     onSuccess: (result) => {
       kept.done();
+      // Someone not in the list was added as a client.
+      if (payer && 'newName' in payer) void refreshClientLists(queryClient);
       once.markRecorded();
       // Part of a month: say what is still to pay; it stays under Owes (owner, 17 Dec 2026).
       const left = partLeftText(t, result, (minor) => formatCurrency(minor, currencyOf(tenant?.currency), i18n.language), i18n.language);
@@ -364,6 +379,7 @@ export function RecordAnyPaymentForm({
                 {t('finance.record_payment.any.new_hint')}
               </span>
             </label>
+            <NewClientCameFrom email={newEmail} value={cameFrom} onChange={setCameFrom} sideBySide />
             <button
               type="button"
               className="text-sm text-primary underline underline-offset-2"

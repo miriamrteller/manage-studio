@@ -222,6 +222,10 @@ export const RELEASES: readonly Release[] = [
   // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
   // as it worked before, and stay as the studio leaves them.
   { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+  // The Import page folds (owner yes, 29 Dec 2026): every tab of a sheet is one line, a finished one
+  // folds and the next opens, and a tab of totals starts left out. For every studio at once; nothing
+  // moves to another page, so studios have nothing to do.
+  { id: 'import_folds', liveOn: '2026-12-29', gated: false },
   // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
   // everyone"): a first and last bookable day, a video call link, a question when booking, names
   // per language, letting an unpaid time go, free codes, codes for one email, and money back when

@@ -9121,6 +9121,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      client_came_from_fill: {
+        Args: { p_came_from: Json; p_person_id: string; p_tenant_id: string }
+        Returns: undefined
+      }
       client_import_add_shoots: {
         Args: {
           p_batch_id: string
@@ -9251,6 +9255,7 @@ export type Database = {
         Args: {
           p_booked_ends_at?: string
           p_booked_starts_at?: string
+          p_came_from?: Json
           p_client_email?: string
           p_client_name?: string
           p_client_phone?: string
@@ -9383,6 +9388,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      fill_client_came_from: {
+        Args: { p_came_from: Json; p_person_id: string }
+        Returns: undefined
       }
       finance_import_keep_waiting: {
         Args: {

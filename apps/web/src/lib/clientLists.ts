@@ -25,6 +25,8 @@ export const CLIENT_LIST_KEYS = [
   queryKeys.studentsListContactPrefs,
   queryKeys.studentsListFamilies,
   queryKeys.studentsListEnrolments,
+  // A client can be added with a new source typed, which joins the studio's list of sources.
+  queryKeys.clientSources,
   // The set-up checklist ticks "Bring in your clients and payments" from them.
   queryKeys.setupGuideFacts,
 ] as const;
