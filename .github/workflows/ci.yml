@@ -305,7 +305,8 @@ jobs:
     needs: checks
     if: needs.checks.outputs.db == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # About 10 minutes for 57 suites; a slow machine needed more than 15 and was cut off at the end.
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:17
