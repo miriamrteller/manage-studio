@@ -2,7 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { directionOf, type Language } from "./email-dist/i18n/languages.js";
 import { copyIn } from "./email-dist/i18n/copy.js";
 import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
-import { addDaysToDay, bookingsCloseAfterTrial, type JoiningPriceStep, launchYearAgorot, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT } from "./email-dist/platformPlan.js";
+import { addDaysToDay, bookingsCloseAfterTrial, type JoiningPriceStep, launchYearAgorot, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT, type PrivateOffer } from "./email-dist/platformPlan.js";
 import { STUDIO_TIME_ZONE, studioDate } from "./email-dist/studioTime.js";
 
 /**
@@ -48,7 +48,7 @@ export function trialEmail(input: {
   trialEndsAt: string;
   planUrl: string;
   /** What the studio pays if it chooses a plan now (studioFirstPlanPrice). */
-  price?: { ownOverride: number | null; joining: JoiningPriceStep | null };
+  price?: { ownOverride: number | null; joining: JoiningPriceStep | null; offer?: PrivateOffer | null };
 }): { subject: string; html: string } {
   const t = copyIn(input.language);
   const end = dayInWords(input.trialEndsAt, input.language);
@@ -59,7 +59,7 @@ export function trialEmail(input: {
   const own = input.price?.ownOverride ?? null;
   const vars = { name: input.studioName, end, close, yearly, yearTotal, monthly, founding: money(joining ? launchYearAgorot(joining) : 0), price: money(own ?? joining?.monthlyAgorot ?? 0) };
   // trial-email-old-price: the studio's own price, never only the normal ones.
-  const priceLine = own ? "before_2_own" : joining ? "before_2_joining" : "before_2";
+  const priceLine = own ? "before_2_own" : input.price?.offer ? "before_2_private_year" : joining ? "before_2_joining" : "before_2";
   const count = input.stage === "bookings_pause" ? 2 : 3;
   const subject = t(`platform.trial.${input.stage}_subject`, vars);
   const lines = Array.from({ length: count }, (_, i) =>

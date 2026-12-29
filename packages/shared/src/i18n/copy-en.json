@@ -616,7 +616,7 @@
     "founder": {
       "subject": "Your founder place at OpalSwift",
       "title": "You have one of {places} founder places",
-      "price": "{price} a month for your first 3 months, then {normal}. Or {year} for your whole first year, paid in one go.",
+      "price": "{price} a month for your first 3 months. About two weeks before they end, we email you your price from then on: never more than the normal price, {normal} a month. Or {year} for your whole first year, paid in one go.",
       "call": "A free 20-minute set-up call.",
       "code": "Your code",
       "use_by": "Use it by {day}, with this email address. No card is needed to start.",
@@ -639,7 +639,8 @@
       "bookings_pause_subject": "New online bookings pause on {close}",
       "bookings_pause_1": "Hello, {name}'s free trial of OpalSwift ended on {end}.",
       "bookings_pause_2": "From {close}, your clients can't book online until you choose a plan. Nothing has been deleted, and links to pay money already owed keep working.",
-      "button": "Choose a plan"
+      "button": "Choose a plan",
+      "before_2_private_year": "To keep going, choose the plan: {price} a month for your first 3 months, then never more than the normal price, {monthly} a month (we email you that price about two weeks ahead); or {founding} for the whole first year, paid at once, then {yearTotal} a year."
     },
     "declined": {
       "subject": "We couldn't charge your card for your OpalSwift plan",
@@ -657,8 +658,8 @@
       "button": "Your plan"
     },
     "joining_end": {
-      "subject": "Your OpalSwift January launch offer ends on {date}",
-      "line": "Hello, {studio}'s 3 months at the OpalSwift January launch offer end on {date}. From then, the plan is the normal price, {amount} a month{card}.",
+      "subject": "Your OpalSwift starting price ends on {date}",
+      "line": "Hello, {studio}'s first 3 months at the starting price end on {date}. From then, the plan is the normal price, {amount} a month{card}.",
       "cancel": "If you're staying, there's nothing to do. To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before {date}."
     }
   },

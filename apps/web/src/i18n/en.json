@@ -3179,8 +3179,8 @@
     "unavailable_title": "Studio signup isn't open yet",
     "unavailable_body": "Contact OpalSwift to set up a studio.",
     "founder_saved": "Your founder place is saved",
-    "founder_note": "{{price}} a month for 3 months, or {{year}} for the first year. You choose after 14 free days, with no card needed now. After that the normal price is {{normal}} a month.",
-    "founder_note_call": "{{price}} a month for 3 months, or {{year}} for the first year. Your set-up call is free. You choose after 14 free days, with no card needed now. After that the normal price is {{normal}} a month.",
+    "founder_note": "{{price}} a month for 3 months, or {{year}} for the first year. You choose after 14 free days, with no card needed now. About two weeks before the 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month.",
+    "founder_note_call": "{{price}} a month for 3 months, or {{year}} for the first year. Your set-up call is free. You choose after 14 free days, with no card needed now. About two weeks before the 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month.",
     "founder_same_email": "Use the email address your code was given to."
   },
   "studio_setup": {
@@ -4796,7 +4796,8 @@
       "help_cap": "You'll never pay more than {{price}} in total.",
       "help_suggest_full_rest": "Two or more parts? Full set-up covers all three: {{amount}} more.",
       "code_other_email": "This code was given to another email address. Sign in with that one, or write to hello@opalswift.com.",
-      "call_credit": "{{amount}} you paid for your set-up call comes off this payment."
+      "call_credit": "{{amount}} you paid for your set-up call comes off this payment.",
+      "private_after": "About two weeks before your 3 months end, we email you your price from then on. It's never more than the normal price, {{normal}} a month. You can cancel before it starts."
     },
     "takbull": {
       "title": "Takbull (testing)",
