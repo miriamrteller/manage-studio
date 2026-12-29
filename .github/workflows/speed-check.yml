@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       urls:
-        description: "Addresses to time, separated by spaces (empty: the usual ones)"
+        description: 'Addresses to time, as a list: ["https://…","https://…"] (empty: the usual ones)'
         type: string
         default: ""
   pull_request:
@@ -27,7 +27,11 @@ concurrency:
 jobs:
   measure:
     runs-on: ubuntu-24.04 # Playwright cannot install browsers on ubuntu-latest (26.04)
-    timeout-minutes: 20
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        url: ${{ fromJSON(inputs.urls || '["https://app.opalswift.com/","https://app.opalswift.com/login","https://creativeballet.opalswift.com/","https://creativeballet.opalswift.com/login"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -52,10 +56,7 @@ jobs:
           file=$(curl -s -H 'Accept: text/html' https://app.opalswift.com/ | grep -o '/assets/[^"]*\.js' | head -1)
           echo "$file"
           curl -s -o /dev/null -D - --compressed "https://app.opalswift.com$file" | grep -iE '^(HTTP|cache-control|cf-cache-status|content-encoding|etag|age)' || true
-      - name: Time the pages
+      - name: Time the page
         env:
-          URLS: ${{ inputs.urls }}
-          USUAL: "https://app.opalswift.com/ https://app.opalswift.com/login https://creativeballet.opalswift.com/ https://creativeballet.opalswift.com/login"
-        run: |
-          # shellcheck disable=SC2086
-          node scripts/ci/speed-check.mjs ${URLS:-$USUAL}
+          URL: ${{ matrix.url }}
+        run: node scripts/ci/speed-check.mjs "$URL"

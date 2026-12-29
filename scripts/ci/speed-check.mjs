@@ -23,7 +23,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const RUNS = Number(process.env.SPEED_RUNS || 5);
+const RUNS = Number(process.env.SPEED_RUNS || 3);
 const READY = 'main h1, main h2, main input[type="email"], #root form input';
 const PROFILES = [
   { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, cpu: 4, net: { latency: 50, downloadThroughput: 1.25e6, uploadThroughput: 5e5 } },
@@ -57,16 +57,16 @@ async function visit(context, profile, url) {
     const look = () => {
       const shown = [...document.querySelectorAll(selector)].some((el) => el.getClientRects().length);
       if (shown) window.__ready = performance.now();
-      else requestAnimationFrame(look);
+      else setTimeout(look, 16);
     };
-    requestAnimationFrame(look);
+    look();
   }, READY);
   await page.goto(url, { waitUntil: 'load', timeout: 60_000 });
-  await page.waitForFunction(() => window.__ready, undefined, { timeout: 30_000 }).catch(async () => {
+  await page.waitForFunction(() => window.__ready, undefined, { timeout: 15_000 }).catch(async () => {
     const seen = await page.locator('body').innerText().catch(() => '');
-    console.log(`No content on ${url} (${profile.name}) after 30 seconds. It showed: ${seen.slice(0, 300).replace(/\s+/g, ' ')}`);
+    console.log(`No content on ${url} (${profile.name}) after 15 seconds. It showed: ${seen.slice(0, 300).replace(/\s+/g, ' ')}`);
   });
-  await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
+  await page.waitForLoadState('networkidle', { timeout: 3_000 }).catch(() => {});
   const timing = await page.evaluate(() => {
     const nav = performance.getEntriesByType('navigation')[0];
     const paint = performance.getEntriesByName('first-contentful-paint')[0];
@@ -97,6 +97,7 @@ async function main() {
         const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.isMobile });
         all.first.push(await visit(context, profile, url));
         all.repeat.push(await visit(context, profile, url));
+        console.log(`${url} ${profile.name} #${i + 1}: first ${JSON.stringify(all.first[i])} repeat ${JSON.stringify(all.repeat[i])}`);
         await context.close();
       }
       for (const kind of ['first', 'repeat']) {
