@@ -39,7 +39,7 @@
   "apps/web/src/legal/consents.ts": 2,
   "apps/web/src/legal/legalPack.ts": 1,
   "apps/web/src/legal/render.ts": 6,
-  "apps/web/src/legal/useLegalDocument.ts": 2,
+  "apps/web/src/legal/tenantLegalProfile.ts": 2,
   "apps/web/src/pages/BookingServicesPage.tsx": 1,
   "apps/web/src/pages/LegalPackPrintPage.tsx": 3,
   "packages/shared/src/autoEmails.ts": 2,

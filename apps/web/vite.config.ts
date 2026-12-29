@@ -1,8 +1,9 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { execSync } from 'child_process'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
+import { startupPreload } from './scripts/startupPreload'
 
 /**
  * Release id for error reports: the git commit being built. deploy-web passes
@@ -173,7 +174,14 @@ const VENDOR_CHUNKS: [string, string[]][] = [
 ];
 
 export default defineConfig({
-  plugins: [react(), denoNpmImportMap(), ...(DEMO_MODE ? [demoMode()] : []), ...sentryUpload()],
+  plugins: [
+    react(),
+    denoNpmImportMap(),
+    ...(DEMO_MODE
+      ? [demoMode()]
+      : [startupPreload(() => loadEnv('production', __dirname, 'VITE_').VITE_SUPABASE_URL)]),
+    ...sentryUpload(),
+  ],
   ...(DEMO_MODE
     ? {
         base: './',

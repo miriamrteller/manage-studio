@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useFirstRunStep } from '@/lib/firstRunSteps';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { SetPasswordDialog } from '@/components/shared/SetPasswordDialog';
 import { useAuthSession } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { sessionIdOf, sessionUsedPassword } from '@/features/auth/lib/sessionAuthMethod';
 import { localStore } from '@/lib/browserStorage';
+
+// Runs on every signed-in page, but almost everyone has a password, so the dialog loads when it opens.
+const SetPasswordDialog = lazy(() =>
+  import('@/components/shared/SetPasswordDialog').then((m) => ({ default: m.SetPasswordDialog })),
+);
 
 const DISMISSED_KEY = 'opalswift.setPasswordPrompt.dismissedSession';
 
@@ -69,21 +73,28 @@ export function SetPasswordPrompt({ required = false }: { required?: boolean } =
   // What's new and other nice-to-have popups wait while this checks or shows.
   useFirstRunStep(open || (needsCheck && hasPassword === undefined));
 
+  // Kept once opened, so closing it goes through the dialog itself.
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open && !wasOpen) setWasOpen(true);
+  if (!open && !wasOpen) return null;
+
   return (
-    <SetPasswordDialog
-      open={open}
-      onOpenChange={(next) => {
-        if (next) return;
-        if (!required) rememberDismissed(sessionId);
-        setClosed(true);
-      }}
-      required={required}
-      setTitle={t('auth.set_password_prompt.title')}
-      setDescription={t(
-        required ? 'auth.set_password_prompt.description_required' : 'auth.set_password_prompt.description',
-      )}
-      cancelLabel={t('auth.set_password_prompt.not_now')}
-      onSaved={() => queryClient.setQueryData(hasPasswordQueryKey(userId), true)}
-    />
+    <Suspense fallback={null}>
+      <SetPasswordDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (next) return;
+          if (!required) rememberDismissed(sessionId);
+          setClosed(true);
+        }}
+        required={required}
+        setTitle={t('auth.set_password_prompt.title')}
+        setDescription={t(
+          required ? 'auth.set_password_prompt.description_required' : 'auth.set_password_prompt.description',
+        )}
+        cancelLabel={t('auth.set_password_prompt.not_now')}
+        onSaved={() => queryClient.setQueryData(hasPasswordQueryKey(userId), true)}
+      />
+    </Suspense>
   );
 }
