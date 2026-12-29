@@ -13,7 +13,7 @@ import { useVisibleNav } from './useVisibleNav';
 export function AreaTabs() {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
-  const { sections, navLabel, entryLabel } = useVisibleNav();
+  const { sections, navLabel, entryLabel, tabCount } = useVisibleNav();
   const tidyMenus = useIsReleased()(TIDY_MENUS_RELEASE);
 
   const entries = sections.flatMap((section) => groupNavEntries(section.items)).filter((e) => e.area);
@@ -94,6 +94,12 @@ export function AreaTabs() {
             )}
           >
             {navLabel(item)}
+            {tabCount(item) !== null && (
+              <span className="ms-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary">
+                <span aria-hidden>{tabCount(item)}</span>
+                <span className="sr-only">{t('nav.tab.waiting_count', { count: tabCount(item) ?? 0 })}</span>
+              </span>
+            )}
           </Link>
         );
       })}

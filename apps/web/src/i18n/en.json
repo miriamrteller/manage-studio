@@ -2795,7 +2795,10 @@
       "overview": "Overview",
       "studio_shop": "Studio shop",
       "lead_settings": "Lead settings",
-      "diary": "Diary"
+      "diary": "Diary",
+      "old_payments": "Old payment receipts",
+      "waiting_count_one": "1 waiting for a receipt",
+      "waiting_count_other": "{{count}} waiting for a receipt"
     },
     "full_menu": "Show full menu",
     "icons_only_menu": "Show icons only",
@@ -2841,7 +2844,8 @@
       "settings_overview": "Everything you can set, in five groups.",
       "settings_plan": "Your OpalSwift plan: when your trial ends, what you pay and when.",
       "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them.",
-      "import_page": "Bring in clients and payments from any spreadsheet, in one place."
+      "import_page": "Bring in clients and payments from any spreadsheet, in one place.",
+      "old_payments": "Payments from your imported sheets. Make their receipts here."
     },
     "messages": "Messages"
   },
@@ -7944,6 +7948,10 @@
       "receipts_tab": {
         "title": "Receipts in one tab, with a comment you can change",
         "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
+      },
+      "old_payments_tab": {
+        "title": "Old payments have their own tab",
+        "body": "Receipts for the payments you imported are now in Finance › Old payment receipts, next to Import sheets."
       }
     }
   },
@@ -8392,7 +8400,8 @@
       "step_link": "We link each payment to its client by email or full name. If we're not sure, we ask you below.",
       "step_receipts": "Then make receipts for the imported payments, in Finance. You send each one when you choose.",
       "go_receipts_one": "Make receipts: 1 payment waiting",
-      "go_receipts_other": "Make receipts: {{count}} payments waiting"
+      "go_receipts_other": "Make receipts: {{count}} payments waiting",
+      "see_old_payments": "See your old payments and their receipts"
     },
     "client_sheet_title": "What a client sheet can hold",
     "back_to_setup": "Back to your setup",

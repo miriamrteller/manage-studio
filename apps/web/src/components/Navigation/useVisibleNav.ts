@@ -7,6 +7,7 @@ import { useTenantQuery } from '@/hooks/useTenant';
 import { useBookingEnabled } from '@/features/scheduling/useBookingEnabled';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useShowsPlatformPlan } from '@/features/settings/lib/platformPlanShown';
+import { useOldPaymentsSummary } from '@/features/finance-admin/todo/useOldPayments';
 import { useNavItems } from './useNavItems';
 import { foldBookingsIntoProjects, type NavEntry, type NavItem } from './navigationConfig';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
@@ -25,6 +26,13 @@ export function useVisibleNav() {
   // New features show once they are out for this studio (CLAUDE.md, "New features").
   const isReleased = useIsReleased();
   const showsPlan = useShowsPlatformPlan(user?.role?.includes('tenant_admin') ?? false);
+  // Pages shown only when the studio has the records they list (Old payment receipts).
+  const oldPayments = useOldPaymentsSummary();
+  const hasImportedPayments = oldPayments.total > 0;
+  const hasRecords = useCallback(
+    (what: NonNullable<NavItem['onlyWith']>) => what !== 'imported_payments' || hasImportedPayments,
+    [hasImportedPayments],
+  );
 
   const { sections: rawSections, isAuthenticated } = useNavItems({
     userRoles: user?.role ?? null,
@@ -37,10 +45,18 @@ export function useVisibleNav() {
     hasStudio: Boolean(tenant) || tenantLoading,
     isReleased,
     showsPlan,
+    hasRecords,
   });
   const sections = useMemo(
     () => rawSections.map((section) => ({ ...section, items: foldBookingsIntoProjects(section.items) })),
     [rawSections],
+  );
+
+  /** The number on a tab: what still waits there (Old payment receipts), else none. */
+  const tabCount = useCallback(
+    (item: NavItem): number | null =>
+      item.onlyWith === 'imported_payments' && oldPayments.waiting > 0 ? oldPayments.waiting : null,
+    [oldPayments.waiting],
   );
 
   // Grey out booking-dependent items (e.g. /book) only when we positively know
@@ -124,5 +140,5 @@ export function useVisibleNav() {
     [t, navLabel, labels, classLabels, contactsWord],
   );
 
-  return { sections, isAuthenticated, navLabel, entryLabel, isItemDisabled, vertical, user, tenant };
+  return { sections, isAuthenticated, navLabel, entryLabel, tabCount, isItemDisabled, vertical, user, tenant };
 }

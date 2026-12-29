@@ -256,7 +256,10 @@ describe('menu per vertical', () => {
   const finance = [
     '/admin/finance', '/admin/finance/owed', '/admin/finance/payments', '/admin/finance/expenses', '/admin/finance/discounts',
     // The Import page, a tab of Clients and of Finance (owner, 27 Dec 2026): the only import tab.
-    '/admin/import?kind=money', '/admin/finance/expenses/categories', '/admin/finance/accounts',
+    '/admin/import?kind=money',
+    // Old payments beside Import sheets (owner, 29 Dec 2026), for a studio with imported payments.
+    '/admin/finance/old-payments',
+    '/admin/finance/expenses/categories', '/admin/finance/accounts',
   ];
   const bookings = ['/admin/bookings/packages', '/admin/bookings/diary'];
 
