@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { clientCannotGetIt, useStudioAddresses, type ReceiptClient, type RecordedPaymentEmails, type ReceiptEmails } from './receiptEmails';
+import { StudioCopyLine } from './WhoGetsReceipts';
+import { clientCannotGetIt, type ReceiptClient, type RecordedPaymentEmails, type ReceiptEmails } from './receiptEmails';
 
 /**
  * "Email to client" and "Email to me" (owner, 29 Dec 2026), each with the address it goes to.
@@ -19,7 +20,6 @@ export function ReceiptEmailBoxes({
   disabled?: boolean;
 }) {
   const { t } = useTranslation();
-  const mine = useStudioAddresses();
   const cannot = clientCannotGetIt(client);
   return (
     <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -41,20 +41,7 @@ export function ReceiptEmailBoxes({
           )
         )}
       </label>
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={value.me}
-          disabled={disabled}
-          onChange={(e) => onChange({ ...value, me: e.target.checked })}
-        />
-        {t('finance.receipt_emails.me')}
-        {mine.length > 0 && (
-          <bdi dir="ltr" className="text-gray-600 [overflow-wrap:anywhere]">
-            {mine.join(', ')}
-          </bdi>
-        )}
-      </label>
+      <StudioCopyLine />
     </div>
   );
 }

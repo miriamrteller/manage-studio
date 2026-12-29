@@ -6,6 +6,8 @@ import { formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
+import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
+import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -53,6 +55,8 @@ export function PaymentReceiptBox({
   // The client had no email when the box was opened: its field stays, with its "Saved" mark.
   const [askEmail, setAskEmail] = useState(false);
   const [emailTyped, setEmailTyped] = useState<EmailFieldState | null>(null);
+  const [comment, setComment] = useState<CommentFieldState | null>(null);
+  const { startWith } = useReceiptCommentStart();
   const [changeOpen, setChangeOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
   const [sendTo, setSendTo] = useState<ReceiptEmails>(SEND_NOW);
@@ -106,7 +110,10 @@ export function PaymentReceiptBox({
       // An email still being typed is saved first; one that can't be saved says why under its field.
       const usesEmail = a.kind === 'make' || (a.kind === 'email' && a.to.client);
       if (usesEmail && emailTyped && !(await emailTyped.save())) return null;
-      if (a.kind === 'make') return { a, r: await PaymentReceiptService.create(paymentId, 'later') };
+      if (a.kind === 'make') {
+        await comment?.save();
+        return { a, r: await PaymentReceiptService.create(paymentId, 'later', comment?.text) };
+      }
       if (a.kind === 'email') return { a, r: await PaymentReceiptService.sendEmail(paymentId, a.to) };
       if (a.kind === 'resolve') return { a, r: await PaymentReceiptService.resolveUnsure(paymentId, a.found) };
       // WhatsApp has to open from the press itself, so its window opens first and gets its address after.
@@ -206,7 +213,22 @@ export function PaymentReceiptBox({
     <div className="mt-1 space-y-1 text-sm" data-testid="receipt-box" data-state={box.state}>
       {box.state === 'can_create' && (
         <>
-          <div className="flex flex-wrap items-center gap-2">
+          <SavedCommentField
+            stored={payment.document_comment}
+            start={startWith({
+              offeringName: payment.offering?.name,
+              label: payment.request?.[0]?.label,
+              paidOn: payment.paid_at,
+            })}
+            draftKey={`receipt-comment:${tenant?.id ?? ''}:${paymentId}`}
+            disabled={busy}
+            onSave={async (value) => {
+              await PaymentReceiptService.saveComment(paymentId, value);
+              await queryClient.invalidateQueries({ queryKey: queryKeys.paymentReceipt(tenant?.id, paymentId) });
+            }}
+            onState={setComment}
+          />
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             {(box.needsEmail || askEmail) && emailField}
             <Button
               type="button"

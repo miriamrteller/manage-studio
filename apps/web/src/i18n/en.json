@@ -3708,7 +3708,8 @@
         "made_title_one": "1 receipt made",
         "made_title_other": "{{count}} receipts made",
         "make_selected_one": "Make 1 receipt",
-        "make_selected_other": "Make {{count}} receipts"
+        "make_selected_other": "Make {{count}} receipts",
+        "old_line": "Receipt {{number}}, from your old system"
       }
     },
     "no_document": {
@@ -4217,9 +4218,8 @@
     "todo": {
       "tabs_label": "What to show",
       "tab_all": "All payments",
-      "tab_receipts": "Needs a receipt",
+      "tab_receipts": "Receipts",
       "tab_record": "Needs recording",
-      "receipts_intro": "Paid, but no receipt yet. From the app and from your old sheet.",
       "receipts_none": "Every payment has its receipt. Nothing to do here.",
       "select_row": "Choose {{name}}",
       "from_sheet": "From your sheet",
@@ -4318,6 +4318,33 @@
       "send_other": "Send {{count}} receipts",
       "sent_one": "1 receipt sent.",
       "sent_other": "{{count}} receipts sent."
+    },
+    "receipts_tab": {
+      "show": "Which payments to show",
+      "source_all": "All",
+      "source_imported": "Imported",
+      "source_here": "Added here",
+      "needs_one": "1 needs a receipt",
+      "needs_other": "{{count}} need a receipt",
+      "after_import": "Make receipts for imported payments"
+    },
+    "receipt_comment": {
+      "label": "Comment on the receipt",
+      "sheet_note": "Note in your sheet:",
+      "same": "Same comment for these {{count}}: what were they for?",
+      "same_placeholder": "For example: family photos",
+      "use": "Put it on {{count}} receipts",
+      "same_hint": "Each receipt gets its own date."
+    },
+    "who_gets": {
+      "title": "Who gets the receipts",
+      "you": "You:",
+      "you_always": "a copy of every receipt, always, as soon as it's made.",
+      "client": "Your client:",
+      "client_when": "only when you press Send receipt.",
+      "nobody": "A client who shouldn't get any:",
+      "nobody_how": "tick “No receipts or sign-in” beside their email.",
+      "copy": "You always get a copy:"
     }
   },
   "enrolment": {

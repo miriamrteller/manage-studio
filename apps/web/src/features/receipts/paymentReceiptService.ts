@@ -14,6 +14,11 @@ export interface ReceiptPayment extends ReceiptPaymentFacts {
   id: string;
   total_amount_minor: number;
   currency: string;
+  /** The comment for its receipt, when the studio changed the one it starts with. */
+  document_comment?: string | null;
+  offering?: { name: string | null } | null;
+  /** The payment on a project it paid ("Deposit"). */
+  request?: Array<{ label: string | null }> | null;
   person: {
     id: string;
     name: string | null;
@@ -61,7 +66,8 @@ export const PaymentReceiptService = {
       .from('payments')
       .select(
         'id, status, charge_type, provider, payment_method, external_document_id, external_document_number, invoice_url, document_pdf_path, ' +
-          'document_sent_at, document_sent_via, document_send_after_issue, issued_document_kind, paid_at, total_amount_minor, currency, ' +
+          'document_sent_at, document_sent_via, document_send_after_issue, issued_document_kind, paid_at, total_amount_minor, currency, document_comment, ' +
+          'offering:offerings(name), request:job_payment_requests!job_payment_requests_payment_id_fkey(label), ' +
           'document_queue(status, document_kind, created_at, last_error), ' +
           'person:people!payments_person_id_fkey(id, name, email, no_receipts_or_sign_in)',
       )
@@ -73,8 +79,13 @@ export const PaymentReceiptService = {
   },
 
   /** then 'later': Make receipt (nothing is sent). then 'email': Send all on Finance > Payments (emailed once made). */
-  create: (paymentId: string, then: 'email' | 'later', email?: string) =>
-    call({ action: 'create', payment_id: paymentId, then, ...(email ? { email } : {}) }),
+  create: (paymentId: string, then: 'email' | 'later', comment?: string) =>
+    call({ action: 'create', payment_id: paymentId, then, ...(comment ? { comment } : {}) }),
+  /** Saves the comment for its receipt, until the receipt is made; null goes back to the wording it starts with. */
+  async saveComment(paymentId: string, comment: string | null): Promise<void> {
+    const { error } = await supabase.rpc('save_receipt_comment', { p_payment_id: paymentId, p_comment: comment ?? '' });
+    if (error) throw error;
+  },
   /** Send receipt: to the client, to the studio itself, or both. */
   sendEmail: (paymentId: string, to: ReceiptEmails = SEND_NOW) =>
     call({ action: 'send', payment_id: paymentId, to_client: to.client, to_studio: to.me }),

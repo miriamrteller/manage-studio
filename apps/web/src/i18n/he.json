@@ -3780,7 +3780,8 @@
         "made_title_other": "הופקו {{count}} קבלות",
         "make_selected_one": "הפקת קבלה אחת",
         "make_selected_two": "הפקת שתי קבלות",
-        "make_selected_other": "הפקת {{count}} קבלות"
+        "make_selected_other": "הפקת {{count}} קבלות",
+        "old_line": "קבלה {{number}}, מהמערכת הקודמת"
       }
     },
     "no_document": {
@@ -4295,9 +4296,8 @@
     "todo": {
       "tabs_label": "מה להציג",
       "tab_all": "כל התשלומים",
-      "tab_receipts": "צריך קבלה",
+      "tab_receipts": "קבלות",
       "tab_record": "צריך לרשום",
-      "receipts_intro": "שולם, אבל עוד אין קבלה. מהאפליקציה ומהגיליון הישן שלך.",
       "receipts_none": "לכל תשלום יש קבלה. אין כאן מה לעשות.",
       "select_row": "לבחור את {{name}}",
       "from_sheet": "מהגיליון שלך",
@@ -4403,6 +4403,34 @@
       "sent_one": "נשלחה קבלה אחת.",
       "sent_two": "נשלחו שתי קבלות.",
       "sent_other": "נשלחו {{count}} קבלות."
+    },
+    "receipts_tab": {
+      "show": "אילו תשלומים להציג",
+      "source_all": "הכול",
+      "source_imported": "מיובאים",
+      "source_here": "נרשמו כאן",
+      "needs_one": "תשלום אחד צריך קבלה",
+      "needs_two": "שני תשלומים צריכים קבלה",
+      "needs_other": "{{count}} תשלומים צריכים קבלה",
+      "after_import": "הפקת קבלות לתשלומים שיובאו"
+    },
+    "receipt_comment": {
+      "label": "הערה על הקבלה",
+      "sheet_note": "הערה בגיליון שלך:",
+      "same": "אותה הערה ל־{{count}} האלה: עבור מה שולם?",
+      "same_placeholder": "למשל: צילומי משפחה",
+      "use": "להוסיף ל־{{count}} קבלות",
+      "same_hint": "בכל קבלה יופיע התאריך שלה."
+    },
+    "who_gets": {
+      "title": "מי מקבל את הקבלות",
+      "you": "אתם:",
+      "you_always": "עותק של כל קבלה, תמיד, ברגע שהיא מופקת.",
+      "client": "הלקוח:",
+      "client_when": "רק כשלוחצים על שליחת קבלה.",
+      "nobody": "לקוח שלא אמור לקבל:",
+      "nobody_how": "מסמנים „בלי קבלות ובלי כניסה” ליד המייל שלו.",
+      "copy": "אתם תמיד מקבלים עותק:"
     }
   },
   "enrolment": {

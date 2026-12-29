@@ -60,6 +60,15 @@ export interface StudentImportedIncome {
   amount_minor: number;
   job_name: string | null;
   description: string | null;
+  payment_method: string | null;
+  studio_method?: string | null;
+  payer_email: string | null;
+  extra?: unknown;
+  receipt_comment?: string | null;
+  receipt_book: string | null;
+  receipt_number: string | null;
+  /** The payment its receipt was made on, once made. */
+  payment_id: string | null;
 }
 
 /**
