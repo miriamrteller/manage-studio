@@ -1,5 +1,5 @@
 /**
- * A repeat enquiry from the same email updates the lead, never repeats it.
+ * A repeat enquiry from the same email or phone number updates the lead, never repeats it.
  * Run: cd supabase/functions && deno test crm-lead-capture/repeat-lead.test.ts
  * All names and addresses are made up.
  */
@@ -9,6 +9,7 @@ import {
   escapeLike,
   repeatEnquiryUpdate,
   shouldAlertStudio,
+  howToAnswer,
   writeInboundLead,
   type LeadTenant,
 } from "../_shared/crm-contract/lead-ingest-core.ts";
@@ -75,11 +76,18 @@ Deno.test("LIKE wildcards in an address are matched literally", () => {
   assertEquals(escapeLike("a_b%c\\d@x.test"), "a\\_b\\%c\\\\d@x.test");
 });
 
-/** A fake service client recording calls; `leads` select answers with `found`. */
-function fakeService(found: unknown) {
+/**
+ * A fake service client recording calls; `leads` select by email answers with `found`. With
+ * `byPhone`, find_lead_by_phone finds that lead.
+ */
+function fakeService(found: unknown, byPhone: { id: string } | null = null) {
   const calls: Array<{ op: string; args: unknown[] }> = [];
   return {
     calls,
+    rpc(name: string, args: unknown) {
+      calls.push({ op: name, args: [args] });
+      return Promise.resolve({ data: byPhone?.id ?? null, error: null });
+    },
     from(_table: string) {
       const q: Record<string, unknown> = {};
       for (const m of ["select", "eq", "ilike", "order", "limit", "not", "is"]) {
@@ -87,7 +95,11 @@ function fakeService(found: unknown) {
       }
       q.update = (row: unknown) => (calls.push({ op: "update", args: [row] }), q);
       q.insert = (row: unknown) => (calls.push({ op: "insert", args: [row] }), q);
-      q.maybeSingle = () => Promise.resolve({ data: found, error: null });
+      q.maybeSingle = () => {
+        const asked = calls.at(-1);
+        const byId = asked?.op === "eq" && asked.args[0] === "id";
+        return Promise.resolve({ data: byId ? byPhone : found, error: null });
+      };
       q.single = () => Promise.resolve({ data: { id: "new-lead" }, error: null });
       q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ error: null }).then(ok);
       return q;
@@ -114,4 +126,42 @@ Deno.test("a new email makes a new lead", async () => {
   const result = await writeInboundLead(service, tenant, blankFields, opts);
   assertEquals(result.outcome, "created");
   assert(service.calls.some((c) => c.op === "insert"));
+});
+
+const phoneOnly = { ...blankFields, email: null, phone: "050-0000000" };
+
+Deno.test("a phone number with no email updates the lead that has that number", async () => {
+  const service = fakeService(null, { ...existing, email: "dana@family.test" });
+  const result = await writeInboundLead(service, tenant, phoneOnly, opts);
+  assertEquals([result.outcome, result.leadId], ["updated", "lead-1"]);
+  assertEquals(service.calls.find((c) => c.op === "find_lead_by_phone")?.args[0], {
+    p_tenant_id: "t1",
+    p_phone: "050-0000000",
+    p_without_email: false,
+  });
+  const update = service.calls.find((c) => c.op === "update")?.args[0] as Record<string, unknown>;
+  assert(!("email" in update), "their email stays as it was");
+  assert(!service.calls.some((c) => c.op === "insert"));
+});
+
+Deno.test("a phone number nobody has makes a new lead", async () => {
+  const service = fakeService(null);
+  assertEquals((await writeInboundLead(service, tenant, phoneOnly, opts)).outcome, "created");
+  const row = service.calls.find((c) => c.op === "insert")?.args[0] as Record<string, unknown>;
+  assertEquals([row.email, row.phone], [null, "050-0000000"]);
+});
+
+Deno.test("an email given later is added to the lead that left only a phone number", async () => {
+  const service = fakeService(null, { ...existing, email: null });
+  const result = await writeInboundLead(service, tenant, { ...blankFields, phone: "0500000000" }, opts);
+  assertEquals([result.outcome, result.changed], ["updated", true]);
+  assertEquals((service.calls.find((c) => c.op === "find_lead_by_phone")?.args[0] as { p_without_email: boolean }).p_without_email, true);
+  assertEquals((service.calls.find((c) => c.op === "update")?.args[0] as { email: string }).email, "dana@family.test");
+});
+
+Deno.test("the alert says how to answer: reply by email, or WhatsApp when there is only a number", () => {
+  assert(howToAnswer({ email: "dana@family.test", phone: null }, false).includes("Reply to this email"));
+  const phone = howToAnswer({ email: null, phone: "050-0000000" }, false);
+  assert(phone.includes("https://wa.me/972500000000") && !phone.includes("Reply to this email to answer"));
+  assert(howToAnswer({ email: null, phone: "050-0000000" }, true).includes("https://wa.me/972500000000"));
 });

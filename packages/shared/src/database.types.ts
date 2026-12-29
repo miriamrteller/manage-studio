@@ -5967,6 +5967,56 @@ export type Database = {
           },
         ]
       }
+      platform_studio_email_sends: {
+        Row: {
+          sent_at: string
+          tenant_id: string
+          tip: string
+        }
+        Insert: {
+          sent_at?: string
+          tenant_id: string
+          tip: string
+        }
+        Update: {
+          sent_at?: string
+          tenant_id?: string
+          tip?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_studio_email_sends_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_studio_emails: {
+        Row: {
+          enabled: boolean
+          send_days: number
+          send_hour: number
+          tip: string
+          updated_at: string
+        }
+        Insert: {
+          enabled: boolean
+          send_days: number
+          send_hour: number
+          tip: string
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          send_days?: number
+          send_hour?: number
+          tip?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       quote_lines: {
         Row: {
           created_at: string
@@ -8077,6 +8127,7 @@ export type Database = {
           smugmug_credentials_updated_at: string | null
           smugmug_oauth_pending_enc: string | null
           sports_fitness: boolean
+          studio_tips: boolean
           sub_status: string
           subdomain: string
           takbull_account_opened_at: string | null
@@ -8191,6 +8242,7 @@ export type Database = {
           smugmug_credentials_updated_at?: string | null
           smugmug_oauth_pending_enc?: string | null
           sports_fitness?: boolean
+          studio_tips?: boolean
           sub_status?: string
           subdomain: string
           takbull_account_opened_at?: string | null
@@ -8305,6 +8357,7 @@ export type Database = {
           smugmug_credentials_updated_at?: string | null
           smugmug_oauth_pending_enc?: string | null
           sports_fitness?: boolean
+          studio_tips?: boolean
           sub_status?: string
           subdomain?: string
           takbull_account_opened_at?: string | null
@@ -9543,6 +9596,10 @@ export type Database = {
           tenant_id: string
         }[]
       }
+      find_lead_by_phone: {
+        Args: { p_phone: string; p_tenant_id: string; p_without_email?: boolean }
+        Returns: string
+      }
       get_admin_dashboard_overview: { Args: never; Returns: Json }
       get_admin_quote: { Args: { p_quote_id: string }; Returns: Json }
       get_app_encryption_key: { Args: never; Returns: string }
@@ -10538,6 +10595,7 @@ export type Database = {
           price_minor: number
         }[]
       }
+      platform_studio_emails: { Args: never; Returns: Json }
       platform_support_auth_user_id: {
         Args: { p_email: string }
         Returns: string
@@ -10902,6 +10960,15 @@ export type Database = {
         Args: { p_offering_id: string }
         Returns: undefined
       }
+      save_platform_studio_email: {
+        Args: {
+          p_days: number
+          p_enabled: boolean
+          p_hour: number
+          p_tip: string
+        }
+        Returns: undefined
+      }
       save_platform_takbull_credentials: {
         Args: { p_api_key: string; p_api_secret: string }
         Returns: undefined
@@ -11166,6 +11233,10 @@ export type Database = {
         Args: { p_order_id: string; p_status: string }
         Returns: string
       }
+      set_studio_tips: {
+        Args: { p_on: boolean; p_tenant_id: string }
+        Returns: undefined
+      }
       set_tenant_assistant_studio_data: {
         Args: { p_on: boolean; p_tenant_id: string }
         Returns: undefined
@@ -11231,6 +11302,23 @@ export type Database = {
       start_class_card_purchase: {
         Args: { p_card_type_id: string; p_person_id?: string }
         Returns: Json
+      }
+      studio_email_facts: {
+        Args: never
+        Returns: {
+          admin_email: string
+          admin_name: string
+          custom_domain: string
+          is_open: boolean
+          joined_at: string
+          language: string
+          name: string
+          sent: Json
+          shared_lead: boolean
+          subdomain: string
+          tenant_id: string
+          tips_on: boolean
+        }[]
       }
       studio_feature_states: {
         Args: { p_tenant_id: string }

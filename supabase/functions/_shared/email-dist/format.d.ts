@@ -26,4 +26,6 @@ export declare function formatCalendarDay(day: string, locale?: string, options?
  * Ensures +972 prefix format
  */
 export declare function formatPhone(phone: string): string;
+/** Israeli-friendly wa.me number: 05x → 9725x, strips +, spaces, dashes. Null when it isn't one. */
+export declare function whatsAppNumber(phone: string): string | null;
 //# sourceMappingURL=format.d.ts.map

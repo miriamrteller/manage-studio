@@ -4,12 +4,14 @@ import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { runIdeaSteps } from "../_shared/ideas/flow.ts";
 import { runBugNotices } from "../_shared/bugs/notices.ts";
+import { runStudioTips } from "../_shared/studio-tips.ts";
 
 /**
  * run-idea-steps — hourly pg_cron job (CRON_SECRET) for studio ideas (_shared/ideas/flow.ts):
  * plans that failed are written again, plans a studio hasn't answered in 7 days go to the
  * owner, and ideas whose feature reached the studio are marked live and emailed. It also sends
- * bug emails that are due: "fixed" once the fix has been live an hour (_shared/bugs/notices.ts).
+ * bug emails that are due: "fixed" once the fix has been live an hour (_shared/bugs/notices.ts),
+ * and OpalSwift's how-to emails to its studios (_shared/studio-tips.ts).
  */
 Deno.serve(withMonitoring("run-idea-steps", async (req) => {
   const options = handleOptions(req);
@@ -20,5 +22,6 @@ Deno.serve(withMonitoring("run-idea-steps", async (req) => {
   const service = createServiceClient();
   const counts = await runIdeaSteps(service);
   const bugs = await runBugNotices(service);
-  return jsonResponse({ ok: true, ...counts, bugs });
+  const tips = await runStudioTips(service);
+  return jsonResponse({ ok: true, ...counts, bugs, tips });
 }));

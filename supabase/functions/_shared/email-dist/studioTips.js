@@ -1,0 +1,130 @@
+/* @ts-self-types="./studioTips.d.ts" */
+/**
+ * Short how-to emails from OpalSwift to its studios (owner, 29 Dec 2026): when each one goes, who
+ * gets it, and the email itself. The hourly run-idea-steps job sends them
+ * (supabase/functions/_shared/studio-tips.ts); Platform > Emails to studios shows and changes them.
+ * Both ask studioEmailState(), so the page always shows what the job will do. Pure.
+ */
+import { isAutoEmailRestDay } from './autoEmails.js';
+import { copyIn, copyList } from './i18n/copy.js';
+import { emailPageShell, escapeHtml } from './leadShare.js';
+import { OPALSWIFT_CONTACT_EMAIL } from './poweredBy.js';
+import { addStudioDays, studioDate, studioDateAndHour } from './studioTime.js';
+export const STUDIO_TIPS = ['lead_forms'];
+export function isStudioTip(value) {
+    return STUDIO_TIPS.includes(value);
+}
+export const STUDIO_EMAIL_DEFAULTS = {
+    lead_forms: { enabled: true, days: 3, hour: 9 },
+};
+/** The same limits as the checks on platform_studio_emails. */
+export const STUDIO_EMAIL_LIMITS = { maxDays: 60, minHour: 7, maxHour: 20 };
+/**
+ * Studios that joined too long ago for their own day get the email on this day (owner, 29 Dec
+ * 2026: "next week"), whether or not a shared link already brought them a lead.
+ */
+export const OPEN_STUDIOS_DAY = '2027-01-04';
+/** An email that is this many days late (switched off, or the job was down) isn't sent any more. */
+const LATE_AFTER_DAYS = 7;
+/** No email goes out from this hour until the next day. */
+const EVENING_HOUR = 21;
+/** What the owner saved (platform_studio_emails) over the defaults. */
+export function studioEmailSettings(rows) {
+    const settings = { ...STUDIO_EMAIL_DEFAULTS };
+    for (const row of rows) {
+        if (isStudioTip(row.tip))
+            settings[row.tip] = { enabled: row.enabled, days: row.send_days, hour: row.send_hour };
+    }
+    return settings;
+}
+/** Pure: the next day an email may go, from this one on (never Shabbat or a holiday). */
+export function nextStudioEmailDay(day) {
+    let next = day;
+    while (isAutoEmailRestDay(next))
+        next = addStudioDays(next, 1);
+    return next;
+}
+/** Pure: where one studio stands with one email at this moment. */
+export function studioEmailState(tip, setting, studio, now) {
+    const sentAt = studio.sent[tip];
+    if (sentAt)
+        return { state: 'sent', day: studioDate(new Date(sentAt)) };
+    if (!setting.enabled)
+        return { state: 'off' };
+    if (!studio.tips_on)
+        return { state: 'studio_off' };
+    if (!studio.admin_email)
+        return { state: 'no_admin' };
+    if (!studio.is_open)
+        return { state: 'not_open' };
+    const ownDay = addStudioDays(studioDate(new Date(studio.joined_at)), setting.days);
+    const openAlready = ownDay < OPEN_STUDIOS_DAY;
+    if (!openAlready && studio.shared_lead)
+        return { state: 'already_done' };
+    const day = nextStudioEmailDay(openAlready ? OPEN_STUDIOS_DAY : ownDay);
+    const { date: today, hour } = studioDateAndHour(now);
+    if (today > addStudioDays(day, LATE_AFTER_DAYS))
+        return { state: 'late' };
+    if (today < day)
+        return { state: 'waiting', day };
+    if (isAutoEmailRestDay(today))
+        return { state: 'waiting', day: nextStudioEmailDay(today) };
+    if (hour < setting.hour)
+        return { state: 'waiting', day: today };
+    if (hour >= EVENING_HOUR)
+        return { state: 'waiting', day: nextStudioEmailDay(addStudioDays(today, 1)) };
+    return { state: 'due', day: today };
+}
+/** The pages an email can link to, by the name used in its wording: [your form](form). */
+function tipLinks(base) {
+    return {
+        form: `${base}/inquire`,
+        leads: `${base}/admin/leads`,
+        lead_forms: `${base}/admin/leads/get`,
+    };
+}
+const LINK = /\[([^\]]+)\]\((\w+)\)/g;
+const BOLD = /\*\*([^*]+)\*\*/g;
+/** One line of wording as HTML: escaped, then **bold** and [words](page). */
+function lineHtml(line, links) {
+    return escapeHtml(line)
+        .replace(LINK, (words, label, page) => links[page] ? `<a href="${escapeHtml(links[page])}" style="color:#4A58E8">${label}</a>` : words)
+        .replace(BOLD, '<b>$1</b>');
+}
+/** The same line as plain text, with each address in brackets after its words. */
+function lineText(line, links) {
+    return line
+        .replace(LINK, (words, label, page) => (links[page] ? `${label} (${links[page]})` : words))
+        .replace(BOLD, '$1');
+}
+/** The email, in one language, with this studio's own links. */
+export function studioTipEmail(input) {
+    const { tip, lang } = input;
+    const t = copyIn(lang);
+    const links = tipLinks(input.baseUrl);
+    const first = input.recipientName?.trim().split(/\s+/)[0];
+    const greeting = first ? t('studio_tips.greeting_named', { name: first }) : t('studio_tips.greeting');
+    const intro = t(`studio_tips.${tip}.intro`);
+    const steps = copyList(lang, `studio_tips.${tip}.steps`);
+    const places = copyList(lang, `studio_tips.${tip}.places`);
+    const after = t(`studio_tips.${tip}.after`);
+    const closing = t('studio_tips.closing');
+    const signature = t('studio_tips.signature');
+    const stop = t('studio_tips.stop');
+    const p = (line) => `<p>${lineHtml(line, links)}</p>`;
+    const list = (tag, lines) => `<${tag} style="margin:0 0 12px;padding-inline-start:24px">${lines.map((l) => `<li style="margin:0 0 6px">${lineHtml(l, links)}</li>`).join('')}</${tag}>`;
+    const html = emailPageShell(lang, `<p>${escapeHtml(greeting)}</p>${p(intro)}${list('ol', steps)}${list('ul', places)}${p(after)}${p(closing)}<p>${escapeHtml(signature)}</p>` +
+        `<p style="border-top:1px solid #E5E7EB;padding-top:12px;font-size:13px;color:#4B5563"><bdi>OpalSwift</bdi> · <bdi>${OPALSWIFT_CONTACT_EMAIL}</bdi> · ` +
+        `<a href="${escapeHtml(input.stopUrl)}" style="color:#4B5563">${escapeHtml(stop)}</a></p>`);
+    const text = [
+        greeting,
+        lineText(intro, links),
+        steps.map((l, i) => `${i + 1}. ${lineText(l, links)}`).join('\n'),
+        places.map((l) => `• ${lineText(l, links)}`).join('\n'),
+        lineText(after, links),
+        closing,
+        signature,
+        `OpalSwift · ${OPALSWIFT_CONTACT_EMAIL}\n${stop}: ${input.stopUrl}`,
+    ].join('\n\n') + '\n';
+    return { subject: t(`studio_tips.${tip}.subject`), html, text };
+}

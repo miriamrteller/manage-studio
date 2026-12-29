@@ -1,14 +1,10 @@
+import { whatsAppNumber } from '@shared/format';
+
+export { whatsAppNumber };
+
 /** Public link for a quote on the tenant's own site (the admin is already on it). */
 export function quotePublicUrl(token: string, origin: string = window.location.origin): string {
   return `${origin}/quote/${token}`;
-}
-
-/** Israeli-friendly wa.me number: 05x → 9725x, strips +, spaces, dashes. */
-export function whatsAppNumber(phone: string): string | null {
-  let digits = phone.replace(/[^\d+]/g, '');
-  if (digits.startsWith('+')) digits = digits.slice(1);
-  else if (digits.startsWith('0')) digits = `972${digits.slice(1)}`;
-  return /^\d{8,15}$/.test(digits) ? digits : null;
 }
 
 /**
