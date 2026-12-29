@@ -119,7 +119,7 @@ export async function sendPaymentDocumentClientEmail(
     .select("name, email")
     .eq("id", payment.person_id)
     .maybeSingle();
-  // The studio ticked "No receipts or sign-in for this client": never sent, pressed or not.
+  // The studio ticked "No receipts sent, and no sign-in, for this client": never sent, pressed or not.
   if (await getsNoReceipts(service, payment.person_id as string)) {
     return { sent: false, skipped: "no_receipts_for_client" };
   }

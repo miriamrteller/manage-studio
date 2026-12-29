@@ -8,7 +8,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { ClientReceiptSettings } from './clientReceiptSettings';
 
 /**
- * "No receipts or sign-in for this client" (owner, 29 Dec 2026: "I don't want certain clients to
+ * "No receipts sent, and no sign-in, for this client" (owner, 29 Dec 2026: "I don't want certain clients to
  * get any communication for receipts whether it's an email with the receipt or login to get it").
  * One tick for the client and all their payments, saved the moment it is pressed. The same tick
  * sits under the email on a payment and under the client's details.

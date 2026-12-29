@@ -162,10 +162,6 @@ export function RecordAnyPaymentForm({
   const [note, setNote] = useState(prefill?.note ?? '');
   const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
-  const emails = useRecordedPaymentEmails({
-    personId: person?.id,
-    typedEmail: !person && notInList && newName.trim() ? newEmail : undefined,
-  });
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
   const open = openItems.data ?? [];
@@ -174,6 +170,16 @@ export function RecordAnyPaymentForm({
   const prefilledKey = prefill?.itemKey && open.some((i) => i.key === prefill.itemKey) ? prefill.itemKey : null;
   const chosenKey = itemKey ?? prefilledKey ?? prefillItemKey(open, prefill?.offeringId) ?? open[0]?.key ?? OTHER;
   const item = [...open, ...sells].find((i) => i.key === chosenKey) ?? null;
+  const emails = useRecordedPaymentEmails({
+    personId: person?.id,
+    typedEmail: !person && notInList && newName.trim() ? newEmail : undefined,
+    paidFor: {
+      ...(item?.kind === 'job' ? { requestLabel: item.name } : { offeringName: item?.name }),
+      paid_for_period: item?.kind === 'part' ? item.period : null,
+      description: note,
+      paid_at: paidOn,
+    },
+  });
   // Prefilled from the item, always editable (a partial payment, a discount).
   const shownAmount = amountText ?? amountInputFromMinor(item?.amountMinor);
   // Something owed (a class's first or monthly payment, the rest of a month, a payment due on a
@@ -247,6 +253,7 @@ export function RecordAnyPaymentForm({
       reference,
       paidMode: pickedMode,
       partTyped,
+      comment: emails.commentTyped,
     },
     restore: (v) => {
       setPerson(v.person);
@@ -261,6 +268,7 @@ export function RecordAnyPaymentForm({
       setReference(v.reference);
       setPaidMode(v.paidMode);
       setPartText(v.partTyped);
+      emails.setComment(v.comment ?? null);
     },
   });
 
@@ -502,6 +510,7 @@ export function RecordAnyPaymentForm({
           variant="secondary"
           onClick={() => {
             once.recordAnother();
+            emails.setComment(null); // the next payment starts with its own comment, never the last one's
             setMessage(null);
           }}
         >
