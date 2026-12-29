@@ -69,20 +69,31 @@ test('a file an example studio does not have is a real 404 that nobody keeps', a
  * The site as a browser met it during the 14:47 UTC release on 29 Dec 2026: for its first few seconds
  * the example's files were answered by the version before, which sent its home page in their place, to
  * be kept for 4 hours. A real server, because the browser's own copies are what this is about.
+ *
+ * `wrong` says which files are answered that way now. `nextRelease` is a later release: the same
+ * examples built from another commit, so the page names another folder.
  */
-async function siteThatSentWrongFiles(site: string) {
-  const state = { wrong: true, sentWrong: 0 };
+async function siteThatSentWrongFiles(site: string, wrong: RegExp) {
+  const state = { wrong: wrong as RegExp | null, sentWrong: 0, nextRelease: false };
+  const NEXT = 'nextcommit';
+  let commit = '';
   const server = createServer((request, reply) => {
     void (async () => {
       const path = request.url ?? '/';
-      const wrong = state.wrong && /^\/try\/\w+\/.*\.(js|css)(\?|$)/.test(path);
-      const answer = await fetch(site + (wrong ? '/' : path), { redirect: 'manual' });
+      const isWrong = state.wrong?.test(path) ?? false;
+      const answer = await fetch(site + (isWrong ? '/' : path.replace(NEXT, commit)), { redirect: 'manual' });
       const headers = Object.fromEntries([...answer.headers].filter(([name]) => !/^(content-(encoding|length)|transfer-encoding|connection)$/.test(name)));
       // opalswift.com's setting for scripts and styles.
       if (/\.(js|css)(\?|$)/.test(path) && answer.status === 200) headers['cache-control'] = 'public, max-age=14400, must-revalidate';
-      if (wrong) state.sentWrong += 1;
+      let body = Buffer.from(await answer.arrayBuffer());
+      if (!isWrong && /^\/try\/\w+\/(\?|$)/.test(path)) {
+        commit = /\/assets\/([\w-]+)\//.exec(body.toString())?.[1] ?? '';
+        if (state.nextRelease) body = Buffer.from(body.toString().replaceAll(`/assets/${commit}/`, `/assets/${NEXT}/`).replace('reopen.js?v=', 'reopen.js?v=next'));
+        delete headers.etag;
+      }
+      if (isWrong) state.sentWrong += 1;
       reply.writeHead(answer.status, headers);
-      reply.end(Buffer.from(await answer.arrayBuffer()));
+      reply.end(body);
     })().catch(() => reply.destroy());
   });
   await new Promise<void>((done) => server.listen(0, done));
@@ -90,15 +101,38 @@ async function siteThatSentWrongFiles(site: string) {
 }
 
 for (const id of Object.keys(EXAMPLES)) {
-  test(`${id}: a browser that kept wrong files opens it by itself`, async ({ page, baseURL }, info) => {
+  test(`${id}: a browser that kept wrong files asks again and opens it by itself`, async ({ page, baseURL }, info) => {
     const lang = info.project.metadata.lang as string;
-    const site = await siteThatSentWrongFiles(baseURL as string);
+    // Every version has a reopen.js, so that one is never answered with something else.
+    const site = await siteThatSentWrongFiles(baseURL as string, /^\/try\/\w+\/assets\/.*\.(js|css)$/);
     try {
       await page.goto(`${site.address}${EXAMPLES[id]}?lang=${lang}`);
       await page.locator('.hero-cta .try-btn').click();
       await expect.poll(() => site.state.sentWrong, { timeout: 20_000 }).toBeGreaterThan(20);
       await expect(page.locator('.try-loading')).toBeVisible();
-      site.state.wrong = false;
+      site.state.wrong = null;
+      await isOpen(page, lang);
+    } finally {
+      site.close();
+    }
+  });
+
+  test(`${id}: a browser stuck since 29 Dec, with every file wrong, opens it after the next release`, async ({ page, baseURL }, info) => {
+    const lang = info.project.metadata.lang as string;
+    const site = await siteThatSentWrongFiles(baseURL as string, /^\/try\/\w+\/.*\.(js|css)(\?|$)/);
+    try {
+      await page.goto(`${site.address}${EXAMPLES[id]}?lang=${lang}`);
+      await page.locator('.hero-cta .try-btn').click();
+      await expect.poll(() => site.state.sentWrong, { timeout: 20_000 }).toBeGreaterThan(20);
+      site.state.wrong = null;
+      // The kept copies are used, so without a new release opening it again changes nothing.
+      await page.reload();
+      await page.locator('.hero-cta .try-btn').click();
+      await page.waitForTimeout(3000);
+      await expect(page.locator('.try-loading')).toBeVisible();
+      site.state.nextRelease = true;
+      await page.reload();
+      await page.locator('.hero-cta .try-btn').click();
       await isOpen(page, lang);
     } finally {
       site.close();
