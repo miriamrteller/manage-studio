@@ -14,6 +14,7 @@ export type ManualPaymentMethod = (typeof MANUAL_PAYMENT_METHODS)[number];
  */
 export declare const PAYMENT_METHODS: readonly ["card", "cash", "bank_transfer", "bit", "paypal", "other"];
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+export declare function isPaymentMethod(value: unknown): value is PaymentMethod;
 export declare function isManualPaymentMethod(value: string | null | undefined): value is ManualPaymentMethod;
 /** Pure: an imported sheet's method text as one of ours, or null when it can't be told. */
 export declare function manualPaymentMethodFromText(value: string | null | undefined): ManualPaymentMethod | null;
