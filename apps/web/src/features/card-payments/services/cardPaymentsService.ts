@@ -54,9 +54,3 @@ export async function fetchOwnTakbullConnected(): Promise<boolean> {
   if (error) throw error;
   return data === true;
 }
-
-/** "Yes, something else": the studio makes its receipts in software that doesn't connect. */
-export async function saveInvoicingElsewhere(tenantId: string, elsewhere: boolean): Promise<void> {
-  const { error } = await supabase.from('tenants').update({ invoicing_elsewhere: elsewhere }).eq('id', tenantId);
-  if (error) throw error;
-}

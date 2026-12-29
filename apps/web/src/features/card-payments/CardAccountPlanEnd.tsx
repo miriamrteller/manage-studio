@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 
 /** Where a studio downloads its receipts. */
-export const RECEIPTS_PATH = '/admin/finance/receipts';
+export const RECEIPTS_PATH = '/admin/finance';
 
 /**
  * "Cancel your plan?" for a studio with a card account OpalSwift pays for (owner, 29 Dec 2026):

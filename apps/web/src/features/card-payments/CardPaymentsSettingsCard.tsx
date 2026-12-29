@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { CardAccountForm } from '@/features/settings/components/TakbullOpenAccountForm';
 import { useShowsPlatformPlan } from '@/features/settings/components/PlatformPlanSection';
@@ -13,8 +12,8 @@ import { CardPaymentsWaiting } from './CardPaymentsWaiting';
 import { useCardPayments, useSetCardPaymentsState } from './useCardPayments';
 
 export const CARD_PAYMENTS_ANCHOR = 'card-payments';
-/** "Your OpalSwift plan", on its own Settings tab. */
-export const PLAN_PATH = '/admin/settings?tab=plan';
+/** "Your OpalSwift plan" is higher up this same page (PlatformPlanSection). */
+const PLAN_ANCHOR = '#platform-plan-title';
 
 function Status({ label }: { label: string }) {
   const { t } = useTranslation();
@@ -28,12 +27,12 @@ function Status({ label }: { label: string }) {
 function ChoosePlan() {
   const { t } = useTranslation();
   return (
-    <Link
-      to={PLAN_PATH}
+    <a
+      href={PLAN_ANCHOR}
       className="inline-flex min-h-11 items-center rounded-[var(--radius-button)] bg-primary px-4 py-2 font-medium text-primary-foreground focus-visible:outline-2 outline-offset-2"
     >
       {t('card_payments.trial.choose_plan')}
-    </Link>
+    </a>
   );
 }
 
@@ -120,7 +119,7 @@ export function CardPaymentsSettingsCard() {
           <Status label={t('card_payments.status_wanted')} />
           <p className="text-sm text-muted-foreground">{t('card_payments.wanted_hint')}</p>
           <PoweredByTakbull />
-          <CardAccountForm textKey="card_payments.form" showTitle={false} onOpened={() => {
+          <CardAccountForm onOpened={() => {
               setJustOpened(true);
               void queryClient.invalidateQueries({ queryKey: queryKeys.cardPayments() });
             }} />

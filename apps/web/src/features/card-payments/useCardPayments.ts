@@ -5,7 +5,6 @@ import {
   fetchCardPaymentsRow,
   fetchOwnTakbullConnected,
   saveCardPaymentsState,
-  saveInvoicingElsewhere,
 } from './services/cardPaymentsService';
 import queryClient from '@/lib/query-client';
 import { useTenant } from '@/hooks/useTenant';
@@ -81,14 +80,4 @@ export function useSetCardPaymentsState() {
       ]);
     },
   });
-}
-
-/** After sign-up: remembers the "I also want to take card payments" tick. Never blocks sign-up. */
-export async function rememberCardPaymentsWanted(tenantId: string): Promise<void> {
-  await saveCardPaymentsState(tenantId, 'wanted');
-}
-
-/** After sign-up: remembers "Yes, something else" to "Already using invoicing software?". */
-export async function rememberInvoicingElsewhere(tenantId: string): Promise<void> {
-  await saveInvoicingElsewhere(tenantId, true);
 }

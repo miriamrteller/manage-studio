@@ -8,8 +8,8 @@ import { DEFAULT_CURRENCY } from "./email-dist/currency.js";
 
 /**
  * Payment options the setup wizard offers: finished live providers only (never mock or stripe;
- * iCount and Tranzila are not finished, see packages/shared/src/providerPairing.ts). Takbull is accepted here, but
- * the database refuses it until it is launched for new studios (is_takbull_launched).
+ * iCount and Tranzila are not finished, see packages/shared/src/providerPairing.ts). A new studio starts
+ * with "offline"; card payments open later (packages/shared/src/cardOnboarding.ts).
  */
 export const STUDIO_PAYMENT_PROVIDERS = ["offline", "grow", "invoice4u", "ypay", "takbull"] as const;
 /**
@@ -89,6 +89,27 @@ async function applyProfileBestEffort(
   }
 }
 
+/** The wizard's payments step: card payments asked for, and receipts made in other software. */
+export const PaymentsWishSchema = z.object({
+  cardsWanted: z.boolean().default(false),
+  invoicingElsewhere: z.boolean().default(false),
+});
+export type PaymentsWish = z.infer<typeof PaymentsWishSchema>;
+
+/** Stores the payments answers on a new studio; best effort like the profile. */
+async function applyPaymentsBestEffort(
+  deps: { applyPayments?(tenantId: string, wish: PaymentsWish): Promise<void> },
+  tenantId: string,
+  wish: PaymentsWish,
+): Promise<void> {
+  if (!deps.applyPayments || (!wish.cardsWanted && !wish.invoicingElsewhere)) return;
+  try {
+    await deps.applyPayments(tenantId, wish);
+  } catch (err) {
+    console.error("provision-studio: storing the payments answers failed:", err);
+  }
+}
+
 /** Stores the optional address / phone on a new studio; best effort like the profile. */
 async function applyContactBestEffort(
   deps: { applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void> },
@@ -119,6 +140,7 @@ const ProvisionStudioFields = z.object({
   accentColor: z.string().regex(HEX).default("#21D1C2"),
   profile: BusinessProfileSchema.default(GENERAL_BUSINESS_PROFILE),
   contact: BusinessContactSchema.default({}),
+  payments: PaymentsWishSchema.default({ cardsWanted: false, invoicingElsewhere: false }),
 });
 
 /** Rejects an invoicing service that cannot issue documents for the chosen payment provider. */
@@ -164,6 +186,8 @@ export interface ProvisionStudioDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
+  /** Stores the payments step's answers (best effort). */
+  applyPayments?(tenantId: string, wish: PaymentsWish): Promise<void>;
   /** Starts the free trial on a studio OpalSwift creates by hand (opening release, 26 Dec 2026). */
   startTrial(tenantId: string, trial: StudioTrial): Promise<void>;
   /** For tests: the current time. */
@@ -252,6 +276,7 @@ export async function provisionStudio(
   await deps.startTrial(tenantId, newStudioTrial(deps.now?.() ?? new Date()));
   await applyProfileBestEffort(deps, tenantId, input.profile);
   await applyContactBestEffort(deps, tenantId, input.contact);
+  await applyPaymentsBestEffort(deps, tenantId, input.payments);
   const owner = await inviteStudioOwner(deps, tenantId, input.ownerEmail);
   return { ok: true, tenantId, subdomain: input.subdomain, owner };
 }
@@ -313,6 +338,8 @@ export interface SelfServeDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
+  /** Stores the payments step's answers (best effort). */
+  applyPayments?(tenantId: string, wish: PaymentsWish): Promise<void>;
   /**
    * Adds the new trial studio as a lead in HQ (platform-hq-leads.ts). Required, so a caller that
    * forgets it fails the type check instead of skipping the lead silently (self-serve-signup-hq-lead).
@@ -383,6 +410,7 @@ export async function selfServeStudio(
     const tenantId = await deps.createStudio(user.id, input, trial);
     await applyProfileBestEffort(deps, tenantId, input.profile);
     await applyContactBestEffort(deps, tenantId, input.contact);
+    await applyPaymentsBestEffort(deps, tenantId, input.payments);
     // Trial studios show as HQ leads: hidden until TRIAL_LEADS_IN_HQ, except the private test list.
     if (((deps.trialLeadsOn ?? TRIAL_LEADS_IN_HQ) || isPrivateSignup(deps.privateEmails, user))) {
       await deps.addTrialLead({

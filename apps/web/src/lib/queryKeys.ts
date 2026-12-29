@@ -199,7 +199,6 @@ export const queryKeys = {
   studioShop: key('studio-shop'),
   studioWeekGlance: key('studio-week-glance'),
   takbullCredentialsStatus: key('takbull-credentials-status'),
-  takbullLaunched: key('takbull-launched'),
   takbullOpenAccountPrefill: key('takbull-open-account-prefill'),
   takbullReceiptSettings: key('takbull-receipt-settings'),
   teachers: key('teachers'),

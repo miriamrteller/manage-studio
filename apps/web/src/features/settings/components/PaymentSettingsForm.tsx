@@ -16,7 +16,6 @@ import { OfflinePaymentsSettingsForm, OFFLINE_PAYMENTS } from './OfflinePayments
 import { YpaySettingsForm } from './YpaySettingsForm';
 import { TakbullTestingForm } from './TakbullTestingForm';
 import { PlatformPlanSection } from './PlatformPlanSection';
-import { TakbullOpenAccountForm } from './TakbullOpenAccountForm';
 import { CardPaymentsSettingsCard } from '@/features/card-payments/CardPaymentsSettingsCard';
 import { tenantUsesBundledPayments } from '@/lib/tenantProviderRouting';
 import { BUNDLED_PAYMENTS_SETUP_PATH } from '@/lib/bundledProviderUi';
@@ -53,7 +52,6 @@ export function PaymentSettingsForm() {
       <CardPaymentsSettingsCard />
       {classes && <TermPricingSetting />}
       <BitPaymentSetting />
-      <TakbullOpenAccountForm />
       <TakbullTestingForm />
     </div>
   );
@@ -67,7 +65,17 @@ function PaymentSettingsBody() {
       <hr className="border-gray-200" />
     </div>
   );
-  if (tenant?.payment_provider === OFFLINE_PAYMENTS) return <OfflinePaymentsSettingsForm />;
+  if (tenant?.payment_provider === OFFLINE_PAYMENTS) {
+    // Receipts only: the studio takes payments itself and makes its receipts in its own YPay.
+    return tenant.invoicing_provider === 'ypay' ? (
+      <>
+        {choice}
+        <YpaySettingsForm />
+      </>
+    ) : (
+      <OfflinePaymentsSettingsForm />
+    );
+  }
   if (tenantUsesBundledPayments(tenant)) {
     return (
       <div className="space-y-8">

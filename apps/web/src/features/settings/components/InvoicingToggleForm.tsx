@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { NotSavedYet } from '@/components/ui/saved-undo';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -82,7 +83,7 @@ export function InvoicingToggleForm() {
   const [enabled, setEnabled] = useState(current !== INVOICING_OFF);
   const choices = invoicingChoicesFor(paymentProvider, current);
   const [selectedProvider, setSelectedProvider] = useState<string>(
-    isOnProvider(current) ? current : choices[0] ?? 'green_invoice',
+    isOnProvider(current) ? current : choices[0] ?? '',
   );
   const pairingProblem = enabled && !invoicingPairsWithPayment(paymentProvider ?? '', selectedProvider);
   const [message, setMessage] = useState<string | null>(null);
@@ -93,7 +94,7 @@ export function InvoicingToggleForm() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('tenants')
-        .select('green_invoice_document_type, legal_profile')
+        .select('green_invoice_document_type, legal_profile, invoicing_elsewhere')
         .eq('id', tenant!.id)
         .single();
       if (error) throw error;
@@ -101,9 +102,13 @@ export function InvoicingToggleForm() {
       return {
         saved: Number(data?.green_invoice_document_type) === 400 ? 400 : 320,
         businessStatus: profile.business_status ?? null,
-      } as { saved: GreenInvoiceDocumentType; businessStatus: string | null };
+        elsewhere: data?.invoicing_elsewhere === true,
+      } as { saved: GreenInvoiceDocumentType; businessStatus: string | null; elsewhere: boolean };
     },
   });
+  // "I use other invoicing software": the sign-up question's answer, changeable here.
+  const [elsewhereTyped, setElsewhereTyped] = useState<boolean | null>(null);
+  const elsewhere = elsewhereTyped ?? docQuery.data?.elsewhere ?? false;
   const [giType, setGiType] = useState<GreenInvoiceDocumentType | null>(null);
   const giTypeShown =
     giType ??
@@ -130,6 +135,7 @@ export function InvoicingToggleForm() {
         .from('tenants')
         .update({
           invoicing_provider: provider,
+          invoicing_elsewhere: provider === INVOICING_OFF && elsewhere,
           ...(provider === 'green_invoice' ? { green_invoice_document_type: giTypeShown } : {}),
         })
         .eq('id', tenant.id);
@@ -138,6 +144,7 @@ export function InvoicingToggleForm() {
     onSuccess: async () => {
       setMessage(t('settings.invoicing_toggle.saved'));
       setGiType(null);
+      setElsewhereTyped(null);
       await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.greenInvoiceDocumentType() });
     },
@@ -227,9 +234,34 @@ export function InvoicingToggleForm() {
           )}
         </div>
       ) : (
-        <p className="text-sm rounded-lg border border-border bg-muted/40 px-3 py-2" role="note">
-          {t('settings.invoicing_toggle.off_note')}
-        </p>
+        <div className="space-y-3">
+          <p className="text-sm rounded-lg border border-border bg-muted/40 px-3 py-2" role="note">
+            {t('settings.invoicing_toggle.off_note')}
+          </p>
+          <div className="flex items-start gap-2 text-sm">
+            <input
+              id="invoicing-elsewhere"
+              type="checkbox"
+              className="mt-1"
+              checked={elsewhere}
+              disabled={docQuery.isLoading}
+              aria-describedby={elsewhere ? 'invoicing-elsewhere-hint' : undefined}
+              onChange={(e) => setElsewhereTyped(e.target.checked)}
+            />
+            <div>
+              <label htmlFor="invoicing-elsewhere" className="font-medium">
+                {t('settings.invoicing_toggle.elsewhere_label')}
+              </label>
+              {elsewhere && (
+                <p id="invoicing-elsewhere-hint" className="text-muted-foreground">
+                  {t('settings.invoicing_toggle.elsewhere_hint')}{' '}
+                  <Link className="underline" to="/admin/finance/payments">{t('settings.invoicing_toggle.elsewhere_link')}</Link>
+                </p>
+              )}
+              <NotSavedYet show={docQuery.data !== undefined && elsewhere !== docQuery.data.elsewhere} />
+            </div>
+          </div>
+        </div>
       )}
 
       {message && (
@@ -241,7 +273,7 @@ export function InvoicingToggleForm() {
       <Button
         type="button"
         variant="primary"
-        disabled={saveMutation.isPending || pairingProblem}
+        disabled={saveMutation.isPending || pairingProblem || (enabled && !selectedProvider)}
         isLoading={saveMutation.isPending}
         onClick={() => saveMutation.mutate()}
       >
