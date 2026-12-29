@@ -54,7 +54,10 @@ function isDb(f) {
     f === 'scripts/gen-database-types.mjs' ||
     // The example studios' generated copy of feature_definitions, checked against the database.
     f === 'scripts/gen-feature-definitions.mjs' ||
-    f === 'apps/web/src/demo/featureDefinitions.generated.ts'
+    f === 'apps/web/src/demo/featureDefinitions.generated.ts' ||
+    // Their generated copy of every table's column defaults, checked the same way.
+    f === 'scripts/gen-table-defaults.mjs' ||
+    f === 'apps/web/src/demo/tableDefaults.generated.ts'
   );
 }
 
