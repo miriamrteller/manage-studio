@@ -45,13 +45,24 @@ export const AUTO_EMAIL_EVENT_RULES = {
     first_class: { directions: ['before', 'after', 'on'], shownFor: (m) => m.classes, narrows: true },
     // A free trial the studio sent (lead_trials).
     trial_class: { directions: ['before', 'after', 'on'], shownFor: (m) => m.classes, narrows: true },
-    // A current pupil's birthday (date of birth on their details).
-    birthday: { directions: ['before', 'on'], shownFor: (m) => m.classes, narrows: true },
+    // A birthday (date of birth on their details): current pupils in a class studio, every client
+    // anywhere else (owner, 29 Dec 2026). See autoEmailBirthdayForPupils.
+    birthday: { directions: ['before', 'on'], shownFor: () => true, narrows: true },
     // Their enrolment ended, or their last appointment or project, with nothing booked since.
     last_visit: { directions: ['after'], shownFor: () => true, narrows: true },
     // An appointment or project date.
     booking: { directions: ['before', 'after', 'on'], shownFor: (m) => m.appointments || m.projects, narrows: true },
 };
+/**
+ * Who a birthday email is for: in a studio that teaches classes, its current pupils (and "For"
+ * can pick one class); in any other studio, every client with a birthday saved.
+ * teachesClasses is Settings › Business › Classes (tenants.teaches_classes); unknown counts as
+ * classes, as it always did.
+ * [[LAWYER: confirm]] A client's own birthday used for these emails (AWAITING-LAWYER-REVIEW.md L9 (7)).
+ */
+export function autoEmailBirthdayForPupils(teachesClasses) {
+    return teachesClasses !== false;
+}
 /** The events a studio can pick, in the order the list shows them. */
 export function autoEmailEventsFor(modes) {
     return AUTO_EMAIL_EVENTS.filter((e) => AUTO_EMAIL_EVENT_RULES[e].shownFor(modes));

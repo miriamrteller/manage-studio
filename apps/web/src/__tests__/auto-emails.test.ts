@@ -7,6 +7,7 @@ import {
   autoEmailStarter,
   autoEmailStartersFor,
   autoEmailWordsReady,
+  autoEmailBirthdayForPupils,
   birthdayIn,
   buildAutoEmail,
   emptyAutoEmailWords,
@@ -52,7 +53,8 @@ describe('own automatic emails: when they go', () => {
 describe('own automatic emails: what a studio can pick', () => {
   it('shows only what the studio does', () => {
     expect(autoEmailEventsFor(classes)).toEqual(['enrolled', 'first_class', 'trial_class', 'birthday', 'last_visit']);
-    expect(autoEmailEventsFor(projects)).toEqual(['last_visit', 'booking']);
+    // Birthday emails for every studio (owner, 29 Dec 2026).
+    expect(autoEmailEventsFor(projects)).toEqual(['birthday', 'last_visit', 'booking']);
   });
 
   it('fills in every starting point, with the studio name in the subject', () => {
@@ -67,15 +69,22 @@ describe('own automatic emails: what a studio can pick', () => {
 
   it('leaves out class starting points for a projects studio', () => {
     const ids = autoEmailStartersFor('Lens', projects).map((s) => s.id);
-    expect(ids).toEqual(['miss_you', 'blank']);
-    expect(autoEmailStarter('blank', 'Lens', projects)?.event).toBe('last_visit');
+    expect(ids).toEqual(['birthday', 'miss_you', 'blank']);
+    expect(autoEmailStarter('blank', 'Lens', projects)?.event).toBe('birthday');
+  });
+
+  it('sends birthday emails to pupils in a class studio and to every client anywhere else', () => {
+    expect(autoEmailBirthdayForPupils(true)).toBe(true);
+    expect(autoEmailBirthdayForPupils(false)).toBe(false);
+    expect(autoEmailBirthdayForPupils(null)).toBe(true);
+    expect(autoEmailStarter('birthday', 'Lens', projects)).toMatchObject({ event: 'birthday', direction: 'on', kind: 'marketing' });
   });
 
   it('has the words for every starting point and event in English and Hebrew', () => {
     type Words = { auto_emails: { starter: Record<string, string>; event: Record<string, string> }; whats_new: { items: Record<string, { title: string }> } };
     for (const lang of [en, he] as unknown as Words[]) {
       for (const id of AUTO_EMAIL_STARTERS) expect(lang.auto_emails.starter[id]).toBeTruthy();
-      for (const k of ['enrolled', 'first_class', 'trial_class', 'birthday', 'booking_a', 'booking_p', 'booking_ap', 'last_visit_cap']) {
+      for (const k of ['enrolled', 'first_class', 'trial_class', 'birthday', 'birthday_general', 'booking_a', 'booking_p', 'booking_ap', 'last_visit_cap']) {
         expect(lang.auto_emails.event[k]).toBeTruthy();
       }
       expect(lang.whats_new.items.own_auto_emails.title).toBeTruthy();

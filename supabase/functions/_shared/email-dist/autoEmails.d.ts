@@ -51,6 +51,14 @@ interface EventRule {
     narrows: boolean;
 }
 export declare const AUTO_EMAIL_EVENT_RULES: Readonly<Record<AutoEmailEvent, EventRule>>;
+/**
+ * Who a birthday email is for: in a studio that teaches classes, its current pupils (and "For"
+ * can pick one class); in any other studio, every client with a birthday saved.
+ * teachesClasses is Settings › Business › Classes (tenants.teaches_classes); unknown counts as
+ * classes, as it always did.
+ * [[LAWYER: confirm]] A client's own birthday used for these emails (AWAITING-LAWYER-REVIEW.md L9 (7)).
+ */
+export declare function autoEmailBirthdayForPupils(teachesClasses: boolean | null | undefined): boolean;
 /** The events a studio can pick, in the order the list shows them. */
 export declare function autoEmailEventsFor(modes: AutoEmailModes): AutoEmailEvent[];
 /** The words of one automatic email, in both languages. */

@@ -9199,6 +9199,7 @@ export type Database = {
         Returns: number
       }
       client_import_admin_tenant: { Args: never; Returns: string }
+      client_import_birthday: { Args: { p_row: Json }; Returns: string }
       client_import_client_in_use: {
         Args: { p_batch_id: string; p_person_id: string; p_tenant_id: string }
         Returns: boolean
