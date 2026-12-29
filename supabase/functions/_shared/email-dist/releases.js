@@ -172,10 +172,21 @@ export const RELEASES = [
     // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
     // Studios are told: sending now takes one more press.
     { id: 'receipts_made_then_sent', liveOn: '2026-12-29', gated: false, needsAction: true },
+    // Recording a payment and making its receipt are separate (owner, 29 Dec 2026: "needs to be
+    // separated"; first choice "Make it later"). Changes something studios rely on: a payment recorded
+    // by hand no longer gets its receipt by itself. Studios are told to pick "Make it now" once if they
+    // want that. For every studio at once.
+    { id: 'receipt_later', liveOn: '2026-12-29', gated: false, needsAction: true },
     // Receipts (owner, 29 Dec 2026: "prefilled editable", "build for everyone"): one tab for every
     // receipt, the comment to check or change before it is made, and "Email me every receipt" in
     // Finance. For every studio at once.
     { id: 'receipts_tab', liveOn: '2026-12-29', gated: false },
+    // Finance › Receipt settings (owner yes, 29 Dec 2026: "perfect get this going"; inline panels
+    // 13:33Z "go for it inline then"): when a receipt is made, who is emailed it, and what its comment
+    // starts with, plus a choice per client. Changes something studios rely on: Make receipt now opens
+    // a short panel and "Make the receipt" in it makes it (one more press), and the payment form no
+    // longer remembers ticks. Studios are told where the settings are. For every studio at once.
+    { id: 'receipt_settings', liveOn: '2026-12-29', gated: false, needsAction: true },
     // Forms keep what was typed until it is saved (owner yes, 29 Dec 2026), on the same device. For
     // every studio at once: it changes nothing they do.
     { id: 'typing_kept', liveOn: '2026-12-29', gated: false },

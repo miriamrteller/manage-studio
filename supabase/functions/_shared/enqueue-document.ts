@@ -85,12 +85,17 @@ export {
 export async function enqueueDocument(
   service: SupabaseClient,
   params: EnqueueParams,
-): Promise<{ queued: boolean; queueId?: string; notIssued?: boolean }> {
+): Promise<{ queued: boolean; queueId?: string; notIssued?: boolean; later?: boolean }> {
   const [{ data: tenant }, { data: payment }] = await Promise.all([
     service.from("tenants").select("invoicing_provider, green_invoice_document_type").eq("id", params.tenantId)
       .maybeSingle(),
-    service.from("payments").select("provider").eq("id", params.paymentId).maybeSingle(),
+    service.from("payments").select("provider, receipt_later").eq("id", params.paymentId).maybeSingle(),
   ]);
+  // The studio chose "Make it later" when it recorded this payment (owner, 29 Dec 2026): no receipt
+  // until it presses Make receipt, whichever path got here. One rule, here, for every caller.
+  if (params.documentKind === "sale" && payment?.receipt_later === true) {
+    return { queued: false, later: true };
+  }
   const decision = documentRouteFor({
     invoicingProvider: tenant?.invoicing_provider as string | null | undefined,
     paymentProvider: payment?.provider as string | null | undefined,

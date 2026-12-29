@@ -53,7 +53,17 @@ const TOUR_DETAIL: Record<string, TourStep[]> = {
     { path: '/admin/settings?tab=business', target: 'studio-word' },
   ],
   email_words: [{ path: '/admin/people' }, {}, {}, { path: '/admin/people/notifications' }],
-  class_payments: [{ path: '/admin/finance/payments' }, { path: '/admin/finance/payments', target: 'payments-record' }],
+  // Record, then make the receipt, then send it (owner, 29 Dec 2026: separate steps), and where Receipt settings are.
+  payments: [{}, {}, {}, { target: 'receipt-make' }, { target: 'receipt-send' }, { path: '/admin/finance/receipt-settings', target: 'receipt-settings' }],
+  class_payments: [
+    { path: '/admin/finance/payments' },
+    { path: '/admin/finance/payments', target: 'payments-record' },
+    {},
+    {},
+    { target: 'receipt-make' },
+    { target: 'receipt-send' },
+    { path: '/admin/finance/receipt-settings', target: 'receipt-settings' },
+  ],
 };
 
 /**

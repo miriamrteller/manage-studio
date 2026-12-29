@@ -16,7 +16,7 @@ import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { useLastManualMethod, useOpenItems, useStudioOfferings, type PayableItem } from '../hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
 import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
-import { receiptEmailsBody, useRecordedPaymentEmails, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
+import { afterPaymentRecorded, receiptEmailsBody, useRecordedPaymentEmails, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
 import { formatPeriod, partLeftText } from './RecordPaymentModal';
 import { formatCurrency } from '@shared/format';
 import { friendlyError } from '@/lib/userError';
@@ -317,6 +317,7 @@ export function RecordAnyPaymentForm({
       // Part of a month: say what is still to pay; it stays under Owes (owner, 17 Dec 2026).
       const left = partLeftText(t, result, (minor) => formatCurrency(minor, currencyOf(tenant?.currency), i18n.language), i18n.language);
       setMessage({ kind: 'ok', text: left ? `${t('finance.record_payment.success')} ${left}` : t('finance.record_payment.success') });
+      afterPaymentRecorded(emails.toSend, result);
       onRecorded(result.paymentId);
     },
     onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
