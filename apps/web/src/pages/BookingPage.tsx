@@ -12,6 +12,7 @@ import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BookingCalendar } from '@/features/scheduling/components/BookingCalendar';
+import { NoTimesLeft } from '@/features/scheduling/components/NoTimesLeft';
 import { SlotPicker } from '@/features/scheduling/components/SlotPicker';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { enquirePath } from '@/lib/enquirePath';
@@ -261,6 +262,8 @@ export default function BookingPage() {
     );
   }
 
+  // With a code in the link there may be nothing to pay.
+  const continueLabel = t(prefill.code ? 'scheduling.book.continue_free' : 'scheduling.book.continue');
   const detailsValid = name.trim().length > 0 && email.trim().includes('@');
   const about = activeOffering ? packageLineIn(activeOffering.booking_texts, 'about', reader) : '';
 
@@ -318,7 +321,7 @@ export default function BookingPage() {
         disabled={!detailsValid}
         onClick={handleSubmit}
       >
-        {t('scheduling.book.continue')}
+        {continueLabel}
       </Button>
     </>
   );
@@ -409,7 +412,9 @@ export default function BookingPage() {
 
         {about && <p className="text-sm text-gray-600" dir="auto">{about}</p>}
 
-        {selectedOffering && subdomain && dayPicker ? (
+        {activeOffering?.booking_closed && activeOffering.bookable_until ? (
+          <NoTimesLeft offeringId={activeOffering.id} lastDay={activeOffering.bookable_until} reason="closed" />
+        ) : selectedOffering && subdomain && dayPicker ? (
           <div className={cn('border-t border-gray-200 pt-4 sm:pt-5', sideBySide ? 'grid grid-cols-2 gap-x-10' : 'space-y-5')}>
             {(question || sideBySide) && (
               <div className="space-y-6">
@@ -439,7 +444,14 @@ export default function BookingPage() {
               </div>
             )}
             <div className="space-y-6">
-              <SlotPicker subdomain={subdomain} offeringId={selectedOffering} selectedSlot={slot} onSelectSlot={setSlot} />
+              <SlotPicker
+                subdomain={subdomain}
+                offeringId={selectedOffering}
+                selectedSlot={slot}
+                onSelectSlot={setSlot}
+                firstDay={activeOffering?.bookable_from}
+                lastDay={activeOffering?.bookable_until}
+              />
               {sideBySide && slot && <div className="space-y-3">{finish}</div>}
             </div>
           </div>
@@ -513,7 +525,7 @@ export default function BookingPage() {
                 else detailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
             >
-              {detailsValid ? t('scheduling.book.continue') : t('scheduling.book.your_details')}
+              {detailsValid ? continueLabel : t('scheduling.book.your_details')}
             </Button>
           </div>
         </>

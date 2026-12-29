@@ -3361,7 +3361,14 @@
       "manage_services": "Manage bookable services",
       "manage_services_hint": "Add and edit the 1:1 services clients can book on your booking page.",
       "availability_subtitle": "When clients can book: online booking on or off, the booking rules, your opening hours, times you are away, and your Google Calendar.",
-      "blocks_hint_requests": "Add the days you can't work. Clients sending a request won't be able to pick them."
+      "blocks_hint_requests": "Add the days you can't work. Clients sending a request won't be able to pick them.",
+      "bookable_from": "First day clients can book",
+      "bookable_until": "Last day clients can book",
+      "dates_hint": "Leave empty for no limit.",
+      "dates_wrong_order": "The last day is before the first day.",
+      "cancel_until_hours": "Clients can cancel or move until (hours before)",
+      "refund_on_cancel": "Give the money back when they cancel in time",
+      "refund_on_cancel_hint": "The refund goes to the card they paid with. You get an email."
     },
     "services": {
       "photographer_note": "Photographers don’t use bookable services. Your clients enquire, you send a quote, and they accept it online.",
@@ -3514,7 +3521,12 @@
       "refund_until_one": "Cancel up to {{count}} hour before and you get everything back. After that, or if you don't come, it isn't returned.",
       "refund_until_other": "Cancel up to {{count}} hours before and you get everything back. After that, or if you don't come, it isn't returned.",
       "continue_free": "Continue",
-      "back_to_times": "Pick another time"
+      "back_to_times": "Pick another time",
+      "closed_title": "Booking is closed for now",
+      "closed_last_day": "The last bookable day was {{day}}.",
+      "taken_title": "All the times until {{day}} are taken.",
+      "no_times_message": "Send us a message and we'll tell you when new dates open.",
+      "send_message": "Send a message"
     },
     "appointments": {
       "title": "Appointments",
@@ -5643,7 +5655,13 @@
       "duplicate_code": "You already have this code.",
       "invalid_uses": "Enter a whole number above zero, or leave it empty.",
       "general_title": "How discounts add up",
-      "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, projects, the photo shop and the clothes shop. The client sees each discount before paying."
+      "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, projects, the photo shop and the clothes shop. The client sees each discount before paying.",
+      "unit_free": "Free",
+      "free_hint": "The booking costs nothing, whatever your maximum discount is.",
+      "coupon_only_email": "Only for this email",
+      "coupon_only_email_hint": "Leave empty for anyone.",
+      "coupon_more_date": "Expiry date and note (optional)",
+      "invalid_email": "Check the email address."
     },
     "card_switch": {
       "label": "Card (online)",

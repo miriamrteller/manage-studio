@@ -1297,6 +1297,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Booking hours section",
     "en": [
+     "The last day is before the first day.",
      "Settings saved.",
      "Booking is currently disabled. Clients will not see any services on the booking page until you enable booking and save these settings.",
      "Enable appointment booking",
@@ -1313,6 +1314,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Save settings"
     ],
     "he": [
+     "היום האחרון מוקדם מהיום הראשון.",
      "ההגדרות נשמרו.",
      "ההזמנה כבויה כרגע. לקוחות לא יראו שירותים בעמוד ההזמנה עד שתפעיל/י הזמנה ותשמור/י את ההגדרות.",
      "אפשר הזמנת פגישות",
@@ -1327,6 +1329,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כבוי",
      "עדיין לא נשמרו שעות, ולכן לקוחות יכולים להזמין בימים ראשון עד חמישי, 9:00–18:00. מילאנו את השעות בשבילכם, ואפשר לשנות אותן.",
      "שמירת ההגדרות"
+    ]
+   },
+   {
+    "part": "Booking hours section",
+    "gate": "release:booking_more",
+    "en": [
+     "Leave empty for no limit.",
+     "Clients can cancel or move until (hours before)",
+     "Give the money back when they cancel in time",
+     "The refund goes to the card they paid with. You get an email."
+    ],
+    "he": [
+     "להשאיר ריק אם אין הגבלה.",
+     "לקוחות יכולים לבטל או לשנות עד (שעות לפני)",
+     "להחזיר את הכסף כשמבטלים בזמן",
+     "ההחזר הולך לכרטיס שבו שילמו. תקבלו על כך מייל."
     ]
    },
    {
@@ -2190,6 +2208,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "No times left",
+    "shared": true,
+    "en": [
+     "Booking is closed for now",
+     "The last bookable day was ….",
+     "All the times until … are taken.",
+     "Send us a message and we'll tell you when new dates open.",
+     "Send a message"
+    ],
+    "he": [
+     "ההזמנות סגורות כרגע",
+     "היום האחרון להזמנה היה ….",
+     "כל השעות עד …, תפוסות.",
+     "שלחו לנו הודעה ונעדכן כשייפתחו תאריכים חדשים.",
+     "שליחת הודעה"
+    ]
+   },
+   {
     "part": "Person search combobox",
     "shared": true,
     "en": [
@@ -2331,6 +2367,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Booking hours section",
     "en": [
+     "The last day is before the first day.",
      "Settings saved.",
      "Booking is currently disabled. Clients will not see any services on the booking page until you enable booking and save these settings.",
      "Enable appointment booking",
@@ -2347,6 +2384,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Save settings"
     ],
     "he": [
+     "היום האחרון מוקדם מהיום הראשון.",
      "ההגדרות נשמרו.",
      "ההזמנה כבויה כרגע. לקוחות לא יראו שירותים בעמוד ההזמנה עד שתפעיל/י הזמנה ותשמור/י את ההגדרות.",
      "אפשר הזמנת פגישות",
@@ -2361,6 +2399,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כבוי",
      "עדיין לא נשמרו שעות, ולכן לקוחות יכולים להזמין בימים ראשון עד חמישי, 9:00–18:00. מילאנו את השעות בשבילכם, ואפשר לשנות אותן.",
      "שמירת ההגדרות"
+    ]
+   },
+   {
+    "part": "Booking hours section",
+    "gate": "release:booking_more",
+    "en": [
+     "Leave empty for no limit.",
+     "Clients can cancel or move until (hours before)",
+     "Give the money back when they cancel in time",
+     "The refund goes to the card they paid with. You get an email."
+    ],
+    "he": [
+     "להשאיר ריק אם אין הגבלה.",
+     "לקוחות יכולים לבטל או לשנות עד (שעות לפני)",
+     "להחזיר את הכסף כשמבטלים בזמן",
+     "ההחזר הולך לכרטיס שבו שילמו. תקבלו על כך מייל."
     ]
    },
    {
@@ -3834,22 +3888,25 @@ export const APP_PAGES: Record<string, AppPage> = {
      "To give a client a special price, open their page, or tick them in Clients or Leads, and choose Special price.",
      "Go to Clients",
      "No client discounts yet.",
+     "How many times it can be used",
      "Coupon codes",
      "Clients can type a code when they pay. Without a code they pay the usual price.",
      "No coupon codes yet.",
+     "Free",
      "until …",
      "Switch off",
      "Switch on",
      "Code",
+     "The booking costs nothing, whatever your maximum discount is.",
      "The discount comes off",
      "Expiry date and limit (optional)",
      "Valid until",
-     "How many times it can be used",
      "Note (only you see it)",
      "Add coupon",
      "A coupon comes on top of the other discounts, up to your maximum total discount.",
      "Use 2 to 40 letters or numbers, no spaces.",
      "Enter a whole number above zero, or leave it empty.",
+     "Check the email address.",
      "You already have this code."
     ],
     "he": [
@@ -3860,23 +3917,40 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כדי לתת ללקוח מחיר מיוחד, פותחים את הדף שלו, או מסמנים אותו בלקוחות או בלידים, ובוחרים מחיר מיוחד.",
      "ללקוחות",
      "עדיין אין הנחות ללקוחות.",
+     "כמה פעמים אפשר להשתמש",
      "קודי קופון",
      "לקוחות יכולים להקליד קוד בזמן התשלום. בלי קוד משלמים את המחיר הרגיל.",
      "עדיין אין קודי קופון.",
+     "בחינם",
      "עד …",
      "השבתה",
      "הפעלה",
      "קוד",
+     "ההזמנה לא עולה כלום, גם אם ההנחה המרבית שלכם נמוכה יותר.",
      "ההנחה ניתנת על",
      "תאריך תפוגה ומגבלת שימוש (לא חובה)",
      "בתוקף עד",
-     "כמה פעמים אפשר להשתמש",
      "הערה (מוצגת רק לכם)",
      "הוספת קופון",
      "קופון מתווסף להנחות האחרות, עד ההנחה הכוללת המרבית.",
      "יש להשתמש ב-2 עד 40 אותיות או ספרות, בלי רווחים.",
      "יש להזין מספר שלם גדול מאפס, או להשאיר ריק.",
+     "כדאי לבדוק את כתובת המייל.",
      "הקוד הזה כבר קיים."
+    ]
+   },
+   {
+    "part": "Client discounts and coupons",
+    "gate": "release:booking_more",
+    "en": [
+     "Only for this email",
+     "Leave empty for anyone.",
+     "Expiry date and note (optional)"
+    ],
+    "he": [
+     "רק לכתובת המייל הזו",
+     "להשאיר ריק אם הקוד לכולם.",
+     "תאריך תפוגה והערה (לא חובה)"
     ]
    }
   ]
@@ -14183,12 +14257,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send an enquiry",
      "Appointment booking is not currently available.",
      "See …",
+     "Continue",
+     "Continue to payment",
      "Your details",
      "Phone (optional)",
      "Selected: …",
      "Your time is kept for … minutes while you pay.",
      "This time will be held for you until payment is complete.",
-     "Continue to payment",
      "That service isn’t available to book. Showing available services instead.",
      "… minutes",
      "video call",
@@ -14210,12 +14285,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת פנייה",
      "הזמנת פגישות אינה זמינה כרגע.",
      "לצפייה ב…",
+     "המשך",
+     "המשך לתשלום",
      "הפרטים שלך",
      "טלפון (אופציונלי)",
      "נבחר: …",
      "השעה שמורה לכם ל-… דקות, עד התשלום.",
      "השעה תישמר עבורך עד להשלמת התשלום.",
-     "המשך לתשלום",
      "השירות הזה אינו זמין להזמנה. מציגים את השירותים הזמינים.",
      "… דקות",
      "שיחת וידאו",
@@ -14265,6 +14341,24 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שעות ב-…",
      "… פנויות",
      "אין שעות פנויות בתאריך זה."
+    ]
+   },
+   {
+    "part": "No times left",
+    "shared": true,
+    "en": [
+     "Booking is closed for now",
+     "The last bookable day was ….",
+     "All the times until … are taken.",
+     "Send us a message and we'll tell you when new dates open.",
+     "Send a message"
+    ],
+    "he": [
+     "ההזמנות סגורות כרגע",
+     "היום האחרון להזמנה היה ….",
+     "כל השעות עד …, תפוסות.",
+     "שלחו לנו הודעה ונעדכן כשייפתחו תאריכים חדשים.",
+     "שליחת הודעה"
     ]
    },
    {
@@ -15566,6 +15660,24 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך הלידה שלך",
      "נא לבחור תאריך לידה שכבר עבר.",
      "המשך לטופס"
+    ]
+   },
+   {
+    "part": "No times left",
+    "shared": true,
+    "en": [
+     "Booking is closed for now",
+     "The last bookable day was ….",
+     "All the times until … are taken.",
+     "Send us a message and we'll tell you when new dates open.",
+     "Send a message"
+    ],
+    "he": [
+     "ההזמנות סגורות כרגע",
+     "היום האחרון להזמנה היה ….",
+     "כל השעות עד …, תפוסות.",
+     "שלחו לנו הודעה ונעדכן כשייפתחו תאריכים חדשים.",
+     "שליחת הודעה"
     ]
    },
    {
@@ -17517,6 +17629,24 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין זמנים פנויים בחודשיים הקרובים.",
      "בחרו שעה ב…"
     ]
+   },
+   {
+    "part": "No times left",
+    "shared": true,
+    "en": [
+     "Booking is closed for now",
+     "The last bookable day was ….",
+     "All the times until … are taken.",
+     "Send us a message and we'll tell you when new dates open.",
+     "Send a message"
+    ],
+    "he": [
+     "ההזמנות סגורות כרגע",
+     "היום האחרון להזמנה היה ….",
+     "כל השעות עד …, תפוסות.",
+     "שלחו לנו הודעה ונעדכן כשייפתחו תאריכים חדשים.",
+     "שליחת הודעה"
+    ]
    }
   ]
  },
@@ -17678,6 +17808,24 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היום הפנוי הראשון: …",
      "אין זמנים פנויים בחודשיים הקרובים.",
      "בחרו שעה ב…"
+    ]
+   },
+   {
+    "part": "No times left",
+    "shared": true,
+    "en": [
+     "Booking is closed for now",
+     "The last bookable day was ….",
+     "All the times until … are taken.",
+     "Send us a message and we'll tell you when new dates open.",
+     "Send a message"
+    ],
+    "he": [
+     "ההזמנות סגורות כרגע",
+     "היום האחרון להזמנה היה ….",
+     "כל השעות עד …, תפוסות.",
+     "שלחו לנו הודעה ונעדכן כשייפתחו תאריכים חדשים.",
+     "שליחת הודעה"
     ]
    }
   ]
