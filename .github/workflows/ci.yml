@@ -305,8 +305,7 @@ jobs:
     needs: checks
     if: needs.checks.outputs.db == 'true'
     runs-on: ubuntu-latest
-    # About 10 minutes for 57 suites; a slow machine needed more than 15 and was cut off at the end.
-    timeout-minutes: 30
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17
@@ -326,7 +325,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: SQL suites (each replays the full migration chain into a scratch DB)
+      - name: SQL suites (each in its own copy of a database with the full migration chain)
         run: |
           set -e
           for t in supabase/tests/*/run.sh; do
