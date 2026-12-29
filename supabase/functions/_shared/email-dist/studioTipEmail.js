@@ -21,7 +21,7 @@ function tipLinks(base) {
         lead_forms: `${base}/admin/leads/get`,
         import: `${base}/admin/import`,
         import_guide: `${base}/admin/help#help-import`,
-        setup_guide: `${base}/admin`,
+        setup_guide: `${base}/admin?guide=open`,
         online_payments: `${base}${setupRowPath('payments')}`,
         card_guide: `${base}/admin/help#help-card_payments`,
     };

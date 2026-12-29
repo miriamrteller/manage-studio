@@ -130,14 +130,14 @@ Deno.test("a new email makes a new lead", async () => {
 
 const phoneOnly = { ...blankFields, email: null, phone: "050-0000000" };
 
-Deno.test("a phone number with no email updates the lead that has that number", async () => {
+Deno.test("a phone number with no email updates the lead with that number and name", async () => {
   const service = fakeService(null, { ...existing, email: "dana@family.test" });
   const result = await writeInboundLead(service, tenant, phoneOnly, opts);
   assertEquals([result.outcome, result.leadId], ["updated", "lead-1"]);
   assertEquals(service.calls.find((c) => c.op === "find_lead_by_phone")?.args[0], {
     p_tenant_id: "t1",
     p_phone: "050-0000000",
-    p_without_email: false,
+    p_name: blankFields.name,
   });
   const update = service.calls.find((c) => c.op === "update")?.args[0] as Record<string, unknown>;
   assert(!("email" in update), "their email stays as it was");
@@ -151,12 +151,18 @@ Deno.test("a phone number nobody has makes a new lead", async () => {
   assertEquals([row.email, row.phone], [null, "050-0000000"]);
 });
 
-Deno.test("an email given later is added to the lead that left only a phone number", async () => {
+Deno.test("a new email is always a new lead, never added to one found by its phone number", async () => {
+  // Someone who types another person's number must not get the emails about that person's lead.
   const service = fakeService(null, { ...existing, email: null });
   const result = await writeInboundLead(service, tenant, { ...blankFields, phone: "0500000000" }, opts);
-  assertEquals([result.outcome, result.changed], ["updated", true]);
-  assertEquals((service.calls.find((c) => c.op === "find_lead_by_phone")?.args[0] as { p_without_email: boolean }).p_without_email, true);
-  assertEquals((service.calls.find((c) => c.op === "update")?.args[0] as { email: string }).email, "dana@family.test");
+  assertEquals(result.outcome, "created");
+  assert(!service.calls.some((c) => c.op === "find_lead_by_phone" || c.op === "update"));
+});
+
+Deno.test("a repeat enquiry with a number that can't be called keeps the good one", () => {
+  const good = { ...existing, phone: "050-0000000" };
+  assert(!("phone" in repeatEnquiryUpdate(good, { ...blankFields, phone: "abc" }, { ...opts, form: null })));
+  assertEquals(repeatEnquiryUpdate(good, { ...blankFields, phone: "052-0000000" }, { ...opts, form: null }).phone, "052-0000000");
 });
 
 Deno.test("the alert says how to answer: reply by email, or WhatsApp when there is only a number", () => {

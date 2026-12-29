@@ -237,9 +237,11 @@ export const baseRpcs: Record<string, RpcHandler> = {
     rows(ctx, 'tenants')[0].setup_first = parseSetupFirst(args.p_first);
     return null;
   },
-  set_setup_skipped: (args, ctx) => {
+  set_setup_step_skipped: (args, ctx) => {
     requireAdmin(ctx);
-    rows(ctx, 'tenants')[0].setup_skipped = Array.isArray(args.p_skipped) ? args.p_skipped : [];
+    const tenant = rows(ctx, 'tenants')[0];
+    const others = (Array.isArray(tenant.setup_skipped) ? tenant.setup_skipped : []).filter((id) => id !== args.p_step);
+    tenant.setup_skipped = args.p_skipped === true ? [...others, args.p_step] : others;
     return null;
   },
 

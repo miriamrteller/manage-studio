@@ -36,11 +36,11 @@ describe('demo studio setup handlers', () => {
   it('the setup guide\'s answer and skipped steps are kept, and only a studio admin sets them', async () => {
     const { c, tables } = client();
     expect((await c.rpc('set_setup_first', { p_tenant_id: TENANT_ID, p_first: 'leads' })).error).toBeNull();
-    expect((await c.rpc('set_setup_skipped', { p_tenant_id: TENANT_ID, p_skipped: ['branding'] })).error).toBeNull();
+    expect((await c.rpc('set_setup_step_skipped', { p_tenant_id: TENANT_ID, p_step: 'branding', p_skipped: true })).error).toBeNull();
     expect((await c.rpc('set_studio_tips', { p_tenant_id: TENANT_ID, p_on: false })).error).toBeNull();
     expect(tables.tenants[0]).toMatchObject({ setup_first: 'leads', setup_skipped: ['branding'], studio_tips: false });
     const anon = client(false).c;
-    for (const [name, args] of [['set_setup_first', { p_first: 'leads' }], ['set_setup_skipped', { p_skipped: [] }], ['set_studio_tips', { p_on: false }]] as const) {
+    for (const [name, args] of [['set_setup_first', { p_first: 'leads' }], ['set_setup_step_skipped', { p_step: 'branding', p_skipped: true }], ['set_studio_tips', { p_on: false }]] as const) {
       expect((await anon.rpc(name, { p_tenant_id: TENANT_ID, ...args })).error, name).not.toBeNull();
     }
   });

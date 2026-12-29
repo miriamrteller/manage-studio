@@ -93,6 +93,7 @@ describe('HelpPage', () => {
     try {
       render(<MemoryRouter initialEntries={['/admin/help#help-card_payments']}><HelpPage /></MemoryRouter>);
       expect(scrolled).toEqual(['help-card_payments']);
+      expect(document.activeElement?.id).toBe('help-card_payments-title');
     } finally {
       Element.prototype.scrollIntoView = before;
     }

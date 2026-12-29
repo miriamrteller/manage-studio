@@ -26,7 +26,7 @@ const PIPELINE = [
 /** Notes nobody imports. docs/legal is bundled into the web app, so it is code. */
 function isDocs(f) {
   if (f.startsWith('docs/legal/')) return false;
-  if (f.startsWith('docs/')) return true;
+  if (f.startsWith('docs/') || f.startsWith('.claude/rules/') || f.startsWith('.cursor/rules/')) return true;
   return /^[^/]+\.md$/.test(f); // README.md, CLAUDE.md at the repo root
 }
 

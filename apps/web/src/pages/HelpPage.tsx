@@ -24,7 +24,10 @@ export default function HelpPage() {
   // A link to one guide (an email, Ask OpalSwift) opens before the guides are on the page, so the
   // browser can't go to it by itself.
   useEffect(() => {
-    if (hasTopics && hash.startsWith('#help-')) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+    if (!hasTopics || !hash.startsWith('#help-')) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+    // So the keyboard and a screen reader go on from there too.
+    document.getElementById(`${hash.slice(1)}-title`)?.focus({ preventScroll: true });
   }, [hash, hasTopics]);
   const lines = (id: string, part: 'steps' | 'notes'): string[] => {
     const value = t(`help.topics.${id}.${part}`, { returnObjects: true, defaultValue: '' }) as unknown;
@@ -66,7 +69,7 @@ export default function HelpPage() {
 
       {topics.map((topic) => (
         <section key={topic.id} id={`help-${topic.id}`} aria-labelledby={`help-${topic.id}-title`} className="space-y-2 scroll-mt-4">
-          <h2 id={`help-${topic.id}-title`} className="text-xl font-semibold">
+          <h2 id={`help-${topic.id}-title`} tabIndex={-1} className="text-xl font-semibold">
             {t(`help.topics.${topic.id}.title`)}
           </h2>
           <p>{t(`help.topics.${topic.id}.summary`)}</p>

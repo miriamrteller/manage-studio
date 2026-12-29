@@ -32,7 +32,7 @@ import UnsubscribePage from '@/pages/UnsubscribePage';
 
 const STUDIO = {
   tenant_id: 't-1', name: 'Lens', subdomain: 'lens', custom_domain: null, joined_at: '2026-10-01T10:00:00Z',
-  admin_email: 'dana@lens.test', admin_name: 'Dana', language: 'en', tips_on: true, is_open: true, shared_lead: true, sent: {},
+  admin_email: 'dana@lens.test', admin_name: 'Dana', language: 'en', tips_on: true, is_open: true, shared_lead: true, sent: {}, not_delivered: {},
   setup: {
     skin: 'photographer', payment_flow: 'project', teaches_classes: false, client_booking: false, first: null, skipped: [], has_logo: false, clients: 0, money_imports: 0,
     levels: 0, seasons: 0, offerings: 0, enrolments: 0, leads: 0, quotes: 0, legal_published: false, online_payments: false, pay_words: false, payments_connected: false, plan_first_paid_at: null,
@@ -52,10 +52,13 @@ beforeEach(async () => {
   localStorage.clear();
   await i18n.changeLanguage('en');
   h.tips = true;
-  h.rpc.mockReset().mockImplementation(async (name: string) =>
-    name === 'platform_studio_emails'
-      ? { data: { settings: [], studios: [STUDIO, { ...STUDIO, tenant_id: 't-2', name: 'Two', admin_email: 'noa@two.test', language: 'he', tips_on: false }] }, error: null }
-      : { data: null, error: null });
+  let settings: unknown[] = [];
+  h.rpc.mockReset().mockImplementation(async (name: string, args?: Record<string, unknown>) => {
+    if (name === 'save_platform_studio_email') settings = [{ tip: args?.p_tip, enabled: args?.p_enabled, send_days: args?.p_days, send_hour: args?.p_hour }];
+    return name === 'platform_studio_emails'
+      ? { data: { settings, studios: [STUDIO, { ...STUDIO, tenant_id: 't-2', name: 'Two', admin_email: 'noa@two.test', language: 'he', tips_on: false }] }, error: null }
+      : { data: null, error: null };
+  });
   h.invoke.mockReset().mockResolvedValue({ data: { ok: true, to: 'owner@opalswift.test' }, error: null });
 });
 afterEach(() => {
@@ -97,6 +100,25 @@ describe('Emails to studios', () => {
     fireEvent.blur(days);
     expect(await screen.findByRole('alert')).toHaveTextContent('Use a whole number of days, up to 60.');
     expect(h.rpc).not.toHaveBeenCalledWith('save_platform_studio_email', expect.anything());
+  });
+
+  it('switching off while another change is being saved stays off', async () => {
+    show(<StudioEmails />);
+    fireEvent.click(await screen.findByRole('switch', { name: 'Lead forms: on or off' }));
+    const days = screen.getByRole('textbox', { name: 'Lead forms: days after joining' });
+    fireEvent.change(days, { target: { value: '5' } });
+    fireEvent.blur(days);
+    const saves = () => h.rpc.mock.calls.filter(([name]) => name === 'save_platform_studio_email').map(([, args]) => args);
+    await waitFor(() => expect(saves()).toHaveLength(2));
+    expect(saves()[1]).toEqual({ p_tip: 'lead_forms', p_enabled: false, p_days: 5, p_hour: 9 });
+  });
+
+  it('a page that did not load says so and can be tried again', async () => {
+    h.rpc.mockResolvedValueOnce({ data: null, error: { message: 'down' } });
+    show(<StudioEmails />);
+    expect(await screen.findByRole('alert')).toHaveTextContent("This page couldn't be loaded.");
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('dana@lens.test')).toBeInTheDocument();
   });
 
   it('switches the email off', async () => {

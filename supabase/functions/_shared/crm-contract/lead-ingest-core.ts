@@ -10,9 +10,9 @@
  *        updated, never repeated: newer details fill in or replace older
  *        ones, and a field the new enquiry leaves blank keeps what was there.
  *        A lost lead that writes again is back to "new"; any other stage stays.
- *   3. a phone number with no email, or an email first given now: the lead with that phone
- *        number (find_lead_by_phone) is updated the same way, so a person who only leaves
- *        a phone number is never repeated either
+ *   3. a phone number and no email: the lead with that number and name (find_lead_by_phone)
+ *        is updated the same way. Never with another name (families share a number), and never
+ *        when a new email is given (see findExistingLead)
  *   4. otherwise → new lead (marketing_consent false — consent is opt-in)
  */
 
@@ -21,6 +21,7 @@ import { sendHtmlEmail } from "../email-client.ts";
 import { resolveTenantSender } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
 import { localeFor, whatsAppNumber } from "../email-dist/format.js";
+import { isPhoneNumber } from "../email-dist/signerDetails.js";
 import type { LeadChannel } from "../email-dist/leadChannels.js";
 import type { Language } from "../email-dist/i18n/languages.js";
 
@@ -131,15 +132,14 @@ function filled(value: unknown): value is string {
  * consent stay as first recorded.
  */
 export function repeatEnquiryUpdate(
-  existing: Pick<ExistingLead, "stage" | "answers"> & { email?: unknown },
+  existing: Pick<ExistingLead, "stage" | "answers"> & { phone?: unknown },
   fields: LeadFields,
   opts: Pick<LeadWriteOptions, "receivedAt" | "form" | "language">,
 ): Record<string, unknown> {
   const update: Record<string, unknown> = { last_contacted_at: opts.receivedAt };
   if (filled(fields.name)) update.name = fields.name.trim();
-  if (filled(fields.phone)) update.phone = fields.phone;
-  // Matched by phone: the email they left this time is new (an email match has it already).
-  if (filled(fields.email) && "email" in existing && !filled(existing.email)) update.email = fields.email;
+  // A good number is never replaced by one that can't be called.
+  if (filled(fields.phone) && (isPhoneNumber(fields.phone) || !filled(existing.phone))) update.phone = fields.phone;
   if (filled(fields.interest)) update.interest = fields.interest;
   if (filled(fields.lastCommunicationNote)) update.last_communication_note = fields.lastCommunicationNote;
   if (opts.language) update.language = opts.language;
@@ -171,11 +171,15 @@ export function bringsSomethingNew(existing: ExistingLead, update: Record<string
   return false;
 }
 
-/** The lead this person already has: the same email, else the same phone number. */
+/**
+ * The lead this person already has: the same email or, when they left none, the same name and phone
+ * number. An enquiry with a new email is always a new lead: anyone can type someone else's number,
+ * and the emails about a lead (a trial's signing page shows the child's details) go to its address.
+ */
 async function findExistingLead(
   service: ServiceClient,
   tenantId: string,
-  fields: Pick<LeadFields, "email" | "phone">,
+  fields: Pick<LeadFields, "name" | "email" | "phone">,
 ): Promise<ExistingLead | null> {
   if (filled(fields.email)) {
     const { data } = await service
@@ -187,15 +191,13 @@ async function findExistingLead(
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    if (data) return data as ExistingLead;
+    return (data as ExistingLead | null) ?? null;
   }
-  if (!filled(fields.phone)) return null;
-  // With an email too, only a lead that has none: the same number with another email can be
-  // someone else in the family.
+  if (!filled(fields.phone) || !filled(fields.name)) return null;
   const { data: leadId, error } = await service.rpc("find_lead_by_phone", {
     p_tenant_id: tenantId,
     p_phone: fields.phone,
-    p_without_email: filled(fields.email),
+    p_name: fields.name,
   });
   if (error) console.error("lead-ingest-core: phone lookup failed", error.message);
   if (typeof leadId !== "string") return null;

@@ -48,6 +48,8 @@ export interface StudioEmailFacts {
     shared_lead: boolean;
     /** The emails it already got, and when. */
     sent: Record<string, string>;
+    /** Of those, the ones that may not have arrived, and how each ended. */
+    not_delivered: Record<string, string>;
     /** What the setup guide ticks itself from, and what the studio chose in it. */
     setup: StudioSetupRow;
 }
@@ -83,6 +85,8 @@ export declare function setupStepsLeft(setup: StudioSetupRow): Array<{
 }>;
 /**
  * sent         it got the email (day: when)
+ * bounced      the address takes no email
+ * unsure       no answer came from the email service, so it may not have arrived
  * off          the owner switched this email off
  * studio_off   the studio switched tips off
  * no_admin     nobody to send it to
@@ -96,7 +100,7 @@ export declare function setupStepsLeft(setup: StudioSetupRow): Array<{
 export type StudioEmailState = {
     state: 'off' | 'studio_off' | 'no_admin' | 'not_open' | 'already_done' | 'late' | 'not_paying';
 } | {
-    state: 'sent' | 'waiting' | 'due';
+    state: 'sent' | 'bounced' | 'unsure' | 'waiting' | 'due';
     day: string;
 };
 /** Pure: the next day an email may go, from this one on (never Shabbat or a holiday). */

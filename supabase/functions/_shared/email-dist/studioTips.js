@@ -96,13 +96,20 @@ export function nextStudioEmailDay(day) {
         next = addStudioDays(next, 1);
     return next;
 }
-/** The day an email is for. Card payments has two reasons to go, or none yet. */
+/**
+ * The days an email could go, the first that isn't long past wins: the day its answer gives and the
+ * usual day (an answer can come later than its own day). Card payments: the answer's day and the
+ * day after the first plan payment, or none yet.
+ */
 function daysItCouldGo(tip, setting, studio, openAlready) {
     const joined = studioDate(new Date(studio.joined_at));
     const answer = parseSetupFirst(studio.setup.first);
     const sooner = answer && DAYS_BY_ANSWER[answer]?.[tip];
-    if (tip !== 'card_payments')
-        return [openAlready ? OPEN_STUDIOS_DAYS[tip] : addStudioDays(joined, sooner ?? setting.days)];
+    if (tip !== 'card_payments') {
+        if (openAlready)
+            return [OPEN_STUDIOS_DAYS[tip]];
+        return [...(sooner ? [addStudioDays(joined, sooner)] : []), addStudioDays(joined, setting.days)];
+    }
     const paidAt = studio.setup.plan_first_paid_at;
     return [
         ...(sooner ? [addStudioDays(joined, sooner)] : []),
@@ -112,8 +119,10 @@ function daysItCouldGo(tip, setting, studio, openAlready) {
 /** Pure: where one studio stands with one email at this moment. */
 export function studioEmailState(tip, setting, studio, now) {
     const sentAt = studio.sent[tip];
-    if (sentAt)
-        return { state: 'sent', day: studioDate(new Date(sentAt)) };
+    if (sentAt) {
+        const ended = studio.not_delivered[tip];
+        return { state: !ended ? 'sent' : ended === 'bounced' ? 'bounced' : 'unsure', day: studioDate(new Date(sentAt)) };
+    }
     if (!setting.enabled)
         return { state: 'off' };
     if (!studio.tips_on)

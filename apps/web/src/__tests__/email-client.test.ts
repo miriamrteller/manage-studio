@@ -8,7 +8,7 @@
  * format we actually send.
  */
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
-import { sendHtmlEmail } from '../../../../supabase/functions/_shared/email-client.ts';
+import { EmailBouncedError, EmailResultUnknownError, sendHtmlEmail } from '../../../../supabase/functions/_shared/email-client.ts';
 
 const ACCOUNT = 'acct-123';
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -249,5 +249,23 @@ describe('EMAIL_TRANSPORT explicit switch (both pipes stay wired)', () => {
 
     await expect(sendHtmlEmail(base)).rejects.toThrow(/EMAIL_TRANSPORT=cloudflare but/);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('when the provider does not take the email', () => {
+  it('no answer: the result is unknown, never "not sent"', async () => {
+    fetchMock.mockRejectedValueOnce(new DOMException('timed out', 'TimeoutError'));
+    await expect(sendHtmlEmail(base)).rejects.toBeInstanceOf(EmailResultUnknownError);
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('an error on the provider\'s side says nothing about whether it went', async () => {
+    fetchMock.mockImplementationOnce(() => Promise.resolve({ ok: false, status: 502, json: () => Promise.resolve(null) } as unknown as Response));
+    await expect(sendHtmlEmail(base)).rejects.toBeInstanceOf(EmailResultUnknownError);
+  });
+
+  it('a bounce is told apart from an email that can be tried again', async () => {
+    fetchMock.mockImplementationOnce(() => ok({ delivered: [], queued: [], permanent_bounces: ['a@b.test'] }));
+    await expect(sendHtmlEmail(base)).rejects.toBeInstanceOf(EmailBouncedError);
   });
 });

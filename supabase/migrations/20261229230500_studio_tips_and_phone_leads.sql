@@ -1,7 +1,7 @@
 -- =============================================================================
 -- 1. Enquiries with a phone number and no email (owner, 29 Dec 2026).
 -- The enquiry form takes a phone number or an email. A repeat enquiry used to be matched by email
--- only; find_lead_by_phone lets crm-lead-capture update the same lead when only the phone matches.
+-- only; find_lead_by_phone finds the same person again when they leave no email.
 --
 -- 2. Short how-to emails from OpalSwift to its studios (owner, 29 Dec 2026).
 -- platform_studio_emails       What the owner changed in Platform > Emails to studios. An email with
@@ -12,14 +12,15 @@
 --
 -- No studio's data changes here.
 -- =============================================================================
+SET lock_timeout = '10s';
 
 -- ── 1. A lead by phone number ────────────────────────────────────────────────
 CREATE INDEX IF NOT EXISTS leads_tenant_phone_key ON public.leads (tenant_id, lead_phone_key(phone))
   WHERE phone IS NOT NULL;
 
 -- The newest lead with this phone number (lead_phone_key: the last 9 digits, so 050…, 972… and
--- +972… are the same). p_without_email: only a lead that has no email.
-CREATE OR REPLACE FUNCTION public.find_lead_by_phone(p_tenant_id UUID, p_phone TEXT, p_without_email BOOLEAN DEFAULT false)
+-- +972… are the same) and this name. The name too, because families share a number.
+CREATE OR REPLACE FUNCTION public.find_lead_by_phone(p_tenant_id UUID, p_phone TEXT, p_name TEXT)
 RETURNS UUID
 LANGUAGE sql
 STABLE
@@ -30,12 +31,12 @@ AS $$
    WHERE l.tenant_id = p_tenant_id
      AND l.phone IS NOT NULL
      AND lead_phone_key(l.phone) = lead_phone_key(p_phone)
-     AND (NOT p_without_email OR nullif(btrim(l.email), '') IS NULL)
+     AND lower(regexp_replace(btrim(l.name), '\s+', ' ', 'g')) = lower(regexp_replace(btrim(p_name), '\s+', ' ', 'g'))
    ORDER BY l.created_at DESC
    LIMIT 1;
 $$;
-REVOKE ALL ON FUNCTION public.find_lead_by_phone(UUID, TEXT, BOOLEAN) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.find_lead_by_phone(UUID, TEXT, BOOLEAN) TO service_role;
+REVOKE ALL ON FUNCTION public.find_lead_by_phone(UUID, TEXT, TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.find_lead_by_phone(UUID, TEXT, TEXT) TO service_role;
 
 -- ── 2. Emails to studios ─────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS public.platform_studio_emails (
@@ -52,6 +53,8 @@ CREATE TABLE IF NOT EXISTS public.platform_studio_email_sends (
   tenant_id UUID NOT NULL REFERENCES public.tenants(id) ON DELETE CASCADE,
   tip       TEXT NOT NULL,
   sent_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- 'sending' is written before the email goes; one that stays there may or may not have gone.
+  outcome   TEXT NOT NULL DEFAULT 'sending' CHECK (outcome IN ('sending', 'sent', 'bounced', 'unknown')),
   PRIMARY KEY (tenant_id, tip)
 );
 COMMENT ON TABLE public.platform_studio_email_sends IS
@@ -104,7 +107,7 @@ CREATE OR REPLACE FUNCTION private.studio_email_rows()
 RETURNS TABLE (
   tenant_id UUID, name TEXT, subdomain TEXT, custom_domain TEXT, joined_at TIMESTAMPTZ,
   admin_email TEXT, admin_name TEXT, language TEXT, tips_on BOOLEAN, is_open BOOLEAN,
-  shared_lead BOOLEAN, sent JSONB
+  shared_lead BOOLEAN, sent JSONB, not_delivered JSONB
 )
 LANGUAGE sql
 STABLE
@@ -125,7 +128,8 @@ AS $$
               AND l.language IS NOT NULL
               AND l.channel IN ('email', 'whatsapp', 'linkedin', 'instagram', 'facebook', 'google', 'sms', 'flyer')
          ),
-         coalesce((SELECT jsonb_object_agg(e.tip, e.sent_at) FROM platform_studio_email_sends e WHERE e.tenant_id = t.id), '{}'::jsonb)
+         coalesce((SELECT jsonb_object_agg(e.tip, e.sent_at) FROM platform_studio_email_sends e WHERE e.tenant_id = t.id), '{}'::jsonb),
+         coalesce((SELECT jsonb_object_agg(e.tip, e.outcome) FROM platform_studio_email_sends e WHERE e.tenant_id = t.id AND e.outcome <> 'sent'), '{}'::jsonb)
     FROM tenants t
     CROSS JOIN LATERAL (SELECT private.studio_plan_ended_on(t.id) AS last_day) p
     LEFT JOIN LATERAL (
@@ -150,7 +154,7 @@ CREATE OR REPLACE FUNCTION public.studio_email_facts()
 RETURNS TABLE (
   tenant_id UUID, name TEXT, subdomain TEXT, custom_domain TEXT, joined_at TIMESTAMPTZ,
   admin_email TEXT, admin_name TEXT, language TEXT, tips_on BOOLEAN, is_open BOOLEAN,
-  shared_lead BOOLEAN, sent JSONB
+  shared_lead BOOLEAN, sent JSONB, not_delivered JSONB
 )
 LANGUAGE sql
 STABLE

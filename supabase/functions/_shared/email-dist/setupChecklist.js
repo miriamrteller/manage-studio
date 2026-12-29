@@ -97,6 +97,10 @@ const FIRST_ROWS = {
     signups: ['levels', 'season', 'classes'],
     bookings: ['offerings'],
 };
+/** The steps an answer is about. */
+export function setupFirstSteps(first) {
+    return first === 'not_now' ? [] : FIRST_ROWS[first];
+}
 /** The rows an answer is about in this studio (connecting payments only with online payment). */
 function rowsOfFirst(first, facts) {
     return FIRST_ROWS[first].filter((id) => id !== 'connect_payments' || facts.onlinePayments);

@@ -1,6 +1,6 @@
 # Feature plans
 
-Agent-optimized implementation plans. Create before coding (see `.instructions.md` workflow).
+Agent-optimized implementation plans. Create before coding (see `CLAUDE.md` workflow).
 
 **Live status:** [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md)  
 **Archived (shipped / superseded):** [archive/](archive/) — finished plans move there; only one current copy of each plan is kept.

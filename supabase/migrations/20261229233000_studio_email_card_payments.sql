@@ -1,6 +1,8 @@
 -- Emails to studios: "Card payments" goes the day after a studio's first payment for its plan
 -- (packages/shared/src/studioTips.ts), so the facts gain the day that payment went through.
--- Everything else in the function is as it was (20261229221500).
+-- Everything else in the function is as it was (20261229231000).
+SET lock_timeout = '10s';
+
 CREATE OR REPLACE FUNCTION private.studio_setup_facts(p_tenant_id UUID)
 RETURNS JSONB
 LANGUAGE sql

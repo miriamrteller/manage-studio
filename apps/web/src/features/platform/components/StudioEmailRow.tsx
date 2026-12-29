@@ -24,9 +24,16 @@ export function StudioEmailRow({ tip, setting }: { tip: StudioTip; setting: Stud
   const qc = useQueryClient();
   const [preview, setPreview] = useState(false);
   const save = useMutation({
-    mutationFn: (next: StudioEmailSetting) => saveStudioEmail(tip, next),
-    // What was saved shows at once, so the next change starts from it.
-    onSuccess: (_, next) => {
+    // One change at a time, each on top of the last one saved: the days field saves itself a moment
+    // after typing, and must not bring back an email just switched off.
+    scope: { id: `studio-email-${tip}` },
+    mutationFn: async (change: Partial<StudioEmailSetting>) => {
+      const saved = qc.getQueryData<StudioEmailsData>(queryKeys.platformStudioEmails())?.settings[tip] ?? setting;
+      const next = { ...saved, ...change };
+      await saveStudioEmail(tip, next);
+      return next;
+    },
+    onSuccess: (next) => {
       qc.setQueryData<StudioEmailsData>(queryKeys.platformStudioEmails(), (old) => old && { ...old, settings: { ...old.settings, [tip]: next } });
       return qc.invalidateQueries({ queryKey: queryKeys.platformStudioEmails() });
     },
@@ -37,11 +44,11 @@ export function StudioEmailRow({ tip, setting }: { tip: StudioTip; setting: Stud
     isComplete: isDays,
     onSave: async (value) => {
       if (!isDays(value)) return { ok: false, reason: 'days' };
-      await save.mutateAsync({ ...setting, days: Number(value) });
+      await save.mutateAsync({ days: Number(value) });
       return { ok: true };
     },
   });
-  const shown = save.isPending ? save.variables : setting;
+  const shown = save.isPending ? { ...setting, ...save.variables } : setting;
   const name = t(`platform_emails.tip.${tip}`);
   // Card payments counts from the studio's first plan payment, the others from the day it joined.
   const paying = tip === 'card_payments' ? '_paying' : '';
@@ -71,7 +78,7 @@ export function StudioEmailRow({ tip, setting }: { tip: StudioTip; setting: Stud
             aria-label={t('platform_emails.hour_label', { email: name })}
             value={shown.hour}
             disabled={save.isPending}
-            onChange={(e) => save.mutate({ ...setting, hour: Number(e.target.value) })}
+            onChange={(e) => save.mutate({ hour: Number(e.target.value) })}
           >
             {HOURS.map((h) => (
               <option key={h} value={h}>{formatTime(`${String(h).padStart(2, '0')}:00`, i18n.language)}</option>
@@ -96,7 +103,7 @@ export function StudioEmailRow({ tip, setting }: { tip: StudioTip; setting: Stud
           checked={shown.enabled}
           disabled={save.isPending}
           aria-label={t('platform_emails.on_label', { email: name })}
-          onCheckedChange={(enabled) => save.mutate({ ...setting, enabled })}
+          onCheckedChange={(enabled) => save.mutate({ enabled })}
         />
       </td>
     </tr>
