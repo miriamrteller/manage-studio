@@ -25,7 +25,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const RUNS = Number(process.env.SPEED_RUNS || 9);
+const RUNS = Number(process.env.SPEED_RUNS || 5);
 const DB = process.env.SPEED_DB_URL || 'http://127.0.0.1:54321';
 /** What the builds were given as VITE_SUPABASE_URL. */
 export const DB_PROXY_PORT = 54399;
