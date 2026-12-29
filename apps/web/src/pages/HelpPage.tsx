@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useReportProblem } from '@/components/ReportProblem';
@@ -18,6 +19,13 @@ export default function HelpPage() {
   // With Ask OpalSwift on, the question goes to it; otherwise to Send feedback (Help).
   const { canAsk, openAssistant } = useAssistant();
   const topics = helpTopicsFor(tenant?.vertical);
+  const { hash } = useLocation();
+  const hasTopics = topics.length > 0;
+  // A link to one guide (an email, Ask OpalSwift) opens before the guides are on the page, so the
+  // browser can't go to it by itself.
+  useEffect(() => {
+    if (hasTopics && hash.startsWith('#help-')) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [hash, hasTopics]);
   const lines = (id: string, part: 'steps' | 'notes'): string[] => {
     const value = t(`help.topics.${id}.${part}`, { returnObjects: true, defaultValue: '' }) as unknown;
     return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];

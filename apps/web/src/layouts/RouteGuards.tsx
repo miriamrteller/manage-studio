@@ -54,9 +54,13 @@ function LoadingState() {
   );
 }
 
-/** Path + search so OAuth callbacks (and similar) survive a login redirect. */
-function returnToFromLocation(location: ReturnType<typeof useLocation>): string {
-  return `${location.pathname}${location.search}`;
+/**
+ * Path + search so OAuth callbacks (and similar) survive a login redirect, and a place on the page
+ * (/admin/help#help-import). Any other hash can hold sign-in details, so it is left out.
+ */
+export function returnToFromLocation(location: Pick<ReturnType<typeof useLocation>, 'pathname' | 'search' | 'hash'>): string {
+  const place = /^#[\w-]{1,60}$/.test(location.hash) ? location.hash : '';
+  return `${location.pathname}${location.search}${place}`;
 }
 
 /**
