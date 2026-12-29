@@ -16,6 +16,7 @@ import {
 } from './fakeSupabase';
 import { contractSignHref, demoContractSignPath, demoDepositRequest, formatIls } from './functions';
 import { showInvoice } from './invoice';
+import { sendBlast } from './notificationBlast';
 import { sendToOutbox } from './outbox';
 import { insertJob, resolveClient } from './rpcs';
 import { canRead } from './rls';
@@ -724,6 +725,7 @@ export const extraFunctions: Record<string, FunctionHandler> = {
   },
 
   'send-notification': (body, ctx) => {
+    if (body.mode === 'admin_blast') return sendBlast(ctx, body);
     const vars = (body.variables ?? {}) as Row;
     if (body.templateName === 'quote_sent' && !emailEnabled(ctx, 'quote_sent')) return { success: true, skipped: true };
     const quoteUrl = vars.quoteUrl as string | undefined;
