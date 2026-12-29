@@ -117,3 +117,20 @@ test("the window leads to the free trial's sign-up page, for the field it was op
   const words = readFileSync(fileURLToPath(new URL("../../web/src/demo/tour/words.ts", import.meta.url)), "utf8");
   assert.doesNotMatch(words, /beta|בטא/i);
 });
+
+// Bug, 29 Dec 2026: an example studio opened as a release went out stayed blank. One of its files
+// hadn't arrived, the site answered with the home page instead, and the browser kept that. The
+// browser test is apps/web/e2e/example-studios (marketing-ci, job example-studios).
+test("a missing example studio file has a 404 page of its own, in both languages", () => {
+  const page = readFileSync(join(PUBLIC, "try", "404.html"), "utf8");
+  assert.match(page, /lang="he"/);
+  assert.match(page, /lang="en"/);
+  assert.doesNotMatch(page, /<script/, "nothing to run: scripts written in a page are blocked under /try/");
+});
+
+test("'Opening the example studio…' stays until the example says it has started", () => {
+  const hides = [...source.matchAll(/\.try-loading'\)\.hidden = true/g)];
+  assert.equal(hides.length, 1);
+  const progress = source.slice(source.indexOf("function onProgress("), source.indexOf("function load("));
+  assert.ok(progress.includes(hides[0][0]), "hidden in onProgress, not when the frame loads: a blank page loads too");
+});

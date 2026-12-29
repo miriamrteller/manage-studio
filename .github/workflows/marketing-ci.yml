@@ -14,6 +14,12 @@ on:
       - "scripts/ci/check-marketing-links.mjs"
       - ".github/workflows/marketing-ci.yml"
       - ".github/workflows/deploy-marketing.yml"
+      # What opens the "Try it" example studios (job example-studios).
+      - "apps/web/src/demo/**"
+      - "apps/web/scripts/startupPreload.ts"
+      - "apps/web/vite.config.ts"
+      - "apps/web/playwright.example-studios.config.ts"
+      - "apps/web/e2e/example-studios/**"
   workflow_dispatch:
 
 permissions:
@@ -62,3 +68,26 @@ jobs:
           if ! compgen -G "apps/marketing/functions/api/contact.*" >/dev/null; then
             echo "::error::apps/marketing/functions/api/contact.* is missing; the signup form would break on the next deploy."; exit 1
           fi
+
+  # Every example studio, opened from the website's own window in English (computer) and Hebrew
+  # (phone), also while a release is going out. The site runs in Cloudflare's own local server.
+  example-studios:
+    runs-on: ubuntu-24.04  # Playwright 1.59 cannot install browsers on ubuntu-latest (26.04)
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - name: Build the example studios
+        working-directory: apps/marketing
+        run: node scripts/build-try.mjs
+      - name: Install Playwright's browser
+        run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: Open every example studio, also during a release
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: pnpm --filter web exec playwright test -c playwright.example-studios.config.ts
