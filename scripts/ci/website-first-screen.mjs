@@ -59,19 +59,19 @@ async function checkPage(context, path, lang, screen) {
   page.on('pageerror', (e) => problems.push(`${where}: ${e.message}`));
   await page.goto(`${base}${path}?lang=${lang}`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
-  const seen = await page.evaluate(() => {
+  const seen = await page.evaluate((width) => {
     const box = (s) => {
       const r = document.querySelector(s)?.getBoundingClientRect();
       return r && r.width > 0 ? { left: r.left, right: r.right, bottom: r.bottom, width: r.width } : null;
     };
     const button = document.querySelector('.start button');
     return {
-      wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      wide: document.documentElement.scrollWidth - width,
       dir: document.body.dir || document.documentElement.dir,
       row: box('.start-row'), input: box('.start input[type=email]'), button: box('.start button'), tick: box('.start-tick'),
       cut: button ? button.scrollWidth > button.clientWidth + 1 : false,
     };
-  });
+  }, screen.width);
   check(seen.wide <= 0, where, `the page is ${seen.wide} px wider than the screen`);
   check(seen.dir === (lang === 'he' ? 'rtl' : 'ltr'), where, `reads ${seen.dir}`);
   check(!!(seen.row && seen.input && seen.button && seen.tick), where, 'the email box is not all there');
