@@ -242,10 +242,10 @@ export async function handleStudioReceiptAction(
         if (!saved.ok) return { ok: false, reason: saved.reason, box };
       }
     }
-    // Send receipt: emailed as soon as it's made. The small link: made now, sent when the studio says.
+    // The client is emailed now only when asked. The studio's own copy goes as soon as it's made, always.
     await service
       .from("payments")
-      .update({ document_send_after_issue: emailIt, document_copy_to_studio: emailIt })
+      .update({ document_send_after_issue: emailIt, document_copy_to_studio: true })
       .eq("id", payment.id)
       .eq("tenant_id", tenantId);
     // One receipt per payment: a second press finds the first one queued and adds nothing.

@@ -7,7 +7,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { PaymentReceiptBox } from './PaymentReceiptBox';
 import { ReceiptEmailBoxes } from './ReceiptEmailBoxes';
-import { SEND_NOW, type ReceiptEmails } from './receiptEmails';
+import { sendStartsWith, type ReceiptEmails } from './receiptEmails';
 import { PaymentReceiptService, ReceiptActionError } from './paymentReceiptService';
 
 export interface MadeReceipt {
@@ -31,7 +31,7 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const [shown, setShown] = useState(PAGE);
-  const [to, setTo] = useState<ReceiptEmails>(SEND_NOW);
+  const [picked, setTo] = useState<ReceiptEmails | null>(null);
   const visible = items.slice(0, shown);
 
   // The same records the receipt boxes below read, so the button and the rows always agree.
@@ -42,6 +42,8 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
       enabled: !!tenant?.id,
     })),
   });
+  // With imported payments among them, no client is ticked until the studio ticks it.
+  const to = picked ?? sendStartsWith(loaded.map((l) => l.data));
   const canSend = visible.filter((_, i) => {
     const p = loaded[i]?.data;
     if (!p) return false;

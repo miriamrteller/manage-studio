@@ -147,7 +147,8 @@ export const RELEASES = [
     // To do on Finance > Payments (owner yes, 28 Dec 2026): Needs a receipt and Needs recording tabs,
     // Send all for receipts that are ready, and a line on Finance that opens them. Nothing studios
     // rely on changes: All payments is the page as it was, and every other box and button stays.
-    { id: 'payments_todo', liveOn: '2026-12-28' },
+    // For every studio at once (owner, 29 Dec 2026: "build for everyone").
+    { id: 'payments_todo', liveOn: '2026-12-29', gated: false },
     // Use your own AI assistant (owner yes, 28 Dec 2026): a private, read-only Finance link for
     // ChatGPT, Claude or Grok. Nothing changes until a studio makes a link (agentLink.ts).
     { id: 'ai_assistant_link', liveOn: '2026-12-28' },

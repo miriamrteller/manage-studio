@@ -1,8 +1,8 @@
 /**
  * A payment recorded by hand in the example studios, as at a real one: the date paid, the
- * receipt from the studio's invoicing service, and "Email to client" / "Email to me"
+ * receipt from the studio's invoicing service, "Email to client", and the studio's own copy
  * (supabase/functions/_shared/payments/receipt-emails.ts). Every way of recording a payment
- * comes through here, so none of them can forget the boxes. Emails go to "Sent messages".
+ * comes through here, so none of them can forget either. Emails go to "Sent messages".
  */
 import { currencyOf } from '@shared/currency';
 import { documentRouteFor } from '@shared/documentRoute';
@@ -18,7 +18,7 @@ export function paidAtOf(ctx: DemoContext, body: Row): string {
   return body.paid_on ? `${String(body.paid_on)}T12:00:00.000Z` : ctx.now();
 }
 
-/** Makes the recorded payment's receipt, where the studio has an invoicing service, and emails who is ticked. */
+/** Makes the recorded payment's receipt, where the studio has an invoicing service, and emails it. */
 export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): void {
   const tenant = rows(ctx, 'tenants').find((t) => t.id === payment.tenant_id);
   const { route } = documentRouteFor({
@@ -27,14 +27,14 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
     documentKind: 'sale',
   });
   if (route !== 'queue') return;
-  // The boxes start the same way next time.
+  // The box starts the same way next time.
   if (tenant && typeof body.email_client === 'boolean') tenant.receipt_email_client = body.email_client;
-  if (tenant && typeof body.email_studio === 'boolean') tenant.receipt_email_studio = body.email_studio;
 
   const person = rows(ctx, 'people').find((p) => p.id === payment.person_id);
   const clientEmail = person?.no_receipts_or_sign_in === true ? null : ((person?.email as string | null | undefined) ?? null);
   const toClient = body.email_client !== false && body.client_cannot_get_it !== true && clientEmail !== null;
-  const toStudio = body.email_studio !== false && !!ctx.user?.email;
+  // The studio always gets its own copy.
+  const toStudio = !!ctx.user?.email;
   const number = String(payment.external_document_number ?? 30500 + rows(ctx, 'payments').length);
   const link = { label: 'Open the receipt', href: `${DEMO_INVOICE_HOST}/${String(payment.id)}` };
   Object.assign(payment, {
@@ -42,7 +42,7 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
     issued_document_kind: 'receipt',
     invoice_url: link.href,
     document_send_after_issue: toClient,
-    document_copy_to_studio: toStudio,
+    document_copy_to_studio: true,
     document_sent_at: toClient ? ctx.now() : null,
     document_sent_via: toClient ? 'email' : null,
   });
