@@ -19,7 +19,9 @@ vi.mock('@/lib/supabase', () => ({
       h.tables.push(table);
       let id = '';
       const chain: Record<string, unknown> = {};
-      for (const m of ['select', 'contains', 'update']) chain[m] = () => chain;
+      for (const m of ['select', 'contains', 'not', 'order', 'limit']) chain[m] = () => chain;
+      // A write is recorded as such: reading the studio's Receipt settings is fine, changing them is not.
+      chain.update = () => { h.tables.push(`update:${table}`); return chain; };
       chain.eq = (col: string, v: string) => { if (col === 'id') id = v; return chain; };
       chain.maybeSingle = async () => ({ data: h.payments[id] ?? null, error: null });
       chain.then = (done: (v: unknown) => unknown) => Promise.resolve({ data: [{ email: 'owner@example.com' }], error: null }).then(done);
@@ -58,7 +60,7 @@ describe('one receipt', () => {
     fireEvent.click(screen.getByRole('button', { name: send }));
     await waitFor(() => expect(h.sent).toEqual([{ action: 'send', payment_id: 'old', to_client: true, to_studio: false }]));
     // The remembered choice for new payments (tenants.receipt_email_client) is never written.
-    expect(h.tables).not.toContain('tenants');
+    expect(h.tables).not.toContain('update:tenants');
   });
 
   it('a payment recorded here starts ticked, as before', async () => {

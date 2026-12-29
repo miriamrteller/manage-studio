@@ -254,7 +254,7 @@ describe('menu per vertical', () => {
   ];
   // Daily pages first, set-once pages last (owner, 26 Dec 2026).
   const finance = [
-    '/admin/finance', '/admin/finance/owed', '/admin/finance/payments', '/admin/finance/expenses', '/admin/finance/discounts',
+    '/admin/finance', '/admin/finance/owed', '/admin/finance/payments', '/admin/finance/expenses', '/admin/finance/discounts', '/admin/finance/receipt-settings',
     // The Import page, a tab of Clients and of Finance (owner, 27 Dec 2026): the only import tab.
     '/admin/import?kind=money',
     // Old payments beside Import sheets (owner, 29 Dec 2026), for a studio with imported payments.

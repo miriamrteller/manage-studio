@@ -82,6 +82,7 @@ export const receiptFunctions: Record<string, FunctionHandler> = {
         issued_document_kind: 'receipt',
         invoice_url: `${DEMO_INVOICE_HOST}/${String(payment.id)}`,
         document_send_after_issue: sends,
+        receipt_later: false,
         ...(body.comment ? { document_comment: body.comment } : {}),
       });
       if (studioCopyGoes(ctx)) {

@@ -21,6 +21,7 @@ export const CLIENT_LIST_KEYS = [
   queryKeys.importedIncomeClients,
   queryKeys.clientImportMatches,
   queryKeys.clientsSentBy,
+  queryKeys.receiptClientChoices,
   queryKeys.clientCameFrom,
   queryKeys.studentsListContactPrefs,
   queryKeys.studentsListFamilies,
