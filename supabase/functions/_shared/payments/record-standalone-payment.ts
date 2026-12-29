@@ -3,6 +3,7 @@ import { z } from "npm:zod@4.6.7";
 import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../email-dist/paymentMethods.js";
 import { currencyOf } from "../email-dist/currency.js";
 import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns, type ReceiptEmailsInput } from "./receipt-emails.ts";
+import { isRequestKeyClash, REQUEST_KEY_SHAPE, requestKeyColumn } from "./record-request-key.ts";
 
 /**
  * Finance -> Payments -> "Record a payment" when it isn't linked to an enrolment, monthly plan,
@@ -30,6 +31,7 @@ export const StandalonePaymentSchema = z
     paid_on: z.string().optional(),
     send_confirmation: z.boolean().optional(),
     ...RECEIPT_EMAILS_SHAPE,
+    ...REQUEST_KEY_SHAPE,
   })
   .refine((v) => Boolean(v.person_id) !== Boolean(v.new_person), {
     message: "Choose who paid",
@@ -61,6 +63,8 @@ export function standalonePaymentRow(input: {
   ref: string;
   /** Who is emailed the receipt once it is made. */
   receiptEmails?: ReceiptEmailsInput;
+  /** The form's key: the same key again is the same payment. */
+  requestKey?: string;
 }) {
   const note = input.note?.trim();
   return {
@@ -86,12 +90,13 @@ export function standalonePaymentRow(input: {
     created_by: input.actorUserId,
     approved_by: input.actorUserId,
     ...receiptEmailColumns(input.receiptEmails ?? {}),
+    ...requestKeyColumn(input.requestKey),
   };
 }
 
 export type StandaloneResult =
   | { ok: true; paymentId: string; personId: string }
-  | { ok: false; status: number; error: string };
+  | { ok: false; status: number; error: string; clash?: true };
 
 /** Records the payment (and the new client, when needed). Documents are queued by the caller. */
 export async function recordStandalonePayment(
@@ -155,9 +160,11 @@ export async function recordStandalonePayment(
     paidAt: params.paidAt,
     actorUserId: params.actorUserId,
     receiptEmails: body,
+    requestKey: body.request_key,
     ref: `manual_standalone_${personId}_${Date.now()}`,
   });
   const { data: payment, error: insertError } = await service.from("payments").insert(row).select("id").single();
+  if (isRequestKeyClash(insertError)) return { ok: false, status: 409, error: "Already recorded", clash: true };
   if (insertError || !payment) return { ok: false, status: 500, error: insertError?.message ?? "Insert failed" };
 
   await service.from("audit_log").insert({
