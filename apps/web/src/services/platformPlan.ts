@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
-import type { HelpPart, PlanInterval, SetupOfferChoice } from '@shared/platformPlan';
+import type { HelpPart, PlanInterval, PrivateOffer, SetupOfferChoice } from '@shared/platformPlan';
 
 /**
  * The studio's own OpalSwift plan (what it pays OpalSwift): screens read it and act on it
@@ -36,6 +36,36 @@ export async function fetchMyStudioSubscription(): Promise<MyStudioSubscription 
   const { data, error } = await supabase.rpc('my_studio_subscription');
   if (error) throw error;
   return ((data as MyStudioSubscription[] | null) ?? [])[0] ?? null;
+}
+
+/** What this studio paid for its set-up call, still to come off its first plan payment (agorot). */
+export async function fetchMySetupCallCredit(): Promise<number> {
+  const { data, error } = await supabase.rpc('my_setup_call_credit');
+  if (error) throw error;
+  return Number(data) || 0;
+}
+
+/** The founder place this studio holds for its first plan, or null. */
+export async function fetchMyPrivateOffer(): Promise<PrivateOffer | null> {
+  const { data, error } = await supabase.rpc('my_private_offer');
+  if (error) throw error;
+  return ((data as PrivateOffer[] | null) ?? [])[0] ?? null;
+}
+
+export type PrivateCodeAnswer = 'ok' | 'unknown_code' | 'ended' | 'not_new';
+
+/** "I have a code": uses it for this studio. */
+export async function claimPrivateOffer(code: string): Promise<PrivateCodeAnswer> {
+  const { data, error } = await supabase.rpc('claim_private_offer', { p_code: code });
+  if (error) throw error;
+  return data as PrivateCodeAnswer;
+}
+
+/** Sign-up page: what a code gives, or null when it is unknown or has ended. */
+export async function fetchPrivateOfferByCode(code: string): Promise<PrivateOffer | null> {
+  const { data, error } = await supabase.rpc('private_offer_by_code', { p_code: code });
+  if (error) throw error;
+  return ((data as PrivateOffer[] | null) ?? [])[0] ?? null;
 }
 
 /** Opens a payment for the chosen plan: the edge function's answer body and any invoke error. */

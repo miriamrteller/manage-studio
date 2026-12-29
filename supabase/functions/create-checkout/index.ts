@@ -10,6 +10,8 @@ interface CreateCheckoutBody {
   pay_plan?: "monthly" | "upfront";
   is_mobile?: boolean;
   coupon_code?: string;
+  /** A booking with nothing to pay: confirm it. */
+  confirm_free?: boolean;
 }
 
 Deno.serve(withMonitoring("create-checkout", async (req) => {
@@ -34,6 +36,7 @@ Deno.serve(withMonitoring("create-checkout", async (req) => {
       ...(body.pay_plan === "monthly" || body.pay_plan === "upfront" ? { pay_plan: body.pay_plan } : {}),
       is_mobile: body.is_mobile === true,
       ...(typeof body.coupon_code === "string" ? { coupon_code: body.coupon_code } : {}),
+      ...(body.confirm_free === true ? { confirm_free: true } : {}),
     });
     if (!result.ok) {
       return jsonResponse({ error: result.error }, result.status);
@@ -59,6 +62,7 @@ Deno.serve(withMonitoring("create-checkout", async (req) => {
       ...(charge.listAmountMinor != null ? { listAmountMinor: charge.listAmountMinor } : {}),
       ...(charge.discounts ? { discounts: charge.discounts } : {}),
       ...(charge.couponsOffered ? { couponsOffered: true } : {}),
+      ...(charge.freeToConfirm ? { freeToConfirm: true } : {}),
       ...(charge.laterMinor ? { laterMinor: charge.laterMinor } : {}),
       ...(coupon ? { coupon } : {}),
     });
