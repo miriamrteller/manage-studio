@@ -2,6 +2,9 @@
 name: marketing-ci
 on:
   workflow_dispatch:
+    inputs:
+      minutes: { default: "10" }
+      script: { default: "watch" }
 permissions:
   contents: read
 jobs:
@@ -12,4 +15,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p /tmp/p && cd /tmp/p && cp "$GITHUB_WORKSPACE/probe/"*.mjs . && npm init -y >/dev/null && npm i playwright@1.59.1 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-          MINUTES=10 node watch.mjs
+          MINUTES=${{ inputs.minutes }} node ${{ inputs.script }}.mjs
