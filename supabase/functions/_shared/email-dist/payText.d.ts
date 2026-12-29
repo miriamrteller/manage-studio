@@ -11,7 +11,7 @@
  *    (offline_instructions_choice = 'ways') or the words repeat a way's text;
  *  - until the studio picks, nothing it wrote is hidden.
  */
-import type { PayDirectMethod } from './paymentMethods.js';
+import { type PayDirectMethod } from './paymentMethods.js';
 export type OwnWordsChoice = 'ways' | 'both';
 export interface PayWayTexts {
     accepts_bit?: boolean | null;
@@ -22,10 +22,14 @@ export interface PayWayTexts {
     cash_instructions?: string | null;
     accepts_cheque?: boolean | null;
     cheque_instructions?: string | null;
+    accepts_own?: boolean | null;
+    own_ways?: unknown;
 }
 export interface PayWayLine {
     method: PayDirectMethod;
     text: string | null;
+    /** A studio's own way only: the name it gave it ("Zelle"). */
+    name?: string;
 }
 export interface StudioPayText {
     ways: PayWayLine[];

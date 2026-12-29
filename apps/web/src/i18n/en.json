@@ -591,6 +591,8 @@
         "by_bank": "by bank transfer",
         "by_cash": "in cash",
         "by_cheque": "by cheque",
+        "by_own": "by {{name}}",
+        "by_own_gone": "another way",
         "payment_confirm": "Confirm: I'll pay this way",
         "payment_confirmed": "Thank you. The studio knows you will {{how}}.",
         "pay_direct_next": "Next you choose how to pay: {{how}}.",
@@ -5316,6 +5318,18 @@
       "cheque_hint": "Clients pay you by cheque.",
       "accepts_paypal": "PayPal",
       "paypal_hint": "Clients open your PayPal link with the amount already filled in, pay, then send you a screenshot.",
+      "own_ways": "Your own ways",
+      "own_ways_hint": "Another way you are paid, such as Zelle, Venmo or Wise. Give it a name and tell clients how to pay.",
+      "own_way_n": "Way {{n}}",
+      "own_way_name": "Name",
+      "own_way_name_placeholder": "For example Zelle",
+      "own_way_name_missing": "Add a name so clients can see this way.",
+      "own_way_details": "What clients need to pay you",
+      "own_way_details_placeholder": "For example: Send to payments@yourstudio.com and write your name in the note.",
+      "own_way_proof": "Ask for a payment screenshot",
+      "own_way_remove": "Remove",
+      "own_way_add": "Add another way",
+      "own_ways_full": "You can add up to {{n}} of your own ways.",
       "paypal_me": "Your PayPal.Me link",
       "paypal_placeholder": "paypal.me/yourname",
       "paypal_note": "Find it in PayPal under Profile. PayPal takes a fee from each payment you receive.",
@@ -7613,6 +7627,10 @@
         "title": "Payment screenshots sent by email",
         "body": "A reply to a payment email with a screenshot is saved on that payment, ready to confirm. Got one on WhatsApp? Forward it to your payments address.",
         "action": "Replies to payment emails now reach your inbox through OpalSwift (\"name via OpalSwift\"). Pressing Reply still answers the client. An inbox rule that sorts mail by the client's address won't catch these, but a rule on the subject will."
+      },
+      "own_pay_ways": {
+        "title": "Your own ways to be paid, such as Zelle",
+        "body": "Add any way you are paid, such as Zelle, Venmo or Wise, in Settings › Online payments. Give it a name and write what clients need. Clients see it next to your other ways and can send you a screenshot."
       },
       "paypal": {
         "title": "Clients can pay you by PayPal",

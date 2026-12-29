@@ -7,6 +7,7 @@ import type { PayDirectMethod } from '@shared/paymentMethods';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payByText } from '@/features/jobs/lib/payDirectLabel';
 import { PayDirectService } from './payDirectService';
+import { useStudioPayDirectWays } from './useStudioPayWays';
 
 /** Pure: the way the client picked, as a method the studio records (a cheque has none: cash is the default). */
 export function recordMethodFor(method: PayDirectMethod | null | undefined): ManualPaymentMethod | null {
@@ -37,6 +38,7 @@ export function useEnrolmentProof(engagementId: string) {
 export function EnrolmentProofPanel({ engagementId }: { engagementId: string }) {
   const { t, i18n } = useTranslation();
   const proof = useEnrolmentProof(engagementId).data;
+  const studioWays = useStudioPayDirectWays();
   if (!proof || (!proof.payMethod && !proof.proofSentAt)) return null;
 
   return (
@@ -45,7 +47,7 @@ export function EnrolmentProofPanel({ engagementId }: { engagementId: string }) 
         {proof.proofSentAt
           ? t('pay_direct.studio.proof_sent', { date: formatDueDate(proof.proofSentAt, i18n.language) })
           : t('pay_direct.studio.way_chosen')}
-        {proof.payMethod ? ` · ${payByText(t, proof.payMethod)}` : ''}
+        {proof.payMethod ? ` · ${payByText(t, proof.payMethod, studioWays)}` : ''}
       </p>
       {proof.imageUrl && (
         <a href={proof.imageUrl} target="_blank" rel="noreferrer" className="block w-fit">

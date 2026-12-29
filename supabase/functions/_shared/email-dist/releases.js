@@ -174,6 +174,10 @@ export const RELEASES = [
     // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
     // as it worked before, and stay as the studio leaves them.
     { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+    // Your own ways to be paid (owner, 29 Dec 2026: "add other in payment options, eg zell, custom"):
+    // ways the studio names itself (Zelle, Venmo …) next to Bit, PayPal, bank, cash and cheque, and in
+    // Record a payment. Nothing studios rely on changes: it starts off for everyone.
+    { id: 'own_pay_ways', liveOn: '2026-12-30', awaitingProof: true },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

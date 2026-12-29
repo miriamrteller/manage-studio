@@ -27,7 +27,7 @@ export async function studioPayTextFor(
   }
   const { data: ways } = await service
     .from("tenant_pay_ways")
-    .select("accepts_bit, bit_phone, accepts_bank, bank_details, accepts_cash, cash_instructions, accepts_cheque, cheque_instructions")
+    .select("accepts_bit, bit_phone, accepts_bank, bank_details, accepts_cash, cash_instructions, accepts_cheque, cheque_instructions, accepts_own, own_ways")
     .eq("tenant_id", tenantId)
     .maybeSingle();
   return studioPayText({ ownWords, choice: tenant.offline_instructions_choice as string | null, ways });

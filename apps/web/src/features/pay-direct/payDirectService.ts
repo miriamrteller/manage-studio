@@ -1,7 +1,8 @@
 import { supabase } from '@/lib/supabase';
+import type { Json } from '@shared/database.types';
 import { preparePaymentScreenshot } from '@/lib/paymentScreenshot';
-import { PAY_WAYS_COLUMNS, PROOF_MAX_BYTES, isProofImageType } from '@shared/paymentMethods';
-import type { PayDirectMethod, PayDirectWay } from '@shared/paymentMethods';
+import { cleanOwnWays, PAY_WAYS_COLUMNS, PROOF_MAX_BYTES, isProofImageType } from '@shared/paymentMethods';
+import type { OwnPayWay, PayDirectMethod, PayDirectWay } from '@shared/paymentMethods';
 
 /**
  * Paying the studio directly, everywhere (owner, 23 Nov 2026): the studio's ways (Bit, PayPal,
@@ -23,6 +24,9 @@ export interface StudioPayWays {
   cash_instructions: string | null;
   accepts_cheque: boolean;
   cheque_instructions: string | null;
+  /** The studio's own ways (Zelle, Venmo …), shown while accepts_own is on. */
+  accepts_own: boolean;
+  own_ways: OwnPayWay[];
 }
 
 export const NO_PAY_WAYS: StudioPayWays = {
@@ -36,6 +40,8 @@ export const NO_PAY_WAYS: StudioPayWays = {
   cash_instructions: null,
   accepts_cheque: false,
   cheque_instructions: null,
+  accepts_own: false,
+  own_ways: [],
 };
 
 /** Which payment page is asking: a /pay link, or an enrolment / booking paid at the studio. */
@@ -119,13 +125,18 @@ export const PayDirectService = {
       .eq('tenant_id', tenantId)
       .maybeSingle();
     if (error) throw error;
-    return (data as StudioPayWays | null) ?? NO_PAY_WAYS;
+    if (!data) return NO_PAY_WAYS;
+    const row = data as unknown as Omit<StudioPayWays, 'accepts_own' | 'own_ways'> & { accepts_own?: boolean; own_ways?: unknown };
+    return { ...row, accepts_own: row.accepts_own === true, own_ways: cleanOwnWays(row.own_ways) };
   },
 
   async saveStudioWays(tenantId: string, values: StudioPayWays): Promise<void> {
     const { error } = await supabase
       .from('tenant_pay_ways')
-      .upsert({ tenant_id: tenantId, ...values }, { onConflict: 'tenant_id' });
+      .upsert(
+        { tenant_id: tenantId, ...values, own_ways: cleanOwnWays(values.own_ways) as unknown as Json },
+        { onConflict: 'tenant_id' },
+      );
     if (error) throw error;
   },
 
