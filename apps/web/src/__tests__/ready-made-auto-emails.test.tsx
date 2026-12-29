@@ -105,4 +105,18 @@ describe('ready-made automatic emails', () => {
     expect(screen.queryByText('auto_emails.starter.first_booking')).not.toBeInTheDocument();
     expect(screen.getByText('auto_emails.starter.anniversary')).toBeInTheDocument();
   });
+
+  it('a news-and-offers email can carry a gift: a discount saved with it', async () => {
+    wrap(<OwnAutoEmails />);
+    await screen.findByText('auto_emails.starter.anniversary');
+    fireEvent.click(screen.getAllByRole('button', { name: 'auto_emails.edit' })[1]);
+    fireEvent.click(screen.getByRole('button', { name: 'auto_emails.gift.type_discount' }));
+    fireEvent.change(screen.getByLabelText('auto_emails.gift.value_label'), { target: { value: '20' } });
+    fireEvent.click(screen.getByRole('button', { name: 'auto_emails.save_changes' }));
+    await waitFor(() =>
+      expect(calls.inserted).toEqual([
+        expect.objectContaining({ event: 'anniversary', gift: { type: 'discount', unit: 'percent', value: 20, days: 30 } }),
+      ]),
+    );
+  });
 });

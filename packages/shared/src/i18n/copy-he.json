@@ -497,6 +497,14 @@
     "anniversary": {
       "subject": "כבר שנה! מ{studio}",
       "message": "עברה שנה מאז שעבדנו יחד. תודה שוב שבחרתם בנו, ונשמח מאוד לראות אתכם שוב."
+    },
+    "gift": {
+      "title": "מתנה בשבילך",
+      "title_birthday": "מתנת יום ההולדת שלך",
+      "discount": "{amount} הנחה על ההזמנה הבאה",
+      "code": "הקוד שלך",
+      "until": "עד {day}",
+      "button": "למימוש המתנה"
     }
   },
   "package_booking": {

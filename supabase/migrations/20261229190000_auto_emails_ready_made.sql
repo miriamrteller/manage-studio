@@ -15,3 +15,12 @@ ALTER TABLE auto_emails ADD COLUMN IF NOT EXISTS starter TEXT
 
 -- One copy of each ready-made email per studio (a double tap never makes two).
 CREATE UNIQUE INDEX IF NOT EXISTS auto_emails_tenant_starter ON auto_emails (tenant_id, starter) WHERE starter IS NOT NULL;
+
+-- A gift in a news-and-offers email (owner, 29 Dec 2026: "add a birthday gift - discount or
+-- offer", then yes to every news-and-offers email). {type:'discount', unit, value, days} or
+-- {type:'offer', text, days}; NULL = none. Checked in packages/shared/src/autoEmails.ts.
+ALTER TABLE auto_emails ADD COLUMN IF NOT EXISTS gift JSONB
+  CHECK (gift IS NULL OR (jsonb_typeof(gift) = 'object' AND gift->>'type' IN ('discount', 'offer') AND pg_column_size(gift) < 2000));
+
+-- run-auto-emails makes each client's own gift code (a coupon for their email, used once).
+GRANT SELECT, INSERT ON class_discount_coupons TO service_role;

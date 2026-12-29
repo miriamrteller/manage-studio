@@ -288,9 +288,9 @@ export declare const OfferingSchema: z.ZodObject<{
     early_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     min_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
+        full: "full";
         active: "active";
         cancelled: "cancelled";
-        full: "full";
     }>>;
     waiver_required: z.ZodDefault<z.ZodBoolean>;
     location: z.ZodOptional<z.ZodNullable<z.ZodString>>;

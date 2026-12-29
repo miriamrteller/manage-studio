@@ -320,6 +320,36 @@ Deno.test("news and offers never reach someone who unsubscribed or never agreed"
   assertEquals(sentOff, []);
 });
 
+Deno.test("a gift: each client's own code in the email, made only for those it goes to (29 Dec 2026)", async () => {
+  const offer = rule("enrolled", "after", 1, null, {
+    enabled_since: "2027-01-01T00:00:00Z",
+    kind: "marketing",
+    gift: { type: "discount", unit: "percent", value: 15, days: 30 },
+  });
+  const made: Array<{ email: string; lastDay: string }> = [];
+  const texts: string[] = [];
+  const giftDeps: AutoEmailDeps = {
+    ...deps([]),
+    makeGiftCode: ((_s: unknown, _t: string, _r: unknown, email: string, lastDay: string) => {
+      made.push({ email, lastDay });
+      return Promise.resolve("GIFT-ABC234");
+    }) as unknown as AutoEmailDeps["makeGiftCode"],
+    send: ((o: { text: string }) => {
+      texts.push(o.text);
+      return Promise.resolve({ id: "m" });
+    }) as unknown as AutoEmailDeps["send"],
+  };
+  // Never agreed: no email, and no code made.
+  await runAutoEmails(fakeSendingService(enrolledOn("2027-01-04"), []).service, sendingTenant, [offer], "2027-01-05", zero(), giftDeps);
+  assertEquals(made.length, 0);
+  // Agreed: one code, for their email, until 30 days on, in the email.
+  await runAutoEmails(fakeSendingService(enrolledOn("2027-01-04"), ["p1"]).service, sendingTenant, [offer], "2027-01-05", zero(), giftDeps);
+  assertEquals(made.map((m) => m.lastDay), ["2027-02-04"]);
+  assertEquals(texts.length, 1);
+  assertEquals(texts[0].includes("GIFT-ABC234"), true);
+  assertEquals(texts[0].includes("15%"), true);
+});
+
 Deno.test("inactive or withdrawn people get nothing, except an email meant for people who left", async () => {
   for (const status of ["inactive", "withdrawn"]) {
     const tables = enrolledOn("2027-01-04");

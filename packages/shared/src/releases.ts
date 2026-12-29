@@ -282,6 +282,9 @@ export const RELEASES: readonly Release[] = [
   // in every appointments or projects studio's list (owner, 29 Dec 2026). Nothing changes until a
   // studio switches one on.
   { id: 'ready_made_auto_emails', liveOn: '2026-12-29' },
+  // A gift in news-and-offers automatic emails: a discount (each client's own one-use code) or an
+  // offer (owner, 29 Dec 2026). Off until a studio adds one.
+  { id: 'email_gifts', liveOn: '2026-12-29' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

@@ -90,6 +90,47 @@ export interface AutoEmailRule {
     enabled_since: string | null;
     /** The ready-made email it was made from (READY_MADE_AUTO_EMAILS), or null. */
     starter: AutoEmailStarterId | null;
+    /** A gift in the email (news and offers only), or null. */
+    gift: AutoEmailGift | null;
+}
+/**
+ * A gift in a news-and-offers email (owner, 29 Dec 2026: "add a birthday gift - discount or
+ * offer"; yes to every news-and-offers email). A discount gives each client their own code, for
+ * their email only, used once; an offer is the studio's words, with no code. Both end `days`
+ * after the email goes.
+ * [[LAWYER: confirm]] Personal one-use codes in advertising emails (AWAITING-LAWYER-REVIEW.md L4).
+ */
+export type AutoEmailGift = {
+    type: 'discount';
+    unit: 'percent' | 'amount';
+    value: number;
+    days: number;
+} | {
+    type: 'offer';
+    text: string;
+    days: number;
+};
+export declare const AUTO_EMAIL_GIFT_DAYS = 30;
+export declare const AUTO_EMAIL_GIFT_MAX_DAYS = 365;
+export declare const AUTO_EMAIL_GIFT_MAX_PERCENT = 90;
+export declare const AUTO_EMAIL_GIFT_TEXT_MAX = 200;
+/** A gift goes only in news and offers: it is advertising. */
+export declare function autoEmailGiftAllowed(kind: AutoEmailKind): boolean;
+/** auto_emails.gift as saved, checked; null when there is none or it is broken. */
+export declare function parseAutoEmailGift(raw: unknown): AutoEmailGift | null;
+/** A client's own gift code, e.g. "GIFT-7K2Q9M". `random` gives numbers in [0, 1). */
+export declare function autoEmailGiftCode(random: () => number): string;
+/** The gift as the email shows it: what it is, the client's code (for a discount) and the last day. */
+export interface AutoEmailGiftShown {
+    gift: AutoEmailGift;
+    code: string | null;
+    /** The last day it works (YYYY-MM-DD). */
+    lastDay: string;
+    currency?: string | null;
+    /** Where the button goes (the studio's site). */
+    url?: string | null;
+    /** On the birthday email the box says "Your birthday gift". */
+    birthday?: boolean;
 }
 /** A row as read from auto_emails, or null when it can't be used. */
 export declare function parseAutoEmailRule(raw: unknown): AutoEmailRule | null;
@@ -175,6 +216,8 @@ export interface AutoEmailInput {
     } | null;
     /** "Send a test to me": the subject says it is a test. */
     test?: boolean;
+    /** A gift box under the message (news and offers only). */
+    gift?: AutoEmailGiftShown | null;
 }
 /**
  * The email: English first, then Hebrew (owner, 2 Dec 2026: every automatic email), each with the

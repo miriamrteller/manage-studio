@@ -10,6 +10,8 @@ import {
   autoEmailBirthdayForPupils,
   anniversaryBookingDays,
   readyMadeAutoEmailsFor,
+  autoEmailGiftCode,
+  parseAutoEmailGift,
   birthdayIn,
   buildAutoEmail,
   emptyAutoEmailWords,
@@ -191,5 +193,44 @@ describe('ready-made thank-you and one-year emails (owner, 29 Dec 2026)', () => 
     const row = { id: 'r', event: 'anniversary', direction: 'on', days: 0, kind: 'marketing', words: {}, starter: 'anniversary' };
     expect(parseAutoEmailRule(row)?.starter).toBe('anniversary');
     expect(parseAutoEmailRule({ ...row, starter: 'other' })?.starter).toBeNull();
+  });
+});
+
+describe('a gift in news-and-offers emails (owner, 29 Dec 2026)', () => {
+  const words = { subject: { en: 'Happy birthday', he: 'יום הולדת שמח' }, message: { en: 'Hi', he: 'היי' }, signoff: { en: '', he: '' } };
+  const marketing = { details: 'Lens', unsubscribeUrl: 'https://lens.example/unsubscribe/x' };
+
+  it('reads a saved gift and refuses a broken one', () => {
+    expect(parseAutoEmailGift({ type: 'discount', unit: 'percent', value: 15, days: 30 })).toEqual({ type: 'discount', unit: 'percent', value: 15, days: 30 });
+    expect(parseAutoEmailGift({ type: 'discount', unit: 'percent', value: 95, days: 30 })).toBeNull();
+    expect(parseAutoEmailGift({ type: 'offer', text: '  A free mini session ', days: 14 })).toEqual({ type: 'offer', text: 'A free mini session', days: 14 });
+    expect(parseAutoEmailGift({ type: 'offer', text: '', days: 14 })).toBeNull();
+    expect(parseAutoEmailGift({ type: 'discount', unit: 'amount', value: 5000, days: 0 })).toBeNull();
+    // A gift is kept only on news and offers.
+    const row = { id: 'r', event: 'birthday', direction: 'on', days: 0, words: {}, gift: { type: 'offer', text: 'Cake', days: 7 } };
+    expect(parseAutoEmailRule({ ...row, kind: 'marketing' })?.gift).toEqual({ type: 'offer', text: 'Cake', days: 7 });
+    expect(parseAutoEmailRule({ ...row, kind: 'service' })?.gift).toBeNull();
+  });
+
+  it('makes codes that read clearly', () => {
+    let i = 0;
+    const code = autoEmailGiftCode(() => (i++ % 10) / 10);
+    expect(code).toMatch(/^GIFT-[A-HJKMNP-Z2-9]{6}$/);
+  });
+
+  it('shows the gift box with the code and the last day, in both languages', () => {
+    const built = buildAutoEmail({
+      studio: 'Lens',
+      words,
+      marketing,
+      gift: { gift: { type: 'discount', unit: 'percent', value: 15, days: 30 }, code: 'GIFT-7K2Q9M', lastDay: '2027-02-28', birthday: true, url: 'https://lens.example' },
+    });
+    expect(built.text).toContain('Your birthday gift');
+    expect(built.text).toContain('מתנת יום ההולדת שלך');
+    expect(built.text).toContain('GIFT-7K2Q9M');
+    expect(built.text).toContain('15%');
+    expect(built.html).toContain('https://lens.example');
+    // Never in a service email.
+    expect(buildAutoEmail({ studio: 'Lens', words, gift: { gift: { type: 'offer', text: 'Cake', days: 7 }, code: null, lastDay: '2027-02-28' } }).text).not.toContain('Cake');
   });
 });

@@ -12453,6 +12453,39 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Gift section",
+    "en": [
+     "Add a birthday gift",
+     "Add a gift",
+     "How much off",
+     "Could you put a whole number from 1 to 90?",
+     "Could you put an amount, like 50?",
+     "Percent or amount",
+     "What they get",
+     "A free mini session with any booking",
+     "Could you say what they get?",
+     "Good for (days)",
+     "Could you put a number of days from 1 to 365?",
+     "Each client gets their own code, for their email only and used once. It works wherever clients pay: links, bookings and the shop.",
+     "There is no code: the client shows the email or replies to it."
+    ],
+    "he": [
+     "הוספת מתנת יום הולדת",
+     "הוספת מתנה",
+     "כמה הנחה",
+     "אפשר לכתוב מספר שלם בין 1 ל-90?",
+     "אפשר לכתוב סכום, למשל 50?",
+     "אחוז או סכום",
+     "מה מקבלים",
+     "סשן מיני במתנה עם כל הזמנה",
+     "אפשר לכתוב מה מקבלים?",
+     "בתוקף (ימים)",
+     "אפשר לכתוב מספר ימים בין 1 ל-365?",
+     "כל לקוח מקבל קוד משלו, רק לכתובת המייל שלו ולשימוש אחד. הקוד עובד בכל מקום שמשלמים בו: קישורים, הזמנות והחנות.",
+     "אין קוד: הלקוח מציג את המייל או עונה עליו."
+    ]
+   },
+   {
     "part": "Offering image storage",
     "shared": true,
     "en": [

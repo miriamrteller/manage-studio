@@ -341,6 +341,7 @@ export type Database = {
           enabled: boolean
           enabled_since: string
           event: string
+          gift: Json | null
           id: string
           kind: string
           name: string
@@ -358,6 +359,7 @@ export type Database = {
           enabled?: boolean
           enabled_since?: string
           event: string
+          gift?: Json | null
           id?: string
           kind?: string
           name?: string
@@ -375,6 +377,7 @@ export type Database = {
           enabled?: boolean
           enabled_since?: string
           event?: string
+          gift?: Json | null
           id?: string
           kind?: string
           name?: string

@@ -493,6 +493,14 @@
     "anniversary": {
       "subject": "A year already! From {studio}",
       "message": "It's been a year since we worked together. Thank you again for choosing us. We would love to see you again."
+    },
+    "gift": {
+      "title": "A gift for you",
+      "title_birthday": "Your birthday gift",
+      "discount": "{amount} off your next booking or order",
+      "code": "Your code",
+      "until": "Until {day}",
+      "button": "Use your gift"
     }
   },
   "package_booking": {

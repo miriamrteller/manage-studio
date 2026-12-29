@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AUTO_EMAIL_EVENT_RULES,
   parseAutoEmailRule,
+  autoEmailGiftAllowed,
   type AutoEmailDirection,
+  type AutoEmailGift,
   type AutoEmailEvent,
   type AutoEmailKind,
   type AutoEmailModes,
@@ -29,9 +31,11 @@ export interface AutoEmailDraft {
   offering_id: string | null;
   kind: AutoEmailKind;
   words: AutoEmailWords;
+  /** A gift (news and offers only); null for none. */
+  gift?: AutoEmailGift | null;
 }
 
-const COLUMNS = 'id, name, event, direction, days, offering_id, kind, words, enabled, enabled_since, starter, created_at';
+const COLUMNS = 'id, name, event, direction, days, offering_id, kind, words, enabled, enabled_since, starter, gift, created_at';
 
 export function useAutoEmails() {
   const tenant = useTenant();
@@ -63,6 +67,7 @@ export function useAutoEmailMutations() {
     offering_id: AUTO_EMAIL_EVENT_RULES[d.event].narrows ? d.offering_id : null,
     kind: d.kind,
     words: d.words as never,
+    gift: (autoEmailGiftAllowed(d.kind) ? (d.gift ?? null) : null) as never,
     updated_at: new Date().toISOString(),
   });
 
@@ -215,6 +220,9 @@ export function eventKey(event: AutoEmailEvent, modes: AutoEmailModes): string {
 /** Birthday emails for studios without classes (owner, 29 Dec 2026); class studios always had them. */
 export const BIRTHDAY_EVERY_STUDIO_RELEASE = 'birthday_every_studio';
 
+/** A gift (discount code or offer) in news-and-offers emails (owner, 29 Dec 2026). */
+export const EMAIL_GIFTS_RELEASE = 'email_gifts';
+
 export type TestResult = { ok: true; to: string } | { ok: false; reason: 'daily_limit' | 'failed' };
 
 /** "Send a test to me": the email as clients get it, to the signed-in admin only. */
@@ -222,6 +230,8 @@ export async function sendAutoEmailTest(input: {
   words: AutoEmailWords;
   kind: AutoEmailKind;
   offering_id: string | null;
+  gift?: AutoEmailGift | null;
+  event?: AutoEmailEvent;
 }): Promise<TestResult> {
   try {
     const { data, error } = await supabase.functions.invoke('send-auto-email-test', { body: input });

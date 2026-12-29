@@ -7146,7 +7146,8 @@
           "They cover: quote sent, booking confirmed, a reminder two days before the %project%, gallery ready, and a review request five days after the gallery.",
           "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent.",
           "Press Send a test email to me beside Edit email text to see any email in your own inbox first. It goes only to you, with an example link.",
-          "Your own automatic emails are under Clients › Notifications › Automatic emails. A thank-you after a client's first booking and a one-year anniversary email are ready there, switched off: press Edit to change the words, then switch them on. Add an automatic email adds others, such as Happy birthday."
+          "Your own automatic emails are under Clients › Notifications › Automatic emails. A thank-you after a client's first booking and a one-year anniversary email are ready there, switched off: press Edit to change the words, then switch them on. Add an automatic email adds others, such as Happy birthday.",
+          "In a news and offers email (such as Happy birthday) you can add a gift under the message: a discount, where each client gets their own one-use code, or an offer in your own words."
         ]
       },
       "seasons": {
@@ -7287,7 +7288,8 @@
           "Tick Morning-of reminder and write what to wear, in English and Hebrew.",
           "Holidays are skipped by themselves. For another day off, choose the date under Add a date and press Add.",
           "Press Save.",
-          "Your own automatic emails are at the top of the same tab: press Add an automatic email for a welcome, a happy birthday or a we miss you email, and change the words as you like."
+          "Your own automatic emails are at the top of the same tab: press Add an automatic email for a welcome, a happy birthday or a we miss you email, and change the words as you like.",
+          "In a news and offers email (such as Happy birthday) you can add a gift under the message: a discount, where each client gets their own one-use code, or an offer in your own words."
         ]
       },
       "client_notifications": {
@@ -8155,6 +8157,10 @@
       "ready_made_auto_emails": {
         "title": "Ready-made thank-you and one-year emails",
         "body": "In Notifications › Automatic emails: a thank-you after a client's first booking, and a one-year email. Both start off. Edit and switch on."
+      },
+      "email_gifts": {
+        "title": "Add a gift to news and offers emails",
+        "body": "A discount (each client gets their own one-use code) or an offer, in birthday and other news-and-offers automatic emails."
       }
     }
   },
@@ -8393,7 +8399,25 @@
     "no_birthdays": "None of your clients has a birthday saved yet. You can add it on a client's page (Details, Edit), or bring it in with a spreadsheet import (a \"Birthday\" column).",
     "no_birthdays_ok": "Got it",
     "ready_made_label": "Ready-made emails, switched off",
-    "ready_made_note": "Ready-made and switched off. Change the words with Edit, then switch it on."
+    "ready_made_note": "Ready-made and switched off. Change the words with Edit, then switch it on.",
+    "gift": {
+      "legend": "Add a gift",
+      "legend_birthday": "Add a birthday gift",
+      "type_none": "No gift",
+      "type_discount": "Discount",
+      "type_offer": "An offer",
+      "value_label": "How much off",
+      "unit_label": "Percent or amount",
+      "value_percent_problem": "Could you put a whole number from 1 to 90?",
+      "value_amount_problem": "Could you put an amount, like 50?",
+      "text_label": "What they get",
+      "text_placeholder": "A free mini session with any booking",
+      "text_problem": "Could you say what they get?",
+      "days_label": "Good for (days)",
+      "days_problem": "Could you put a number of days from 1 to 365?",
+      "discount_hint": "Each client gets their own code, for their email only and used once. It works wherever clients pay: links, bookings and the shop.",
+      "offer_hint": "There is no code: the client shows the email or replies to it."
+    }
   },
   "card_payments": {
     "wizard_question": "How will clients pay you?",
