@@ -46,8 +46,8 @@ export function pageStudioScript(site: string, lookupUrl: string): string {
 
 function fromPage(): PageStudio | null {
   if (typeof window === 'undefined') return null;
-  const sent = (window as Window & { __studio?: PageStudio }).__studio;
-  return sent && typeof sent.site === 'string' && sent.asked ? sent : null;
+  const sent = (window as Window & { __studio?: Partial<PageStudio> }).__studio;
+  return sent && typeof sent.site === 'string' && sent.asked ? (sent as PageStudio) : null;
 }
 
 const usable = (rows: StudioConfigRow[] | null | undefined): StudioConfigRow[] | null =>
