@@ -22,28 +22,63 @@ export function parseCardPaymentsState(value: unknown): CardPaymentsState | null
 }
 
 /**
- * False until Takbull confirms what each studio account with card clearing costs OpalSwift and
- * that account opening is switched on for OpalSwift's account (asked 23 Dec 2026). Until then
- * the card onboarding shows on the dev website only. Flip it in the launch change, together with
- * the release entry `card_onboarding`.
+ * Card payments are offered on the live website (owner, 29 Dec 2026: "takbul needs to be on").
+ * The database's card_onboarding_live() says the same; a test keeps the two equal.
  */
-export const CARD_ONBOARDING_LIVE = false;
+export const CARD_ONBOARDING_LIVE = true;
 
-/** Whether card onboarding shows here (dev website always, live only once confirmed). */
-/**
- * Before CARD_ONBOARDING_LIVE, a card account can only be opened for a studio the platform owner
- * switched this test feature on for (Platform → Features; only the platform owner can). The
- * Edge Function checks it, so nobody can open an account on the live site by calling it directly.
- */
-export const CARD_ACCOUNT_TEST_FEATURE = 'billing:takbull_testing';
-
-/** Whether a studio may open its card account now. */
-export function cardAccountOpeningAllowed(testFeatureOn: boolean, live: boolean = CARD_ONBOARDING_LIVE): boolean {
-  return live || testFeatureOn;
-}
-
+/** Whether card onboarding shows here (dev website always, live once CARD_ONBOARDING_LIVE). */
 export function cardOnboardingShown(devSite: boolean, live: boolean = CARD_ONBOARDING_LIVE): boolean {
   return devSite || live;
+}
+
+/**
+ * "Card account without a paid plan": the platform owner's tick for one studio (Platform →
+ * Features). OpalSwift pays for each account, so only a studio on a paid plan, or one with this
+ * tick, may open one (owner, 29 Dec 2026: "not for trials"). The rule itself is one database
+ * function, card_account_open_for(), asked by the Edge Function that opens the account and by the
+ * studio's own screens, so nobody can open one by calling the function directly.
+ */
+export const CARD_ACCOUNT_PICK_FEATURE = 'billing:takbull_testing';
+
+/**
+ * What one studio account costs OpalSwift, before VAT, in agorot, and what the studio pays per card
+ * payment (Takbull's offer to OpalSwift, 21 Dec 2026, option A). Every screen that names a cost
+ * takes it from here.
+ */
+export const CARD_ACCOUNT_COSTS = {
+  openingAgorot: 10_000,
+  monthlyAgorot: 2_000,
+  savedCardsMonthlyAgorot: 1_000,
+  /** Percent of each card payment, plus VAT, paid by the studio to UPay. */
+  studioFeePercent: 1.4,
+} as const;
+
+/** The costs with VAT, in agorot: what the platform owner actually pays. */
+export function cardAccountCostsWithVat(vatRatePercent: number) {
+  const withVat = (agorot: number) => Math.round(agorot * (1 + vatRatePercent / 100));
+  return {
+    openingAgorot: withVat(CARD_ACCOUNT_COSTS.openingAgorot),
+    monthlyAgorot: withVat(CARD_ACCOUNT_COSTS.monthlyAgorot),
+    monthlyWithSavedCardsAgorot: withVat(CARD_ACCOUNT_COSTS.monthlyAgorot + CARD_ACCOUNT_COSTS.savedCardsMonthlyAgorot),
+  };
+}
+
+/**
+ * "Already using invoicing software?" at sign-up (owner, 29 Dec 2026): only software that works
+ * with OpalSwift is named. 'none' = no software; 'other' = something that doesn't connect, so the
+ * studio keeps making receipts there. Both leave OpalSwift's own receipts off.
+ */
+export const INVOICING_ANSWERS = ['none', 'ypay', 'takbull', 'other'] as const;
+export type InvoicingAnswer = (typeof INVOICING_ANSWERS)[number];
+
+export function parseInvoicingAnswer(value: unknown): InvoicingAnswer {
+  return (INVOICING_ANSWERS as readonly unknown[]).includes(value) ? (value as InvoicingAnswer) : 'none';
+}
+
+/** The invoicing service saved for an answer (tenants.invoicing_provider). */
+export function invoicingProviderForAnswer(answer: InvoicingAnswer): 'none' | 'ypay' | 'takbull' {
+  return answer === 'other' ? 'none' : answer;
 }
 
 /**

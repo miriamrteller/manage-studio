@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Replays the full migration chain into a scratch DB and checks set_card_payments_state:
-# who may call it, and that card onboarding stays locked before launch unless the platform
-# owner switched the test feature on for the studio.
+# Replays the full migration chain into a scratch DB and checks card accounts: who may open one
+# (paid plans and the platform owner's picks), turning cards on, and what happens when a plan
+# ends.
 #   PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/card-onboarding/run.sh
 set -euo pipefail
 

@@ -1,6 +1,6 @@
--- set_card_payments_state before card onboarding is live: a studio admin can't ask for cards
--- or turn them on unless the platform owner switched billing:takbull_testing on for the
--- studio. "Not now" always works. Fixture: client-portal seed, studio …01, admin …0e.
+-- Who may open a card account OpalSwift pays for (owner, 29 Dec 2026: "not for trials"), who may
+-- turn card payments on, what happens when a plan ends, and connecting YPay for receipts only.
+-- Fixture: client-portal seed, studio …01, admin …0e.
 \o /dev/null
 CREATE FUNCTION pg_temp.as_user(p_user UUID) RETURNS VOID LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claim.sub', p_user::text, false);
@@ -21,38 +21,81 @@ BEGIN
   RAISE EXCEPTION 'FAIL %: it worked but should not have', p_label;
 END $$;
 
+CREATE FUNCTION pg_temp.expect(p_ok BOOLEAN, p_label TEXT) RETURNS VOID LANGUAGE plpgsql AS $$
+BEGIN
+  IF p_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL %', p_label; END IF;
+  RAISE NOTICE 'ok  %', p_label;
+END $$;
+
 SELECT pg_temp.as_user('b0000000-0000-4000-8000-00000000000e');
-\o
-DO $$ BEGIN
-  IF card_onboarding_live() THEN RAISE EXCEPTION 'FAIL: this test is for before launch'; END IF;
-END $$;
+-- As the API does, so the guard on changing the payment provider applies too.
+SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);
+UPDATE tenants SET payment_provider = 'offline', invoicing_provider = 'none', trial_ends_at = now() + interval '14 days'
+ WHERE id = 'a0000000-0000-4000-8000-000000000001';
 
-SELECT pg_temp.expect_fail(
-  $q$SELECT set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'wanted')$q$,
-  'card_payments_not_available', 'no test switch: asking for cards is refused');
-SELECT pg_temp.expect_fail(
-  $q$SELECT set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'on')$q$,
-  'card_payments_not_available', 'no test switch: turning cards on is refused');
+SELECT pg_temp.expect(card_onboarding_live(), 'card set-up is live');
+SELECT pg_temp.expect(is_takbull_launched(), 'new studios may use Takbull: the same switch');
 
-DO $$ BEGIN
-  IF set_card_payments_state('a0000000-0000-4000-8000-000000000001', NULL) IS NOT NULL THEN
-    RAISE EXCEPTION 'FAIL not now';
-  END IF;
-  RAISE NOTICE 'ok  no test switch: "Not now" still works';
-END $$;
+-- A trial: it may ask for cards, never open an account.
+SELECT pg_temp.expect(NOT my_card_account_open(), 'trial: no account');
+SELECT pg_temp.expect(set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'wanted') = 'wanted', 'trial: asking for cards is remembered');
+SELECT pg_temp.expect(set_card_payments_state('a0000000-0000-4000-8000-000000000001', NULL) IS NULL, 'trial: "Not now" works');
 
+-- The platform owner's tick, for as long as the free time lasts.
 INSERT INTO tenant_feature_overrides (tenant_id, feature_key, is_enabled)
 VALUES ('a0000000-0000-4000-8000-000000000001', 'billing:takbull_testing', true);
+SELECT pg_temp.expect(my_card_account_open(), 'ticked by the owner: may open');
+UPDATE tenants SET trial_ends_at = now() - interval '1 hour' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(NOT my_card_account_open(), 'ticked, but the free time is over: no account');
+UPDATE tenants SET trial_ends_at = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(my_card_account_open(), 'ticked, a studio with no trial end: may open');
+UPDATE tenant_feature_overrides SET is_enabled = false WHERE feature_key = 'billing:takbull_testing';
+SELECT pg_temp.expect(NOT my_card_account_open(), 'tick taken off: no account');
 
-DO $$ BEGIN
-  IF set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'wanted') IS DISTINCT FROM 'wanted' THEN
-    RAISE EXCEPTION 'FAIL wanted with switch';
-  END IF;
-  RAISE NOTICE 'ok  test switch on: asking for cards works';
-END $$;
+-- A paid plan, until it is cancelled and over.
+INSERT INTO studio_subscriptions (tenant_id, card_token_enc, card_last4, next_charge_on)
+VALUES ('a0000000-0000-4000-8000-000000000001', 'x'::bytea, '4242', (now() AT TIME ZONE 'Asia/Jerusalem')::date + 20)
+ON CONFLICT (tenant_id) DO UPDATE SET card_token_enc = EXCLUDED.card_token_enc, next_charge_on = EXCLUDED.next_charge_on;
+SELECT pg_temp.expect(my_card_account_open(), 'paid plan: may open');
+UPDATE studio_subscriptions SET cancel_at_period_end = true WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(my_card_account_open(), 'cancelled, still paid for: may open');
 
-UPDATE tenant_feature_overrides SET is_enabled = false
- WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001' AND feature_key = 'billing:takbull_testing';
+-- Turning cards on needs an open account, and a plan that runs.
 SELECT pg_temp.expect_fail(
-  $q$SELECT set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'wanted')$q$,
-  'card_payments_not_available', 'test switch turned off: refused again');
+  $q$SELECT set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'on')$q$,
+  'card_payments_not_waiting', 'no account: cards can''t be turned on');
+UPDATE tenants SET takbull_account_opened_at = now(), takbull_merchant_id = 'm-1', card_payments_state = 'waiting', invoicing_provider = 'takbull'
+ WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'on') = 'on', 'account open, plan running: cards on');
+SELECT pg_temp.expect((SELECT payment_provider = 'takbull' AND takes_cards FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'clients pay through Takbull');
+
+-- The plan ends: OpalSwift stops paying, once, and cards switch off.
+SELECT pg_temp.expect_fail('SELECT * FROM settle_card_accounts()', 'service_role only', 'a studio can''t run the daily check');
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', false);
+SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'plan running: nothing to stop');
+UPDATE studio_subscriptions SET next_charge_on = (now() AT TIME ZONE 'Asia/Jerusalem')::date WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'stop' AND merchant_id = 'm-1') FROM settle_card_accounts()), 'plan over: stop paying for its account');
+SELECT pg_temp.expect((SELECT NOT takes_cards AND card_account_unpaid_since IS NOT NULL AND payment_provider = 'takbull' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'plan over: card payments off, nothing else changed');
+SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'told once only');
+UPDATE studio_subscriptions SET cancel_at_period_end = false WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'resume') FROM settle_card_accounts()), 'a plan again: pay again');
+SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);
+
+-- A studio's own Takbull account: cards on without one opened by OpalSwift, and without a plan.
+DELETE FROM studio_subscriptions WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
+UPDATE tenants SET takbull_account_opened_at = NULL, card_payments_state = NULL, payment_provider = 'offline', invoicing_provider = 'takbull', takbull_api_key_enc = NULL
+ WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect_fail(
+  $q$SELECT set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'on')$q$,
+  'card_payments_not_waiting', 'own Takbull account not connected yet: refused');
+UPDATE tenants SET takbull_api_key_enc = 'x'::bytea WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'on') = 'on', 'own Takbull account connected: cards on');
+
+INSERT INTO private.platform_config (key, value) VALUES ('encryption_key', 'test-key-only') ON CONFLICT (key) DO NOTHING;
+-- YPay for receipts only: how clients pay stays; a studio that takes cards with YPay moves as before.
+UPDATE tenants SET payment_provider = 'offline', invoicing_provider = 'ypay' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT save_tenant_ypay_credentials('client-1', 'secret-1');
+SELECT pg_temp.expect((SELECT payment_provider = 'offline' AND invoicing_provider = 'ypay' AND payment_provider_public_key = 'client-1' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'YPay connected for receipts: still paid at the studio');
+UPDATE tenants SET invoicing_provider = 'none' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT save_tenant_ypay_credentials('client-1', 'secret-1');
+SELECT pg_temp.expect((SELECT payment_provider = 'ypay' AND invoicing_provider = 'ypay' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'YPay for card payments: as before');
