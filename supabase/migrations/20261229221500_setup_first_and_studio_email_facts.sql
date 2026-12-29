@@ -51,7 +51,8 @@ REVOKE ALL ON FUNCTION public.set_setup_skipped(UUID, TEXT[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.set_setup_skipped(UUID, TEXT[]) TO authenticated;
 
 -- ── What the emails need to know ─────────────────────────────────────────────
--- The setup guide's own facts (useSetupFacts in the app), for one studio.
+-- The setup guide's own facts (useSetupFacts in the app), for one studio. The studio shop's hidden
+-- class and orders don't count, as in the app.
 CREATE OR REPLACE FUNCTION private.studio_setup_facts(p_tenant_id UUID)
 RETURNS JSONB
 LANGUAGE sql
@@ -71,8 +72,8 @@ AS $$
     'money_imports', (SELECT count(*) FROM finance_import_batches x WHERE x.tenant_id = t.id AND x.undone_at IS NULL),
     'levels', (SELECT count(*) FROM categories x WHERE x.tenant_id = t.id),
     'seasons', (SELECT count(*) FROM seasons x WHERE x.tenant_id = t.id),
-    'offerings', (SELECT count(*) FROM offerings x WHERE x.tenant_id = t.id AND x.status = 'active'),
-    'enrolments', (SELECT count(*) FROM engagements x WHERE x.tenant_id = t.id),
+    'offerings', (SELECT count(*) FROM offerings x WHERE x.tenant_id = t.id AND x.status = 'active' AND x.offering_type <> 'shop'),
+    'enrolments', (SELECT count(*) FROM engagements x WHERE x.tenant_id = t.id AND x.status <> 'shop'),
     'leads', (SELECT count(*) FROM leads x WHERE x.tenant_id = t.id),
     'quotes', (SELECT count(*) FROM quotes x WHERE x.tenant_id = t.id),
     'legal_published', t.legal_pages_published,

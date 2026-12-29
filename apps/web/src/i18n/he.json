@@ -3252,7 +3252,7 @@
         "paid": "לקבל תשלומים",
         "quotes": "לשלוח הצעות מחיר",
         "signups": "לפתוח הרשמה",
-        "bookings": "לקבל תורים"
+        "bookings": "לקבל %appointments%"
       }
     }
   },

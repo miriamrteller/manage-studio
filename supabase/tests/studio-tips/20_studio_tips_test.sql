@@ -97,6 +97,11 @@ BEGIN
     PERFORM set_setup_skipped('a0000000-0000-4000-8000-0000000007a5', '{}');
     RAISE EXCEPTION 'FAIL another studio''s skipped steps';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  -- The studio shop's hidden class and order are not steps the studio finished.
+  j := f.setup;
+  PERFORM private.shop_engagement_id(t1, (SELECT id FROM people WHERE tenant_id = t1 LIMIT 1));
+  SELECT * INTO f FROM studio_email_facts() WHERE tenant_id = t1;
+  IF f.setup <> j THEN RAISE EXCEPTION 'FAIL the shop counts as a setup step: % then %', j, f.setup; END IF;
   RAISE NOTICE 'ok  the setup guide''s choices are saved on the studio, by its own admin';
 
   -- The owner's page.
