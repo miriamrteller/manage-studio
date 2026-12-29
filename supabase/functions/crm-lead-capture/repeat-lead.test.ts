@@ -80,7 +80,7 @@ Deno.test("LIKE wildcards in an address are matched literally", () => {
  * A fake service client recording calls; `leads` select by email answers with `found`. With
  * `byPhone`, find_lead_by_phone finds that lead.
  */
-function fakeService(found: unknown, byPhone: { id: string } | null = null) {
+function fakeService(found: unknown, byPhone: ({ id: string } & Record<string, unknown>) | null = null) {
   const calls: Array<{ op: string; args: unknown[] }> = [];
   return {
     calls,

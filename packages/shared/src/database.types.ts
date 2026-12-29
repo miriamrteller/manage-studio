@@ -9597,7 +9597,11 @@ export type Database = {
         }[]
       }
       find_lead_by_phone: {
-        Args: { p_phone: string; p_tenant_id: string; p_without_email?: boolean }
+        Args: {
+          p_phone: string
+          p_tenant_id: string
+          p_without_email?: boolean
+        }
         Returns: string
       }
       get_admin_dashboard_overview: { Args: never; Returns: Json }
