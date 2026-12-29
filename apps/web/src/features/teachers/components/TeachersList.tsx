@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Staff } from '@shared/schemas';
 import { Button } from '@/components/ui/button';
@@ -297,7 +298,7 @@ export function TeachersList() {
       )}
 
       {data.teachers.length > 0 && (
-        <div className="card overflow-x-auto">
+        <PhoneList>
           <table className="w-full text-sm">
             <thead className="border-b" style={{ borderColor: 'var(--color-border-default)' }}>
               <tr>
@@ -350,7 +351,7 @@ export function TeachersList() {
               })}
             </tbody>
           </table>
-        </div>
+        </PhoneList>
       )}
 
       <Modal

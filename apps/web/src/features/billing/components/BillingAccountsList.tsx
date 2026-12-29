@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/shared';
-import { FilterMultiSelect, ListSearchInput, SortableHeader, type FilterOption } from '@/components/shared/table';
+import { PhoneList, FilterMultiSelect, ListSearchInput, SortableHeader, type FilterOption } from '@/components/shared/table';
 import { useSortState } from '@/hooks/useSortState';
 import { useBillingAccounts } from '../hooks';
 import { DEFAULT_BILLING_SORT, type BillingSortField } from '../service';
@@ -90,7 +90,7 @@ export function BillingAccountsList(): React.ReactNode {
       )}
 
       {accounts.length > 0 && (
-        <div className="card overflow-x-auto">
+        <PhoneList>
           <table className="w-full text-sm">
             <thead className="border-b">
               <tr>
@@ -111,7 +111,7 @@ export function BillingAccountsList(): React.ReactNode {
                   onSort={handleSort}
                   className="ps-4 py-3 text-start font-medium"
                 />
-                <th className="ps-4 py-3 text-center font-medium" scope="col">
+                <th data-phone="actions" className="ps-4 py-3 text-center font-medium" scope="col">
                   {t('common.actions')}
                 </th>
               </tr>
@@ -139,7 +139,7 @@ export function BillingAccountsList(): React.ReactNode {
               ))}
             </tbody>
           </table>
-        </div>
+        </PhoneList>
       )}
 
       {!isLoading && total > 20 && (

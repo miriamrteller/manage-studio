@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FEATURES } from '@shared/index';
 import { Button } from '@/components/ui/button';
@@ -428,7 +429,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
             <p className="text-sm text-gray-600">
               {t(ownColumns ? 'clients_import.columns_hint_own' : 'clients_import.columns_hint')}
             </p>
-            <div className="card overflow-x-auto">
+            <PhoneList>
               <table className="w-full text-sm">
                 <thead>
                   <tr>
@@ -466,7 +467,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </PhoneList>
             {!hasName && (
               <p className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
                 {t('clients_import.need_name')}

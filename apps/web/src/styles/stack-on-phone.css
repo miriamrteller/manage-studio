@@ -1,36 +1,111 @@
 /*
- * Wide lists on a phone: each row becomes a card, each cell a labelled line
- * (data-label), so the row's buttons are on screen without sideways scrolling
- * (24 Nov 2026 audit: the Leads "Send quote" button was off the screen).
- * Only the look changes: the markup stays a table.
+ * Wide lists on a phone: each row becomes a card with its name on top and a labelled line per
+ * detail, so nothing is squashed and the row's buttons are on screen without sideways scrolling
+ * (24 Nov 2026 audit: the Leads "Send quote" button was off the screen; 26 Dec 2026 design check:
+ * the other lists squashed too). Only the look changes: the markup stays a table.
+ *
+ * Use it through <PhoneList> (components/shared/table), which fills in data-label and data-phone
+ * from the table's own headings.
  */
 @media (max-width: 639px) {
   .stack-on-phone table,
+  .stack-on-phone thead,
   .stack-on-phone tbody,
-  .stack-on-phone tr,
   .stack-on-phone td {
     display: block;
     width: 100%;
   }
-  .stack-on-phone thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
   .stack-on-phone tbody tr {
-    border-bottom: 1px solid rgb(229 231 235);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border-bottom: 1px solid var(--color-border-default, rgb(229 231 235));
     padding: 0.75rem 0;
   }
-  .stack-on-phone td {
-    padding: 0.25rem 0.75rem;
+  .stack-on-phone tbody tr:last-child {
+    border-bottom: 0;
   }
-  .stack-on-phone td[data-label]::before {
+
+  .stack-on-phone thead {
+    border: 0;
+  }
+  /* The headings: only the ones you can press (sort, tick all) stay, side by side. */
+  .stack-on-phone thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.25rem;
+  }
+  .stack-on-phone thead th {
+    width: auto !important;
+    padding: 0.5rem;
+  }
+  .stack-on-phone thead th:not(:has(button, input)) {
+    position: absolute;
+    width: 1px !important;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .stack-on-phone tbody td {
+    max-width: none;
+    padding: 0.25rem 0.5rem;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .stack-on-phone tbody td[data-label] {
+    display: flow-root;
+    padding-inline-start: 6.5rem;
+  }
+  /* The label sits in the space before the value, and a long one still pushes the next line down. */
+  .stack-on-phone tbody td[data-label]::before {
     content: attr(data-label);
-    display: block;
+    float: inline-start;
+    width: 5.75rem;
+    margin-inline: -6rem 0.25rem;
+    padding-top: 0.125rem;
     font-size: 0.75rem;
-    color: rgb(107 114 128);
+    line-height: 1rem;
+    color: rgb(75 85 99);
+  }
+  .stack-on-phone tbody td[data-phone='title'] {
+    order: -1;
+    font-weight: 500;
+  }
+  /* A tick box sits before the name, and an arrow that opens the row after it. */
+  .stack-on-phone tbody td[data-phone='start'],
+  .stack-on-phone tbody td[data-phone='end'] {
+    position: absolute;
+    top: 0.75rem;
+    width: auto;
+  }
+  .stack-on-phone tbody td[data-phone='start'] {
+    inset-inline-start: 0;
+  }
+  .stack-on-phone tbody td[data-phone='end'] {
+    inset-inline-end: 0;
+  }
+  .stack-on-phone tbody tr:has(> td[data-phone='start']) > td[data-phone='title'] {
+    padding-inline-start: 2.25rem;
+  }
+  .stack-on-phone tbody tr:has(> td[data-phone='end']) > td[data-phone='title'] {
+    padding-inline-end: 2.5rem;
+  }
+  .stack-on-phone tbody td > .flex {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  /* Nothing to say, or left for the row's own page. */
+  .stack-on-phone tbody td.hidden,
+  .stack-on-phone tbody td[data-phone='hide'],
+  .stack-on-phone tbody td[data-empty] {
+    display: none;
   }
 }

@@ -1,6 +1,7 @@
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { useWaiverTemplates } from '@/features/waivers/hooks/useWaiverTemplates';
@@ -348,7 +349,7 @@ function EvidenceSection() {
           {hasFilters ? t('pages.waivers.no_evidence_filtered') : t('pages.waivers.no_evidence')}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <PhoneList className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm">
             <thead className="bg-muted/50">
               <tr>
@@ -390,7 +391,7 @@ function EvidenceSection() {
               ))}
             </tbody>
           </table>
-        </div>
+        </PhoneList>
       )}
 
       <SignedDetailsDialog
