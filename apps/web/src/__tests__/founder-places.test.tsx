@@ -415,19 +415,19 @@ describe('Platform → Billing', () => {
 describe('the invitation email', () => {
   it('is marked as an advertisement, in both languages, with the price, the code, the link and a way to stop', () => {
     const email = buildFounderInvitation({
-      code: 'FOUNDER-7K2M9Q', monthlyAgorot: 5_100, places: 5, freeCall: true, lastDay: '2027-01-14',
+      code: 'FOUNDER-7K2M9Q', monthlyAgorot: 5_100, freeCall: true, lastDay: '2027-01-14',
       signUpUrl: founderLink('https://app.example.test/', 'FOUNDER-7K2M9Q'), senderDetails: 'OpalSwift, 1 Example St', unsubscribeUrl: 'https://hq.example.test/unsubscribe/x',
     });
     expect(email.subject).toMatch(/^פרסומת: Your founder place at OpalSwift \| מקום המייסדים שלכם/);
     for (const body of [email.html, email.text]) {
-      expect(body).toMatch(/one of 5 founder places/);
-      expect(body).toMatch(/5 מקומות המייסדים/);
+      expect(body).toMatch(/You have a founder place at OpalSwift/);
+      expect(body).toMatch(/יש לכם מקום מייסדים ב־OpalSwift/);
       expect(body).toMatch(/₪51.*never more than the normal price, ₪229.*₪612/);
       expect(body).toContain('FOUNDER-7K2M9Q');
       expect(body).toContain('https://app.example.test/create-studio?offer=FOUNDER-7K2M9Q');
       expect(body.split('https://hq.example.test/unsubscribe/x').length).toBeGreaterThan(2);
       expect(body).toContain('1 Example St');
     }
-    expect(buildFounderInvitation({ code: 'FOUNDER-7K2M9Q', monthlyAgorot: 5_100, places: 5, freeCall: false, lastDay: '2027-01-14', signUpUrl: 'https://x', senderDetails: 'OpalSwift', unsubscribeUrl: 'https://y' }).text).not.toMatch(/call|שיחת הקמה/);
+    expect(buildFounderInvitation({ code: 'FOUNDER-7K2M9Q', monthlyAgorot: 5_100, freeCall: false, lastDay: '2027-01-14', signUpUrl: 'https://x', senderDetails: 'OpalSwift', unsubscribeUrl: 'https://y' }).text).not.toMatch(/call|שיחת הקמה/);
   });
 });

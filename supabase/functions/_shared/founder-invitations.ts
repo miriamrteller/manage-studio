@@ -66,7 +66,6 @@ export async function sendFounderInvitations(
       const email = buildFounderInvitation({
         code: place.code,
         monthlyAgorot: place.monthly_agorot,
-        places: Number((offer as { places: number }).places),
         freeCall: place.coupon_id != null,
         lastDay: place.last_day,
         signUpUrl: founderLink(tenantBaseUrl(PLATFORM_APP_SUBDOMAIN), place.code),

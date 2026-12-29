@@ -271,7 +271,6 @@ function InvitationPreview({ offer, lastDay, onClose }: { offer: FounderOffer; l
   const email = buildFounderInvitation({
     code,
     monthlyAgorot: offer.monthly_agorot,
-    places: offer.places,
     freeCall: offer.free_call,
     lastDay,
     signUpUrl: founderPlaceLink(code),
