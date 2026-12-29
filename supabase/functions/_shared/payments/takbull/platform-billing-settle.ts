@@ -15,7 +15,7 @@ export interface PlanAfterChargeInput {
 
 /**
  * Pure: the plan after a saved-card charge for the period starting on chargeDay. A waiting
- * switch to yearly (or back) takes effect, and a joining price whose 12 months are over gives way
+ * switch to yearly (or back) takes effect, and a launch offer whose months are over gives way
  * to the normal price. The charge and a later payment notice both use this, so they agree.
  */
 export function planAfterCharge(sub: PlanAfterChargeInput, chargeDay: string, chargedInterval?: PlanInterval | null) {

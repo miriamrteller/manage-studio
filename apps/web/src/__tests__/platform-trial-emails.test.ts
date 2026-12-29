@@ -43,10 +43,11 @@ describe('the emails say what happens next', () => {
     // It said only ₪199 / ₪229 to studios promised the joining price.
     const base = { stage: 'before' as const, studioName: 'Harbour', trialEndsAt: END, planUrl: 'https://x' };
     for (const language of ['en', 'he'] as const) {
-      const joining = trialEmail({ ...base, language, price: { ownOverride: null, joiningAgorot: 9_900 } }).html;
-      expect(joining).toContain('99');
+      const joining = trialEmail({ ...base, language, price: { ownOverride: null, joiningAgorot: 14_900 } }).html;
+      expect(joining).toContain('149');
       expect(joining).toContain('229');
-      expect(joining).not.toMatch(/199|2,388/);
+      expect(joining).toContain('1,788');
+      expect(joining).not.toMatch(/₪99|99 ₪/);
       const own = trialEmail({ ...base, language, price: { ownOverride: 8_800, joiningAgorot: null } }).html;
       expect(own).toContain('88');
       expect(own).not.toMatch(/229|199/);

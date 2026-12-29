@@ -15,7 +15,7 @@ import { cleanup, render } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/i18n';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
-import { JOINING_PRICES, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT } from '@shared/platformPlan';
+import { FOUNDING_ANNUAL_AGOROT, JOINING_PRICES, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT } from '@shared/platformPlan';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 
@@ -37,24 +37,27 @@ describe('signup-page-old-price', () => {
     await i18n.changeLanguage('en');
   });
 
-  it('while the joining price runs: ₪99, the last day to join and the normal ₪229 (EN and HE)', async () => {
+  it('while the launch offer runs: ₪149, founding annual, the last day to join and the normal ₪229 (EN and HE)', async () => {
     vi.setSystemTime(new Date('2026-12-27T20:00:00Z'));
     const en = await note('en');
-    expect(en).toMatch(/₪99/);
+    expect(en).toMatch(/₪149/);
     expect(en).toMatch(/31 Jan/);
-    expect(en).toMatch(/12 months/);
+    expect(en).toMatch(/3 months/);
+    expect(en).toMatch(/1,788/);
     expect(en).toMatch(/₪229/);
-    expect(en).not.toMatch(/199|2,388/);
+    expect(en).not.toMatch(/₪99/);
     cleanup();
     const he = await note('he');
-    expect(he).toMatch(/99/);
+    expect(he).toMatch(/149/);
     expect(he).toMatch(/229/);
-    expect(he).toMatch(/12 החודשים/);
-    expect(he).not.toMatch(/2,388/);
+    expect(he).toMatch(/3 החודשים/);
+    expect(he).toMatch(/1,788/);
+    expect(he).not.toMatch(/99 ₪ לחודש/);
   });
 
   it('after the last joining price: the normal prices, from the shared plan', async () => {
-    vi.setSystemTime(new Date('2027-04-02T09:00:00Z'));
+    vi.setSystemTime(new Date('2027-02-02T09:00:00Z'));
+
     const en = await note('en');
     expect(en).toContain(`₪${PLAN_YEARLY_PER_MONTH_AGOROT / 100}`);
     expect(en).toContain(`₪${(PLAN_PRICE_AGOROT.year / 100).toLocaleString('en')}`);
@@ -68,7 +71,7 @@ describe('signup-page-old-price', () => {
 
   it('no EN or HE app text types a plan price into its words', () => {
     const amounts = new Set(
-      [PLAN_PRICE_AGOROT.month, PLAN_PRICE_AGOROT.year, PLAN_YEARLY_PER_MONTH_AGOROT, ...JOINING_PRICES.map((p) => p.monthlyAgorot)]
+      [PLAN_PRICE_AGOROT.month, PLAN_PRICE_AGOROT.year, PLAN_YEARLY_PER_MONTH_AGOROT, FOUNDING_ANNUAL_AGOROT, ...JOINING_PRICES.map((p) => p.monthlyAgorot)]
         .map((a) => (a / 100).toLocaleString('en')),
     );
     const found: string[] = [];
