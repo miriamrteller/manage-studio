@@ -2,9 +2,11 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { RememberedFold } from '@/components/ui/fold';
-import { IMPORTED_RECEIPTS_PATH } from '../todo/paymentsTodo';
+import { IMPORTED_RECEIPTS_PATH, OLD_PAYMENTS_RELEASE } from '../todo/paymentsTodo';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { ReceiptsList } from '../todo/ReceiptsList';
 import { useReceiptRecords } from '../todo/useReceiptLists';
+import { useTenant } from '@/hooks/useTenant';
 
 /**
  * Import page: receipts for imported payments (owner, 29 Dec 2026). They are made in Finance >
@@ -15,7 +17,10 @@ import { useReceiptRecords } from '../todo/useReceiptLists';
 export function ImportedReceipts() {
   const { t } = useTranslation();
   const { tenant, imported } = useReceiptRecords(true);
-  if (imported.length === 0) return null;
+  // Once Finance › Old payment receipts is out, the list lives there and the top of the Import
+  // page leads to it (ImportStartHere), so nothing is left at the bottom (owner, 29 Dec 2026).
+  const ownTab = useIsReleased()(OLD_PAYMENTS_RELEASE);
+  if (imported.length === 0 || ownTab) return null;
 
   if (receiptForManualPaymentPossible(tenant?.invoicing_provider)) {
     return (
@@ -32,6 +37,20 @@ export function ImportedReceipts() {
 
   return (
     <RememberedFold id="import.receipts" titleId="imported-receipts-title" title={t('finance.import.receipts.title')}>
+      <ImportedReceiptsList />
+    </RememberedFold>
+  );
+}
+
+/**
+ * The receipts for imported payments, with where to switch receipts on when they are off: the
+ * whole of Finance › Old payment receipts, and the folded list on the Import page before it.
+ */
+export function ImportedReceiptsList() {
+  const { t } = useTranslation();
+  const tenant = useTenant();
+  return (
+    <>
       {(tenant?.invoicing_provider ?? 'none') === 'none' && (
         <p className="rounded border border-border bg-muted/40 px-3 py-2 text-sm" role="note">
           {t('finance.import.receipts.off_note')}{' '}
@@ -41,6 +60,6 @@ export function ImportedReceipts() {
         </p>
       )}
       <ReceiptsList importedOnly />
-    </RememberedFold>
+    </>
   );
 }

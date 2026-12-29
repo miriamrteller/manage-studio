@@ -65,6 +65,8 @@ export function usePaymentsTodo(enabled = true) {
     needsReceipt,
     importedOpen,
     owedProof,
+    cashNotes: cash.data ?? [],
+    toMatch: screenshotsOn ? (toMatch.data ?? []) : [],
     cashCount,
     toMatchCount,
     receiptCount: needsReceipt.length + importedOpen.length,

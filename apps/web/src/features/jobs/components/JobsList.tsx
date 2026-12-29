@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
+import { ListSearchInput, NoSearchMatches } from '@/components/shared/table';
+import { matchesSearch } from '@shared/nameSearch';
 import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
 import { useJobs } from '../hooks/useJobs';
 import { JOB_STATUSES, type JobStatus } from '../services/jobService';
@@ -48,15 +51,19 @@ export function JobsList() {
     setShowForm(true);
   }
   const [statusFilter, setStatusFilter] = useState<JobStatus | 'all'>('all');
+  const [search, setSearch] = useState('');
+  const searchOn = useIsReleased()('search_by_name');
   // ?gallery=to_send (Home's "galleries to send"): only the shoots whose gallery is still to send.
   const [searchParams, setSearchParams] = useSearchParams();
   const galleriesToSend = searchParams.get('gallery') === 'to_send';
   const sentTimes = useGalleryLastSent(jobs.filter((job) => job.job_status !== 'cancelled').map((job) => job.engagement_id));
 
   const visible = useMemo(() => {
-    const byStatus = statusFilter === 'all' ? jobs : jobs.filter((job) => job.job_status === statusFilter);
+    const byStatus = (statusFilter === 'all' ? jobs : jobs.filter((job) => job.job_status === statusFilter)).filter((job) =>
+      matchesSearch(search, [job.client_name, job.package_name, job.location, job.client_email]),
+    );
     return galleriesToSend ? byStatus.filter((job) => isGalleryWaiting(job, sentTimes.get(job.engagement_id))) : byStatus;
-  }, [jobs, statusFilter, galleriesToSend, sentTimes]);
+  }, [jobs, statusFilter, search, galleriesToSend, sentTimes]);
   // In the row (owner, 13 Nov 2026: fewer clicks): the quote and what is still to pay.
   const { data: requests = [] } = useProjectRequests(visible.map((job) => job.engagement_id));
   const { data: quotes = [] } = useQuoteList();
@@ -110,6 +117,9 @@ export function JobsList() {
 
       {showForm && <JobCreateForm key={prefillKey} prefill={prefill} onCreated={() => setShowForm(false)} />}
 
+      {/* Search by name, with whichever filter is on (owner, 29 Dec 2026). */}
+      {searchOn && <ListSearchInput id="jobs-search" value={search} onChange={setSearch} />}
+
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="job-status-filter" className="text-sm font-medium">
           {t('pages.jobs.filter_status')}
@@ -152,7 +162,10 @@ export function JobsList() {
         </div>
       )}
 
-      {!isLoading && visible.length === 0 && (
+      {!isLoading && visible.length === 0 && search.trim() !== '' && (
+        <NoSearchMatches query={search} found={0} onClear={() => setSearch('')} />
+      )}
+      {!isLoading && visible.length === 0 && search.trim() === '' && (
         <EmptyState title={t('pages.jobs.empty_title')} message={t('pages.jobs.empty_message')} />
       )}
 

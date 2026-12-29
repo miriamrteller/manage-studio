@@ -37,7 +37,7 @@ import { applySavedMapping, mappingOf, useImportSheet } from '@/features/saved-s
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
-import { IMPORTED_RECEIPTS_PATH } from '../todo/paymentsTodo';
+import { useImportedReceiptsPath } from '../todo/useOldPayments';
 
 import { queryKeys } from '@/lib/queryKeys';
 import type { ImportPart } from '@/features/import/importPart';
@@ -61,6 +61,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
+  const receiptsPath = useImportedReceiptsPath();
   const currency = currencyOf(tenant?.currency);
   const lang = expenseLanguage(i18n.language);
 
@@ -551,7 +552,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
           {/* The next step where this one ends: receipts for the payments that just came in (owner, 29 Dec 2026). */}
           {result.income > 0 && receiptForManualPaymentPossible(tenant?.invoicing_provider) && (
             <Link
-              to={IMPORTED_RECEIPTS_PATH}
+              to={receiptsPath}
               data-testid="import-to-receipts"
               className="inline-flex min-h-11 items-center rounded-md border border-primary bg-background px-4 py-2 text-sm font-medium text-primary hover:bg-primary/5"
             >
