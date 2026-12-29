@@ -71,7 +71,7 @@ export class GreenInvoiceProvider implements InvoicingProvider {
       vatType: 0,
       income: [
         {
-          description: input.documentKind === "refund" ? "Credit note" : "Payment",
+          description: input.description?.trim() || (input.documentKind === "refund" ? "Credit note" : "Payment"),
           quantity: 1,
           price: minorToMajor(input.totalAmountMinor),
           vatType: 0,

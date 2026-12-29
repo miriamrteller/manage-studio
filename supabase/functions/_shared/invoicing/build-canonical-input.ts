@@ -1,8 +1,11 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { CanonicalDocumentInput, DocumentKind } from "./types.ts";
 import { InvoicingProviderError } from "./types.ts";
-import { languageOf } from "../email-dist/i18n/languages.js";
+import { type Language, languageOf } from "../email-dist/i18n/languages.js";
 import { getsNoReceipts } from "../no-receipts.ts";
+import { studioWordsOf } from "../email-dist/config/studio-words.js";
+import { receiptComment, receiptMonth, receiptWorkOf, sheetKindOf, typedWhatFor } from "../email-dist/receiptComment.js";
+import { isImportedPayment } from "../email-dist/importedReceipts.js";
 
 interface BuildParams {
   paymentId: string;
@@ -25,6 +28,10 @@ interface PaymentRow {
   payer_reference: string | null;
   paid_at: string | null;
   description: string | null;
+  offering_id: string | null;
+  job_payment_request_id: string | null;
+  paid_for_period: string | null;
+  provider_payment_ref: string | null;
   /** Name for the document when it isn't the client's (imported payments). */
   document_name: string | null;
   /** False: the studio sends this receipt itself. */
@@ -45,6 +52,52 @@ function parsePaymentMethod(value: string | null): CanonicalDocumentInput["payme
   }
 }
 
+/**
+ * What the receipt says it is for (owner, 29 Dec 2026): what was paid for and the day the money came
+ * in, from what is known about the payment. Never a code, and never the words OpalSwift writes on a
+ * payment for itself. One rule for every invoicing service (receiptComment).
+ */
+async function saleComment(
+  service: SupabaseClient,
+  row: PaymentRow,
+  tenant: Record<string, unknown>,
+  language: Language,
+): Promise<string> {
+  const one = async (table: string, columns: string, column: string, value: string | null) => {
+    if (!value) return null;
+    const { data } = await service.from(table).select(columns).eq("tenant_id", row.tenant_id).eq(column, value).limit(1).maybeSingle();
+    return data as Record<string, unknown> | null;
+  };
+  const imported = isImportedPayment(row);
+  const [engagement, request, sheetRow] = await Promise.all([
+    row.offering_id ? null : one("engagements", "offering_id", "id", row.engagement_id),
+    row.job_payment_request_id
+      ? one("job_payment_requests", "label", "id", row.job_payment_request_id)
+      : one("job_payment_requests", "label", "payment_id", row.id),
+    imported ? one("imported_income", "extra", "payment_id", row.id) : null,
+  ]);
+  const offering = await one("offerings", "name", "id", row.offering_id ?? (engagement?.offering_id as string | null | undefined) ?? null);
+  return receiptComment(
+    {
+      offeringName: offering?.name as string | null | undefined,
+      label: (request?.label as string | null | undefined) ?? receiptMonth(row.paid_for_period, language),
+      // An imported payment's own text is the sheet's shorthand for the job, not words for a client.
+      typed: imported ? null : typedWhatFor(row.description),
+      sheetKind: sheetKindOf(sheetRow?.extra),
+      paidOn: row.paid_at,
+    },
+    {
+      words: studioWordsOf(tenant),
+      work: receiptWorkOf({
+        projects: tenant.payment_flow !== "recurring",
+        appointments: tenant.client_booking === true,
+        classes: tenant.teaches_classes === true,
+      }),
+    },
+    language,
+  );
+}
+
 export async function buildCanonicalDocumentInput(
   service: SupabaseClient,
   params: BuildParams,
@@ -52,7 +105,7 @@ export async function buildCanonicalDocumentInput(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, paid_at, description, document_name, document_send_after_issue",
+      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, paid_at, description, offering_id, job_payment_request_id, paid_for_period, provider_payment_ref, document_name, document_send_after_issue",
     )
     .eq("id", params.paymentId)
     .single();
@@ -108,7 +161,7 @@ export async function buildCanonicalDocumentInput(
 
   const { data: tenant, error: tenantError } = await service
     .from("tenants")
-    .select("language_default")
+    .select("language_default, skin, labels, payment_flow, client_booking, teaches_classes")
     .eq("id", row.tenant_id)
     .single();
 
@@ -127,11 +180,12 @@ export async function buildCanonicalDocumentInput(
       (original?.external_document_id as string | null) ?? undefined;
   }
 
+  const language = languageOf(tenant.language_default, "he");
   return {
     tenantId: row.tenant_id,
     paymentId: row.id,
     documentKind: params.documentKind,
-    language: languageOf(tenant.language_default, "he"),
+    language,
     currency: row.currency,
     pretaxAmountMinor: row.pretax_amount_minor,
     vatAmountMinor: row.vat_amount_minor,
@@ -147,6 +201,6 @@ export async function buildCanonicalDocumentInput(
     paymentMethod: parsePaymentMethod(row.payment_method),
     payerReference: row.payer_reference,
     paidAt: row.paid_at,
-    description: row.description,
+    description: params.documentKind === "refund" ? typedWhatFor(row.description) : await saleComment(service, row, tenant as Record<string, unknown>, language),
   };
 }
