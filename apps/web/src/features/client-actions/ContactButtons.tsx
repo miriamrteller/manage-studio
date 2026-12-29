@@ -41,7 +41,7 @@ export function ContactButtons({
             {!iconsOnly && t('client_actions.contact.call')}
           </a>
         )}
-        {phone && <WhatsAppButton phoneNumber={phone} variant={iconsOnly ? 'icon' : 'outline'} className={pill} />}
+        {phone && <WhatsAppButton phoneNumber={phone} name={name} variant={iconsOnly ? 'icon' : 'outline'} className={pill} />}
         {canEmail && (
           <button type="button" className={pill} aria-label={t('client_actions.contact.email_named', { name })} onClick={() => setEmailing(true)}>
             <Mail className="h-4 w-4" aria-hidden />

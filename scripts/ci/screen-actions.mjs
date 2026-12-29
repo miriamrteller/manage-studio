@@ -101,6 +101,13 @@ export const showsClient = (text) => NAME_SHOWN.test(text) && KNOWS_CLIENT.test(
 /** Building blocks that print whatever name they are given. */
 const NOT_A_SCREEN_PART = /(?:^|\/)components\/ui\/|Combobox|\/demo\//;
 
+/**
+ * Shown for a moment after an action, not a record the screen is about: the receipt of a payment
+ * just saved in the Record a payment window doesn't make every screen with that window a list of
+ * payments, which would then lack a refund.
+ */
+const AFTER_AN_ACTION = new Set(['JustRecordedReceipt']);
+
 const parts = new Map();
 /** The parts a file shows: every component it uses in its JSX, with the file it comes from. */
 function partsOf(file) {
@@ -109,7 +116,7 @@ function partsOf(file) {
     const used = new Set([...text.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1]));
     parts.set(
       file,
-      importsOf(file).flatMap(({ file: target, names }) => names.filter((n) => used.has(n)).map((name) => ({ name, file: target }))),
+      importsOf(file).flatMap(({ file: target, names }) => names.filter((n) => used.has(n) && !AFTER_AN_ACTION.has(n)).map((name) => ({ name, file: target }))),
     );
   }
   return parts.get(file);

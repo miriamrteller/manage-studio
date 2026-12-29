@@ -22,6 +22,8 @@ const h = vi.hoisted(() => ({
   saved: [] as Array<Record<string, unknown>>,
   people: [] as Array<Record<string, unknown>>,
   own: [] as Array<Record<string, unknown>>,
+  invoked: [] as Array<{ name: string; body: unknown }>,
+  testAnswer: { ok: true, to: 'owner@example.com', old_receipt: '1042' } as Record<string, unknown>,
 }));
 vi.mock('@/services/tenantSettings', () => ({
   readTenantSetting: async (_id: string, column: string) => h.tenant[column],
@@ -29,6 +31,9 @@ vi.mock('@/services/tenantSettings', () => ({
 }));
 vi.mock('@/lib/supabase', () => ({
   supabase: {
+    functions: {
+      invoke: async (name: string, opts: { body: unknown }) => { h.invoked.push({ name, body: opts.body }); return { data: h.testAnswer, error: null }; },
+    },
     from: (table: string) => {
       const chain: Record<string, unknown> = {};
       for (const m of ['select', 'eq', 'not', 'order', 'limit', 'contains', 'in', 'is']) chain[m] = () => chain;
@@ -46,7 +51,7 @@ import { ClientReceiptEmailChoice } from '@/features/receipts/ClientReceiptEmail
 import { emailsClient, receiptSettingsOf } from '@/features/receipts/receiptSettings';
 
 beforeEach(async () => {
-  Object.assign(h, { tenant: { email_every_receipt: true }, person: { receipt_email_client: null }, saved: [], people: [], own: [] });
+  Object.assign(h, { tenant: { email_every_receipt: true }, person: { receipt_email_client: null }, saved: [], people: [], own: [], invoked: [], testAnswer: { ok: true, to: 'owner@example.com', old_receipt: '1042' } });
   setTenant('photographer', { invoicing_provider: 'ypay', language_default: 'en' });
   await setLanguage('en');
 });
@@ -93,6 +98,36 @@ describe('Receipt settings', () => {
     expect(await screen.findByRole('heading', { name: 'הגדרות קבלות' })).toBeInTheDocument();
     expect(await screen.findByRole('radio', { name: 'להפיק אחר כך' })).toBeChecked();
     expect(screen.getByTestId('receipt-comment-example')).toHaveTextContent('צילומי משפחה, 12.7.2026');
+  });
+
+  it('says plainly that Make receipt never emails it by itself', async () => {
+    renderInApp(<ReceiptSettings />);
+    expect(await screen.findByText(/“Make receipt” never emails it by itself/)).toBeInTheDocument();
+  });
+
+  it('"Test email with an old receipt": says what it does, asks the server for a test only, and says where it went', async () => {
+    renderInApp(<ReceiptSettings />);
+    const box = within(await screen.findByTestId('receipt-test-email'));
+    const button = box.getByRole('button', { name: 'Test email with an old receipt' });
+    expect(button).toHaveAccessibleDescription(/Goes only to you\..*No new receipt is made, and nothing goes to your client\./);
+    fireEvent.click(button);
+    expect(await box.findByRole('status')).toHaveTextContent('Test sent to owner@example.com, with receipt 1042.');
+    expect(h.invoked).toEqual([{ name: 'admin-resend-document', body: { action: 'test_email' } }]);
+  });
+
+  it('no receipts yet: says the test used sample details, no real receipt', async () => {
+    h.testAnswer = { ok: true, to: 'owner@example.com', old_receipt: null };
+    renderInApp(<ReceiptSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Test email with an old receipt' }));
+    expect(await within(screen.getByTestId('receipt-test-email')).findByRole('status')).toHaveTextContent('sample details. No real receipt.');
+  });
+
+  it('Hebrew: the test button', async () => {
+    setTenant('photographer', { invoicing_provider: 'ypay', language_default: 'he' });
+    await setLanguage('he');
+    renderInApp(<ReceiptSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'מייל בדיקה עם קבלה ישנה' }));
+    expect(await within(screen.getByTestId('receipt-test-email')).findByRole('status')).toHaveTextContent('הבדיקה נשלחה אל owner@example.com, עם קבלה 1042.');
   });
 
   it('never offers the studio’s own project notes', () => {

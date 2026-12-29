@@ -53,6 +53,8 @@ export const PaymentReceiptRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("files"), payment_ids: z.array(z.string().uuid()).max(2000) }),
   /** The invoicing service didn't answer in time; the studio looked: found or not. */
   z.object({ action: z.literal("resolve_unsure"), payment_id: z.string().uuid(), found: z.boolean() }),
+  /** Receipt settings: "Test email with an old receipt", to the signed-in admin only (receipt-test-email.ts). */
+  z.object({ action: z.literal("test_email") }),
 ]);
 export type PaymentReceiptRequest = z.input<typeof PaymentReceiptRequestSchema>;
 
@@ -222,7 +224,7 @@ export async function openReceiptLink(
 export async function handleStudioReceiptAction(
   service: SupabaseClient,
   ctx: { tenantId: string; actorId: string },
-  request: Exclude<PaymentReceiptRequest, { action: "open" | "file" | "files" }>,
+  request: Exclude<PaymentReceiptRequest, { action: "open" | "file" | "files" | "test_email" }>,
 ): Promise<ReceiptResult> {
   const { tenantId, actorId } = ctx;
   const payment = await loadPayment(service, tenantId, request.payment_id);

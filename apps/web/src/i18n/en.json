@@ -2855,7 +2855,8 @@
       "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them.",
       "import_page": "Bring in clients and payments from any spreadsheet, in one place.",
       "receipt_settings": "When receipts are made, who gets them, and what their comment says.",
-      "old_payments": "Payments from your imported sheets. Make their receipts here."
+      "old_payments": "Payments from your imported sheets. Make their receipts here.",
+      "receipts": "Every receipt you have made: find, open and download them."
     },
     "messages": "Messages"
   },
@@ -3684,7 +3685,7 @@
   "finance": {
     "import": {
       "google_sheets_hint": "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
-      "notice_history": "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Make receipt next to it below. Rows that already have a receipt number from your old system never get a second one.",
+      "notice_history": "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Make receipt next to it in Finance › Payments › Receipts. Rows that already have a receipt number from your old system never get a second one.",
       "notice_permission": "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
       "choose_file": "Spreadsheet file",
       "error_empty": "This file has no rows to import.",
@@ -4084,7 +4085,8 @@
         "payment_reason": "Payment reason",
         "status": "Status",
         "refund_of_document": "Refund of document",
-        "payment_id": "Payment ID"
+        "payment_id": "Payment ID",
+        "receipt_in_file": "Receipt in this file"
       },
       "document_kind": {
         "receipt": "Receipt",
@@ -4101,7 +4103,11 @@
         "refund_in_provider": "Refund document made in YPay",
         "missing": "Not issued yet"
       },
-      "refund_of_unknown": "(original without a document)"
+      "refund_of_unknown": "(original without a document)",
+      "receipt_in_file": {
+        "yes": "Yes",
+        "missing": "Missing: download again"
+      }
     },
     "expenses": {
       "title": "Expenses",
@@ -4379,7 +4385,10 @@
       "send_hint": "Opens your phone's sharing: email, WhatsApp and more.",
       "receipt_word": "Receipt",
       "file_name": "Receipts {{period}}",
-      "list_name": "List of payments {{period}}"
+      "list_name": "List of payments {{period}}",
+      "missing_one": "1 receipt couldn’t be added to the file: {{numbers}}. The list inside the file says so too.",
+      "missing_other": "{{count}} receipts couldn’t be added to the file: {{numbers}}. The list inside the file says which.",
+      "try_again": "Try again"
     },
     "todo": {
       "tabs_label": "What to show",
@@ -4568,7 +4577,47 @@
         "label": "Deposit",
         "location": "Tel Aviv",
         "quote_notes": "Includes 30 edited photos"
-      }
+      },
+      "make_never_sends": "“Make receipt” never emails it by itself. Your client gets it when you press “Send receipt”, or straight away with “Make it now”.",
+      "test_button": "Test email with an old receipt",
+      "test_hint": "Goes only to you. It uses your latest receipt as it is. No new receipt is made, and nothing goes to your client.",
+      "test_sent_old": "Test sent to {{email}}, with receipt {{number}}.",
+      "test_sent_sample": "You have no receipts yet, so the test used sample details. No real receipt. Sent to {{email}}."
+    },
+    "receipts_page": {
+      "title": "Receipts",
+      "show": "Which receipts",
+      "all": "All receipts",
+      "to_make": "To make",
+      "search": "Search by name or number",
+      "dates": "Dates",
+      "own_dates": "Your own dates",
+      "from": "From",
+      "to": "To",
+      "sent_or_not": "Sent or not",
+      "any": "All",
+      "sent": "Sent",
+      "not_sent": "Not sent",
+      "kind": "Receipt or refund",
+      "kind_receipt": "Receipts",
+      "kind_refund": "Refunds",
+      "load_failed": "We couldn’t load your receipts. Could you try again?",
+      "none_in_period": "No receipts in these dates.",
+      "none_match": "No receipts match. Could you try other words or filters?",
+      "tick_all": "Tick all {{count}}",
+      "untick_all": "Untick all",
+      "tick_one": "Tick receipt {{number}}",
+      "no_copy": "No copy yet",
+      "open": "Open",
+      "open_failed": "We couldn’t open this receipt. Could you try again?",
+      "cant_go_in_one": "1 can’t go in: it was made with the card payment, and we have no copy yet.",
+      "cant_go_in_other": "{{count}} can’t go in: they were made with the card payment, and we have no copy yet.",
+      "still_to_make_one": "1 payment still needs a receipt.",
+      "still_to_make_other": "{{count}} payments still need a receipt.",
+      "download_one": "Download 1 receipt",
+      "download_other": "Download {{count}} receipts",
+      "download_shown_hint": "Everything the list shows, in one file with the list of them.",
+      "download_ticked_hint": "Only the ticked ones, in one file with the list of them."
     }
   },
   "enrolment": {
@@ -7517,7 +7566,9 @@
       "group_label": "Contact {{name}}",
       "call": "Call",
       "call_named": "Call {{name}}",
-      "email_named": "Email {{name}}"
+      "email_named": "Email {{name}}",
+      "whatsapp": "Message on WhatsApp",
+      "whatsapp_named": "WhatsApp {{name}}"
     },
     "selection_label": "Actions for the ticked rows",
     "selected_one": "{{count}} ticked",
@@ -8078,6 +8129,14 @@
       "old_payments_tab": {
         "title": "Old payments have their own tab",
         "body": "Receipts for the payments you imported are now in Finance › Old payment receipts, next to Import sheets."
+      },
+      "receipts_for_accountant_ypay": {
+        "title": "Receipts for your accountant",
+        "body": "Download a month or a year of receipts in one file, ready to send to your accountant. It is on Finance’s first page."
+      },
+      "receipts_page": {
+        "title": "Receipts, all in one tab",
+        "body": "Finance › Receipts lists every receipt you made. Search by name, choose dates or sent and not sent, then download just those in one file."
       }
     }
   },

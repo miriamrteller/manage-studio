@@ -679,6 +679,10 @@ export const PaymentLogRowSchema = z.object({
   invoice_url: z.string().nullable().optional(),
   /** Our own stored copy of the receipt (Receipts for your accountant). */
   document_pdf_path: z.string().nullable().optional(),
+  /** When the receipt last went to the client (Finance > Receipts: sent or not). */
+  document_sent_at: TimestampSchema.nullable().optional(),
+  /** False when the studio made the receipt without sending it. */
+  document_send_after_issue: z.boolean().nullable().optional(),
   external_document_id: z.string().nullable().optional(),
   issued_document_kind: IssuedDocumentKindSchema.nullable().optional(),
   invoice_issued_at: TimestampSchema.nullable().optional(),
