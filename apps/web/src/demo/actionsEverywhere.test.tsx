@@ -27,6 +27,8 @@ import { LeadsList } from '@/features/crm/components/LeadsList';
 import { LeadService } from '@/features/crm/services/leadService';
 import { PaymentsLog } from '@/features/finance-admin/components/PaymentsLog';
 import { ReceiptsPage } from '@/features/finance-admin/receipts/ReceiptsPage';
+import { ReceiptsList } from '@/features/finance-admin/todo/ReceiptsList';
+import OldPaymentsPage from '@/pages/OldPaymentsPage';
 import AdminAppointmentsPage from '@/pages/AdminAppointmentsPage';
 import AdminQuoteEditorPage from '@/pages/AdminQuoteEditorPage';
 
@@ -122,6 +124,35 @@ describe.each(['en', 'he'] as const)('actions where people look for them, in %s'
       const person = db().people.find((p) => link.textContent === p.name)!;
       expect(link.getAttribute('href')).toContain(`/admin/people/${person.id}`);
     }
+  });
+
+  it('Finance › Old payments: a name opens the client the payment is linked to, and is plain text with none', async () => {
+    const income = db().imported_income;
+    const [linked, unlinked] = income.filter((r) => !r.payment_id && !r.receipt_number);
+    const client = db().people.find((p) => p.name)!;
+    const before = [linked, unlinked].map((r) => ({ ...r }));
+    Object.assign(linked, { person_id: client.id, payer_name: 'Linked Client' });
+    Object.assign(unlinked, { person_id: null, payer_name: 'Nobody Yet' });
+    try {
+      renderInApp(<OldPaymentsPage />);
+      expect(await screen.findByRole('link', { name: 'Linked Client' })).toHaveAttribute('href', `/admin/people/${client.id}`);
+      expect(screen.getAllByText(/Nobody Yet/).length).toBeGreaterThan(0);
+      expect(screen.queryByRole('link', { name: 'Nobody Yet' })).toBeNull();
+    } finally {
+      Object.assign(linked, before[0]);
+      Object.assign(unlinked, before[1]);
+    }
+  });
+
+  it('Payments received › Receipts: the names open their pages too', async () => {
+    renderInApp(<ReceiptsList source="here" onSource={() => {}} />);
+    await screen.findByTestId('receipts-list');
+    const names = new Map(db().people.map((p) => [String(p.name), String(p.id)]));
+    // The lists that start folded are opened by a search for one of their clients.
+    const payer = db().people.find((p) => db().payments.some((x) => x.person_id === p.id && x.status === 'succeeded' && x.external_document_number))!;
+    fireEvent.change(screen.getByPlaceholderText(t('finance.import.receipts.search')), { target: { value: String(payer.name) } });
+    const links = await screen.findAllByRole('link', { name: String(payer.name) });
+    for (const link of links) expect(link).toHaveAttribute('href', `/admin/people/${names.get(String(payer.name))}`);
   });
 
   it('leads: contact buttons, and a new follow-up day is saved and says so', async () => {

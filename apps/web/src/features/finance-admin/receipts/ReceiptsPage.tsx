@@ -9,7 +9,7 @@ import { ListSearchInput, NoSearchMatches } from '@/components/shared/table/List
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
-import { personPagePath } from '@/features/people/lib/personPagePath';
+import { PersonName } from '@/features/people/components/PersonName';
 import { PaymentReceiptService } from '@/features/receipts/paymentReceiptService';
 import { PaymentsLogService } from '../services/paymentsLogService';
 import { fetchAllPages } from '../lib/pagedFetch';
@@ -239,11 +239,7 @@ export function ReceiptsPage() {
                     <span className="font-semibold sm:font-normal">#{r.external_document_number ?? ''}</span>
                     <span className="text-muted-foreground sm:text-foreground"><span className="sm:hidden"> · </span>{dayName(r.paid_at)}</span>
                     <span className="block truncate font-semibold sm:font-normal" dir="auto">
-                      {r.person?.name && r.person_id ? (
-                        <Link to={personPagePath(r.person_id)} className="underline underline-offset-2">{r.person.name}</Link>
-                      ) : (
-                        (r.person?.name ?? '')
-                      )}
+                      <PersonName personId={r.person_id}>{r.person?.name ?? ''}</PersonName>
                       {r.offering?.name ? <span className="text-muted-foreground"> · {r.offering.name}</span> : null}
                     </span>
                     <span>{formatCurrency(r.total_amount_minor, r.currency, i18n.language)}</span>

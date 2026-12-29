@@ -84,6 +84,13 @@ export const ON_PURPOSE = {
     email_client: FROM_THE_CLIENT,
     call_or_whatsapp: FROM_THE_CLIENT,
   },
+  '/admin/finance/old-payments': {
+    ask_payment: "from the studio's own sheets, already paid",
+    record_payment: "from the studio's own sheets, already paid",
+    email_client: FROM_THE_CLIENT,
+    call_or_whatsapp: FROM_THE_CLIENT,
+    refund: 'taken before OpalSwift, so given back outside it; the payment itself is under Payments',
+  },
   '/admin/finance/receipts': {
     ask_payment: 'these are already paid; Owed to you has it',
     record_payment: 'these are already paid',
