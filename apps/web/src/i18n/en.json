@@ -8349,6 +8349,14 @@
       "studio_tips": {
         "title": "Tips from OpalSwift by email",
         "body": "Short how-to emails, a few days after a studio joins. Switch them off in Settings › Features."
+      },
+      "setup_first": {
+        "title": "Start your setup where it helps most",
+        "body": "Your setup guide asks what would help you most first. One tap, and it starts there."
+      },
+      "excel_and_card_guides": {
+        "title": "New guides: Excel sheets and card payments",
+        "body": "How to bring in clients, payments and expenses from Excel, and how to take card payments. Both are in Help."
       }
     }
   },

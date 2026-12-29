@@ -42,10 +42,15 @@ import { CelebrationBanner, SetupGuideCard, useCelebrations } from '@/features/s
 import type { SetupGuide } from '@/features/setup-guide/hooks/useSetupGuide';
 
 function guideFor(facts = EMPTY_FACTS, skipped: string[] = []): SetupGuide {
-  const rows = buildSetupRows(facts, { classes: false, projects: false, appointments: false });
+  const modes = { classes: false, projects: false, appointments: false };
+  const rows = buildSetupRows(facts, modes);
   return {
     rows,
     facts,
+    modes,
+    first: null,
+    setFirst: vi.fn(),
+    saveFailed: false,
     skipped,
     progress: setupProgress(rows, skipped),
     closed: false,

@@ -79,12 +79,12 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
       const row = { tenant_id: studio.tenant_id, tip };
       const { error: claimError } = await service.from("platform_studio_email_sends").insert(row);
       if (claimError) {
-        // 23505: another run has just sent it.
+        // 23505: another run is sending it, and that is this studio's email for today.
         if (claimError.code !== "23505") {
           console.error("studio emails: could not write down", studio.tenant_id, claimError.message);
           failed += 1;
         }
-        continue;
+        break;
       }
       try {
         await sendStudioTip(service, {
@@ -95,8 +95,6 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
           studio,
           stepsLeft: setupStepsLeft(studio.setup),
         }, deps);
-        // One email a day: the next one that is due sees this one.
-        studio.sent[tip] = now.toISOString();
         sent += 1;
       } catch (err) {
         failed += 1;
@@ -104,6 +102,8 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
         const { error: undoError } = await service.from("platform_studio_email_sends").delete().match(row);
         if (undoError) console.error("studio emails: could not take back", studio.tenant_id, undoError.message);
       }
+      // One email a day. One that didn't go is tried again next hour, before any other.
+      break;
     }
   }
   return { sent, failed };

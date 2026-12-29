@@ -11,6 +11,7 @@ import { I18nextProvider } from 'react-i18next';
 import {
   buildSetupRows,
   EMPTY_FACTS,
+  setupFirstChoices,
   setupFlavour,
   setupProgress,
 } from '@shared/setupChecklist';
@@ -19,6 +20,10 @@ const h = vi.hoisted(() => ({
   tenant: {} as Record<string, unknown>,
   counts: {} as Record<string, number>,
   legalPublished: false,
+  /** The studio's saved choices (tenants.setup_first, setup_skipped), and whether saving works. */
+  choices: { setup_first: null as string | null, setup_skipped: null as string[] | null },
+  saves: [] as unknown[],
+  saveFails: false,
 }));
 
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => h.tenant }));
@@ -29,13 +34,21 @@ vi.mock('@/lib/supabase', () => {
     chain.select = () => chain;
     chain.eq = () => chain;
     chain.is = () => chain;
+    chain.single = async () => ({ data: { ...h.choices }, error: null });
     chain.then = (resolve: (v: unknown) => unknown) => Promise.resolve(result).then(resolve);
     return chain;
   };
   return {
     supabase: {
       from,
-      rpc: async () => ({ data: [{ legal_pages_published: h.legalPublished }], error: null }),
+      rpc: async (name: string, args: Record<string, unknown>) => {
+        if (name === 'get_tenant_legal_profile') return { data: [{ legal_pages_published: h.legalPublished }], error: null };
+        h.saves.push([name, args.p_first ?? args.p_skipped]);
+        if (h.saveFails) return { data: null, error: new Error('offline') };
+        if (name === 'set_setup_first') h.choices.setup_first = args.p_first as string;
+        if (name === 'set_setup_skipped') h.choices.setup_skipped = args.p_skipped as string[];
+        return { data: null, error: null };
+      },
     },
   };
 });
@@ -134,6 +147,9 @@ beforeEach(() => {
   window.localStorage.clear();
   h.counts = {};
   h.legalPublished = false;
+  h.choices = { setup_first: null, setup_skipped: null };
+  h.saves = [];
+  h.saveFails = false;
   h.tenant = { id: 't1', vertical: 'dance-studio', payment_provider: 'offline', offline_payment_instructions: '' };
 });
 
@@ -194,14 +210,15 @@ describe('SetupGuideCard', () => {
     expect(link).toHaveAttribute('href', '/admin/settings?tab=payment');
   });
 
-  it('skip and undo update the count; the choice is kept', async () => {
+  it('skip and undo update the count; the choice is kept on the studio, not only in this browser', async () => {
     renderHarness();
     await screen.findByText("You're 11% there");
     fireEvent.click(screen.getAllByRole('button', { name: 'Skip' })[0]);
     expect(screen.getByText("You're 22% there")).toBeInTheDocument();
-    expect(JSON.parse(window.localStorage.getItem('setup-guide:t1')!).skipped).toEqual(['branding']);
+    await waitFor(() => expect(h.choices.setup_skipped).toEqual(['branding']));
     fireEvent.click(screen.getByRole('button', { name: 'Undo skip' }));
     expect(screen.getByText("You're 11% there")).toBeInTheDocument();
+    await waitFor(() => expect(h.choices.setup_skipped).toEqual([]));
   });
 
   it('close hides it and reopen brings it back, even when everything is done', async () => {
@@ -226,5 +243,78 @@ describe('SetupGuideCard', () => {
     renderHarness();
     expect(await screen.findByText('הגעתם ל-11%')).toBeInTheDocument();
     expect(screen.getByText('שלב: מתחילים')).toBeInTheDocument();
+  });
+});
+
+describe('"What would help you most first?" (owner, 29 Dec 2026)', () => {
+  it('offers three answers and one that fits how the studio works, never one that is done', () => {
+    expect(setupFirstChoices(PHOTOGRAPHER, EMPTY_FACTS)).toEqual(['clients', 'leads', 'paid', 'quotes']);
+    expect(setupFirstChoices(DANCE, EMPTY_FACTS)).toEqual(['clients', 'leads', 'paid', 'signups']);
+    expect(setupFirstChoices({ ...GENERIC, appointments: true }, EMPTY_FACTS)).toEqual(['clients', 'leads', 'paid', 'bookings']);
+    expect(setupFirstChoices(GENERIC, EMPTY_FACTS)).toEqual(['clients', 'leads', 'paid']);
+    expect(setupFirstChoices(PHOTOGRAPHER, { ...EMPTY_FACTS, clients: 2, paymentsReady: true })).toEqual(['leads', 'quotes']);
+    // Online payment is chosen but not connected: getting paid is still to do.
+    expect(setupFirstChoices(GENERIC, { ...EMPTY_FACTS, paymentsReady: true, onlinePayments: true })).toContain('paid');
+  });
+
+  it('the answer puts its steps first and keeps the rest in order', () => {
+    const order = (modes: typeof GENERIC, first: Parameters<typeof buildSetupRows>[2], facts = EMPTY_FACTS) => buildSetupRows(facts, modes, first).map((r) => r.id);
+    expect(order(PHOTOGRAPHER, 'leads')).toEqual(['leads', 'branding', 'import', 'packages', 'payments', 'legal', 'first_quote']);
+    expect(order(DANCE, 'signups').slice(0, 4)).toEqual(['levels', 'season', 'classes', 'branding']);
+    expect(order(GENERIC, 'paid', { ...EMPTY_FACTS, onlinePayments: true }).slice(0, 2)).toEqual(['payments', 'connect_payments']);
+    // A class studio's list has no enquiry form step until it asks for more leads.
+    expect(order(DANCE, 'leads')[0]).toBe('leads');
+    expect(order(DANCE, 'not_now')).toEqual(ids(DANCE));
+    // An answer from before the studio changed how it works adds nothing it doesn't use.
+    expect(order(GENERIC, 'quotes')).toEqual(ids(GENERIC));
+  });
+
+  it('one tap starts the guide there and is saved; Change asks again', async () => {
+    h.tenant = { id: 't1', vertical: 'dance-studio', payment_provider: 'offline' };
+    renderHarness();
+    fireEvent.click(await screen.findByRole('button', { name: 'Get paid' }));
+    expect(await screen.findByRole('link', { name: /^Next: Choose how (customers|parents|clients) pay/ })).toBeInTheDocument();
+    expect(screen.getByText('Get paid').closest('p')).toHaveTextContent('Starting with: Get paid · Change');
+    await waitFor(() => expect(h.choices.setup_first).toBe('paid'));
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bring in my clients' }));
+    expect(await screen.findByRole('link', { name: /^Next: Bring in your clients/ })).toBeInTheDocument();
+    await waitFor(() => expect(h.choices.setup_first).toBe('clients'));
+  });
+
+  it('"Not now" puts the question away and keeps the usual order', async () => {
+    renderHarness();
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
+    await waitFor(() => expect(screen.queryByText('What would help you most first?')).toBeNull());
+    expect(screen.getByRole('link', { name: /^Next: Add your logo/ })).toBeInTheDocument();
+    await waitFor(() => expect(h.choices.setup_first).toBe('not_now'));
+  });
+
+  it('is asked once: an answer from another device shows here, and goes once its step is done', async () => {
+    h.choices.setup_first = 'clients';
+    renderHarness();
+    expect(await screen.findByText(/Starting with:/)).toBeInTheDocument();
+    cleanup();
+    h.counts = { people: 1 };
+    renderHarness();
+    await screen.findByRole('link', { name: /^Next: Add your logo/ });
+    expect(screen.queryByText(/Starting with:/)).toBeNull();
+    expect(screen.queryByText('What would help you most first?')).toBeNull();
+  });
+
+  it('a choice that could not be saved says so, and a skip is kept in this browser and saved next time', async () => {
+    h.saveFails = true;
+    renderHarness();
+    fireEvent.click(await screen.findByRole('button', { name: 'Get more leads' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("That choice wasn't saved. Please try again.");
+    expect(screen.getByRole('button', { name: 'Get more leads' })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Skip' })[0]);
+    await waitFor(() => expect(h.saves.at(-1)).toEqual(['set_setup_skipped', ['branding']]));
+    expect(JSON.parse(window.localStorage.getItem('setup-guide:t1')!).skipped).toEqual(['branding']);
+    cleanup();
+    h.saveFails = false;
+    renderHarness();
+    await screen.findByText("You're 22% there");
+    await waitFor(() => expect(h.choices.setup_skipped).toEqual(['branding']));
   });
 });

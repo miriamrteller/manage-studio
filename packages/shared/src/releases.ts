@@ -296,6 +296,11 @@ export const RELEASES: readonly Release[] = [
   // Short how-to emails from OpalSwift to its studios (owner yes, 29 Dec 2026): Settings > Features
   // switches them off. Not held to the 1st: a new studio gets its first one 3 days after joining.
   { id: 'studio_tips', liveOn: '2026-12-30', gated: false },
+  // The setup guide's one-tap question (owner yes, 29 Dec 2026). Not held to the 1st: only studios
+  // still setting up see it, and those emails follow its answer.
+  { id: 'setup_first', liveOn: '2026-12-30', gated: false },
+  // Two help guides for every kind of business: nothing to switch on, so nothing to hold back.
+  { id: 'excel_and_card_guides', liveOn: '2026-12-30', gated: false, tour: 'import' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

@@ -53,7 +53,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { id: 'email_words', verticals: ['dance-studio'], path: '/admin/people' },
   // Every kind of business.
   { id: 'import', verticals: ['photographer', 'dance-studio', 'beautician', 'generic'], path: '/admin/import' },
-  { id: 'card_payments', verticals: ['photographer', 'dance-studio', 'beautician', 'generic'], path: '/admin/settings?tab=payment' },
+  { id: 'card_payments', verticals: ['photographer', 'dance-studio', 'beautician', 'generic'], path: '/admin/settings/payments' },
   { id: 'business_details', verticals: ['photographer', 'dance-studio'], path: '/admin/settings' },
   { id: 'own_words', verticals: ['photographer', 'dance-studio'], path: '/admin/settings' },
   { id: 'ai_assistant_link', verticals: ['photographer', 'dance-studio'], path: '/admin/finance' },
