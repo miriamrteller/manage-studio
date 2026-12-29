@@ -116,7 +116,7 @@ describe('refund modal', () => {
     expect(screen.getByRole('note')).toHaveTextContent('finance.refund_payment.manual_note');
     fireEvent.click(screen.getByRole('button', { name: 'finance.refund_payment.manual_submit' }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith('process-refund', {
-      body: { payment_id: 'pay-1', reason: undefined, manual: true },
+      body: { payment_id: 'pay-1', reason: undefined, manual: true, request_key: expect.any(String) },
     }));
   });
 
@@ -131,7 +131,7 @@ describe('refund modal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'finance.refund_payment.submit' }));
     expect(await screen.findByRole('button', { name: 'finance.refund_payment.manual_submit' })).toBeTruthy();
     expect(screen.getByRole('note')).toHaveTextContent('finance.refund_payment.manual_note');
-    expect(invoke).toHaveBeenLastCalledWith('process-refund', { body: { payment_id: 'pay-1', reason: undefined } });
+    expect(invoke).toHaveBeenLastCalledWith('process-refund', { body: { payment_id: 'pay-1', reason: undefined, request_key: expect.any(String) } });
   });
 
   it("shows the provider's own message for other failures", async () => {

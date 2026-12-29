@@ -46,6 +46,14 @@ export function useLeads() {
     onSuccess: invalidate,
   });
 
+  const followUpMutation = useMutation({
+    mutationFn: async (params: { id: string; day: string | null }) => {
+      if (!tenant) throw new Error('Tenant not initialized');
+      return LeadService.updateFollowUp(tenant, params.id, params.day);
+    },
+    onSuccess: invalidate,
+  });
+
   // Names for the enrolments leads point at (won or suggested).
   const linkedIds = Array.from(
     new Set(
@@ -97,6 +105,7 @@ export function useLeads() {
     isCreating: createMutation.isPending,
     createError: createMutation.error as Error | null,
     updateStage: stageMutation.mutate,
+    saveFollowUp: followUpMutation.mutateAsync,
     deleteLead: deleteMutation.mutate,
     deleteError: deleteMutation.error as Error | null,
     isDeleting: deleteMutation.isPending,

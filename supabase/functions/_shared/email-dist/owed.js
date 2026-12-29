@@ -13,6 +13,7 @@
  */
 import { studioDate } from './studioTime.js';
 import { isCollectable } from './jobPaymentRequestState.js';
+import { matchesSearch } from './nameSearch.js';
 /** Enrolments whose months still count (a cancelled one is settled on its own page). */
 const COUNTED_STATUSES = new Set(['active', 'pending_waiver', 'pending_payment', 'paused']);
 /**
@@ -145,8 +146,7 @@ export function groupOwedByClient(items) {
 }
 /** Pure: the clients to show for a search and a sort. */
 export function filterOwedClients(clients, search, sort) {
-    const q = search.trim().toLocaleLowerCase();
-    const list = q ? clients.filter((c) => c.personName.toLocaleLowerCase().includes(q)) : [...clients];
+    const list = clients.filter((c) => matchesSearch(search, [c.personName]));
     if (sort === 'biggest')
         list.sort((a, b) => b.totalMinor - a.totalMinor);
     else if (sort === 'name')

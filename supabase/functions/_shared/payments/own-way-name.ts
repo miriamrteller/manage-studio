@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { cleanOwnWays, OWN_WAY_ID_PATTERN } from "../email-dist/paymentMethods.js";
+import { cleanOwnWays, OWN_WAY_ID_PATTERN, PAY_WAYS_COLUMNS } from "../email-dist/paymentMethods.js";
 
 /** The id of one of the studio's own ways, as Record a payment sends it with method 'other'. */
 export const OWN_WAY_ID = OWN_WAY_ID_PATTERN;
@@ -18,6 +18,6 @@ export async function recordedMethodName(
 ): Promise<string | null | undefined> {
   if (method !== "other") return null;
   if (!ownWay) return undefined;
-  const { data } = await service.from("tenant_pay_ways").select("own_ways").eq("tenant_id", tenantId).maybeSingle();
+  const { data } = await service.from("tenant_pay_ways").select(PAY_WAYS_COLUMNS).eq("tenant_id", tenantId).maybeSingle();
   return cleanOwnWays(data?.own_ways).find((w) => w.id === ownWay)?.name ?? undefined;
 }

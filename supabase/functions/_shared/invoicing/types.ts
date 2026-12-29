@@ -4,6 +4,7 @@ import type { Language } from "../email-dist/i18n/languages.js";
 
 // Written once in packages/shared/src/documentRoute.ts.
 import type { DocumentKind } from "../email-dist/documentRoute.js";
+import type { PaymentMethod } from "../email-dist/paymentMethods.js";
 export type { DocumentKind };
 
 export interface CanonicalDocumentInput {
@@ -32,7 +33,7 @@ export interface CanonicalDocumentInput {
    * that document offline money (YPay /document) need it; bundled providers
    * ignore it because the charge itself carries the method.
    */
-  paymentMethod?: "card" | "cash" | "bank_transfer" | "bit" | "paypal" | "other" | null;
+  paymentMethod?: PaymentMethod | null;
   /** PayPal only: the reference the studio typed when recording it (payments.payer_reference). */
   payerReference?: string | null;
   /** 'other' only: the studio's own way it was paid by, such as "Zelle" (payments.payment_method_name). */

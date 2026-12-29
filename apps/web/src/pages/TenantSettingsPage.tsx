@@ -8,7 +8,7 @@ import { TIDY_MENUS_RELEASE } from '@/components/Navigation/navigationConfig';
 import { SettingsOverview } from '@/features/settings/components/SettingsOverview';
 import { PlatformPlanSection } from '@/features/settings/components/PlatformPlanSection';
 
-import type { SettingsSection } from '@/features/settings/components/SettingsLayout';
+import type { SettingsSection } from '@/features/settings/lib/settingsSection';
 import { BrandingSettingsForm } from '@/features/settings/components/BrandingSettingsForm';
 import { SchoolProfileForm } from '@/features/settings/components/SchoolProfileForm';
 import { BusinessSettings } from '@/features/settings/components/BusinessSettings';

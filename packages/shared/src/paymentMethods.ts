@@ -14,6 +14,17 @@ import { amountInputFromMinor } from './money.js';
 export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit', 'paypal', 'other'] as const;
 export type ManualPaymentMethod = (typeof MANUAL_PAYMENT_METHODS)[number];
 
+/**
+ * Every value payments.payment_method may hold, the same list as the database check
+ * (payments_payment_method_check). Everything that reads a stored payment uses this list.
+ */
+export const PAYMENT_METHODS = ['card', ...MANUAL_PAYMENT_METHODS] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+export function isPaymentMethod(value: unknown): value is PaymentMethod {
+  return typeof value === 'string' && (PAYMENT_METHODS as readonly string[]).includes(value);
+}
+
 export function isManualPaymentMethod(value: string | null | undefined): value is ManualPaymentMethod {
   return (MANUAL_PAYMENT_METHODS as readonly string[]).includes(value ?? '');
 }

@@ -16,7 +16,7 @@ import { loadTermPrice, saveTermPlan, savedTermPrice } from "../_shared/payments
 import { leftAfter, PERIOD_PATTERN, periodPaid } from "../_shared/payments/period-paid.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { currencyOf } from "../_shared/email-dist/currency.js";
-import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns, rememberReceiptEmails } from "../_shared/payments/receipt-emails.ts";
+import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns } from "../_shared/payments/receipt-emails.ts";
 import { alreadyRecorded, isRequestKeyClash, REQUEST_KEY_SHAPE, requestKeyColumn } from "../_shared/payments/record-request-key.ts";
 
 const RecordPaymentBodySchema = z.object({
@@ -119,7 +119,6 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
     if (!result.ok) return result.clash ? await sameAsEarlier() : jsonResponse({ error: result.error }, result.status);
     // Offline money still gets its receipt from the studio's invoicing service, where it can.
     await enqueueDocument(service, { tenantId, paymentId: result.paymentId, documentKind: "sale" });
-    await rememberReceiptEmails(service, tenantId, input);
     await confirmToPayer(service, tenantId, result.paymentId, input.send_confirmation);
     return jsonResponse({ ok: true, paymentId: result.paymentId, personId: result.personId });
   }
@@ -210,7 +209,6 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
         },
       });
       await enqueueDocument(service, { tenantId, paymentId: partRow.id as string, documentKind: "sale" });
-      await rememberReceiptEmails(service, tenantId, body);
       await confirmToPayer(service, tenantId, partRow.id as string, body.send_confirmation);
       return jsonResponse({ ok: true, paymentId: partRow.id, period: body.period, leftMinor });
     }
@@ -240,7 +238,6 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       priceMinor: (priceMinor) => resolveOfferingPrice({ price_minor: priceMinor }).totalMinor,
     });
     if (!result.ok) return result.code === "already_recorded" ? await sameAsEarlier() : jsonResponse({ error: result.error, code: result.code }, result.status);
-    await rememberReceiptEmails(service, tenantId, body);
     await confirmToPayer(service, tenantId, result.paymentId, body.send_confirmation);
     return jsonResponse({ ok: true, paymentId: result.paymentId, period: result.period, leftMinor: result.leftMinor });
   }
@@ -382,7 +379,6 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
     actorUserId: auth.user.id,
   });
 
-  await rememberReceiptEmails(service, tenantId, body);
   await confirmToPayer(service, tenantId, paymentRow.id as string, body.send_confirmation);
   return jsonResponse({ ok: true, paymentId: paymentRow.id, period, leftMinor, ...(isBooking ? { booking: true } : {}) });
 }));

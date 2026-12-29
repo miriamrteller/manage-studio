@@ -75,9 +75,9 @@ export function receiptFileNames(rows: readonly PaymentLogRow[], word: string): 
   const out = new Map<string, string>();
   for (const row of rows) {
     let name = receiptFileName({
-      date: row.paid_at ?? row.created_at,
       number: row.external_document_number ?? null,
       client: row.person?.name ?? null,
+      item: row.offering?.name ?? null,
       word,
     });
     for (let n = 2; used.has(name.toLowerCase()); n += 1) name = name.replace(/( \(\d+\))?\.pdf$/, ` (${n}).pdf`);
@@ -85,4 +85,29 @@ export function receiptFileNames(rows: readonly PaymentLogRow[], word: string): 
     out.set(row.id, name);
   }
   return out;
+}
+
+/**
+ * Fetches one receipt file, trying once more if the first try fails. Null when both fail: the
+ * caller lists it as missing (an accountant never gets a file with a receipt silently left out).
+ */
+export async function fetchReceiptFile(
+  url: string,
+  get: (url: string) => Promise<Response> = (u) => fetch(u),
+  tries = 2,
+): Promise<Uint8Array | null> {
+  for (let i = 0; i < tries; i += 1) {
+    const res = await get(url).catch(() => null);
+    if (res?.ok) {
+      const bytes = await res.arrayBuffer().catch(() => null);
+      if (bytes) return new Uint8Array(bytes);
+    }
+  }
+  return null;
+}
+
+/** Pure: the receipts meant for the file that didn't get into it, in the list's order. */
+export function missingFromFile(rows: readonly PaymentLogRow[], inFile: readonly string[], got: ReadonlySet<string>): PaymentLogRow[] {
+  const meant = new Set(inFile);
+  return rows.filter((r) => meant.has(r.id) && !got.has(r.id));
 }

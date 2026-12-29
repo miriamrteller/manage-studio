@@ -4861,6 +4861,7 @@ export type Database = {
                     provider_payment_ref: string | null;
                     provider_transaction_id: string | null;
                     provider_transaction_token: string | null;
+                    receipt_later: boolean;
                     receipt_link_token: string | null;
                     record_request_key: string | null;
                     refund_amount_minor: number | null;
@@ -4921,6 +4922,7 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_later?: boolean;
                     receipt_link_token?: string | null;
                     record_request_key?: string | null;
                     refund_amount_minor?: number | null;
@@ -4981,6 +4983,7 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_later?: boolean;
                     receipt_link_token?: string | null;
                     record_request_key?: string | null;
                     refund_amount_minor?: number | null;
@@ -5087,6 +5090,7 @@ export type Database = {
                     name: string;
                     no_receipts_or_sign_in: boolean;
                     photo_consent: boolean;
+                    receipt_email_client: boolean | null;
                     referred_by_name: string | null;
                     referred_by_person_id: string | null;
                     status: string;
@@ -5113,6 +5117,7 @@ export type Database = {
                     name: string;
                     no_receipts_or_sign_in?: boolean;
                     photo_consent?: boolean;
+                    receipt_email_client?: boolean | null;
                     referred_by_name?: string | null;
                     referred_by_person_id?: string | null;
                     status?: string;
@@ -5139,6 +5144,7 @@ export type Database = {
                     name?: string;
                     no_receipts_or_sign_in?: boolean;
                     photo_consent?: boolean;
+                    receipt_email_client?: boolean | null;
                     referred_by_name?: string | null;
                     referred_by_person_id?: string | null;
                     status?: string;
@@ -6200,6 +6206,58 @@ export type Database = {
                         foreignKeyName: "receipt_copy_addresses_tenant_id_fkey";
                         columns: ["tenant_id"];
                         isOneToOne: true;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            refund_request_claims: {
+                Row: {
+                    created_at: string;
+                    original_payment_id: string;
+                    payment_id: string | null;
+                    request_key: string;
+                    state: string;
+                    tenant_id: string;
+                    updated_at: string;
+                };
+                Insert: {
+                    created_at?: string;
+                    original_payment_id: string;
+                    payment_id?: string | null;
+                    request_key: string;
+                    state?: string;
+                    tenant_id: string;
+                    updated_at?: string;
+                };
+                Update: {
+                    created_at?: string;
+                    original_payment_id?: string;
+                    payment_id?: string | null;
+                    request_key?: string;
+                    state?: string;
+                    tenant_id?: string;
+                    updated_at?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "refund_request_claims_original_payment_id_fkey";
+                        columns: ["original_payment_id"];
+                        isOneToOne: false;
+                        referencedRelation: "payments";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "refund_request_claims_payment_id_fkey";
+                        columns: ["payment_id"];
+                        isOneToOne: false;
+                        referencedRelation: "payments";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "refund_request_claims_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
                         referencedRelation: "tenants";
                         referencedColumns: ["id"];
                     }
@@ -7947,8 +8005,10 @@ export type Database = {
                     plan: Database["public"]["Enums"]["tenant_plan"];
                     primary_color: string;
                     privacy_policy_url: string | null;
+                    receipt_comment_parts: string[];
                     receipt_email_client: boolean;
                     receipt_email_studio: boolean;
+                    receipt_make_now: boolean;
                     require_admin_mfa: boolean;
                     review_url: string | null;
                     separate_logins: boolean;
@@ -8059,8 +8119,10 @@ export type Database = {
                     plan?: Database["public"]["Enums"]["tenant_plan"];
                     primary_color?: string;
                     privacy_policy_url?: string | null;
+                    receipt_comment_parts?: string[];
                     receipt_email_client?: boolean;
                     receipt_email_studio?: boolean;
+                    receipt_make_now?: boolean;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
                     separate_logins?: boolean;
@@ -8171,8 +8233,10 @@ export type Database = {
                     plan?: Database["public"]["Enums"]["tenant_plan"];
                     primary_color?: string;
                     privacy_policy_url?: string | null;
+                    receipt_comment_parts?: string[];
                     receipt_email_client?: boolean;
                     receipt_email_studio?: boolean;
+                    receipt_make_now?: boolean;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
                     separate_logins?: boolean;

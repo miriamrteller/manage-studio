@@ -37,7 +37,7 @@ const WhatsNewContext = createContext<WhatsNewValue>({
 export function WhatsNewProvider({ children }: { children: ReactNode }) {
   const { user } = useCurrentUser();
   const { startTour } = useAssistant();
-  const { early, isLoading } = useEarlyFeatures();
+  const { early, isLoading, provider } = useEarlyFeatures();
   const location = useLocation();
   const tenantId = user?.tenant_id ?? null;
   const userId = user?.id ?? null;
@@ -52,9 +52,9 @@ export function WhatsNewProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!canSeeWhatsNew || isLoading || !onAdminPage) return;
     if (firstRunActive || isFirstRunStepActive()) return;
-    setNewItems(popupItems(RELEASES, studioDate(), early, readSeen(userId!)));
+    setNewItems(popupItems(RELEASES, studioDate(), early, readSeen(userId!), provider));
     // Only checks again when the person, studio setting or area changes, not on every page.
-  }, [canSeeWhatsNew, isLoading, onAdminPage, early, userId, firstRunActive]);
+  }, [canSeeWhatsNew, isLoading, onAdminPage, early, userId, firstRunActive, provider]);
 
   const dismissNew = useCallback(() => {
     if (userId && newItems.length > 0) markSeen(userId, newItems.map((r) => r.id));
@@ -77,7 +77,7 @@ export function WhatsNewProvider({ children }: { children: ReactNode }) {
         <WhatsNewDialog
           open
           onClose={() => setOpen(false)}
-          months={historyByMonth(RELEASES, studioDate(), early)}
+          months={historyByMonth(RELEASES, studioDate(), early, provider)}
           mode="history"
           tenantId={tenantId!}
           onShowMe={startTour}

@@ -16,6 +16,8 @@ export type OwnWordsChoice = 'ways' | 'both';
 export interface PayWayTexts {
     accepts_bit?: boolean | null;
     bit_phone?: string | null;
+    accepts_paypal?: boolean | null;
+    paypal_me?: string | null;
     accepts_bank?: boolean | null;
     bank_details?: string | null;
     accepts_cash?: boolean | null;

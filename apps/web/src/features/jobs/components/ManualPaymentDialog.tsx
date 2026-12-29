@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { PayPalReferenceField } from '@/features/finance/components/PayPalReferenceField';
+import { newRequestKey } from '@/features/finance/hooks/useRecordRequestKey';
 import { useTranslation } from 'react-i18next';
 import { useTenant } from '@/hooks/useTenant';
 import {
@@ -8,9 +9,8 @@ import {
   refundDocumentNoteKey,
   type RefundAmountValue,
 } from '@/features/finance/components/RefundAmountChoice';
-import type { RecordMethod } from '@shared/paymentMethods';
+import { MANUAL_PAYMENT_METHODS, isOwnWayMethod, type RecordMethod } from '@shared/paymentMethods';
 import { OwnWayName, ownWaysIn } from '@/features/finance/components/OwnWayOptions';
-import { isOwnWayMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
 import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
@@ -55,7 +55,7 @@ interface Props {
     /** "Email to client" and "Email to me", where a recorded payment gets a receipt. */
     emails?: RecordedReceiptEmails,
   ) => Promise<unknown>;
-  onRefund: (paymentId: string, reason?: string, amountMinor?: number) => Promise<unknown>;
+  onRefund: (paymentId: string, reason?: string, amountMinor?: number, requestKey?: string) => Promise<unknown>;
   /** Makes a payment request for the amount and records it as paid. */
   onRecordNew?: (
     amountMinor: number,
@@ -149,6 +149,8 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
   // From the very first click Save is off with a loader, so a quick second click is no second
   // payment (bug 29 Dec 2026: one payment recorded twice, two receipts).
   const pressed = useRef(false);
+  // This refund's key: a retry is the same refund, never a second one (record-request-key.ts).
+  const refundKey = useRef(newRequestKey());
   const [saving, setSaving] = useState(false);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -166,7 +168,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
       } else if (isRefund && request) {
         if (!request.payment_id) throw new Error(t('pages.jobs.payments.manual.noPayment'));
         if (refundMinor === null) return;
-        await onRefund(request.payment_id, note || undefined, refundMinor);
+        await onRefund(request.payment_id, note || undefined, refundMinor, refundKey.current);
       } else if (request) {
         if (choosing && paidMode === 'part') {
           if (partMinor === null) {
@@ -253,7 +255,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
         ) : (
           <fieldset className="space-y-1">
             <legend className="text-sm font-medium">{t('pages.jobs.payments.manual.method')}</legend>
-            {[...(['bank_transfer', 'cash', 'bit', 'paypal'] as const).filter((m) => methods.includes(m)), ...ownWaysIn(methods)].map((m) => (
+            {[...MANUAL_PAYMENT_METHODS.filter((m): m is Exclude<typeof m, 'other'> => m !== 'other' && methods.includes(m)), ...ownWaysIn(methods)].map((m) => (
               <label key={m} className="flex items-center gap-2 text-sm">
                 <input type="radio" name="jpr-method" value={m} checked={method === m} onChange={() => setMethod(m)} />
                 {isOwnWayMethod(m)

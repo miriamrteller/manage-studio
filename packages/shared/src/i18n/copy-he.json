@@ -252,6 +252,7 @@
     "offline_heading": "איך משלמים",
     "offline_fallback": "נא לשלם בסטודיו במזומן או בהעברה בנקאית. לפרטים, פנו לסטודיו.",
     "way_bit": "ביט",
+    "way_paypal": "PayPal",
     "way_bank": "העברה בנקאית",
     "way_cash": "מזומן",
     "way_cheque": "צ'ק",
@@ -285,12 +286,16 @@
     "method_bank_transfer": "בהעברה בנקאית",
     "method_bit": "בביט / פייבוקס",
     "method_paypal": "ב-PayPal",
+    "method_other": "ב-{name}",
     "greeting_named": "שלום {name},",
     "greeting": "שלום,",
     "intro_method": "קיבלנו את התשלום שלך על סך {amount} {method}. תודה!",
     "intro": "קיבלנו את התשלום שלך על סך {amount}. תודה!",
     "attached": "המסמך מצורף למייל הזה.",
-    "no_link": "המסמך זמין באזור האישי שלך."
+    "no_link": "המסמך זמין באזור האישי שלך.",
+    "test_subject": "בדיקה: {subject}",
+    "test_old": "זה מייל בדיקה עם קבלה ישנה (מספר {number}). הוא נשלח רק אליכם. שום דבר לא נשלח ללקוח, ולא הופקה קבלה חדשה.",
+    "test_sample": "זה מייל בדיקה עם פרטים לדוגמה. אין כאן קבלה אמיתית. הוא נשלח רק אליכם."
   },
   "payment_document_admin": {
     "subject_client": "התקבל תשלום: {amount} מאת {client}",

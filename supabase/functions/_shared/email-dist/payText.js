@@ -12,7 +12,7 @@
  *    (offline_instructions_choice = 'ways') or the words repeat a way's text;
  *  - until the studio picks, nothing it wrote is hidden.
  */
-import { cleanOwnWays, ownWayMethod } from './paymentMethods.js';
+import { cleanOwnWays, ownWayMethod, payPalMeName, payPalMeText } from './paymentMethods.js';
 const clean = (s) => s?.trim() || null;
 const same = (a, b) => a.replace(/\s+/g, ' ').toLowerCase() === b.replace(/\s+/g, ' ').toLowerCase();
 export function payWayLines(ways) {
@@ -21,6 +21,9 @@ export function payWayLines(ways) {
     const out = [];
     if (ways.accepts_bit && clean(ways.bit_phone))
         out.push({ method: 'bit', text: clean(ways.bit_phone) });
+    const paypal = ways.accepts_paypal ? payPalMeName(ways.paypal_me) : null;
+    if (paypal)
+        out.push({ method: 'paypal', text: payPalMeText(paypal) });
     if (ways.accepts_bank)
         out.push({ method: 'bank', text: clean(ways.bank_details) });
     if (ways.accepts_cash)

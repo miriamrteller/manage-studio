@@ -9,7 +9,7 @@
  * - Set-up: ₪390 once, optional on either plan (owner, 23 Dec 2026: no longer free with yearly).
  * - New self-serve studios get 14 days free, no card needed.
  */
-import { studioDate as studioDayOf } from './studioTime.js';
+import { studioDate as studioDayOf, studioDayStart } from './studioTime.js';
 /** The studio that runs OpalSwift: its Takbull account takes the plan payments (owner, 23 Dec 2026). */
 export const PLATFORM_HQ_SUBDOMAIN = 'hq';
 /**
@@ -243,14 +243,38 @@ export function trialDaysLeft(trialEndsAt, now = new Date()) {
     const end = typeof trialEndsAt === 'string' ? Date.parse(trialEndsAt) : trialEndsAt.getTime();
     return Math.max(0, Math.ceil((end - now.getTime()) / 86400000));
 }
+/** The last day founders are free (owner decision; FOUNDER_FREE_UNTIL in platform-billing-charge.ts is the day after). */
+const FOUNDER_LAST_FREE_DAY = '2026-12-31';
+/**
+ * The last day of a cancelled plan ("YYYY-MM-DD"), once that day is over; null while the plan
+ * runs, or when it was never cancelled. It is the day the plan page promised ("Your plan runs until
+ * 31 January"), and never before free time OpalSwift gave the studio is over. A saved card is not a
+ * plan: it stays saved after a plan ends. private.studio_plan_ended_on in the database is the same
+ * rule; plan-ended-one-rule.test.ts and the database test hold them together.
+ */
+export function planEndedOn(s, now = new Date()) {
+    if (!s.cancel_at_period_end || !s.next_charge_on)
+        return null;
+    const days = [s.next_charge_on, s.free_until, s.founder ? FOUNDER_LAST_FREE_DAY : null];
+    const last = days.filter((d) => !!d).map((d) => d.slice(0, 10)).sort().pop();
+    return last < studioDayOf(now) ? last : null;
+}
+/** After a plan ends, client pages take bookings through this day (TRIAL_GRACE_DAYS, as after a trial). */
+export function lastBookingDayAfterPlan(endedOn) {
+    return addDaysToDay(endedOn, TRIAL_GRACE_DAYS);
+}
 export function trialAccess(s, now = new Date()) {
-    if (!s.trialEndsAt || s.hasPlan)
+    if (s.hasPlan && !s.planEndedOn)
+        return 'open';
+    if (!s.trialEndsAt && !s.planEndedOn)
         return 'open';
     const t = now.getTime();
-    if (Date.parse(s.trialEndsAt) > t)
+    if (s.trialEndsAt && Date.parse(s.trialEndsAt) > t)
         return 'trial';
-    const close = s.bookingsCloseAt ? Date.parse(s.bookingsCloseAt) : Date.parse(s.trialEndsAt) + TRIAL_GRACE_DAYS * 86400000;
-    return close > t ? 'ended' : 'bookings_closed';
+    const trialClose = !s.trialEndsAt ? 0
+        : Date.parse(s.bookingsCloseAt ? s.bookingsCloseAt : bookingsCloseAfterTrial(s.trialEndsAt));
+    const planClose = !s.planEndedOn ? 0 : Date.parse(studioDayStart(addDaysToDay(lastBookingDayAfterPlan(s.planEndedOn), 1)));
+    return Math.max(trialClose, planClose) > t ? 'ended' : 'bookings_closed';
 }
 /** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
 export function bookingsCloseAfterTrial(trialEndsAt) {

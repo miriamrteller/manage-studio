@@ -11,6 +11,14 @@ import { amountInputFromMinor } from './money.js';
  * name in payments.payment_method_name. Offered only for the studio's own ways that are on.
  */
 export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit', 'paypal', 'other'];
+/**
+ * Every value payments.payment_method may hold, the same list as the database check
+ * (payments_payment_method_check). Everything that reads a stored payment uses this list.
+ */
+export const PAYMENT_METHODS = ['card', ...MANUAL_PAYMENT_METHODS];
+export function isPaymentMethod(value) {
+    return typeof value === 'string' && PAYMENT_METHODS.includes(value);
+}
 export function isManualPaymentMethod(value) {
     return MANUAL_PAYMENT_METHODS.includes(value ?? '');
 }

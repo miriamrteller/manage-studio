@@ -32,6 +32,12 @@ export function receiptSourceFrom(value: string | null | undefined): ReceiptSour
 /** The Receipts tab showing only imported payments: where an import ends. */
 export const IMPORTED_RECEIPTS_PATH = '/admin/finance/payments?todo=receipts&from=import';
 
+/** Finance › Old payment receipts (owner, 29 Dec 2026): the same list of imported payments, in its own tab. */
+export const OLD_PAYMENTS_PATH = '/admin/finance/old-payments';
+
+/** On the release list: the tab, and the links that open it in place of Payments › Receipts. */
+export const OLD_PAYMENTS_RELEASE = 'old_payments_tab';
+
 // The "To do" rules live in packages/shared (28 Dec 2026), so the AI assistant link counts the same.
 export {
   NEEDS_RECEIPT_LIMIT,
