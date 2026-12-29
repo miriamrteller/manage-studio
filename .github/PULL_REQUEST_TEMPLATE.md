@@ -1,44 +1,26 @@
-# Pull Request Template
+**Before:** what happened until now, as a person using the app sees it.
 
-## Description
-Please include a summary of the changes and related issues.
+**After:** what happens with this change.
 
-### Type of Change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Breaking change
-- [ ] Documentation update
+**How:** one short paragraph. The repo is public: no names, keys, or how to misuse a weakness.
 
-### Bug fix only (CLAUDE.md, "Bug fixes")
+## Six questions
+<!-- A sentence each. "None: only wording" is fine; an empty answer stops the check. -->
+- **Twice** (what if it runs twice, or two at the same time?):
+- **Bad input** (what does the server refuse, and where is that checked?):
+- **Failures** (what does the person see when the database or a service fails?):
+- **Tests** (which cover the normal way, a refusal, a failure and a second press?):
+- **Private details** (what personal data does this touch, log or send?):
+- **Second look** (money, sign-in, privacy or database: who else read it, and what did they find?):
+
+## Bug fix only (CLAUDE.md, "Bug fixes")
 - Severity (1 critical, 2 high, 3 medium, 4 low):
 - Test named after the bug:
 - Why it wasn't caught, and the prevention PR that follows:
 - Same mistake elsewhere: checked / found in:
 
-## Related Issues
-Closes #(issue number)
-
-## Testing
-Please describe the tests you ran and how to reproduce them.
-
-- [ ] Unit tests pass
-- [ ] Manual testing completed
-
-## Accessibility Checklist (WCAG 2.1 Level AA)
-All UI changes must pass WCAG 2.1 Level AA automated tests before merge.
-
-- [ ] No new heading level skips (h1 → h3)
-- [ ] Form inputs have associated labels (`<label htmlFor>`)
-- [ ] Color contrast ≥ 4.5:1 for text (APCA standard for Hebrew)
-- [ ] Keyboard-only navigation works (Tab, Enter, Escape)
-- [ ] Error messages announce via `aria-live="polite"`
-- [ ] No autofocus on page load
-- [ ] Modal focus traps working (verified with Tab)
-- [ ] ESLint jsx-a11y: zero warnings in new code
-
-## Additional Checks
-- [ ] Code follows style guidelines
-- [ ] Self-review completed
-- [ ] Comments added for complex logic
-- [ ] Documentation updated
-- [ ] No console errors in dev
+## Screens only (WCAG 2.2 AA, English and Hebrew, phone and computer)
+- [ ] Works with the keyboard alone, and the focus is always visible
+- [ ] Every field has a label, and an error is said out loud (`aria-live="polite"`)
+- [ ] Text contrast at least 4.5:1, and buttons at least 24 × 24 pixels
+- [ ] Headings don't skip a level, and nothing takes the focus when the page opens

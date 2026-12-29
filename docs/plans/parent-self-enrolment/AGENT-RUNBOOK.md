@@ -5,7 +5,7 @@ Generate prompt: `pnpm parent-self-enrolment:prompt p1` (… `p3`).
 **Every session:**
 
 1. Attach `@docs/plans/parent-self-enrolment/CONTRACTS.md` (mandatory).
-2. Attach `@.cursor/rules/parent-self-enrolment.mdc`.
+2. Attach `@CLAUDE.md`.
 3. Implement **one** stage only.
 4. Post **completion report** (template at bottom).
 5. **Stop** — do not start the next stage.
@@ -22,8 +22,7 @@ Implement Stage P1 only — parent self-enrolment.
 @docs/plans/parent-self-enrolment/CONTRACTS.md
 @docs/plans/parent-self-enrolment/00-overview.md
 @docs/plans/parent-self-enrolment/stage-p1-guardian-resolution.md
-@.cursor/rules/parent-self-enrolment.mdc
-@.instructions.md
+@CLAUDE.md
 @apps/web/src/features/enrolment/onboardingService.ts
 @apps/web/src/features/enrolment/hooks/useEnrolmentContext.ts
 @apps/web/src/features/enrolment/hooks/useAccountStudents.ts
@@ -48,8 +47,7 @@ Implement Stage P2 only — parent self-enrolment.
 @docs/plans/parent-self-enrolment/CONTRACTS.md
 @docs/plans/parent-self-enrolment/00-overview.md
 @docs/plans/parent-self-enrolment/stage-p2-portal-myself.md
-@.cursor/rules/parent-self-enrolment.mdc
-@.instructions.md
+@CLAUDE.md
 @apps/web/src/features/enrolment/lib/resolveGuardianProfile.ts
 @apps/web/src/components/Dashboard/useParentPortal.ts
 @apps/web/src/components/Dashboard/ParentPortal.tsx
@@ -75,8 +73,7 @@ Implement Stage P3 only — parent self-enrolment.
 @docs/plans/parent-self-enrolment/CONTRACTS.md
 @docs/plans/parent-self-enrolment/00-overview.md
 @docs/plans/parent-self-enrolment/stage-p3-enrolment-safety-net.md
-@.cursor/rules/parent-self-enrolment.mdc
-@.instructions.md
+@CLAUDE.md
 @apps/web/src/features/enrolment/components/StepSelectStudent.tsx
 @apps/web/src/features/enrolment/components/EnrolmentStepper.tsx
 @apps/web/src/features/enrolment/hooks/useEnrolmentContext.ts
