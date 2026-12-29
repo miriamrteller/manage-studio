@@ -2342,7 +2342,7 @@
         "order_prints_one": "{{count}} print",
         "order_prints_other": "{{count}} prints",
         "item_digital": "Digital file",
-        "link_no_sign_in": "This client can't sign in, so a shop link wouldn't open for them. To change that, untick “No receipts or sign-in” under their details."
+        "link_no_sign_in": "This client can't sign in, so a shop link wouldn't open for them. To change that, untick “No receipts sent, and no sign-in” under Payments and receipts on their page."
       },
       "tabs": {
         "details": "Details",
@@ -2393,7 +2393,7 @@
           "not_found": "not found",
           "failed": "the email did not go, please try again",
           "already_sent": "already had the email with their files",
-          "no_sign_in": "the client can't sign in (their details say “No receipts or sign-in”), so the photo shop wouldn't open"
+          "no_sign_in": "the client can't sign in (their page says “No receipts sent, and no sign-in”), so the photo shop wouldn't open"
         }
       },
       "galleries_to_send_only": "Showing only the %projects% with files still to send.",
@@ -4312,7 +4312,7 @@
         "not_unsure": "This has already been sorted. Could you refresh the page?",
         "not_sent": "The email didn't go out. Could you try again in a minute?",
         "failed": "Something went wrong. Could you try again in a minute?",
-        "no_receipts_for_client": "This client gets no receipts, so it wasn't sent. You can change that on the client."
+        "no_receipts_for_client": "This client isn't sent receipts, so it wasn't sent. You can change that on the client."
       },
       "open": "Open receipt",
       "open_failed": "We couldn't open this receipt. Could you try again in a moment?",
@@ -4361,9 +4361,8 @@
     "todo": {
       "tabs_label": "What to show",
       "tab_all": "All payments",
-      "tab_receipts": "Needs a receipt",
+      "tab_receipts": "Receipts",
       "tab_record": "Needs recording",
-      "receipts_intro": "Paid, but no receipt yet. From the app and from your old sheet.",
       "receipts_none": "Every payment has its receipt. Nothing to do here.",
       "select_row": "Choose {{name}}",
       "from_sheet": "From your sheet",
@@ -4438,10 +4437,10 @@
       "not_an_email": "This doesn't look like an email yet. Could you check it?"
     },
     "no_receipts": {
-      "tick": "No receipts or sign-in for this client",
+      "tick": "No receipts sent, and no sign-in, for this client",
       "what": "They get no receipt emails and can't sign in to your studio's page. Payment links you send them still work.",
       "card_service": "If they pay by card and type an email on {{provider}}'s page, {{provider}} may email them its own receipt.",
-      "not_sent": "not sent, this client gets no receipts",
+      "not_sent": "not sent, this client isn't sent receipts",
       "change": "Change"
     },
     "receipt_emails": {
@@ -4449,11 +4448,12 @@
       "me": "Email to me",
       "send": "Send",
       "no_email": "no email saved yet",
-      "no_receipts": "gets no receipts",
+      "no_receipts": "isn't sent receipts",
       "when_saved": "When it’s saved, the receipt is made. Send it now?",
       "hint": "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
       "copy_failed": "The copy to you didn't go out. Could you try again in a minute?",
-      "studio_copy": "You always get a copy:"
+      "studio_copy": "You get a copy too:",
+      "studio_copy_off": "“Email me every receipt” is off, so no copy goes to you."
     },
     "made_not_sent": {
       "title_one": "1 receipt made, not sent",
@@ -4463,6 +4463,36 @@
       "send_other": "Send {{count}} receipts",
       "sent_one": "1 receipt sent.",
       "sent_other": "{{count}} receipts sent."
+    },
+    "receipts_tab": {
+      "show": "Which payments to show",
+      "source_all": "All",
+      "source_imported": "Imported",
+      "source_here": "Added here",
+      "needs_one": "1 needs a receipt",
+      "needs_other": "{{count}} need a receipt",
+      "after_import": "Make receipts for imported payments"
+    },
+    "receipt_comment": {
+      "label": "Comment on the receipt",
+      "sheet_note": "Note in your sheet:",
+      "same": "Same comment for these {{count}}: what were they for?",
+      "same_placeholder": "For example: family photos",
+      "use": "Put it on {{count}} receipts",
+      "same_hint": "Each receipt gets its own date."
+    },
+    "who_gets": {
+      "title": "Who gets the receipts",
+      "client": "Your client:",
+      "client_when": "only when you tick “Email to client” or press Send receipt.",
+      "nobody": "A client who shouldn't be sent any:",
+      "nobody_how": "tick “No receipts sent, and no sign-in” beside their email."
+    },
+    "email_me": {
+      "label": "Email me every receipt",
+      "goes_to": "As soon as a receipt is made, a copy goes to:",
+      "off": "Off. Receipts aren't emailed to you, and you can open them in Finance any time.",
+      "change": "Change the address"
     }
   },
   "enrolment": {
@@ -6703,7 +6733,7 @@
     "intro": "Bring in your client list. Each row becomes a client. We match your columns, check who is already here, then add the rest.",
     "intro_families": "Bring in your client list. Each row becomes a client. A row with a student's name becomes a family: the parent and their students. We match your columns, check who is already here, then add the rest.",
     "notice_permission": "Only upload details you are allowed to use. Names, emails and phone numbers from the sheet are stored in OpalSwift for your studio only.",
-    "notice_no_email": "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email. If you don't want that for someone, tick “No receipts or sign-in for this client” next to their email.",
+    "notice_no_email": "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email. If you don't want that for someone, tick “No receipts sent, and no sign-in, for this client” next to their email.",
     "columns_hint": "We matched each column for you. Change any that are wrong. Columns set to \"Leave out\" are not imported.",
     "need_name": "Choose the column with the client's name (or first and last name) to carry on.",
     "family_name": "{{name}} family",
@@ -7884,7 +7914,7 @@
       },
       "payments_todo": {
         "title": "See who needs a receipt or a payment recorded",
-        "body": "Finance › Payments has two new tabs, Needs a receipt and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
+        "body": "Finance › Payments has two new tabs, Receipts and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
       },
       "ai_assistant_link": {
         "title": "Use your own AI assistant with your Finance",
@@ -7919,6 +7949,10 @@
       "own_words": {
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
+      },
+      "receipts_tab": {
+        "title": "Receipts in one tab, with a comment you can change",
+        "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
       }
     }
   },

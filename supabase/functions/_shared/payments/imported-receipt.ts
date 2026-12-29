@@ -4,6 +4,7 @@ import {
   manualPaymentMethodFromText,
   type ManualPaymentMethod,
 } from "../email-dist/paymentMethods.js";
+import { RECEIPT_COMMENT } from "./receipt-emails.ts";
 import { IMPORTED_PAYMENT_REF, MAX_RECEIPTS_PER_REQUEST } from "../email-dist/importedReceipts.js";
 
 /**
@@ -22,6 +23,8 @@ export const SendImportedReceiptsSchema = z.object({
         email: z.string().trim().toLowerCase().email().max(320).optional(),
         /** Chosen by the studio when the sheet's method isn't cash, bank transfer or Bit. */
         method: z.enum(MANUAL_PAYMENT_METHODS).optional(),
+        /** The comment as the row showed it. Left out: the one saved on the row, else the wording it starts with. */
+        comment: RECEIPT_COMMENT.optional(),
       }),
     )
     .min(1)
@@ -52,6 +55,8 @@ export interface ImportedIncomeRow {
   person?: { email: string | null; name?: string | null } | null;
   /** How it was paid, chosen by the studio (save_imported_income_method). */
   studio_method?: string | null;
+  /** The comment for its receipt, saved as the studio typed it (save_imported_income_comment). */
+  receipt_comment?: string | null;
 }
 
 export type RowRefusal =
@@ -100,6 +105,8 @@ export function importedPaymentRow(input: {
   method: ManualPaymentMethod;
   currency: string;
   actorUserId: string;
+  /** As the row showed it when Make was pressed. */
+  comment?: string;
 }) {
   return {
     tenant_id: input.tenantId,
@@ -122,6 +129,7 @@ export function importedPaymentRow(input: {
     paid_at: paidAtForIncomeDate(input.row.income_date),
     description: input.row.job_name?.trim() || null,
     document_name: input.name.slice(0, 200),
+    document_comment: input.comment?.trim() || input.row.receipt_comment?.trim() || null,
     created_by: input.actorUserId,
     approved_by: input.actorUserId,
     // The client is emailed only when the studio ticks them and presses Send (owner, 29 Dec 2026).

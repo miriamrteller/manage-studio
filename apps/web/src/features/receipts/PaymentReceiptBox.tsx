@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { receiptBox, receiptNotSentIsKnown, receiptWord, type ReceiptBox } from '@shared/paymentReceipt';
+import { isImportedPayment } from '@shared/importedReceipts';
 import { formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
 import { SavedEmailField, type EmailFieldState } from '@/components/shared/SavedEmailField';
+import { SavedCommentField, type CommentFieldState } from '@/components/shared/SavedCommentField';
+import { useReceiptCommentStart } from '@/hooks/useReceiptCommentStart';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -33,7 +36,7 @@ export function useReceiptBoxOn(): boolean {
  * and Send receipt sends that same one by email or WhatsApp, as often as needed. A payment never
  * gets a second receipt. The words follow what was issued: receipt, invoice, or document.
  * Send shows two boxes, "Email to client" (unticked for a payment from the studio's sheet) and "Email to me". An email typed here saves itself on the
- * client. A client with "No receipts or sign-in" is never sent one; the studio can still email it to itself.
+ * client. A client with "No receipts sent, and no sign-in" is never sent one; the studio can still email it to itself.
  * Same box on the client page, Finance > Payments, projects and Finance > Import.
  */
 export function PaymentReceiptBox({
@@ -53,6 +56,8 @@ export function PaymentReceiptBox({
   // The client had no email when the box was opened: its field stays, with its "Saved" mark.
   const [askEmail, setAskEmail] = useState(false);
   const [emailTyped, setEmailTyped] = useState<EmailFieldState | null>(null);
+  const [comment, setComment] = useState<CommentFieldState | null>(null);
+  const { startWith } = useReceiptCommentStart();
   const [changeOpen, setChangeOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
   const [sendTo, setSendTo] = useState<ReceiptEmails>(SEND_NOW);
@@ -95,6 +100,18 @@ export function PaymentReceiptBox({
     onChanged?.();
   };
 
+  /** The wording its comment starts with, the same as the server's. */
+  const startComment = (p: ReceiptPayment) =>
+    startWith({
+      ...p,
+      offeringName: p.offering?.name ?? p.engagement?.offering?.name,
+      requestLabel: p.own_request?.label ?? p.request?.[0]?.label,
+      imported: isImportedPayment(p),
+      extra: p.sheet_row?.[0]?.extra,
+    });
+  /** The comment as the box shows it: that is what the receipt says. */
+  const shownComment = () => comment?.text ?? (query.data ? query.data.document_comment || startComment(query.data) : undefined);
+
   type Press =
     | { kind: 'make' }
     | { kind: 'email'; to: ReceiptEmails }
@@ -106,7 +123,10 @@ export function PaymentReceiptBox({
       // An email still being typed is saved first; one that can't be saved says why under its field.
       const usesEmail = a.kind === 'make' || (a.kind === 'email' && a.to.client);
       if (usesEmail && emailTyped && !(await emailTyped.save())) return null;
-      if (a.kind === 'make') return { a, r: await PaymentReceiptService.create(paymentId, 'later') };
+      if (a.kind === 'make') {
+        await comment?.save();
+        return { a, r: await PaymentReceiptService.create(paymentId, 'later', shownComment()) };
+      }
       if (a.kind === 'email') return { a, r: await PaymentReceiptService.sendEmail(paymentId, a.to) };
       if (a.kind === 'resolve') return { a, r: await PaymentReceiptService.resolveUnsure(paymentId, a.found) };
       // WhatsApp has to open from the press itself, so its window opens first and gets its address after.
@@ -206,7 +226,18 @@ export function PaymentReceiptBox({
     <div className="mt-1 space-y-1 text-sm" data-testid="receipt-box" data-state={box.state}>
       {box.state === 'can_create' && (
         <>
-          <div className="flex flex-wrap items-center gap-2">
+          <SavedCommentField
+            stored={payment.document_comment}
+            start={startComment(payment)}
+            draftKey={`receipt-comment:${tenant?.id ?? ''}:${paymentId}`}
+            disabled={busy}
+            onSave={async (value) => {
+              await PaymentReceiptService.saveComment(paymentId, value);
+              await queryClient.invalidateQueries({ queryKey: queryKeys.paymentReceipt(tenant?.id, paymentId) });
+            }}
+            onState={setComment}
+          />
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             {(box.needsEmail || askEmail) && emailField}
             <Button
               type="button"

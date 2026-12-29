@@ -95,9 +95,20 @@ export async function sendPaymentDocumentAdminEmail(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`name, language_default, primary_color, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
+    .select(`name, language_default, primary_color, email_every_receipt, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", params.tenantId)
     .maybeSingle();
+
+  // "Email me every receipt" is off (Finance). Kept on the payment, so turning the switch on again
+  // later never sends the ones made meanwhile.
+  if (!params.byStudio && (tenant as { email_every_receipt?: boolean } | null)?.email_every_receipt === false) {
+    await service
+      .from("payments")
+      .update({ document_copy_to_studio: false })
+      .eq("id", params.paymentId)
+      .eq("tenant_id", params.tenantId);
+    return { sent: false, skipped: "switched_off" };
+  }
 
   let sender: TenantSender;
   try {

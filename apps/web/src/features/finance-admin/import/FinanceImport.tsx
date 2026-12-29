@@ -37,6 +37,8 @@ import { startUpload, type UploadAttempt } from '@/lib/uploadLog';
 import { applySavedMapping, mappingOf, useImportSheet } from '@/features/saved-sheets/useImportSheet';
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
+import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
+import { IMPORTED_RECEIPTS_PATH } from '../todo/paymentsTodo';
 
 import { queryKeys } from '@/lib/queryKeys';
 import type { ImportPart } from '@/features/import/importPart';
@@ -514,6 +516,16 @@ export function FinanceImport({ part }: { part: ImportPart }) {
             {result.skipped > 0 && <li>{t('finance.import.done_skipped', { count: result.skipped })}</li>}
             {(result.waiting ?? 0) > 0 && <li>{t('finance.import.done_waiting', { count: result.waiting })}</li>}
           </ul>
+          {/* The next step where this one ends: receipts for the payments that just came in (owner, 29 Dec 2026). */}
+          {result.income > 0 && receiptForManualPaymentPossible(tenant?.invoicing_provider) && (
+            <Link
+              to={IMPORTED_RECEIPTS_PATH}
+              data-testid="import-to-receipts"
+              className="inline-flex min-h-11 items-center rounded-md border border-primary bg-background px-4 py-2 text-sm font-medium text-primary hover:bg-primary/5"
+            >
+              {t('finance.receipts_tab.after_import')}
+            </Link>
+          )}
           <div className="flex flex-wrap gap-2">
             <Link to="/admin/finance?period=year_current" className="text-sm font-medium text-primary underline">
               {t('finance.import.see_profit')}
