@@ -8,7 +8,6 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
-import { MemoryRouter } from 'react-router-dom';
 
 const h = vi.hoisted(() => ({ rows: [] as Array<Record<string, unknown>>, rpc: vi.fn() }));
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: h.rpc } }));
@@ -21,14 +20,16 @@ const ROW = {
   next_agorot: null, next_months: null, next_ask: false, chosen: false, told: false,
 };
 
-const show = (url = '/platform/billing') =>
-  render(
+const show = (url = '/platform/billing') => {
+  window.history.pushState({}, '', url);
+  return render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <MemoryRouter initialEntries={[url]}><FounderPrices /></MemoryRouter>
+        <FounderPrices />
       </QueryClientProvider>
     </I18nextProvider>,
   );
+};
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');

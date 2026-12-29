@@ -57,7 +57,7 @@ function page(language: Language, lines: string[], buttons: string): string {
 }
 
 function monthsText(t: ReturnType<typeof copyIn>, months: number): string {
-  return months === 1 ? t("platform.founder_next.months_one") : t("platform.founder_next.months_other", { count: months });
+  return t("platform.founder_next.months", { count: months });
 }
 
 /** Pure: the founder's email with their next price, in the admin's language. */

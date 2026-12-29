@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import {
@@ -38,9 +37,8 @@ export function FounderPrices() {
   const { t, i18n } = useTranslation();
   const step = useQuery({ queryKey: queryKeys.platformFounderStep(), queryFn: fetchFounderStep });
   const founders = useQuery({ queryKey: queryKeys.platformFounderPrices(), queryFn: fetchFounderPrices });
-  const [params] = useSearchParams();
-  const linked = params.get(FOUNDER_PARAM);
-  const [open, setOpen] = useState<string | null>(linked);
+  // Read once: the reminder email's link opens the page itself.
+  const [open, setOpen] = useState<string | null>(() => new URLSearchParams(window.location.search).get(FOUNDER_PARAM));
   const money = (agorot: number) => formatCurrency(agorot, 'ILS', i18n.language);
   const day = (d: string) => formatCalendarDay(d, localeFor(i18n.language));
   const soft = founderSoftStep(step.data ?? null);
