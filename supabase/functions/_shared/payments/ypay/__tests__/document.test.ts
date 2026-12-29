@@ -26,10 +26,9 @@ Deno.test("docType is the studio's explicit choice; business status / VAT type i
   assertEquals(ypayDocTypeFor(undefined), YPAY_DOC_TYPE_INVOICE_RECEIPT);
 });
 
-Deno.test("payload carries the offline method, gross item and our payment id", () => {
+Deno.test("payload carries the offline method, gross item and the comment, never a code of ours", () => {
   const body = buildYpayDocumentPayload({
     docType: YPAY_DOC_TYPE_INVOICE_RECEIPT,
-    paymentId: "pay-1",
     paymentMethod: "bank_transfer",
     totalAmountMinor: 150050,
     currency: "ils",
@@ -45,7 +44,7 @@ Deno.test("payload carries the offline method, gross item and our payment id", (
   assertEquals(body.mail, false);
   assertEquals(body.rounding, false);
   assertEquals(body.signDoc, true);
-  assertEquals(body.details, "מקדמה · #pay-1");
+  assertEquals(body.details, "מקדמה");
   assertEquals((body.contact as Record<string, unknown>).businessID, "515000000");
   assertEquals((body.items as Record<string, unknown>[])[0].price, 1500.5);
   assertEquals((body.items as Record<string, unknown>[])[0].vatIncluded, true);
@@ -60,7 +59,6 @@ Deno.test("payload carries the offline method, gross item and our payment id", (
 Deno.test("cash receipt (108) uses method type 1 and still carries the gross item", () => {
   const body = buildYpayDocumentPayload({
     docType: YPAY_DOC_TYPE_RECEIPT,
-    paymentId: "pay-2",
     paymentMethod: "cash",
     totalAmountMinor: 10000,
     currency: "ILS",
@@ -73,7 +71,7 @@ Deno.test("cash receipt (108) uses method type 1 and still carries the gross ite
   assertEquals((body[METHOD_FIELD] as Record<string, unknown>[])[0].type, 1);
   assertEquals((body.items as Record<string, unknown>[])[0].price, 100);
   assertEquals((body[METHOD_FIELD] as Record<string, unknown>[])[0].total, 100);
-  assertEquals(body.details, "Balance · #pay-2");
+  assertEquals(body.details, "Balance");
   assert(!("businessID" in (body.contact as Record<string, unknown>)));
 });
 

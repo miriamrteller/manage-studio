@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
-import { SEND_NOW, type ReceiptEmails } from './receiptEmails';
+import type { ReceiptEmails } from './receiptEmails';
 import type { ReceiptBox, ReceiptPaymentFacts, ReceiptRefusal } from '@shared/paymentReceipt';
 
 /**
@@ -12,6 +12,7 @@ export const RECEIPT_BOX_RELEASE = 'receipt_send_later';
 
 export interface ReceiptPayment extends ReceiptPaymentFacts {
   id: string;
+  provider_payment_ref?: string | null;
   total_amount_minor: number;
   currency: string;
   /** The comment for its receipt, when the studio changed the one it starts with. */
@@ -65,7 +66,7 @@ export const PaymentReceiptService = {
     const { data, error } = await supabase
       .from('payments')
       .select(
-        'id, status, charge_type, provider, payment_method, external_document_id, external_document_number, invoice_url, document_pdf_path, ' +
+        'id, status, charge_type, provider, provider_payment_ref, payment_method, external_document_id, external_document_number, invoice_url, document_pdf_path, ' +
           'document_sent_at, document_sent_via, document_send_after_issue, issued_document_kind, paid_at, total_amount_minor, currency, document_comment, ' +
           'offering:offerings(name), request:job_payment_requests!job_payment_requests_payment_id_fkey(label), ' +
           'document_queue(status, document_kind, created_at, last_error), ' +
@@ -87,7 +88,7 @@ export const PaymentReceiptService = {
     if (error) throw error;
   },
   /** Send receipt: to the client, to the studio itself, or both. */
-  sendEmail: (paymentId: string, to: ReceiptEmails = SEND_NOW) =>
+  sendEmail: (paymentId: string, to: ReceiptEmails) =>
     call({ action: 'send', payment_id: paymentId, to_client: to.client, to_studio: to.me }),
   whatsapp: (paymentId: string) => call({ action: 'whatsapp', payment_id: paymentId }),
   resolveUnsure: (paymentId: string, found: boolean) => call({ action: 'resolve_unsure', payment_id: paymentId, found }),

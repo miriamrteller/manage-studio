@@ -346,112 +346,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Platform plan section",
-    "shared": true,
-    "gate": "platform_plan",
-    "en": [
-     "Your OpalSwift plan",
-     "What you pay OpalSwift for using it. Your clients' payments are set up below.",
-     "This period is already paid.",
-     "Paying for OpalSwift plans isn't set up on this site yet.",
-     "Couldn't open the payment page. Try again.",
-     "You left the payment page without paying.",
-     "The payment didn't go through. You can try again.",
-     "Free trial until ….",
-     "How often to pay",
-     "Founding annual",
-     "January launch offer",
-     "Normal price: … a year",
-     "… a month",
-     "… for the first year",
-     "Final price, nothing added",
-     "Then … a year. We email you before it renews.",
-     "Normal price: … a month",
-     "for your first 3 months",
-     "After your 3 months: the normal price. We email you before it changes.",
-     "… billed once a year",
-     "Billed every month",
-     "Test payments of ₪1 only, until prices go live.",
-     "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
-     "Set-up included: we'll email you to book your session.",
-     "Cancelled. Your plan runs until … and won't renew.",
-     "Next payment: … on ….",
-     "Founding annual until …. Then … a year. We email you before it renews.",
-     "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
-     "Switching to yearly from your next payment on …: … a year.",
-     "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
-     "Keep monthly",
-     "Switch to yearly",
-     "Card: •••• … …",
-     "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
-     "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
-     "Change card",
-     "Keep my plan",
-     "Cancel plan"
-    ],
-    "he": [
-     "המנוי שלך ב-OpalSwift",
-     "מה שאתם משלמים ל-OpalSwift על השימוש. התשלומים של הלקוחות שלכם מוגדרים בהמשך.",
-     "התקופה הזו כבר שולמה.",
-     "התשלום על מנויי OpalSwift עדיין לא מוגדר באתר הזה.",
-     "לא הצלחנו לפתוח את דף התשלום. כדאי לנסות שוב.",
-     "יצאתם מדף התשלום בלי לשלם.",
-     "התשלום לא עבר. אפשר לנסות שוב.",
-     "תקופת ניסיון חינם עד ….",
-     "כל כמה זמן משלמים",
-     "שנתי מייסדים",
-     "הצעת השקה לינואר",
-     "המחיר הרגיל: … לשנה",
-     "… לחודש",
-     "… לשנה הראשונה",
-     "מחיר סופי, בלי תוספות",
-     "אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
-     "המחיר הרגיל: … לחודש",
-     "ב־3 החודשים הראשונים",
-     "אחרי 3 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
-     "… בתשלום אחד לשנה",
-     "בתשלום כל חודש",
-     "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
-     "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
-     "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
-     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
-     "התשלום הבא: … ב-….",
-     "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
-     "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
-     "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
-     "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
-     "להישאר במנוי חודשי",
-     "מעבר למנוי שנתי",
-     "כרטיס: •••• … …",
-     "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
-     "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
-     "החלפת כרטיס",
-     "השארת המנוי",
-     "ביטול המנוי"
-    ]
-   },
-   {
-    "part": "Platform plan section",
-    "shared": true,
-    "gate": "setup_for_sale",
-    "en": [
-     "The card was declined. Nothing was charged. You can try again.",
-     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
-     "You have a set-up offer waiting.",
-     "See the offer",
-     "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
-     "Add set-up and pay … with card •••• …"
-    ],
-    "he": [
-     "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
-     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
-     "מחכה לכם הצעת הקמה.",
-     "להצעה",
-     "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
-     "להוסיף הקמה ולשלם … בכרטיס •••• …"
-    ]
-   },
-   {
     "part": "Card payments waiting",
     "gate": "card_onboarding",
     "en": [
@@ -716,35 +610,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Platform help choice",
-    "shared": true,
-    "gate": "setup_for_sale",
-    "en": [
-     "No help for now",
-     "Help with one part: … a part",
-     "Help getting started",
-     "A 30-minute video session where we do that part with you. Not refunded after the session.",
-     "You'll never pay more than … in total.",
-     "Pick the parts you want. With none picked, you pay for the plan only.",
-     "Two or more parts? Full set-up covers all three for ….",
-     "Help booked: …. We'll email you to arrange it.",
-     "Two or more parts? Full set-up covers all three: … more.",
-     "Pay … with card •••• …"
-    ],
-    "he": [
-     "בלי עזרה כרגע",
-     "עזרה בחלק אחד: … לחלק",
-     "עזרה בהתחלה",
-     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
-     "לא תשלמו יותר מ-… בסך הכול.",
-     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
-     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
-     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
-     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
-     "לתשלום … בכרטיס •••• …"
-    ]
-   },
-   {
     "part": "Powered by takbull",
     "gate": "card_onboarding",
     "en": [
@@ -866,11 +731,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -1849,11 +1716,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -3500,11 +3369,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -4393,11 +4264,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -4861,11 +4734,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -5586,11 +5461,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    }
   ]
@@ -6280,11 +6157,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -7846,15 +7725,15 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Person payments",
     "en": [
-     "Refund",
      "From your spreadsheet",
+     "Refund",
      "Payments and receipts",
      "No payments yet.",
      "Show all … payments"
     ],
     "he": [
-     "החזר",
      "מהגיליון שלך",
+     "החזר",
      "תשלומים וקבלות",
      "אין תשלומים עדיין.",
      "הצגת כל … התשלומים"
@@ -8791,6 +8670,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Imported payment receipt",
+    "en": [
+     "Receipt …, from your old system",
+     "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
+     "Not a full email yet, but we keep it. … needs one to make a receipt. Nothing is sent to it.",
+     "Paid by",
+     "Choose (sheet says “…”)"
+    ],
+    "he": [
+     "קבלה …, מהמערכת הקודמת",
+     "שירות החשבוניות שלך לא מפיק קבלות על תשלומים שנרשמו ידנית. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
+     "המייל עוד לא שלם, אבל הוא נשמר כאן. … צריכה מייל כדי להפיק קבלה. לא נשלח אליו כלום.",
+     "לבחור (בגיליון כתוב „…”)"
+    ]
+   },
+   {
     "part": "Pay pal reference field",
     "shared": true,
     "en": [
@@ -8876,11 +8771,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -10861,11 +10758,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {
@@ -17714,11 +17613,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "When it’s saved, the receipt is made. Send it now?",
-     "Untick both to keep the receipt and send it later. Your ticks are remembered for next time."
+     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+     "You always get a copy:"
     ],
     "he": [
      "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה."
+     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
+     "אתם תמיד מקבלים עותק:"
     ]
    },
    {

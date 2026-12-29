@@ -4307,8 +4307,9 @@
       "no_email": "no email saved yet",
       "no_receipts": "gets no receipts",
       "when_saved": "When it’s saved, the receipt is made. Send it now?",
-      "hint": "Untick both to keep the receipt and send it later. Your ticks are remembered for next time.",
-      "copy_failed": "The copy to you didn't go out. Could you try again in a minute?"
+      "hint": "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+      "copy_failed": "The copy to you didn't go out. Could you try again in a minute?",
+      "studio_copy": "You always get a copy:"
     },
     "made_not_sent": {
       "title_one": "1 receipt made, not sent",
@@ -7752,7 +7753,7 @@
       },
       "receipt_email_boxes": {
         "title": "Choose who gets each receipt",
-        "body": "Tick “Email to client”, “Email to me” or neither when you send a receipt or record a payment. Search by name on the import page finds any payment."
+        "body": "Tick “Email to client” when you record a payment or send a receipt. You always get your own copy. On the import page, search by name finds any payment."
       },
       "typing_kept": {
         "title": "What you type is kept until you save it",

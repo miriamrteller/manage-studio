@@ -20,7 +20,7 @@ const TENANT = '00000000-0000-4000-8000-0000000000aa';
 const PAYMENT = '00000000-0000-4000-8000-0000000000f1';
 
 const base = {
-  paymentId: PAYMENT, totalAmountMinor: 35050, currency: 'ils', language: 'he' as const,
+  totalAmountMinor: 35050, currency: 'ils', language: 'he' as const,
   paidAt: '2026-11-04T09:00:00.000Z', customer: { name: 'Parent', email: 'parent@x.test' }, lineDescription: 'Ballet',
 };
 
@@ -39,7 +39,7 @@ describe('the document request', () => {
     expect(buildTakbullDocument({ ...base, documentKind: 'sale', saleDocumentType: 320, paymentMethod: 'bank_transfer' }))
       .toMatchObject({ documentType: 320, wireTransfers: [{ amount: 350.5 }], invoiceItems: [{ isTaxteble: true }] });
     expect(buildTakbullDocument({ ...base, documentKind: 'sale', saleDocumentType: 320, paymentMethod: 'bit' }))
-      .toMatchObject({ customPayments: [{ methodName: 'Bit', amount: 350.5, creationDate: base.paidAt, referanceId: PAYMENT }] });
+      .toMatchObject({ customPayments: [{ methodName: 'Bit', amount: 350.5, creationDate: base.paidAt }] });
   });
 
   it('a refund is a negative document: refund receipt (401) or credit tax invoice (330, no payment)', () => {

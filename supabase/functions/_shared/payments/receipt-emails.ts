@@ -3,13 +3,13 @@ import { z } from "npm:zod@4.6.7";
 
 /**
  * "When it's saved, the receipt is made. Send it now?" on every place a payment is recorded
- * (owner, 29 Dec 2026): who is emailed the receipt once the invoicing service has made it.
- * Left out (a page opened before this) = both, as always.
+ * (owner, 29 Dec 2026): whether the client is emailed the receipt once the invoicing service has
+ * made it. Left out (a page opened before this) = yes. The studio always gets its own copy.
  */
 export const RECEIPT_EMAILS_SHAPE = {
   /** "Email to client". */
   email_client: z.boolean().optional(),
-  /** "Email to me": the studio's own copy. */
+  /** Sent only by a page opened before 29 Dec 2026's fix; the studio's copy always goes. */
   email_studio: z.boolean().optional(),
   /** This client has no email, or gets no receipts: not emailed this time, and not how the studio likes it. */
   client_cannot_get_it: z.boolean().optional(),
@@ -28,21 +28,17 @@ export function receiptEmailColumns(input: ReceiptEmailsInput): {
 } {
   return {
     document_send_after_issue: input.email_client !== false && input.client_cannot_get_it !== true,
-    document_copy_to_studio: input.email_studio !== false,
+    document_copy_to_studio: true,
   };
 }
 
-/** The boxes start the same way next time. Never fails the payment: it is already saved. */
+/** The box starts the same way next time. Never fails the payment: it is already saved. */
 export async function rememberReceiptEmails(
   service: SupabaseClient,
   tenantId: string,
   input: ReceiptEmailsInput,
 ): Promise<void> {
-  const chosen = {
-    ...(input.email_client === undefined ? {} : { receipt_email_client: input.email_client }),
-    ...(input.email_studio === undefined ? {} : { receipt_email_studio: input.email_studio }),
-  };
-  if (Object.keys(chosen).length === 0) return;
-  const { error } = await service.from("tenants").update(chosen).eq("id", tenantId);
+  if (input.email_client === undefined) return;
+  const { error } = await service.from("tenants").update({ receipt_email_client: input.email_client }).eq("id", tenantId);
   if (error) console.error("[rememberReceiptEmails] failed", tenantId, error.message);
 }

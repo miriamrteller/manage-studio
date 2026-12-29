@@ -1,6 +1,7 @@
 import type { Language } from './i18n/languages.js';
 import type { StudioWords } from './config/studio-words.js';
 import { withStudioWords } from './config/studio-words.js';
+import { RECEIPT_WORDING } from './i18n/receipt-wording.js';
 import { localeFor } from './format.js';
 import { STUDIO_TIME_ZONE } from './studioTime.js';
 
@@ -22,24 +23,13 @@ export interface ReceiptCommentFacts {
   offeringName?: string | null;
   /** The payment's own name on a project ("Deposit", "Balance"). */
   label?: string | null;
+  /** What the studio typed when recording it ("Album"), when nothing above says (typedWhatFor). */
+  typed?: string | null;
   /** What the studio's sheet calls it, as written there ("Family", "Bat Mitzvah"). */
   sheetKind?: string | null;
   /** The day the money came in: YYYY-MM-DD, or a full time. */
   paidOn: string | null | undefined;
 }
-
-const TEXTS: Record<Language, { comment: string; noDate: string; work: Record<ReceiptWork, string> }> = {
-  en: {
-    comment: 'Payment for {what}, received {date}',
-    noDate: 'Payment for {what}',
-    work: { project: '%a_project%', appointment: '%a_appointment%', classes: 'classes' },
-  },
-  he: {
-    comment: 'תשלום עבור {what}, התקבל בתאריך {date}',
-    noDate: 'תשלום עבור {what}',
-    work: { project: '%project%', appointment: '%appointment%', classes: 'שיעורים' },
-  },
-};
 
 /** Pure: the day in words for the comment: "12 July 2026", "12.7.2026". */
 function dayText(iso: string | null | undefined, language: Language): string | null {
@@ -48,7 +38,7 @@ function dayText(iso: string | null | undefined, language: Language): string | n
   if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat(localeFor(language), {
     day: 'numeric',
-    month: language === 'he' ? 'numeric' : 'long',
+    month: RECEIPT_WORDING[language].month,
     year: 'numeric',
     timeZone: STUDIO_TIME_ZONE,
   }).format(date);
@@ -62,9 +52,9 @@ export function receiptWhatFor(
   studio: { words: StudioWords; work: ReceiptWork },
   language: Language,
 ): string {
-  const known = [clean(facts.offeringName), clean(facts.label)].filter(Boolean).join(': ');
+  const known = [clean(facts.offeringName), clean(facts.label)].filter(Boolean).join(': ') || clean(facts.typed);
   if (known) return known;
-  const word = withStudioWords(TEXTS[language].work[studio.work], studio.words, language);
+  const word = withStudioWords(RECEIPT_WORDING[language].work[studio.work], studio.words, language);
   const sheetKind = clean(facts.sheetKind);
   return sheetKind ? `${word} (${sheetKind})` : word;
 }
@@ -72,7 +62,7 @@ export function receiptWhatFor(
 /** Pure: a comment from what it was for and the day. */
 export function receiptCommentFor(what: string, paidOn: string | null | undefined, language: Language): string {
   const date = dayText(paidOn, language);
-  const text = (date ? TEXTS[language].comment : TEXTS[language].noDate).replace('{date}', date ?? '');
+  const text = (date ? RECEIPT_WORDING[language].comment : RECEIPT_WORDING[language].noDate).replace('{date}', date ?? '');
   const room = RECEIPT_COMMENT_MAX - text.replace('{what}', '').length;
   return text.replace('{what}', () => clean(what).slice(0, room).trim());
 }
@@ -92,9 +82,24 @@ export function receiptWorkOf(modes: { projects: boolean; appointments: boolean;
   return modes.appointments ? 'appointment' : 'classes';
 }
 
+/** Texts OpalSwift itself wrote on a payment ("Balance — manual cash"), and any code: never on a receipt. */
+const OUR_OWN_WORDS = /\bmanual[ _](cash|bank|bit|paypal|other|card)|^rest of |\bpending\b|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/i;
+
+/** Pure: what the studio typed on a payment, or null when the text is OpalSwift's own. */
+export function typedWhatFor(description: string | null | undefined): string | null {
+  // "Balance — manual cash": the words before the dash are what it was for.
+  const text = clean(description).replace(/\s*[—:-]\s*manual[ _].*$/i, '');
+  return text && !OUR_OWN_WORDS.test(text) ? text : null;
+}
+
+/** Pure: "2026-11" as the month in words, for a monthly payment. */
+export function receiptMonth(period: string | null | undefined, language: Language): string | null {
+  if (!/^\d{4}-\d{2}$/.test(period ?? '')) return null;
+  return new Intl.DateTimeFormat(localeFor(language), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${period}-01T12:00:00Z`));
+}
+
 /** Sheet columns that say what the work was, by their own heading. */
-const KIND_HEADINGS =
-  /^((type|kind) of (job|shoot|work|service|class|session|lesson|project|event|treatment)|(job|shoot|work|service|class|session|lesson|project|event|treatment) (type|kind)|service|סוג ה?(עבודה|צילום|צילומים|שירות|שיעור|חוג|אירוע|פרויקט|טיפול)|שירות)$/i;
+const KIND_HEADINGS = new RegExp(`^(${Object.values(RECEIPT_WORDING).map((w) => w.sheetHeadings).join('|')})$`, 'i');
 
 /** Pure: what the studio's sheet calls the work, from a column that is headed so. Null when no column says. */
 export function sheetKindOf(extra: unknown): string | null {
