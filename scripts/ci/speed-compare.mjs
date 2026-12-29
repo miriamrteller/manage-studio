@@ -50,8 +50,11 @@ function slowDatabase() {
   return http
     .createServer((req, res) => {
       setTimeout(() => {
+        // The live gateway takes the public key from the address too; the local one only as a header.
+        const key = new URL(req.url, DB).searchParams.get('apikey');
+        const headers = { ...req.headers, host: target.host, ...(key && !req.headers.apikey ? { apikey: key } : {}) };
         const up = http.request(
-          { host: target.hostname, port: target.port, path: req.url, method: req.method, headers: { ...req.headers, host: target.host } },
+          { host: target.hostname, port: target.port, path: req.url, method: req.method, headers },
           (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); },
         );
         up.on('error', () => { res.writeHead(502); res.end(); });
@@ -105,16 +108,30 @@ async function serve(name, folder, index, tls) {
 /** What a page shows while something in it is still loading. */
 const LOADING = '[aria-busy="true"], [role="status"] .animate-spin, main .animate-spin, main .animate-pulse, main [class*="skeleton" i]';
 
-/** Runs in the page: notes when the page's own content is on screen, with nothing still loading. */
+/**
+ * Runs in the page. Notes when the page's own heading is on screen (a different one, after a move
+ * inside the app), and when the page last changed: with no database call under way and nothing
+ * changing for a while, everything on it is in.
+ */
 function watchForContent(loading) {
+  performance.setResourceTimingBufferSize(5000);
   const seen = (el) => el.getClientRects().length > 0;
+  const headings = () => [...document.querySelectorAll('main h1, main h2, main input[type="email"]')].filter(seen).map((h) => h.textContent + h.tagName).join('|');
+  const w = (window.__watch = { from: 0, left: '', heading: undefined, changed: 0, calls: 0 });
+  window.__leave = () => Object.assign(w, { from: performance.now(), left: headings(), heading: undefined, changed: 0 });
+  const realFetch = window.fetch;
+  window.fetch = (...args) => {
+    const counts = /\/(rest|functions)\/v1\//.test(String(args[0]?.url ?? args[0]));
+    if (counts) w.calls += 1;
+    return realFetch(...args).finally(() => { if (counts) w.calls -= 1; });
+  };
+  new MutationObserver((list) => {
+    if (list.some((m) => (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest?.('main'))) w.changed = performance.now();
+  }).observe(document, { subtree: true, childList: true, characterData: true });
   const look = () => {
-    const main = document.querySelector('main, [role="main"]');
-    const content = main && [...main.querySelectorAll('h1, h2, input[type="email"]')].some(seen);
-    if (content && window.__content === undefined) window.__content = performance.now();
-    if (!content) window.__content = undefined;
-    if (content && ![...document.querySelectorAll(loading)].some(seen)) window.__ready ??= performance.now();
-    else window.__ready = undefined;
+    const now = headings();
+    if (now && now !== w.left) w.heading ??= performance.now();
+    if (w.calls || [...document.querySelectorAll(loading)].some(seen)) w.busy = performance.now();
     setTimeout(look, 16);
   };
   look();
@@ -130,22 +147,29 @@ async function open(context, profile) {
   return page;
 }
 
-/** Waits until the page has stayed ready, and gives the moment it became so. */
-async function whenReady(page, since = 0) {
+/** Waits until everything on the page is in; gives when its heading came, and when the last of it did. */
+async function whenReady(page) {
   await page.waitForFunction(
-    ({ from }) => window.__ready !== undefined && window.__ready >= from && performance.now() - window.__ready > 700,
-    { from: since }, { timeout: 20_000, polling: 50 },
+    () => {
+      const w = window.__watch;
+      return w.heading !== undefined && performance.now() - Math.max(w.heading, w.changed, w.busy ?? 0) > 700;
+    },
+    undefined, { timeout: 20_000, polling: 50 },
   ).catch(async (err) => {
     const seen = await page.evaluate((loading) => ({
       address: location.pathname,
-      headings: [...document.querySelectorAll('main h1, main h2')].map((h) => h.textContent).slice(0, 5),
+      watch: window.__watch,
+      now: performance.now(),
       loading: [...document.querySelectorAll(loading)].filter((el) => el.getClientRects().length).map((el) => el.outerHTML.slice(0, 160)).slice(0, 5),
-      text: document.body.innerText.slice(0, 200).replace(/\s+/g, ' '),
+      text: document.body.innerText.slice(0, 300).replace(/\s+/g, ' '),
     }), LOADING);
     console.log(`Never ready: ${JSON.stringify(seen, null, 1)}`);
     throw err;
   });
-  return page.evaluate(() => ({ ready: window.__ready, content: window.__content }));
+  return page.evaluate(() => {
+    const w = window.__watch;
+    return { heading: w.heading - w.from, all: Math.max(w.heading, w.changed) - w.from };
+  });
 }
 
 /** The database calls of a page: how many, and how many had to wait for one another (steps). */
@@ -154,7 +178,7 @@ async function calls(page, since = 0) {
     const list = performance.getEntriesByType('resource')
       .filter((r) => r.startTime >= from && /\/(rest|auth|functions)\/v1\//.test(r.name))
       .sort((a, b) => a.startTime - b.startTime)
-      .map((r) => ({ at: Math.round(r.startTime - from), end: Math.round(r.responseEnd - from), name: r.name.replace(/^.*\/v1\//, '').replace(/\?.*$/, '') }));
+      .map((r) => ({ at: Math.round(r.startTime - from), end: Math.round(r.responseEnd - from), name: `${r.name.replace(/^.*\/v1\//, '').replace(/\?.*$/, '')}${r.responseStatus >= 400 ? ` (${r.responseStatus})` : ''}` }));
     let steps = 0;
     let until = -1;
     for (const c of list) if (c.at >= until) { steps += 1; until = c.end; } else until = Math.min(until, c.end);
@@ -174,8 +198,8 @@ async function publicPages(browser, builds, results, note) {
           for (const visit of ['first', 'repeat']) {
             const page = await open(context, profile);
             await page.goto(build.address(host) + path, { waitUntil: 'commit' });
-            const { ready } = await whenReady(page);
-            note(results, `${label}, ${device}, ${visit} visit`, build.name, ready);
+            const { heading } = await whenReady(page);
+            note(results, `${label}, ${device}, ${visit} visit`, build.name, heading);
             await page.close();
           }
           await context.close();
@@ -230,11 +254,11 @@ async function signedIn(browser, builds, results, note, person, traces) {
       for (const [label, path] of stops) {
         const page = await open(context, profile);
         await page.goto(at + path, { waitUntil: 'commit' });
-        const { ready, content } = await whenReady(page);
+        const { heading, all } = await whenReady(page);
         if (run >= 0) {
-          note(results, `${label}, opened from a link or a refresh`, build.name, ready);
-          note(results, `${label}, opened from a link or a refresh: heading`, build.name, content);
-          if (run === 0) traces.push([`${build.name}: ${label}, opened`, ready, await calls(page)]);
+          note(results, `${label}, opened from a link or a refresh: heading`, build.name, heading);
+          note(results, `${label}, opened from a link or a refresh: everything on it`, build.name, all);
+          if (run === 0) traces.push([`${build.name}: ${label}, opened`, all, await calls(page)]);
         }
         await page.close();
       }
@@ -245,17 +269,16 @@ async function signedIn(browser, builds, results, note, person, traces) {
       for (const round of ['first time', 'again']) {
         for (const [label, path] of [stops[1], stops[2], stops[0]]) {
           const from = await page.evaluate((to) => {
-            const now = performance.now();
-            window.__ready = undefined;
-            window.__content = undefined;
+            window.__leave();
             history.pushState({}, '', to);
             dispatchEvent(new PopStateEvent('popstate', { state: {} }));
-            return now;
+            return window.__watch.from;
           }, path);
-          const { ready } = await whenReady(page, from);
+          const { heading, all } = await whenReady(page);
           if (run >= 0) {
-            note(results, `${label}, moving inside the app, ${round}`, build.name, ready - from);
-            if (run === 0) traces.push([`${build.name}: ${label}, inside the app, ${round}`, ready - from, await calls(page, from)]);
+            note(results, `${label}, moving inside the app, ${round}: heading`, build.name, heading);
+            note(results, `${label}, moving inside the app, ${round}: everything on it`, build.name, all);
+            if (run === 0) traces.push([`${build.name}: ${label}, inside the app, ${round}`, all, await calls(page, from)]);
           }
         }
       }
@@ -314,8 +337,8 @@ async function main() {
     ...rows,
   ].join('\n');
   console.log(`TABLE\n${table}\nEND TABLE`);
-  for (const [what, ready, { list, steps }] of traces) {
-    console.log(`TRACE ${what}: on screen at ${Math.round(ready)} ms, ${list.length} database calls in ${steps} steps`);
+  for (const [what, all, { list, steps }] of traces) {
+    console.log(`TRACE ${what}: all in at ${Math.round(all)} ms, ${list.length} database calls in ${steps} steps`);
     for (const c of list) console.log(`   ${String(c.at).padStart(5)} to ${String(c.end).padStart(5)}  ${c.name}`);
   }
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Old and new in turn, ${RUNS} times each\n\n${table}\n`);
