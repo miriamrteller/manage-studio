@@ -33,6 +33,11 @@ export function formatCurrency(amountMinor, currency = DEFAULT_CURRENCY, languag
         minimumFractionDigits: wholeAmount ? 0 : 2,
     }).format(minorToMajor(amountMinor));
 }
+/** A currency's own sign ("₪", "$") for a box that takes an amount, such as a gift discount. */
+export function currencySymbol(currency = DEFAULT_CURRENCY) {
+    return (new Intl.NumberFormat('en', { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency')?.value ??
+        currency);
+}
 /**
  * Date formatting with locale support
  * Always specify Asia/Jerusalem timezone
