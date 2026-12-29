@@ -345,9 +345,6 @@ export const FOUNDING_ANNUAL_AGOROT = 178_800;
 /** Last Israel day a trial may start and still take founding annual (same window as the monthly launch offer). */
 export const FOUNDING_ANNUAL_LAST_DAY = '2027-01-31';
 
-/** Founding annual shown as a monthly equivalent (never charged on its own). */
-export const FOUNDING_ANNUAL_PER_MONTH_AGOROT = FOUNDING_ANNUAL_AGOROT / 12;
-
 /** The email that the joining price ends goes this many days before (same as the yearly reminder). */
 export const JOINING_PRICE_REMINDER_DAYS = YEARLY_RENEWAL_REMINDER_DAYS;
 
@@ -384,21 +381,27 @@ export function joiningPriceEndsOn(firstPeriodStart: string, interval: PlanInter
   return addMonthsToDay(firstPeriodStart, interval === 'year' ? 12 : JOINING_PRICE_MONTHS);
 }
 
-/** How long a private offer's monthly price is kept: its own length, not the public launch offer's. */
-export const PRIVATE_OFFER_MONTHS = 12;
-
-/** The first normal payment after a private offer. */
-export function privatePriceEndsOn(firstPeriodStart: string): string {
-  return addMonthsToDay(firstPeriodStart, PRIVATE_OFFER_MONTHS);
+/**
+ * The first-payment override for a studio on the launch offer or a private offer: its monthly
+ * price, or its price for year 1 on a yearly plan. Null when the studio is on neither.
+ */
+export function launchOfferOverrideAgorot(
+  interval: PlanInterval,
+  joining: Pick<JoiningPriceStep, 'monthlyAgorot'> | null,
+  offer: PrivateOffer | null = null,
+): number | null {
+  if (!joining) return null;
+  return interval === 'year' ? firstYearAgorot(offer) : joining.monthlyAgorot;
 }
 
-/**
- * The first-payment override for a studio on the launch offer: monthly launch price, or founding
- * annual for a yearly plan. Null when the studio is not on the offer.
- */
-export function launchOfferOverrideAgorot(interval: PlanInterval, joining: JoiningPriceStep | null): number | null {
-  if (!joining) return null;
-  return interval === 'year' ? FOUNDING_ANNUAL_AGOROT : joining.monthlyAgorot;
+/** Year 1 paid at once: the private offer's price for it, or founding annual. */
+export function firstYearAgorot(offer: PrivateOffer | null): number {
+  return offer?.yearly_agorot ?? FOUNDING_ANNUAL_AGOROT;
+}
+
+/** The plans a studio can choose: a private offer without a yearly price is monthly only. */
+export function planIntervalsFor(offer: PrivateOffer | null): readonly PlanInterval[] {
+  return offer && offer.yearly_agorot == null ? ['month'] : PLAN_INTERVALS;
 }
 
 /**
@@ -459,13 +462,16 @@ export function joiningPriceRuns(joiningPriceUntil: string | null | undefined, t
 // ── Private offer codes (owner, 28 Dec 2026) ─────────────────────────────────────────────────
 
 /**
- * What a private code gives: a monthly price that works like a joining price (PRIVATE_OFFER_MONTHS,
- * monthly only, then the normal price) and, when `setup_agorot` is set, the set-up call at that
- * price with the first payment. The prices are the platform owner's data (Platform → Billing),
+ * What a private code gives, in place of the launch offer's prices and for as long as they last
+ * (joiningPriceEndsOn): a monthly price for JOINING_PRICE_MONTHS and, when `yearly_agorot` is set,
+ * a price for year 1 paid at once; then the normal prices. When `setup_agorot` is set, also the
+ * set-up call at that price with the first payment. The prices are the platform owner's data (Platform → Billing),
  * read with private_offer_by_code, my_private_offer and private_offer_for_studio: never in code.
  */
 export interface PrivateOffer {
   monthly_agorot: number;
+  /** Year 1 paid at once; null: the offer is monthly only. */
+  yearly_agorot: number | null;
   setup_agorot: number | null;
 }
 

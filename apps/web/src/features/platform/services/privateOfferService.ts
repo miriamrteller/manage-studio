@@ -3,7 +3,7 @@ import { newPrivateCode, PRIVATE_OFFER_PARAM } from '@shared/platformPlan';
 import { SELF_SERVE_PATH } from '@shared/selfServeSignup';
 
 /** The private offer and its codes, as the platform owner sets them (Platform → Billing). */
-export type PrivateOfferStatus = { monthly_agorot: number; setup_agorot: number | null; places: number; last_day: string; taken: number };
+export type PrivateOfferStatus = { monthly_agorot: number; yearly_agorot: number | null; setup_agorot: number | null; places: number; last_day: string; taken: number };
 export type PrivateCode = { id: string; code: string; label: string; active: boolean; joined: number; paid: number };
 
 /** The sign-up link for a code: the platform page is on the same address as sign-up. */
@@ -20,7 +20,8 @@ export async function fetchPrivateOfferStatus(): Promise<PrivateOfferStatus | nu
 export async function savePrivateOffer(offer: Omit<PrivateOfferStatus, 'taken'>): Promise<void> {
   const { error } = await supabase.rpc('save_platform_private_offer', {
     p_monthly_agorot: offer.monthly_agorot,
-    // The database takes NULL for "no set-up call"; the generated type can't say so.
+    // The database takes NULL for "monthly only" and "no set-up call"; the generated types can't say so.
+    p_yearly_agorot: offer.yearly_agorot as number,
     p_setup_agorot: offer.setup_agorot as number,
     p_places: offer.places,
     p_last_day: offer.last_day,

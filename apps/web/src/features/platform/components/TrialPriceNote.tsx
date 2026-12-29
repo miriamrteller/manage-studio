@@ -45,6 +45,7 @@ function PrivatePriceNote({ code }: { code: string }) {
   return (
     <>
       {t('self_serve.offer_note', { price: money(offer.data.monthly_agorot), normal: money(PLAN_PRICE_AGOROT.month) })}
+      {offer.data.yearly_agorot ? <> {t('self_serve.offer_year_note', { total: money(offer.data.yearly_agorot), year: money(PLAN_PRICE_AGOROT.year) })}</> : null}
       {offer.data.setup_agorot ? <> {t('self_serve.offer_setup_note', { price: money(offer.data.setup_agorot) })}</> : null}
     </>
   );

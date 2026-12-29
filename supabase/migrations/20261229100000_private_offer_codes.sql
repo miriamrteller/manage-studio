@@ -1,5 +1,5 @@
--- Private offer codes (owner, 28 Dec 2026): a lower monthly price for the first 12 months and a
--- lower set-up call, for people the platform owner gives a code or link to. Never on the website.
+-- Private offer codes (owner, 28 Dec 2026): a lower monthly price for the first months, or a
+-- lower price for year 1 paid at once, and a lower set-up call, for people the platform owner gives a code or link to. Never on the website.
 -- The prices, the number of places and the last day are data the owner sets in Platform → Billing
 -- (never in code). The price itself is charged and ended by the joining price's own machinery
 -- (platform_payments.joining_price_agorot → studio_subscriptions.joining_price_until).
@@ -7,13 +7,14 @@
 CREATE TABLE IF NOT EXISTS platform_private_offer (
   singleton      BOOLEAN PRIMARY KEY DEFAULT true CHECK (singleton),
   monthly_agorot INT  NOT NULL CHECK (monthly_agorot > 100),
+  yearly_agorot  INT  CHECK (yearly_agorot IS NULL OR yearly_agorot > 100),
   setup_agorot   INT  CHECK (setup_agorot IS NULL OR setup_agorot > 0),
   places         INT  NOT NULL CHECK (places >= 0),
   last_day       DATE NOT NULL,
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE platform_private_offer IS
-  'The private offer all codes give now. setup_agorot NULL = no set-up call. Changing it never changes a studio that already used a code. Platform-only.';
+  'The private offer all codes give now. yearly_agorot NULL = monthly only. setup_agorot NULL = no set-up call. Changing it never changes a studio that already used a code. Platform-only.';
 
 CREATE TABLE IF NOT EXISTS platform_private_codes (
   id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS platform_private_claims (
   tenant_id      UUID PRIMARY KEY REFERENCES tenants(id) ON DELETE CASCADE,
   code_id        UUID NOT NULL REFERENCES platform_private_codes(id),
   monthly_agorot INT  NOT NULL CHECK (monthly_agorot > 100),
+  yearly_agorot  INT  CHECK (yearly_agorot IS NULL OR yearly_agorot > 100),
   setup_agorot   INT  CHECK (setup_agorot IS NULL OR setup_agorot > 0),
   held_until     TIMESTAMPTZ NOT NULL,
   claimed_at     TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -70,9 +72,9 @@ REVOKE ALL ON FUNCTION private_offer_open() FROM PUBLIC, anon, authenticated;
 -- Sign-up page, before there is an account: the prices a code gives. Nothing for an unknown,
 -- switched-off or ended code; never says how many places there are.
 CREATE OR REPLACE FUNCTION private_offer_by_code(p_code TEXT)
-RETURNS TABLE (monthly_agorot INT, setup_agorot INT)
+RETURNS TABLE (monthly_agorot INT, yearly_agorot INT, setup_agorot INT)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT o.monthly_agorot, o.setup_agorot
+  SELECT o.monthly_agorot, o.yearly_agorot, o.setup_agorot
     FROM platform_private_offer o
     JOIN platform_private_codes c ON c.code = upper(trim(p_code)) AND c.active
    WHERE private_offer_open();
@@ -83,9 +85,9 @@ GRANT EXECUTE ON FUNCTION private_offer_by_code(TEXT) TO anon, authenticated;
 -- The private prices a studio pays if it chooses a plan now: it used a code, its place is still
 -- held, and it never had a paid plan. The plan page and the "Pay" handler both read this.
 CREATE OR REPLACE FUNCTION private_offer_for_studio(p_tenant_id UUID)
-RETURNS TABLE (monthly_agorot INT, setup_agorot INT)
+RETURNS TABLE (monthly_agorot INT, yearly_agorot INT, setup_agorot INT)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT c.monthly_agorot, c.setup_agorot
+  SELECT c.monthly_agorot, c.yearly_agorot, c.setup_agorot
     FROM platform_private_claims c
    WHERE c.tenant_id = p_tenant_id AND c.held_until > now()
      AND NOT EXISTS (SELECT 1 FROM platform_payments p
@@ -112,13 +114,13 @@ BEGIN
   END IF;
   IF NOT private_offer_open() THEN RETURN 'ended'; END IF;
   -- Held through the free trial and the days its pages stay open after it; at least 3 days.
-  INSERT INTO platform_private_claims AS c (tenant_id, code_id, monthly_agorot, setup_agorot, held_until)
-  SELECT t.id, v_code, o.monthly_agorot, o.setup_agorot,
+  INSERT INTO platform_private_claims AS c (tenant_id, code_id, monthly_agorot, yearly_agorot, setup_agorot, held_until)
+  SELECT t.id, v_code, o.monthly_agorot, o.yearly_agorot, o.setup_agorot,
          greatest(coalesce(t.bookings_close_at, t.trial_ends_at, now()), now() + interval '3 days')
     FROM tenants t, platform_private_offer o
    WHERE t.id = p_tenant_id
   ON CONFLICT (tenant_id) DO UPDATE
-    SET code_id = EXCLUDED.code_id, monthly_agorot = EXCLUDED.monthly_agorot,
+    SET code_id = EXCLUDED.code_id, monthly_agorot = EXCLUDED.monthly_agorot, yearly_agorot = EXCLUDED.yearly_agorot,
         setup_agorot = EXCLUDED.setup_agorot, held_until = EXCLUDED.held_until, claimed_at = now();
   RETURN 'ok';
 END;
@@ -145,7 +147,7 @@ REVOKE ALL ON FUNCTION claim_private_offer(TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION claim_private_offer(TEXT) TO authenticated;
 
 CREATE OR REPLACE FUNCTION my_private_offer()
-RETURNS TABLE (monthly_agorot INT, setup_agorot INT)
+RETURNS TABLE (monthly_agorot INT, yearly_agorot INT, setup_agorot INT)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_tenant UUID := get_my_tenant_id();
@@ -155,7 +157,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'tenant_admin role required' USING ERRCODE = 'insufficient_privilege';
   END IF;
-  RETURN QUERY SELECT o.monthly_agorot, o.setup_agorot FROM private_offer_for_studio(v_tenant) o;
+  RETURN QUERY SELECT o.monthly_agorot, o.yearly_agorot, o.setup_agorot FROM private_offer_for_studio(v_tenant) o;
 END;
 $$;
 REVOKE ALL ON FUNCTION my_private_offer() FROM PUBLIC, anon;
@@ -163,14 +165,14 @@ GRANT EXECUTE ON FUNCTION my_private_offer() TO authenticated;
 
 -- Platform → Billing: the offer, and every code with how many studios joined and paid with it.
 CREATE OR REPLACE FUNCTION platform_private_offer_status()
-RETURNS TABLE (monthly_agorot INT, setup_agorot INT, places INT, last_day DATE, taken INT)
+RETURNS TABLE (monthly_agorot INT, yearly_agorot INT, setup_agorot INT, places INT, last_day DATE, taken INT)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   IF NOT coalesce(is_super_admin(), false) THEN
     RAISE EXCEPTION 'platform owner only' USING ERRCODE = 'insufficient_privilege';
   END IF;
   RETURN QUERY
-  SELECT o.monthly_agorot, o.setup_agorot, o.places, o.last_day,
+  SELECT o.monthly_agorot, o.yearly_agorot, o.setup_agorot, o.places, o.last_day,
          (SELECT count(*)::INT FROM platform_private_claims c WHERE c.held_until > now() OR private_offer_paid(c.tenant_id))
     FROM platform_private_offer o;
 END;
@@ -195,22 +197,22 @@ $$;
 REVOKE ALL ON FUNCTION platform_private_code_list() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION platform_private_code_list() TO authenticated;
 
-CREATE OR REPLACE FUNCTION save_platform_private_offer(p_monthly_agorot INT, p_setup_agorot INT, p_places INT, p_last_day DATE)
+CREATE OR REPLACE FUNCTION save_platform_private_offer(p_monthly_agorot INT, p_yearly_agorot INT, p_setup_agorot INT, p_places INT, p_last_day DATE)
 RETURNS VOID
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   IF NOT coalesce(is_super_admin(), false) THEN
     RAISE EXCEPTION 'platform owner only' USING ERRCODE = 'insufficient_privilege';
   END IF;
-  INSERT INTO platform_private_offer AS o (monthly_agorot, setup_agorot, places, last_day)
-  VALUES (p_monthly_agorot, p_setup_agorot, p_places, p_last_day)
+  INSERT INTO platform_private_offer AS o (monthly_agorot, yearly_agorot, setup_agorot, places, last_day)
+  VALUES (p_monthly_agorot, p_yearly_agorot, p_setup_agorot, p_places, p_last_day)
   ON CONFLICT (singleton) DO UPDATE
-    SET monthly_agorot = EXCLUDED.monthly_agorot, setup_agorot = EXCLUDED.setup_agorot,
+    SET monthly_agorot = EXCLUDED.monthly_agorot, yearly_agorot = EXCLUDED.yearly_agorot, setup_agorot = EXCLUDED.setup_agorot,
         places = EXCLUDED.places, last_day = EXCLUDED.last_day, updated_at = now();
 END;
 $$;
-REVOKE ALL ON FUNCTION save_platform_private_offer(INT, INT, INT, DATE) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION save_platform_private_offer(INT, INT, INT, DATE) TO authenticated;
+REVOKE ALL ON FUNCTION save_platform_private_offer(INT, INT, INT, INT, DATE) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION save_platform_private_offer(INT, INT, INT, INT, DATE) TO authenticated;
 
 CREATE OR REPLACE FUNCTION add_platform_private_code(p_code TEXT, p_label TEXT)
 RETURNS VOID

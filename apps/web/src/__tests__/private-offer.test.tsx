@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * Private offer codes (owner, 28 Dec 2026): a code gives its price for 12 months, then the normal
- * price, and an optional set-up call at its own price. What the plan page shows is what "Pay"
+ * Private offer codes (owner, 28 and 29 Dec 2026): a code gives its price for 3 months, or for the
+ * first year paid at once, then the normal price, and an optional set-up call at its own price. What the plan page shows is what "Pay"
  * charges. Prices are the owner's data: the amounts here are made up.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
@@ -13,7 +13,7 @@ import { makeFakeSupabase } from '../test/fakeSupabase';
 
 const h = vi.hoisted(() => ({
   sub: {} as Record<string, unknown>,
-  offer: null as { monthly_agorot: number; setup_agorot: number | null } | null,
+  offer: null as PrivateOffer | null,
   claim: 'ok' as string,
   codes: [] as Array<Record<string, unknown>>,
   rpc: vi.fn(),
@@ -28,12 +28,13 @@ import { PlatformPlanSection } from '@/features/settings/components/PlatformPlan
 import { PrivateOfferSettings } from '@/features/platform/components/PrivateOfferSettings';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { forgetPrivateCode, rememberAccountPrivateCode, rememberedPrivateCode, rememberPrivateCode } from '@/features/self-serve/privateOfferCode';
-import { newPrivateCode, parsePrivateCode, PLAN_PRICE_AGOROT, savedPlanCharge, studioJoiningPrice } from '@shared/platformPlan';
+import { newPrivateCode, parsePrivateCode, savedPlanCharge, studioJoiningPrice, type PrivateOffer } from '@shared/platformPlan';
 import { processPlatformBillingIpn, startPlatformCardSetup } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing';
 import { trialEmail } from '../../../../supabase/functions/_shared/platform-trial-emails';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 
-const OFFER = { monthly_agorot: 5_100, setup_agorot: 6_100 };
+const OFFER = { monthly_agorot: 5_100, yearly_agorot: 52_800, setup_agorot: 6_100 };
+const MONTHLY_ONLY = { ...OFFER, yearly_agorot: null };
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
 const NOW = new Date('2026-12-29T10:00:00Z');
 
@@ -114,7 +115,7 @@ describe('sign-up page', () => {
     h.offer = OFFER;
     rememberPrivateCode('?offer=STREET-AB12');
     const { container } = show(<TrialPriceNote />);
-    await waitFor(() => expect(container.textContent).toMatch(/₪51 a month for your first 12 months.*₪229.*₪61/));
+    await waitFor(() => expect(container.textContent).toMatch(/₪51 a month for your first 3 months.*₪229.*₪528 once for the whole first year.*₪2,388.*₪61/));
     expect(container.textContent).not.toMatch(/₪149|₪1,788/);
   });
 
@@ -130,18 +131,32 @@ describe('plan page', () => {
     h.offer = OFFER;
     show(<PlatformPlanSection />);
     expect(await screen.findByText('Founder price')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Monthly' }));
     expect(screen.getByRole('button', { name: /^Pay ₪51(\.00)?$/ })).toBeEnabled();
     fireEvent.click(screen.getByRole('checkbox', { name: /₪61(\.00)? once/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Pay ₪112(\.00)?$/ }));
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { interval: 'month', with_setup: true, help_parts: [] } }));
   });
 
-  it('names the private price’s own 12 months, with no yearly choice and no public offer beside it', async () => {
+  it('sells the first year paid at once, and never shows the public prices beside it', async () => {
     h.offer = OFFER;
     const { container } = show(<PlatformPlanSection />);
     await screen.findByText('Founder price');
-    expect(container.textContent).toContain('for your first 12 months');
-    expect(container.textContent).not.toMatch(/3 months|₪149|₪1,788/);
+    expect(container.textContent).toMatch(/₪44(\.00)? a month.*₪528(\.00)? for the first year.*Then ₪2,388/);
+    fireEvent.click(screen.getByRole('button', { name: 'Monthly' }));
+    expect(container.textContent).toMatch(/₪51(\.00)? a month.*for your first 3 months/);
+    expect(container.textContent).not.toMatch(/₪149|₪1,788|January launch|Founding annual/);
+    fireEvent.click(screen.getByRole('button', { name: 'Yearly' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪528(\.00)?$/ }));
+    await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { interval: 'year', with_setup: false, help_parts: [] } }));
+  });
+
+  it('an offer with no yearly price is monthly only', async () => {
+    h.offer = MONTHLY_ONLY;
+    const { container } = show(<PlatformPlanSection />);
+    await screen.findByText('Founder price');
+    expect(container.textContent).toContain('for your first 3 months');
+    expect(container.textContent).not.toMatch(/₪149|₪1,788/);
     expect(screen.queryByRole('button', { name: 'Yearly' })).toBeNull();
   });
 
@@ -169,20 +184,26 @@ describe('plan page', () => {
 });
 
 describe('trial-ending email', () => {
-  it('names the private price and its 12 months, not the public launch offer', () => {
+  it('names the private prices, not the public launch offer', () => {
     for (const language of ['en', 'he'] as const) {
       const { html } = trialEmail({
         stage: 'before', language, studioName: 'Lens Studio', trialEndsAt: '2027-01-10T10:00:00Z', planUrl: 'https://x',
         price: { ownOverride: null, joiningAgorot: 5_100, offer: OFFER },
       });
-      expect(html).toMatch(/51[^\d].*12.*229/);
+      expect(html).toMatch(/51[^\d].*3.*229.*528.*2,388/);
       expect(html).not.toMatch(/149|1,788/);
+      const monthly = trialEmail({
+        stage: 'before', language, studioName: 'Lens Studio', trialEndsAt: '2027-01-10T10:00:00Z', planUrl: 'https://x',
+        price: { ownOverride: null, joiningAgorot: 5_100, offer: MONTHLY_ONLY },
+      }).html;
+      expect(monthly).toMatch(/51[^\d].*3.*229/);
+      expect(monthly).not.toMatch(/149|1,788|2,388/);
     }
   });
 });
 
 describe('what is charged', () => {
-  function seed(offer: typeof OFFER | null) {
+  function seed(offer: PrivateOffer | null) {
     const fake = makeFakeSupabase({
       tenants: [{ id: TENANT, name: 'Lens Studio', contact_email: 's@example.test', language_default: 'en', trial_ends_at: '2027-01-10T10:00:00Z', legal_profile: {} }],
       platform_payments: [],
@@ -194,8 +215,8 @@ describe('what is charged', () => {
   const start = (client: unknown, api: MockTakbullApi, extra = {}) =>
     startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW, interval: 'year', ...extra }, { api });
 
-  it('the private price and set-up call, each its own receipt line, monthly even if yearly is asked', async () => {
-    const { db, client } = seed(OFFER);
+  it('the private price and set-up call, each its own receipt line, monthly even if yearly is asked of a monthly-only offer', async () => {
+    const { db, client } = seed(MONTHLY_ONLY);
     const api = new MockTakbullApi();
     expect((await start(client, api, { withPrivateSetup: true })).ok).toBe(true);
     const row = db.tables.platform_payments[0];
@@ -209,10 +230,10 @@ describe('what is charged', () => {
     expect(db.tables.platform_payments[0]).toMatchObject({ amount_agorot: 178_800, setup_agorot: 0, private_offer: false, billing_interval: 'year' });
   });
 
-  it('once paid, the price is kept for 12 payments and the 13th is the normal price', async () => {
+  async function pay(interval: 'month' | 'year') {
     const { db, client } = seed(OFFER);
     const api = new MockTakbullApi();
-    await start(client, api);
+    await start(client, api, { interval });
     const row = db.tables.platform_payments[0];
     const uniqId = row.takbull_order_ref as string;
     const paid = await processPlatformBillingIpn(client as never, {
@@ -221,11 +242,21 @@ describe('what is charged', () => {
     }, { api, now: () => NOW });
     expect(paid.status).toBe('succeeded');
     const sub = db.tables.studio_subscriptions[0];
-    expect(sub).toMatchObject({ monthly_amount_agorot: 5_100, joining_price_until: '2028-01-10' });
-    const saved = { billingInterval: 'month' as const, monthlyAmountAgorot: sub.monthly_amount_agorot as number, joiningPriceUntil: sub.joining_price_until as string };
-    expect(savedPlanCharge(saved, '2027-12-10').overrideAgorot).toBe(5_100);
-    expect(savedPlanCharge(saved, '2028-01-10')).toMatchObject({ overrideAgorot: null, joiningEnded: true });
-    expect(PLAN_PRICE_AGOROT.month).toBeGreaterThan(5_100);
+    return { row, sub, saved: { billingInterval: interval, monthlyAmountAgorot: sub.monthly_amount_agorot as number, joiningPriceUntil: sub.joining_price_until as string } };
+  }
+
+  it('paid monthly, the price is kept for 3 payments and the 4th is the normal price', async () => {
+    const { sub, saved } = await pay('month');
+    expect(sub).toMatchObject({ monthly_amount_agorot: 5_100, joining_price_until: '2027-04-10' });
+    expect(savedPlanCharge(saved, '2027-03-10').overrideAgorot).toBe(5_100);
+    expect(savedPlanCharge(saved, '2027-04-10')).toEqual({ interval: 'month', overrideAgorot: null, joiningEnded: true });
+  });
+
+  it('paid for a year at once, it renews at the normal yearly price', async () => {
+    const { row, sub, saved } = await pay('year');
+    expect(row).toMatchObject({ amount_agorot: 52_800, joining_price_agorot: 52_800, private_offer: true, billing_interval: 'year' });
+    expect(sub).toMatchObject({ monthly_amount_agorot: 52_800, joining_price_until: '2028-01-10' });
+    expect(savedPlanCharge(saved, '2028-01-10')).toEqual({ interval: 'year', overrideAgorot: null, joiningEnded: true });
   });
 });
 
@@ -247,6 +278,6 @@ describe('Platform → Billing', () => {
     fireEvent.change(screen.getByLabelText(/^Price a month/), { target: { value: '52' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save offer' }));
     await waitFor(() =>
-      expect(h.rpc).toHaveBeenCalledWith('save_platform_private_offer', { p_monthly_agorot: 5_200, p_setup_agorot: null, p_places: 4, p_last_day: '2027-01-05' }));
+      expect(h.rpc).toHaveBeenCalledWith('save_platform_private_offer', { p_monthly_agorot: 5_200, p_yearly_agorot: 52_800, p_setup_agorot: null, p_places: 4, p_last_day: '2027-01-05' }));
   });
 });

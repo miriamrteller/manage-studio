@@ -25,12 +25,11 @@ import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { formatCalendarDay, formatCurrency, formatDate, localeFor } from '@shared/format';
 import {
   firstPaymentAgorot,
-  FOUNDING_ANNUAL_AGOROT,
-  FOUNDING_ANNUAL_PER_MONTH_AGOROT,
   joiningPriceRuns,
+  firstYearAgorot,
   launchOfferOverrideAgorot,
+  planIntervalsFor,
   savedPlanCharge,
-  PLAN_INTERVALS,
   PLAN_PRICE_AGOROT,
   PLAN_YEARLY_PER_MONTH_AGOROT,
   parseHelpParts,
@@ -172,8 +171,9 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   });
   const offer = held && joining?.monthlyAgorot === held.monthly_agorot ? held : null;
   const [privateSetup, setPrivateSetup] = useState(false);
-  // A private offer is monthly only; the public launch offer has a yearly price too.
-  const interval: PlanInterval = offer ? 'month' : chosen;
+  const intervals = planIntervalsFor(offer);
+  const interval: PlanInterval = intervals.includes(chosen) ? chosen : 'month';
+  const firstYear = firstYearAgorot(offer);
   const [help, setHelp] = useState<HelpChoiceValue>({ kind: 'none', parts: [] });
   const withPrivateSetup = privateSetup && offer?.setup_agorot != null;
   const withSetup = help.kind === 'full' || withPrivateSetup;
@@ -181,7 +181,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   const [error, setError] = useState<string | null>(null);
 
   const trialEnds = s?.trial_ends_at && Date.parse(s.trial_ends_at) > Date.now() ? s.trial_ends_at : null;
-  const override = launchOfferOverrideAgorot(interval, joining) ?? (s?.joining_price_until ? null : s?.monthly_amount_agorot ?? null);
+  const override = launchOfferOverrideAgorot(interval, joining, offer) ?? (s?.joining_price_until ? null : s?.monthly_amount_agorot ?? null);
   const pay = firstPaymentAgorot(interval, withSetup, {
     overrideAgorot: override,
     helpParts,
@@ -212,18 +212,8 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   return (
     <>
       {trialEnds && <p className="text-sm">{t('settings.platform_plan.trial_until', { date: f.moment(trialEnds) })}</p>}
-      {offer ? (
-        <div className="space-y-1">
-          <p><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t('settings.platform_plan.private_tag')}</span></p>
-          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.joining_normal', { price: f.money(PLAN_PRICE_AGOROT.month) })}</p>
-          <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(offer.monthly_agorot) })}</p>
-          <p className="text-sm">{t('settings.platform_plan.private_first_months')}</p>
-          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
-          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.private_after', { normal: f.money(PLAN_PRICE_AGOROT.month) })}</p>
-        </div>
-      ) : (<>
-      <div role="group" aria-label={t('settings.platform_plan.billing')} className="inline-flex rounded-full border border-gray-300 p-1">
-        {PLAN_INTERVALS.map((i) => (
+      {intervals.length > 1 && <div role="group" aria-label={t('settings.platform_plan.billing')} className="inline-flex rounded-full border border-gray-300 p-1">
+        {intervals.map((i) => (
           <button
             key={i}
             type="button"
@@ -234,15 +224,15 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
             {t(`settings.platform_plan.${i === 'year' ? 'yearly' : 'monthly'}`)}
           </button>
         ))}
-      </div>
+      </div>}
       {joining ? (
         <div className="space-y-1">
-          <p><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t(interval === 'year' ? 'settings.platform_plan.founding_tag' : 'settings.platform_plan.joining_tag')}</span></p>
+          <p><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t(offer ? 'settings.platform_plan.private_tag' : interval === 'year' ? 'settings.platform_plan.founding_tag' : 'settings.platform_plan.joining_tag')}</span></p>
           {interval === 'year' ? (
             <>
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.founding_normal', { price: f.money(PLAN_PRICE_AGOROT.year) })}</p>
-              <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(FOUNDING_ANNUAL_PER_MONTH_AGOROT) })}</p>
-              <p className="text-sm">{t('settings.platform_plan.founding_first_year', { total: f.money(FOUNDING_ANNUAL_AGOROT) })}</p>
+              <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(firstYear / 12) })}</p>
+              <p className="text-sm">{t('settings.platform_plan.founding_first_year', { total: f.money(firstYear) })}</p>
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.founding_after', { price: f.money(PLAN_PRICE_AGOROT.year) })}</p>
             </>
@@ -252,7 +242,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
               <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(joining.monthlyAgorot) })}</p>
               <p className="text-sm">{t('settings.platform_plan.joining_first_months')}</p>
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
-              <p className="text-sm text-muted-foreground">{t('settings.platform_plan.joining_after')}</p>
+              <p className="text-sm text-muted-foreground">{t(offer ? 'settings.platform_plan.private_after' : 'settings.platform_plan.joining_after', { normal: f.money(PLAN_PRICE_AGOROT.month) })}</p>
             </>
           )}
         </div>
@@ -267,7 +257,6 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.billed_monthly')}</p>
         </div>
       )}
-      </>)}
       {offer?.setup_agorot != null && (
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1 shrink-0" checked={privateSetup} onChange={(e) => setPrivateSetup(e.target.checked)} />

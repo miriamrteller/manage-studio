@@ -39,15 +39,17 @@ function OfferForm({ offer }: { offer: PrivateOfferStatus | null }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [monthly, setMonthly] = useState(offer ? String(minorToMajor(offer.monthly_agorot)) : '');
+  const [yearly, setYearly] = useState(offer?.yearly_agorot ? String(minorToMajor(offer.yearly_agorot)) : '');
   const [setup, setSetup] = useState(offer?.setup_agorot ? String(minorToMajor(offer.setup_agorot)) : '');
   const [places, setPlaces] = useState(offer ? String(offer.places) : '');
   const [lastDay, setLastDay] = useState(offer?.last_day ?? '');
-  const ready = Number(monthly) > 1 && (setup === '' || Number(setup) > 0) && /^\d+$/.test(places) && lastDay !== '';
+  const ready = Number(monthly) > 1 && (yearly === '' || Number(yearly) > 1) && (setup === '' || Number(setup) > 0) && /^\d+$/.test(places) && lastDay !== '';
 
   const save = useMutation({
     mutationFn: () =>
       savePrivateOffer({
         monthly_agorot: majorToMinor(Number(monthly)),
+        yearly_agorot: yearly === '' ? null : majorToMinor(Number(yearly)),
         setup_agorot: setup === '' ? null : majorToMinor(Number(setup)),
         places: Number(places),
         last_day: lastDay,
@@ -79,6 +81,7 @@ function OfferForm({ offer }: { offer: PrivateOfferStatus | null }) {
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {field('monthly', monthly, setMonthly)}
+        {field('yearly', yearly, setYearly)}
         {field('setup', setup, setSetup)}
         {field('places', places, setPlaces)}
         {field('last_day', lastDay, setLastDay, 'date')}

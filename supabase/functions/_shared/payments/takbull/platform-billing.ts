@@ -12,8 +12,8 @@ import {
   firstPaymentAgorot,
   helpPartsChargeAgorot,
   isLivePrice,
-  FOUNDING_ANNUAL_AGOROT,
   joiningPriceEndsOn,
+  launchOfferOverrideAgorot,
   monthOfDay,
   studioJoiningPrice,
   type JoiningPriceStep,
@@ -25,7 +25,7 @@ import {
   setupIncluded,
   type HelpPart,
   type PlanInterval,
-  privatePriceEndsOn,
+  planIntervalsFor,
   type PrivateOffer,
 } from "../../email-dist/platformPlan.js";
 import { studioDate } from "../../email-dist/studioTime.js";
@@ -256,9 +256,8 @@ export async function startPlatformCardSetup(
     trialEndsAt,
     joiningPrices: deps.joiningPrices,
   });
-  // A private offer is monthly only; the public launch offer has a yearly price too.
-  const interval: PlanInterval = !offer && input.interval === "year" ? "year" : "month";
-  const launchOverride = joiningAgorot == null ? null : interval === "year" ? FOUNDING_ANNUAL_AGOROT : joiningAgorot;
+  const interval: PlanInterval = input.interval === "year" && planIntervalsFor(offer).includes("year") ? "year" : "month";
+  const launchOverride = launchOfferOverrideAgorot(interval, joiningAgorot == null ? null : { monthlyAgorot: joiningAgorot }, offer);
   const override = ownOverride ?? launchOverride;
   const setupOverrideAgorot = offer?.setup_agorot ?? null;
   const withSetup = setupCharged(interval, input.withSetup === true || (input.withPrivateSetup === true && setupOverrideAgorot != null));
@@ -470,15 +469,14 @@ export async function processPlatformBillingIpn(
     });
     if (saveError) throw saveError;
   }
-  // A "Pay" page payment starts the plan: it keeps its launch offer until joiningPriceEndsOn
-  // (3 months monthly, 12 months founding annual) or its private price until privatePriceEndsOn,
-  // or ends an earlier one (the offer of the day the studio came back).
+  // A "Pay" page payment starts the plan: it keeps its launch or private price until
+  // joiningPriceEndsOn (3 months monthly, 12 months for a year paid at once), or ends an earlier one (the offer of the day the studio came back).
   const joiningAgorot = Number(row.joining_price_agorot) > 0 ? Number(row.joining_price_agorot) : null;
   const firstDay = row.period_start ?? row.period_month;
   const joining = joiningAgorot
     ? {
       monthly_amount_agorot: joiningAgorot,
-      joining_price_until: row.private_offer ? privatePriceEndsOn(firstDay) : joiningPriceEndsOn(firstDay, row.billing_interval ?? "month"),
+      joining_price_until: joiningPriceEndsOn(firstDay, row.billing_interval ?? "month"),
       // A monthly founder price ends with the owner's choice of the next price (platform-founder-price.ts).
       founder_price_ask: row.private_offer === true && (row.billing_interval ?? "month") === "month",
     }
