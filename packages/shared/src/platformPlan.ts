@@ -310,16 +310,17 @@ export function bookingsCloseAfterTrial(trialEndsAt: string): string {
   return new Date(Date.parse(trialEndsAt) + TRIAL_GRACE_DAYS * 86_400_000).toISOString();
 }
 
-// ── Joining price (owner, 26 Dec 2026) ───────────────────────────────────────────────────────
+// ── January launch offer (owner, approved for launch 31 Dec 2026) ─────────────────────────────
 
 /**
- * The joining price: a lower monthly price for studios that join early, kept for
- * JOINING_PRICE_MONTHS from the first payment, then the normal monthly price (with an email
- * JOINING_PRICE_REMINDER_DAYS before). The price is set by the Israel day the studio starts its
- * free trial; a studio that cancels and comes back gets the price of the day it comes back.
- * Monthly only: no yearly plan while a joining price runs. Each row runs to the end of its
- * `lastDay` (Israel time); the next row starts at midnight. After the last row, the normal price.
- * The website card (apps/marketing/public/joining-price.js) and the terms read the same rows.
+ * The January launch offer: a lower monthly price for studios that start their free trial by
+ * 31 January 2027, kept for JOINING_PRICE_MONTHS from the first payment, then the normal monthly
+ * price (with an email JOINING_PRICE_REMINDER_DAYS before). The same studios may instead take
+ * founding annual: FOUNDING_ANNUAL_AGOROT for year 1, then the normal yearly price. The price is
+ * set by the Israel day the studio starts its free trial; a studio that cancels and comes back
+ * gets the offer of the day it comes back. Each row runs to the end of its `lastDay` (Israel
+ * time). After the last row, the normal price. The website card
+ * (apps/marketing/public/joining-price.js) and the terms read the same rows.
  */
 export interface JoiningPriceStep {
   /** The last Israel day this price is given (yyyy-mm-dd). */
@@ -329,12 +330,20 @@ export interface JoiningPriceStep {
 }
 
 export const JOINING_PRICES: readonly JoiningPriceStep[] = [
-  { lastDay: '2027-01-31', monthlyAgorot: 9_900 },
-  { lastDay: '2027-02-28', monthlyAgorot: 14_900 },
-  { lastDay: '2027-03-31', monthlyAgorot: 18_900 },
+  { lastDay: '2027-01-31', monthlyAgorot: 14_900 },
 ];
 
-export const JOINING_PRICE_MONTHS = 12;
+/** First 3 monthly payments at the launch price, then the normal monthly price. */
+export const JOINING_PRICE_MONTHS = 3;
+
+/** Founding annual, year 1, for trials started by FOUNDING_ANNUAL_LAST_DAY. Renews at PLAN_PRICE_AGOROT.year. */
+export const FOUNDING_ANNUAL_AGOROT = 178_800;
+
+/** Last Israel day a trial may start and still take founding annual (same window as the monthly launch offer). */
+export const FOUNDING_ANNUAL_LAST_DAY = '2027-01-31';
+
+/** Founding annual shown as a monthly equivalent (never charged on its own). */
+export const FOUNDING_ANNUAL_PER_MONTH_AGOROT = FOUNDING_ANNUAL_AGOROT / 12;
 
 /** The email that the joining price ends goes this many days before (same as the yearly reminder). */
 export const JOINING_PRICE_REMINDER_DAYS = YEARLY_RENEWAL_REMINDER_DAYS;
@@ -364,15 +373,27 @@ export function joiningPriceDay(s: { today: string; trialEndsAt: string | null; 
   return startDay < s.today ? startDay : s.today;
 }
 
-/** The first payment day of a joining price plus JOINING_PRICE_MONTHS: the first normal payment. */
-export function joiningPriceEndsOn(firstPeriodStart: string): string {
-  return addMonthsToDay(firstPeriodStart, JOINING_PRICE_MONTHS);
+/**
+ * The first normal payment after a launch offer: JOINING_PRICE_MONTHS on for monthly, 12 months
+ * on for founding annual.
+ */
+export function joiningPriceEndsOn(firstPeriodStart: string, interval: PlanInterval = 'month'): string {
+  return addMonthsToDay(firstPeriodStart, interval === 'year' ? 12 : JOINING_PRICE_MONTHS);
+}
+
+/**
+ * The first-payment override for a studio on the launch offer: monthly launch price, or founding
+ * annual for a yearly plan. Null when the studio is not on the offer.
+ */
+export function launchOfferOverrideAgorot(interval: PlanInterval, joining: JoiningPriceStep | null): number | null {
+  if (!joining) return null;
+  return interval === 'year' ? FOUNDING_ANNUAL_AGOROT : joining.monthlyAgorot;
 }
 
 /**
  * What a studio's saved plan charges on `chargeDay`: the interval and the price set for that
- * studio. A joining price runs until `joiningPriceUntil` and is monthly only; from that day the
- * normal price (`joiningEnded` asks the caller to clear it on the subscription).
+ * studio. A launch offer runs until `joiningPriceUntil` (monthly launch or founding annual);
+ * from that day the normal price (`joiningEnded` asks the caller to clear it on the subscription).
  */
 export function savedPlanCharge(
   sub: {
@@ -387,7 +408,8 @@ export function savedPlanCharge(
   const chosen: PlanInterval = (sub.pendingInterval ?? sub.billingInterval) === 'year' ? 'year' : 'month';
   if (!sub.joiningPriceUntil) return { interval: chosen, overrideAgorot: override, joiningEnded: false };
   if (chargeDay >= sub.joiningPriceUntil) return { interval: chosen, overrideAgorot: null, joiningEnded: true };
-  return { interval: 'month', overrideAgorot: override, joiningEnded: false };
+  const running: PlanInterval = sub.billingInterval === 'year' ? 'year' : 'month';
+  return { interval: running, overrideAgorot: override, joiningEnded: false };
 }
 
 /**
@@ -410,7 +432,7 @@ export function studioJoiningPrice(
   return joiningPriceOn(joiningPriceDay(s), opts.steps);
 }
 
-/** A joining price still running on `today` (yyyy-mm-dd): monthly only until it ends. */
+/** A launch offer still running on `today` (yyyy-mm-dd). */
 export function joiningPriceRuns(joiningPriceUntil: string | null | undefined, today: string): boolean {
   return !!joiningPriceUntil && today < joiningPriceUntil;
 }

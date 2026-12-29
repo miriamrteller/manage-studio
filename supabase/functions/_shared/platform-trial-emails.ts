@@ -2,7 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { directionOf, type Language } from "./email-dist/i18n/languages.js";
 import { copyIn } from "./email-dist/i18n/copy.js";
 import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
-import { addDaysToDay, bookingsCloseAfterTrial, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT } from "./email-dist/platformPlan.js";
+import { addDaysToDay, bookingsCloseAfterTrial, FOUNDING_ANNUAL_AGOROT, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT } from "./email-dist/platformPlan.js";
 import { STUDIO_TIME_ZONE, studioDate } from "./email-dist/studioTime.js";
 
 /**
@@ -57,7 +57,7 @@ export function trialEmail(input: {
   const yearly = money(PLAN_YEARLY_PER_MONTH_AGOROT), yearTotal = money(PLAN_PRICE_AGOROT.year), monthly = money(PLAN_PRICE_AGOROT.month);
   const joining = input.price?.joiningAgorot ?? null;
   const own = input.price?.ownOverride ?? null;
-  const vars = { name: input.studioName, end, close, yearly, yearTotal, monthly, price: money(own ?? joining ?? 0) };
+  const vars = { name: input.studioName, end, close, yearly, yearTotal, monthly, founding: money(FOUNDING_ANNUAL_AGOROT), price: money(own ?? joining ?? 0) };
   // trial-email-old-price: the studio's own price, never only the normal ones.
   const priceLine = own ? "before_2_own" : joining ? "before_2_joining" : "before_2";
   const count = input.stage === "bookings_pause" ? 2 : 3;

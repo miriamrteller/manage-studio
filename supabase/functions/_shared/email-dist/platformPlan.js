@@ -244,11 +244,16 @@ export function bookingsCloseAfterTrial(trialEndsAt) {
     return new Date(Date.parse(trialEndsAt) + TRIAL_GRACE_DAYS * 86400000).toISOString();
 }
 export const JOINING_PRICES = [
-    { lastDay: '2027-01-31', monthlyAgorot: 9900 },
-    { lastDay: '2027-02-28', monthlyAgorot: 14900 },
-    { lastDay: '2027-03-31', monthlyAgorot: 18900 },
+    { lastDay: '2027-01-31', monthlyAgorot: 14900 },
 ];
-export const JOINING_PRICE_MONTHS = 12;
+/** First 3 monthly payments at the launch price, then the normal monthly price. */
+export const JOINING_PRICE_MONTHS = 3;
+/** Founding annual, year 1, for trials started by FOUNDING_ANNUAL_LAST_DAY. Renews at PLAN_PRICE_AGOROT.year. */
+export const FOUNDING_ANNUAL_AGOROT = 178800;
+/** Last Israel day a trial may start and still take founding annual (same window as the monthly launch offer). */
+export const FOUNDING_ANNUAL_LAST_DAY = '2027-01-31';
+/** Founding annual shown as a monthly equivalent (never charged on its own). */
+export const FOUNDING_ANNUAL_PER_MONTH_AGOROT = FOUNDING_ANNUAL_AGOROT / 12;
 /** The email that the joining price ends goes this many days before (same as the yearly reminder). */
 export const JOINING_PRICE_REMINDER_DAYS = YEARLY_RENEWAL_REMINDER_DAYS;
 /** The joining price on an Israel day (yyyy-mm-dd), or null once the last one has ended. */
@@ -271,14 +276,26 @@ export function joiningPriceDay(s) {
     const startDay = studioDayOf(start);
     return startDay < s.today ? startDay : s.today;
 }
-/** The first payment day of a joining price plus JOINING_PRICE_MONTHS: the first normal payment. */
-export function joiningPriceEndsOn(firstPeriodStart) {
-    return addMonthsToDay(firstPeriodStart, JOINING_PRICE_MONTHS);
+/**
+ * The first normal payment after a launch offer: JOINING_PRICE_MONTHS on for monthly, 12 months
+ * on for founding annual.
+ */
+export function joiningPriceEndsOn(firstPeriodStart, interval = 'month') {
+    return addMonthsToDay(firstPeriodStart, interval === 'year' ? 12 : JOINING_PRICE_MONTHS);
+}
+/**
+ * The first-payment override for a studio on the launch offer: monthly launch price, or founding
+ * annual for a yearly plan. Null when the studio is not on the offer.
+ */
+export function launchOfferOverrideAgorot(interval, joining) {
+    if (!joining)
+        return null;
+    return interval === 'year' ? FOUNDING_ANNUAL_AGOROT : joining.monthlyAgorot;
 }
 /**
  * What a studio's saved plan charges on `chargeDay`: the interval and the price set for that
- * studio. A joining price runs until `joiningPriceUntil` and is monthly only; from that day the
- * normal price (`joiningEnded` asks the caller to clear it on the subscription).
+ * studio. A launch offer runs until `joiningPriceUntil` (monthly launch or founding annual);
+ * from that day the normal price (`joiningEnded` asks the caller to clear it on the subscription).
  */
 export function savedPlanCharge(sub, chargeDay) {
     const override = Number(sub.monthlyAmountAgorot) > 0 ? Number(sub.monthlyAmountAgorot) : null;
@@ -287,7 +304,8 @@ export function savedPlanCharge(sub, chargeDay) {
         return { interval: chosen, overrideAgorot: override, joiningEnded: false };
     if (chargeDay >= sub.joiningPriceUntil)
         return { interval: chosen, overrideAgorot: null, joiningEnded: true };
-    return { interval: 'month', overrideAgorot: override, joiningEnded: false };
+    const running = sub.billingInterval === 'year' ? 'year' : 'month';
+    return { interval: running, overrideAgorot: override, joiningEnded: false };
 }
 /**
  * The joining price a studio pays if it chooses a plan today, or null (prices not live yet, a
@@ -301,7 +319,7 @@ export function studioJoiningPrice(s, opts = {}) {
         return null;
     return joiningPriceOn(joiningPriceDay(s), opts.steps);
 }
-/** A joining price still running on `today` (yyyy-mm-dd): monthly only until it ends. */
+/** A launch offer still running on `today` (yyyy-mm-dd). */
 export function joiningPriceRuns(joiningPriceUntil, today) {
     return !!joiningPriceUntil && today < joiningPriceUntil;
 }
