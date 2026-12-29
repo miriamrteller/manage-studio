@@ -40,6 +40,11 @@ export interface Release {
      * to that day, once it has worked.
      */
     awaitingProof?: boolean;
+    /**
+     * Only studios whose receipts come from one of these providers (tenants.invoicing_provider)
+     * get the feature, and only they see it in "What's new". Leave out for every studio.
+     */
+    invoicingProviders?: readonly string[];
 }
 export declare const RELEASES: readonly Release[];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
@@ -54,6 +59,11 @@ export declare function arrivalFor(release: Release, early: boolean): string;
  * awaiting proof shows.
  */
 export declare function isReleasedFor(release: Release, today: string, early: boolean, ownStudio?: boolean): boolean;
+/**
+ * True when the feature is meant for a studio with this invoicing provider. A release with no
+ * `invoicingProviders` is for every studio; an unknown provider (still loading) gets none of the others.
+ */
+export declare function reachesProvider(release: Release, provider: string | null | undefined): boolean;
 /** "What's new" mentions a feature only once it has been seen working. */
 export declare function isAnnounced(release: Release): boolean;
 /** True when the release with this id has reached the studio today (false for an unknown id). */

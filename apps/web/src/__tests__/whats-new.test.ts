@@ -122,3 +122,21 @@ describe('a feature awaiting proof (owner rule 21 Dec 2026: nothing claimed unti
     expect(historyByMonth([waiting], '2026-12-02', true)).toEqual([]);
   });
 });
+
+describe('a feature for one invoicing provider (receipts download for YPay, 29 Dec 2026)', () => {
+  const ypayOnly: Release = { id: 'ypay_only', liveOn: '2026-12-01', gated: false, invoicingProviders: ['ypay'] };
+
+  it("reaches and is announced only to studios with that provider", () => {
+    expect(popupItems([ypayOnly], '2026-12-02', false, new Set(), 'ypay').map((r) => r.id)).toEqual(['ypay_only']);
+    expect(popupItems([ypayOnly], '2026-12-02', false, new Set(), 'takbull')).toEqual([]);
+    expect(popupItems([ypayOnly], '2026-12-02', false, new Set(), null)).toEqual([]);
+    expect(historyByMonth([ypayOnly], '2026-12-02', false, 'ypay')).toHaveLength(1);
+    expect(historyByMonth([ypayOnly], '2026-12-02', false, 'takbull')).toEqual([]);
+  });
+
+  it('a release with no provider list is for every studio', () => {
+    const all: Release = { id: 'all', liveOn: '2026-12-01', gated: false };
+    expect(popupItems([all], '2026-12-02', false, new Set(), 'takbull')).toHaveLength(1);
+    expect(popupItems([all], '2026-12-02', false, new Set())).toHaveLength(1);
+  });
+});
