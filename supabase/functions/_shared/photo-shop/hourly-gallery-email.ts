@@ -20,7 +20,7 @@ type Service = ReturnType<typeof createServiceClient>;
 export async function hourlyGalleryEmailVariables(
   service: Service,
   row: DueShootEmail,
-  tenant: { id: string; name: string; email_texts?: unknown },
+  tenant: { id: string; name: string; email_texts?: unknown; skin?: string | null; labels?: unknown },
   language: Language,
 ): Promise<Record<string, string> | null> {
   const [shopRow, uploads, settings] = await Promise.all([

@@ -77,6 +77,9 @@ interface TenantSettings {
 interface TenantInfo {
   id: string;
   name: string | null;
+  /** The field and the studio's own words (studioWordsOf). */
+  skin: string | null;
+  labels: unknown;
   subdomain: string;
   custom_domain?: string | null;
   contact_email: string;
