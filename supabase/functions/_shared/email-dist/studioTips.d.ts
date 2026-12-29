@@ -1,6 +1,6 @@
-import type { Language } from './i18n/languages.js';
-import { type BuiltEmail } from './leadShare.js';
-export declare const STUDIO_TIPS: readonly ["lead_forms"];
+import { type SetupRowId } from './setupChecklist.js';
+/** In the order they go when two are due: one email a day at most. */
+export declare const STUDIO_TIPS: readonly ["excel_import", "lead_forms", "setup_left"];
 export type StudioTip = (typeof STUDIO_TIPS)[number];
 export declare function isStudioTip(value: unknown): value is StudioTip;
 /** When an email goes: this many days after the studio joined, from this hour (Israel time). */
@@ -17,10 +17,11 @@ export declare const STUDIO_EMAIL_LIMITS: {
     readonly maxHour: 20;
 };
 /**
- * Studios that joined too long ago for their own day get the email on this day (owner, 29 Dec
- * 2026: "next week"), whether or not a shared link already brought them a lead.
+ * Studios that were already open when the emails started (owner, 29 Dec 2026) get them on these
+ * days instead: one email a week, starting with Lead forms.
  */
-export declare const OPEN_STUDIOS_DAY = "2027-01-04";
+export declare const OPEN_STUDIOS_JOINED_BEFORE = "2027-01-01";
+export declare const OPEN_STUDIOS_DAYS: Record<StudioTip, string>;
 /** What the owner saved (platform_studio_emails) over the defaults. */
 export declare function studioEmailSettings(rows: ReadonlyArray<{
     tip: string;
@@ -43,7 +44,37 @@ export interface StudioEmailFacts {
     shared_lead: boolean;
     /** The emails it already got, and when. */
     sent: Record<string, string>;
+    /** What the setup guide ticks itself from, and what the studio chose in it. */
+    setup: StudioSetupRow;
 }
+/** private.studio_setup_facts(), as the database gives it. */
+export interface StudioSetupRow {
+    skin: string | null;
+    payment_flow: string | null;
+    teaches_classes: boolean | null;
+    client_booking: boolean | null;
+    first: string | null;
+    skipped: string[];
+    has_logo: boolean;
+    clients: number;
+    money_imports: number;
+    levels: number;
+    seasons: number;
+    offerings: number;
+    enrolments: number;
+    leads: number;
+    quotes: number;
+    legal_published: boolean;
+    online_payments: boolean;
+    /** The studio wrote how clients pay it. */
+    pay_words: boolean;
+    payments_connected: boolean;
+}
+/** The setup guide's steps still to do, exactly as the studio sees them, with their wording's name. */
+export declare function setupStepsLeft(setup: StudioSetupRow): Array<{
+    id: SetupRowId;
+    key: string;
+}>;
 /**
  * sent         it got the email (day: when)
  * off          the owner switched this email off
@@ -65,14 +96,4 @@ export type StudioEmailState = {
 export declare function nextStudioEmailDay(day: string): string;
 /** Pure: where one studio stands with one email at this moment. */
 export declare function studioEmailState(tip: StudioTip, setting: StudioEmailSetting, studio: StudioEmailFacts, now: Date): StudioEmailState;
-/** The email, in one language, with this studio's own links. */
-export declare function studioTipEmail(input: {
-    tip: StudioTip;
-    lang: Language;
-    recipientName?: string | null;
-    /** The studio's own address, without a trailing slash. */
-    baseUrl: string;
-    /** Turns these emails off for the studio in one click. */
-    stopUrl: string;
-}): BuiltEmail;
 //# sourceMappingURL=studioTips.d.ts.map

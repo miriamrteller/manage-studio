@@ -18,8 +18,8 @@ export default function HelpPage() {
   // With Ask OpalSwift on, the question goes to it; otherwise to Send feedback (Help).
   const { canAsk, openAssistant } = useAssistant();
   const topics = helpTopicsFor(tenant?.vertical);
-  const steps = (id: string): string[] => {
-    const value = t(`help.topics.${id}.steps`, { returnObjects: true }) as unknown;
+  const lines = (id: string, part: 'steps' | 'notes'): string[] => {
+    const value = t(`help.topics.${id}.${part}`, { returnObjects: true, defaultValue: '' }) as unknown;
     return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
   };
 
@@ -63,10 +63,17 @@ export default function HelpPage() {
           </h2>
           <p>{t(`help.topics.${topic.id}.summary`)}</p>
           <ol className="list-decimal ps-6 space-y-1">
-            {steps(topic.id).map((step, i) => (
+            {lines(topic.id, 'steps').map((step, i) => (
               <li key={i}>{step}</li>
             ))}
           </ol>
+          {lines(topic.id, 'notes').length > 0 && (
+            <ul className="list-disc space-y-1 rounded-md bg-muted py-3 pe-4 ps-8 text-sm">
+              {lines(topic.id, 'notes').map((note, i) => (
+                <li key={i}>{note}</li>
+              ))}
+            </ul>
+          )}
           <Link to={topic.path} className="inline-block text-sm font-medium underline">
             {t('help.open_page')}
           </Link>

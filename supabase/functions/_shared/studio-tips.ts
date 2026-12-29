@@ -12,13 +12,14 @@ import { sendHtmlEmail } from "./email-client.ts";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 import { OPALSWIFT_CONTACT_EMAIL } from "./email-dist/poweredBy.js";
 import {
+  setupStepsLeft,
   STUDIO_TIPS,
   type StudioEmailFacts,
   studioEmailSettings,
   studioEmailState,
   type StudioTip,
-  studioTipEmail,
 } from "./email-dist/studioTips.js";
+import { studioTipEmail } from "./email-dist/studioTipEmail.js";
 import { tenantBaseUrl } from "./tenant-url.ts";
 import { signUnsubscribeToken } from "./unsubscribe-token.ts";
 
@@ -36,7 +37,14 @@ const signedStopToken = (service: SupabaseClient, tenantId: string) =>
 /** Emails one tip to one address, with the links of the studio it is about. */
 export async function sendStudioTip(
   service: SupabaseClient,
-  input: { tip: StudioTip; to: string; name: string | null; lang: Language; studio: Pick<StudioEmailFacts, "tenant_id" | "subdomain" | "custom_domain"> },
+  input: {
+    tip: StudioTip;
+    to: string;
+    name: string | null;
+    lang: Language;
+    studio: Pick<StudioEmailFacts, "tenant_id" | "subdomain" | "custom_domain">;
+    stepsLeft: ReadonlyArray<ReturnType<typeof setupStepsLeft>[number]>;
+  },
   deps: StudioTipsDeps = {},
 ): Promise<void> {
   const baseUrl = tenantBaseUrl(input.studio).replace(/\/+$/, "");
@@ -47,6 +55,7 @@ export async function sendStudioTip(
     recipientName: input.name,
     baseUrl,
     stopUrl: `${baseUrl}/unsubscribe/${encodeURIComponent(token)}`,
+    stepsLeft: input.stepsLeft,
   });
   await (deps.send ?? sendHtmlEmail)({ to: input.to, from: STUDIO_TIPS_FROM, replyTo: OPALSWIFT_CONTACT_EMAIL, ...email });
 }
@@ -64,8 +73,8 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
 
   let sent = 0;
   let failed = 0;
-  for (const tip of STUDIO_TIPS) {
-    for (const studio of studios) {
+  for (const studio of studios) {
+    for (const tip of STUDIO_TIPS) {
       if (studioEmailState(tip, settings[tip], studio, now).state !== "due" || !studio.admin_email) continue;
       const row = { tenant_id: studio.tenant_id, tip };
       const { error: claimError } = await service.from("platform_studio_email_sends").insert(row);
@@ -84,7 +93,10 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
           name: studio.admin_name,
           lang: languageOf(studio.language, "he"),
           studio,
+          stepsLeft: setupStepsLeft(studio.setup),
         }, deps);
+        // One email a day: the next one that is due sees this one.
+        studio.sent[tip] = now.toISOString();
         sent += 1;
       } catch (err) {
         failed += 1;

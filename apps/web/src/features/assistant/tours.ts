@@ -37,8 +37,8 @@ const TOUR_DETAIL: Record<string, TourStep[]> = {
   photo_prices: [{ path: '/admin/shop/photos', target: 'photo-shop-tab-prices' }],
   client_view: [{ path: '/admin/shop/photos', target: 'photo-shop-tab-preview' }],
   photo_orders: [{ path: '/admin/shop/photos', target: 'photo-shop-tab-orders' }],
-  import_clients: [{ path: '/admin/people', target: 'people-import' }, { path: '/admin/import?kind=clients' }],
-  import_sheets: [{ path: '/admin/import' }],
+  import: [{}, { path: '/admin/import' }],
+  card_payments: [{}, { path: '/admin/settings?tab=payment' }],
   automatic_emails: [{ path: '/admin/projects/quotes', target: 'quotes-automatic' }],
   send_gallery: [{ path: '/admin/projects' }],
   // Dance studios.

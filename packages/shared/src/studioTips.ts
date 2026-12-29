@@ -1,17 +1,26 @@
 /**
  * Short how-to emails from OpalSwift to its studios (owner, 29 Dec 2026): when each one goes, who
- * gets it, and the email itself. The hourly run-idea-steps job sends them
+ * gets it (the emails themselves: studioTipEmail.ts). The hourly run-idea-steps job sends them
  * (supabase/functions/_shared/studio-tips.ts); Platform > Emails to studios shows and changes them.
  * Both ask studioEmailState(), so the page always shows what the job will do. Pure.
  */
 import { isAutoEmailRestDay } from './autoEmails.js';
-import { copyIn, copyList } from './i18n/copy.js';
-import type { Language } from './i18n/languages.js';
-import { emailPageShell, escapeHtml, type BuiltEmail } from './leadShare.js';
-import { OPALSWIFT_CONTACT_EMAIL } from './poweredBy.js';
+import { profileFromTenant } from './config/studio-profile.js';
+import {
+  buildSetupRows,
+  EMPTY_FACTS,
+  openRows,
+  parseSetupFirst,
+  setupFlavour,
+  setupRowKey,
+  type SetupFacts,
+  type SetupFirstAnswer,
+  type SetupRowId,
+} from './setupChecklist.js';
 import { addStudioDays, studioDate, studioDateAndHour } from './studioTime.js';
 
-export const STUDIO_TIPS = ['lead_forms'] as const;
+/** In the order they go when two are due: one email a day at most. */
+export const STUDIO_TIPS = ['excel_import', 'lead_forms', 'setup_left'] as const;
 export type StudioTip = (typeof STUDIO_TIPS)[number];
 
 export function isStudioTip(value: unknown): value is StudioTip {
@@ -26,17 +35,29 @@ export interface StudioEmailSetting {
 }
 
 export const STUDIO_EMAIL_DEFAULTS: Record<StudioTip, StudioEmailSetting> = {
+  excel_import: { enabled: true, days: 1, hour: 9 },
   lead_forms: { enabled: true, days: 3, hour: 9 },
+  setup_left: { enabled: true, days: 7, hour: 9 },
 };
 
 /** The same limits as the checks on platform_studio_emails. */
 export const STUDIO_EMAIL_LIMITS = { maxDays: 60, minHour: 7, maxHour: 20 } as const;
 
 /**
- * Studios that joined too long ago for their own day get the email on this day (owner, 29 Dec
- * 2026: "next week"), whether or not a shared link already brought them a lead.
+ * Studios that were already open when the emails started (owner, 29 Dec 2026) get them on these
+ * days instead: one email a week, starting with Lead forms.
  */
-export const OPEN_STUDIOS_DAY = '2027-01-04';
+export const OPEN_STUDIOS_JOINED_BEFORE = '2027-01-01';
+export const OPEN_STUDIOS_DAYS: Record<StudioTip, string> = {
+  lead_forms: '2027-01-04',
+  excel_import: '2027-01-11',
+  setup_left: '2027-01-18',
+};
+
+/** Days after joining that a studio's answer to "What would help you most first?" changes. */
+const DAYS_BY_ANSWER: Partial<Record<SetupFirstAnswer, Partial<Record<StudioTip, number>>>> = {
+  leads: { lead_forms: 1, excel_import: 3 },
+};
 
 /** An email that is this many days late (switched off, or the job was down) isn't sent any more. */
 const LATE_AFTER_DAYS = 7;
@@ -69,6 +90,69 @@ export interface StudioEmailFacts {
   shared_lead: boolean;
   /** The emails it already got, and when. */
   sent: Record<string, string>;
+  /** What the setup guide ticks itself from, and what the studio chose in it. */
+  setup: StudioSetupRow;
+}
+
+/** private.studio_setup_facts(), as the database gives it. */
+export interface StudioSetupRow {
+  skin: string | null;
+  payment_flow: string | null;
+  teaches_classes: boolean | null;
+  client_booking: boolean | null;
+  first: string | null;
+  skipped: string[];
+  has_logo: boolean;
+  clients: number;
+  money_imports: number;
+  levels: number;
+  seasons: number;
+  offerings: number;
+  enrolments: number;
+  leads: number;
+  quotes: number;
+  legal_published: boolean;
+  online_payments: boolean;
+  /** The studio wrote how clients pay it. */
+  pay_words: boolean;
+  payments_connected: boolean;
+}
+
+/** The setup guide's steps still to do, exactly as the studio sees them, with their wording's name. */
+export function setupStepsLeft(setup: StudioSetupRow): Array<{ id: SetupRowId; key: string }> {
+  const profile = profileFromTenant(setup);
+  const facts: SetupFacts = {
+    ...EMPTY_FACTS,
+    hasLogo: setup.has_logo,
+    clients: setup.clients,
+    moneyImports: setup.money_imports,
+    levels: setup.levels,
+    seasons: setup.seasons,
+    offerings: setup.offerings,
+    enrolments: setup.enrolments,
+    leads: setup.leads,
+    quotes: setup.quotes,
+    legalPublished: setup.legal_published,
+    onlinePayments: setup.online_payments === true,
+    paymentsReady: setup.online_payments === true || setup.pay_words,
+    paymentsConnected: setup.online_payments === true && setup.payments_connected,
+  };
+  const modes = { classes: profile.teachesClasses, projects: profile.paymentFlow !== 'recurring', appointments: profile.clientBooking };
+  const flavour = setupFlavour(setup.skin);
+  return openRows(buildSetupRows(facts, modes, parseSetupFirst(setup.first)), setup.skipped).map(({ id }) => ({ id, key: setupRowKey(id, flavour) }));
+}
+
+/** The studio already does what the email shows, so it isn't sent. */
+function alreadyDone(tip: StudioTip, studio: StudioEmailFacts, openAlready: boolean): boolean {
+  switch (tip) {
+    case 'excel_import':
+      return studio.setup.clients > 0;
+    case 'lead_forms':
+      // Every studio already open gets this one (owner, 29 Dec 2026).
+      return !openAlready && studio.shared_lead;
+    case 'setup_left':
+      return setupStepsLeft(studio.setup).length === 0;
+  }
 }
 
 /**
@@ -102,89 +186,20 @@ export function studioEmailState(tip: StudioTip, setting: StudioEmailSetting, st
   if (!studio.admin_email) return { state: 'no_admin' };
   if (!studio.is_open) return { state: 'not_open' };
 
-  const ownDay = addStudioDays(studioDate(new Date(studio.joined_at)), setting.days);
-  const openAlready = ownDay < OPEN_STUDIOS_DAY;
-  if (!openAlready && studio.shared_lead) return { state: 'already_done' };
+  const joined = studioDate(new Date(studio.joined_at));
+  const openAlready = joined < OPEN_STUDIOS_JOINED_BEFORE;
+  if (alreadyDone(tip, studio, openAlready)) return { state: 'already_done' };
 
-  const day = nextStudioEmailDay(openAlready ? OPEN_STUDIOS_DAY : ownDay);
+  const answer = parseSetupFirst(studio.setup.first);
+  const days = (answer && DAYS_BY_ANSWER[answer]?.[tip]) ?? setting.days;
+  const day = nextStudioEmailDay(openAlready ? OPEN_STUDIOS_DAYS[tip] : addStudioDays(joined, days));
   const { date: today, hour } = studioDateAndHour(now);
   if (today > addStudioDays(day, LATE_AFTER_DAYS)) return { state: 'late' };
   if (today < day) return { state: 'waiting', day };
   if (isAutoEmailRestDay(today)) return { state: 'waiting', day: nextStudioEmailDay(today) };
   if (hour < setting.hour) return { state: 'waiting', day: today };
-  if (hour >= EVENING_HOUR) return { state: 'waiting', day: nextStudioEmailDay(addStudioDays(today, 1)) };
+  // One email a day: another one that went today makes this one wait.
+  const sentToday = Object.values(studio.sent).some((at) => studioDate(new Date(at)) === today);
+  if (hour >= EVENING_HOUR || sentToday) return { state: 'waiting', day: nextStudioEmailDay(addStudioDays(today, 1)) };
   return { state: 'due', day: today };
-}
-
-/** The pages an email can link to, by the name used in its wording: [your form](form). */
-function tipLinks(base: string): Record<string, string> {
-  return {
-    form: `${base}/inquire`,
-    leads: `${base}/admin/leads`,
-    lead_forms: `${base}/admin/leads/get`,
-  };
-}
-
-const LINK = /\[([^\]]+)\]\((\w+)\)/g;
-const BOLD = /\*\*([^*]+)\*\*/g;
-
-/** One line of wording as HTML: escaped, then **bold** and [words](page). */
-function lineHtml(line: string, links: Record<string, string>): string {
-  return escapeHtml(line)
-    .replace(LINK, (words: string, label: string, page: string) =>
-      links[page] ? `<a href="${escapeHtml(links[page])}" style="color:#4A58E8">${label}</a>` : words)
-    .replace(BOLD, '<b>$1</b>');
-}
-
-/** The same line as plain text, with each address in brackets after its words. */
-function lineText(line: string, links: Record<string, string>): string {
-  return line
-    .replace(LINK, (words: string, label: string, page: string) => (links[page] ? `${label} (${links[page]})` : words))
-    .replace(BOLD, '$1');
-}
-
-/** The email, in one language, with this studio's own links. */
-export function studioTipEmail(input: {
-  tip: StudioTip;
-  lang: Language;
-  recipientName?: string | null;
-  /** The studio's own address, without a trailing slash. */
-  baseUrl: string;
-  /** Turns these emails off for the studio in one click. */
-  stopUrl: string;
-}): BuiltEmail {
-  const { tip, lang } = input;
-  const t = copyIn(lang);
-  const links = tipLinks(input.baseUrl);
-  const first = input.recipientName?.trim().split(/\s+/)[0];
-  const greeting = first ? t('studio_tips.greeting_named', { name: first }) : t('studio_tips.greeting');
-  const intro = t(`studio_tips.${tip}.intro`);
-  const steps = copyList(lang, `studio_tips.${tip}.steps`);
-  const places = copyList(lang, `studio_tips.${tip}.places`);
-  const after = t(`studio_tips.${tip}.after`);
-  const closing = t('studio_tips.closing');
-  const signature = t('studio_tips.signature');
-  const stop = t('studio_tips.stop');
-
-  const p = (line: string) => `<p>${lineHtml(line, links)}</p>`;
-  const list = (tag: 'ol' | 'ul', lines: string[]) =>
-    `<${tag} style="margin:0 0 12px;padding-inline-start:24px">${lines.map((l) => `<li style="margin:0 0 6px">${lineHtml(l, links)}</li>`).join('')}</${tag}>`;
-  const html = emailPageShell(
-    lang,
-    `<p>${escapeHtml(greeting)}</p>${p(intro)}${list('ol', steps)}${list('ul', places)}${p(after)}${p(closing)}<p>${escapeHtml(signature)}</p>` +
-      `<p style="border-top:1px solid #E5E7EB;padding-top:12px;font-size:13px;color:#4B5563"><bdi>OpalSwift</bdi> · <bdi>${OPALSWIFT_CONTACT_EMAIL}</bdi> · ` +
-      `<a href="${escapeHtml(input.stopUrl)}" style="color:#4B5563">${escapeHtml(stop)}</a></p>`,
-  );
-  const text =
-    [
-      greeting,
-      lineText(intro, links),
-      steps.map((l, i) => `${i + 1}. ${lineText(l, links)}`).join('\n'),
-      places.map((l) => `• ${lineText(l, links)}`).join('\n'),
-      lineText(after, links),
-      closing,
-      signature,
-      `OpalSwift · ${OPALSWIFT_CONTACT_EMAIL}\n${stop}: ${input.stopUrl}`,
-    ].join('\n\n') + '\n';
-  return { subject: t(`studio_tips.${tip}.subject`), html, text };
 }

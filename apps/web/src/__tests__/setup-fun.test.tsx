@@ -37,7 +37,7 @@ vi.mock('@/lib/supabase', () => ({
 
 import i18n from '@/i18n/i18n';
 import { CELEBRATION_MOMENTS, funProgress, levelFor, nextCelebration, parseCelebrations, reachedMoments } from '@/features/setup-guide/lib/setupFun';
-import { buildSetupRows, EMPTY_FACTS, setupProgress } from '@/features/setup-guide/lib/setupChecklist';
+import { buildSetupRows, EMPTY_FACTS, setupProgress } from '@shared/setupChecklist';
 import { CelebrationBanner, SetupGuideCard, useCelebrations } from '@/features/setup-guide';
 import type { SetupGuide } from '@/features/setup-guide/hooks/useSetupGuide';
 

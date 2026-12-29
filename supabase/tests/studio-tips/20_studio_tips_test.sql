@@ -77,6 +77,28 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   RAISE NOTICE 'ok  a studio changes only its own switch, and can''t open the owner''s page';
 
+  -- The setup guide's choices are the studio's own.
+  PERFORM set_setup_first(t1, 'leads');
+  PERFORM set_setup_skipped(t1, ARRAY['branding']);
+  SELECT * INTO f FROM studio_email_facts() WHERE tenant_id = t1;
+  IF f.setup->>'first' <> 'leads' OR f.setup->'skipped' <> '["branding"]'::jsonb THEN RAISE EXCEPTION 'FAIL setup choices: %', f.setup; END IF;
+  IF (f.setup->>'clients')::int <> 1 OR (f.setup->>'leads')::int <> 2 OR (f.setup->>'has_logo')::boolean OR (f.setup->>'levels')::int <> 0 THEN
+    RAISE EXCEPTION 'FAIL setup facts: %', f.setup;
+  END IF;
+  BEGIN
+    PERFORM set_setup_first(t1, 'something');
+    RAISE EXCEPTION 'FAIL an unknown answer was saved';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN
+    PERFORM set_setup_first('a0000000-0000-4000-8000-0000000007a5', 'leads');
+    RAISE EXCEPTION 'FAIL another studio''s answer';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN
+    PERFORM set_setup_skipped('a0000000-0000-4000-8000-0000000007a5', '{}');
+    RAISE EXCEPTION 'FAIL another studio''s skipped steps';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  RAISE NOTICE 'ok  the setup guide''s choices are saved on the studio, by its own admin';
+
   -- The owner's page.
   PERFORM set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-0000000007b9', true);
   PERFORM save_platform_studio_email('lead_forms', false, 5, 10);

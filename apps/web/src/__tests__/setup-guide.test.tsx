@@ -13,7 +13,7 @@ import {
   EMPTY_FACTS,
   setupFlavour,
   setupProgress,
-} from '@/features/setup-guide/lib/setupChecklist';
+} from '@shared/setupChecklist';
 
 const h = vi.hoisted(() => ({
   tenant: {} as Record<string, unknown>,

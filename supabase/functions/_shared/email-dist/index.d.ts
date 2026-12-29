@@ -43,4 +43,6 @@ export * from './savedSheets.js';
 export * from './takbullReceiptSettings.js';
 export * from './nameSearch.js';
 export * from './studioTips.js';
+export * from './setupChecklist.js';
+export * from './studioTipEmail.js';
 //# sourceMappingURL=index.d.ts.map
