@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { RECEIPT_COMMENT_PARTS, receiptComment, type ReceiptCommentPart } from '@shared/receiptComment';
-import { languageOf } from '@shared/i18n/languages';
+import { receiptLanguage } from '@shared/receiptLanguage';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { useSavedUndo } from '@/components/ui/saved-undo';
 import { Button } from '@/components/ui/button';
@@ -163,7 +163,7 @@ function CommentParts({ parts, busy, onChange }: { parts: ReceiptCommentPart[]; 
   const { t } = useTranslation();
   const tenant = useTenant();
   // In the language this studio's receipts are made in, with made-up details.
-  const language = languageOf(tenant?.language_default, 'he');
+  const language = receiptLanguage(tenant);
   const made = (key: string) => t(`finance.receipt_settings.example_details.${key}`, { lng: language });
   const example = receiptComment(
     { title: made('title'), label: made('label'), location: made('location'), quoteNotes: made('quote_notes'), shootDate: '2026-07-12', paidOn: '2026-07-03' },

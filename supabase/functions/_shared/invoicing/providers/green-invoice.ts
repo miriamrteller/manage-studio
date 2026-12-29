@@ -64,6 +64,7 @@ export class GreenInvoiceProvider implements InvoicingProvider {
       .maybeSingle();
     const type = giDocumentType(input.documentKind, tenant?.green_invoice_document_type as number | null | undefined);
 
+    const he = input.language === "he";
     const body: Record<string, unknown> = {
       type,
       lang: input.language,
@@ -71,7 +72,7 @@ export class GreenInvoiceProvider implements InvoicingProvider {
       vatType: 0,
       income: [
         {
-          description: input.description?.trim() || (input.documentKind === "refund" ? "Credit note" : "Payment"),
+          description: input.description?.trim() || (input.documentKind === "refund" ? (he ? "זיכוי" : "Credit note") : (he ? "תשלום" : "Payment")),
           quantity: 1,
           price: minorToMajor(input.totalAmountMinor),
           vatType: 0,

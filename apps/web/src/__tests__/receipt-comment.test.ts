@@ -94,7 +94,7 @@ describe('the words', () => {
 describe('on the document, for every service', () => {
   const canonical = (payment: Record<string, unknown>, tenant: Record<string, unknown> = {}, tables: Record<string, Array<Record<string, unknown>>> = {}) => {
     const { client } = makeFakeSupabase({
-      tenants: [{ id: 't1', language_default: 'en', skin: 'photographer', labels: {}, payment_flow: 'project', client_booking: false, teaches_classes: false, ...tenant }],
+      tenants: [{ id: 't1', country: 'US', language_default: 'en', skin: 'photographer', labels: {}, payment_flow: 'project', client_booking: false, teaches_classes: false, ...tenant }],
       people: [{ id: 'c1', tenant_id: 't1', name: 'Dana', email: 'dana@example.com' }],
       payments: [{
         id: PAYMENT, tenant_id: 't1', person_id: 'c1', billing_account_id: null, engagement_id: null, offering_id: null, job_payment_request_id: null,
@@ -133,6 +133,19 @@ describe('on the document, for every service', () => {
 
   it('what the studio wrote in the comment box is what the receipt says, word for word', async () => {
     expect((await canonical({ document_comment: 'Family photos in the park' })).description).toBe('Family photos in the park');
+    // Also on a Hebrew receipt: what was typed is never touched.
+    expect(await canonical({ document_comment: 'Family photos in the park' }, { country: 'IL' })).toMatchObject({ language: 'he', description: 'Family photos in the park' });
+  });
+
+  it('in Israel every receipt is in Hebrew, whatever the studio works in; elsewhere in English', async () => {
+    const tables = {
+      offerings: [{ id: 'o1', tenant_id: 't1', name: 'Family Session' }],
+      engagements: [{ id: 'e1', tenant_id: 't1', offering_id: 'o1', booked_starts_at: '2026-07-20T08:00:00Z' }],
+    };
+    for (const language_default of ['en', 'he']) {
+      expect(await canonical({ engagement_id: 'e1' }, { country: 'IL', language_default }, tables)).toMatchObject({ language: 'he', description: 'Family Session, 20.7.2026' });
+    }
+    expect(await canonical({ engagement_id: 'e1' }, { country: 'US', language_default: 'he' }, tables)).toMatchObject({ language: 'en', description: 'Family Session, 20 July 2026' });
   });
 
   it('"Other": what the studio typed; nothing known: blank, and the service’s line says “Payment”', async () => {
