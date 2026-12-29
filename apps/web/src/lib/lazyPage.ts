@@ -1,4 +1,5 @@
 import { isValidElement, lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
+import { loadOrReload } from '@/lib/staleBuildReload';
 
 type AnyComponent = ComponentType<any>;
 
@@ -27,7 +28,7 @@ export function lazyPage<T extends AnyComponent>(load: () => Promise<{ default: 
   const ready = (module: { default: T }) =>
     ({ then: (done: (module: { default: T }) => void) => done(module) }) as unknown as Promise<{ default: T }>;
   return Object.assign(
-    lazy(() => (loaded ? ready(loaded) : fetchOnce())),
+    lazy(() => (loaded ? ready(loaded) : loadOrReload(fetchOnce))),
     // A failed early download is not the page's failure: drawing the page asks again and reports it.
     { preload: () => fetchOnce().then(() => undefined, () => undefined) },
   );
