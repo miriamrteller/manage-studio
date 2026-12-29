@@ -35,7 +35,7 @@ export function ClientContactLine({
         </a>
       )}
       {phone && (
-        <WhatsAppButton phoneNumber={phone} variant="outline" className="font-medium text-primary underline underline-offset-2" />
+        <WhatsAppButton phoneNumber={phone} name={contactName || undefined} variant="outline" className="font-medium text-primary underline underline-offset-2" />
       )}
       {email && (
         <a href={`mailto:${email}`} className="break-all font-medium text-primary underline underline-offset-2">

@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Suspense, useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { lazyPage as lazy } from '@/lib/lazyPage';
 import { useTranslation } from 'react-i18next';
 import { Bug, LifeBuoy, Lightbulb, type LucideIcon } from 'lucide-react';
 import { KeptTyping } from '@/components/shared/KeptTyping';

@@ -67,6 +67,11 @@ export function buildAccountantCsv(
     tenant: { invoicing_provider?: string | null } | null | undefined;
     /** payment id → document number, for refunds whose original is outside the export. */
     originalDocumentNumbers?: Map<string, string | null>;
+    /**
+     * Receipts for your accountant: the payments whose receipt should be in the downloaded file
+     * but couldn't be fetched. Adds a "Receipt in this file" column, so the list says which are missing.
+     */
+    receiptsFile?: { inFile: ReadonlySet<string>; missing: ReadonlySet<string> };
     t: TFunction;
   },
 ): string {
@@ -75,7 +80,9 @@ export function buildAccountantCsv(
   for (const row of rows) numbers.set(row.id, row.external_document_number ?? null);
 
   const familyLabel = t('finance.payments.family_payment');
+  const file = options.receiptsFile;
   const headers = COLUMNS.map((c) => t(`finance.accountant_export.col.${c}`));
+  if (file) headers.push(t('finance.accountant_export.col.receipt_in_file'));
 
   const body = rows.map((row) => {
     const doc = paymentDocumentStatus(row, tenant);
@@ -98,7 +105,7 @@ export function buildAccountantCsv(
       ? numbers.get(row.refunds_payment_id) ?? t('finance.accountant_export.refund_of_unknown')
       : '';
 
-    return [
+    const cells = [
       formatIsraeliDate(row.paid_at),
       doc.issued ? formatIsraeliDate(row.invoice_issued_at ?? null) : '',
       documentType,
@@ -122,6 +129,16 @@ export function buildAccountantCsv(
       refundOf,
       row.id,
     ];
+    if (file) {
+      cells.push(
+        file.missing.has(row.id)
+          ? t('finance.accountant_export.receipt_in_file.missing')
+          : file.inFile.has(row.id)
+            ? t('finance.accountant_export.receipt_in_file.yes')
+            : '',
+      );
+    }
+    return cells;
   });
 
   return buildCsvContent(headers, body);

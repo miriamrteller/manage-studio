@@ -628,6 +628,8 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     external_document_number: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     invoice_url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     document_pdf_path: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    document_sent_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    document_send_after_issue: z.ZodOptional<z.ZodNullable<z.ZodBoolean>>;
     external_document_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     issued_document_kind: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         receipt: "receipt";

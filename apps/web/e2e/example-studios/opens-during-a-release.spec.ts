@@ -18,6 +18,8 @@ const EXAMPLES: Record<string, string> = {
   trainer: '/personal-trainer',
   photographer: '/photographer',
 };
+/** The app's "Something went wrong" page (components/RouteErrorFallback.tsx). */
+const ERROR_PAGE = '[role="alert"] h1';
 const MISSING = 'assets/not-there-yet.js';
 
 /**
@@ -55,6 +57,7 @@ async function isOpen(page: Page, lang: string) {
   // The example signs its user in after the first drawing, and could change language then.
   await page.waitForTimeout(1000);
   await expect(example.locator('html')).toHaveAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
+  await expect(example.locator(ERROR_PAGE)).toHaveCount(0);
 }
 
 test('a file an example studio does not have is a real 404 that nobody keeps', async ({ request }) => {
@@ -148,6 +151,26 @@ for (const id of Object.keys(EXAMPLES)) {
     await isOpen(page, lang);
     expect(seen.opens).toBe(3);
     expect(seen.missing).toBeGreaterThanOrEqual(2);
+  });
+
+  test(`${id}: its first page and wording arrive later than the files it starts with, and no error shows`, async ({ page }, info) => {
+    const lang = info.project.metadata.lang as string;
+    const shown: string[] = [];
+    page.on('console', (message) => { if (message.text() === 'error page shown') shown.push(message.text()); });
+    await page.addInitScript((errorPage) => {
+      new MutationObserver(() => { if (document.querySelector(errorPage)) console.log('error page shown'); })
+        .observe(document, { childList: true, subtree: true });
+    }, ERROR_PAGE);
+    const start = await (await page.request.get(`/try/${id}/`)).text();
+    const seen = await release(page, id, (opens, url) => {
+      const file = /\/assets\/.*\.(js|css)$/.exec(url)?.[0];
+      return opens <= 3 && !!file && !start.includes(file);
+    });
+    await openExample(page, id, lang);
+    await expect.poll(() => seen.opens, { timeout: 30_000 }).toBe(4);
+    await isOpen(page, lang);
+    expect(seen.missing).toBeGreaterThanOrEqual(3);
+    expect(shown).toEqual([]);
   });
 
   test(`${id}: already open when a release takes its files away, the next page still opens`, async ({ page }, info) => {

@@ -29,6 +29,9 @@ export type MyStudioSubscription = {
   joining_price_until?: string | null;
   /** The studio paid a real plan before (a studio that comes back gets the price of that day). */
   had_plan_before?: boolean | null;
+  /** Free time OpalSwift gave the studio: no plan ends before it is over. */
+  founder?: boolean | null;
+  free_until?: string | null;
 };
 
 /** The signed-in admin's studio plan, or null. */

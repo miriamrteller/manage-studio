@@ -465,6 +465,15 @@ export const navigationConfig: NavItem[] = [
     sectionKey: 'main',
     area: 'finance',
   },
+  {
+    // Receipts (owner, 29 Dec 2026, choice B): every receipt made, found, opened and downloaded.
+    path: '/admin/finance/receipts',
+    labelKey: 'finance.receipts_page.title',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'finance',
+    releaseId: 'receipts_page',
+  },
   // Daily pages first, set-once pages last (owner, 26 Dec 2026).
   {
     path: '/admin/finance/expenses',
@@ -826,6 +835,7 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/finance': 'finance',
   '/admin/finance/owed': 'owed',
   '/admin/finance/payments': 'payments',
+  '/admin/finance/receipts': 'receipts',
   '/admin/finance/old-payments': 'old_payments',
   '/admin/finance/discounts': 'discounts',
   '/admin/finance/receipt-settings': 'receipt_settings',
