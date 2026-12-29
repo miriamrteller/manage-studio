@@ -26,6 +26,7 @@ const NOT_NEEDED: Record<string, string> = {
   'features/settings/components/OwnPayWaysFields.tsx': 'part of PayWaysSetting, which keeps it',
   'features/quotes/components/QuoteLineRow.tsx': 'part of QuoteEditor, which keeps it',
   'features/quotes/components/QuoteTermsFields.tsx': 'part of QuoteEditor, which keeps it',
+  'features/scheduling/components/PackageBookingFields.tsx': 'part of BookingServicesPage, which keeps it',
   'features/settings/components/OfflinePaymentsSettingsForm.tsx': 'holds bank account details, which are never kept',
   'features/settings/components/WebsiteFormSettings.tsx': 'only builds code to copy; nothing is saved',
 };

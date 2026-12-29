@@ -85,12 +85,12 @@ describe('the receipt', () => {
 
   it('Takbull: a custom payment named as the studio named it', () => {
     const base = {
-      paymentId: 'pay-1', totalAmountMinor: 25000, currency: 'ils', language: 'he' as const, paidAt: '2026-12-29T09:00:00.000Z',
+      totalAmountMinor: 25000, currency: 'ils', language: 'he' as const, paidAt: '2026-12-29T09:00:00.000Z',
       customer: { name: 'Client', email: 'client@x.test' }, lineDescription: 'Session',
       documentKind: 'sale' as const, saleDocumentType: 400 as const, paymentMethod: 'other' as const,
     };
     expect(buildTakbullDocument({ ...base, paymentMethodName: 'Zelle' }))
-      .toMatchObject({ customPayments: [{ methodName: 'Zelle', amount: 250, referanceId: 'pay-1' }] });
+      .toMatchObject({ customPayments: [{ methodName: 'Zelle', amount: 250 }] });
     expect(buildTakbullDocument(base)).toMatchObject({ customPayments: [{ methodName: 'אחר' }] });
   });
 });

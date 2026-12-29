@@ -66,8 +66,6 @@ export const YPAY_METHOD_TYPE: Record<ManualPaymentMethod, number> = {
 
 export interface YpayDocumentPayloadInput {
   docType: YpayDocType;
-  /** payments.id — written into `details` so the document can be traced back. */
-  paymentId: string;
   paymentMethod: ManualPaymentMethod;
   /** PayPal only: the reference the studio typed when recording it (payments.payer_reference). */
   payerReference?: string | null;
@@ -100,7 +98,9 @@ export function buildYpayDocumentPayload(input: YpayDocumentPayloadInput): Recor
   const total = ypayMajorAmount(input.totalAmountMinor);
   const date = ypayDocumentDate(input.paidAt);
 
-  const details = [input.lineDescription?.trim(), `#${input.paymentId}`].filter(Boolean).join(" · ");
+  // The client reads this (owner, 29 Dec 2026: "comments with jumble in it"): only the comment,
+  // never our payment id. A document is found by its number, which is kept on the payment.
+  const details = input.lineDescription?.trim() || input.lineName;
 
   return {
     docType: input.docType,
@@ -136,11 +136,11 @@ export function buildYpayDocumentPayload(input: YpayDocumentPayloadInput): Recor
         ...(input.paymentMethod === "bit" ? { app_type: "bit" } : {}),
         ...(input.paymentMethod === "other" ? { app_type: "other" } : {}),
         // 7.7 Method: transactionId is required for PayPal ("the reference number"). The
-        // studio's PayPal reference when it gave one, else our payment id, so recording is
-        // never blocked. Nothing looks a document up by it: the queue and the payment's
+        // studio's PayPal reference when it gave one, else the day it was paid, so recording is
+        // never blocked and no code of ours is on the document. Nothing looks a document up by it: the queue and the payment's
         // document id stop a second receipt.
         ...(input.paymentMethod === "paypal"
-          ? { transactionId: input.payerReference?.trim() || input.paymentId }
+          ? { transactionId: input.payerReference?.trim() || date }
           : {}),
       },
     ],

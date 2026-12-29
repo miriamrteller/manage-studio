@@ -138,6 +138,19 @@
     "a_client": "A client",
     "cancelled_subject": "{client} cancelled a booking",
     "cancelled_body": "{client} cancelled their booking{what}.\nCancelled time: {when}\n\nThe payment has not changed. If a refund is due, you can give it from the payment.",
+    "cancelled_body_refunded": "{client} cancelled their booking{what}.\nCancelled time: {when}\n\nThey cancelled in time, so {amount} went back to them by itself. There's nothing for you to do.",
+    "cancelled_body_refund_yours": "{client} cancelled their booking{what}.\nCancelled time: {when}\n\nThey cancelled in time and your booking settings promise the money back, but we couldn't return {amount} by ourselves. Please give it back from the payment, or the way they paid you.",
+    "late_payment_subject": "About your booking with {studio}",
+    "late_payment_body": "Your payment came through after we stopped holding {when}, and that time has been taken.",
+    "late_payment_returned": "We've sent your {amount} back the way you paid. It can take a few business days to show.",
+    "late_payment_return_coming": "{studio} will send your {amount} back.",
+    "late_payment_pick": "You can pick another time here:\n{url}",
+    "late_payment_studio_subject": "A payment came after its time was taken: {client}",
+    "late_payment_studio_body": "{client} paid{what} after the time was let go, and someone else has taken it.\nTheir time was: {when}\n\n{amount} went back to them by itself, and we emailed them a link to pick another time.",
+    "late_payment_studio_body_yours": "{client} paid{what} after the time was let go, and someone else has taken it.\nTheir time was: {when}\n\nWe couldn't return {amount} by ourselves. Please give it back from the payment.",
+    "free_again_subject": "Book another time with {studio}, free",
+    "free_again_body": "Here is a code for one free booking of {service}: {code}\nIt works once, with this email address.",
+    "free_again_button": "Pick your time here:\n{url}",
     "moved_subject": "{client} moved a booking",
     "moved_body": "{client} moved their booking{what}.\nNew time: {new}\nInstead of: {when}"
   },
@@ -598,11 +611,24 @@
     "plan_line_year": "OpalSwift yearly plan",
     "plan_line_month": "OpalSwift monthly plan",
     "plan_line": "OpalSwift plan",
+    "plan_line_less_call": "{plan}, less {amount} you paid for your set-up call",
     "setup_line": "Set-up session and 30 days of email support",
     "card_check_line": "Card check (refunded straight away)",
     "help_part_cards": "Help with one part: card payments (30 minutes)",
     "help_part_data": "Help with one part: moving data in (30 minutes)",
     "help_part_offer": "Help with one part: what you offer and prices (30 minutes)",
+    "founder": {
+      "subject": "Your founder place at OpalSwift",
+      "title": "You have a founder place at OpalSwift",
+      "price": "{price} a month for your first 3 months. About two weeks before they end, we email you your price from then on: never more than the normal price, {normal} a month. Or {year} for your whole first year, paid in one go.",
+      "call": "A free 20-minute set-up call.",
+      "code": "Your code",
+      "use_by": "Use it by {day}, with this email address. No card is needed to start.",
+      "button": "Open my studio",
+      "contact": "Questions? Write to {email}.",
+      "stop": "Stop these emails",
+      "hebrew_below": "עברית בהמשך ⬇"
+    },
     "trial": {
       "before_subject": "Your OpalSwift free trial ends on {end}",
       "before_1": "Hello, {name}'s free trial of OpalSwift ends on {end}.",
@@ -617,7 +643,8 @@
       "bookings_pause_subject": "New online bookings pause on {close}",
       "bookings_pause_1": "Hello, {name}'s free trial of OpalSwift ended on {end}.",
       "bookings_pause_2": "From {close}, your clients can't book online until you choose a plan. Nothing has been deleted, and links to pay money already owed keep working.",
-      "button": "Choose a plan"
+      "button": "Choose a plan",
+      "before_2_private_year": "To keep going, choose the plan: {price} a month for your first 3 months, then never more than the normal price, {monthly} a month (we email you that price about two weeks ahead); or {founding} for the whole first year, paid at once, then {yearTotal} a year."
     },
     "declined": {
       "subject": "We couldn't charge your card for your OpalSwift plan",
@@ -635,8 +662,8 @@
       "button": "Your plan"
     },
     "joining_end": {
-      "subject": "Your OpalSwift January launch offer ends on {date}",
-      "line": "Hello, {studio}'s 3 months at the OpalSwift January launch offer end on {date}. From then, the plan is the normal price, {amount} a month{card}.",
+      "subject": "Your OpalSwift starting price ends on {date}",
+      "line": "Hello, {studio}'s first 3 months at the starting price end on {date}. From then, the plan is the normal price, {amount} a month{card}.",
       "cancel": "If you're staying, there's nothing to do. To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before {date}."
     }
   },

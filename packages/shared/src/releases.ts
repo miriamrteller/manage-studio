@@ -190,7 +190,8 @@ export const RELEASES: readonly Release[] = [
   // To do on Finance > Payments (owner yes, 28 Dec 2026): Needs a receipt and Needs recording tabs,
   // Send all for receipts that are ready, and a line on Finance that opens them. Nothing studios
   // rely on changes: All payments is the page as it was, and every other box and button stays.
-  { id: 'payments_todo', liveOn: '2026-12-28' },
+  // For every studio at once (owner, 29 Dec 2026: "build for everyone").
+  { id: 'payments_todo', liveOn: '2026-12-29', gated: false },
   // Use your own AI assistant (owner yes, 28 Dec 2026): a private, read-only Finance link for
   // ChatGPT, Claude or Grok. Nothing changes until a studio makes a link (agentLink.ts).
   { id: 'ai_assistant_link', liveOn: '2026-12-28' },
@@ -217,6 +218,11 @@ export const RELEASES: readonly Release[] = [
   // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
   // as it worked before, and stay as the studio leaves them.
   { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+  // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
+  // everyone"): a first and last bookable day, a video call link, a question when booking, names
+  // per language, letting an unpaid time go, free codes, codes for one email, and money back when
+  // a client cancels in time. Everything starts empty or off, so nothing studios rely on changes.
+  { id: 'booking_more', liveOn: '2026-12-31' },
   // Your own ways to be paid (owner, 29 Dec 2026: "add other in payment options, eg zell, custom"):
   // ways the studio names itself (Zelle, Venmo …) next to Bit, PayPal, bank, cash and cheque, and in
   // Record a payment. Nothing studios rely on changes: it starts off for everyone.
