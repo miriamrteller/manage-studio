@@ -174,10 +174,18 @@ export class JobPaymentService extends BaseService {
     paymentId: string,
     reason?: string,
     amountMinor?: number,
+    /** The refund form's key: the same refund pressed again is not given back twice. */
+    requestKey?: string,
   ): Promise<{ refundPaymentId: string }> {
     return invoke(
       'process-refund',
-      { payment_id: paymentId, reason, manual: true, ...(amountMinor !== undefined ? { amount_minor: amountMinor } : {}) },
+      {
+        payment_id: paymentId,
+        reason,
+        manual: true,
+        ...(amountMinor !== undefined ? { amount_minor: amountMinor } : {}),
+        ...(requestKey ? { request_key: requestKey } : {}),
+      },
       'Could not record the refund',
     );
   }
