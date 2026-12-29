@@ -4,7 +4,7 @@
  */
 import { checkedSmugMugPhotos, type ShopGallery } from "./gallery.ts";
 
-export type SendGallerySkip = "not_found" | "cancelled" | "no_email" | "not_checked" | "no_gallery";
+export type SendGallerySkip = "not_found" | "cancelled" | "no_email" | "not_checked" | "no_gallery" | "no_sign_in";
 
 export interface SendGalleryShoot {
   cancelled: boolean;
@@ -15,6 +15,8 @@ export interface SendGalleryShoot {
   shop: (ShopGallery & { gallery_web_url?: string | null }) | null;
   /** The photo shop has uploaded photos (provider "upload"). */
   hasUploads: boolean;
+  /** The studio ticked "No receipts or sign-in for this client": the shop's link can't sign them in. */
+  signInOff?: boolean;
   /** The studio has the photo shop feature. */
   shopFeature: boolean;
 }
@@ -42,6 +44,7 @@ export function planGallerySend(shoot: SendGalleryShoot): SendGalleryPlan {
   const shopReady = shoot.shopFeature && (smugmug || (shoot.shop?.provider === "upload" && shoot.hasUploads));
   const galleryUrl = https(shoot.galleryUrl) ?? (smugmug ? https(shoot.shop?.gallery_web_url) : null);
   if (!galleryUrl && !shopReady) return { send: false, reason: "no_gallery" };
+  if (shopReady && shoot.signInOff) return { send: false, reason: "no_sign_in" };
   return { send: true, galleryUrl, withShop: shopReady };
 }
 

@@ -16,6 +16,14 @@ export type ReceiptSentVia = (typeof RECEIPT_SENT_VIA)[number];
  * nothing is assumed about them.
  */
 export declare const RECEIPT_NEEDS_CLIENT_EMAIL: readonly string[];
+/** Pure: whether this studio's invoicing service needs the client's email to make a receipt. */
+export declare function receiptNeedsClientEmail(invoicingProvider: string | null | undefined): boolean;
+/**
+ * Card services that may email the client their own receipt when the client types an email on the
+ * service's page: OpalSwift can't switch that off (their API has no way), so the tick says so.
+ * YPay isn't here: it is told not to email.
+ */
+export declare const CARD_SERVICE_MAY_EMAIL_RECEIPT: readonly string[];
 /**
  * document_queue.last_error when the studio told us the receipt is in their invoicing service
  * after it didn't answer in time ("It's there"). Nothing is issued again for that payment.
@@ -24,7 +32,9 @@ export declare const RECEIPT_FOUND_IN_PROVIDER = "studio_found_it_in_invoicing_s
 /** document_queue statuses that hold the one receipt a payment may get. */
 export declare const RECEIPT_QUEUE_HOLDS: readonly ["pending", "processing", "unsure"];
 /** Why a press on the receipt box was refused (the app words each one, EN and HE). */
-export type ReceiptRefusal = 'not_found' | 'not_possible' | 'email_needed' | 'email_in_use' | 'no_client' | 'no_link' | 'not_unsure' | 'not_sent';
+export type ReceiptRefusal = 'not_found' | 'not_possible' | 'email_needed' | 'email_in_use' | 'no_client' | 'no_link' | 'not_unsure'
+/** The studio ticked "No receipts or sign-in for this client": it can be made and opened, never sent. */
+ | 'no_receipts_for_client' | 'not_sent';
 export interface ReceiptQueueRow {
     status: string;
     document_kind: string;

@@ -27,7 +27,9 @@ export type SendGalleryOutcome =
   | 'cancelled'
   | 'no_email'
   | 'not_checked'
-  | 'no_gallery';
+  | 'no_gallery'
+  /** The studio switched this client's sign-in off, so the photo shop's link wouldn't open. */
+  | 'no_sign_in';
 
 export interface SendGalleryResult {
   sent: number;

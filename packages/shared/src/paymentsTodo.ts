@@ -21,7 +21,7 @@ export const NEEDS_RECEIPT_PAYMENT_SELECT =
   'id, status, charge_type, provider, payment_method, external_document_id, external_document_number, invoice_url, document_pdf_path, ' +
   'document_sent_at, document_sent_via, total_amount_minor, currency, paid_at, ' +
   'document_queue(status, document_kind, created_at, last_error), ' +
-  'person:people!payments_person_id_fkey(id, name, email)';
+  'person:people!payments_person_id_fkey(id, name, email, no_receipts_or_sign_in)';
 
 /** Receipt box states that still need the studio: no receipt yet, or one to check. */
 const NEEDS_RECEIPT_STATES = new Set(['can_create', 'unsure']);

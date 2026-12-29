@@ -7,9 +7,9 @@ import {
 import { MAX_RECEIPTS_PER_REQUEST } from "../email-dist/importedReceipts.js";
 
 /**
- * Finance -> Import -> "Send receipt": an imported income row becomes a payment recorded by
+ * Finance -> Import -> "Make receipt": an imported income row becomes a payment recorded by
  * hand, and the studio's invoicing service issues the receipt. Everything comes from the row
- * (amount, payer name, date, method); the studio only adds what the sheet didn't have.
+ * (amount, payer name, date, method); what the studio added was saved on it as they typed.
  * Pure helpers here; the edge function (send-imported-receipts) does the writes.
  */
 
@@ -27,8 +27,8 @@ export const SendImportedReceiptsSchema = z.object({
     .min(1)
     .max(MAX_RECEIPTS_PER_REQUEST),
   /**
-   * The quiet "make it now, send it later" link (owner, 24 Dec 2026): the receipt is made now and sent when the studio
-   * presses "Send receipt". Left out: made and emailed in one go, as before.
+   * Make receipt (owner, 29 Dec 2026: "the create and send must be separate"): made now, sent only
+   * when the studio presses "Send receipt". Left out only by a page opened before that release.
    */
   create_only: z.boolean().optional(),
 });
@@ -48,6 +48,10 @@ export interface ImportedIncomeRow {
   payment_id: string | null;
   /** The client the row is linked to (link_imported_income or the studio), if any. */
   person_id?: string | null;
+  /** That client's own email. */
+  person?: { email: string | null } | null;
+  /** How it was paid, chosen by the studio (save_imported_income_method). */
+  studio_method?: string | null;
 }
 
 export type RowRefusal =
@@ -64,16 +68,18 @@ export function planImportedReceipt(
   row: ImportedIncomeRow | null | undefined,
   tenantId: string,
   overrides: { email?: string; method?: ManualPaymentMethod },
-): { ok: true; email: string; method: ManualPaymentMethod; name: string } | { ok: false; reason: RowRefusal } {
+  /** The invoicing service needs the client's email to make a receipt (receiptNeedsClientEmail). */
+  needsEmail: boolean,
+): { ok: true; email: string | null; method: ManualPaymentMethod; name: string } | { ok: false; reason: RowRefusal } {
   if (!row || row.tenant_id !== tenantId) return { ok: false, reason: "not_found" };
   if (row.payment_id) return { ok: false, reason: "already_sent" };
   if (row.receipt_number || row.receipt_book) return { ok: false, reason: "has_old_receipt" };
   if (!(row.amount_minor > 0)) return { ok: false, reason: "not_positive" };
   const name = row.payer_name?.trim();
   if (!name) return { ok: false, reason: "no_name" };
-  const email = (overrides.email ?? row.payer_email ?? "").trim().toLowerCase();
-  if (!email) return { ok: false, reason: "no_email" };
-  const method = overrides.method ?? manualPaymentMethodFromText(row.payment_method);
+  const email = (overrides.email || row.person?.email || row.payer_email || "").trim().toLowerCase() || null;
+  if (!email && needsEmail) return { ok: false, reason: "no_email" };
+  const method = overrides.method ?? manualPaymentMethodFromText(row.studio_method) ?? manualPaymentMethodFromText(row.payment_method);
   if (!method) return { ok: false, reason: "no_method" };
   return { ok: true, email, method, name };
 }

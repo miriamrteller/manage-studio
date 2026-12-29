@@ -126,6 +126,7 @@ export declare const PersonSchema: z.ZodObject<{
     waiver_version: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodString;
     updated_at: z.ZodOptional<z.ZodString>;
+    no_receipts_or_sign_in: z.ZodOptional<z.ZodBoolean>;
     is_minor: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strip>;
 export type Person = z.infer<typeof PersonSchema>;

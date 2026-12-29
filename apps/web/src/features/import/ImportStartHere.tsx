@@ -4,14 +4,14 @@ import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { ImportedReceiptsService, rowState } from '@/features/finance-admin/import/importedReceipts';
 
-/** Where "Send receipts for imported payments" starts on this page (ImportedReceipts). */
+/** Where "Receipts for imported payments" starts on this page (ImportedReceipts). */
 export const RECEIPTS_ANCHOR = 'imported-receipts-title';
 
 /**
  * Top of the Import page (owner, 27 Dec 2026: "where is the import page?? ... why isn't this
  * intuitive?"): what the page does and what to do first, in three short steps, and once there are
- * imported payments still without a receipt, a clear way down to sending them. Reads the same
- * list as "Send receipts for imported payments", so the number is always the one shown there.
+ * imported payments still without a receipt, a clear way down to making them. Reads the same
+ * list as "Receipts for imported payments", so the number is always the one shown there.
  */
 export function ImportStartHere() {
   const { t } = useTranslation();

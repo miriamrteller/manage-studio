@@ -61,6 +61,10 @@ export const receiptFunctions: Record<string, FunctionHandler> = {
       return (person?.email as string | null | undefined) ?? null;
     };
 
+    // "No receipts or sign-in for this client": made and opened, never sent.
+    const sendsIt = body.action === 'send' || body.action === 'whatsapp' || body.then === 'email';
+    if (person?.no_receipts_or_sign_in === true && sendsIt) return { ok: false, reason: 'no_receipts_for_client', box };
+
     if (body.action === 'create') {
       if (box.state !== 'can_create') return { ok: false, reason: 'not_possible', box };
       const sends = body.then === 'email';
