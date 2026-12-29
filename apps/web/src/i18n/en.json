@@ -7917,7 +7917,7 @@
       },
       "receipt_email_boxes": {
         "title": "Choose who gets each receipt",
-        "body": "Tick “Email to client” when you record a payment or send a receipt. You always get your own copy. Search by name in Finance › Payments › Receipts finds any payment."
+        "body": "Tick “Email to client” when you record a payment or send a receipt. You always get your own copy. In Finance, the Receipts search finds any payment by name."
       },
       "typing_kept": {
         "title": "What you type is kept until you save it",
