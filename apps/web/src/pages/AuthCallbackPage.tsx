@@ -17,6 +17,7 @@ import { linkGuardianForEngagement, linkMyGuardianAccounts } from '@/features/en
 import { hasParentRole } from '@/lib/parentRoles';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 import { goToOwnStudioIfElsewhere } from '@/lib/ownStudio';
+import { signInOffNoticeWaiting } from '@/lib/signInOff';
 import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -88,6 +89,12 @@ export default function AuthCallbackPage() {
       return;
     }
 
+    // The studio switched this client's sign-in off: the sign-in page says so.
+    if (!user && signInOffNoticeWaiting()) {
+      navigate('/login', { replace: true });
+      return;
+    }
+
     if (!session?.user) {
       return;
     }
@@ -115,6 +122,10 @@ export default function AuthCallbackPage() {
         await openStudioSignedIn(own);
       });
       if (where === 'opening_own_studio') return;
+      if (where === 'sign_in_off') {
+        navigate('/login', { replace: true });
+        return;
+      }
       if (where === 'unknown_studio') {
         setErrorMessage('wrong_studio');
         return;

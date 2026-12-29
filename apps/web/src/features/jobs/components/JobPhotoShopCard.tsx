@@ -429,7 +429,9 @@ function SendShopLink({ engagementId }: { engagementId: string }) {
     } catch (e) {
       setError(e instanceof PhotoShopLinkError && e.code === 'no_email'
         ? t('pages.jobs.photo_shop.link_no_email')
-        : t('pages.jobs.photo_shop.link_error'));
+        : e instanceof PhotoShopLinkError && e.code === 'no_sign_in'
+          ? t('pages.jobs.photo_shop.link_no_sign_in')
+          : t('pages.jobs.photo_shop.link_error'));
     } finally {
       setBusy(false);
     }

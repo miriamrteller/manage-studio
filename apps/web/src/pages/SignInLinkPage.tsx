@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { openSignInLink, signInTokenFromHash } from '@/features/auth/lib/clientSignIn';
 import { goToOwnStudioIfElsewhere } from '@/lib/ownStudio';
+import { clearSignInOffNotice } from '@/lib/signInOff';
 import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 
 /**
@@ -13,7 +14,7 @@ import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 export default function SignInLinkPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<false | 'expired' | 'sign_in_off'>(false);
   const started = useRef(false);
 
   useEffect(() => {
@@ -22,7 +23,7 @@ export default function SignInLinkPage() {
     const token = signInTokenFromHash(window.location.hash);
     window.history.replaceState(null, '', '/signin');
     if (!token) {
-      setFailed(true);
+      setFailed('expired');
       return;
     }
     openSignInLink(token)
@@ -31,9 +32,13 @@ export default function SignInLinkPage() {
       .then(() => goToOwnStudioIfElsewhere(openStudioSignedIn))
       .then((where) => {
         if (where === 'here') navigate('/dashboard', { replace: true });
-        else if (where === 'unknown_studio') setFailed(true);
+        else if (where === 'unknown_studio') setFailed('expired');
+        else if (where === 'sign_in_off') {
+          clearSignInOffNotice();
+          setFailed('sign_in_off');
+        }
       })
-      .catch(() => setFailed(true));
+      .catch(() => setFailed('expired'));
   }, [navigate]);
 
   return (
@@ -41,10 +46,14 @@ export default function SignInLinkPage() {
       <h1 className="text-xl font-semibold">{t('pages.sign_in_link.title')}</h1>
       {failed ? (
         <>
-          <p className="text-sm text-error" role="alert">{t('pages.sign_in_link.expired')}</p>
-          <Link className="text-sm font-medium underline" to="/login">
-            {t('pages.sign_in_link.sign_in')}
-          </Link>
+          <p className="text-sm text-error" role="alert">
+            {t(failed === 'sign_in_off' ? 'pages.login.sign_in_off' : 'pages.sign_in_link.expired')}
+          </p>
+          {failed === 'expired' && (
+            <Link className="text-sm font-medium underline" to="/login">
+              {t('pages.sign_in_link.sign_in')}
+            </Link>
+          )}
         </>
       ) : (
         <p className="text-sm text-muted-foreground" role="status">{t('pages.sign_in_link.opening')}</p>

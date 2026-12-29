@@ -7,6 +7,7 @@ import {
   receiptBox,
   type ReceiptRefusal,
 } from "../email-dist/paymentReceipt.js";
+import { getsNoReceipts } from "../no-receipts.ts";
 import { sendPaymentDocumentClientEmail } from "./send-payment-document-client-email.ts";
 
 /**
@@ -74,6 +75,8 @@ interface Person {
   name: string | null;
   email: string | null;
   phone: string | null;
+  /** The studio ticked "No receipts or sign-in for this client". */
+  noReceipts: boolean;
 }
 
 async function loadPayment(service: SupabaseClient, tenantId: string, paymentId: string) {
@@ -107,6 +110,7 @@ async function loadPerson(service: SupabaseClient, tenantId: string, personId: s
     name: (data.name as string | null) ?? null,
     email: (data.email as string | null) ?? null,
     phone: (prefs?.whatsapp_number as string | null | undefined) ?? null,
+    noReceipts: await getsNoReceipts(service, personId),
   };
 }
 
@@ -202,6 +206,11 @@ export async function handleStudioReceiptAction(
   const invoicing = await invoicingProviderOf(service, tenantId);
   const person = await loadPerson(service, tenantId, payment.person_id);
   const box = receiptBox(payment, { invoicingProvider: invoicing, clientEmail: person?.email });
+
+  // Ticked "No receipts or sign-in": the receipt can be made and opened, never sent.
+  const wouldSend = request.action === "send" || request.action === "whatsapp" ||
+    (request.action === "create" && request.then === "email");
+  if (person?.noReceipts && wouldSend) return { ok: false, reason: "no_receipts_for_client", box };
 
   if (request.action === "create") {
     if (box.state !== "can_create") return { ok: false, reason: "not_possible", box };

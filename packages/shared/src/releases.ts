@@ -202,6 +202,10 @@ export const RELEASES: readonly Release[] = [
   // coming up, the newest payment with its receipt, then the rest. For every studio at once.
   // Studios are told where Edit, Delete and Payment history went.
   { id: 'client_page_order', liveOn: '2026-12-29', gated: false, needsAction: true },
+  // Imported payments (owner yes, 29 Dec 2026): emails save as they are typed, making a receipt no
+  // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
+  // Studios are told: sending now takes one more press.
+  { id: 'receipts_made_then_sent', liveOn: '2026-12-29', gated: false, needsAction: true },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

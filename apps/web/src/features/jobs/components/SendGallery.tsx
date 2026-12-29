@@ -258,7 +258,7 @@ function formatSentAt(iso: string, language: string): string {
   });
 }
 
-const SKIP_ORDER: SendGalleryOutcome[] = ['already_sent', 'not_checked', 'no_gallery', 'no_email', 'cancelled', 'not_found', 'failed'];
+const SKIP_ORDER: SendGalleryOutcome[] = ['already_sent', 'not_checked', 'no_gallery', 'no_email', 'no_sign_in', 'cancelled', 'not_found', 'failed'];
 
 export function SendGalleryOutcomeText({
   result,

@@ -86,7 +86,9 @@ export class YpayPaymentProvider implements PaymentProvider {
       chargeIdentifier,
       payments: params.installments && params.installments > 1 ? params.installments : 1,
       docType,
-      mail: true,
+      // YPay emails the client their receipt, unless the studio ticked no receipts for them
+      // (YPay's docs: false sends no email). The address itself stays: YPay requires one.
+      mail: !customer.noReceipts,
       signDoc: true,
       lang: "he",
       currency: params.currency.toUpperCase(),

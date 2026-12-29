@@ -28,6 +28,7 @@ import {
   type TenantEmailConfig,
 } from "../_shared/tenant-email.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { signInEmailIsOff } from "../_shared/no-receipts.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 
 interface AuthEmailHookUser {
@@ -277,6 +278,14 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
         });
       }
     }
+    // The studio ticked "No receipts or sign-in for this client": nothing is sent.
+    if (await signInEmailIsOff(supabase, { action, tenantId: studio.id, email: user.email, userId: user.id })) {
+      return new Response(JSON.stringify({}), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
     // app.opalswift.com is the door for studio owners: a client or teacher who asks there
     // gets their own studio's sign-in email, opening their studio's own address, no code.
     let emailDataToSend = emailData;

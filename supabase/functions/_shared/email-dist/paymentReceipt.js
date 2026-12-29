@@ -19,6 +19,16 @@ export const RECEIPT_SENT_VIA = ['email', 'whatsapp'];
  * nothing is assumed about them.
  */
 export const RECEIPT_NEEDS_CLIENT_EMAIL = ['ypay'];
+/** Pure: whether this studio's invoicing service needs the client's email to make a receipt. */
+export function receiptNeedsClientEmail(invoicingProvider) {
+    return RECEIPT_NEEDS_CLIENT_EMAIL.includes(invoicingProvider ?? '');
+}
+/**
+ * Card services that may email the client their own receipt when the client types an email on the
+ * service's page: OpalSwift can't switch that off (their API has no way), so the tick says so.
+ * YPay isn't here: it is told not to email.
+ */
+export const CARD_SERVICE_MAY_EMAIL_RECEIPT = ['grow', 'icount', 'invoice4u', 'takbull'];
 /**
  * document_queue.last_error when the studio told us the receipt is in their invoicing service
  * after it didn't answer in time ("It's there"). Nothing is issued again for that payment.
@@ -91,7 +101,7 @@ export function receiptBox(payment, ctx) {
     });
     if (route.route !== 'queue')
         return { state: 'hidden' };
-    const needsEmail = RECEIPT_NEEDS_CLIENT_EMAIL.includes(ctx.invoicingProvider ?? '') && !(ctx.clientEmail ?? '').trim();
+    const needsEmail = receiptNeedsClientEmail(ctx.invoicingProvider) && !(ctx.clientEmail ?? '').trim();
     return { state: 'can_create', needsEmail };
 }
 /**

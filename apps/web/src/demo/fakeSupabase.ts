@@ -704,7 +704,7 @@ class QueryBuilder implements PromiseLike<DemoResult> {
     const result = this.execute();
     this.client.log('from', this.table, this.op, result.error?.message);
     // Small delay so loading states render like the real app.
-    return new Promise<DemoResult>((resolve) => setTimeout(() => resolve(structuredCloneSafe(result)), 40)).then(
+    return new Promise<DemoResult>((resolve) => setTimeout(() => resolve(structuredCloneSafe(result)), 40 * this.client.pace)).then(
       onfulfilled ?? undefined,
       onrejected ?? undefined,
     );
@@ -826,6 +826,8 @@ export class FakeSupabaseClient {
   private rpcs: Record<string, RpcHandler>;
   private fns: Record<string, FunctionHandler>;
   private debug: boolean;
+  /** Answers take a moment, so loading looks real. 0: straight away (tests). */
+  pace = 1;
   private userListeners = new Set<() => void>();
 
   functions: { invoke: (name: string, opts?: { body?: unknown; headers?: Record<string, string> }) => Promise<{ data: unknown; error: DemoError | null }> };
@@ -850,7 +852,7 @@ export class FakeSupabaseClient {
     this.auth = new FakeAuth(this);
     this.functions = {
       invoke: async (name, invokeOpts) => {
-        await delay(250);
+        await delay(250 * this.pace);
         const handler = this.fns[name];
         if (!handler) {
           this.hooks.onUnknown?.('function', name);
@@ -956,7 +958,7 @@ export class FakeSupabaseClient {
   }
 
   private async runRpc(name: string, args: Row) {
-    await delay(120);
+    await delay(120 * this.pace);
     const handler = this.rpcs[name];
     if (!handler) {
       this.hooks.onUnknown?.('rpc', name);
