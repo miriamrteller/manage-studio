@@ -2,10 +2,10 @@ import { useId, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Search } from 'lucide-react';
 import { formatCurrency, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
+import { ListSearchInput, NoSearchMatches } from '@/components/shared/table/ListSearchInput';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
@@ -145,20 +145,7 @@ export function ReceiptsPage() {
         </TabsList>
       </Tabs>
 
-      <div className="relative w-full max-w-md">
-        <label htmlFor={`${ids}-search`} className="sr-only">{k('search')}</label>
-        <Search aria-hidden className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-gray-500" />
-        <input
-          id={`${ids}-search`}
-          className="form-input w-full"
-          style={{ paddingInlineStart: '2.25rem' }}
-          dir="auto"
-          placeholder={k('search')}
-          autoComplete="off"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <ListSearchInput id={`${ids}-search`} value={search} onChange={setSearch} placeholder={k('search')} />
 
       <div className="flex flex-wrap items-end gap-2">
         <label className="text-sm">
@@ -224,9 +211,10 @@ export function ReceiptsPage() {
         {rowsQuery.isError && <p className="alert-error">{k('load_failed')}</p>}
         {!rowsQuery.isLoading && !rowsQuery.isError && shown.length === 0 && (
           <p className="text-sm text-muted-foreground" data-testid="receipts-empty">
-            {receipts.length === 0 ? k('none_in_period') : k('none_match')}
+            {receipts.length === 0 ? k('none_in_period') : search.trim() ? null : k('none_match')}
           </p>
         )}
+        <NoSearchMatches query={search} found={shown.length} onClear={() => setSearch('')} />
       </div>
 
       {shown.length > 0 && (

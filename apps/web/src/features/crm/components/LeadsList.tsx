@@ -18,7 +18,8 @@ import { ContactButtons } from '@/features/client-actions/ContactButtons';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { LeadFollowUp } from './LeadFollowUp';
 import { useTranslation } from 'react-i18next';
-import { PhoneList } from '@/components/shared/table';
+import { ListSearchInput, NoSearchMatches, PhoneList } from '@/components/shared/table';
+import { matchesSearch } from '@shared/nameSearch';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
@@ -275,6 +276,8 @@ export function LeadsList() {
   }, [allLeads, today]);
   const [source, setSource] = useState('');
   const [formFilter, setFormFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const searchOn = useIsReleased()('search_by_name');
   const { forms: namedForms } = useNamedForms();
   const formNames = useMemo(() => new Map(namedForms.map((f) => [f.id, f.name])), [namedForms]);
   // Where they came from (owner, 24 Dec 2026): the studio's own list; before it, the ready-made channels.
@@ -292,13 +295,14 @@ export function LeadsList() {
         allLeads.filter(
           (l) =>
             (!source || (cameFromOn ? cameFromKey(leadCameFrom(l)) : `c:${l.channel}`) === source) &&
-            (!formFilter || (formFilter === 'general' ? !l.form_id : l.form_id === formFilter)),
+            (!formFilter || (formFilter === 'general' ? !l.form_id : l.form_id === formFilter)) &&
+            matchesSearch(search, [l.name, l.child_name, l.company, l.email, l.phone]),
         ),
         answerKey,
         answerValue,
         lang,
       ),
-    [allLeads, source, formFilter, answerKey, answerValue, lang, cameFromOn],
+    [allLeads, source, formFilter, search, answerKey, answerValue, lang, cameFromOn],
   );
   const valuesForKey = answerOptions.find((o) => o.key === answerKey)?.values ?? [];
 
@@ -564,6 +568,9 @@ export function LeadsList() {
         <LeadSourceCounts leads={allLeads} labelOf={labelOf} activeKey={source} onPick={setSource} />
       )}
 
+      {/* Search by name, with whichever filter is on (owner, 29 Dec 2026). */}
+      {searchOn && allLeads.length > 0 && <ListSearchInput id="leads-search" value={search} onChange={setSearch} />}
+
       {allLeads.length > 0 && (
         <div className="flex flex-wrap items-end gap-3" role="search" aria-label={t('pages.crm.leads.filter_answers')}>
           <div>
@@ -654,7 +661,10 @@ export function LeadsList() {
           onAction={() => navigate('/admin/leads/get')}
         />
       )}
-      {!isLoading && allLeads.length > 0 && leads.length === 0 && (
+      {!isLoading && allLeads.length > 0 && leads.length === 0 && search.trim() !== '' && (
+        <NoSearchMatches query={search} found={0} onClear={() => setSearch('')} />
+      )}
+      {!isLoading && allLeads.length > 0 && leads.length === 0 && search.trim() === '' && (
         <p role="status" className="text-sm text-muted-foreground">
           {t('pages.crm.leads.filter_none')}
         </p>

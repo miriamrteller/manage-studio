@@ -246,6 +246,11 @@ export const RELEASES: readonly Release[] = [
   // folds and the next opens, and a tab of totals starts left out. For every studio at once; nothing
   // moves to another page, so studios have nothing to do.
   { id: 'import_folds', liveOn: '2026-12-29', gated: false },
+  // Old payments in their own tab (owner, 29 Dec 2026: "not stuck at the bottom under all the
+  // imports"): Finance › Old payment receipts, beside Import sheets, shown while a studio has imported
+  // payments waiting for a receipt. The same list as before; the Import page and Payments › Receipts still lead to it.
+  // For every studio at once: nothing moves away, so studios have nothing to do.
+  { id: 'old_payments_tab', liveOn: '2026-12-29', gated: false },
   // Every action where people look for it (owner yes, 29 Dec 2026: "Build and release"): the
   // client's name opens their page, Call / WhatsApp / Email, Ask for and Record a payment, receipt
   // and refund on the screens that lacked them. For every studio at once: only buttons are added.
@@ -259,6 +264,10 @@ export const RELEASES: readonly Release[] = [
   // dates, sent or not, receipt or refund; open one; download what the list shows or what is
   // ticked. Nothing studios rely on changes: a new tab, every other page stays.
   { id: 'receipts_page', liveOn: '2026-12-29', gated: false },
+  // Search by name in every list with filters (owner, 29 Dec 2026: "every filter needs to search
+  // by name"): one search box at the top of each list, working with whichever filter is on.
+  // Nothing studios rely on changes; lists that had a search keep it. For every studio at once.
+  { id: 'search_by_name', liveOn: '2026-12-29', gated: false },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

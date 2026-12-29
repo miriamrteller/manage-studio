@@ -32,12 +32,14 @@ const h = vi.hoisted(() => ({
   rows: [] as Array<Record<string, unknown>>,
   payments: {} as Record<string, Record<string, unknown>>,
   tenant: { invoicing_provider: 'ypay' } as Record<string, unknown>,
+  /** Finance › Old payment receipts is out (the list moves to its own tab). */
+  oldTab: false,
 }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', currency: 'ILS', language_default: 'en', ...h.tenant }) }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string | string[]) => (Array.isArray(k) ? k[0] : k), i18n: { language: 'en' } }),
 }));
-vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => (id: string) => id !== 'old_payments_tab' || h.oldTab }));
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     rpc: async (name: string, args: Record<string, unknown>) => {
@@ -86,7 +88,7 @@ vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => {
   };
 });
 
-import { ImportedReceipts } from '@/features/finance-admin/import/ImportedReceipts';
+import { ImportedReceipts, ImportedReceiptsList } from '@/features/finance-admin/import/ImportedReceipts';
 import { ReceiptsList } from '@/features/finance-admin/todo/ReceiptsList';
 import { useReceiptRecords } from '@/features/finance-admin/todo/useReceiptLists';
 
@@ -224,14 +226,15 @@ describe('ImportedReceipts', () => {
     const all = names();
     expect(all.length).toBeGreaterThan(1);
     expect(screen.queryByText('finance.import.receipts.found')).toBeNull();
+    // The shared search box waits for typing to pause (29 Dec 2026), then the list follows.
     fireEvent.change(box, { target: { value: ' pemberly RON ' } });
-    expect(names()).toEqual(all.filter((n) => n.includes('Ron Pemberly')));
+    await waitFor(() => expect(names()).toEqual(all.filter((n) => n.includes('Ron Pemberly'))));
     // One that already has a receipt from the old system is found too, with its list open.
     expect(screen.getByRole('heading', { name: 'finance.import.receipts.old_title' })).toBeVisible();
     expect(screen.getByText('finance.import.receipts.found')).toBeTruthy();
     // By the client it is joined to, not only the sheet's name.
     fireEvent.change(box, { target: { value: 'alder f' } });
-    expect(names()).toEqual(['Sam Alder']);
+    await waitFor(() => expect(names()).toEqual(['Sam Alder']));
     fireEvent.click(screen.getByRole('button', { name: 'common.clear' }));
     expect(names()).toEqual(all);
   });
@@ -281,5 +284,21 @@ describe('ImportedReceipts', () => {
     fireEvent.change(emailOf('Ron'), { target: { value: 'ron@example.test' } });
     fireEvent.blur(emailOf('Ron'));
     await waitFor(() => expect(h.saveEmail).toHaveBeenCalledWith('r3', 'ron@example.test'));
+  });
+
+  // Owner, 29 Dec 2026: "a new tab next to import sheets, not stuck at the bottom under all the imports".
+  it('once old payments have their own tab, leaves nothing at the bottom of the Import page', async () => {
+    h.oldTab = true;
+    const { container } = render(wrap(<ImportedReceipts />));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(container.textContent).toBe('');
+    h.oldTab = false;
+  });
+
+  it('the tab is the same list, with where to switch receipts on when they are off', async () => {
+    h.tenant = { invoicing_provider: 'none' };
+    render(wrap(<ImportedReceiptsList />));
+    await waitFor(() => expect(screen.getByText('finance.import.receipts.off_link')).toBeTruthy());
+    expect((await screen.findAllByTestId('imported-receipt-row')).length).toBeGreaterThan(0);
   });
 });

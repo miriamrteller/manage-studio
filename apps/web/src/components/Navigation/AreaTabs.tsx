@@ -42,7 +42,7 @@ export function useAreaRowShown(): boolean {
 export function AreaTabs() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { navLabel, entryLabel } = useVisibleNav();
+  const { navLabel, entryLabel, tabCount } = useVisibleNav();
   const tidyMenus = useIsReleased()(TIDY_MENUS_RELEASE);
   const found = useOpenArea();
   if (!found) return null;
@@ -103,6 +103,12 @@ export function AreaTabs() {
             className={topTabClass(active)}
           >
             {navLabel(item)}
+            {tabCount(item) !== null && (
+              <span className="ms-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary">
+                <span aria-hidden>{tabCount(item)}</span>
+                <span className="sr-only">{t('nav.tab.waiting_count', { count: tabCount(item) ?? 0 })}</span>
+              </span>
+            )}
           </Link>
         );
       })}

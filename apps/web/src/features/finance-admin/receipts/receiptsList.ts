@@ -1,4 +1,5 @@
 import type { PaymentLogRow } from '@shared/schemas';
+import { matchesSearch } from '@shared/nameSearch';
 import { receiptNotSentIsKnown } from '@shared/paymentReceipt';
 import { paymentDocumentStatus } from '../lib/paymentDocuments';
 import { receiptsPeriodRange } from './receiptsDownload';
@@ -44,17 +45,10 @@ export function receiptsOnly(
   return rows.filter((r) => paymentDocumentStatus(r, tenant).issued);
 }
 
-/** Lower case, with Hebrew and Latin compared as typed. */
-const fold = (v: string) => v.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
-
 /** Pure: what the list shows for these filters. Search finds the client's name or the receipt number. */
 export function filterReceipts(rows: readonly PaymentLogRow[], filters: ReceiptsFilters): PaymentLogRow[] {
-  const q = fold(filters.search);
   return rows.filter((r) => {
-    if (q) {
-      const hay = fold(`${r.person?.name ?? ''} ${r.external_document_number ?? ''} ${r.offering?.name ?? ''}`);
-      if (!hay.includes(q)) return false;
-    }
+    if (!matchesSearch(filters.search, [r.person?.name, r.external_document_number, r.offering?.name])) return false;
     if (filters.sent !== 'all' && sentState(r) !== filters.sent) return false;
     if (filters.kind === 'refund' && r.charge_type !== 'refund') return false;
     if (filters.kind === 'receipt' && r.charge_type === 'refund') return false;

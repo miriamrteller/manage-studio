@@ -75,6 +75,7 @@ const ClientShootPhotosPage = lazy(() => import("./pages/ClientShootPhotosPage")
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const FinanceHubPage = lazy(() => import("./pages/FinanceHubPage"));
 const PaymentsLogPage = lazy(() => import("./pages/PaymentsLogPage"));
+const OldPaymentsPage = lazy(() => import("./pages/OldPaymentsPage"));
 const OwedPage = lazy(() => import("./pages/OwedPage"));
 const ExpensesPage = lazy(() => import("./pages/ExpensesPage"));
 const ExpenseCategoriesPage = lazy(() => import("./pages/ExpenseCategoriesPage"));
@@ -302,6 +303,7 @@ const routes: RouteObject[] = [
           { path: "admin/finance/owed", element: <AdminRoute><OwedPage /></AdminRoute> },
           { path: "admin/finance/payments", element: <AdminRoute><PaymentsLogPage /></AdminRoute> },
           { path: "admin/finance/receipts", element: <AdminRoute><ReceiptsPage /></AdminRoute> },
+          { path: "admin/finance/old-payments", element: <AdminRoute><OldPaymentsPage /></AdminRoute> },
           { path: "admin/finance/discounts", element: <AdminRoute><ClassDiscountsPage /></AdminRoute> },
           { path: "admin/finance/receipt-settings", element: <AdminRoute><ReceiptSettingsPage /></AdminRoute> },
           { path: "admin/finance/expenses", element: <AdminRoute><ExpensesPage /></AdminRoute> },
