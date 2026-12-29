@@ -206,6 +206,9 @@ export const RELEASES: readonly Release[] = [
   // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
   // Studios are told: sending now takes one more press.
   { id: 'receipts_made_then_sent', liveOn: '2026-12-29', gated: false, needsAction: true },
+  // Forms keep what was typed until it is saved (owner yes, 29 Dec 2026), on the same device. For
+  // every studio at once: it changes nothing they do.
+  { id: 'typing_kept', liveOn: '2026-12-29', gated: false },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

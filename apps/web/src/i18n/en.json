@@ -7673,6 +7673,10 @@
         "body": "Phone and email are under the name, then what's coming up, then the newest payment with its receipt. Everything older opens with one press.",
         "action": "Edit and Delete are now under All details, next to the client's phone and email. Payment history moved up from the bottom."
       },
+      "typing_kept": {
+        "title": "What you type is kept until you save it",
+        "body": "Close a form or leave the page before you save, and your text is there when you open it again on the same device. “Start again” clears it."
+      },
       "receipts_made_then_sent": {
         "title": "Emails save as you type, and receipts wait for you",
         "body": "Emails on imported payments save as you type. Making a receipt sends nothing until you press Send receipt. One tick stops receipts and sign-in for a client.",
