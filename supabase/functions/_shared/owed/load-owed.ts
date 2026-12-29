@@ -6,7 +6,11 @@ import {
   type OwedItem,
   type OwedRequestRow,
 } from "../email-dist/owed.js";
-import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.ts";
+import {
+  FIRST_PAYMENT_COLUMNS,
+  loadEnrolmentFirstPayment,
+  type FirstPaymentRow,
+} from "../payments/enrolment-first-payment.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
 import { resolveMonthAmount } from "../payments/month-amount.ts";
 import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../email-dist/jobPaymentRequestState.js";
@@ -16,7 +20,7 @@ const REQUEST_COLUMNS =
   "engagement:engagements!inner(id, person_id, person:people(name), offering:offerings(name, offering_type))";
 
 const ENGAGEMENT_COLUMNS =
-  "id, person_id, status, billing_status, created_at, updated_at, " +
+  `id, person_id, status, billing_status, created_at, updated_at, ${FIRST_PAYMENT_COLUMNS}, ` +
   "person:people(name), offering:offerings(name, price_minor, currency), " +
   "billing_schedule:billing_schedules(id, attempt_count, first_failed_at, next_billing_date)";
 
@@ -38,7 +42,8 @@ const BALANCE_COLUMNS =
 /** Ids in chunks, so a long list never makes a URL too long. */
 const CHUNK = 150;
 
-interface EngagementRow extends Omit<OwedEngagementRow, "failing" | "first_failed_at" | "owed_minor" | "offering"> {
+interface EngagementRow
+  extends Omit<OwedEngagementRow, "failing" | "first_failed_at" | "owed_minor" | "offering">, FirstPaymentRow {
   offering: { name: string | null; price_minor: number | null; currency: string | null } | null;
   billing_schedule: ScheduleRow | ScheduleRow[] | null;
 }
@@ -87,21 +92,20 @@ async function idsIn(
   return found;
 }
 
-/** What one enrolment owes now, by the rules checkout and monthly billing charge with. */
-async function owedByEngagement(
-  service: SupabaseClient,
-  row: EngagementRow,
-  hasRequest: boolean,
-): Promise<number> {
+/**
+ * What one enrolment owes now, by the rules checkout and monthly billing charge with.
+ * A waiting place that already has a payment request owes through the request instead.
+ */
+async function owedByEngagement(service: SupabaseClient, row: EngagementRow): Promise<number> {
   const classPriceMinor = row.offering?.price_minor;
   if (classPriceMinor == null) return 0;
   if (row.status === "pending_payment") {
-    return hasRequest ? 0 : (await loadEnrolmentFirstPayment(service, row.id, classPriceMinor)).amountMinor;
+    return (await loadEnrolmentFirstPayment(service, row.id, classPriceMinor, row)).amountMinor;
   }
   const schedule = scheduleOf(row);
   if (!schedule || !isFailing(row)) return 0;
   const period = dueMonth(schedule.next_billing_date);
-  return (await resolveMonthAmount(service, { scheduleId: schedule.id, period, classPriceMinor })).amountMinor;
+  return (await resolveMonthAmount(service, { scheduleId: schedule.id, period, classPriceMinor, discountRow: row })).amountMinor;
 }
 
 export async function loadOwedItems(
@@ -152,21 +156,22 @@ export async function loadOwedItems(
 
   const requestIds = requests.map((r) => r.id);
   const pendingIds = engagementRows.filter((e) => e.status === "pending_payment").map((e) => e.id);
-  const [engagementsWithRequests, photoOrderRequests, requestProofs, engagementProofs] = await Promise.all([
+  // Everything that needs the lists is asked at once: each wait for the database is a full trip there
+  // and back, and one after another they were most of the time this took (29 Dec 2026).
+  const [engagementsWithRequests, photoOrderRequests, requestProofs, engagementProofs, owedMinor] = await Promise.all([
     idsIn(service, "job_payment_requests", "engagement_id", pendingIds),
     idsIn(service, "job_photo_orders", "job_payment_request_id", requestIds),
     idsIn(service, "client_payment_proofs", "payment_request_id", requestIds, true),
     idsIn(service, "client_payment_proofs", "engagement_id", pendingIds, true),
+    Promise.all(engagementRows.map((row) => owedByEngagement(service, row))),
   ]);
 
-  const engagements: OwedEngagementRow[] = await Promise.all(
-    engagementRows.map(async (row) => ({
-      ...row,
-      failing: row.status === "active" && isFailing(row),
-      first_failed_at: scheduleOf(row)?.first_failed_at ?? null,
-      owed_minor: await owedByEngagement(service, row, engagementsWithRequests.has(row.id)),
-    })),
-  );
+  const engagements: OwedEngagementRow[] = engagementRows.map((row, i) => ({
+    ...row,
+    failing: row.status === "active" && isFailing(row),
+    first_failed_at: scheduleOf(row)?.first_failed_at ?? null,
+    owed_minor: row.status === "pending_payment" && engagementsWithRequests.has(row.id) ? 0 : owedMinor[i],
+  }));
 
   return owedItemsFrom({
     requests,
