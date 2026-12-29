@@ -323,12 +323,12 @@ describe('booking hours', () => {
   it('waits for the saved ones, puts the typing over them, and is let go once saved', async () => {
     h.settings = { slot_duration_mins: 45 };
     show(<BookingHoursSection />);
-    await waitFor(() => expect(screen.getByLabelText(/Slot|Appointment length/i)).toHaveValue(45));
+    await waitFor(() => expect(screen.getByLabelText(/length \(minutes\)/i)).toHaveValue(45));
     type(/Buffer|between/i, '15');
     show(<BookingHoursSection />);
     await waitFor(() => expect(notice()).toBeInTheDocument());
     expect(screen.getByLabelText(/Buffer|between/i)).toHaveValue(15);
-    expect(screen.getByLabelText(/Slot|Appointment length/i)).toHaveValue(45);
+    expect(screen.getByLabelText(/length \(minutes\)/i)).toHaveValue(45);
     press(/^Save/);
     await waitFor(() => expect(h.saveSettings.mock.calls[0]?.[1]).toMatchObject({ buffer_mins: 15, slot_duration_mins: 45 }));
     await waitFor(() => expect(kept()).toEqual([]));
@@ -515,7 +515,7 @@ describe('Send gallery', () => {
     expect(notice()).toBeInTheDocument();
     expect(screen.getByLabelText('Your message to the client')).toHaveValue('It was lovely to meet you all.');
     expect(screen.getByLabelText(/^Signed/)).toHaveValue('Rena');
-    press('Send gallery');
+    press('Send files');
     await waitFor(() => expect(h.sendGallery.mock.calls[0]?.[0]).toMatchObject({ message: 'It was lovely to meet you all.' }));
     await waitFor(() => expect(kept()).toEqual([]));
   });
