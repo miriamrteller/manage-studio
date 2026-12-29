@@ -187,12 +187,29 @@ export declare function planStartDay(today: string, trialEndDay: string | null):
 export declare function nextPaymentDay(startDay: string, interval: PlanInterval): string;
 /** Whole days left in a trial ending at `trialEndsAt` (0 once it has ended). */
 export declare function trialDaysLeft(trialEndsAt: string | Date, now?: Date): number;
+/** What tells whether a plan was cancelled and has run out (my_studio_subscription's columns). */
+export interface PlanEndFacts {
+    cancel_at_period_end?: boolean | null;
+    next_charge_on?: string | null;
+    founder?: boolean | null;
+    free_until?: string | null;
+}
+/**
+ * The last day of a cancelled plan ("YYYY-MM-DD"), once that day is over; null while the plan
+ * runs, or when it was never cancelled. It is the day the plan page promised ("Your plan runs until
+ * 31 January"), and never before free time OpalSwift gave the studio is over. A saved card is not a
+ * plan: it stays saved after a plan ends. private.studio_plan_ended_on in the database is the same
+ * rule; plan-ended-one-rule.test.ts and the database test hold them together.
+ */
+export declare function planEndedOn(s: PlanEndFacts, now?: Date): string | null;
+/** After a plan ends, client pages take bookings through this day (TRIAL_GRACE_DAYS, as after a trial). */
+export declare function lastBookingDayAfterPlan(endedOn: string): string;
 /**
  * Where a studio stands with its free trial (owner, 23 Dec 2026, "Ask admins for a plan"):
  * - "open": no trial end date (studios OpalSwift set up), or a plan is paid for.
- * - "trial": the free trial is running.
- * - "ended": the trial ended with no plan. Admin pages show only Choose a plan and Download
- *   your data; client pages still take bookings until `bookingsCloseAt`.
+ * - "trial": free time is running.
+ * - "ended": the free trial, or a cancelled plan, is over and there is no plan. Admin pages show
+ *   only Choose a plan and Download your data; client pages still take bookings for a few days.
  * - "bookings_closed": as "ended", and client pages take no new bookings. Links to pay money
  *   already owed always keep working.
  */
@@ -201,6 +218,7 @@ export declare function trialAccess(s: {
     trialEndsAt: string | null;
     bookingsCloseAt?: string | null;
     hasPlan: boolean;
+    planEndedOn?: string | null;
 }, now?: Date): TrialAccess;
 /** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
 export declare function bookingsCloseAfterTrial(trialEndsAt: string): string;
