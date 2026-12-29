@@ -374,12 +374,13 @@ interface PlatformPaymentRow {
   document_url?: string | null;
   error_code?: string | null;
   joining_price_agorot?: number | null;
+  private_offer?: boolean | null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function loadPlatformPayment(service: SupabaseClient, ipn: TakbullIpn): Promise<PlatformPaymentRow | null> {
-  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref, takbull_transaction_id, document_url, error_code, joining_price_agorot";
+  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref, takbull_transaction_id, document_url, error_code, joining_price_agorot, private_offer";
   const ref = ipn.orderReference?.startsWith(PLATFORM_ORDER_PREFIX) ? ipn.orderReference.slice(PLATFORM_ORDER_PREFIX.length) : null;
   if (ref && UUID.test(ref)) {
     const { data } = await service.from("platform_payments").select(cols).eq("id", ref).maybeSingle();

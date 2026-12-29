@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { KeptTyping } from '@/components/shared/KeptTyping';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -123,6 +125,15 @@ function ChooseNext({ founder, soft, onDone }: { founder: FounderPriceRow; soft:
   const [choice, setChoice] = useState<Choice>('step');
   const [price, setPrice] = useState(current ? String(minorToMajor(current)) : '');
   const [otherMonths, setOtherMonths] = useState(String(months));
+  const kept = useKeptTyping({
+    key: `founder-next-${founder.tenant_id}`,
+    values: { choice, price, otherMonths },
+    restore: (v) => {
+      setChoice(v.choice);
+      setPrice(v.price);
+      setOtherMonths(v.otherMonths);
+    },
+  });
   const picked: FounderNextPrice | null =
     choice === 'other'
       ? Number(price) > 1 && Number(otherMonths) >= 1
@@ -136,7 +147,10 @@ function ChooseNext({ founder, soft, onDone }: { founder: FounderPriceRow; soft:
     mutationFn: () => setFounderNextPrice(founder.tenant_id, founderNextPrice(picked as FounderNextPrice)),
     onSuccess: async (result) => {
       await qc.invalidateQueries({ queryKey: queryKeys.platformFounderPrices() });
-      if (result === 'ok') onDone();
+      if (result === 'ok') {
+        kept.done();
+        onDone();
+      }
     },
   });
   const ready = allowed(picked) && !tooHigh && !save.isPending;
@@ -163,6 +177,7 @@ function ChooseNext({ founder, soft, onDone }: { founder: FounderPriceRow; soft:
         if (ready) save.mutate();
       }}
     >
+      <KeptTyping kept={kept} />
       <fieldset className="space-y-2">
         <legend className="font-medium">{t('platform_billing.founders_choose_for', { studio: founder.studio })}</legend>
         {founder.told ? (
@@ -220,11 +235,22 @@ function SoftStepForm({ saved }: { saved: FounderNextPrice }) {
   const qc = useQueryClient();
   const [price, setPrice] = useState(String(minorToMajor(saved.agorot ?? FOUNDER_SOFT_STEP_DEFAULT.agorot)));
   const [months, setMonths] = useState(String(saved.months ?? FOUNDER_SOFT_STEP_DEFAULT.months));
+  const kept = useKeptTyping({
+    key: 'founder-soft-step',
+    values: { price, months },
+    restore: (v) => {
+      setPrice(v.price);
+      setMonths(v.months);
+    },
+  });
   const agorot = majorToMinor(Number(price));
   const ready = Number(price) > 1 && agorot < PLAN_PRICE_AGOROT.month && Number(months) >= 1 && Number(months) <= 24;
   const save = useMutation({
     mutationFn: () => saveFounderStep({ agorot, months: Math.round(Number(months)) }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.platformFounderStep() }),
+    onSuccess: () => {
+      kept.done();
+      return qc.invalidateQueries({ queryKey: queryKeys.platformFounderStep() });
+    },
   });
   return (
     <form
@@ -235,6 +261,7 @@ function SoftStepForm({ saved }: { saved: FounderNextPrice }) {
         if (ready) save.mutate();
       }}
     >
+      <KeptTyping kept={kept} />
       <p className="text-sm font-medium">{t('platform_billing.founders_soft_title')}</p>
       <div className="grid grid-cols-2 gap-2">
         <label className="block text-sm" htmlFor="founder-step-price">
