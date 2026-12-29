@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -109,11 +109,13 @@ export interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** Arrow keys move between tabs (mirrored right to left), Home and End go to the ends. */
-function moveFocus(event: React.KeyboardEvent<HTMLDivElement>) {
-  const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])'));
-  const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+function moveFocus(event: React.KeyboardEvent<HTMLButtonElement>) {
+  const list = event.currentTarget.closest('[role="tablist"]');
+  if (!list) return;
+  const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])'));
+  const at = tabs.indexOf(event.currentTarget);
   if (at < 0) return;
-  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+  const rtl = getComputedStyle(list).direction === 'rtl';
   const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[event.key];
   let next: number | null = null;
   if (step !== undefined) next = (at + step + tabs.length) % tabs.length;
@@ -126,23 +128,15 @@ function moveFocus(event: React.KeyboardEvent<HTMLDivElement>) {
 }
 
 export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
-  ({ className, level, sticky = true, onKeyDown, ...props }, ref) => {
+  ({ className, level, sticky = true, ...props }, ref) => {
     const areaRowShown = useContext(AreaRowShownContext);
     const lvl: TabsLevel = level ?? (areaRowShown ? 'inner' : 'page');
-    const handleKeyDown = useCallback(
-      (event: React.KeyboardEvent<HTMLDivElement>) => {
-        moveFocus(event);
-        onKeyDown?.(event);
-      },
-      [onKeyDown],
-    );
     const list = (
       <div
         ref={ref}
         role="tablist"
         data-level={lvl}
         className={cn(lvl === 'page' ? TOP_TAB_LIST_CLASS : INNER_TAB_LIST_CLASS, className)}
-        onKeyDown={handleKeyDown}
         {...props}
       />
     );
@@ -165,7 +159,7 @@ export interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonE
 }
 
 export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
-  ({ className, value, onClick, count, countLabel, children, ...props }, ref) => {
+  ({ className, value, onClick, onKeyDown, count, countLabel, children, ...props }, ref) => {
     const { value: activeValue, onValueChange } = useTabsContext();
     const level = useContext(LevelContext);
     const isActive = activeValue === value;
@@ -182,6 +176,10 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
         onClick={(event) => {
           onValueChange(value);
           onClick?.(event);
+        }}
+        onKeyDown={(event) => {
+          moveFocus(event);
+          onKeyDown?.(event);
         }}
         {...props}
       >
