@@ -6,6 +6,7 @@ import { AdminRoute } from '@/layouts/RouteGuards';
 import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
 import { friendlyError } from '@/lib/userError';
 import { sessionStore } from '@/lib/browserStorage';
+import { GOOGLE_CALENDAR_CALLBACK_PATH } from '@shared/appPaths';
 
 const STORAGE_PREFIX = 'gcal-oauth-done:';
 
@@ -94,7 +95,7 @@ export function studioCallbackUrl(studioUrl: string, currentOrigin: string, sear
   return `${target.origin}${CALLBACK_PATH}${search}`;
 }
 
-const CALLBACK_PATH = '/admin/setup/integrations/google/callback';
+const CALLBACK_PATH = GOOGLE_CALENDAR_CALLBACK_PATH;
 
 /**
  * Google always returns to the one address registered with it, on app.<root>. The studio

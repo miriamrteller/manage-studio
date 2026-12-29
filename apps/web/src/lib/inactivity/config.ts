@@ -1,3 +1,5 @@
+import { OAUTH_CALLBACK_PATHS } from '@shared/appPaths';
+
 /**
  * Automatic sign-out after a period without activity, for every signed-in user
  * (super admin, studio admins, parents) on every host. The Supabase project is on
@@ -27,8 +29,16 @@ export const INACTIVITY_LOGIN_PATH = `/login?reason=${INACTIVITY_LOGIN_REASON}`;
  * link from an email (the gallery button /shop/<token>, "Go to my page" /signin, a pay or
  * quote link, a sign-in link at /auth/...) carries its own way in, and sending it to the
  * sign-in page threw that away (gallery email bug, 24 Dec 2026).
+ *
+ * The OAuth return pages sit under /admin but carry their own way in too (the provider's code
+ * and our signed state). Sending one to the sign-in page threw the code away, so a studio
+ * whose browser held an old session on app.<root> could not connect Google Calendar
+ * (29 Dec 2026). They stay where they are; on the studio's own address the admin guard
+ * still asks for sign-in if needed.
  */
 export function pageNeedsSignIn(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, '');
+  if (OAUTH_CALLBACK_PATHS.includes(path)) return false;
   return /^\/(admin|teach|platform|dashboard|photos)(\/|$)/.test(pathname);
 }
 
