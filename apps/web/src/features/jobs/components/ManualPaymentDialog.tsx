@@ -9,7 +9,7 @@ import {
   refundDocumentNoteKey,
   type RefundAmountValue,
 } from '@/features/finance/components/RefundAmountChoice';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import { MANUAL_PAYMENT_METHODS, type ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
 import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
@@ -254,7 +254,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
         ) : (
           <fieldset className="space-y-1">
             <legend className="text-sm font-medium">{t('pages.jobs.payments.manual.method')}</legend>
-            {(['bank_transfer', 'cash', 'bit', 'paypal'] as const).filter((m) => methods.includes(m)).map((m) => (
+            {MANUAL_PAYMENT_METHODS.filter((m) => methods.includes(m)).map((m) => (
               <label key={m} className="flex items-center gap-2 text-sm">
                 <input type="radio" name="jpr-method" value={m} checked={method === m} onChange={() => setMethod(m)} />
                 {m === 'bit' || m === 'paypal' ? t(`payment_methods.${m}`) : t(`pages.jobs.payments.manual.method_${m}`)}

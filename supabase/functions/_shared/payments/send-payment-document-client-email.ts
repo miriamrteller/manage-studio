@@ -255,14 +255,12 @@ function documentKindOrNull(word: string): ClientDocumentKind | null {
   return word === "receipt" || word === "invoice_receipt" ? word : null;
 }
 
-const METHODS_WITH_TEXT = new Set(["cash", "bank_transfer", "bit", "paypal"]);
-
 /** Pure renderer (covered by tests). Plain HTML — no React shell needed for a receipt note. */
 export function renderClientDocumentEmail(input: ClientDocumentEmailInput): { subject: string; html: string } {
   const t = copyIn(input.language);
   const kind = input.documentKind ?? "document";
   const docLabel = t(`payment_document.doc_${kind}`);
-  const method = input.paymentMethod && METHODS_WITH_TEXT.has(input.paymentMethod)
+  const method = isManualPaymentMethod(input.paymentMethod)
     ? t(`payment_document.method_${input.paymentMethod}`)
     : "";
   const amount = escapeHtml(input.amount);
