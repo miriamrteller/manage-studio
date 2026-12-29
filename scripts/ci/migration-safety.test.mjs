@@ -57,6 +57,7 @@ test('ordinary additions are fine', () => {
     'CREATE OR REPLACE FUNCTION g() RETURNS void LANGUAGE plpgsql AS $$ BEGIN UPDATE people SET a = 1; DELETE FROM people; END $$;',
     'ALTER TABLE people DROP CONSTRAINT IF EXISTS a; DROP POLICY IF EXISTS "x" ON people; DROP TRIGGER IF EXISTS t ON people;',
     'CREATE TRIGGER t AFTER UPDATE ON people FOR EACH ROW EXECUTE FUNCTION g();',
+    "INSERT INTO storage.buckets (id) VALUES ('a') ON CONFLICT (id) DO UPDATE SET public = false; UPDATE feature_definitions SET a = 1;",
     'CREATE TEMP TABLE a (id int); UPDATE a SET id = 1; DROP TABLE a;',
     "INSERT INTO settings (id) VALUES (1) ON CONFLICT DO NOTHING;",
     "COMMENT ON TABLE people IS 'we never UPDATE people here; DROP TABLE people';",

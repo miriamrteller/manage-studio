@@ -81,6 +81,8 @@ const NAME = String.raw`(?:if\s+(?:not\s+)?exists\s+)?(?:only\s+)?((?:"?\w+"?\.)
 const bare = (n) => n.replace(/"/g, '').replace(/^public\./i, '').toLowerCase();
 
 const SAVED = 'changes or deletes saved data: a release changes code only';
+/** Our own settings, not something people saved: a release may change them. */
+const OURS = new Set(['storage.buckets', 'feature_definitions']);
 /** A comment line that is only for this: `-- safe: why`. */
 const SAFE = /^[ \t]*(?:--|\/\*)[ \t]*safe:[ \t]*\S/im;
 
@@ -155,10 +157,10 @@ export function problemsIn(sql) {
     // Also inside WITH … and after ON CONFLICT DO. A policy, trigger, grant or function only names them.
     if (/^(with|insert|update|delete|merge|explain)\b/i.test(code)) {
       const into = code.match(new RegExp(String.raw`^insert\s+into\s+${NAME}`, 'i'));
-      if (/\bdo\s+update\b/i.test(code) && !(into && made.has(bare(into[1])))) say(SAVED);
+      if (/\bdo\s+update\b/i.test(code) && !(into && (made.has(bare(into[1])) || OURS.has(bare(into[1]))))) say(SAVED);
       else {
         for (const c of code.matchAll(new RegExp(String.raw`(?:^|[\s(])(?:update|delete\s+from|merge\s+into)\s+${NAME}`, 'gi'))) {
-          if (/\b(do|for)\s*$/i.test(code.slice(0, c.index)) || made.has(bare(c[1]))) continue;
+          if (/\b(do|for)\s*$/i.test(code.slice(0, c.index)) || made.has(bare(c[1])) || OURS.has(bare(c[1]))) continue;
           say(SAVED);
           break;
         }
