@@ -11,6 +11,7 @@ on:
       - "docs/legal/**"
       - "pnpm-lock.yaml"
       - "scripts/ci/check-marketing-links.mjs"
+      - "scripts/ci/website-first-screen.mjs"
       - ".github/workflows/marketing-ci.yml"
       - ".github/workflows/deploy-marketing.yml"
   workflow_dispatch:
@@ -61,3 +62,26 @@ jobs:
           if ! compgen -G "apps/marketing/functions/api/contact.*" >/dev/null; then
             echo "::error::apps/marketing/functions/api/contact.* is missing; the signup form would break on the next deploy."; exit 1
           fi
+
+  # The first screen with the email box, in a real browser: English and Hebrew, computer and phones.
+  first-screen:
+    runs-on: ubuntu-24.04 # Playwright cannot install browsers on ubuntu-latest (26.04)
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile --filter web
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: node scripts/ci/website-first-screen.mjs
+        env:
+          SHOTS: website-pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: website-first-screen
+          path: website-pictures
+          retention-days: 7
