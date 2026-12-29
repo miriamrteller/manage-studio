@@ -1,5 +1,11 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { dueMonth, pickMonthAmount, type MonthAmount } from "../email-dist/classCharge.js";
+import {
+  dueMonth,
+  engagementDiscountFromRow,
+  pickMonthAmount,
+  type EngagementDiscountRow,
+  type MonthAmount,
+} from "../email-dist/classCharge.js";
 import { loadEngagementDiscount } from "./class-discount.ts";
 
 /** What a monthly schedule owes for the month it is collecting now. */
@@ -18,7 +24,13 @@ export async function resolveDueMonthAmount(
 
 export async function resolveMonthAmount(
   service: SupabaseClient,
-  params: { scheduleId: string; period: string; classPriceMinor: number },
+  params: {
+    scheduleId: string;
+    period: string;
+    classPriceMinor: number;
+    /** The schedule's enrolment, when the caller already read its discount columns. */
+    discountRow?: EngagementDiscountRow;
+  },
 ): Promise<MonthAmount> {
   const [{ data: schedule }, { data: oneOff }] = await Promise.all([
     service
@@ -36,7 +48,9 @@ export async function resolveMonthAmount(
   ]);
   // The automatic class discount only matters when the class price is used.
   const engagementId = (schedule?.engagement_id as string | null | undefined) ?? null;
-  const classDiscountMinor = engagementId
+  const classDiscountMinor = params.discountRow
+    ? engagementDiscountFromRow(params.discountRow).discountMinor
+    : engagementId
     ? (await loadEngagementDiscount(service, engagementId)).discountMinor
     : 0;
   return pickMonthAmount({

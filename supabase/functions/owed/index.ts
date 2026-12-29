@@ -1,6 +1,7 @@
 import { z } from "npm:zod@4.6.7";
 import { handleOptions, internalError, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
+import { claimedUserId } from "../_shared/edge-runtime/tokenClaim.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { loadOwedItems } from "../_shared/owed/load-owed.ts";
 import { currencyOf } from "../_shared/email-dist/currency.js";
@@ -40,6 +41,21 @@ async function myPersonIds(
   return [...new Set((people ?? []).map((p) => p.id as string))];
 }
 
+interface Profile {
+  tenant_id: string | null;
+  role: string[] | null;
+  tenant: { currency: string | null } | null;
+}
+
+async function readProfile(service: ReturnType<typeof createServiceClient>, userId: string): Promise<Profile | null> {
+  const { data } = await service
+    .from("user_profiles")
+    .select("tenant_id, role, tenant:tenants(currency)")
+    .eq("id", userId)
+    .single();
+  return data as unknown as Profile | null;
+}
+
 Deno.serve(withMonitoring("owed", async (req) => {
   if (isAgentRequest(req)) {
     try {
@@ -52,23 +68,26 @@ Deno.serve(withMonitoring("owed", async (req) => {
   if (options) return options;
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
 
-  const auth = await requireAuthUser(req);
+  // The sign-in check and the profile are asked for together (one wait, not two). The id in the
+  // token only says whose profile to fetch ahead; it is used only once the check confirms it.
+  const service = createServiceClient();
+  const claimedId = claimedUserId(req);
+  const profileAhead = claimedId ? readProfile(service, claimedId) : null;
+  const [auth, ahead, rawBody] = await Promise.all([
+    requireAuthUser(req),
+    profileAhead,
+    req.json().catch(() => ({})),
+  ]);
   if ("error" in auth) return jsonResponse({ error: auth.error }, auth.status);
 
-  const body = BodySchema.safeParse(await req.json().catch(() => ({})));
+  const body = BodySchema.safeParse(rawBody);
   if (!body.success) return jsonResponse({ error: "Invalid body" }, 400);
 
-  const service = createServiceClient();
-  const { data: profile } = await service
-    .from("user_profiles")
-    .select("tenant_id, role")
-    .eq("id", auth.user.id)
-    .single();
+  const profile = claimedId === auth.user.id ? ahead : await readProfile(service, auth.user.id);
   if (!profile?.tenant_id) return jsonResponse({ error: "No studio" }, 403);
   const tenantId = profile.tenant_id as string;
   const isAdmin = Array.isArray(profile.role) && profile.role.includes("tenant_admin");
-  const { data: tenant } = await service.from("tenants").select("currency").eq("id", tenantId).single();
-  const currency = currencyOf(tenant?.currency);
+  const currency = currencyOf(profile.tenant?.currency);
 
   try {
     if (isAdmin) {
@@ -80,11 +99,10 @@ Deno.serve(withMonitoring("owed", async (req) => {
     const mine = await myPersonIds(service, tenantId, auth.user.id);
     const asked = body.data.person_id ?? null;
     if (asked && !mine.includes(asked)) return jsonResponse({ error: "Not your family" }, 403);
-    const items = [];
-    for (const personId of asked ? [asked] : mine) {
-      items.push(...(await loadOwedItems(service, { tenantId, currency, personId })));
-    }
-    return jsonResponse({ items });
+    const each = await Promise.all(
+      (asked ? [asked] : mine).map((personId) => loadOwedItems(service, { tenantId, currency, personId })),
+    );
+    return jsonResponse({ items: each.flat() });
   } catch (err) {
     return internalError("owed", err);
   }
