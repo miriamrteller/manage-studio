@@ -3680,7 +3680,7 @@
   "finance": {
     "import": {
       "google_sheets_hint": "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
-      "notice_history": "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Make receipt next to it below. Rows that already have a receipt number from your old system never get a second one.",
+      "notice_history": "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Make receipt next to it in Finance › Payments › Receipts. Rows that already have a receipt number from your old system never get a second one.",
       "notice_permission": "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
       "choose_file": "Spreadsheet file",
       "error_empty": "This file has no rows to import.",
@@ -4564,7 +4564,12 @@
         "label": "Deposit",
         "location": "Tel Aviv",
         "quote_notes": "Includes 30 edited photos"
-      }
+      },
+      "make_never_sends": "“Make receipt” never emails it by itself. Your client gets it when you press “Send receipt”, or straight away with “Make it now”.",
+      "test_button": "Test email with an old receipt",
+      "test_hint": "Goes only to you. It uses your latest receipt as it is. No new receipt is made, and nothing goes to your client.",
+      "test_sent_old": "Test sent to {{email}}, with receipt {{number}}.",
+      "test_sent_sample": "You have no receipts yet, so the test used sample details. No real receipt. Sent to {{email}}."
     }
   },
   "enrolment": {

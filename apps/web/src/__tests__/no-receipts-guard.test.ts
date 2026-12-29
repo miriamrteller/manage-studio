@@ -39,6 +39,7 @@ const RULES = [
     known: '_shared/payments/send-payment-document-client-email.ts',
     exempt: {
       '_shared/payments/send-payment-document-admin-email.ts': "the studio's own copy",
+      '_shared/payments/receipt-test-email.ts': 'a test that goes only to the studio admin who pressed it',
       '_shared/payments/takbull/platform-hq-ledger.ts': 'OpalSwift charging a studio, not a studio charging a client',
     },
   },

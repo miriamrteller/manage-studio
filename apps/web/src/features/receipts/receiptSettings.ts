@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { receiptCommentParts, type ReceiptCommentPart } from '@shared/receiptComment';
 import { supabase } from '@/lib/supabase';
+import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { queryKeys } from '@/lib/queryKeys';
 import { useTenant } from '@/hooks/useTenant';
 import { saveTenantSettings } from '@/services/tenantSettings';
@@ -97,4 +98,26 @@ export async function loadClientsWithOwnChoice(tenantId: string): Promise<Client
     .limit(200);
   if (error) throw error;
   return (data ?? []) as ClientWithOwnChoice[];
+}
+
+export type ReceiptTestOutcome =
+  | { ok: true; to: string; oldReceipt: string | null }
+  | { ok: false; reason: 'daily_limit' | 'failed' };
+
+/**
+ * "Test email with an old receipt": the receipt email as clients get it, built from the studio's
+ * newest receipt, sent only to the signed-in admin (admin-resend-document, action test_email).
+ * It only reads: no receipt is made and nothing goes to a client.
+ */
+export async function sendReceiptTestEmail(): Promise<ReceiptTestOutcome> {
+  try {
+    const { data, error } = await supabase.functions.invoke('admin-resend-document', { body: { action: 'test_email' } });
+    const body = (await parseFunctionInvokeBody(data, error)) as
+      | { ok?: boolean; to?: string; old_receipt?: string | null; reason?: string; error?: string }
+      | null;
+    if (body?.ok && typeof body.to === 'string') return { ok: true, to: body.to, oldReceipt: body.old_receipt ?? null };
+    return { ok: false, reason: body?.reason === 'daily_limit' ? 'daily_limit' : 'failed' };
+  } catch {
+    return { ok: false, reason: 'failed' };
+  }
 }
