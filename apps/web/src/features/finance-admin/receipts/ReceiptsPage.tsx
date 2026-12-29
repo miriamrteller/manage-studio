@@ -1,11 +1,12 @@
 import { useId, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { formatCurrency, localeFor } from '@shared/format';
 import { studioDate } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { PaymentReceiptService } from '@/features/receipts/paymentReceiptService';
@@ -81,6 +82,7 @@ export function ReceiptsPage() {
   const tickedShown = shown.filter((r) => ticked.has(r.id)).length;
   const summary = summariseReceipts(chosen, tenant);
   const todo = usePaymentsTodo();
+  const navigate = useNavigate();
   const zip = useReceiptsZip();
   const download = () => zip.download(chosen, periodLabel);
 
@@ -135,21 +137,13 @@ export function ReceiptsPage() {
         <h1 className="text-3xl font-bold">{k('title')}</h1>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label={k('show')}>
-        <span className="inline-flex items-center rounded-full border border-primary bg-primary px-3 py-1.5 text-sm text-primary-foreground" aria-current="page">
-          {k('all')}
-        </span>
-        <Link
-          to={RECEIPTS_TO_MAKE_PATH}
-          data-testid="receipts-to-make"
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm hover:bg-muted"
-        >
-          {k('to_make')}
-          {todo.receiptCount > 0 && (
-            <span className="rounded-full bg-primary/10 px-2 text-xs font-semibold text-primary">{todo.receiptCount}</span>
-          )}
-        </Link>
-      </div>
+      {/* The second level, inside the page (the shared tabs, round): To make opens the payments still needing a receipt. */}
+      <Tabs value="all" onValueChange={(v) => v === 'to_make' && navigate(RECEIPTS_TO_MAKE_PATH)}>
+        <TabsList level="inner" aria-label={k('show')}>
+          <TabsTrigger value="all">{k('all')}</TabsTrigger>
+          <TabsTrigger value="to_make" count={todo.receiptCount} data-testid="receipts-to-make">{k('to_make')}</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       <div className="relative w-full max-w-md">
         <label htmlFor={`${ids}-search`} className="sr-only">{k('search')}</label>
