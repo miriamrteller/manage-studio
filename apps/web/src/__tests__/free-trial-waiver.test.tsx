@@ -6,7 +6,7 @@
  * Run: pnpm -C apps/web test free-trial-waiver
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -190,6 +190,30 @@ describe('the signing step', () => {
       guestSignerPrefill: { fullName: 'Dana', phone: null },
     });
     expect(await screen.findByText('pages.crm.trial.booked_title')).toBeTruthy();
+  });
+
+  // Bug kind (29 Dec 2026): typing that disappears.
+  it('a failed connection keeps the details typed, says so, and pressing again goes on; going back keeps the signing form', async () => {
+    fetchMock
+      .mockReturnValueOnce(reply(200, { booked: false, prefill: { who: 'child', name: '', date_of_birth: '', sender_name: 'Dana' } }))
+      .mockImplementationOnce(() => Promise.reject(new Error('offline')))
+      .mockReturnValueOnce(reply(200, {
+        personId: 'p-child', isMinor: true,
+        template: { id: '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b', version: 1, name: 'Health declaration', content: 'Text', language: 'en' },
+      }));
+    wrap(<TrialWaiver token="tok-1" />);
+    fireEvent.change(await screen.findByLabelText('pages.crm.trial.child_name'), { target: { value: 'Noa' } });
+    fireEvent.change(screen.getByLabelText('pages.crm.trial.child_dob'), { target: { value: '2019-03-04' } });
+    fireEvent.click(screen.getByRole('button', { name: 'pages.crm.trial.continue' }));
+    expect(await screen.findByText('pages.crm.trial.start_failed')).toBeTruthy();
+    expect((screen.getByLabelText('pages.crm.trial.child_name') as HTMLInputElement).value).toBe('Noa');
+    fireEvent.click(screen.getByRole('button', { name: 'pages.crm.trial.continue' }));
+    const form = await screen.findByRole('button', { name: 'sign-form' });
+    act(() => (h.waiverProps as { onPrevious: () => void }).onPrevious());
+    expect(screen.getByRole('button', { name: 'pages.crm.trial.continue' })).toBeVisible();
+    // The same signing form, out of sight, not a new one.
+    expect(document.contains(form)).toBe(true);
+    expect(form).not.toBeVisible();
   });
 
   it('coming themselves: their own name from the form', async () => {

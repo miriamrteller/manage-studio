@@ -1,8 +1,10 @@
 import { useEffect, useId, useState } from 'react';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import {
   blastBodyHasMessage,
@@ -43,6 +45,19 @@ export function EmailClientsDialog({
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const asked = target.kind === 'people' ? target.personIds.length : target.emails.length;
+  // One person's message is only theirs. One to several is kept under one name: after a reload the
+  // same people are rarely ticked again exactly.
+  const only = asked === 1 ? (target.kind === 'people' ? target.personIds[0] : target.emails[0]) : 'several';
+  const kept = useKeptTyping({
+    key: `email-${target.kind}:${only}`,
+    // The greeting and sign-off the message starts with are not typing.
+    values: { subject, body: body === template ? '' : body, purpose },
+    restore: (v) => {
+      setSubject(v.subject);
+      setBody(v.body || template);
+      setPurpose(v.purpose);
+    },
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -81,6 +96,7 @@ export function EmailClientsDialog({
           : { kind: 'leads', emails: recipients.map((r) => r.recipient_email) },
         { subject: subject.trim(), body: body.trim(), purpose },
       );
+      if (outcome.failed === 0) kept.done();
       setResult({
         ok: outcome.failed === 0,
         text:
@@ -98,6 +114,7 @@ export function EmailClientsDialog({
   return (
     <Modal isOpen title={t('client_actions.email.title')} onClose={onClose} size="lg">
       <div className="space-y-4">
+        <KeptTyping kept={kept} />
         <section aria-labelledby={`${id}-to`} className="space-y-1">
           <h3 id={`${id}-to`} className="text-sm font-medium">
             {t('client_actions.email.to')}

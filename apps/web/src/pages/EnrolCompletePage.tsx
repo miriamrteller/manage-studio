@@ -59,7 +59,7 @@ export default function EnrolCompletePage() {
   const engagementId = searchParams.get('engagementId') ?? '';
   const waiverToken = searchParams.get('wt') ?? null;
 
-  const [state, setState] = useState<PageState>({ kind: 'loading' });
+  const [state, setPageState] = useState<PageState>({ kind: 'loading' });
   const [resendEmail, setResendEmail] = useState('');
   const [resendSent, setResendSent] = useState(false);
   const [resendError, setResendError] = useState<string | null>(null);
@@ -72,6 +72,10 @@ export default function EnrolCompletePage() {
     if (!waiverToken && !tenant) return;
 
     let cancelled = false;
+    // The form is already on the screen and this is a second read (the language or the studio's
+    // details changed): if it fails, the form and what was typed in it stay.
+    const setState = (next: PageState) =>
+      setPageState((now) => (now.kind === 'ready' && (next.kind === 'error' || next.kind === 'link_expired') ? now : next));
 
     const init = async () => {
       // --- Path 1: guest waiver token (no session required) ---
@@ -422,7 +426,7 @@ export default function EnrolCompletePage() {
           studentDateOfBirth={state.student?.dateOfBirth ?? undefined}
           className={state.className ?? undefined}
           isMinorStudent={state.student?.isMinor ?? false}
-          onComplete={() => setState(state.isJob ? { kind: 'signed', isJob: true } : { kind: 'signed' })}
+          onComplete={() => setPageState(state.isJob ? { kind: 'signed', isJob: true } : { kind: 'signed' })}
           onPrevious={() => { /* no back on standalone page */ }}
           canGoBack={false}
         />

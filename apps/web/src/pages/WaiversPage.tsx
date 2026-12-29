@@ -3,9 +3,11 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PhoneList } from '@/components/shared/table';
 import { useQuery } from '@tanstack/react-query';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { useWaiverTemplates } from '@/features/waivers/hooks/useWaiverTemplates';
 import { useWaiverEvidence } from '@/features/waivers/hooks/useWaiverEvidence';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { TenantDB } from '@/lib/db';
 import type { ConsentTemplate } from '@shared/schemas';
@@ -50,6 +52,14 @@ function DraftForm({ onCreated }: { onCreated: () => void }) {
   const { createDraft, isCreating } = useWaiverTemplates();
   const [name, setName] = useState('');
   const [content, setContent] = useState('');
+  const kept = useKeptTyping({
+    key: 'form-template',
+    values: { name, content },
+    restore: (v) => {
+      setName(v.name);
+      setContent(v.content);
+    },
+  });
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
@@ -61,6 +71,7 @@ function DraftForm({ onCreated }: { onCreated: () => void }) {
       { name: name.trim(), content: content.trim(), version_hash },
       {
         onSuccess: () => {
+          kept.done();
           setName('');
           setContent('');
           onCreated();
@@ -72,6 +83,7 @@ function DraftForm({ onCreated }: { onCreated: () => void }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3 rounded-lg border border-dashed border-border p-4">
+      <KeptTyping kept={kept} />
       <h3 className="font-semibold">{t('pages.waivers.draft_form_title')}</h3>
       <div className="space-y-1">
         <label className="text-sm font-medium" htmlFor="waiver-template-name">

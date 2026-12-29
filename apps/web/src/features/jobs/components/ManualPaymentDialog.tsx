@@ -11,6 +11,8 @@ import {
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
+import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
+import { useRecordedPaymentEmails, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,6 +22,8 @@ import type { JobPaymentRequest } from '../services/jobPaymentService';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaidAmountChoice, paidAmountMinor, type PaidMode } from '@/features/finance/components/PaidAmountChoice';
 import { afterPartKey } from '@/features/finance/lib/afterPart';
@@ -32,6 +36,8 @@ export type ManualAction =
 
 interface Props {
   action: ManualAction | null;
+  /** The project it is for: a new payment typed for one is never shown on another. */
+  engagementId?: string;
   language: string;
   isSubmitting: boolean;
   onClose: () => void;
@@ -44,6 +50,8 @@ interface Props {
     amountMinor?: number,
     /** PayPal only: the reference the studio typed (optional). */
     reference?: string,
+    /** "Email to client" and "Email to me", where a recorded payment gets a receipt. */
+    emails?: RecordedReceiptEmails,
   ) => Promise<unknown>;
   onRefund: (paymentId: string, reason?: string, amountMinor?: number) => Promise<unknown>;
   /** Makes a payment request for the amount and records it as paid. */
@@ -53,20 +61,30 @@ interface Props {
     note?: string,
     sendConfirmation?: boolean,
     reference?: string,
+    /** "Email to client" and "Email to me", where a recorded payment gets a receipt. */
+    emails?: RecordedReceiptEmails,
   ) => Promise<unknown>;
+}
+
+/** The values that were given: what is left out at the end isn't passed on. */
+function given<T extends unknown[]>(...values: T): T {
+  let count = values.length;
+  while (count > 0 && values[count - 1] === undefined) count -= 1;
+  return values.slice(0, count) as T;
 }
 
 /**
  * Human-approved money actions (never automatic): record a cash/bank payment,
  * or record a refund already made outside the platform (YPay has no refund API).
  */
-export function ManualPaymentDialog({ action, language, isSubmitting, onClose, onMarkPaid, onRefund, onRecordNew }: Props) {
+export function ManualPaymentDialog({ action, engagementId, language, isSubmitting, onClose, onMarkPaid, onRefund, onRecordNew }: Props) {
   if (!action) return null;
   // Keyed so each opening starts from its own prefilled amount.
   return (
     <ManualPaymentForm
       key={action.kind === 'record_new' ? `new-${action.amountMinor ?? ''}` : `${action.kind}-${action.request.id}`}
       action={action}
+      engagementId={engagementId}
       language={language}
       isSubmitting={isSubmitting}
       onClose={onClose}
@@ -77,7 +95,7 @@ export function ManualPaymentDialog({ action, language, isSubmitting, onClose, o
   );
 }
 
-function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid, onRefund, onRecordNew }: Props & { action: ManualAction }) {
+function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClose, onMarkPaid, onRefund, onRecordNew }: Props & { action: ManualAction }) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const methods = useManualPaymentMethods();
@@ -86,6 +104,7 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
   const [reference, setReference] = useState('');
   const paypalReference = method === 'paypal' ? reference.trim() || undefined : undefined;
   const [sendConfirmation, setSendConfirmation] = useState(true);
+  const emails = useRecordedPaymentEmails({ engagementId });
   const [refundAmount, setRefundAmount] = useState<RefundAmountValue>({ kind: 'full', text: '' });
   const [error, setError] = useState<string | null>(null);
   const [newAmount, setNewAmount] = useState(() =>
@@ -109,6 +128,20 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
   const partMinor = request && paidMode === 'part' ? paidAmountMinor('part', request.amount_minor, partText) : null;
   const afterPart = request ? afterPartKey({ classCard: !!request.class_card_id, shopOrder: !!request.shop_order_id }) : null;
 
+  const kept = useKeptTyping({
+    key: request ? `payment-${action.kind}:${request.id}` : engagementId ? `payment-new:${engagementId}` : null,
+    values: { method, note, reference, refundAmount, newAmount, paidMode, partText },
+    restore: (v) => {
+      setMethod(v.method);
+      setNote(v.note);
+      setReference(v.reference);
+      setRefundAmount(v.refundAmount);
+      setNewAmount(v.newAmount);
+      setPaidMode(v.paidMode);
+      setPartText(v.partText);
+    },
+  });
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -118,10 +151,7 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
           setError(t('pages.jobs.payments.form.amountInvalid'));
           return;
         }
-        // The reference goes along only when there is one, so every other call stays as it was.
-        await (paypalReference
-          ? onRecordNew(newAmountMinor, method, note || undefined, sendConfirmation, paypalReference)
-          : onRecordNew(newAmountMinor, method, note || undefined, sendConfirmation));
+        await onRecordNew(...given(newAmountMinor, method, note || undefined, sendConfirmation, paypalReference, emails.toSend));
       } else if (isRefund && request) {
         if (!request.payment_id) throw new Error(t('pages.jobs.payments.manual.noPayment'));
         if (refundMinor === null) return;
@@ -134,15 +164,12 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
           }
           // All of it typed as a part is simply all of it.
           const part = partMinor < request.amount_minor ? partMinor : undefined;
-          await (paypalReference
-            ? onMarkPaid(request.id, method, note || undefined, sendConfirmation, part, paypalReference)
-            : onMarkPaid(request.id, method, note || undefined, sendConfirmation, part));
+          await onMarkPaid(...given(request.id, method, note || undefined, sendConfirmation, part, paypalReference, emails.toSend));
         } else {
-          await (paypalReference
-            ? onMarkPaid(request.id, method, note || undefined, sendConfirmation, undefined, paypalReference)
-            : onMarkPaid(request.id, method, note || undefined, sendConfirmation));
+          await onMarkPaid(...given(request.id, method, note || undefined, sendConfirmation, undefined, paypalReference, emails.toSend));
         }
       }
+      kept.done();
       setNote('');
       onClose();
     } catch (err) {
@@ -158,6 +185,7 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
       size="sm"
     >
       <form onSubmit={submit} className="space-y-3">
+        <KeptTyping kept={kept} />
         {isNew ? (
           <div>
             <Label htmlFor="jpr-new-amount">
@@ -225,6 +253,7 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
           <Textarea id="jpr-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} />
         </div>
         {!isRefund && <NoDocumentConfirmationOption checked={sendConfirmation} onChange={setSendConfirmation} />}
+        {!isRefund && <RecordedPaymentEmailBoxes emails={emails} disabled={isSubmitting} />}
         {error && <p role="alert" className="text-sm text-error">{error}</p>}
         <div className="flex gap-2">
           <Button
