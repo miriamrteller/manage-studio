@@ -136,7 +136,7 @@ describe('Finance page: payments without a tax document', () => {
     wrap();
     expect(await screen.findByRole('heading', { name: 'finance.documents_not_issued.title' })).toBeTruthy();
     expect(screen.getByText('finance.documents_not_issued.reason_not_issued[settings.provider_names.grow]')).toBeTruthy();
-    expect(screen.getByText('finance.documents_not_issued.reason_failed')).toBeTruthy();
+    expect(screen.getByText(/^finance\.receipt_problem\.busy/)).toBeTruthy();
     expect(screen.getByText('HTTP 500 from provider')).toBeTruthy();
     expect(from).toHaveBeenCalledWith('document_queue');
   });

@@ -326,7 +326,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: SQL suites (each replays the full migration chain into a scratch DB)
+      - name: SQL suites (each in its own copy of a database with the full migration chain)
         run: |
           set -e
           for t in supabase/tests/*/run.sh; do

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
+import { receiptProblemFrom } from '@shared/receiptProblems';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 
@@ -88,7 +89,7 @@ export function DocumentsNotIssuedCard() {
                         : 'finance.documents_not_issued.reason_not_issued',
                       { provider },
                     )
-                  : t('finance.documents_not_issued.reason_failed')}
+                  : t(`finance.receipt_problem.${receiptProblemFrom(row.last_error)}`, { provider })}
               </p>
               {row.status === 'dead' && row.last_error && (
                 <details className="text-xs text-gray-600">
