@@ -8,6 +8,8 @@ import queryClient from '@/lib/query-client';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
+import { FounderPlaces } from '@/features/platform/components/FounderPlaces';
+import { SetupCallSettings } from '@/features/platform/components/SetupCallSettings';
 import { PLATFORM_PRICES_LIVE } from '@shared/platformPlan';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -29,6 +31,8 @@ export function PlatformBilling() {
       </div>
       <PlatformKeys />
       <ChildPackage />
+      <SetupCallSettings />
+      <FounderPlaces />
       <StudiosBilling />
     </div>
   );

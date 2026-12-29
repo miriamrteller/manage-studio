@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Replays the full migration chain into a scratch DB and checks package booking options:
 # online booking switch, price display and deposit on the public booking list, free times and holds.
+# Then booking dates, free codes, one-email codes and the video link (30_).
 #   PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/package-booking/run.sh
 set -euo pipefail
 
@@ -19,3 +20,4 @@ for f in $(ls "$ROOT"/supabase/migrations/*.sql | sort); do
 done
 "${PSQL[@]}" -f "$PORTAL/10_seed.sql"
 "${PSQL[@]}" -f "$HERE/20_package_booking_test.sql"
+"${PSQL[@]}" -f "$HERE/30_booking_dates_free_codes_test.sql"
