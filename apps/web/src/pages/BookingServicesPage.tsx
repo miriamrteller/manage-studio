@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { FEATURES } from '@shared/index';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -127,10 +129,19 @@ export default function BookingServicesPage() {
   const location = useLocation();
   const newPackage = (location.state as { newPackage?: PackagePrefill } | null)?.newPackage ?? null;
   const [prefillKey, setPrefillKey] = useState<string | null>(null);
+  /** The open form was filled in by Ask OpalSwift: kept apart from a package added by hand. */
+  const [filledIn, setFilledIn] = useState(false);
   if (newPackage && prefillKey !== location.key) {
     setPrefillKey(location.key);
+    setFilledIn(true);
     setForm(packageFormFromPrefill(newPackage, tenant?.currency || EMPTY_FORM.currency));
   }
+  // Kept per package, so opening another one, or leaving, never drops this one.
+  const kept = useKeptTyping({
+    key: form ? `package:${form.id ?? (filledIn ? `filled:${prefillKey}` : 'new')}` : null,
+    values: form,
+    restore: setForm,
+  });
   const [saving, setSaving] = useState(false);
   const [linkInvalid, setLinkInvalid] = useState(false);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; msg: string } | null>(null);
@@ -147,11 +158,13 @@ export default function BookingServicesPage() {
   function startAdd() {
     setStatus(null);
     setLinkInvalid(false);
+    setFilledIn(false);
     setForm({ ...EMPTY_FORM, currency: tenant?.currency || EMPTY_FORM.currency });
   }
 
   function startEdit(svc: AppointmentService) {
     setStatus(null);
+    if (form?.id === svc.id) return;
     setLinkInvalid(false);
     setForm({
       id: svc.id,
@@ -235,6 +248,7 @@ export default function BookingServicesPage() {
       } else {
         await ServicesService.create(tenant as never, input);
       }
+      kept.done();
       setForm(null);
       setStatus({ kind: 'ok', msg: t('scheduling.services.saved') });
       await servicesQuery.refetch();
@@ -341,6 +355,7 @@ export default function BookingServicesPage() {
 
       {form ? (
         <section className="card space-y-4 border border-gray-200 p-4">
+          <KeptTyping kept={kept} />
           <h2 className="text-lg font-semibold">
             {form.id ? t('scheduling.services.edit_named', { item: itemWord }) : t('scheduling.services.add_named', { item: itemWord })}
           </h2>

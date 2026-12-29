@@ -45,7 +45,8 @@ export function JobDetail({ engagementId }: { engagementId: string }) {
   const tab: ShootTab = (SHOOT_TABS as readonly string[]).includes(asked ?? '') ? (asked as ShootTab) : 'details';
 
   if (isLoading) return <p role="status">{t('common.loading')}</p>;
-  if (error) {
+  // Only when there is nothing to show: a failed refresh in the background must not take the form away.
+  if (error && !job) {
     return (
       <div className="alert-error" role="alert">
         {friendlyError(error, t)}

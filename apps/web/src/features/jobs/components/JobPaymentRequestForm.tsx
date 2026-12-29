@@ -1,14 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { splitDepositBalance, isoDateMinusDays } from '@shared/jobPayments';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { JobPaymentRequestInput } from '../services/jobPaymentService';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, minorToMajor, parseAmountInput } from '@shared/money';
 
 interface Props {
+  /** The project it is for: what is typed is kept under it until it is saved. */
+  engagementId?: string;
   currency: string;
   /** Shoot date (YYYY-MM-DD, Asia/Jerusalem) — balance due defaults to it. */
   jobDate: string | null;
@@ -25,7 +29,7 @@ type Mode = 'single' | 'split';
  * Add requests: one amount, or the quick "deposit X% now + balance due on the
  * shoot date" split. Amounts are entered in shekels and stored in agorot.
  */
-export function JobPaymentRequestForm({ currency, jobDate, defaultTotalMinor, onSubmit, onCancel, isSubmitting }: Props) {
+export function JobPaymentRequestForm({ engagementId, currency, jobDate, defaultTotalMinor, onSubmit, onCancel, isSubmitting }: Props) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>('split');
   const [label, setLabel] = useState('');
@@ -37,6 +41,20 @@ export function JobPaymentRequestForm({ currency, jobDate, defaultTotalMinor, on
   const [installments, setInstallments] = useState('1');
   const [balanceDue, setBalanceDue] = useState<string>(jobDate ?? '');
   const [error, setError] = useState<string | null>(null);
+
+  const kept = useKeptTyping({
+    key: engagementId ? `payment-request:${engagementId}` : null,
+    values: { mode, label, amount, dueDate, depositPercent, installments, balanceDue },
+    restore: (v) => {
+      setMode(v.mode);
+      setLabel(v.label);
+      setAmount(v.amount);
+      setDueDate(v.dueDate);
+      setDepositPercent(v.depositPercent);
+      setInstallments(v.installments);
+      setBalanceDue(v.balanceDue);
+    },
+  });
 
   const totalMinor = parseAmountInput(amount);
   const percent = Number(depositPercent);
@@ -70,6 +88,7 @@ export function JobPaymentRequestForm({ currency, jobDate, defaultTotalMinor, on
     }
     try {
       await onSubmit(requests);
+      kept.done();
     } catch (err) {
       setError(friendlyError(err, t));
     }
@@ -77,6 +96,7 @@ export function JobPaymentRequestForm({ currency, jobDate, defaultTotalMinor, on
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3 rounded-md border p-3" aria-label={t('pages.jobs.payments.form.title')}>
+      <KeptTyping kept={kept} />
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('pages.jobs.payments.form.mode')}>
         {(['split', 'single'] as const).map((m) => (
           <Button key={m} type="button" size="sm" variant={mode === m ? 'primary' : 'outline'} role="radio" aria-checked={mode === m} onClick={() => setMode(m)}>

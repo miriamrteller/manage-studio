@@ -2,12 +2,14 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTenant } from '@/hooks/useTenant';
 import { studioCardFactsOf } from '@/features/pay-direct/studioCards';
 import { cardPaymentOffered } from '@shared/providerPairing';
@@ -58,13 +60,32 @@ export default function PublicShopPage() {
   const items = catalogue.data ?? [];
 
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartUsed, setCartUsed] = useState(false);
+  // The cart is kept by size and number only, and put back with today's items and prices. It has no
+  // notice of its own: it is there to see, each item with Remove. The details below it have one.
+  const keptCart = useKeptTyping({
+    key: 'shop-cart',
+    values: { lines: cart.map((c) => ({ variantId: c.variant.id, quantity: c.quantity })) },
+    restore: (v) => {
+      const back = v.lines.flatMap(({ variantId, quantity }): CartItem[] => {
+        const item = items.find((i) => i.variants.some((x) => x.id === variantId && x.in_stock));
+        const variant = item?.variants.find((x) => x.id === variantId);
+        return item && variant ? [{ item, variant, quantity }] : [];
+      });
+      setCart(back);
+      if (back.length > 0) setCartUsed(true);
+    },
+    ready: catalogue.data !== undefined,
+    thisVisitOnly: true,
+  });
   const [sent, setSent] = useState<{ payBy: GuestPayBy; result: GuestCheckoutResult; currency: string } | null>(null);
   const coupons = useQuery({
     queryKey: queryKeys.studioShop('offers-coupons', tenant?.id),
     queryFn: () => ShopOrdersService.studioOffersCoupons(tenant!.id),
     enabled: !!tenant?.id,
   });
-  const addToCart = (item: PublicCatalogueItem, variant: PublicCatalogueVariant, quantity: number) =>
+  const addToCart = (item: PublicCatalogueItem, variant: PublicCatalogueVariant, quantity: number) => {
+    setCartUsed(true);
     setCart((prev) => {
       const at = prev.findIndex((c) => c.variant.id === variant.id);
       if (at < 0) return [...prev, { item, variant, quantity }];
@@ -72,10 +93,13 @@ export default function PublicShopPage() {
       next[at] = { ...next[at], quantity: Math.min(MAX_QTY, next[at].quantity + quantity) };
       return next;
     });
+  };
 
   const onPlaced = async (payBy: GuestPayBy, result: GuestCheckoutResult) => {
     const currency = currencyOf(cart[0]?.item.currency);
+    keptCart.done();
     setCart([]);
+    setCartUsed(false);
     await queryClient.invalidateQueries({ queryKey });
     if (payBy === 'card' && result.payToken) navigate(`/pay/${result.payToken}`);
     else setSent({ payBy, result, currency });
@@ -110,7 +134,7 @@ export default function PublicShopPage() {
             {t('public_shop.shop_again')}
           </Button>
         </div>
-      ) : catalogue.isError ? (
+      ) : catalogue.isError && !catalogue.data ? (
         <p role="alert" className="alert-error">{t('public_shop.error')}</p>
       ) : catalogue.isLoading || !tenant ? (
         <p role="status">{t('common.loading')}</p>
@@ -123,8 +147,9 @@ export default function PublicShopPage() {
               <PublicItem key={item.id} item={item} onAdd={addToCart} />
             ))}
           </ul>
-          {cart.length > 0 && (
-            <div className="card space-y-3 p-4" aria-label={t('public_shop.cart')}>
+          {(cart.length > 0 || cartUsed) && (
+            // Hidden, not removed, once the last item is taken out: the details typed for the order stay.
+            <div className="card space-y-3 p-4" aria-label={t('public_shop.cart')} hidden={cart.length === 0}>
               <h2 className="text-lg font-semibold">{t('public_shop.cart')}</h2>
               <ul className="space-y-1 text-sm">
                 {cart.map((c) => (
@@ -152,7 +177,7 @@ export default function PublicShopPage() {
                 {t('public_shop.total', {
                   total: formatCurrency(
                     shopCartTotalMinor(cart),
-                    cart[0].item.currency,
+                    cart[0]?.item.currency ?? currencyOf(null),
                     i18n.language,
                   ),
                 })}
@@ -207,6 +232,26 @@ function Checkout({
   useFillWhenEmpty(known.name, setName);
   useFillWhenEmpty(known.email, setEmail);
   useFillWhenEmpty(known.phone, setPhone);
+  // What a signed-in client's details filled in is not typing: it is kept as ''.
+  const kept = useKeptTyping({
+    key: 'shop-order',
+    values: {
+      name: name === known.name ? '' : name,
+      email: email === known.email ? '' : email,
+      phone: phone === known.phone ? '' : phone,
+      payBy: chosenPayBy,
+      couponCode,
+    },
+    restore: (v) => {
+      setName(v.name || known.name);
+      setEmail(v.email || known.email);
+      setPhone(v.phone || known.phone);
+      setPayBy(v.payBy);
+      setCouponCode(v.couponCode);
+      if (v.couponCode) setCouponOpen(true);
+    },
+    thisVisitOnly: true,
+  });
 
   const place = useMutation({
     mutationFn: () =>
@@ -224,7 +269,10 @@ function Checkout({
         couponCode: couponOpen ? couponCode : undefined,
       }),
     onMutate: () => setError(null),
-    onSuccess: (result) => onPlaced(payBy, result),
+    onSuccess: (result) => {
+      kept.done();
+      return onPlaced(payBy, result);
+    },
     onError: (err) => {
       captcha.reset();
       const code = shopOrderErrorCode(err);
@@ -246,6 +294,7 @@ function Checkout({
 
   return (
     <form className="space-y-3" onSubmit={submit} noValidate>
+      <KeptTyping kept={kept} />
       <h3 className="font-medium">{t('public_shop.your_details')}</h3>
       <label className="block space-y-1">
         <span className="text-sm font-medium">{t('public_shop.name')}</span>

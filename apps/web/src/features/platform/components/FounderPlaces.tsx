@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { PhoneList } from '@/components/shared/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ import {
   type FounderOffer,
   type FounderPlace,
 } from '@/features/platform/services/founderService';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency, formatDate, formatCalendarDay, localeFor } from '@shared/format';
@@ -80,10 +82,22 @@ function Offer({ offer }: { offer: FounderOffer | null }) {
   const [open, setOpen] = useState(!offer);
   const [monthly, setMonthly] = useState(offer ? String(minorToMajor(offer.monthly_agorot)) : '');
   const [places, setPlaces] = useState(offer ? String(offer.places) : '');
+  const kept = useKeptTyping({
+    key: 'founder-offer',
+    values: { monthly, places },
+    restore: (v) => {
+      setMonthly(v.monthly);
+      setPlaces(v.places);
+      setOpen(true);
+    },
+  });
   const ready = Number(monthly) > 1 && /^\d+$/.test(places);
   const save = useMutation({
     mutationFn: () => saveFounderOffer({ monthly_agorot: majorToMinor(Number(monthly)), places: Number(places) }),
-    onSuccess: refresh,
+    onSuccess: () => {
+      kept.done();
+      return refresh();
+    },
   });
   const field = (id: 'price' | 'places', value: string, set: (v: string) => void) => (
     <label className="block text-sm font-medium" htmlFor={`founder-${id}`}>
@@ -124,6 +138,7 @@ function Offer({ offer }: { offer: FounderOffer | null }) {
             if (ready) save.mutate();
           }}
         >
+          <KeptTyping kept={kept} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {field('price', monthly, setMonthly)}
             {field('places', places, setPlaces)}
@@ -153,6 +168,14 @@ function Invite({ offer }: { offer: FounderOffer }) {
   const [lastDay, setLastDay] = useState(() => addDaysToDay(studioDate(), FOUNDER_CODE_DAYS));
   const [preview, setPreview] = useState(false);
   const { emails, bad } = parseEmails(text);
+  const kept = useKeptTyping({
+    key: 'founder-invite',
+    values: { text, lastDay },
+    restore: (v) => {
+      setText(v.text);
+      setLastDay(v.lastDay);
+    },
+  });
 
   // Every address gets its place first, so what is shown after a refusal is what was made.
   const go = useMutation({
@@ -178,7 +201,10 @@ function Invite({ offer }: { offer: FounderOffer }) {
         await refresh();
       }
     },
-    onSuccess: () => setText(''),
+    onSuccess: () => {
+      kept.done();
+      setText('');
+    },
   });
   const ready = emails.length > 0 && !bad && lastDay !== '' && !go.isPending;
 
@@ -191,6 +217,7 @@ function Invite({ offer }: { offer: FounderOffer }) {
         if (ready) go.mutate('send');
       }}
     >
+      <KeptTyping kept={kept} />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <label className="block text-sm font-medium" htmlFor="founder-emails">
           {t('platform_billing.founder_emails')}

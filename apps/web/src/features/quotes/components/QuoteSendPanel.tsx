@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { useAutomaticEmails, useQuoteMutations } from '../hooks/useQuotes';
 import { quotePublicUrl, quoteWhatsAppUrl } from '../lib/quoteLinks';
-import type { QuoteDetail } from '../services/quoteService';
+import { QuoteService, type QuoteDetail } from '../services/quoteService';
+import type { UnsavedQuote } from './QuoteEditor';
 import { sendQuoteEmail } from '../services/sendQuoteEmail';
 import { friendlyError } from '@/lib/userError';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
@@ -12,7 +13,7 @@ import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmai
 
 type Feedback = { kind: 'ok' | 'error'; text: string } | null;
 
-export function QuoteSendPanel({ quote }: { quote: QuoteDetail }) {
+export function QuoteSendPanel({ quote, unsaved }: { quote: QuoteDetail; unsaved?: RefObject<UnsavedQuote | null> }) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const { settings } = useAutomaticEmails();
@@ -44,20 +45,27 @@ export function QuoteSendPanel({ quote }: { quote: QuoteDetail }) {
     run(async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       if (!(await words.save())) throw new Error(t('email_texts.save_error'));
+      await unsaved?.current?.save();
       await markSent.mutateAsync({ id: quote.id, via: 'email' });
-      await sendQuoteEmail(quote, tenant.id, tenant.language_default ?? 'he');
+      await sendQuoteEmail((await QuoteService.get(quote.id)) ?? quote, tenant.id, tenant.language_default ?? 'he');
     }, t('pages.quotes.send.email_sent'));
 
   const sendWhatsApp = () => {
-    // Open synchronously (popup blockers), then record the send.
+    // Changes in the form that can't be saved yet: it says so there, and nothing opens.
+    if (unsaved?.current?.ready() === false) return;
+    // Open synchronously (popup blockers), then save the changes and record the send.
     const message = t('pages.quotes.send.whatsapp_message', { name: quote.client_name ?? '', url });
     window.open(quoteWhatsAppUrl(quote.client_phone, message), '_blank', 'noopener,noreferrer');
-    void run(() => markSent.mutateAsync({ id: quote.id, via: 'whatsapp' }), t('pages.quotes.send.marked_sent'));
+    void run(async () => {
+      await unsaved?.current?.save();
+      await markSent.mutateAsync({ id: quote.id, via: 'whatsapp' });
+    }, t('pages.quotes.send.marked_sent'));
   };
 
   const copyLink = () =>
     run(async () => {
       await navigator.clipboard.writeText(url);
+      await unsaved?.current?.save();
       await markSent.mutateAsync({ id: quote.id, via: 'link' });
     }, t('pages.quotes.send.link_copied'));
 

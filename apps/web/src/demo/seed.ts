@@ -554,6 +554,7 @@ export function buildSeed(): Tables {
         tenant_id: TENANT_ID,
         email: ADMIN_EMAIL,
         role: ['tenant_admin'],
+        is_platform_support: false,
         person_id: null,
         language: 'en',
         country: 'IL',

@@ -4,6 +4,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { supabase } from '@/lib/supabase';
 import queryClient from '@/lib/query-client';
 import { amountInputFromMinor, majorToMinor } from '@shared/money';
@@ -70,9 +72,11 @@ export function TermPricingSetting() {
   const [sisterFrom, setSisterFrom] = useState('2');
   const [trial, setTrial] = useState('');
   const [saved, setSaved] = useState(false);
+  const [filled, setFilled] = useState(false);
 
   useEffect(() => {
     const r = rules.data;
+    if (r !== undefined) setFilled(true);
     if (!r) return;
     setUpfront(String(Number(r.upfront_discount_pct)));
     setRound(amountInputFromMinor(r.round_minor));
@@ -82,6 +86,21 @@ export function TermPricingSetting() {
     setSisterFrom(String(r.sibling_from));
     setTrial(r.trial_offering_id ?? '');
   }, [rules.data]);
+
+  const kept = useKeptTyping({
+    key: 'term-pricing',
+    values: { upfront, round, earlyBy, earlyUntil, sister, sisterFrom, trial },
+    restore: (v) => {
+      setUpfront(v.upfront);
+      setRound(v.round);
+      setEarlyBy(v.earlyBy);
+      setEarlyUntil(v.earlyUntil);
+      setSister(v.sister);
+      setSisterFrom(v.sisterFrom);
+      setTrial(v.trial);
+    },
+    ready: filled,
+  });
 
   const save = useMutation({
     mutationFn: async () => {
@@ -101,6 +120,7 @@ export function TermPricingSetting() {
       if (error) throw error;
     },
     onSuccess: () => {
+      kept.done();
       setSaved(true);
       void queryClient.invalidateQueries({ queryKey: KEY });
     },
@@ -124,6 +144,7 @@ export function TermPricingSetting() {
 
   return (
     <section className="space-y-4 rounded-lg border border-border p-4" aria-labelledby={`${id}-title`}>
+      <KeptTyping kept={kept} />
       <div className="space-y-1">
         <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">
           {t('settings.term_pricing.title')}

@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import {
   couponToRow,
   DEFAULT_COUPON_INPUT,
@@ -231,6 +233,7 @@ export function CouponsSection() {
   const [invalid, setInvalid] = useState<CouponField[]>([]);
   const [duplicate, setDuplicate] = useState(false);
   const key = ['class-discount-coupons', tenant?.id];
+  const kept = useKeptTyping({ key: 'new-coupon', values: form, restore: setForm });
 
   const list = useQuery({
     queryKey: key,
@@ -252,6 +255,7 @@ export function CouponsSection() {
       if (error) throw error;
     },
     onSuccess: async () => {
+      kept.done();
       setForm(DEFAULT_COUPON_INPUT);
       await queryClient.invalidateQueries({ queryKey: key });
     },
@@ -345,6 +349,7 @@ export function CouponsSection() {
         </ul>
       )}
       <form className="space-y-3" noValidate onSubmit={onAdd}>
+        <KeptTyping kept={kept} />
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1">
             <label htmlFor={`${id}-code`} className="block text-sm font-medium">

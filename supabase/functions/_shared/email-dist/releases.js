@@ -167,6 +167,13 @@ export const RELEASES = [
     // longer sends it, and a client can get no receipts and no sign-in. For every studio at once.
     // Studios are told: sending now takes one more press.
     { id: 'receipts_made_then_sent', liveOn: '2026-12-29', gated: false, needsAction: true },
+    // Forms keep what was typed until it is saved (owner yes, 29 Dec 2026), on the same device. For
+    // every studio at once: it changes nothing they do.
+    { id: 'typing_kept', liveOn: '2026-12-29', gated: false },
+    // "Email to client" and "Email to me" wherever a receipt is sent or a payment recorded, and Search
+    // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
+    // as it worked before, and stay as the studio leaves them.
+    { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
     // More for bookings at a time (owner yes, 29 Dec 2026: "if enhancing make it enhance for
     // everyone"): a first and last bookable day, a video call link, a question when booking, names
     // per language, letting an unpaid time go, free codes, codes for one email, and money back when

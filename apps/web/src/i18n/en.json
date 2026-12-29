@@ -97,7 +97,9 @@
     "saved_mark": "Saved",
     "save_field": "Save: {{field}}",
     "save_later": "Not saved yet. It's kept here, and you can press the tick to try again.",
-    "email_incomplete": "Not a full email yet, but we keep it."
+    "email_incomplete": "Not a full email yet, but we keep it.",
+    "kept_typing": "Not saved yet. We kept what you typed last time.",
+    "start_again": "Start again"
   },
   "person_search": {
     "label": "Search people",
@@ -1244,7 +1246,8 @@
         "booked_title": "Your free trial class is booked",
         "booked_body": "Thank you. The form is signed and your free trial class is booked.",
         "link_expired": "This link has expired or is not valid. Please send the enquiry form again.",
-        "error": "Something went wrong. Please try again, or use the link in the email we sent you."
+        "error": "Something went wrong. Please try again, or use the link in the email we sent you.",
+        "start_failed": "Your details are still here, but we couldn't go on. Please try again."
       }
     },
     "notifications": {
@@ -3783,6 +3786,9 @@
       "receipts": {
         "title": "Receipts for imported payments",
         "intro": "Emails save by themselves as you type. Making a receipt sends nothing. You choose when to send each one.",
+        "search": "Search by name",
+        "found_one": "{{shown}} of 1 payment",
+        "found_other": "{{shown}} of {{count}} payments",
         "off_note": "Receipts are off, so none can be made from here.",
         "off_link": "Turn them on in Settings > Receipts & invoices",
         "unavailable": "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
@@ -4103,7 +4109,8 @@
       "receipt_reading": "Reading your receipt…",
       "receipt_reading_sub": "This takes a few seconds. You can start filling in the form meanwhile.",
       "receipt_filled": "Filled in from your receipt by AI. Check it and save.",
-      "receipt_failed": "We couldn't read this receipt. It is attached; please fill in the rest."
+      "receipt_failed": "We couldn't read this receipt. It is attached; please fill in the rest.",
+      "category_needed": "Choose a category, or press Add beside the new one."
     },
     "categories": {
       "title": "Expense categories",
@@ -4273,8 +4280,7 @@
       "send": "Send receipt",
       "send_again": "Send again",
       "not_sent_yet": "not sent yet",
-      "by_email": "By email",
-      "by_whatsapp": "By WhatsApp",
+      "by_whatsapp": "WhatsApp",
       "cancel": "Cancel",
       "sent_to": "Sent to {{email}}.",
       "whatsapp_message": "Hello, here is your receipt {{number}} from {{studio}}: {{url}}",
@@ -4421,6 +4427,16 @@
       "card_service": "If they pay by card and type an email on {{provider}}'s page, {{provider}} may email them its own receipt.",
       "not_sent": "not sent, this client gets no receipts",
       "change": "Change"
+    },
+    "receipt_emails": {
+      "client": "Email to client",
+      "me": "Email to me",
+      "send": "Send",
+      "no_email": "no email saved yet",
+      "no_receipts": "gets no receipts",
+      "when_saved": "When it’s saved, the receipt is made. Send it now?",
+      "hint": "Untick both to keep the receipt and send it later. Your ticks are remembered for next time.",
+      "copy_failed": "The copy to you didn't go out. Could you try again in a minute?"
     },
     "made_not_sent": {
       "title_one": "1 receipt made, not sent",
@@ -7849,6 +7865,14 @@
         "title": "Each client's page starts with what you need",
         "body": "Phone and email are under the name, then what's coming up, then the newest payment with its receipt. Everything older opens with one press.",
         "action": "Edit and Delete are now under All details, next to the client's phone and email. Payment history moved up from the bottom."
+      },
+      "receipt_email_boxes": {
+        "title": "Choose who gets each receipt",
+        "body": "Tick “Email to client”, “Email to me” or neither when you send a receipt or record a payment. Search by name on the import page finds any payment."
+      },
+      "typing_kept": {
+        "title": "What you type is kept until you save it",
+        "body": "Close a form or leave the page before you save, and your text is there when you open it again on the same device. “Start again” clears it."
       },
       "receipts_made_then_sent": {
         "title": "Emails save as you type, and receipts wait for you",

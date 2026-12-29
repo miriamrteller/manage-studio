@@ -8,7 +8,9 @@ import { useTenant } from '@/hooks/useTenant';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
 import { languageOf } from '@shared/i18n/languages';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BookingCalendar } from '@/features/scheduling/components/BookingCalendar';
@@ -76,18 +78,36 @@ export default function BookingPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  // A link made for one person (a founder place, "Let them book again free") carries their name,
+  // email and code after the #, which never reaches a server.
+  // It goes first: the code works only with that email.
+  const [prefill] = useState(() => readBookingPrefill(window.location.hash));
+  useFillWhenEmpty(prefill.name, setName);
+  useFillWhenEmpty(prefill.email, setEmail);
   // Signed in: start from what OpalSwift already knows (only empty fields; still editable).
   const known = useSignedInPrefill();
   useFillWhenEmpty(known.name, setName);
   useFillWhenEmpty(known.email, setEmail);
   useFillWhenEmpty(known.phone, setPhone);
-  // A link made for one person (a founder place, "Let them book again free") carries their name,
-  // email and code after the #, which never reaches a server.
-  const [prefill] = useState(() => readBookingPrefill(window.location.hash));
-  useFillWhenEmpty(prefill.name, setName);
-  useFillWhenEmpty(prefill.email, setEmail);
   // The answer belongs to the package it was picked for.
   const [answer, setAnswer] = useState<{ offeringId: string; index: number } | null>(null);
+  // The package is in the address, and the picked time may be gone by then: only the details are
+  // kept. What a link or a signed-in client's own details filled in is not typing: it is kept as ''.
+  const kept = useKeptTyping({
+    // Each personal link has its own: what someone typed before never replaces the email its code is for.
+    key: prefill.email ? `booking:${prefill.email}` : 'booking',
+    values: {
+      name: name === (prefill.name || known.name) ? '' : name,
+      email: email === (prefill.email || known.email) ? '' : email,
+      phone: phone === known.phone ? '' : phone,
+    },
+    restore: (v) => {
+      setName(v.name || prefill.name || known.name);
+      setEmail(v.email || prefill.email || known.email);
+      setPhone(v.phone || known.phone);
+    },
+    thisVisitOnly: true,
+  });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [invalidDeepLink, setInvalidDeepLink] = useState(false);
@@ -204,6 +224,7 @@ export default function BookingPage() {
         clientPhone: phone.trim() || null,
         answerIndex,
       });
+      kept.done();
       navigate(prefill.code ? `${prepared.redirect_path}&code=${encodeURIComponent(prefill.code)}` : prepared.redirect_path);
     } catch (e) {
       setError(friendlyError(e, t));
@@ -269,6 +290,7 @@ export default function BookingPage() {
 
   const detailsFields = (
     <div className="space-y-3">
+      <KeptTyping kept={kept} />
       <h2 className="text-base font-semibold sm:text-lg">{t('scheduling.book.your_details')}</h2>
       <label className="block space-y-1">
         <span className="text-sm font-medium text-gray-700">{t('scheduling.book.name')}</span>

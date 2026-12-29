@@ -7,10 +7,14 @@ import { Button } from '@/components/ui/button';
 import { PersonSearchCombobox } from '@/components/shared/PersonSearchCombobox';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { useLastManualMethod, useOpenItems, useStudioOfferings, type PayableItem } from '../hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
+import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
+import { receiptEmailsBody, useRecordedPaymentEmails, type RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
 import { formatPeriod, partLeftText } from './RecordPaymentModal';
 import { formatCurrency } from '@shared/format';
 import { friendlyError } from '@/lib/userError';
@@ -49,6 +53,8 @@ export function recordPaymentRequest(input: {
   paidOn: string;
   today: string;
   sendConfirmation: boolean;
+  /** "Email to client" and "Email to me", where a recorded payment gets a receipt. */
+  emails?: RecordedReceiptEmails;
 }): { fn: 'record-payment' | 'record-job-payment'; body: Record<string, unknown> } {
   const shared: Record<string, unknown> = {
     method: input.method,
@@ -57,6 +63,7 @@ export function recordPaymentRequest(input: {
     ...(input.paidOn && input.paidOn !== input.today ? { paid_on: input.paidOn } : {}),
     // Only an untick is sent: the server's default is to confirm.
     ...(input.sendConfirmation ? {} : { send_confirmation: false }),
+    ...receiptEmailsBody(input.emails),
   };
   const item = input.item;
   if (item?.kind === 'first' || item?.kind === 'monthly') {
@@ -144,14 +151,17 @@ export function RecordAnyPaymentForm({
   const offerings = useStudioOfferings();
 
   const [itemKey, setItemKey] = useState<string | null>(null);
-  const [amountText, setAmountText] = useState<string | null>(
-    prefill?.amountMinor ? amountInputFromMinor(prefill.amountMinor) : null,
-  );
+  const prefillAmount = prefill?.amountMinor ? amountInputFromMinor(prefill.amountMinor) : null;
+  const [amountText, setAmountText] = useState<string | null>(prefillAmount);
   const [methodChoice, setMethodChoice] = useState<ManualPaymentMethod | null>(prefill?.method ?? null);
   const [paidOn, setPaidOn] = useState(prefill?.paidOn && prefill.paidOn <= today ? prefill.paidOn : today);
   const [note, setNote] = useState(prefill?.note ?? '');
   const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
+  const emails = useRecordedPaymentEmails({
+    personId: person?.id,
+    typedEmail: !person && notInList && newName.trim() ? newEmail : undefined,
+  });
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
   const open = openItems.data ?? [];
@@ -167,7 +177,7 @@ export function RecordAnyPaymentForm({
   // paid stays owed (owner, 22 Dec 2026). A sale with nothing owed keeps the plain amount.
   const choiceReleased = useIsReleased()('part_payment_choice');
   const [pickedMode, setPaidMode] = useState<PaidMode | null>(null);
-  const [partText, setPartText] = useState(prefill?.amountMinor ? amountInputFromMinor(prefill.amountMinor) : '');
+  const [partTyped, setPartText] = useState<string | null>(prefillAmount);
   const fullMinor =
     choiceReleased &&
     chosenKey !== OTHER &&
@@ -176,10 +186,15 @@ export function RecordAnyPaymentForm({
     item.amountMinor > 0
       ? item.amountMinor
       : null;
+  // An amount typed before who paid (or before what they owe had loaded) stays the amount: it is
+  // never replaced by the full one.
+  const typedMinor = amountText !== null && amountText !== prefillAmount ? parseAmountInput(amountText) : null;
+  const typedOther = typedMinor !== null && typedMinor !== fullMinor;
   // A known amount below the item's (e.g. a teacher's cash note) starts on "Part of it".
   const paidMode: PaidMode =
     pickedMode ??
-    (prefill?.amountMinor && fullMinor != null && prefill.amountMinor < fullMinor ? 'part' : 'all');
+    (fullMinor != null && ((prefill?.amountMinor && prefill.amountMinor < fullMinor) || typedOther) ? 'part' : 'all');
+  const partText = partTyped ?? (typedOther ? (amountText ?? '') : '');
   const afterPart = item?.kind === 'job' ? afterPartKey({ forWhat: item.forWhat }) : null;
   const afterPartText = afterPart ? t(afterPart) : null;
   const amountMinor = fullMinor != null ? paidAmountMinor(paidMode, fullMinor, partText) : parseAmountInput(shownAmount);
@@ -213,6 +228,38 @@ export function RecordAnyPaymentForm({
             ? t('pages.jobs.payments.rest_of', { label: i.name })
             : i.name;
 
+  const kept = useKeptTyping({
+    key: `record-any-payment:${prefill?.itemKey ?? (prefill ? [prefill.person.id, prefill.offeringId, prefill.amountMinor].filter(Boolean).join(':') : 'new')}`,
+    values: {
+      person,
+      notInList,
+      newName,
+      newEmail,
+      itemKey,
+      amountText,
+      method: methodChoice,
+      paidOn,
+      note,
+      reference,
+      paidMode: pickedMode,
+      partTyped,
+    },
+    restore: (v) => {
+      setPerson(v.person);
+      setNotInList(v.notInList);
+      setNewName(v.newName);
+      setNewEmail(v.newEmail);
+      setItemKey(v.itemKey);
+      setAmountText(v.amountText);
+      setMethodChoice(v.method);
+      setPaidOn(v.paidOn);
+      setNote(v.note);
+      setReference(v.reference);
+      setPaidMode(v.paidMode);
+      setPartText(v.partTyped);
+    },
+  });
+
   const mutation = useMutation({
     mutationFn: async () => {
       if (!payer || amountMinor === null) throw new Error(t('common.error'));
@@ -226,6 +273,7 @@ export function RecordAnyPaymentForm({
         paidOn,
         today,
         sendConfirmation,
+        emails: emails.toSend,
       });
       const { data, error } = await supabase.functions.invoke(fn, { body });
       if (error) throw error;
@@ -233,6 +281,7 @@ export function RecordAnyPaymentForm({
       return (data ?? {}) as { paymentId?: string; leftMinor?: number; period?: string };
     },
     onSuccess: (result) => {
+      kept.done();
       // Part of a month: say what is still to pay; it stays under Owes (owner, 17 Dec 2026).
       const left = partLeftText(t, result, (minor) => formatCurrency(minor, currencyOf(tenant?.currency), i18n.language), i18n.language);
       setMessage({ kind: 'ok', text: left ? `${t('finance.record_payment.success')} ${left}` : t('finance.record_payment.success') });
@@ -245,7 +294,7 @@ export function RecordAnyPaymentForm({
     setItemKey(key);
     setAmountText(null); // the new item's amount, until the admin types one
     setPaidMode('all');
-    setPartText('');
+    setPartText(null);
   };
 
   return (
@@ -253,6 +302,7 @@ export function RecordAnyPaymentForm({
       <h2 id={`${id}-title`} className="text-lg font-semibold">
         {title ?? t('finance.record_payment.title')}
       </h2>
+      <KeptTyping kept={kept} />
 
       <div className="space-y-2">
         {person ? (
@@ -265,7 +315,6 @@ export function RecordAnyPaymentForm({
               onClick={() => {
                 setPerson(null);
                 setItemKey(null);
-                setAmountText(null);
               }}
             >
               {t('finance.record_payment.any.change_client')}
@@ -313,7 +362,6 @@ export function RecordAnyPaymentForm({
               onSelect={(p) => {
                 setPerson({ id: p.id, name: p.name });
                 setItemKey(null);
-                setAmountText(null);
               }}
             />
             <button
@@ -424,6 +472,7 @@ export function RecordAnyPaymentForm({
       </label>
 
       <NoDocumentConfirmationOption checked={sendConfirmation} onChange={setSendConfirmation} />
+      <RecordedPaymentEmailBoxes emails={emails} disabled={mutation.isPending} />
 
       {!payer && (
         <p id={`${id}-need-payer`} className="text-xs text-muted-foreground">

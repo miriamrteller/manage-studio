@@ -64,6 +64,7 @@ beforeEach(async () => {
   vi.setSystemTime(NOW);
   vi.stubGlobal('Deno', { env: { get: () => 'https://db.example.test' } });
   forgetPrivateCode();
+  window.localStorage.clear();
   h.offer = null;
   h.claim = 'ok';
   h.callPaid = 0;
@@ -343,6 +344,18 @@ describe('Platform → Billing', () => {
     expect(h.rpc).toHaveBeenCalledWith('add_platform_founder_place', { p_email: 'dana@example.test', p_code: expect.stringMatching(/^FOUNDER-[A-Z2-9]{6}$/), p_last_day: '2027-01-12' });
     expect(h.invoke).toHaveBeenCalledWith('run-platform-billing', { body: { action: 'invite_founders', place_ids: ['id-dana@example.test', 'id-tal@example.test'] } });
     expect(screen.getByLabelText('Email addresses, one on each line')).toHaveValue('');
+  });
+
+  it('keeps the addresses and the price that were typed until they are used', async () => {
+    const first = show(<FounderPlaces />);
+    fireEvent.change(await screen.findByLabelText('Email addresses, one on each line'), { target: { value: 'dana@example.test' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    fireEvent.change(screen.getByLabelText('Number of places'), { target: { value: '7' } });
+    first.unmount();
+    show(<FounderPlaces />);
+    await waitFor(() => expect(screen.getByLabelText('Email addresses, one on each line')).toHaveValue('dana@example.test'));
+    expect(screen.getByLabelText('Number of places')).toHaveValue(7);
+    expect(screen.getAllByRole('button', { name: 'Start again' })).toHaveLength(2);
   });
 
   it('copies the link instead, and keeps the addresses when a place is refused', async () => {

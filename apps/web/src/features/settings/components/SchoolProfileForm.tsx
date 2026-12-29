@@ -5,6 +5,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import queryClient from '@/lib/query-client';
 import { Link } from 'react-router-dom';
 import { useAuthSession } from '@/hooks/useAuth';
@@ -87,10 +89,11 @@ export function SchoolProfileForm() {
   const legalField = LEGAL_FIELDS.find((f) => f.key === 'email');
   const lang = useLegalLang();
 
+  // On the saved name, not the tenant object: saving something else never puts a typed name back.
+  const savedName = tenant?.name;
   useEffect(() => {
-    if (!tenant) return;
-    setName(tenant.name);
-  }, [tenant]);
+    if (savedName !== undefined) setName(savedName);
+  }, [savedName]);
   useEffect(() => {
     // A studio with no business email yet starts from the login email (prefilled, ticked).
     setEmail(savedEmail);
@@ -99,6 +102,26 @@ export function SchoolProfileForm() {
   useEffect(() => {
     setLegalTouched(false);
   }, [storedLegalEmail, savedEmail]);
+  /** The saved details are in the boxes (the effects above). */
+  const [filled, setFilled] = useState(false);
+  const isLoaded = savedName !== undefined && studioQuery.isSuccess;
+  useEffect(() => {
+    if (isLoaded) setFilled(true);
+  }, [isLoaded]);
+
+  const kept = useKeptTyping({
+    key: 'studio-profile',
+    // null: the legal pages' email follows the business email.
+    values: { name, email, sameAsLogin, legalEmail: legalTouched ? legalEmail : null },
+    restore: (v) => {
+      setName(v.name);
+      setEmail(v.email);
+      setSameAsLogin(v.sameAsLogin);
+      setLegalTouched(v.legalEmail !== null);
+      setLegalEmail(v.legalEmail ?? '');
+    },
+    ready: filled,
+  });
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -129,6 +152,7 @@ export function SchoolProfileForm() {
       return changed ? { from, to: nextEmail, keys } : null;
     },
     onSuccess: async (change) => {
+      kept.done();
       setMessage(t('settings.hub.profile_saved'));
       setLegalOffer(change && change.keys.length > 0 ? change : null);
       await Promise.all([
@@ -184,6 +208,7 @@ export function SchoolProfileForm() {
 
   return (
     <section className="space-y-4 max-w-lg">
+      <KeptTyping kept={kept} />
       <h2 className="text-lg font-semibold text-foreground">{t('settings.hub.profile_title')}</h2>
       <p className="text-sm text-muted-foreground">{t('settings.hub.profile_description')}</p>
 

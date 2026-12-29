@@ -1,6 +1,8 @@
 import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useTranslation } from 'react-i18next';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import type { Kept } from '@/hooks/useKeptTyping';
 import { isExistingEmailError } from '../../intakeService';
 import { SelectedClassAgeAlert } from '../../lib/selectedClassAgeValidation';
 import type { EnrolmentMode } from '../../hooks/useEnrolmentContext';
@@ -14,6 +16,7 @@ import type { MessageReading } from '@shared/messageReading';
 
 /** New child plus their guardian (or a new child in a family the admin already found). */
 export function NewFamilyForm({
+  kept,
   mode,
   fields,
   formState,
@@ -31,6 +34,8 @@ export function NewFamilyForm({
   onSignInRequest,
   onEmailPayLink,
 }: {
+  /** What was typed on this step before, kept by the step itself. */
+  kept: Kept;
   mode: EnrolmentMode;
   fields: SelectStudentFields;
   formState: SelectStudentFormState;
@@ -134,6 +139,7 @@ export function NewFamilyForm({
         }
       }}
     >
+      <KeptTyping kept={kept} />
       <p className="text-sm text-gray-600">
         {mode === 'guest'
           ? t('pages.enrolment.guest_new_family_desc')
@@ -259,7 +265,8 @@ export function NewFamilyForm({
       <div className="flex gap-2">
         {mode !== 'guest' && (
           <Button type="button" variant="outline" className="flex-1" onClick={() => {
-            clearLinkedFamily();
+            // What was typed stays for when they come back; only an existing family is let go of.
+            if (resolvedLinkedFamily) clearLinkedFamily();
             onBack();
           }}>
             {t('common.back')}

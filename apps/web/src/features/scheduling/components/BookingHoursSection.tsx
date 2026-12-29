@@ -1,11 +1,13 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { FEATURES } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
+import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import queryClient from '@/lib/query-client';
+import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -44,6 +46,11 @@ export function BookingHoursSection() {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; msg: string } | null>(null);
 
+  /** The saved values are in the boxes. */
+  const [loaded, setLoaded] = useState(false);
+  /** Something here was changed and not saved yet. */
+  const edited = useRef(false);
+
   const penaltiesEnabled = hasFeature(FEATURES.scheduling.penalties);
   // A limited run of dates, and money back on a cancel in time (owner, 29 Dec 2026).
   const bookingMore = useIsReleased()('booking_more');
@@ -65,7 +72,9 @@ export function BookingHoursSection() {
   });
 
   useEffect(() => {
-    if (settingsQuery.data) {
+    // Saved values read again never replace what is being changed.
+    if (settingsQuery.data && !edited.current) {
+      setLoaded(true);
       setSettings(settingsQuery.data.s ?? DEFAULT_BOOKING_SETTINGS);
       const saved = settingsQuery.data.h ?? [];
       const noneSaved = !saved.some((h) => h.is_active);
@@ -74,19 +83,34 @@ export function BookingHoursSection() {
     }
   }, [settingsQuery.data]);
 
+  const kept = useKeptTyping({
+    key: canManage ? 'booking-hours' : null,
+    values: { ...settings, hours },
+    restore: ({ hours: typedHours, ...typedSettings }) => {
+      edited.current = true;
+      setSettings(typedSettings);
+      setHours(typedHours);
+    },
+    ready: loaded,
+  });
+
   function update<K extends keyof BookingSettings>(key: K, value: BookingSettings[K]) {
+    edited.current = true;
     setSettings((prev) => ({ ...prev, [key]: value }));
   }
 
   function addHours() {
+    edited.current = true;
     setHours((prev) => [...prev, { day_of_week: 0, start_time: '09:00', end_time: '17:00', is_active: true }]);
   }
 
   function updateHour(index: number, patch: Partial<BookingHours>) {
+    edited.current = true;
     setHours((prev) => prev.map((h, i) => (i === index ? { ...h, ...patch } : h)));
   }
 
   function removeHour(index: number) {
+    edited.current = true;
     setHours((prev) => prev.filter((_, i) => i !== index));
   }
 
@@ -98,15 +122,19 @@ export function BookingHoursSection() {
     }
     setSaving(true);
     setStatus(null);
+    edited.current = false;
     try {
       await BookingSettingsService.saveSettings(tenant as never, settings);
       await BookingSettingsService.saveHours(tenant as never, hours);
+      // Changed again while it was saving: that is still to save.
+      if (!edited.current) kept.done();
       setHoursAreDefault(false);
       // Prefix match also refreshes the services page and the nav drawer's
       // booking-enabled state, which cache under ['bookingSettings', id].
       await queryClient.invalidateQueries({ queryKey: queryKeys.bookingSettings(tenant.id) });
       setStatus({ kind: 'ok', msg: t('scheduling.booking.saved') });
     } catch (e) {
+      edited.current = true;
       setStatus({ kind: 'error', msg: friendlyError(e, t) });
     } finally {
       setSaving(false);
@@ -119,6 +147,7 @@ export function BookingHoursSection() {
 
   return (
     <>
+      <KeptTyping kept={kept} />
       <section className="card border border-gray-200 space-y-4 p-4">
         {!settings.is_booking_enabled && (
           <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">

@@ -9,5 +9,6 @@ export default function PersonPage() {
   const { personId } = useParams<{ personId: string }>();
   const navigate = useNavigate();
   if (!personId) return null;
-  return <StudentSlideOver personId={personId} variant="page" onClose={() => navigate('/admin/people')} />;
+  // Its own copy per client: what is being typed for one is never saved on another.
+  return <StudentSlideOver key={personId} personId={personId} variant="page" onClose={() => navigate('/admin/people')} />;
 }

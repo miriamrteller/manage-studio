@@ -43,7 +43,7 @@ vi.mock('@/components/PrivacyNotice', () => ({ PrivacyNotice: () => null }));
 vi.mock('@/hooks/useSignedInPrefill', async () => {
   const { useEffect } = await import('react');
   return {
-    useSignedInPrefill: () => ({}),
+    useSignedInPrefill: () => ({ name: '', email: '', phone: '' }),
     useFillWhenEmpty: (value: string | undefined, set: (f: (now: string) => string) => void) =>
       useEffect(() => void (value && set((now) => now || value)), [value, set]),
   };
@@ -102,6 +102,8 @@ beforeEach(async () => {
   h.prepareCheckout.mockReset().mockResolvedValue({ redirect_path: '/enrol/pay?token=t' });
   for (const f of [h.saveSettings, h.insert, h.invoke, h.close, h.refund]) f.mockReset();
   window.location.hash = '';
+  window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -140,6 +142,18 @@ describe('booking page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(h.createHold).toHaveBeenCalledWith(expect.objectContaining({ clientName: 'Dana', clientEmail: 'dana@example.test' })));
     expect(await screen.findByText('pay page')).toBeInTheDocument();
+  });
+
+  it("keeps what was typed for this tab, and never puts it over another link's email", async () => {
+    const first = book();
+    fireEvent.change(await screen.findByLabelText('Email'), { target: { value: 'typed@example.test' } });
+    first.unmount();
+    const again = book();
+    await waitFor(() => expect(screen.getByLabelText('Email')).toHaveValue('typed@example.test'));
+    again.unmount();
+    window.location.hash = '#email=dana%40example.test&code=FREE-AB12CD';
+    book();
+    await waitFor(() => expect(screen.getByLabelText('Email')).toHaveValue('dana@example.test'));
   });
 
   it('on a phone the details come after a time is picked', async () => {

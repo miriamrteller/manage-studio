@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { bookingFunctions } from './booking';
 import { AdminDashboardOverviewSchema, FinanceSummarySchema } from '@shared/schemas';
 import { FakeSupabaseClient } from './fakeSupabase';
 import { baseRpcs } from './rpcs';
@@ -6,7 +7,7 @@ import { ADMIN_EMAIL, ADMIN_USER_ID, buildSeed, TENANT_ID, TENANT_SUBDOMAIN } fr
 
 function adminClient() {
   const tables = buildSeed();
-  const c = new FakeSupabaseClient({ tables, rpcs: baseRpcs, functions: {} });
+  const c = new FakeSupabaseClient({ tables, rpcs: baseRpcs, functions: bookingFunctions });
   c.setUser({ id: ADMIN_USER_ID, email: ADMIN_EMAIL });
   return { c, tables };
 }

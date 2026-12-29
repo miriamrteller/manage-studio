@@ -13,7 +13,8 @@ import { receiptFileLinks } from "../_shared/payments/receipt-copy.ts";
  * project is at its Edge Function limit (scripts/ci/edge-function-limit.mjs).
  *
  *   { action: "create", payment_id, email?, then }  Send receipt (then "email") or the quiet "make it now, send it later" link (then "later")
- *   { action: "send", payment_id, email? }     Send receipt by email (again if needed)
+ *   { action: "send", payment_id, email?, to_client?, to_studio? }
+ *                                             Send receipt by email (again if needed): "Email to client", "Email to me"
  *   { action: "whatsapp", payment_id }         the key for the WhatsApp link
  *   { action: "resolve_unsure", payment_id, found }
  *   { action: "open", token }                  public: where the WhatsApp link's receipt is
