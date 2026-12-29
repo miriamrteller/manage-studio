@@ -174,6 +174,9 @@ export const RELEASES = [
     // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
     // as it worked before, and stay as the studio leaves them.
     { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+    // Leads who agreed to news (owner yes, 29 Dec 2026): the Leads list says who did, and an
+    // advertisement can go to them. For every studio at once: nothing they already send changes.
+    { id: 'lead_news', liveOn: '2026-12-30', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

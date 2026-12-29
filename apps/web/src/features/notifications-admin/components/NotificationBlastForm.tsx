@@ -247,7 +247,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
 
     const seq = ++previewSeq.current;
     try {
-      const rows = await previewRecipients(parsed.data);
+      const rows = await previewRecipients({ ...parsed.data, purpose: values.purpose });
       if (seq !== previewSeq.current || !mounted.current) return;
       setPreviewRows(rows);
       // Someone unticked stays unticked when the list loads again (another purpose, more people).
@@ -466,8 +466,6 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
             </p>
           )}
 
-          {/* Leads asked to hear from the studio: a service email. An advertisement needs a recorded opt-in. */}
-          {scope !== 'leads' && (
           <fieldset className="space-y-2 rounded-md border p-3">
             <legend className="text-sm font-medium px-1">{t('legal.blast.purpose_legend')}</legend>
             <label className="flex items-start gap-2 text-sm">
@@ -485,7 +483,6 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
               </span>
             </label>
           </fieldset>
-          )}
 
           <FormInput
             htmlFor="blast-subject"

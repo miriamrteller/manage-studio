@@ -23,6 +23,8 @@ import type { Language } from "../email-dist/i18n/languages.js";
 
 export interface LeadFields {
   name: string;
+  /** The name is only taken from the email address: a lead that has a name keeps it. */
+  nameIsGuess?: boolean;
   email: string | null;
   phone: string | null;
   interest: string | null;
@@ -133,7 +135,7 @@ export function repeatEnquiryUpdate(
   opts: Pick<LeadWriteOptions, "receivedAt" | "form" | "language">,
 ): Record<string, unknown> {
   const update: Record<string, unknown> = { last_contacted_at: opts.receivedAt };
-  if (filled(fields.name)) update.name = fields.name.trim();
+  if (filled(fields.name) && !fields.nameIsGuess) update.name = fields.name.trim();
   if (filled(fields.phone)) update.phone = fields.phone;
   if (filled(fields.interest)) update.interest = fields.interest;
   if (filled(fields.lastCommunicationNote)) update.last_communication_note = fields.lastCommunicationNote;

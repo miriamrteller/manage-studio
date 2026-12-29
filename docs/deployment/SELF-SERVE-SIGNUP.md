@@ -5,6 +5,8 @@
 ## How it works
 
 1. **Start.** On app.opalswift.com/create-studio the owner enters their name and email. We email a confirmation link. The email comes from the existing auth email hook and is OpalSwift-branded. The account exists from now on, but it has **no studio and no profile**, so it can't see or change anything.
+   - Someone who came from the email box on opalswift.com finds their email filled in ([MARKETING-SITE.md](MARKETING-SITE.md#the-email-box)). Anyone else sees the same optional tick for news here.
+   - Sending the link makes them a lead in HQ's Leads, or moves on the lead they already are (`send-auth-email/signup-lead.ts`).
 2. **Confirm.** The link brings them back to /create-studio, signed in. They go through the setup wizard (the same one used at /platform/onboard), in self-serve mode:
    - Studio: name, language, country
    - Type

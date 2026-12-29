@@ -30,6 +30,8 @@ import {
   turnstileSiteKey,
   type SelfServeStudioResult,
 } from '@/features/self-serve/selfServeSignup';
+import { forgetWebsiteStart, takeWebsiteStart, type WebsiteStart } from '@/features/self-serve/websiteStart';
+import { NEWS_CONSENT_WORDING } from '@shared/signupLead';
 import { languageOf, type Language } from '@shared/i18n/languages';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -59,6 +61,8 @@ function SelfServeSignup() {
   const navigate = useNavigate();
   // Remember a marketing link's field before the auth callback clears the address.
   useState(() => rememberSignupField(window.location.search));
+  // The email they left on opalswift.com, taken out of the address before anything keeps it.
+  const [websiteStart] = useState(takeWebsiteStart);
   const callbackUrl = useRef(captureAuthCallbackUrl());
   const [linkState, setLinkState] = useState<'none' | 'checking' | 'failed'>(
     hasAuthLinkParams(callbackUrl.current) ? 'checking' : 'none',
@@ -86,7 +90,7 @@ function SelfServeSignup() {
     return <p role="status">{linkState === 'checking' ? t('self_serve.signing_in') : t('common.loading')}</p>;
   }
 
-  if (!session) return <StartForm linkFailed={linkState === 'failed'} />;
+  if (!session) return <StartForm linkFailed={linkState === 'failed'} fromWebsite={websiteStart} />;
 
   // Any profile means the account already has a studio (or is the platform owner).
   if (user) {
@@ -115,13 +119,17 @@ function SelfServeSignup() {
   );
 }
 
-function StartForm({ linkFailed }: { linkFailed: boolean }) {
+function StartForm({ linkFailed, fromWebsite }: { linkFailed: boolean; fromWebsite: WebsiteStart | null }) {
   const { t, i18n } = useTranslation();
   const language: Language = languageOf(i18n.language);
   const siteKey = turnstileSiteKey();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(fromWebsite?.email ?? '');
+  // The tick is asked once: with the email on opalswift.com, or here for any other email.
+  const [newsTicked, setNewsTicked] = useState(false);
+  const sameAsWebsite = fromWebsite !== null && email.trim().toLowerCase() === fromWebsite.email.toLowerCase();
+  const news: Language | null = sameAsWebsite ? fromWebsite.news : newsTicked ? language : null;
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   // The check can't load on this network (filters): our server sends the same email.
   const [checkUnavailable, setCheckUnavailable] = useState(false);
@@ -133,8 +141,9 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
 
   const kept = useKeptTyping({
     key: 'create-studio-start',
-    values: { firstName, lastName, email },
+    values: { firstName, lastName, email, newsTicked },
     restore: (v) => {
+      setNewsTicked(v.newsTicked === true);
       setFirstName(v.firstName);
       setLastName(v.lastName);
       setEmail(v.email);
@@ -163,8 +172,9 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
     setSending(true);
     setError(null);
     try {
-      await sendSelfServeConfirmation({ email, firstName, lastName, language, captchaToken, checkUnavailable });
+      await sendSelfServeConfirmation({ email, firstName, lastName, language, captchaToken, checkUnavailable, news });
       kept.done();
+      forgetWebsiteStart();
       setSentTo(email.trim().toLowerCase());
       setResent(false);
       // A security-check token works once; a Resend needs a fresh one.
@@ -181,7 +191,7 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
     setSending(true);
     setError(null);
     try {
-      await sendSelfServeConfirmation({ email: sentTo, firstName, lastName, language, captchaToken, checkUnavailable });
+      await sendSelfServeConfirmation({ email: sentTo, firstName, lastName, language, captchaToken, checkUnavailable, news });
       setResent(true);
       setCaptchaToken(null);
     } catch (err) {
@@ -237,7 +247,15 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
       </div>
       <div className="space-y-2">
         <label className="block text-sm font-medium" htmlFor="sss-email">{t('self_serve.email')}</label>
-        <input id="sss-email" type="email" dir="ltr" className="form-input w-full" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input id="sss-email" type="email" dir="ltr" className="form-input w-full" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby={sameAsWebsite ? 'sss-from-website' : undefined} />
+        {sameAsWebsite ? (
+          <p id="sss-from-website" className="text-sm text-gray-700">{t('self_serve.email_from_website')}</p>
+        ) : (
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={newsTicked} onChange={(e) => setNewsTicked(e.target.checked)} />
+            <span>{NEWS_CONSENT_WORDING[language]}</span>
+          </label>
+        )}
       </div>
       {siteKey && <TurnstileWidget siteKey={siteKey} language={language} onToken={setCaptchaToken} onUnavailable={() => setCheckUnavailable(true)} />}
       {checkUnavailable && !captchaToken && <CheckUnavailableNotice />}

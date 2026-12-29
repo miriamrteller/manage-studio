@@ -27,15 +27,42 @@ The files in `public/` were copied unchanged from the live site on
 or `_redirects` (unknown paths fall back to the home page). Fonts load from
 Google Fonts.
 
-## "Join the beta" buttons
+## "Try it free" buttons
 
-Every "Join the beta" / "הצטרפו לבטא" button goes to `https://app.opalswift.com/signup`
+Every "Try it free" / "נסו בחינם" button goes to `https://app.opalswift.com/signup`
 (industry pages add `?from=<page>`, for example `?from=photographer`).
 - Self-serve signup **on** (see [SELF-SERVE-SIGNUP.md](SELF-SERVE-SIGNUP.md)): the app opens
   `/create-studio?from=<page>` and the setup wizard starts with that studio type chosen.
 - Self-serve signup **off**: the app sends the visitor to OpalSwift HQ's enquiry form, which files a lead.
 
 The contact form below stays on the home page for questions.
+
+## The email box
+
+On the first screen of the home page and of the 18 business pages, `public/start-box.js` puts an
+email box in place of the main button (`.hero-cta`). Without JavaScript the plain button stays.
+
+1. An empty box opens sign-up, as the button did. A mistyped email is pointed out on the page.
+2. An email goes to **`/api/start`** (`functions/api/start.js`), which files it in OpalSwift HQ's
+   Leads through `crm-lead-ingest` (`signup`), with the page, the language and the optional tick
+   for news. Settings: the same `HQ_LEAD_INGEST_URL` and `CRM_INGEST_SECRET` as the contact form.
+3. Sign-up opens with the email filled in, after 2.5 seconds at the latest even if saving fails.
+   The email travels after the `#`, so it is never in a server log.
+
+One person is one lead (`supabase/functions/_shared/platform-hq-leads.ts`): "left an email", then
+"asked for the sign-up link", then "studio open until …", then won. HQ gets one "New lead" email.
+
+- **The tick** is optional and starts empty. Its words are
+  `signup_lead.news_consent` in `packages/shared/src/i18n/copy-en.json` and `copy-he.json`; change
+  `NEWS_CONSENT_VERSION` (`signupLead.ts`) whenever they change. Each yes is a
+  row in `consent_records`. Only people who ticked get news, and the one reminder the day after
+  (`_shared/signup-reminder.ts`, sent by the daily `run-platform-billing` job, never on Shabbat or
+  a holiday).
+- **Spam:** another site, the hidden field, or no believable time on the page: answered as saved,
+  and dropped. `crm-lead-ingest` runs the shared spam check, skips the team's own addresses, and
+  stops at 300 new sign-up leads an hour. There is no picture puzzle.
+- **A new business page** needs `<script src="/start-box.js" defer></script>` and its place in
+  `SIGNUP_PAGES` (`signupLead.ts`) with a name in both `signup_lead.page` lists. `test/start.test.mjs` fails until both are there.
 
 ## The contact form
 

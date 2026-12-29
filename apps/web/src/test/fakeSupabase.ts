@@ -68,6 +68,12 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
     this.filters.push((r) => String(r[col] ?? '').toLowerCase() === want);
     return this;
   }
+  /** A trailing % only ("starts with"). */
+  like(col: string, v: string) {
+    const start = v.replace(/%$/, '');
+    this.filters.push((r) => String(r[col] ?? '').startsWith(start));
+    return this;
+  }
   neq(col: string, v: unknown) {
     this.filters.push((r) => r[col] !== v);
     return this;

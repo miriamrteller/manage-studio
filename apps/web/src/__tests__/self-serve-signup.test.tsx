@@ -139,6 +139,74 @@ describe('self-serve signup: start', () => {
     window.sessionStorage.clear();
   });
 
+  // The email box on opalswift.com (29 Dec 2026): apps/marketing/public/start-box.js opens
+  // /signup#email=…&news=en, and /signup brings it here.
+  describe('coming from the email box on the website', () => {
+    const tickName = 'Email me a reminder, tips and offers from OpalSwift. I can stop at any time.';
+    const arrive = (hash: string) => {
+      setLocation('app.opalswift.com');
+      Object.assign(window.location, { hash, pathname: '/create-studio' });
+      renderPage();
+    };
+    const send = async () => {
+      fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Maya' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Email me a link' }));
+      await screen.findByRole('heading', { name: 'Check your email' });
+      return h.signInWithOtp.mock.calls[0][0].options.emailRedirectTo as string;
+    };
+    afterEach(() => window.sessionStorage.clear());
+
+    it('fills the email in, says so, leaves the address bar clean, and passes the tick on', async () => {
+      const replaceState = vi.spyOn(window.history, 'replaceState');
+      arrive('#email=maya%2Bx%40example.com&news=he');
+      expect(screen.getByLabelText('Email')).toHaveValue('maya+x@example.com');
+      expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Filled in from the website. You can change it.');
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+      expect(replaceState).toHaveBeenCalledWith(null, '', '/create-studio');
+      expect(await send()).toBe('https://app.opalswift.com/create-studio?news=he');
+      expect(window.sessionStorage.getItem('website-start')).toBeNull();
+      replaceState.mockRestore();
+    });
+
+    it('is still filled in after a reload', () => {
+      window.sessionStorage.setItem('website-start', JSON.stringify({ email: 'maya@example.com', news: null }));
+      renderPage();
+      expect(screen.getByLabelText('Email')).toHaveValue('maya@example.com');
+    });
+
+    it('without the tick there, nothing is passed on', async () => {
+      arrive('#email=maya%40example.com');
+      expect(await send()).toBe('https://app.opalswift.com/create-studio');
+    });
+
+    it('for another email the tick is asked again, and starts empty', async () => {
+      arrive('#email=maya%40example.com&news=en');
+      fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'other@example.com' } });
+      expect(screen.queryByText('Filled in from the website. You can change it.')).not.toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: tickName })).not.toBeChecked();
+      expect(await send()).toBe('https://app.opalswift.com/create-studio');
+    });
+
+    it('a broken or hostile address after the # is ignored', () => {
+      arrive('#email=%3Cscript%3E&news=en');
+      expect(screen.getByLabelText('Email')).toHaveValue('');
+      expect(screen.getByRole('checkbox', { name: tickName })).not.toBeChecked();
+    });
+
+    it('coming any other way: the optional tick is on this page', async () => {
+      renderPage();
+      fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'maya@example.com' } });
+      fireEvent.click(screen.getByRole('checkbox', { name: tickName }));
+      expect(await send()).toBe('https://app.opalswift.com/create-studio?news=en');
+    });
+
+    it('in Hebrew: the same tick in Hebrew words', async () => {
+      await i18n.changeLanguage('he');
+      renderPage();
+      expect(screen.getByRole('checkbox', { name: 'שלחו לי במייל תזכורת, טיפים והצעות מ־OpalSwift. אפשר להפסיק בכל עת.' })).not.toBeChecked();
+    });
+  });
+
   it('is only on the platform host, never on a studio host', () => {
     setLocation('creativeballet.opalswift.com');
     renderPage();

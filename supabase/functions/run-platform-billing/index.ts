@@ -11,6 +11,7 @@ import { retrySetupRefunds, runSetupOffers } from "../_shared/payments/takbull/p
 import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
 import { renewalReminderEmail, runRenewalReminders, type RenewalDue } from "../_shared/payments/takbull/platform-renewal-reminder.ts";
 import { runTrialEmails, trialEmail, type TrialEmailStage } from "../_shared/platform-trial-emails.ts";
+import { runSignupReminders } from "../_shared/signup-reminder.ts";
 import { studioFirstPlanPrice } from "../_shared/payments/takbull/platform-billing.ts";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
@@ -24,7 +25,8 @@ import { studioDate } from "../_shared/email-dist/studioTime.js";
  *   Platform → Billing, for that studio only, without waiting for its date.
  * Either way nothing is charged unless the owner switched charging on, and a month already
  * paid is never charged again. The daily run also sends the trial-end emails
- * (_shared/platform-trial-emails.ts), the yearly renewal reminders
+ * (_shared/platform-trial-emails.ts), the one reminder to people who left an email on the website
+ * (_shared/signup-reminder.ts), the yearly renewal reminders
  * (platform-renewal-reminder.ts) and runs the set-up offer (platform-setup-offer.ts).
  */
 Deno.serve(withMonitoring("run-platform-billing", async (req) => {
@@ -95,6 +97,19 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
       if (trial.sent) console.log(`run-platform-billing: ${trial.sent} trial email(s) sent`);
     } catch (err) {
       console.error("run-platform-billing: trial emails failed", err);
+    }
+  }
+
+  // People who left an email on opalswift.com, ticked news, and haven't opened a studio: one
+  // reminder, the day after.
+  if (!tenantId) {
+    try {
+      const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
+      if (!from) throw new Error("NOTIFICATION_FROM_EMAIL is not set");
+      const reminders = await runSignupReminders(service, { from });
+      if (reminders.sent || reminders.failed) console.log("run-platform-billing: sign-up reminders", reminders);
+    } catch (err) {
+      console.error("run-platform-billing: sign-up reminders failed", err);
     }
   }
 

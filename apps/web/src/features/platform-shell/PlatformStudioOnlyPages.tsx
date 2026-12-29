@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { OpalSwiftShell } from '@/components/OpalSwiftShell';
+import { takeWebsiteStart } from '@/features/self-serve/websiteStart';
 import { goToPlatformSignup, platformSignupUrl } from '@/lib/platformSignup';
 
 /** /signup on app.opalswift.com: there is no studio to join, so it sends people to OpalSwift's signup. */
@@ -9,6 +10,8 @@ export function PlatformSignupRedirect() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   useEffect(() => {
+    // The email typed on opalswift.com, before moving on drops it from the address.
+    takeWebsiteStart();
     goToPlatformSignup(navigate, true);
   }, [navigate]);
   return (

@@ -943,6 +943,9 @@
         "stage_trial_done": "Trial done",
         "stage_won": "Won (enrolled)",
         "stage_won_general": "Won (became a client)",
+        "stage_trial_booked_general": "On free trial",
+        "news_yes": "✓ Agreed to news and offers",
+        "news_no": "Didn't agree to news",
         "stage_lost": "Lost",
         "converted": "Converted",
         "last_contacted": "Last contacted",
@@ -3068,6 +3071,7 @@
     "start_button": "Start your 14-day free trial",
     "start_title": "Create your studio",
     "email": "Email",
+    "email_from_website": "Filled in from the website. You can change it.",
     "first_name": "First name",
     "last_name": "Last name",
     "send_link": "Email me a link",
@@ -7244,6 +7248,10 @@
       "purpose_legend": "What kind of message is this?",
       "purpose_service": "About their classes (schedule, payments, news)",
       "purpose_service_general": "About what they booked (times, payments, news)",
+      "purpose_service_leads": "About what they asked you",
+      "nobody_agreed": "None of them agreed to get news and offers.",
+      "leads_left_out_news_one": "{{count}} ticked lead is left out (they didn't agree to news and offers).",
+      "leads_left_out_news_other": "{{count}} ticked leads are left out (they didn't agree to news and offers).",
       "purpose_marketing": "An advertisement (only to people who agreed to get offers)",
       "send_one": "Send to {{count}} person",
       "send_other": "Send to {{count}} people"
@@ -7489,6 +7497,10 @@
       "fixes": "Fixes always arrive straight away, whichever you choose."
     },
     "items": {
+      "lead_news": {
+        "title": "News and offers to leads who agreed",
+        "body": "The Leads list now says who agreed to get news. Send them an offer from Leads or Notifications: it goes only to those who agreed, with a link to stop."
+      },
       "early_features": {
         "title": "Choose when new features arrive",
         "body": "New features now arrive on the 1st of each month. To get them the day they're ready, go to Settings › Features."
