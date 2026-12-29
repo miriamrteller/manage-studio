@@ -48,6 +48,7 @@ export interface StudentPayment {
   refund_amount_minor: number | null;
   currency: string;
   provider: string;
+  payment_method?: string | null;
   paid_at: string | null;
   description: string | null;
 }
@@ -288,6 +289,8 @@ export function useStudentDetail(personId: string | null) {
     offerings: classesQuery.data ?? [],
     payments: paymentsQuery.data ?? [],
     importedIncome: importedIncomeQuery.data ?? [],
+    paymentsLoading: paymentsQuery.isLoading || importedIncomeQuery.isLoading,
+    paymentsFailed: paymentsQuery.isError || importedIncomeQuery.isError,
     isLoading,
     error: personQuery.error,
   };
