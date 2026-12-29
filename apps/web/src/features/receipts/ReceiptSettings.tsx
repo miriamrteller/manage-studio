@@ -6,10 +6,11 @@ import { RECEIPT_COMMENT_PARTS, receiptComment, type ReceiptCommentPart } from '
 import { languageOf } from '@shared/i18n/languages';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { useSavedUndo } from '@/components/ui/saved-undo';
+import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { EmailMeEveryReceipt } from './EmailMeEveryReceipt';
-import { loadClientsWithOwnChoice, useReceiptSettings, useSaveReceiptSettings, type ReceiptSettings as Settings } from './receiptSettings';
+import { loadClientsWithOwnChoice, sendReceiptTestEmail, useReceiptSettings, useSaveReceiptSettings, type ReceiptSettings as Settings } from './receiptSettings';
 
 /**
  * Finance › Receipt settings (owner, 29 Dec 2026: "a receipt settings tab in finance, controls when
@@ -93,11 +94,12 @@ export function ReceiptSettings() {
                 {t('finance.receipt_settings.email_client')}
               </label>
               <p id={`${whenId}-client`} className="ms-6 text-gray-600">
-                {t('finance.receipt_settings.email_client_hint')}
+                {t('finance.receipt_settings.email_client_hint')} {t('finance.receipt_settings.make_never_sends')}
               </p>
             </div>
             <OwnChoices />
             <EmailMeEveryReceipt />
+            <TestEmail />
           </fieldset>
 
           <CommentParts parts={parts} busy={change.isPending} onChange={(next) => set({ commentParts: next })} />
@@ -115,6 +117,42 @@ export function ReceiptSettings() {
             </Link>
           </p>
         </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * "Test email with an old receipt" (owner, 29 Dec 2026: "it should clearly say what it is doing").
+ * The same button as the automatic emails' "Send a test to me". Only to you; nothing is made or sent
+ * to a client, and the old receipt stays as it is.
+ */
+function TestEmail() {
+  const { t } = useTranslation();
+  const hintId = useId();
+  const [status, setStatus] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const test = useMutation({
+    mutationFn: sendReceiptTestEmail,
+    onMutate: () => setStatus(null),
+    onSuccess: (result) =>
+      setStatus(
+        result.ok
+          ? { tone: 'ok', text: t(result.oldReceipt ? 'finance.receipt_settings.test_sent_old' : 'finance.receipt_settings.test_sent_sample', { email: result.to, number: result.oldReceipt ?? '' }) }
+          : { tone: 'error', text: t(result.reason === 'daily_limit' ? 'auto_emails.test_limit' : 'auto_emails.test_failed') },
+      ),
+  });
+  return (
+    <div className="space-y-1 border-t pt-3 text-sm" data-testid="receipt-test-email">
+      <Button type="button" variant="secondary" aria-describedby={hintId} onClick={() => test.mutate()} isLoading={test.isPending}>
+        {t('finance.receipt_settings.test_button')}
+      </Button>
+      <p id={hintId} className="text-gray-600">
+        {t('finance.receipt_settings.test_hint')}
+      </p>
+      {status && (
+        <p role={status.tone === 'error' ? 'alert' : 'status'} className={status.tone === 'error' ? 'text-destructive' : ''}>
+          {status.text}
+        </p>
       )}
     </div>
   );
