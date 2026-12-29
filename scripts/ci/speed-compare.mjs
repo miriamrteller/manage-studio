@@ -102,10 +102,12 @@ async function serve(name, folder, index, tls) {
   return { name, address: (host) => `https://${host}.localhost:${port + 2}`, stop: () => { front.close(); try { process.kill(-child.pid, 'SIGTERM'); } catch { /* gone */ } } };
 }
 
+/** What a page shows while something in it is still loading. */
+const LOADING = '[aria-busy="true"], [role="status"] .animate-spin, main .animate-spin, main .animate-pulse, main [class*="skeleton" i]';
+
 /** Runs in the page: notes when the page's own content is on screen, with nothing still loading. */
-function watchForContent() {
+function watchForContent(loading) {
   const seen = (el) => el.getClientRects().length > 0;
-  const loading = '[aria-busy="true"], [role="status"] .animate-spin, main .animate-spin, main .animate-pulse, main [class*="skeleton" i]';
   const look = () => {
     const main = document.querySelector('main, [role="main"]');
     const content = main && [...main.querySelectorAll('h1, h2, input[type="email"]')].some(seen);
@@ -124,7 +126,7 @@ async function open(context, profile) {
   await cdp.send('Network.enable');
   await cdp.send('Network.emulateNetworkConditions', { offline: false, ...profile.net });
   if (profile.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: profile.cpu });
-  await page.addInitScript(watchForContent);
+  await page.addInitScript(watchForContent, LOADING);
   return page;
 }
 
@@ -132,8 +134,17 @@ async function open(context, profile) {
 async function whenReady(page, since = 0) {
   await page.waitForFunction(
     ({ from }) => window.__ready !== undefined && window.__ready >= from && performance.now() - window.__ready > 700,
-    { from: since }, { timeout: 30_000, polling: 50 },
-  );
+    { from: since }, { timeout: 20_000, polling: 50 },
+  ).catch(async (err) => {
+    const seen = await page.evaluate((loading) => ({
+      address: location.pathname,
+      headings: [...document.querySelectorAll('main h1, main h2')].map((h) => h.textContent).slice(0, 5),
+      loading: [...document.querySelectorAll(loading)].filter((el) => el.getClientRects().length).map((el) => el.outerHTML.slice(0, 160)).slice(0, 5),
+      text: document.body.innerText.slice(0, 200).replace(/\s+/g, ' '),
+    }), LOADING);
+    console.log(`Never ready: ${JSON.stringify(seen, null, 1)}`);
+    throw err;
+  });
   return page.evaluate(() => ({ ready: window.__ready, content: window.__content }));
 }
 
