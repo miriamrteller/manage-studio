@@ -17,6 +17,8 @@ export interface TrialLeadInput {
   ownerName: string;
   email: string | null;
   trialEndsAt: string;
+  /** The ?from= tag from the sign-up link, saved as the lead's campaign so HQ can see it. */
+  campaign?: string | null;
 }
 
 async function hqTenantId(service: SupabaseClient): Promise<string | null> {
@@ -35,6 +37,7 @@ export function trialLeadRow(hqId: string, input: TrialLeadInput) {
     stage: "trial_booked",
     marketing_consent: false,
     note: `Free trial: ${input.subdomain}.opalswift.com, ends ${input.trialEndsAt.slice(0, 10)}`,
+    campaign: input.campaign?.trim() || null,
   };
 }
 

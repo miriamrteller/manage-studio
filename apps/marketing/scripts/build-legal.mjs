@@ -28,7 +28,7 @@ const legal = join(repo, "docs/legal");
 const out = resolve(here, "../public");
 
 // Publication date shown as "Last updated". Change it when the text changes.
-export const PUBLISHED = { iso: "2026-11-02", en: "2 November 2026", he: "2 בנובמבר 2026" };
+export const PUBLISHED = { iso: "2026-12-29", en: "29 December 2026", he: "29 בדצמבר 2026" };
 const CONTACT = "hello@opalswift.com";
 
 export const PAGES = [

@@ -30,7 +30,7 @@ import {
   type StudioSetupForm,
 } from '../lib/studioSetupForm';
 import { useLiveSkins } from '@/features/skins/useSkins';
-import { fieldFromSearch, signupFieldSearch, skinColours, usePageSearch, wizardFieldOptions } from '@/features/skins/wizardFields';
+import { clearSignupFrom, fieldFromSearch, signupFieldSearch, signupFromTag, skinColours, usePageSearch, wizardFieldOptions } from '@/features/skins/wizardFields';
 import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvider } from '@shared/providerPairing';
 import {
   PaymentProviderChoice,
@@ -240,10 +240,12 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         ...(request as Omit<ReturnType<typeof toSetupRequest>, 'ownerEmail'>),
         termsVersion: await platformTermsVersion(),
         termsLanguage: languageOf(i18n.language),
+        signupFrom: signupFromTag(search),
         ...(captchaToken ? { captchaToken } : checkUnavailable ? { checkUnavailable: true } : {}),
       });
     },
     onSuccess: async (result) => {
+      clearSignupFrom();
       // Never blocks: if the logo can't be saved now, it can be added in Settings → Branding.
       if (logoFile) {
         try {

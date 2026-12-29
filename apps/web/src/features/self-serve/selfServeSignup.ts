@@ -6,7 +6,8 @@ import { tenantOrigin } from '@/lib/tenantUrl';
 import { chooseDevStudio, isDevPickerActive } from '@/lib/devStudioPicker';
 import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
 import { functionError, type StudioSetupRequest } from '@/features/platform/services/studioSetupService';
-import { SELF_SERVE_PATH, SELF_SERVE_SIGNUP_METADATA } from '@shared/selfServeSignup';
+import { SELF_SERVE_PATH, SELF_SERVE_SIGNUP_METADATA, SIGNUP_FROM_METADATA } from '@shared/selfServeSignup';
+import { signupFromTag } from '@/features/skins/wizardFields';
 import { signupAuthEmail } from '@/lib/studioAuthEmail';
 import { REAL_EMAIL_METADATA_KEY } from '@shared/studioLogin';
 import { SELF_SERVE_SIGNUP_OPEN } from '@shared/platformPlan';
@@ -73,6 +74,8 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
   // email's logins at other studios never get in the way (lib/studioAuthEmail.ts).
   const authEmail = await signupAuthEmail(email);
   const redirectTo = `${window.location.origin}${SELF_SERVE_PATH}${isSelfServeSignupEnabled() || !isPrivateSignupLink() ? '' : '?private=1'}`;
+  // Kept on the account so the tag survives the email link, including on another device.
+  const signupFrom = signupFromTag(typeof window === 'undefined' ? '' : window.location.search);
   if (!input.captchaToken && input.checkUnavailable) {
     const { error } = await sendAuthEmailWithoutCheck({
       kind: 'studio',
@@ -82,6 +85,7 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
       language: input.language,
       firstName: input.firstName.trim(),
       lastName: input.lastName.trim(),
+      signupFrom,
     });
     if (error) throw error;
     return;
@@ -98,6 +102,7 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
         last_name: input.lastName.trim(),
         language: input.language,
         ...(authEmail !== email ? { [REAL_EMAIL_METADATA_KEY]: email } : {}),
+        ...(signupFrom ? { [SIGNUP_FROM_METADATA]: signupFrom } : {}),
       },
       ...(input.captchaToken ? { captchaToken: input.captchaToken } : {}),
     },
@@ -110,6 +115,8 @@ export type SelfServeStudioRequest = Omit<StudioSetupRequest, 'ownerEmail'> & {
   termsLanguage: Language;
   captchaToken?: string;
   checkUnavailable?: boolean;
+  /** The ?from= tag from the sign-up link, already sanitised. */
+  signupFrom?: string | null;
 };
 
 export interface SelfServeStudioResult {

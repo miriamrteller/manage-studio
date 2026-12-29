@@ -8,6 +8,7 @@ import {
   SelfServeStudioSchema,
   selfServeRefusalFor,
   selfServeStudio,
+  signupFromOf,
   type SelfServeDeps,
 } from "../_shared/provision-studio.ts";
 
@@ -238,4 +239,52 @@ Deno.test("self-serve-signup-hq-lead: the live sign-up passes addTrialLead", asy
   const body = src.slice(start, src.indexOf("\nDeno.serve(", start));
   assert(start >= 0, "selfServeDeps not found");
   assert(/addTrialLead:\s*\(lead\)\s*=>\s*addTrialLead\(service,\s*lead\)/.test(body), "selfServeDeps must pass addTrialLead");
+  assert(/applySignupFrom/.test(body), "selfServeDeps must pass applySignupFrom");
 });
+
+Deno.test("sign-up ?from= tag is saved on the studio and on the HQ lead; a bad tag is dropped", async () => {
+  const stored: string[] = [];
+  const leads: Array<{ campaign?: string | null }> = [];
+  const tagged = SelfServeStudioSchema.parse({ ...input, signupFrom: "Status" });
+  await selfServeStudio(
+    deps({
+      trialLeadsOn: true,
+      applySignupFrom: (_id, from) => (stored.push(from), Promise.resolve()),
+      addTrialLead: (l) => (leads.push(l), Promise.resolve()),
+    }),
+    confirmed,
+    tagged,
+  );
+  assertEquals(stored, ["status"]);
+  assertEquals(leads[0].campaign, "status");
+
+  stored.length = 0;
+  leads.length = 0;
+  await selfServeStudio(
+    deps({
+      trialLeadsOn: true,
+      applySignupFrom: (_id, from) => (stored.push(from), Promise.resolve()),
+      addTrialLead: (l) => (leads.push(l), Promise.resolve()),
+    }),
+    { ...confirmed, user_metadata: { signup_from: "swap" } },
+    SelfServeStudioSchema.parse({ ...input, signupFrom: "<script>" }),
+  );
+  assertEquals(stored, ["swap"]);
+  assertEquals(leads[0].campaign, "swap");
+
+  stored.length = 0;
+  leads.length = 0;
+  await selfServeStudio(
+    deps({
+      trialLeadsOn: true,
+      applySignupFrom: (_id, from) => (stored.push(from), Promise.resolve()),
+      addTrialLead: (l) => (leads.push(l), Promise.resolve()),
+    }),
+    confirmed,
+    input,
+  );
+  assertEquals(stored, []);
+  assertEquals(leads[0].campaign ?? null, null);
+  assertEquals(signupFromOf({ signupFrom: "status" }, { signup_from: "swap" }), "status");
+});
+

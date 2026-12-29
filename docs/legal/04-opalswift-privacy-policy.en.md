@@ -3,7 +3,7 @@
 
 # OpalSwift Privacy Policy
 
-Last updated: 22 December 2026
+Last updated: 29 December 2026
 
 This policy covers personal information that **OpalSwift** (a registered business; free beta), Jerusalem, Israel ("**OpalSwift**", "we") handles **for itself**: about studio owners, admins and staff who use the platform, people who sign up or contact us, and visitors to `opalswift.com`.
 
@@ -16,6 +16,7 @@ Privacy contact: OpalSwift, hello@opalswift.com.
 | Information | Why |
 |---|---|
 | Name, email, phone, studio name, role | Creating and managing your account, signing you in, contacting you about the service |
+| The `from` tag on the sign-up link you used, if there was one | Seeing which post or page brought a studio to sign up |
 | Sign-in data (email one-time codes / magic links, session tokens) | Security and keeping you signed in |
 | Billing details (plan, payments, invoices) | Charging fees and keeping accounting records, once fees apply |
 | Support messages | Helping you |
@@ -72,6 +73,7 @@ We will post updates here and email account owners about significant changes.
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
 - [[LAWYER: confirm]] §1, the contact-form enquiries row (purpose; kept in OpalSwift's own customer list).
+- [[LAWYER: confirm]] §1, the sign-up link `from` tag (item L9).
 - [[LAWYER: confirm]] §2, Anthropic (AI) added as a provider, including client messages a studio admin pastes to fill in a form (item L7).
 - [[LAWYER: confirm]] §2, Resend added as a provider, and the Sentry screenshot sentence (matches the DPA).
 - [[LAWYER: confirm]] §2a, Google Calendar: what Google data is used, kept and deleted, and the Limited Use statement.

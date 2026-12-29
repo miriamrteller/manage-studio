@@ -49,7 +49,7 @@ describe('trial studios as HQ leads', () => {
     await addTrialLead(client as never, lead);
     expect(db.tables.leads).toHaveLength(1);
     const row = db.tables.leads[0];
-    expect(row).toMatchObject({ tenant_id: HQ, name: 'Sam Example', company: 'Lens Studio', stage: 'trial_booked', marketing_consent: false });
+    expect(row).toMatchObject({ tenant_id: HQ, name: 'Sam Example', company: 'Lens Studio', stage: 'trial_booked', marketing_consent: false, campaign: null });
     expect(row.next_follow_up_at ?? null).toBeNull();
     expect(row.offering_id ?? null).toBeNull();
     expect(db.tables.platform_hq_leads).toEqual([expect.objectContaining({ tenant_id: STUDIO, hq_tenant_id: HQ, lead_id: row.id })]);
@@ -70,6 +70,13 @@ describe('trial studios as HQ leads', () => {
     const { client, db } = seed();
     await markTrialLeadWon(client as never, STUDIO);
     expect(db.tables.leads).toEqual([]);
+  });
+
+  it('saves the sign-up link tag as the lead campaign, so HQ can see where they came from', async () => {
+    const { client, db } = seed();
+    await addTrialLead(client as never, { ...lead, campaign: 'status' });
+    expect(db.tables.leads[0]).toMatchObject({ campaign: 'status' });
+    expect(trialLeadRow(HQ, { ...lead, campaign: 'swap' }).campaign).toBe('swap');
   });
 
   it('names the studio when the owner left no name, and HQ itself is never its own lead', async () => {

@@ -14,7 +14,7 @@ import {
   clearAuthCallbackUrl,
   establishSessionFromAuthCallback,
 } from '@/lib/authCallback';
-import { rememberSignupField } from '@/features/skins/wizardFields';
+import { rememberSignupField, rememberSignupFrom } from '@/features/skins/wizardFields';
 import { OperatorOnboardingWizard } from '@/features/platform/components/OperatorOnboardingWizard';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
@@ -55,8 +55,11 @@ export default function CreateStudioPage() {
 function SelfServeSignup() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  // Remember a marketing link's field before the auth callback clears the address.
-  useState(() => rememberSignupField(window.location.search));
+  // Remember a marketing link's field and ?from= tag before the auth callback clears the address.
+  useState(() => {
+    rememberSignupField(window.location.search);
+    rememberSignupFrom(window.location.search);
+  });
   const callbackUrl = useRef(captureAuthCallbackUrl());
   const [linkState, setLinkState] = useState<'none' | 'checking' | 'failed'>(
     hasAuthLinkParams(callbackUrl.current) ? 'checking' : 'none',
