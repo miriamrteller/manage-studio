@@ -12,6 +12,7 @@ import type { SetupProgress, SetupRowId } from './setupChecklist';
 /** Rough minutes per step: shown on the next-step button. */
 export const ROW_MINUTES: Record<SetupRowId, number> = {
   branding: 2,
+  import: 5,
   levels: 3,
   season: 3,
   classes: 5,

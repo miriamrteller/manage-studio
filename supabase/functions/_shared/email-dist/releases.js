@@ -150,6 +150,10 @@ export const RELEASES = [
     // Use your own AI assistant (owner yes, 28 Dec 2026): a private, read-only Finance link for
     // ChatGPT, Claude or Grok. Nothing changes until a studio makes a link (agentLink.ts).
     { id: 'ai_assistant_link', liveOn: '2026-12-28' },
+    // One Import page (owner yes, 28 Dec 2026): Finance's second import tab goes, its saved sheets move to
+    // the page that stays, and import is in Settings and the set-up checklist. For every studio at
+    // once; the older addresses forward, so studios have nothing to do.
+    { id: 'import_one_place', liveOn: '2026-12-29', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Tidier menus (owner, 26 Dec 2026): Settings opens on All settings in four groups, Your plan has
+ * Tidier menus (owner, 26 Dec 2026): Settings opens on All settings in groups, Your plan has
  * its own tab and menu line, Notifications is called Messages, and the page title sits above the
  * tabs. Before "tidy_menus" reaches a studio, everything stays as it was; no page is taken away.
  */
@@ -57,7 +57,8 @@ describe('tidy menus, once out for the studio', () => {
     renderTabs('/admin/settings');
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy();
     expect(tabLabels()).toEqual([
-      'All settings', 'Name & contact', 'How you work', 'Look & logo', 'Language', 'Extra features', 'Your columns',
+      'All settings', 'Name & contact', 'How you work', 'Look & logo', 'Language', 'Extra features',
+      'Import sheets', 'Your columns',
       'Your plan', 'Online payments', 'Receipts & invoices', 'Forms to sign', 'Legal documents',
       'Sign-in & security',
       // The provider set-up pages this studio has (listed under Getting paid on All settings).
@@ -91,14 +92,20 @@ describe('tidy menus, once out for the studio', () => {
     expect(screen.getByRole('button', { name: 'Your plan' })).toBeTruthy();
   });
 
-  it('All settings shows the four groups, each tab once, with a line on what it is for', () => {
+  it('All settings shows the five groups, each tab once, with a line on what it is for', () => {
     setTenant('dance');
     renderInApp(<SettingsOverview />, { path: '/admin/settings' });
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'Your business', 'Getting paid', 'Forms and legal', 'Sign-in',
+      'Your business', 'Your data', 'Getting paid', 'Forms and legal', 'Sign-in',
     ]);
     expect(screen.getByRole('link', { name: /Your plan/ })).toHaveAttribute('href', '/admin/settings?tab=plan');
     expect(screen.getByRole('link', { name: /Forms to sign/ })).toHaveAttribute('href', '/admin/settings/waivers');
+    // Owner, 28 Dec 2026: "no import in settings". It is a row of its own, beside Your columns.
+    const data = screen.getByRole('heading', { name: 'Your data' }).parentElement!;
+    expect(within(data).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
+      '/admin/import?from=settings', '/admin/settings/your-columns',
+    ]);
+    expect(screen.getAllByRole('link', { name: /Import sheets/ })).toHaveLength(1);
     // Nothing in Settings is left off: the provider set-up pages sit under Getting paid.
     const paid = screen.getByRole('heading', { name: 'Getting paid' }).parentElement!;
     expect(within(paid).getByRole('link', { name: /Payment provider/ })).toBeTruthy();
@@ -121,6 +128,14 @@ describe('before tidy menus reaches the studio', () => {
     expect(tabLabels()).not.toContain('All settings');
     expect(tabLabels()).not.toContain('Your plan');
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  });
+
+  it('Settings already has Import sheets, beside Extra features (it never waits for the 1st)', () => {
+    state.released = false;
+    renderTabs('/admin/settings');
+    const labels = tabLabels();
+    expect(labels[labels.indexOf('Extra features') + 1]).toBe('Import sheets');
+    expect(labels.filter((l) => l === 'Import sheets')).toHaveLength(1);
   });
 
   it('Notifications keeps its name', () => {

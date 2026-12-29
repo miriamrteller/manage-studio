@@ -46,7 +46,7 @@ Deno.test("word forms: plurals and Hebrew prefixes", () => {
 Deno.test("only pages in this admin's menu, or opened from one", () => {
   const pages = pagesFor("dance-studio", danceMenu).map((p) => p.path);
   assert(pages.includes("/admin/classes/seasons"));
-  assert(pages.includes("/admin/people/import"), "opened from Students");
+  assert(pages.includes("/admin/people/families"), "opened from Students");
   assert(!pages.includes("/admin/shop/studio"), "not in the menu");
   assert(!pages.includes("/admin/settings?tab=payment"), "a tab not in the menu");
   // Home is no page's parent: a page under /admin with no menu line is left out, not called Home.

@@ -15,8 +15,6 @@ import { SavedSheetsService, type SavedSheet } from './savedSheetsService';
 export const SAVED_SHEETS_RELEASE = 'saved_sheets';
 
 interface SavedSheetsListProps {
-  /** Which sheets to show (by what they hold). Leave out to show every saved sheet. */
-  kinds?: string[];
   /** Import again: the saved file, plus how each of its tabs was matched last time. */
   onImportAgain: (file: File, sheet: SavedSheet) => void;
 }
@@ -44,9 +42,9 @@ function StatusLine({ sheet }: { sheet: SavedSheet }) {
 /**
  * "Your saved sheets" (owner, 24 Dec 2026): every spreadsheet uploaded to an import, kept
  * privately for 30 days after it was last used, with Import again, Replace, Download and Delete.
- * Self-contained so any import page can show it.
+ * Shown on the Import page, whatever the sheet held (owner, 28 Dec 2026).
  */
-export function SavedSheetsList({ kinds, onImportAgain }: SavedSheetsListProps) {
+export function SavedSheetsList({ onImportAgain }: SavedSheetsListProps) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const isReleased = useIsReleased();
@@ -112,7 +110,7 @@ export function SavedSheetsList({ kinds, onImportAgain }: SavedSheetsListProps) 
   });
 
   if (!shown) return null;
-  const list = (sheets.data ?? []).filter((s) => !kinds || kinds.includes(s.kind));
+  const list = sheets.data ?? [];
   if (list.length === 0) return null;
 
   return (

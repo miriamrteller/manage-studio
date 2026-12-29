@@ -18,9 +18,7 @@ import {
   type ClientColumn,
   type ClientFieldKey,
 } from './clientImportRows';
-import { takeClientImportFile } from './clientImportHandoff';
 import type { ImportPart } from '@/features/import/importPart';
-import { importPath } from '@/lib/importPath';
 import {
   ClientImportService,
   ClientImportStoppedError,
@@ -37,10 +35,7 @@ import { useClientSources } from '@/features/client-sources/useClientSources';
 import { LEAD_CHANNELS, type LeadChannel } from '@shared/leadChannels';
 import { channelForName } from '@shared/clientSources';
 import { startUpload, type LeftOutRow, type UploadAttempt } from '@/lib/uploadLog';
-import { SavedSheetsList } from '@/features/saved-sheets/SavedSheetsList';
-import { SavedSheetUploadNote } from '@/features/saved-sheets/SavedSheetUploadNote';
 import { applySavedMapping, mappingOf, useImportSheet } from '@/features/saved-sheets/useImportSheet';
-import type { SavedSheet } from '@/features/saved-sheets/savedSheetsService';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { localStore } from '@/lib/browserStorage';
@@ -67,13 +62,10 @@ function rowsNotImported(built: { problems: { rowNumber: number; code: string }[
 }
 
 /**
- * Import a studio's clients (and, at family studios, their students) from a spreadsheet. On its
- * own page it does everything; the Import page shows one tab at a time ('tab') and past imports
- * once ('extras').
+ * A studio's clients (and, at family studios, their students) from a spreadsheet, as part of the
+ * Import page: one tab of a file at a time ('tab'), and past imports once ('extras').
  */
-export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } = {}) {
-  const page = part.mode === 'page';
-  const onePage = useIsReleased()('magic_import');
+export function ClientImport({ part }: { part: ImportPart }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
@@ -155,14 +147,13 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
     setResult(null);
   };
 
-  const handleFile = async (file: File | undefined, tabName?: string, saved?: SavedSheet) => {
+  const openTab = async ({ file, tabName, keptSheet, saved }: Extract<ImportPart, { mode: 'tab' }>) => {
     setReadError(null);
     setResult(null);
-    if (!file) return;
     const attempt = startUpload('client_sheet', file);
     attemptRef.current = attempt;
-    // Kept before it is read, so a sheet that can't be read yet is kept too.
-    importSheet.fileChosen(file, attempt, saved);
+    // The Import page kept a copy before reading the file; this tab records on that one.
+    importSheet.openKept(keptSheet, attempt, saved);
     try {
       const sheets = (await readSpreadsheet(file)).filter((s) => s.rows.some((r) => r.some((c) => cellText(c) !== '')));
       if (sheets.length === 0) {
@@ -183,16 +174,9 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
     }
   };
 
-  // A client list first dropped on Finance > Import comes straight on here (24 Dec 2026).
   // The Import page hands over its file and the tab to show.
   useEffect(() => {
-    if (part.mode === 'tab') {
-      void handleFile(part.file, part.tabName);
-      return;
-    }
-    if (part.mode !== 'page') return;
-    const handed = takeClientImportFile();
-    if (handed) void handleFile(handed);
+    if (part.mode === 'tab') void openTab(part);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
@@ -430,66 +414,7 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
   const rowsLabel = (rowNumbers: number[]) => t('clients_import.rows_label', { rows: rowNumbers.join(', ') });
 
   return (
-    <div className={page ? 'space-y-8 p-4' : 'space-y-8'}>
-      {page && (
-      <>
-      <section className="space-y-2">
-        <Link to="/admin/people" className="text-sm font-medium text-primary underline">
-          {t('clients_import.back', { noun: labels.contact.plural })}
-        </Link>
-        <h1 className="text-3xl font-bold">{t('clients_import.title')}</h1>
-        <p className="text-gray-600">{families ? t('clients_import.intro_families') : t('clients_import.intro')}</p>
-        {projects && <p className="text-gray-600">{t('clients_import.shoots_hint')}</p>}
-        <p className="text-sm text-gray-600">{t('finance.import.google_sheets_hint')}</p>
-        {onePage && (
-          <p className="text-sm">
-            <Link to={importPath('clients', true)} className="font-medium text-primary underline">
-              {t('import_page.use_one_page')}
-            </Link>
-          </p>
-        )}
-      </section>
-
-      <div className="space-y-2 rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="note">
-        <p>{t(ownColumns ? 'clients_import.notice_permission_own' : 'clients_import.notice_permission')}</p>
-        <p>{t('clients_import.notice_no_email')}</p>
-      </div>
-
-      <section className="space-y-3">
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium">{t('finance.import.choose_file')}</span>
-          <input
-            type="file"
-            accept=".csv,.xlsx,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            onChange={(e) => void handleFile(e.target.files?.[0])}
-          />
-        </label>
-        <SavedSheetUploadNote />
-        <SavedSheetsList kinds={['clients', 'mixed']} onImportAgain={(file, saved) => void handleFile(file, undefined, saved)} />
-        {readError && (
-          <div className="alert-error" role="alert">
-            {readError}
-          </div>
-        )}
-        {loaded && loaded.sheets.length > 1 && (
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium">{t('finance.import.choose_sheet')}</span>
-            <select
-              className="rounded border px-3 py-2"
-              value={sheetIndex}
-              onChange={(e) => chooseSheet(loaded, Number(e.target.value))}
-            >
-              {loaded.sheets.map((s, i) => (
-                <option key={s.name + i} value={i}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </section>
-      </>
-      )}
+    <div className="space-y-8">
       {part.mode === 'tab' && readError && (
         <div className="alert-error" role="alert">
           {readError}
@@ -789,7 +714,7 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
 
       {part.mode !== 'tab' && (
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{page ? t('finance.import.history_title') : t('import_page.history_clients')}</h2>
+        <h2 className="text-xl font-semibold">{t('import_page.history_clients')}</h2>
         {batchesQuery.data && batchesQuery.data.length === 0 && (
           <p className="text-sm text-gray-600">{t('finance.import.history_empty')}</p>
         )}

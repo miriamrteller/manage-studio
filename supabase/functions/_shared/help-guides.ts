@@ -329,6 +329,16 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "Ask your assistant, for example \"How much came in this month?\" or \"Who owes me?\"",
         "To stop it, press Switch off next to the link. It stops at once."
       ]
+    },
+    "import_sheets": {
+      "title": "Bring in your families and payments",
+      "summary": "Import your families, students, payments and expenses from any spreadsheet, all in one place.",
+      "steps": [
+        "Open Import sheets: it is a tab in Students, Finance and Settings.",
+        "Upload your sheet. Several tabs in one file are fine: each one is sorted into clients or money.",
+        "Check how the columns were matched, change any that are wrong, then import.",
+        "Anything missing a detail waits under Still to do. To use the same sheet again, press Import again under Your saved sheets."
+      ]
     }
   },
   "he": {
@@ -658,6 +668,16 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "שואלים את העוזר, למשל \"כמה נכנס החודש?\" או \"מי חייב לי?\"",
         "כדי להפסיק, לוחצים \"כיבוי\" ליד הקישור. הוא מפסיק מיד."
       ]
+    },
+    "import_sheets": {
+      "title": "ייבוא המשפחות והתשלומים",
+      "summary": "מייבאים משפחות, תלמידים, תשלומים והוצאות מכל גיליון, הכול במקום אחד.",
+      "steps": [
+        "פותחים את „ייבוא גיליונות”: זו לשונית בתלמידים, בכספים ובהגדרות.",
+        "מעלים את הגיליון. אפשר כמה לשוניות בקובץ אחד: כל אחת ממוינת ללקוחות או לכספים.",
+        "בודקים איך העמודות הותאמו, משנים את מה שלא נכון ומייבאים.",
+        "מה שחסר בו פרט מחכה ב„מה נשאר”. כדי להשתמש שוב באותו גיליון, לוחצים על „לייבא שוב” תחת „הגיליונות השמורים שלך”."
+      ]
     }
   }
 };
@@ -754,6 +774,9 @@ export const HELP_GUIDE_VERTICALS: Record<string, string[]> = {
     "dance-studio"
   ],
   "email_words": [
+    "dance-studio"
+  ],
+  "import_sheets": [
     "dance-studio"
   ],
   "business_details": [

@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { IMPORT_FROM_SETUP_PATH } from '@/lib/importPath';
 import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +22,8 @@ export function setupRowHref(id: SetupRowId, _vertical?: string | null): string 
   switch (id) {
     case 'branding':
       return '/admin/settings?tab=branding';
+    case 'import':
+      return IMPORT_FROM_SETUP_PATH;
     case 'levels':
       return '/admin/classes/levels';
     case 'season':
