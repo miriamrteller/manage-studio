@@ -32,7 +32,7 @@ interface PersonFormProps {
  * - Manages form state and validation using React Hook Form + Zod
  * - Delegates field rendering to PersonFormFields component
  * - Delegates message display to PersonFormMessages component
- * - Composition approach keeps this component under 100 lines per .instructions.md
+ * - Composition approach keeps this component under 100 lines
  */
 
 export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }: PersonFormProps) => {

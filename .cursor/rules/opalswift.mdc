@@ -1,0 +1,6 @@
+---
+description: OpalSwift's coding rules
+alwaysApply: true
+---
+
+The rules are in `CLAUDE.md` and `.claude/rules/`. Read `CLAUDE.md`, then the detail file for what you change. This file only points there, so there is one set of rules.
