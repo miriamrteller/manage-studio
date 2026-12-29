@@ -42,6 +42,7 @@ export class PaymentsLogService extends BaseService {
           pretax_amount_minor, vat_amount_minor, total_amount_minor, currency,
           status, charge_type, provider, payment_method,
           paid_at, created_at, external_document_number, invoice_url, document_pdf_path,
+          document_sent_at, document_send_after_issue,
           external_document_id, issued_document_kind, invoice_issued_at, allocation_number, refunds_payment_id,
           document_queue(status, document_kind, created_at),
           person:people!payments_person_id_fkey(id, name),
