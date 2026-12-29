@@ -77,7 +77,7 @@ describe('the receipt', () => {
   it('YPay: a payment application (method 6) with app_type "other" (YPay API 7.2, 7.3)', () => {
     expect(YPAY_METHOD_TYPE.other).toBe(6);
     const payload = buildYpayDocumentPayload({
-      docType: 109, paymentId: 'pay-1', paymentMethod: 'other', totalAmountMinor: 25000,
+      docType: 109, paymentMethod: 'other', totalAmountMinor: 25000,
       currency: 'ils', language: 'he', contact: { name: 'Client', email: 'client@x.test' }, lineName: 'Session',
     });
     expect((payload.methods as Record<string, unknown>[])[0]).toMatchObject({ type: 6, app_type: 'other', total: 250 });
