@@ -40,3 +40,52 @@ export async function alreadyRecorded(
 export function isRequestKeyClash(error: { code?: string; message?: string } | null | undefined): boolean {
   return error?.code === "23505" && /record_request_key/.test(error.message ?? "");
 }
+
+/**
+ * Refunds call the payment provider before the refund row is saved, so the key is claimed
+ * first (refund_request_claims), before any money moves. Two presses at the same instant: the
+ * second finds the claim and gives nothing back.
+ */
+export type RefundClaim =
+  | { claimed: true }
+  | { claimed: false; state: "working" | "done" | "unsure"; paymentId: string | null };
+
+export async function claimRefundKey(
+  service: SupabaseClient,
+  params: { tenantId: string; key: string; originalPaymentId: string },
+): Promise<RefundClaim> {
+  const { error } = await service.from("refund_request_claims").insert({
+    tenant_id: params.tenantId,
+    request_key: params.key,
+    original_payment_id: params.originalPaymentId,
+  });
+  if (!error) return { claimed: true };
+  if (error.code !== "23505") throw new Error(`refund claim failed: ${error.message}`);
+  const { data } = await service
+    .from("refund_request_claims")
+    .select("state, payment_id")
+    .eq("tenant_id", params.tenantId)
+    .eq("request_key", params.key)
+    .maybeSingle();
+  return {
+    claimed: false,
+    state: ((data?.state as string | undefined) ?? "working") as "working" | "done" | "unsure",
+    paymentId: (data?.payment_id as string | null | undefined) ?? null,
+  };
+}
+
+/** After the refund: done (with its row), unsure (never tried again by itself), or freed (nothing moved). */
+export async function settleRefundKey(
+  service: SupabaseClient,
+  params: { tenantId: string; key: string; outcome: "done" | "unsure" | "free"; paymentId?: string },
+): Promise<void> {
+  const q = service.from("refund_request_claims");
+  if (params.outcome === "free") {
+    await q.delete().eq("tenant_id", params.tenantId).eq("request_key", params.key);
+    return;
+  }
+  await q
+    .update({ state: params.outcome, payment_id: params.paymentId ?? null, updated_at: new Date().toISOString() })
+    .eq("tenant_id", params.tenantId)
+    .eq("request_key", params.key);
+}
