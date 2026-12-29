@@ -769,5 +769,9 @@
       "form_reminder": "A reminder about your form"
     },
     "link": "Example link: {url}"
+  },
+  "receipt_line": {
+    "payment": "Payment",
+    "refund": "Credit note"
   }
 }

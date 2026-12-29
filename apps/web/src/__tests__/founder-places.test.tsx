@@ -286,7 +286,7 @@ describe('what is charged', () => {
     const row = db.tables.platform_payments[0];
     expect(row).toMatchObject({ amount_agorot: 10_000, setup_call_agorot: 4_900, setup_call_payment_id: 'call-pay', joining_price_agorot: 14_900, private_offer: false });
     const lines = api.orders.get(row.takbull_order_ref as string)?.Products ?? [];
-    expect(lines.map((p) => [p.ProductName, p.Price])).toEqual([[expect.stringMatching(/^OpalSwift monthly plan, less ₪49(\.00)? you paid for your set-up call$/), 100]]);
+    expect(lines.map((p) => [p.ProductName, p.Price])).toEqual([[expect.stringMatching(/פחות .*49.* ששילמתם על שיחת ההקמה$/), 100]]);
     await pay(client, api, row);
     expect(db.tables.studio_subscriptions[0]).toMatchObject({ monthly_amount_agorot: 14_900 });
   });

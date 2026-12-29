@@ -10,6 +10,7 @@ import type {
 import { InvoicingProviderError } from "../types.ts";
 import { giDocumentType, giPaymentRows } from "./green-invoice-document.ts";
 import { documentKindFromGreenInvoiceType } from "../../email-dist/documentKind.js";
+import { copy } from "../../email-dist/i18n/copy.js";
 import { minorToMajor } from "../../email-dist/money.js";
 import { isManualPaymentMethod } from "../../email-dist/paymentMethods.js";
 
@@ -64,7 +65,6 @@ export class GreenInvoiceProvider implements InvoicingProvider {
       .maybeSingle();
     const type = giDocumentType(input.documentKind, tenant?.green_invoice_document_type as number | null | undefined);
 
-    const he = input.language === "he";
     const body: Record<string, unknown> = {
       type,
       lang: input.language,
@@ -72,7 +72,7 @@ export class GreenInvoiceProvider implements InvoicingProvider {
       vatType: 0,
       income: [
         {
-          description: input.description?.trim() || (input.documentKind === "refund" ? (he ? "זיכוי" : "Credit note") : (he ? "תשלום" : "Payment")),
+          description: input.description?.trim() || copy(input.language, input.documentKind === "refund" ? "receipt_line.refund" : "receipt_line.payment"),
           quantity: 1,
           price: minorToMajor(input.totalAmountMinor),
           vatType: 0,
