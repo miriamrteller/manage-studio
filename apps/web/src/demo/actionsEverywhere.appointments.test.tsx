@@ -78,8 +78,8 @@ describe.each(['en', 'he'] as const)('appointments: actions where people look fo
     expect(links).toContain(`${DIARY}?day=${studioDate(new Date(String(booking.booked_starts_at)))}&open=appt-${booking.id}`);
     // Something half typed for someone else must not take this client's place.
     fireEvent.click(screen.getByRole('button', { name: t('pages.people.book_button') }));
-    expect(await screen.findByLabelText(t('scheduling.book.name'))).toHaveValue(client.name);
-    expect(screen.getByLabelText(t('scheduling.book.email'))).toHaveValue(client.email);
+    expect(await screen.findByLabelText(t('scheduling.book.name'))).toHaveValue(String(client.name));
+    expect(screen.getByLabelText(t('scheduling.book.email'))).toHaveValue(String(client.email));
     expect(screen.getByLabelText(t('scheduling.book.phone'))).toHaveValue('052-000-0000');
   });
 
