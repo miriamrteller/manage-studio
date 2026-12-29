@@ -1,10 +1,13 @@
-import { createContext, lazy, Suspense, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { canReportProblems } from '@/lib/monitoring';
 import type { FeedbackKind } from '@shared/feedback';
 
-// In every page's layout, but only ever needed once someone opens it.
-const ReportProblemDialog = lazy(() => import('./ReportProblemDialog').then((m) => ({ default: m.ReportProblemDialog })));
+// In every page's layout, but only ever needed once someone opens it, so it isn't part of the start.
+const loadDialog = () => import('./ReportProblemDialog');
+const ReportProblemDialog = lazy(() => loadDialog().then((m) => ({ default: m.ReportProblemDialog })));
+/** Fetched this long after the page opened, so it opens at once, also in a tab from before a release. */
+const FETCH_DIALOG_AFTER_MS = 3000;
 
 type ReportProblemValue = {
   /** False for clients, students and anyone without a studio. */
@@ -33,6 +36,11 @@ export function ReportProblemProvider({ children }: { children: ReactNode }) {
     setWasOpened(true);
   }, []);
   const value = useMemo(() => ({ canReport, openReportProblem }), [canReport, openReportProblem]);
+  useEffect(() => {
+    if (!canReport) return;
+    const id = window.setTimeout(() => void loadDialog().catch(() => undefined), FETCH_DIALOG_AFTER_MS);
+    return () => window.clearTimeout(id);
+  }, [canReport]);
 
   return (
     <ReportProblemContext.Provider value={value}>
