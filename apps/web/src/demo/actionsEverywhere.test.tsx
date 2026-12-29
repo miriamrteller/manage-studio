@@ -26,6 +26,7 @@ import { JobDetail } from '@/features/jobs/components/JobDetail';
 import { LeadsList } from '@/features/crm/components/LeadsList';
 import { LeadService } from '@/features/crm/services/leadService';
 import { PaymentsLog } from '@/features/finance-admin/components/PaymentsLog';
+import { ReceiptsPage } from '@/features/finance-admin/receipts/ReceiptsPage';
 import AdminAppointmentsPage from '@/pages/AdminAppointmentsPage';
 import AdminQuoteEditorPage from '@/pages/AdminQuoteEditorPage';
 
@@ -111,6 +112,16 @@ describe.each(['en', 'he'] as const)('actions where people look for them, in %s'
     fireEvent.click(within(drawer).getByRole('button', { name: t('finance.refund_payment.open') }));
     // The usual box: nothing goes back until it is confirmed.
     expect(within(drawer).getByRole('heading', { name: t('finance.refund_payment.title') })).toBeInTheDocument();
+  });
+
+  it("Finance › Receipts: the client's name on each receipt opens their page", async () => {
+    renderInApp(<ReceiptsPage />);
+    const rows = await screen.findAllByTestId('receipts-row');
+    for (const row of rows) {
+      const link = within(row).getAllByRole('link')[0];
+      const person = db().people.find((p) => link.textContent === p.name)!;
+      expect(link.getAttribute('href')).toContain(`/admin/people/${person.id}`);
+    }
   });
 
   it('leads: contact buttons, and a new follow-up day is saved and says so', async () => {
