@@ -12185,33 +12185,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Own auto emails",
     "en": [
      "On the day of …",
+     "News or offers",
+     "About their class",
+     "About their booking",
      "Your own automatic emails",
      "Emails you write once, sent by themselves when something happens. English first, then Hebrew, like every automatic email. Not sent on Shabbat or holidays: they…",
      "None yet. Add one and it starts the next morning.",
      "Also goes to people you marked Inactive or Withdrawn.",
-     "News or offers",
-     "About their class",
-     "About their booking",
      "Send \"…\"",
      "Delete \"…\"? It stops straight away.",
      "Yes, delete",
      "Keep it",
+     "Ready-made emails, switched off",
+     "Ready-made and switched off. Change the words with Edit, then switch it on.",
      "You have the most own automatic emails a studio can have (…). Delete one to add another.",
      "Add an automatic email"
     ],
     "he": [
      "ביום של …",
+     "חדשות ומבצעים",
+     "על השיעור",
+     "על ההזמנה שלהם",
      "המיילים האוטומטיים שלכם",
      "מיילים שכותבים פעם אחת, והם יוצאים לבד כשמשהו קורה. קודם באנגלית ואחר כך בעברית, כמו כל מייל אוטומטי. לא נשלחים בשבת ובחגים: הם יוצאים למחרת.",
      "עדיין אין. מוסיפים אחד, והוא מתחיל לפעול כבר מחר בבוקר.",
      "נשלח גם למי שסימנתם \"לא פעיל\" או \"הפסיק\".",
-     "חדשות ומבצעים",
-     "על השיעור",
-     "על ההזמנה שלהם",
      "שליחת \"…\"",
      "למחוק את \"…\"? הוא יפסיק מיד.",
      "כן, למחוק",
      "להשאיר",
+     "מיילים מוכנים, כבויים",
+     "מוכן וכבוי. משנים את הנוסח בעריכה, ואז מפעילים.",
      "הגעתם למספר המרבי של מיילים אוטומטיים משלכם (…). כדי להוסיף חדש, צריך למחוק אחד.",
      "הוספת מייל אוטומטי"
     ]
@@ -12446,6 +12450,39 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
+    ]
+   },
+   {
+    "part": "Gift section",
+    "en": [
+     "Add a birthday gift",
+     "Add a gift",
+     "How much off",
+     "Could you put a whole number from 1 to 90?",
+     "Could you put an amount, like 50?",
+     "Percent or amount",
+     "What they get",
+     "A free mini session with any booking",
+     "Could you say what they get?",
+     "Good for (days)",
+     "Could you put a number of days from 1 to 365?",
+     "Each client gets their own code, for their email only and used once. It works wherever clients pay: links, bookings and the shop.",
+     "There is no code: the client shows the email or replies to it."
+    ],
+    "he": [
+     "הוספת מתנת יום הולדת",
+     "הוספת מתנה",
+     "כמה הנחה",
+     "אפשר לכתוב מספר שלם בין 1 ל-90?",
+     "אפשר לכתוב סכום, למשל 50?",
+     "אחוז או סכום",
+     "מה מקבלים",
+     "סשן מיני במתנה עם כל הזמנה",
+     "אפשר לכתוב מה מקבלים?",
+     "בתוקף (ימים)",
+     "אפשר לכתוב מספר ימים בין 1 ל-365?",
+     "כל לקוח מקבל קוד משלו, רק לכתובת המייל שלו ולשימוש אחד. הקוד עובד בכל מקום שמשלמים בו: קישורים, הזמנות והחנות.",
+     "אין קוד: הלקוח מציג את המייל או עונה עליו."
     ]
    },
    {

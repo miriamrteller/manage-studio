@@ -21,12 +21,14 @@ import {
   AUTO_EMAIL_KINDS,
   autoEmailWordsReady,
   buildAutoEmail,
+  parseAutoEmailGift,
   parseAutoEmailWords,
 } from "../_shared/email-dist/autoEmails.js";
 import { EMAIL_TEXT_KEYS, type EmailTextSet } from "../_shared/email-dist/emailTexts.js";
 import { emailTextTestEmail } from "../_shared/email-dist/leadShare.js";
 import { SUPPORTED_LANGUAGES, type Language } from "../_shared/email-dist/i18n/languages.js";
 import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
+import { addStudioDays, studioDate } from "../_shared/email-dist/studioTime.js";
 
 const AUDIT_ACTION = "auto_email_test";
 const STUDIO_DAILY_LIMIT = 20;
@@ -35,6 +37,8 @@ const autoEmailSchema = z.object({
   words: z.record(z.string(), z.unknown()),
   kind: z.enum(AUTO_EMAIL_KINDS),
   offering_id: z.string().uuid().nullable().optional(),
+  gift: z.unknown().optional(),
+  event: z.string().optional(),
 });
 
 const textWords = z.record(z.string(), z.string().max(4000));
@@ -77,6 +81,7 @@ Deno.serve(withMonitoring("send-auto-email-test", async (req) => {
   const own = "email_key" in body ? null : body;
   const words = own ? parseAutoEmailWords(own.words) : null;
   if (own && !autoEmailWordsReady(words!)) return jsonResponse({ error: "empty" }, 400);
+  const gift = own?.kind === "marketing" ? parseAutoEmailGift(own.gift) : null;
 
   const { count, error: countError } = await service
     .from("audit_log")
@@ -88,7 +93,7 @@ Deno.serve(withMonitoring("send-auto-email-test", async (req) => {
 
   const { data: tenant, error: tenantError } = await service
     .from("tenants")
-    .select(`id, name, primary_color, skin, labels, ${TENANT_URL_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
+    .select(`id, name, primary_color, skin, labels, currency, ${TENANT_URL_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", tenantId)
     .single();
   if (tenantError || !tenant) return jsonResponse({ error: "Not found" }, 404);
@@ -129,6 +134,17 @@ Deno.serve(withMonitoring("send-auto-email-test", async (req) => {
       colour,
       marketing,
       test: true,
+      // A test shows a sample code: no real code is made for the studio's own address.
+      gift: marketing && gift
+        ? {
+          gift,
+          code: gift.type === "discount" ? "GIFT-SAMPLE" : null,
+          lastDay: addStudioDays(studioDate(), gift.days),
+          currency: (tenant as { currency?: string | null }).currency ?? null,
+          url: tenantBaseUrl(tenant as never),
+          birthday: own!.event === "birthday",
+        }
+        : null,
     });
   }
   const sender = resolveTenantSender(tenant as unknown as TenantSenderInput);

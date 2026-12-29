@@ -278,6 +278,13 @@ export const RELEASES: readonly Release[] = [
   // "Send a test email to me" on every email the studio can edit (owner yes, 29 Dec 2026), beside
   // "Edit email text": the words as typed, an example link, only to the admin. Nothing changes.
   { id: 'email_test_button', liveOn: '2026-12-29' },
+  // Ready-made thank-you after a client's first booking and one-year anniversary emails, switched off
+  // in every appointments or projects studio's list (owner, 29 Dec 2026). Nothing changes until a
+  // studio switches one on.
+  { id: 'ready_made_auto_emails', liveOn: '2026-12-29' },
+  // A gift in news-and-offers automatic emails: a discount (each client's own one-use code) or an
+  // offer (owner, 29 Dec 2026). Off until a studio adds one.
+  { id: 'email_gifts', liveOn: '2026-12-29' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

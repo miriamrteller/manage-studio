@@ -6489,6 +6489,50 @@ Google Sites
 }
 [5]
 {
+  "id": "first_booking",
+  "event": "first_booking",
+  "direction": "after",
+  "days": 1,
+  "kind": "service",
+  "words": {
+    "subject": {
+      "en": "Thank you for booking with Studio Ray",
+      "he": "תודה שבחרתם ב-Studio Ray"
+    },
+    "message": {
+      "en": "Thank you for choosing us. We're looking forward to working with you, and we're here if you have any questions.",
+      "he": "תודה שבחרתם בנו. אנחנו מחכים לעבוד איתכם, ואם יש שאלות, אנחנו כאן."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[6]
+{
+  "id": "anniversary",
+  "event": "anniversary",
+  "direction": "on",
+  "days": 0,
+  "kind": "marketing",
+  "words": {
+    "subject": {
+      "en": "A year already! From Studio Ray",
+      "he": "כבר שנה! מStudio Ray"
+    },
+    "message": {
+      "en": "It's been a year since we worked together. Thank you again for choosing us. We would love to see you again.",
+      "he": "עברה שנה מאז שעבדנו יחד. תודה שוב שבחרתם בנו, ונשמח מאוד לראות אתכם שוב."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[7]
+{
   "id": "blank",
   "event": "enrolled",
   "direction": "after",
@@ -6622,6 +6666,50 @@ Google Sites
   }
 }
 [5]
+{
+  "id": "first_booking",
+  "event": "first_booking",
+  "direction": "after",
+  "days": 1,
+  "kind": "service",
+  "words": {
+    "subject": {
+      "en": "Thank you for booking with Studio Ray",
+      "he": "תודה שבחרתם ב-Studio Ray"
+    },
+    "message": {
+      "en": "Thank you for choosing us. We're looking forward to working with you, and we're here if you have any questions.",
+      "he": "תודה שבחרתם בנו. אנחנו מחכים לעבוד איתכם, ואם יש שאלות, אנחנו כאן."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[6]
+{
+  "id": "anniversary",
+  "event": "anniversary",
+  "direction": "on",
+  "days": 0,
+  "kind": "marketing",
+  "words": {
+    "subject": {
+      "en": "A year already! From Studio Ray",
+      "he": "כבר שנה! מStudio Ray"
+    },
+    "message": {
+      "en": "It's been a year since we worked together. Thank you again for choosing us. We would love to see you again.",
+      "he": "עברה שנה מאז שעבדנו יחד. תודה שוב שבחרתם בנו, ונשמח מאוד לראות אתכם שוב."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[7]
 {
   "id": "blank",
   "event": "enrolled",

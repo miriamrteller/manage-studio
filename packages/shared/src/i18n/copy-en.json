@@ -485,6 +485,22 @@
     "miss_you": {
       "subject": "We miss you at {studio}",
       "message": "It's been a while since we last saw you, and we would love to have you back."
+    },
+    "first_booking": {
+      "subject": "Thank you for booking with {studio}",
+      "message": "Thank you for choosing us. We're looking forward to working with you, and we're here if you have any questions."
+    },
+    "anniversary": {
+      "subject": "A year already! From {studio}",
+      "message": "It's been a year since we worked together. Thank you again for choosing us. We would love to see you again."
+    },
+    "gift": {
+      "title": "A gift for you",
+      "title_birthday": "Your birthday gift",
+      "discount": "{amount} off your next booking or order",
+      "code": "Your code",
+      "until": "Until {day}",
+      "button": "Use your gift"
     }
   },
   "package_booking": {

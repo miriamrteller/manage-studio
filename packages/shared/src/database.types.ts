@@ -341,10 +341,12 @@ export type Database = {
           enabled: boolean
           enabled_since: string
           event: string
+          gift: Json | null
           id: string
           kind: string
           name: string
           offering_id: string | null
+          starter: string | null
           tenant_id: string
           updated_at: string
           words: Json
@@ -357,10 +359,12 @@ export type Database = {
           enabled?: boolean
           enabled_since?: string
           event: string
+          gift?: Json | null
           id?: string
           kind?: string
           name?: string
           offering_id?: string | null
+          starter?: string | null
           tenant_id: string
           updated_at?: string
           words?: Json
@@ -373,10 +377,12 @@ export type Database = {
           enabled?: boolean
           enabled_since?: string
           event?: string
+          gift?: Json | null
           id?: string
           kind?: string
           name?: string
           offering_id?: string | null
+          starter?: string | null
           tenant_id?: string
           updated_at?: string
           words?: Json
