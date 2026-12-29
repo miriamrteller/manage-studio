@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { EmptyState } from '@/components/shared';
 import { useQuoteList } from '../hooks/useQuotes';
 import { formatQuoteDate } from '../lib/quoteFormat';
@@ -34,7 +35,7 @@ export function QuotesList() {
       )}
 
       {quotes.length > 0 && (
-        <div className="card overflow-x-auto">
+        <PhoneList>
           <table className="w-full text-sm">
             <thead>
               <tr>
@@ -69,7 +70,7 @@ export function QuotesList() {
               ))}
             </tbody>
           </table>
-        </div>
+        </PhoneList>
       )}
 
       {emailsMoved ? (

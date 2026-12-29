@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PhoneList } from '@/components/shared/table';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
 import { useExpenseCatalog, useExpenseCategories } from '../hooks/useExpenses';
@@ -142,14 +143,14 @@ export function ExpenseCategoriesList() {
       )}
 
       {categories.length > 0 && (
-        <div className="card overflow-x-auto">
+        <PhoneList>
           <table className="w-full text-sm">
             <thead>
               <tr>
                 <th className="px-3 py-2 text-start">{t('finance.categories.name')}</th>
                 <th className="px-3 py-2 text-start">{t('finance.categories.vat_eligible')}</th>
                 <th className="px-3 py-2 text-start">{t('finance.categories.active')}</th>
-                <th className="px-3 py-2 text-start">{t('common.actions')}</th>
+                <th data-phone="actions" className="px-3 py-2 text-start">{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -207,7 +208,7 @@ export function ExpenseCategoriesList() {
               ))}
             </tbody>
           </table>
-        </div>
+        </PhoneList>
       )}
     </div>
   );
