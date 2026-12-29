@@ -75,6 +75,8 @@ export interface ResolvedCheckoutSession {
    * due on the day of the booking. 0 when the full price is paid now.
    */
   laterMinor: number;
+  /** A booking at a time with nothing to pay (a free code, or a package at 0): confirm, no card. */
+  freeToConfirm: boolean;
 }
 
 type CheckoutError = { ok: false; status: number; error: string };
@@ -329,6 +331,8 @@ export async function resolveCheckoutSession(
       idempotencyKey: `engagement-${body.engagement_id}-${pricing.totalMinor}-${currency}${termPrice ? `-${termPrice.plan}` : ""}`,
       termPrice,
       laterMinor: payment.laterMinor,
+      freeToConfirm: offering.offering_type === "appointment" && Boolean(engagement.booked_starts_at) &&
+        pricing.totalMinor === 0 && payment.laterMinor === 0,
     },
   };
 }

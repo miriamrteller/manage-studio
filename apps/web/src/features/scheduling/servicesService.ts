@@ -3,6 +3,7 @@ import { BaseService } from '@/services/base.service';
 import { TenantDB } from '@/lib/db';
 import type { Tenant } from '@shared/schemas';
 import { currencyOf, DEFAULT_CURRENCY } from '@shared/currency';
+import { bookingTextsToSave, parseBookingTexts, type BookingTexts } from '@shared/bookingTexts';
 
 /**
  * Appointment-based services are offerings with offering_type='appointment':
@@ -31,6 +32,12 @@ export interface AppointmentService {
   quote_request: boolean | null;
   /** Booked at a time: clients pay the deposit when they book, the rest on the day. */
   booking_deposit: boolean;
+  /** Where the video call is; only people who booked see it. */
+  video_link: string | null;
+  /** Names, the question and its answers per language (@shared/bookingTexts). */
+  booking_texts: BookingTexts | null;
+  /** Not paid by the end of the hold: the booking is cancelled and the time is free again. */
+  release_unpaid: boolean;
 }
 
 export const PRICE_DISPLAYS = ['show', 'from', 'on_request'] as const;
@@ -54,6 +61,9 @@ const ServiceInputSchema = z.object({
   deposit_percent: z.number().int().min(0).max(100).nullable().optional(),
   quote_request: z.boolean().nullable().optional(),
   booking_deposit: z.boolean().optional(),
+  video_link: z.string().url().max(500).nullable().optional(),
+  booking_texts: z.custom<BookingTexts>((v) => v === null || typeof v === 'object').nullable().optional(),
+  release_unpaid: z.boolean().optional(),
 });
 
 export type ServiceInput = z.input<typeof ServiceInputSchema>;
@@ -74,6 +84,9 @@ function toService(row: Record<string, unknown>): AppointmentService {
     deposit_percent: (row.deposit_percent as number | null | undefined) ?? null,
     quote_request: typeof row.quote_request === 'boolean' ? row.quote_request : null,
     booking_deposit: row.booking_deposit === true,
+    video_link: (row.video_link as string | null | undefined) ?? null,
+    booking_texts: bookingTextsToSave(parseBookingTexts(row.booking_texts)),
+    release_unpaid: row.release_unpaid === true,
   };
 }
 
