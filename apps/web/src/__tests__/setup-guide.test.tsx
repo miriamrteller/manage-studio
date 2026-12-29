@@ -282,6 +282,14 @@ describe('"What would help you most first?" (owner, 29 Dec 2026)', () => {
     await waitFor(() => expect(h.choices.setup_first).toBe('clients'));
   });
 
+  it('does not ask when only one thing is left to choose', async () => {
+    h.tenant = { id: 't1', vertical: 'generic', payment_provider: 'offline', offline_payment_instructions: 'Bit' };
+    h.counts = { people: 1, leads: 1 };
+    renderHarness();
+    await screen.findByRole('link', { name: /^Next:/ });
+    expect(screen.queryByText('What would help you most first?')).toBeNull();
+  });
+
   it('"Not now" puts the question away and keeps the usual order', async () => {
     renderHarness();
     fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));

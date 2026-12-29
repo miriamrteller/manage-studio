@@ -85,6 +85,19 @@ describe('HelpPage', () => {
     expect(openReportProblem).toHaveBeenCalledWith('help');
   });
 
+  it('a link to one guide goes to that guide', () => {
+    vertical = 'generic';
+    const scrolled: string[] = [];
+    const before = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this.id); };
+    try {
+      render(<MemoryRouter initialEntries={['/admin/help#help-card_payments']}><HelpPage /></MemoryRouter>);
+      expect(scrolled).toEqual(['help-card_payments']);
+    } finally {
+      Element.prototype.scrollIntoView = before;
+    }
+  });
+
   it('says so when there are no guides for this kind of business yet', () => {
     vertical = '';
     render(

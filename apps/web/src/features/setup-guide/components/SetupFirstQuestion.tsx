@@ -6,7 +6,7 @@ import { isFirstDone, setupFirstChoices, type SetupFacts, type SetupFirstAnswer,
 /**
  * "What would help you most first?" at the top of the setup guide (owner, 29 Dec 2026): one
  * optional tap, and the guide and OpalSwift's emails start there. After a tap it is one line, with
- * Change. Nothing shows once what was chosen is done, or when nothing is left to choose.
+ * Change. Nothing shows once what was chosen is done, or when there is nothing to choose between.
  */
 export function SetupFirstQuestion({
   first,
@@ -47,7 +47,8 @@ export function SetupFirstQuestion({
       </div>
     );
   }
-  if (choices.length === 0) return problem || null;
+  // With one thing left there is nothing to choose: the guide already starts there.
+  if (choices.length < 2) return problem || null;
   return (
     <section aria-labelledby="setup-first-title" className="space-y-3 rounded-md border border-primary/30 bg-primary/5 p-4">
       <div className="flex items-start justify-between gap-3">
