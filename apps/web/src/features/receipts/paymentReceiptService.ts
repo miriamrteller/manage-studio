@@ -108,9 +108,9 @@ export const PaymentReceiptService = {
     if (error) throw error;
     const payment = (data as unknown as ReceiptPayment | null) ?? null;
     if (!payment) return null;
-    // Nothing made yet: nothing went.
+    // Nothing made yet: nothing went. Not knowing when never keeps the receipt from being opened or sent.
     const made = !!(payment.external_document_number || payment.external_document_id);
-    return { ...payment, studio_sent_at: made ? await PaymentReceiptService.studioCopySentAt(tenantId, paymentId) : null };
+    return { ...payment, studio_sent_at: made ? await PaymentReceiptService.studioCopySentAt(tenantId, paymentId).catch(() => null) : null };
   },
 
   /** then 'later': Make receipt (nothing is sent). then 'email': Send all on Finance > Payments (emailed once made). */

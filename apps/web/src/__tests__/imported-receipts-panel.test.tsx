@@ -204,7 +204,7 @@ describe('ImportedReceipts', () => {
     });
     h.payments = { p5: paid('p5', false), p6: paid('p6', false), p7: paid('p7', true) };
     const madeRow = (id: string, payment: string, ticked = false) => ({
-      ...base, id, income_date: '2026-02-01', amount_minor: 100, payer_name: `Made ${id}`, payment_method: 'cash', payment_id: payment, person_id: `c-${payment}`,
+      ...base, id, income_date: '2026-02-01', amount_minor: 100, payer_name: `Made ${id}`, payment_method: 'cash', payment_id: payment, send_to_client: true, person_id: `c-${payment}`,
       person: { email: 'n@example.test', no_receipts_or_sign_in: ticked },
       payment: { external_document_number: '10', invoice_url: 'https://x.test', document_sent_at: null, document_send_after_issue: false, paid_at: '2026-02-01T12:00:00Z' },
     });
@@ -213,7 +213,7 @@ describe('ImportedReceipts', () => {
     const list = within(await screen.findByTestId('made-not-sent'));
     expect(list.getByText('Made r5')).toBeTruthy();
     expect(list.queryByText('Made r7')).toBeNull();
-    fireEvent.click(await list.findByRole('button', { name: 'finance.made_not_sent.send' }));
+    fireEvent.click(await list.findByRole('button', { name: 'finance.send_to.client_several' }));
     await waitFor(() => expect(h.invoke.mock.calls.map((c) => c[0])).toEqual([
       { action: 'send', payment_id: 'p5', to_client: true, to_studio: false },
       { action: 'send', payment_id: 'p6', to_client: true, to_studio: false },

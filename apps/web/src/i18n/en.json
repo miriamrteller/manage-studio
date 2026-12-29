@@ -7163,8 +7163,8 @@
           "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
           "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
           "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment on the payment, then press Make receipt. Making it never sends it to your client.",
-          "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
-          "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings.",
+          "Once it is made, press Send to client, Send to me or Send to both. Each button shows when it last went. Send by WhatsApp opens a message with it ready.",
+          "Choose when receipts are made, who gets them, their language and what their comment says in Finance › Receipt settings.",
           "Gave money back? Press Record refund on the payment, after you have refunded the client."
         ]
       },
@@ -7326,8 +7326,8 @@
           "Choose who paid and what it's for. The amount is filled in from the price; change it if a different amount was paid.",
           "Choose the method (cash or bank transfer) and press Record payment.",
           "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment, then press Make receipt. Making it never sends it to your client.",
-          "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
-          "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings."
+          "Once it is made, press Send to client, Send to me or Send to both. Each button shows when it last went. Send by WhatsApp opens a message with it ready.",
+          "Choose when receipts are made, who gets them, their language and what their comment says in Finance › Receipt settings."
         ]
       },
       "class_discounts": {
@@ -8273,6 +8273,15 @@
       "receipt_reasons": {
         "title": "See why a receipt can't be made",
         "body": "A payment that can't get its receipt says what is missing, such as “Paid by”, and takes you to it. Fill it in for several payments at once."
+      },
+      "receipt_send_buttons": {
+        "title": "Send a receipt to you, your client or both",
+        "body": "Three buttons, one press each. After sending, the button says “again” and shows the date and time it went.",
+        "action": "Receipts for old payments start as “Don’t send this receipt to the client”. Untick it on one, or at the top for all, to be able to send them."
+      },
+      "receipt_language": {
+        "title": "Receipts in Hebrew or English",
+        "body": "Choose the language in Finance › Receipt settings. For one client, choose it on their page."
       }
     }
   },

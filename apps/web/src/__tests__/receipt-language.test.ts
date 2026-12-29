@@ -63,6 +63,30 @@ describe('the language of a receipt', () => {
     expect(OPALSWIFT_RECEIPT_LANGUAGE).toBe('he');
   });
 
+  it('the client’s own choice, then the studio’s, then Hebrew in Israel', () => {
+    const il = { country: 'IL', receipt_language: 'en' };
+    expect(receiptLanguage(il)).toBe('en');
+    expect(receiptLanguage(il, { receipt_language: 'he' })).toBe('he');
+    expect(receiptLanguage(il, { receipt_language: null })).toBe('en');
+    expect(receiptLanguage({ country: 'IL', receipt_language: null }, { receipt_language: 'en' })).toBe('en');
+    expect(receiptLanguage({ country: 'US', receipt_language: 'he' })).toBe('he');
+    // Something else saved there is no choice.
+    expect(receiptLanguage({ country: 'IL', receipt_language: 'xx' }, {})).toBe('he');
+  });
+
+  // The places that know who the client is must pass their own choice along.
+  it.each([
+    'supabase/functions/_shared/invoicing/build-canonical-input.ts',
+    'supabase/functions/_shared/payments/providers/takbull.ts',
+    'supabase/functions/_shared/payments/providers/ypay.ts',
+    'supabase/functions/_shared/payments/send-payment-document-client-email.ts',
+    'apps/web/src/hooks/useReceiptCommentStart.ts',
+  ])('%s asks for the client’s own choice', (place) => {
+    const calls = read(join(ROOT, place)).match(/receiptLanguage\((?!\.)[^;\n]*/g) ?? [];
+    expect(calls.length).toBeGreaterThan(0);
+    for (const call of calls) expect(call).toMatch(/,\s*(person|client|\{ receipt_language)/);
+  });
+
   const all = ['supabase/functions', 'apps/web/src', 'packages/shared/src'].flatMap((d) => files(join(ROOT, d)));
   const places = all.filter((f) => MAKES_A_RECEIPT.some((r) => r.test(read(f)))).map((f) => relative(ROOT, f)).sort();
 

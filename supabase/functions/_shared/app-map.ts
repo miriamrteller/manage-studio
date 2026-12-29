@@ -365,6 +365,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
      "UPay phone",
      "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
      "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
      "Message UPay on WhatsApp",
      "Opens WhatsApp with a message about your application. You can read and change it before sending.",
@@ -380,6 +381,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
      "הטלפון של UPay",
      "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
      "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
      "הודעה ל־UPay בוואטסאפ",
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
@@ -956,9 +958,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -967,13 +973,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -982,7 +992,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -1143,6 +1153,26 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לפתוח את עמוד הלקוח",
      "הקבלה הזו לא הופקה ב־…"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -2246,9 +2276,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -2257,13 +2291,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -2272,7 +2310,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -2528,6 +2566,26 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לפתוח את עמוד הלקוח",
      "הקבלה הזו לא הופקה ב־…"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -3661,9 +3719,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -3672,13 +3734,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -3687,7 +3753,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -3772,6 +3838,26 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לפתוח את עמוד הלקוח",
      "הקבלה הזו לא הופקה ב־…"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -4617,9 +4703,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -4628,13 +4718,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -4643,7 +4737,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -4730,6 +4824,26 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לפתוח את עמוד הלקוח",
      "הקבלה הזו לא הופקה ב־…"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -5215,6 +5329,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No receipt can be made yet",
      "… can't make receipts for payments you record yourself. See Settings > Receipts & invoices.",
      "Which payments to show",
+     "This changes only the ones showing now.",
+     "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
      "Show these",
@@ -5234,6 +5350,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד אי אפשר להפיק קבלה",
      "… לא מפיקה קבלות על תשלומים שרושמים לבד. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "אילו תשלומים להציג",
+     "זה משנה רק את אלה שמוצגים עכשיו.",
+     "תשלומים ישנים מתחילים ככה. כדי שאפשר יהיה לשלוח מבטלים את הסימון כאן, או בתשלום אחד למטה.",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
      "להציג אותם",
@@ -5258,10 +5376,26 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Made not sent",
     "en": [
-     "Your clients haven't been sent these."
+     "Your clients haven't been sent these.",
+     "You already have a copy of all of these.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "None of these can go to a client yet. Each one says why."
     ],
     "he": [
-     "הן עוד לא נשלחו ללקוחות."
+     "הן עוד לא נשלחו ללקוחות.",
+     "כבר יש לכם עותק של כולן.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "אף אחת מהן עוד לא יכולה להישלח ללקוח. ליד כל אחת כתוב למה."
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
     ]
    },
    {
@@ -5281,14 +5415,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Who gets the receipts",
      "Your client:",
-     "only when you tick “Email to client” or press Send receipt.",
+     "only when you press “Send to client” or “Send to both”.",
      "A client who shouldn't be sent any:",
      "tick “No receipts sent, and no sign-in” beside their email."
     ],
     "he": [
      "מי מקבל את הקבלות",
      "הלקוח:",
-     "רק כשמסמנים „מייל ללקוח” או לוחצים על שליחת קבלה.",
+     "רק כשלוחצים על „שליחה ללקוח” או „שליחה לשנינו”.",
      "לקוח שלא רוצים לשלוח לו קבלות:",
      "מסמנים „בלי שליחת קבלות ובלי כניסה” ליד המייל שלו."
     ]
@@ -5298,29 +5432,35 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "Add the client’s email first.",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
      "Your client isn’t sent it. You send it when you’re ready.",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -5366,19 +5506,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt email boxes",
+    "part": "Send choices",
     "shared": true,
     "en": [
-     "When it’s saved, the receipt is made. Send it now?",
-     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
-     "It waits for you in Finance › Payments › Receipts.",
-     "Comment on the receipt"
+     "You can send it once it’s made."
     ],
     "he": [
-     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
-     "היא מחכה לכם בכספים › תשלומים › קבלות.",
-     "הערה על הקבלה"
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -5409,6 +5543,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
      "המייל עוד לא שלם, אבל הוא נשמר כאן."
+    ]
+   },
+   {
+    "part": "Saved comment field",
+    "shared": true,
+    "en": [
+     "Comment on the receipt"
+    ],
+    "he": [
+     "הערה על הקבלה"
     ]
    },
    {
@@ -6148,6 +6292,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No receipt can be made yet",
      "… can't make receipts for payments you record yourself. See Settings > Receipts & invoices.",
      "Which payments to show",
+     "This changes only the ones showing now.",
+     "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
      "Show these",
@@ -6167,6 +6313,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד אי אפשר להפיק קבלה",
      "… לא מפיקה קבלות על תשלומים שרושמים לבד. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "אילו תשלומים להציג",
+     "זה משנה רק את אלה שמוצגים עכשיו.",
+     "תשלומים ישנים מתחילים ככה. כדי שאפשר יהיה לשלוח מבטלים את הסימון כאן, או בתשלום אחד למטה.",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
      "להציג אותם",
@@ -6234,29 +6382,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
      "Your client isn’t sent it. You send it when you’re ready.",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -6457,10 +6613,24 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Made not sent",
     "en": [
-     "Your clients haven't been sent these."
+     "Your clients haven't been sent these.",
+     "You already have a copy of all of these.",
+     "None of these can go to a client yet. Each one says why."
     ],
     "he": [
-     "הן עוד לא נשלחו ללקוחות."
+     "הן עוד לא נשלחו ללקוחות.",
+     "כבר יש לכם עותק של כולן.",
+     "אף אחת מהן עוד לא יכולה להישלח ללקוח. ליד כל אחת כתוב למה."
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
     ]
    },
    {
@@ -6480,14 +6650,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Who gets the receipts",
      "Your client:",
-     "only when you tick “Email to client” or press Send receipt.",
+     "only when you press “Send to client” or “Send to both”.",
      "A client who shouldn't be sent any:",
      "tick “No receipts sent, and no sign-in” beside their email."
     ],
     "he": [
      "מי מקבל את הקבלות",
      "הלקוח:",
-     "רק כשמסמנים „מייל ללקוח” או לוחצים על שליחת קבלה.",
+     "רק כשלוחצים על „שליחה ללקוח” או „שליחה לשנינו”.",
      "לקוח שלא רוצים לשלוח לו קבלות:",
      "מסמנים „בלי שליחת קבלות ובלי כניסה” ליד המייל שלו."
     ]
@@ -6620,6 +6790,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אפשר לשלוח אחרי שהקבלה מופקת."
+    ]
+   },
+   {
     "part": "Came from fields",
     "shared": true,
     "en": [
@@ -6712,8 +6892,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The payment form starts on this. You can pick the other for one payment.",
      "Who gets it by email",
      "Email it to the client",
-     "“Email to client” starts ticked on every receipt. For one client, change it on their page.",
-     "“Make receipt” never emails it by itself. Your client gets it when you press “Send receipt”, or straight away with “Make it now”.",
+     "“Email to client” starts ticked when you record a payment. For one client, change it on their page.",
+     "“Make receipt” never emails it by itself. Your client gets it when you press “Send to client”, or straight away with “Make it now”.",
      "Language of receipts",
      "The receipt, the comment it starts with and your own copy are in this language. A comment you typed stays as you typed it.",
      "One choice for the whole studio. For one client, change it on their page. Receipts you already made don’t change.",
@@ -6745,8 +6925,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "טופס התשלום מתחיל מזה. לתשלום אחד אפשר לבחור את האפשרות השנייה.",
      "מי מקבל אותה במייל",
      "לשלוח ללקוח במייל",
-     "\"מייל ללקוח\" מסומן מראש בכל קבלה. ללקוח מסוים משנים את זה בדף שלו.",
-     "\"הפקת קבלה\" לא שולחת אותה בעצמה. הלקוח מקבל אותה כשלוחצים \"שליחת קבלה\", או מיד כשבוחרים \"להפיק עכשיו\".",
+     "„מייל ללקוח” מסומן מראש כשרושמים תשלום. ללקוח מסוים משנים את זה בדף שלו.",
+     "„הפקת קבלה” לא שולחת אותה בעצמה. הלקוח מקבל אותה כשלוחצים „שליחה ללקוח”, או מיד כשבוחרים „להפיק עכשיו”.",
      "שפת הקבלות",
      "הקבלה, ההערה שהיא מתחילה איתה והעותק שלכם יהיו בשפה הזו. הערה שהקלדתם נשארת כמו שהקלדתם.",
      "בחירה אחת לכל הסטודיו. ללקוח אחד אפשר לשנות בעמוד שלו. קבלות שכבר הפקתם לא משתנות.",
@@ -7322,6 +7502,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No receipt can be made yet",
      "… can't make receipts for payments you record yourself. See Settings > Receipts & invoices.",
      "Which payments to show",
+     "This changes only the ones showing now.",
+     "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
      "Show these",
@@ -7341,6 +7523,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד אי אפשר להפיק קבלה",
      "… לא מפיקה קבלות על תשלומים שרושמים לבד. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "אילו תשלומים להציג",
+     "זה משנה רק את אלה שמוצגים עכשיו.",
+     "תשלומים ישנים מתחילים ככה. כדי שאפשר יהיה לשלוח מבטלים את הסימון כאן, או בתשלום אחד למטה.",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
      "להציג אותם",
@@ -7499,10 +7683,26 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Made not sent",
     "en": [
-     "Your clients haven't been sent these."
+     "Your clients haven't been sent these.",
+     "You already have a copy of all of these.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "None of these can go to a client yet. Each one says why."
     ],
     "he": [
-     "הן עוד לא נשלחו ללקוחות."
+     "הן עוד לא נשלחו ללקוחות.",
+     "כבר יש לכם עותק של כולן.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "אף אחת מהן עוד לא יכולה להישלח ללקוח. ליד כל אחת כתוב למה."
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
     ]
    },
    {
@@ -7522,14 +7722,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Who gets the receipts",
      "Your client:",
-     "only when you tick “Email to client” or press Send receipt.",
+     "only when you press “Send to client” or “Send to both”.",
      "A client who shouldn't be sent any:",
      "tick “No receipts sent, and no sign-in” beside their email."
     ],
     "he": [
      "מי מקבל את הקבלות",
      "הלקוח:",
-     "רק כשמסמנים „מייל ללקוח” או לוחצים על שליחת קבלה.",
+     "רק כשלוחצים על „שליחה ללקוח” או „שליחה לשנינו”.",
      "לקוח שלא רוצים לשלוח לו קבלות:",
      "מסמנים „בלי שליחת קבלות ובלי כניסה” ליד המייל שלו."
     ]
@@ -7539,29 +7739,35 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "Add the client’s email first.",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
      "Your client isn’t sent it. You send it when you’re ready.",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -7601,19 +7807,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt email boxes",
+    "part": "Send choices",
     "shared": true,
     "en": [
-     "When it’s saved, the receipt is made. Send it now?",
-     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
-     "It waits for you in Finance › Payments › Receipts.",
-     "Comment on the receipt"
+     "You can send it once it’s made."
     ],
     "he": [
-     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
-     "היא מחכה לכם בכספים › תשלומים › קבלות.",
-     "הערה על הקבלה"
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -7644,6 +7844,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
      "המייל עוד לא שלם, אבל הוא נשמר כאן."
+    ]
+   },
+   {
+    "part": "Saved comment field",
+    "shared": true,
+    "en": [
+     "Comment on the receipt"
+    ],
+    "he": [
+     "הערה על הקבלה"
     ]
    },
    {
@@ -8506,9 +8716,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -8517,13 +8731,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -8532,7 +8750,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -8629,6 +8847,26 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לפתוח את עמוד הלקוח",
      "הקבלה הזו לא הופקה ב־…"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    }
   ]
@@ -10970,9 +11208,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -10981,13 +11223,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -10996,7 +11242,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -11453,6 +11699,26 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ברגע שקבלה מופקת, עותק נשלח אל:",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -12173,9 +12439,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -12184,13 +12454,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -12199,7 +12473,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -12289,6 +12563,26 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אפשר לשלוח אחרי שהקבלה מופקת."
+    ]
+   },
+   {
     "part": "Offering image storage",
     "shared": true,
     "en": [
@@ -12343,6 +12637,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Name, email, or phone",
      "Channel",
      "All channels",
+     "WhatsApp",
      "All statuses",
      "Sent",
      "Delivered",
@@ -12358,6 +12653,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שם, אימייל או טלפון",
      "ערוץ",
      "כל הערוצים",
+     "וואטסאפ",
      "כל הסטטוסים",
      "נשלח",
      "נמסר",
@@ -13089,6 +13385,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Link for …, works until …:",
      "Copied",
      "Copy link",
+     "WhatsApp",
      "No payment screenshot yet. The client gets a reminder email 1, 3 and 7 days after ordering.",
      "Payment screenshot sent",
      "View screenshot",
@@ -13141,6 +13438,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קישור עבור …, פעיל עד …:",
      "הועתק",
      "העתקת הקישור",
+     "WhatsApp",
      "עדיין אין צילום מסך של התשלום. הלקוח/ה יקבל/תקבל מייל תזכורת יום, 3 ימים ו-7 ימים אחרי ההזמנה.",
      "נשלח צילום מסך של התשלום",
      "לצפייה בצילום המסך",
@@ -13688,9 +13986,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -13699,13 +14001,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -13714,7 +14020,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -13985,6 +14291,26 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ברגע שקבלה מופקת, עותק נשלח אל:",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -15541,6 +15867,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
      "UPay phone",
      "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
      "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
      "Message UPay on WhatsApp",
      "Opens WhatsApp with a message about your application. You can read and change it before sending.",
@@ -15556,6 +15883,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
      "הטלפון של UPay",
      "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
      "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
      "הודעה ל־UPay בוואטסאפ",
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
@@ -16710,6 +17038,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
      "UPay phone",
      "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
      "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
      "Message UPay on WhatsApp",
      "Opens WhatsApp with a message about your application. You can read and change it before sending.",
@@ -16725,6 +17054,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
      "הטלפון של UPay",
      "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
      "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
      "הודעה ל־UPay בוואטסאפ",
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
@@ -18484,6 +18814,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "In E.164 format (e.g., +972123456789)",
      "Preferred contact method",
      "Primary way to contact you",
+     "WhatsApp",
      "WhatsApp (disabled)",
      "Save your number, then contact the studio to verify WhatsApp.",
      "Saving...",
@@ -18502,6 +18833,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בפורמט E.164 (לדוגמה, +972123456789)",
      "שיטת יצירת קשר מועדפת",
      "דרך ראשית ליצור קשר אתך",
+     "WhatsApp",
      "WhatsApp (מושבת)",
      "שמרו את המספר, ולאחר מכן פנו לסטודיו לאימות WhatsApp.",
      "שומר...",
@@ -23781,9 +24113,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -23792,13 +24128,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -23807,7 +24147,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -23892,6 +24232,26 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לפתוח את עמוד הלקוח",
      "הקבלה הזו לא הופקה ב־…"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {

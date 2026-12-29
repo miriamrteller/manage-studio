@@ -3081,6 +3081,7 @@ export type Database = {
                     receipt_comment: string | null;
                     receipt_extra: Json;
                     receipt_number: string | null;
+                    send_to_client: boolean | null;
                     studio_method: string | null;
                     suggested_person_id: string | null;
                     tenant_id: string;
@@ -3110,6 +3111,7 @@ export type Database = {
                     receipt_comment?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    send_to_client?: boolean | null;
                     studio_method?: string | null;
                     suggested_person_id?: string | null;
                     tenant_id: string;
@@ -3139,6 +3141,7 @@ export type Database = {
                     receipt_comment?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    send_to_client?: boolean | null;
                     studio_method?: string | null;
                     suggested_person_id?: string | null;
                     tenant_id?: string;
@@ -11532,6 +11535,13 @@ export type Database = {
                     p_method: string;
                 };
                 Returns: undefined;
+            };
+            save_imported_income_send: {
+                Args: {
+                    p_income_ids: string[];
+                    p_send: boolean;
+                };
+                Returns: number;
             };
             save_job_photo_shop: {
                 Args: {
