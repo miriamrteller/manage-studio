@@ -117,7 +117,7 @@ export async function sendPaymentDocumentClientEmail(
 
   const { data: person } = await service
     .from("people")
-    .select("name, email")
+    .select("name, email, receipt_language")
     .eq("id", payment.person_id)
     .maybeSingle();
   // The studio ticked "No receipts sent, and no sign-in, for this client": never sent, pressed or not.
