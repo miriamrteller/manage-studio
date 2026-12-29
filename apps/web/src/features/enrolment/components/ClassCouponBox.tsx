@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
@@ -11,12 +11,43 @@ import type { CheckoutChargePayload, ClassCouponResult } from '@shared/checkout'
  * says why and the client pays as before. `onApply` sends the code and returns the
  * answer (null when it couldn't be checked).
  */
-export function CouponCodeBox({ onApply }: { onApply: (code: string) => Promise<ClassCouponResult | null> }) {
+export function CouponCodeBox({
+  onApply,
+  initialCode = '',
+}: {
+  onApply: (code: string) => Promise<ClassCouponResult | null>;
+  /** A code from the client's own link: the box opens with it and applies it once. */
+  initialCode?: string;
+}) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const [code, setCode] = useState('');
+  const [open, setOpen] = useState(Boolean(initialCode));
+  const [code, setCode] = useState(initialCode);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const applyCode = async (typed: string) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const coupon = await onApply(typed);
+      if (!coupon) setMessage({ ok: false, text: t('class_discounts.coupon_reason_error') });
+      else if (coupon.ok) setMessage({ ok: true, text: t('class_discounts.coupon_applied') });
+      else setMessage({ ok: false, text: t(`class_discounts.coupon_reason_${coupon.reason}`) });
+    } catch {
+      setMessage({ ok: false, text: t('class_discounts.coupon_reason_error') });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // The code that came with the link, applied for them once.
+  const appliedFromLink = useRef(false);
+  useEffect(() => {
+    if (!initialCode || appliedFromLink.current) return;
+    appliedFromLink.current = true;
+    void applyCode(initialCode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, with the code the page opened with
+  }, [initialCode]);
 
   if (!open) {
     return (
@@ -33,18 +64,7 @@ export function CouponCodeBox({ onApply }: { onApply: (code: string) => Promise<
   const apply = async (event: FormEvent) => {
     event.preventDefault();
     if (!code.trim() || busy) return;
-    setBusy(true);
-    setMessage(null);
-    try {
-      const coupon = await onApply(code.trim());
-      if (!coupon) setMessage({ ok: false, text: t('class_discounts.coupon_reason_error') });
-      else if (coupon.ok) setMessage({ ok: true, text: t('class_discounts.coupon_applied') });
-      else setMessage({ ok: false, text: t(`class_discounts.coupon_reason_${coupon.reason}`) });
-    } catch {
-      setMessage({ ok: false, text: t('class_discounts.coupon_reason_error') });
-    } finally {
-      setBusy(false);
-    }
+    await applyCode(code.trim());
   };
 
   return (
@@ -86,11 +106,14 @@ export function ClassCouponBox({
   classId,
   engagementId,
   enrolmentToken,
+  initialCode = '',
   onCharge,
 }: {
   classId: string;
   engagementId: string;
   enrolmentToken?: string;
+  /** A code from the client's own link: filled in and applied for them. */
+  initialCode?: string;
   onCharge: (charge: CheckoutChargePayload) => void;
 }) {
   const onApply = async (code: string): Promise<ClassCouponResult | null> => {
@@ -110,5 +133,5 @@ export function ClassCouponBox({
     if (parsed.coupon.ok) onCharge(parsed);
     return parsed.coupon;
   };
-  return <CouponCodeBox onApply={onApply} />;
+  return <CouponCodeBox onApply={onApply} initialCode={initialCode} />;
 }

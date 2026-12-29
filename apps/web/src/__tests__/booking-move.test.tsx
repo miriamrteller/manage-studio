@@ -54,7 +54,7 @@ describe('Move a booking', () => {
     fireEvent.click(screen.getByText('pick-slot'));
     fireEvent.click(confirm);
     await waitFor(() => expect(onMoved).toHaveBeenCalled());
-    expect(svc.move).toHaveBeenCalledWith('e1', '2099-01-05T08:00:00.000Z', true);
+    expect(svc.move).toHaveBeenCalledWith('e1', '2099-01-05T08:00:00.000Z', true, undefined);
   });
 
   it('says when the time was just taken', async () => {
@@ -85,7 +85,7 @@ describe('A client changes their own booking', () => {
     expect(screen.getByText(/Any payment stays as it is/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Yes, cancel it' }));
     expect(await screen.findByText(/Your booking is cancelled/)).toBeTruthy();
-    expect(svc.cancel).toHaveBeenCalledWith('e1');
+    expect(svc.cancel).toHaveBeenCalledWith('e1', null);
   });
 
   it('inside the late-cancel time: a note to contact the studio, no buttons', () => {

@@ -6,21 +6,25 @@ import type { BookingSettings } from '@/features/scheduling/bookingSettingsServi
 
 interface Props {
   settings: BookingSettings;
+  /** The hours are asked here only while they aren't a setting of their own above. */
+  withHours: boolean;
   onUpdate: <K extends keyof BookingSettings>(key: K, value: BookingSettings[K]) => void;
 }
 
-export function BookingPenaltySettingsFields({ settings, onUpdate }: Props) {
+export function BookingPenaltySettingsFields({ settings, onUpdate, withHours }: Props) {
   const { t } = useTranslation();
   return (
     <>
-      <Field label={t('scheduling.booking.late_cancel_hours')}>
-        <Input
-          type="number"
-          min={0}
-          value={settings.late_cancel_hours}
-          onChange={(e) => onUpdate('late_cancel_hours', Number(e.target.value))}
-        />
-      </Field>
+      {withHours && (
+        <Field label={t('scheduling.booking.late_cancel_hours')}>
+          <Input
+            type="number"
+            min={0}
+            value={settings.late_cancel_hours}
+            onChange={(e) => onUpdate('late_cancel_hours', Number(e.target.value))}
+          />
+        </Field>
+      )}
       <label className="flex items-center gap-2 sm:col-span-2">
         <Checkbox
           checked={settings.retain_payment_on_penalty}

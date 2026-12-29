@@ -2,6 +2,7 @@ import type {
   BootstrapBlockReason,
   PrepareEnrolmentCheckoutBody,
 } from "./email-dist/checkout.js";
+import { parseLanguage } from "./email-dist/i18n/languages.js";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -44,6 +45,7 @@ export function parsePrepareEnrolmentCheckoutBody(
           ? { enrolment_token: body.enrolment_token }
           : {}),
         ...(body.pay_plan === "monthly" || body.pay_plan === "upfront" ? { pay_plan: body.pay_plan } : {}),
+        ...(parseLanguage(body.language) ? { language: parseLanguage(body.language)! } : {}),
       },
     };
   }

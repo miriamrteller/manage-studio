@@ -4,6 +4,7 @@
  */
 import type { ClassDiscountLine } from './classCharge.js';
 import type { PayPlan, TermPrice } from './termPricing.js';
+import type { Language } from './i18n/languages.js';
 export type CheckoutBootstrapPhase = 'load' | 'pay';
 export type PrepareEnrolmentCheckoutBody = {
     phase: CheckoutBootstrapPhase;
@@ -13,6 +14,8 @@ export type PrepareEnrolmentCheckoutBody = {
     enrolment_token?: string;
     /** Term-priced class: monthly payments or the whole term up front. */
     pay_plan?: PayPlan;
+    /** The language the page is read in: the studio's own words are shown in it. */
+    language?: Language;
 } | {
     phase: 'pay';
     mode: 'create_engagement';
@@ -46,6 +49,8 @@ export interface CheckoutChargePayload {
     discounts?: ClassDiscountLine[];
     /** The studio has coupon codes for classes: checkout offers a box to type one. */
     couponsOffered?: boolean;
+    /** Nothing to pay (a free code, or a free package): the page offers "Confirm" in place of a card. */
+    freeToConfirm?: boolean;
     /** A booking paid by deposit: what is left after this payment, due on the day of the booking. */
     laterMinor?: number;
     /** From offering — drives "/ month" on checkout UI. */
@@ -65,6 +70,23 @@ export interface AppointmentCalendarDetails {
     serviceName: string;
     location: string | null;
     schoolName: string;
+    /** Where the video call is. Only once the booking is confirmed. */
+    videoLink?: string | null;
+    /** It is a video call (known before paying, without the link). */
+    isVideo?: boolean;
+    /** What the client picked when booking, in their language. */
+    answer?: {
+        question: string;
+        answer: string;
+    } | null;
+    /** What the studio asks them to have ready. Only once the booking is confirmed. */
+    prepare?: string | null;
+    /** The last moment the client can move or cancel online; null = they can't. */
+    changeUntil?: string | null;
+    /** Cancelling before changeUntil gives the money back by itself. */
+    refundOnCancel?: boolean;
+    /** The time is let go at this moment if it isn't paid; null = it is kept. */
+    heldUntil?: string | null;
 }
 export interface EnrolmentCompletionContext {
     engagementId: string;
@@ -141,6 +163,6 @@ export type ClassCouponResult = {
     firstOnly: boolean;
 } | {
     ok: false;
-    reason: 'not_found' | 'expired' | 'used_up' | 'at_maximum' | 'not_payable' | 'not_class' | 'error';
+    reason: 'not_found' | 'expired' | 'used_up' | 'at_maximum' | 'not_payable' | 'not_class' | 'bookings_only' | 'other_email' | 'error';
 };
 //# sourceMappingURL=checkout.d.ts.map
