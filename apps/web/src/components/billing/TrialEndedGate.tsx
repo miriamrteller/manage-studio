@@ -8,9 +8,9 @@ import { isDevSite } from '@/lib/devStudioPicker';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { fetchMyStudioSubscription } from '@/services/platformPlan';
-import { formatDate, localeFor } from '@shared/format';
+import { formatCalendarDay, formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
-import { bookingsCloseAfterTrial, trialAccess } from '@shared/platformPlan';
+import { bookingsCloseAfterTrial, lastBookingDayAfterPlan, planEndedOn, trialAccess } from '@shared/platformPlan';
 import { showsPlatformPlan } from '@/features/settings/lib/platformPlanShown';
 
 // Every admin page goes through this gate, so what only an ended trial shows loads only then.
@@ -21,8 +21,10 @@ const PlatformPlanSection = lazy(() =>
 /**
  * Admin pages after a free trial ended with no plan (owner, 23 Dec 2026, "Ask admins for a
  * plan"): only "Choose a plan" and "Download your data". Nothing is deleted, and once a plan is
- * paid for everything opens again. Studios without a trial end date never see it. While the
- * plan can't be shown (live site before prices are live), nothing is locked.
+ * paid for everything opens again. The same page shows once a cancelled plan has run out (the terms:
+ * "you keep access until the end of the period you paid for"); before 29 Dec 2026 a saved card
+ * counted as a plan for ever, so such a studio stayed open for free. Studios with neither a trial
+ * end date nor a cancelled plan never see it. While the plan can't be shown, nothing is locked.
  */
 /** How long, after coming back from the payment page, the lock page keeps checking. */
 export const PAYMENT_CHECK_MS = 5 * 60_000;
@@ -67,12 +69,13 @@ export function TrialEndedGate({ children }: { children: ReactNode }) {
   }, [returnedAt, refetch]);
   const s = sub.data;
   if (!s || !showsPlatformPlan(s, devSite, planTest)) return <>{children}</>;
-  const access = trialAccess({ trialEndsAt: s.trial_ends_at, hasPlan: !!s.card_last4 });
+  const planEnd = planEndedOn(s);
+  const access = trialAccess({ trialEndsAt: s.trial_ends_at, hasPlan: !!s.card_last4, planEndedOn: planEnd });
   if (access === 'open' || access === 'trial') return <>{children}</>;
   if (returnedAt !== null && s.last_payment_status !== 'failed') {
     return <CheckingPayment state={checking ? (now - returnedAt < PAYMENT_CHECK_SLOW_MS ? 'checking' : 'slow') : 'not_yet'} />;
   }
-  return <TrialEndedPage trialEndsAt={s.trial_ends_at as string} closed={access === 'bookings_closed'} />;
+  return <TrialEndedPage trialEndsAt={s.trial_ends_at} planEnd={planEnd} closed={access === 'bookings_closed'} />;
 }
 
 /** Back from paying, while Takbull's confirmation is on its way: the studio opens by itself. */
@@ -86,17 +89,25 @@ function CheckingPayment({ state }: { state: 'checking' | 'slow' | 'not_yet' }) 
   );
 }
 
-function TrialEndedPage({ trialEndsAt, closed }: { trialEndsAt: string; closed: boolean }) {
+/** Until when clients can still book: the later of the two, as trialAccess decides. */
+function bookingsUntil(trialEndsAt: string | null, planEnd: string | null, locale: string): string {
+  const afterTrial = trialEndsAt ? bookingsCloseAfterTrial(trialEndsAt) : null;
+  const afterPlan = planEnd ? lastBookingDayAfterPlan(planEnd) : null;
+  if (afterPlan && (!afterTrial || afterPlan >= studioDate(new Date(afterTrial)))) return formatCalendarDay(afterPlan, locale);
+  return formatDate(afterTrial as string, locale, { timeZone: STUDIO_TIME_ZONE });
+}
+
+function TrialEndedPage({ trialEndsAt, planEnd, closed }: { trialEndsAt: string | null; planEnd: string | null; closed: boolean }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const closeDate = formatDate(bookingsCloseAfterTrial(trialEndsAt), localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE });
+  const closeDate = bookingsUntil(trialEndsAt, planEnd, localeFor(i18n.language));
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-6" aria-labelledby="trial-ended-title">
       <div className="space-y-2">
-        <h1 id="trial-ended-title" className="text-2xl font-semibold text-foreground">{t('trial_ended.title')}</h1>
+        <h1 id="trial-ended-title" className="text-2xl font-semibold text-foreground">{t(planEnd ? 'trial_ended.plan_title' : 'trial_ended.title')}</h1>
         <p>{t('trial_ended.body')}</p>
         <p className="text-sm text-muted-foreground">
           {closed ? t('trial_ended.bookings_closed') : t('trial_ended.bookings_open', { date: closeDate })}
