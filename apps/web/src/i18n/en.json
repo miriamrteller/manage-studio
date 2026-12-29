@@ -7952,7 +7952,7 @@
       },
       "search_by_name": {
         "title": "Search by name in every list",
-        "body": "Every list with filters now has a search box at the top: Payments, Receipts, Needs recording, Expenses, Leads and Projects. Type part of a name, in Hebrew or English, and it works with whichever filter is on."
+        "body": "Every list with filters now has a search box at the top. Type part of a name, in Hebrew or English; it works with the filter you chose."
       }
     }
   },

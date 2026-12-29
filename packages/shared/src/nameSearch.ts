@@ -8,7 +8,8 @@
 const HEBREW_MARKS = /[\u0591-\u05C7]/g;
 const COMBINING_MARKS = /\p{M}/gu;
 const QUOTES = /['"`\u05F3\u05F4\u2018\u2019\u201C\u201D]/g;
-const FINAL_LETTERS: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
+/** Hebrew final letters (kaf, mem, nun, pe, tsadi) and the regular letter each is: \u05DA -> \u05DB and so on. */
+const FINAL_LETTERS = /[\u05DA\u05DD\u05DF\u05E3\u05E5]/g;
 
 /** Pure: a text as it is compared when searching. */
 export function normaliseForSearch(text: string): string {
@@ -17,7 +18,7 @@ export function normaliseForSearch(text: string): string {
     .normalize('NFKD')
     .replace(COMBINING_MARKS, '')
     .replace(QUOTES, '')
-    .replace(/[ךםןףץ]/g, (c) => FINAL_LETTERS[c] ?? c)
+    .replace(FINAL_LETTERS, (c) => String.fromCharCode(c.charCodeAt(0) + 1))
     .toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}@.+]+/gu, ' ')
     .trim();

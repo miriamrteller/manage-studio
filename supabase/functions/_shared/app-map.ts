@@ -3773,16 +3773,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "List search input",
-    "shared": true,
-    "en": [
-     "Search"
-    ],
-    "he": [
-     "חיפוש"
-    ]
-   },
-   {
     "part": "Billing account detail",
     "en": [
      "We couldn't find that.",
@@ -4003,6 +3993,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Expenses list",
+    "gate": "release:search_by_name",
+    "en": [
+     "Search by supplier or what it was for"
+    ],
+    "he": [
+     "חיפוש לפי ספק או על מה ההוצאה"
+    ]
+   },
+   {
     "part": "Expense form",
     "en": [
      "Choose a category, or press Add beside the new one.",
@@ -4192,7 +4192,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Oldest first",
      "Biggest first",
      "By name",
-     "No client matches your search.",
      "Open their page"
     ],
     "he": [
@@ -4205,7 +4204,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הישן ביותר קודם",
      "הסכום הגדול קודם",
      "לפי שם",
-     "אין לקוח שמתאים לחיפוש.",
      "לדף הלקוח"
     ]
    },
@@ -4549,6 +4547,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payments list (CSV)",
      "For your accountant",
      "Receipts for your accountant",
+     "Search by the payer's name",
      "Filters",
      "Loading payments…",
      "No payments match your filters."
@@ -4559,6 +4558,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רשימת התשלומים (CSV)",
      "לרואה החשבון",
      "קבלות לרואה החשבון",
+     "חיפוש לפי שם המשלם",
      "מסננים",
      "טוען תשלומים…",
      "אין תשלומים התואמים לסינון."
@@ -4581,7 +4581,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payment source",
      "Paid from",
      "Paid to",
-     "Search payer",
      "Date filter applies to paid date only — pending payments are excluded."
     ],
     "he": [
@@ -4589,7 +4588,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מקור תשלום",
      "שולם מ-",
      "שולם עד",
-     "חיפוש משלם",
      "סינון תאריך חל על תאריך תשלום בלבד — תשלומים ממתינים לא יוצגו."
     ]
    },
@@ -4849,7 +4847,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No name in the sheet",
      "From your sheet",
      "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
-     "Search by name",
      "Which payments to show",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
@@ -4867,7 +4864,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין שם בגיליון",
      "מהגיליון שלך",
      "שירות החשבוניות שלך לא מפיק קבלות על תשלומים שנרשמו ידנית. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
-     "חיפוש לפי שם",
      "אילו תשלומים להציג",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
@@ -5540,7 +5536,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No name in the sheet",
      "From your sheet",
      "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
-     "Search by name",
      "Which payments to show",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
@@ -5558,7 +5553,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין שם בגיליון",
      "מהגיליון שלך",
      "שירות החשבוניות שלך לא מפיק קבלות על תשלומים שנרשמו ידנית. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
-     "חיפוש לפי שם",
      "אילו תשלומים להציג",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
@@ -9763,16 +9757,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "List search input",
-    "shared": true,
-    "en": [
-     "Search"
-    ],
-    "he": [
-     "חיפוש"
-    ]
-   },
-   {
     "part": "Email clients dialog",
     "shared": true,
     "en": [
@@ -9981,7 +9965,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No notifications match this search.",
      "No notifications yet.",
      "Delivery history",
-     "Search recipient",
      "Name, email, or phone",
      "Channel",
      "All channels",
@@ -9997,7 +9980,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין התראות שתואמות לחיפוש.",
      "אין התראות עדיין.",
      "היסטוריית שליחה",
-     "חיפוש נמען",
      "שם, אימייל או טלפון",
      "ערוץ",
      "כל הערוצים",

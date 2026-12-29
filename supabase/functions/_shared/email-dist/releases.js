@@ -188,6 +188,10 @@ export const RELEASES = [
     // per language, letting an unpaid time go, free codes, codes for one email, and money back when
     // a client cancels in time. Everything starts empty or off, so nothing studios rely on changes.
     { id: 'booking_more', liveOn: '2026-12-31' },
+    // Search by name in every list with filters (owner, 29 Dec 2026: "every filter needs to search
+    // by name"): one search box at the top of each list, working with whichever filter is on.
+    // Nothing studios rely on changes; lists that had a search keep it. For every studio at once.
+    { id: 'search_by_name', liveOn: '2026-12-29', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
