@@ -6,11 +6,13 @@ import { useTenant } from '../hooks/useTenant';
 import {
   AppHeader,
   AreaTabs,
+  useAreaRowShown,
   NavDrawer,
   NavDrawerProvider,
   useNavDrawer,
 } from '../components/Navigation';
 import { cn } from '../lib/utils';
+import { AreaRowShownContext } from '@/components/ui/tabs';
 import { LegalFooterLinks } from '../components/LegalFooterLinks';
 import { PoweredByOpalSwift } from '../components/PoweredByOpalSwift';
 import { AssistantProvider } from '@/features/assistant/AssistantContext';
@@ -56,6 +58,8 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
   const studioName = currentStudioDisplayName(tenant);
   const { pathname, hash } = useLocation();
   const scrollColumnRef = useRef<HTMLDivElement>(null);
+  // A page's own tabs become the second level when its menu area already shows a row (components/ui/tabs).
+  const areaRowShown = useAreaRowShown();
 
   // A new page opens at the top, with its tabs in view (owner, 13 Dec 2026). The page column
   // scrolls on its own, so the browser does not reset it when the address changes. A link to a
@@ -108,7 +112,7 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
           {/* A payment just recorded with "Make it later": its receipt box (owner, 29 Dec 2026). */}
           <JustRecordedReceipt />
           <AreaTabs />
-          {children}
+          <AreaRowShownContext.Provider value={areaRowShown}>{children}</AreaRowShownContext.Provider>
         </main>
 
         <footer className={`${tenant?.chrome_style === 'solid' ? 'border-t border-secondary-active bg-secondary text-on-secondary' : 'app-footer-soft'} mt-16`}>
