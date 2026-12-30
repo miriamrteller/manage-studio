@@ -8,6 +8,7 @@ import queryClient from '@/lib/query-client';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { isProviderSwitchBlockedError } from '@shared/providerPairing';
 import { friendlyError } from '@/lib/userError';
+import { statusIssuesReceipt } from '../lib/documentForStatus';
 
 import { queryKeys } from '@/lib/queryKeys';
 /** The platform's encryption key is not set, so nothing can be stored or read back. */
@@ -18,8 +19,9 @@ export function isEncryptionKeyMissing(message: string | null | undefined): bool
 /**
  * Settings -> Payment for a studio on YPay: its own client ID and client secret (not the
  * generic card-provider boxes), a Test connection button, and an explicit "which document does
- * YPay issue" choice (108 receipt / 109 invoice-receipt). The document choice is never inferred
- * from business status.
+ * YPay issue" choice (108 receipt / 109 invoice-receipt). It starts from business status when a
+ * studio moves to YPay (tenants_prefill_ypay_document_type) and is the owner's from then on; when
+ * the two disagree, the form says so and changes nothing.
  */
 export function YpaySettingsForm() {
   const { t } = useTranslation();
@@ -66,14 +68,20 @@ export function YpaySettingsForm() {
   const docQuery = useQuery({
     queryKey: queryKeys.ypayDocumentType(tenant?.id),
     enabled: !!tenant?.id,
+    // Business status is changed on another page: always read what is stored now.
+    staleTime: 0,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('tenants')
-        .select('ypay_document_type')
+        .select('ypay_document_type, legal_profile')
         .eq('id', tenant!.id)
         .single();
       if (error) throw error;
-      return Number(data?.ypay_document_type) === 108 ? 108 : 109;
+      const profile = (data?.legal_profile ?? {}) as { business_status?: string | null };
+      return {
+        saved: Number(data?.ypay_document_type) === 108 ? 108 : 109,
+        suggested: statusIssuesReceipt(profile.business_status) ? 108 : 109,
+      };
     },
   });
 
@@ -172,7 +180,7 @@ export function YpaySettingsForm() {
           id="ypay-document-type"
           className="form-input w-full"
           aria-describedby="ypay-document-hint"
-          value={docQuery.data ?? 109}
+          value={docQuery.data?.saved ?? 109}
           disabled={docQuery.isLoading || docMutation.isPending}
           onChange={(e) => docMutation.mutate(Number(e.target.value) === 108 ? 108 : 109)}
         >
@@ -182,6 +190,11 @@ export function YpaySettingsForm() {
         <p id="ypay-document-hint" className="text-xs text-muted-foreground">
           {t('settings.ypay.document_hint')}
         </p>
+        {docQuery.data && docQuery.data.saved !== docQuery.data.suggested && (
+          <p className="text-sm text-muted-foreground" role="note">
+            {t(docQuery.data.suggested === 108 ? 'settings.invoicing_toggle.gi_document_differs_400' : 'settings.invoicing_toggle.gi_document_differs_320')}
+          </p>
+        )}
         {docMessage && (
           <p
             className={`text-sm ${docMessage.kind === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}

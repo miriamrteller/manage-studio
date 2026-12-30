@@ -10,6 +10,7 @@ import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvid
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { friendlyError } from '@/lib/userError';
+import { statusIssuesReceipt } from '../lib/documentForStatus';
 
 import { queryKeys } from '@/lib/queryKeys';
 /**
@@ -45,7 +46,7 @@ export type GreenInvoiceDocumentType = 400 | 320;
  * (320). Same mapping as private.green_invoice_type_for_status. [[ACCOUNTANT: confirm]]
  */
 export function suggestedGreenInvoiceDocumentType(businessStatus: string | null | undefined): GreenInvoiceDocumentType {
-  return businessStatus === 'osek_patur' || businessStatus === 'not_registered' ? 400 : 320;
+  return statusIssuesReceipt(businessStatus) ? 400 : 320;
 }
 
 /**

@@ -28,7 +28,7 @@ their receipts, payments after it carry their tax invoice-receipts.
 Where the type comes from:
 - **YPay**: the type YPay reports on the card callback, else the explicit setting "Which document
   does YPay issue?" (`tenants.ypay_document_type`, 108 receipt / 109 tax invoice-receipt), which is
-  what we sent.
+  what we sent. It starts from business status when a studio moves to YPay (since 31 Dec 2026).
 - **Green Invoice**: the explicit setting "Which document does Green Invoice issue?"
   (`tenants.green_invoice_document_type`, 400 receipt / 320 tax invoice-receipt, #340); 330 credit
   for a refund. Documents issued before that setting were all 320.

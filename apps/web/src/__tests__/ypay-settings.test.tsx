@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /**
  * YPay in Settings -> Payment: its own labelled fields, Test connection, and the explicit
- * "which document does YPay issue" choice (never inferred from business status).
+ * "which document does YPay issue" choice, with a line when it doesn't fit the business status.
+ * What a studio starts on is the database's work: supabase/tests/ypay-document-type.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -15,6 +16,7 @@ const h = vi.hoisted(() => ({
   invoke: vi.fn(),
   update: vi.fn(),
   docType: 109,
+  status: 'osek_morshe',
 }));
 
 vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: { user: { id: 'user-1' } }, isLoading: false }) }));
@@ -24,7 +26,7 @@ vi.mock('@/lib/supabase', () => ({
     rpc: h.rpc,
     functions: { invoke: h.invoke },
     from: () => ({
-      select: () => ({ eq: () => ({ single: async () => ({ data: { ypay_document_type: h.docType }, error: null }) }) }),
+      select: () => ({ eq: () => ({ single: async () => ({ data: { ypay_document_type: h.docType, legal_profile: { business_status: h.status } }, error: null }) }) }),
       update: (values: unknown) => ({
         eq: async () => {
           h.update(values);
@@ -54,6 +56,7 @@ function renderIt() {
 beforeEach(() => {
   h.tenant = { id: 't1', payment_provider: 'ypay', invoicing_provider: 'ypay', payment_provider_secret_configured: true };
   h.docType = 109;
+  h.status = 'osek_morshe';
   h.rpc.mockResolvedValue({ error: null });
 });
 
@@ -117,13 +120,41 @@ describe('YPay settings', () => {
     expect(screen.getByRole('button', { name: 'Test connection' })).toBeDisabled();
   });
 
-  it('the document choice defaults to the invoice-receipt and saves 108 or 109 explicitly', async () => {
+  it('the document choice shows what is stored and saves 108 or 109 explicitly', async () => {
     renderIt();
     const select = await screen.findByLabelText('Document type');
     await waitFor(() => expect(select).toHaveValue('109'));
     expect(screen.getByText('Choose what your YPay account issues. Ask YPay if unsure.')).toBeInTheDocument();
     fireEvent.change(select, { target: { value: '108' } });
     await waitFor(() => expect(h.update).toHaveBeenCalledWith({ ypay_document_type: 108 }));
+  });
+
+  const usuallyReceipt = /usually issues a receipt/;
+  const usuallyInvoice = /usually issues a tax invoice-receipt/;
+  it.each([
+    ['osek_patur', 109, usuallyReceipt],
+    ['not_registered', 109, usuallyReceipt],
+    ['osek_morshe', 108, usuallyInvoice],
+    ['company', 108, usuallyInvoice],
+    ['osek_patur', 108, null],
+    ['company', 109, null],
+  ] as const)('%s on %i: says so only when they do not fit, and changes nothing', async (status, docType, says) => {
+    h.status = status;
+    h.docType = docType;
+    renderIt();
+    await waitFor(() => expect(screen.getByLabelText('Document type')).toHaveValue(String(docType)));
+    await waitFor(() => expect(screen.getByLabelText('Document type')).toBeEnabled());
+    const note = screen.queryByText(/Your business status usually issues/);
+    if (says) expect(note).toHaveTextContent(says);
+    else expect(note).toBeNull();
+    expect(h.update).not.toHaveBeenCalled();
+  });
+
+  it('says it in Hebrew too', async () => {
+    await i18n.changeLanguage('he');
+    h.status = 'osek_patur';
+    renderIt();
+    expect(await screen.findByText(/לפי מעמד העסק שלכם מפיקים בדרך כלל קבלה/)).toBeInTheDocument();
   });
 
   it('is in Hebrew too', async () => {

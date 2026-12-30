@@ -15931,7 +15931,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Document type",
      "Receipt (קבלה)",
      "Tax invoice-receipt (חשבונית מס-קבלה)",
-     "Choose what your YPay account issues. Ask YPay if unsure."
+     "Choose what your YPay account issues. Ask YPay if unsure.",
+     "Your business status usually issues a receipt. Check with your accountant if you’re unsure.",
+     "Your business status usually issues a tax invoice-receipt. Check with your accountant if you’re unsure."
     ],
     "he": [
      "אי אפשר לשמור עדיין תשלום אונליין: מפתח ההצפנה של הפלטפורמה לא הוגדר. אנא פנו ל-OpalSwift.",
@@ -15950,7 +15952,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סוג מסמך",
      "קבלה (Receipt)",
      "חשבונית מס-קבלה (Tax invoice-receipt)",
-     "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay."
+     "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay.",
+     "לפי מעמד העסק שלכם מפיקים בדרך כלל קבלה. אם לא בטוחים, בדקו עם רואה החשבון.",
+     "לפי מעמד העסק שלכם מפיקים בדרך כלל חשבונית מס קבלה. אם לא בטוחים, בדקו עם רואה החשבון."
     ]
    },
    {
@@ -17116,7 +17120,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Document type",
      "Receipt (קבלה)",
      "Tax invoice-receipt (חשבונית מס-קבלה)",
-     "Choose what your YPay account issues. Ask YPay if unsure."
+     "Choose what your YPay account issues. Ask YPay if unsure.",
+     "Your business status usually issues a receipt. Check with your accountant if you’re unsure.",
+     "Your business status usually issues a tax invoice-receipt. Check with your accountant if you’re unsure."
     ],
     "he": [
      "אי אפשר לשמור עדיין תשלום אונליין: מפתח ההצפנה של הפלטפורמה לא הוגדר. אנא פנו ל-OpalSwift.",
@@ -17135,7 +17141,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סוג מסמך",
      "קבלה (Receipt)",
      "חשבונית מס-קבלה (Tax invoice-receipt)",
-     "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay."
+     "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay.",
+     "לפי מעמד העסק שלכם מפיקים בדרך כלל קבלה. אם לא בטוחים, בדקו עם רואה החשבון.",
+     "לפי מעמד העסק שלכם מפיקים בדרך כלל חשבונית מס קבלה. אם לא בטוחים, בדקו עם רואה החשבון."
     ]
    },
    {

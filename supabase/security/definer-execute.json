@@ -369,6 +369,7 @@
       "photo_shop_is_client",
       "photo_shop_prefill",
       "platform_access_should_log",
+      "prefill_ypay_document_type",
       "quote_assert_tenant_admin",
       "quote_balance_follows_project",
       "quote_job_offering_id",

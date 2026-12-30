@@ -20,7 +20,7 @@ YPay's own fees apply as usual (card fees, for example 1.6% paid out monthly or 
 2. Enter your **YPay client ID** and **YPay client secret**, then press **Save YPay details**.
 3. Press **Test connection** (it works once the details are saved). You should see "Connected ✓ YPay accepted your details."
    If not, check both details for typos and that API access is switched on in YPay.
-4. Under **Which document does YPay issue?**, choose the **Document type**:
+4. Under **Which document does YPay issue?**, check the **Document type**. It starts from your business status in Settings → Legal; if the two don't match, a line under it says so:
    - **Receipt (קבלה)** if you're an exempt dealer;
    - **Tax invoice-receipt (חשבונית מס-קבלה)** if you're a licensed dealer.
    It saves as soon as you choose. If unsure, ask YPay what your account issues. You can change it later.
