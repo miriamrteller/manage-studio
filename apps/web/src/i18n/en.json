@@ -7297,6 +7297,16 @@
           "Photographers: add a SmugMug gallery column to link each %project% to its gallery."
         ]
       },
+      "card_account": {
+        "title": "Open a card account",
+        "summary": "A card account in your business's name. It opens once you're on a paid plan, and OpalSwift pays for it.",
+        "steps": [
+          "Open Settings, then Online payments, then Card payments. Read what it costs and press Continue.",
+          "Fill in your ID number, bank account and a password, then press Open my card account. OpalSwift passes these on and doesn't keep them.",
+          "UPay checks your business: documents, a digital contract and a short online meeting. Keep taking cash, cheque, Bit and bank transfer meanwhile.",
+          "Once UPay approves you, press UPay approved me: turn on cards. Clients can then pay by card."
+        ]
+      },
       "card_payments": {
         "title": "Take card payments online",
         "summary": "Through your own YPay account.",
@@ -7519,16 +7529,6 @@
           "Under Projects or Appointments (tick them if you use them), choose a word from the list. It saves straight away.",
           "To use your own word, choose Type your own, fill in one and many in English and in Hebrew, and press Save this word.",
           "The line under the list shows what your menu says and what your clients read."
-        ]
-      },
-      "card_account": {
-        "title": "Open a card account",
-        "summary": "A card account in your business's name. It opens once you're on a paid plan, and OpalSwift pays for it.",
-        "steps": [
-          "Open Settings, then Online payments, then Card payments. Read what it costs and press Continue.",
-          "Fill in your ID number, bank account and a password, then press Open my card account. OpalSwift passes these on and doesn't keep them.",
-          "UPay checks your business: documents, a digital contract and a short online meeting. Keep taking cash, cheque, Bit and bank transfer meanwhile.",
-          "Once UPay approves you, press UPay approved me: turn on cards. Clients can then pay by card."
         ]
       }
     }

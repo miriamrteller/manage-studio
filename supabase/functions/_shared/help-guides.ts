@@ -152,6 +152,16 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "Photographers: add a SmugMug gallery column to link each %project% to its gallery."
       ]
     },
+    "card_account": {
+      "title": "Open a card account",
+      "summary": "A card account in your business's name. It opens once you're on a paid plan, and OpalSwift pays for it.",
+      "steps": [
+        "Open Settings, then Online payments, then Card payments. Read what it costs and press Continue.",
+        "Fill in your ID number, bank account and a password, then press Open my card account. OpalSwift passes these on and doesn't keep them.",
+        "UPay checks your business: documents, a digital contract and a short online meeting. Keep taking cash, cheque, Bit and bank transfer meanwhile.",
+        "Once UPay approves you, press UPay approved me: turn on cards. Clients can then pay by card."
+      ]
+    },
     "card_payments": {
       "title": "Take card payments online",
       "summary": "Through your own YPay account.",
@@ -375,16 +385,6 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "To use your own word, choose Type your own, fill in one and many in English and in Hebrew, and press Save this word.",
         "The line under the list shows what your menu says and what your clients read."
       ]
-    },
-    "card_account": {
-      "title": "Open a card account",
-      "summary": "A card account in your business's name. It opens once you're on a paid plan, and OpalSwift pays for it.",
-      "steps": [
-        "Open Settings, then Online payments, then Card payments. Read what it costs and press Continue.",
-        "Fill in your ID number, bank account and a password, then press Open my card account. OpalSwift passes these on and doesn't keep them.",
-        "UPay checks your business: documents, a digital contract and a short online meeting. Keep taking cash, cheque, Bit and bank transfer meanwhile.",
-        "Once UPay approves you, press UPay approved me: turn on cards. Clients can then pay by card."
-      ]
     }
   },
   "he": {
@@ -535,6 +535,16 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "לקוחות שכבר קיימים לא נוספים פעמיים.",
         "טעיתם? מוצאים את הייבוא תחת ייבואים קודמים ומבטלים אותו.",
         "צלמים: הוסיפו עמודה של גלריית SmugMug כדי לקשר כל %project% לגלריה שלו."
+      ]
+    },
+    "card_account": {
+      "title": "פתיחת חשבון סליקה",
+      "summary": "חשבון סליקה על שם העסק שלך. הוא נפתח כשיש מנוי בתשלום, ו־OpalSwift משלמת עליו.",
+      "steps": [
+        "פותחים את הגדרות, תשלומים אונליין, ואז תשלום באשראי. קוראים כמה זה עולה ולוחצים על המשך.",
+        "ממלאים תעודת זהות, חשבון בנק וסיסמה, ולוחצים על פתיחת חשבון סליקה. OpalSwift מעבירה את הפרטים ולא שומרת אותם.",
+        "UPay בודקים את העסק: מסמכים, חוזה דיגיטלי ופגישה מקוונת קצרה. בינתיים ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית.",
+        "אחרי ש־UPay מאשרים, לוחצים על UPay אישרו אותי: להפעיל אשראי. מעכשיו הלקוחות יכולים לשלם בכרטיס."
       ]
     },
     "card_payments": {
@@ -759,16 +769,6 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "מתחת ל\"פרויקטים\" או ל\"תורים\" (מסמנים אותם אם משתמשים בהם) בוחרים מילה מהרשימה. היא נשמרת מיד.",
         "כדי להשתמש במילה משלכם בוחרים \"מילה משלכם\", ממלאים יחיד ורבים בעברית ובאנגלית, ולוחצים על \"שמירת המילה\".",
         "השורה שמתחת לרשימה מראה מה יופיע בתפריט ומה הלקוחות שלכם יקראו."
-      ]
-    },
-    "card_account": {
-      "title": "פתיחת חשבון סליקה",
-      "summary": "חשבון סליקה על שם העסק שלך. הוא נפתח כשיש מנוי בתשלום, ו־OpalSwift משלמת עליו.",
-      "steps": [
-        "פותחים את הגדרות, תשלומים אונליין, ואז תשלום באשראי. קוראים כמה זה עולה ולוחצים על המשך.",
-        "ממלאים תעודת זהות, חשבון בנק וסיסמה, ולוחצים על פתיחת חשבון סליקה. OpalSwift מעבירה את הפרטים ולא שומרת אותם.",
-        "UPay בודקים את העסק: מסמכים, חוזה דיגיטלי ופגישה מקוונת קצרה. בינתיים ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית.",
-        "אחרי ש־UPay מאשרים, לוחצים על UPay אישרו אותי: להפעיל אשראי. מעכשיו הלקוחות יכולים לשלם בכרטיס."
       ]
     }
   }
