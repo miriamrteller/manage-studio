@@ -19,4 +19,15 @@ describe('sign-up wizard wording is true', () => {
     expect(he.self_serve.wizard_description).not.toMatch(/לשנות הכול/);
     expect(en.self_serve.wizard_description).toMatch(/type of business/);
   });
+
+  it('sign-up never promises that the invoicing software can be changed any time (owner, 30 Dec 2026)', () => {
+    for (const [words, promise] of [
+      [en, /any ?time|change (this|it)/i],
+      [he, /בכל (זמן|רגע)|לשנות/],
+    ] as const) {
+      for (const text of [...Object.values(words.card_payments.invoicing), words.card_payments.business_number_hint]) {
+        expect(text).not.toMatch(promise);
+      }
+    }
+  });
 });

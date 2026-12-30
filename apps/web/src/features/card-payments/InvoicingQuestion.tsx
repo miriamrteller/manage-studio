@@ -33,7 +33,6 @@ export function InvoicingQuestion({ answer, onChange }: { answer: InvoicingAnswe
           </div>
         ))}
       </div>
-      <p className="pt-1 text-sm text-muted-foreground">{t('card_payments.invoicing.later')}</p>
     </fieldset>
   );
 }

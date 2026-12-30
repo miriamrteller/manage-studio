@@ -3106,7 +3106,7 @@
       },
       "payments": {
         "title": "Choose how customers pay",
-        "hint": "Say how customers pay: by card online, or at the studio with cash, bank transfer or Bit. You can change this any time in Settings."
+        "hint": "Say how customers pay: by card online, or at the studio with cash, bank transfer or Bit. You can add more ways later in Settings."
       },
       "connect_payments": {
         "title": "Connect online payments",
@@ -8667,7 +8667,7 @@
     "want_cards": "I also want to take card payments",
     "want_cards_hint": "Card payments open with a paid plan. We’ll remember this, and show you the next step when you choose a plan.",
     "business_number": "Business number (optional)",
-    "business_number_hint": "With a business number you start with Takbull, for card payments and receipts. You can change this below.",
+    "business_number_hint": "With a business number you start with Takbull, for card payments and receipts. If you’d rather not take cards, untick it below.",
     "business_number_wrong": "Check the business number: it has 8 or 9 digits.",
     "business_number_again": "Please type your business number again. We don’t keep it on this device.",
     "needs_registered": "Not a registered business yet? Card payments need one. You can still take everything above.",
@@ -8804,8 +8804,7 @@
     "back": "Back",
     "invoicing": {
       "question": "Already using invoicing software?",
-      "hint": "So we know where your receipts should come from.",
-      "later": "You can change this any time in Settings.",
+      "hint": "This decides where your receipts come from. Pick the one you want to keep using.",
       "none": "No",
       "none_next": "Once you’re on a paid plan, you can open a Takbull account here and OpalSwift makes your receipts in it. Until then, make them yourself.",
       "ypay": "Yes, YPay",
