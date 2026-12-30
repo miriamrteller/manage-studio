@@ -22,16 +22,11 @@ import {
   type ImportClient,
 } from './clientImportRows';
 import type { ImportPart } from '@/features/import/importPart';
+import { datesForMapping } from '@/features/import/sheetDates';
 import { useTabDates } from '@/features/import/useTabDates';
 import { ClientTabDates } from './ClientTabDates';
-import { datesForMapping, useClientDatesIn } from './useClientDatesIn';
-import {
-  ClientImportService,
-  ClientImportStoppedError,
-  knownNamePairs,
-  type ClientImportResult,
-  type ClientMatch,
-} from './clientImportService';
+import { useClientDatesIn } from './useClientDatesIn';
+import { ClientImportService, ClientImportStoppedError, knownNamePairs, type ClientImportResult, type ClientMatch } from './clientImportService';
 import { SmugMugService } from '@/features/settings/services/smugmugService';
 import { planGalleryLinks, previewGalleries, type GalleryLinkPlan } from './galleryLinks';
 import { friendlyError } from '@/lib/userError';
@@ -272,7 +267,8 @@ export function ClientImport({ part }: { part: ImportPart }) {
   }, [built, matches]);
   const datesIn = useClientDatesIn<ImportClient>(tenant?.id, inSheet, {
     tab: { fileName: part.file.name, sheetName },
-    batches: undoOn && dates.found.example ? (batchesQuery.data ?? []) : [],
+    batches: batchesQuery.data,
+    canUndo: undoOn && !!dates.found.example,
     answers: dates.answers,
     open: !result,
   });

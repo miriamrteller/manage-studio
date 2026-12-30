@@ -64,6 +64,7 @@ vi.mock('@/features/finance-admin/import/readSpreadsheet', async (orig) => ({
 
 import i18n, { loadLanguages } from '@/i18n/i18n';
 import { buildImportRows, guessColumns } from '@/features/finance-admin/import/importRows';
+import { datesForMapping } from '@/features/import/sheetDates';
 import { MagicImport } from '@/features/import/MagicImport';
 
 const HEAD = ['Date', 'Amount', 'Name'];
@@ -71,7 +72,7 @@ const tab = (name: string, dates: string[]) => ({ name, rows: [HEAD, ...dates.ma
 const NOTHING = { rows: [], batches: [] };
 /** The tab as an earlier import saved it, read in the given order. */
 const savedAs = (sheet: { rows: string[][] }, dateOrder: 'day' | 'month', undone: string | null = null) => ({
-  batches: [{ id: 'b0', file_name: 'studio.xlsx', sheet_name: null, undone_at: undone }],
+  batches: [{ id: 'b0', file_name: 'studio.xlsx', sheet_name: null, undone_at: undone, mapping: datesForMapping({ order: dateOrder, turnBack: [] }) }],
   rows: buildImportRows(sheet.rows, 0, { sheetKind: 'income', columns: guessColumns(HEAD), kindValues: {}, categoryChoices: {}, dateOrder }, '2026-12-30').rows.map((r) => ({
     fingerprint: r.fingerprint, batchId: 'b0', receipt: undone !== null,
   })),
@@ -82,14 +83,14 @@ const SAYS = {
     day: 'Day / month / year', month: 'Month / day / year', april: 'So 03/04/2026 is 3 April 2026.', march: 'So 03/04/2026 is 4 March 2026.', others: 'The other tabs in this file start the same way.',
     misfits: '2 dates only work with the month first, like 04/25/2026. Is the whole tab written that way?', yes: 'Yes, month first', no: 'No, only those 2',
     turned: 'The spreadsheet may have turned 2 dates round itself. It holds 4 March 2026 where 3 April 2026 was probably typed. Could you check one?', back: 'Turn them back', right: "They're right",
-    already: 'This tab is already in, with the day and month the other way round. To change its dates, undo that import and then import it again.', undo: 'Undo that import', receipt: '1 payment is in already with a receipt, with its day and month the other way round.',
+    already: 'This tab is already in, with the day and month the other way round. To change its dates, undo that import and then import it again.', undo: 'Undo that import', asks: 'This undoes the import of studio.xlsx, which has 4 rows. 1 of them isn\'t in this tab, so importing it again won\'t bring that one back.', receipt: '1 payment is in already with a receipt, under another date.',
     real: "The spreadsheet keeps the dates in this tab as real dates, so there's nothing to choose. The first is 3 April 2026.", imp: /^Import \d+ rows?$/, impClient: 'Import 1 client',
   },
   he: {
     day: 'יום / חודש / שנה', month: 'חודש / יום / שנה', april: 'כלומר, 03/04/2026 הוא 3 באפריל 2026.', march: 'כלומר, 03/04/2026 הוא 4 במרץ 2026.', others: 'גם שאר הלשוניות בקובץ יתחילו כך.',
     misfits: 'שני תאריכים מתאימים רק כשהחודש קודם, כמו 04/25/2026. כל הלשונית כתובה כך?', yes: 'כן, החודש קודם', no: 'לא, רק שניהם',
     turned: 'ייתכן שתוכנת הגיליונות הפכה בעצמה שני תאריכים. שמור בה 4 במרץ 2026, וכנראה הוקלד 3 באפריל 2026. אפשר לבדוק אחד מהם?', back: 'להפוך בחזרה', right: 'זה נכון',
-    already: 'הלשונית הזאת כבר יובאה, כשהיום והחודש הפוכים. כדי לשנות את התאריכים צריך לבטל את הייבוא ההוא ואז לייבא שוב.', undo: 'ביטול הייבוא ההוא', receipt: 'תשלום אחד כבר כאן עם קבלה, כשהיום והחודש שלו הפוכים.',
+    already: 'הלשונית הזאת כבר יובאה, כשהיום והחודש הפוכים. כדי לשנות את התאריכים צריך לבטל את הייבוא ההוא ואז לייבא שוב.', undo: 'ביטול הייבוא ההוא', asks: 'הפעולה תבטל את הייבוא של studio.xlsx, שיש בו 4 שורות. אחת מהן לא נמצאת בלשונית הזאת, ולכן ייבוא חוזר לא יחזיר אותה.', receipt: 'תשלום אחד כבר כאן עם קבלה, בתאריך אחר.',
     real: 'הגיליון שומר את התאריכים בלשונית הזאת כתאריכים של ממש, ולכן אין מה לבחור. הראשון הוא 3 באפריל 2026.', imp: /^לייבא (שורה אחת|שתי שורות|\d+ שורות)$/, impClient: 'לייבא לקוח אחד',
   },
 } as const;
@@ -208,13 +209,15 @@ describe.each(['en', 'he'] as const)('the date choice (%s)', (lang) => {
 
   it('a tab that is in the other way round: says so, sends none of it twice, and can be undone here', async () => {
     const sheet = tab('Money', ['03/04/2026', '05/06/2026', '25/04/2026']);
-    h.readSavedImports.mockResolvedValue(savedAs(sheet, 'month'));
+    // The earlier import had one row more than the tab has now.
+    h.readSavedImports.mockResolvedValue(savedAs({ rows: [...sheet.rows, ['07/08/2026', '99', 'Client Z']] }, 'month'));
     const asked = vi.spyOn(window, 'confirm').mockReturnValue(false);
     open([sheet]);
     const el = await openTab('Money');
     await waitFor(() => expect(text(el)).toContain(says.already));
     press(el, says.undo);
     expect(h.undo).not.toHaveBeenCalled();
+    expect(asked.mock.calls[0][0]).toContain(says.asks);
     press(el, says.imp);
     await waitFor(() => expect(h.importRows).toHaveBeenCalled());
     // 25 April is the same row both ways: the database skips it by itself.
@@ -280,6 +283,18 @@ describe.each(['en', 'he'] as const)('the date choice (%s)', (lang) => {
     expect(args.clients[0].date_of_birth).toBe('2026-03-04');
     expect(args.mapping['#dates']).toBe(JSON.stringify({ order: 'month', turnBack: [] }));
   });
+});
+
+it('a new payment on the mirrored day of an old one goes in', async () => {
+  await i18n.changeLanguage('en');
+  h.readSavedImports.mockResolvedValue(savedAs(tab('Money', ['03/04/2026']), 'day'));
+  open([tab('Money', ['04/03/2026'])]);
+  const el = await openTab('Money');
+  await waitFor(() => expect(h.readSavedImports).toHaveBeenCalled());
+  press(el, SAYS.en.imp);
+  await waitFor(() => expect(h.importRows).toHaveBeenCalled());
+  expect(sent()).toEqual(['2026-03-04']);
+  expect(h.importRows.mock.calls[0][0].mapping['#dates']).toBe(JSON.stringify({ order: 'day', turnBack: [] }));
 });
 
 it('money whose earlier import cannot be looked up is not sent', async () => {

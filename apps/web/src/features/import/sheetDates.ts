@@ -18,6 +18,26 @@ export interface TabDates {
   turnBack: string[];
 }
 
+export const DEFAULT_TAB_DATES: TabDates = { order: DEFAULT_DATE_ORDER, turnBack: [] };
+
+/** Pure: the same answers. */
+export const sameReading = (a: TabDates, b: TabDates): boolean =>
+  a.order === b.order && a.turnBack.length === b.turnBack.length && a.turnBack.every((h) => b.turnBack.includes(h));
+
+/** Beside the column matches an import saves: how the tab's dates were read. No heading starts like this. */
+export const DATES_IN_MAPPING = '#dates';
+export const datesForMapping = (dates: TabDates): Record<string, string> => ({ [DATES_IN_MAPPING]: JSON.stringify(dates) });
+
+/** How an earlier import read its dates, or null for one that didn't say (before 30 Dec 2026: day first, already filled in). */
+export function datesOfMapping(mapping: unknown): TabDates | null {
+  const kept = (mapping as Record<string, unknown> | null | undefined)?.[DATES_IN_MAPPING];
+  try {
+    return readTabDates(typeof kept === 'string' ? JSON.parse(kept) : null);
+  } catch {
+    return null;
+  }
+}
+
 export function readTabDates(value: unknown): TabDates | null {
   if (typeof value !== 'object' || value === null) return null;
   const { order, turnBack } = value as Record<string, unknown>;
@@ -99,12 +119,12 @@ function namedDate(text: string): string | null {
   return m && mo ? validYmd(Number(m[3]), mo, Number(m[2])) : null;
 }
 
-/** Whether the cell's day and month could have been read the other way round: not when a name, or a day over 12, settles it. */
-export function readsBothWays(cell: Cell | undefined): boolean {
+/** Whether an earlier import may have read this cell as another date: a day over 12 settles it. */
+export function mayReadOtherwise(cell: Cell | undefined): boolean {
   const w = written(cell);
   if (w) return !!inOrder(w, 'day') && !!inOrder(w, 'month') && w.first !== w.second;
   const kept = spreadsheetDate(cell);
-  return !!kept && ![null, kept].includes(turnedRound(kept));
+  return kept ? ![null, kept].includes(turnedRound(kept)) : namedDate(dateText(cell)) !== null;
 }
 
 /** Day and month changed places: 4 March for 3 April. Null when that isn't a date. */
@@ -117,15 +137,16 @@ export function turnedRound(iso: string): string | null {
  * A cell as YYYY-MM-DD, or null. `order` is the tab's answer. A date that only fits the other
  * order ("04/25/2026" in a day-first tab) is still the one date it can be, and the tab asks about
  * it (SheetDates.misfits). `turnBack` only touches dates the spreadsheet keeps as dates.
+ * `names` off reads as imports did before 30 Dec 2026, which knew no month names (otherWay.ts).
  */
-export function readDate(cell: Cell | undefined, order: DateOrder = DEFAULT_DATE_ORDER, turnBack = false): string | null {
+export function readDate(cell: Cell | undefined, order: DateOrder = DEFAULT_DATE_ORDER, turnBack = false, names = true): string | null {
   const kept = spreadsheetDate(cell);
   if (kept) return turnBack ? (turnedRound(kept) ?? kept) : kept;
   const w = written(cell);
   if (w) return inOrder(w, order) ?? inOrder(w, otherOrder(order));
   const text = dateText(cell);
   const iso = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-  return iso ? validYmd(Number(iso[1]), Number(iso[2]), Number(iso[3])) : namedDate(text);
+  return iso ? validYmd(Number(iso[1]), Number(iso[2]), Number(iso[3])) : names ? namedDate(text) : null;
 }
 
 // ── a whole tab ──────────────────────────────────────────────────────────────

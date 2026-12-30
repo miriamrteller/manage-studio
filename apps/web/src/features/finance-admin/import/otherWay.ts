@@ -1,16 +1,28 @@
 import { supabase } from '@/lib/supabase';
 import { fetchAllPages } from '../lib/pagedFetch';
+import { DEFAULT_TAB_DATES, datesOfMapping, sameReading, type TabDates } from '@/features/import/sheetDates';
 import type { BuildResult, RowKind } from './importRows';
 
+/** An import that read this tab's dates another way, and is still there. */
+export interface EarlierImport {
+  id: string;
+  fileName: string;
+  sheetName: string | null;
+  /** Its rows, and how many of them this tab doesn't have. */
+  rows: number;
+  notInTab: number;
+  /** It read the day and month the other way round; if not, it only lacked dates with a month's name. */
+  swapped: boolean;
+}
+
 /**
- * Rows of a tab that are in OpalSwift already with the day and month the other way round (owner,
- * 30 Dec 2026). A row is told apart by its date among other things, so reading a tab again in the
- * other order would count its money twice. Those rows are left out until the first import is
- * undone; payments with a receipt stay after an undo, so they are always left out.
+ * Rows of a tab that are in OpalSwift already with another date (owner, 30 Dec 2026). A row is told
+ * apart by its date among other things, so reading a tab again in the other order would count its
+ * money twice. Those rows are left out until the first import is undone; payments with a receipt
+ * stay after an undo, so they are always left out.
  */
 export interface OtherWay {
-  /** The imports that brought rows of this tab in the other way round, still there. */
-  batchIds: string[];
+  imports: EarlierImport[];
   /** Fingerprints of the rows (as read now) that are in already. */
   leaveOut: ReadonlySet<string>;
   /** Of those, how many are payments kept by an undo because they have a receipt. */
@@ -30,6 +42,7 @@ export interface SavedBatch {
   file_name: string;
   sheet_name: string | null;
   undone_at: string | null;
+  mapping: unknown;
 }
 
 export interface SavedImports {
@@ -51,7 +64,7 @@ export async function readSavedImports(tenantId: string): Promise<SavedImports> 
     everyRow((from, to) =>
       supabase
         .from('finance_import_batches')
-        .select('id, file_name, sheet_name, undone_at', { count: 'exact' })
+        .select('id, file_name, sheet_name, undone_at, mapping', { count: 'exact' })
         .eq('tenant_id', tenantId)
         .order('id')
         .range(from, to),
@@ -94,39 +107,65 @@ export async function readSavedImports(tenantId: string): Promise<SavedImports> 
   };
 }
 
+/** How a tab's dates were read, for reading it that way again. `monthNames` off: before 30 Dec 2026. */
+export interface Reading extends TabDates {
+  monthNames: boolean;
+}
+
 /**
- * Pure: which rows are in already the other way round. `others` is BuildResult.otherWay. A few
- * rows of an unrelated sheet can match by chance (the same person paying the same amount on
- * 3 April and on 4 March), so an import counts only when enough of its own rows match.
+ * Pure: which rows are in already with another date. Each earlier import says how it read its
+ * dates; the tab is read that way once more (`readAs`), and a row found there is this row. An import
+ * read the same way as now is never looked at: a new payment that happens to mirror an old one
+ * (3 April and 4 March) is a payment of its own. At least half the rows have to be there, of the
+ * tab or of the import, so an unrelated sheet isn't taken for this one; one row alone says that
+ * little that only the same file, with nothing else in it, counts.
  */
-export function findOtherWay(others: ReadonlyMap<string, string>, saved: SavedImports, tab: { fileName: string; sheetName: string | null }): OtherWay {
-  const batches = new Map(saved.batches.map((b) => [b.id, b]));
-  const size = new Map<string, number>();
-  const hits = new Map<string, SavedRow[]>();
+export function findOtherWay(
+  now: BuildResult,
+  readAs: (then: Reading) => BuildResult,
+  saved: SavedImports,
+  { fileName, dates }: { fileName: string; dates: TabDates },
+): OtherWay {
+  const byBatch = new Map<string, Set<string>>();
+  const undone = new Set(saved.batches.filter((b) => b.undone_at).map((b) => b.id));
   for (const r of saved.rows) {
-    const undone = batches.get(r.batchId)?.undone_at;
     // After an undo only payments with a receipt are still money.
-    if (undone && !r.receipt) continue;
-    size.set(r.batchId, (size.get(r.batchId) ?? 0) + 1);
-    if (others.has(r.fingerprint)) hits.set(r.batchId, [...(hits.get(r.batchId) ?? []), r]);
+    if (undone.has(r.batchId) && !r.receipt) continue;
+    byBatch.set(r.batchId, (byBatch.get(r.batchId) ?? new Set()).add(r.fingerprint));
   }
 
-  const batchIds: string[] = [];
+  const readings = new Map<string, string[]>();
+  const imports: EarlierImport[] = [];
   const leaveOut = new Set<string>();
-  let withReceipt = 0;
-  for (const [id, rows] of hits) {
-    const batch = batches.get(id);
-    if (!batch) continue;
-    const sameTab = batch.file_name === tab.fileName && (batch.sheet_name ?? null) === tab.sheetName;
-    if (rows.length * 10 < (size.get(id) ?? 0) || (rows.length < 3 && !sameTab)) continue;
-    if (batch.undone_at) withReceipt += rows.length;
-    else batchIds.push(id);
-    for (const r of rows) {
-      const own = others.get(r.fingerprint);
-      if (own) leaveOut.add(own);
+  const receipts = new Set<string>();
+  for (const batch of saved.batches) {
+    const here = byBatch.get(batch.id);
+    if (!here) continue;
+    const said = datesOfMapping(batch.mapping);
+    if (said && sameReading(said, dates)) continue;
+    const then: Reading = { ...(said ?? DEFAULT_TAB_DATES), monthNames: !!said };
+    const key = JSON.stringify(then);
+    const before = readings.get(key) ?? readAs(then).fingerprints;
+    readings.set(key, before);
+
+    const inIt = before.flatMap((f, i) => (here.has(f) ? [i] : []));
+    const changed = inIt.filter((i) => before[i] !== now.fingerprints[i]);
+    const sameTab =
+      inIt.length > 1 ? inIt.length * 2 >= Math.min(here.size, before.length) : here.size === 1 && batch.file_name === fileName;
+    if (changed.length === 0 || !sameTab) continue;
+    for (const i of changed) (undone.has(batch.id) ? receipts : leaveOut).add(now.fingerprints[i]);
+    if (!undone.has(batch.id)) {
+      imports.push({
+        id: batch.id,
+        fileName: batch.file_name,
+        sheetName: batch.sheet_name,
+        rows: here.size,
+        notInTab: here.size - inIt.length,
+        swapped: !sameReading(then, dates),
+      });
     }
   }
-  return { batchIds, leaveOut, withReceipt };
+  return { imports, leaveOut: new Set([...leaveOut, ...receipts]), withReceipt: receipts.size };
 }
 
 /** Pure: the rows that go in. Those already in the other way round are left out, and not counted. */

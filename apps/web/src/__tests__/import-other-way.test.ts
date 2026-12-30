@@ -33,30 +33,69 @@ vi.mock('@/lib/supabase', () => ({
 import { findOtherWay, readSavedImports, withoutRows, type SavedImports } from '@/features/finance-admin/import/otherWay';
 import { buildImportRows, guessColumns, type BuildResult } from '@/features/finance-admin/import/importRows';
 import { readProjectDays } from '@/features/students/import/clientProjectDays';
-import type { DateOrder } from '@/features/import/sheetDates';
+import { datesForMapping, type DateOrder, type TabDates } from '@/features/import/sheetDates';
 import type { Cell } from '@/features/finance-admin/import/readSpreadsheet';
 
 const T = 'tenant-1';
-const TAB = { fileName: 'studio.xlsx', sheetName: 'Money in' };
+const FILE = 'studio.xlsx';
 const HEAD = ['Date', 'Amount', 'Name'];
 const TODAY = '2026-12-30';
-const read = (dateOrder: DateOrder, body: Cell[][], turned = false): BuildResult =>
+interface Tab {
+  head: string[];
+  body: Cell[][];
+  dates: TabDates;
+}
+const as = (order: DateOrder, body: Cell[][], turnBack: string[] = [], head = HEAD): Tab => ({ head, body, dates: { order, turnBack } });
+const read = ({ head, body, dates }: Tab, monthNames = true): BuildResult =>
   buildImportRows(
-    [HEAD, ...body],
+    [head, ...body],
     0,
-    { sheetKind: 'income', columns: guessColumns(HEAD), kindValues: {}, categoryChoices: {}, dateOrder, turnedColumns: new Set(turned ? [0] : []) },
+    {
+      sheetKind: 'income',
+      columns: guessColumns(head),
+      kindValues: {},
+      categoryChoices: {},
+      dateOrder: dates.order,
+      turnedColumns: new Set(dates.turnBack.includes(head[0]) ? [0] : []),
+      monthNames,
+    },
     TODAY,
   );
 const all = (b: BuildResult) => [...b.rows, ...b.waiting];
-const saved = (...imports: Array<{ id: string; read: BuildResult; undone?: boolean; file?: string }>): SavedImports => ({
-  batches: imports.map((i) => ({ id: i.id, file_name: i.file ?? 'studio.xlsx', sheet_name: 'Money in', undone_at: i.undone ? '2026-12-30T10:00:00Z' : null })),
-  rows: imports.flatMap((i) => all(i.read).map((r) => ({ fingerprint: r.fingerprint, batchId: i.id, receipt: !!i.undone }))),
-});
+
+interface Before {
+  id: string;
+  tab: Tab;
+  file?: string;
+  /** From before imports said how they read dates. */
+  legacy?: boolean;
+  /** Undone, with this many payments kept for their receipts. */
+  kept?: number;
+}
+const saved = (...imports: Before[]): SavedImports => {
+  const rows: SavedImports['rows'] = [];
+  for (const i of imports) {
+    // As the server does: a row that is here already is skipped.
+    const mine = all(read(i.tab, !i.legacy)).filter((r) => !rows.some((x) => x.fingerprint === r.fingerprint));
+    rows.push(...mine.map((r, n) => ({ fingerprint: r.fingerprint, batchId: i.id, receipt: n < (i.kept ?? 0) })).filter((r) => i.kept === undefined || r.receipt));
+  }
+  return {
+    batches: imports.map((i) => ({
+      id: i.id,
+      file_name: i.file ?? FILE,
+      sheet_name: 'Money in',
+      undone_at: i.kept === undefined ? null : '2026-12-30T10:00:00Z',
+      mapping: i.legacy ? { Date: 'date' } : { Date: 'date', ...datesForMapping(i.tab.dates) },
+    })),
+    rows,
+  };
+};
+const look = (now: Tab, before: SavedImports, fileName = FILE) =>
+  findOtherWay(read(now), (then) => read({ ...now, dates: then }, then.monthNames), before, { fileName, dates: now.dates });
 /** What goes in, as the server would take it: a fingerprint that is here already is skipped. */
-const goesIn = (now: BuildResult, before: SavedImports) => {
-  const found = findOtherWay(now.otherWay, before, TAB);
+const goesIn = (now: Tab, before: SavedImports, fileName = FILE) => {
   const here = new Set(before.rows.map((r) => r.fingerprint));
-  return all(withoutRows(now, found.leaveOut)).filter((r) => !here.has(r.fingerprint)).length;
+  return all(withoutRows(read(now), look(now, before, fileName).leaveOut)).filter((r) => !here.has(r.fingerprint)).length;
 };
 
 /** `n` payments on days both orders can read, from `start`. */
@@ -65,83 +104,130 @@ const both = (n: number, start = 0): Cell[][] =>
     const day = ((i + start) % 11) + 1;
     return [`${String(day).padStart(2, '0')}/${String(day + 1).padStart(2, '0')}/2025`, 100 + i + start, `Client ${i + start}`];
   });
+/** The same payments on the mirrored days: 3 April becomes 4 March. */
+const mirrored = (body: Cell[][]): Cell[][] => body.map(([d, ...rest]) => [String(d).replace(/^(..).(..)/, '$2/$1'), ...rest]);
 const late: Cell[][] = [['25/04/2026', 40, 'Client X']];
 
 describe('a tab that is in already the other way round', () => {
   it('names the import to undo, and leaves its rows out until then', () => {
-    const now = read('month', [...both(3), ...late]);
-    const found = findOtherWay(now.otherWay, saved({ id: 'b1', read: read('day', [...both(3), ...late]) }), TAB);
-    expect(found).toEqual({ batchIds: ['b1'], leaveOut: new Set(now.rows.slice(0, 3).map((r) => r.fingerprint)), withReceipt: 0 });
+    const now = as('month', [...both(3), ...late]);
+    expect(look(now, saved({ id: 'b1', tab: as('day', [...both(3), ...late]) }))).toEqual({
+      imports: [{ id: 'b1', fileName: FILE, sheetName: 'Money in', rows: 4, notInTab: 0, swapped: true }],
+      leaveOut: new Set(read(now).rows.slice(0, 3).map((r) => r.fingerprint)),
+      withReceipt: 0,
+    });
+  });
+
+  it.each([
+    ['day', 'day'],
+    ['day', 'month'],
+    ['month', 'day'],
+    ['month', 'month'],
+  ] as const)('an import before this release or after, read %s first and now %s first, never doubles', (then, now) => {
+    const body = [...both(12), ...late];
+    expect(goesIn(as(now, body), saved({ id: 'b1', tab: as(then, body) }))).toBe(0);
+    if (then === 'day') expect(goesIn(as(now, body), saved({ id: 'b1', tab: as(then, body), legacy: true }))).toBe(0);
   });
 
   it('a tab imported twice as it grew: both imports are found, and nothing goes in twice', () => {
-    const before = saved({ id: 'b1', read: read('day', both(100)) }, { id: 'b2', read: read('day', both(20, 100)) });
-    const now = read('month', both(120));
-    expect(findOtherWay(now.otherWay, before, TAB).batchIds).toEqual(['b1', 'b2']);
+    const before = saved({ id: 'b1', tab: as('day', both(100)) }, { id: 'b2', tab: as('day', both(120)) });
+    const now = as('month', both(120));
+    expect(look(now, before).imports).toMatchObject([{ id: 'b1', rows: 100, notInTab: 0 }, { id: 'b2', rows: 20, notInTab: 0 }]);
     expect(goesIn(now, before)).toBe(0);
     // One of them undone somewhere else: the other is still found.
-    expect(goesIn(now, saved({ id: 'b2', read: read('day', both(20, 100)) }))).toBe(100);
+    expect(goesIn(now, saved({ id: 'b2', tab: as('day', both(20, 100)) }))).toBe(100);
   });
 
   it('new rows above the old ones, or many real dates beside them, hide nothing', () => {
-    const before = saved({ id: 'b1', read: read('day', both(100)) });
-    expect(goesIn(read('month', [...both(140, 500), ...both(100)]), before)).toBe(140);
+    expect(goesIn(as('month', [...both(140, 500), ...both(100)]), saved({ id: 'b1', tab: as('day', both(100)) }))).toBe(140);
     const real: Cell[][] = Array.from({ length: 40 }, (_, i) => ['2025-03-04', 900 + i, `Client R${i}`]);
-    expect(goesIn(read('month', [...real, ...both(20)]), saved({ id: 'b1', read: read('day', [...real, ...both(20)]) }))).toBe(0);
+    expect(goesIn(as('month', [...real, ...both(20)]), saved({ id: 'b1', tab: as('day', [...real, ...both(20)]) }))).toBe(0);
+    // One date that can be read both ways among nine hundred that can't.
+    const far: Cell[][] = Array.from({ length: 900 }, (_, i) => [`${13 + (i % 15)}/01/2025`, 1 + i, `Client F${i}`]);
+    expect(goesIn(as('month', [...far, ...both(90)]), saved({ id: 'b1', tab: as('day', [...far, ...both(90)]) }))).toBe(0);
   });
 
   it('dates turned back the first time and not the second are found too', () => {
     const kept: Cell[][] = [['2026-03-04', 10, 'Client A'], ['2026-07-05', 20, 'Client B'], ...late];
-    expect(goesIn(read('day', kept), saved({ id: 'b1', read: read('day', kept, true) }))).toBe(0);
+    expect(goesIn(as('day', kept), saved({ id: 'b1', tab: as('day', kept, ['Date']) }))).toBe(0);
+    expect(goesIn(as('day', kept, ['Date']), saved({ id: 'b1', tab: as('day', kept) }))).toBe(0);
   });
 
   it('a renamed file is still the same tab', () => {
-    const before = saved({ id: 'b1', read: read('day', both(20)), file: 'copy.xlsx' });
-    expect(goesIn(read('month', both(20)), before)).toBe(0);
+    expect(goesIn(as('month', both(20)), saved({ id: 'b1', tab: as('day', both(20)), file: 'copy.xlsx' }))).toBe(0);
+  });
+
+  it('part of a bigger import says how many rows an undo takes that this tab lacks', () => {
+    const before = saved({ id: 'b1', tab: as('day', both(100)) });
+    expect(look(as('month', both(30)), before).imports).toMatchObject([{ rows: 100, notInTab: 70 }]);
+    expect(goesIn(as('month', both(30)), before)).toBe(0);
   });
 
   it('a row that waited because its date was after today is not added beside itself', () => {
-    // 03/12 read month first is 12 March; read day first on 30 Nov it was still to come.
-    const body: Cell[][] = [['31/12/2026', 10, 'Client A'], ['01/12/2027', 20, 'Client B']];
-    const now = read('month', [['12/01/2027', 20, 'Client B']]);
-    expect(now.waiting).toHaveLength(1);
-    const march: Cell[][] = [['01/02/2027', 30, 'Client C']];
-    expect(read('day', march).waiting).toHaveLength(1);
-    expect(read('day', body).waiting).toHaveLength(2);
     const swap: Cell[][] = [['06/01/2027', 30, 'Client C'], ['12/11/2026', 30, 'Client D']];
-    expect(goesIn(read('month', swap), saved({ id: 'b1', read: read('day', swap) }))).toBe(0);
+    expect(read(as('month', swap)).waiting).toHaveLength(1);
+    expect(goesIn(as('month', swap), saved({ id: 'b1', tab: as('day', swap) }))).toBe(0);
   });
 
-  it('identical rows are matched one for one, and two real days are two payments', () => {
+  it('identical rows are matched one for one, however each of them writes its date', () => {
     const twice: Cell[][] = [['03/04/2026', 10, 'Client A'], ['03/04/2026', 10, 'Client A']];
-    const before = saved({ id: 'b1', read: read('day', twice) });
-    expect(goesIn(read('month', twice), before)).toBe(0);
-    expect(goesIn(read('month', [...twice, twice[0]]), before)).toBe(1);
-    expect(read('day', [['03/04/2026', 10, 'Client A'], ['04/03/2026', 10, 'Client A']]).otherWay.size).toBe(0);
-    expect(read('day', [['05/05/2026', 10, 'Client A'], ['3 April 2026', 10, 'Client A'], ...late]).otherWay.size).toBe(0);
+    const before = saved({ id: 'b1', tab: as('day', twice) });
+    expect(goesIn(as('month', twice), before)).toBe(0);
+    expect(goesIn(as('month', [...twice, twice[0]]), before)).toBe(1);
+    const mixed: Cell[][] = [['03/04/2026', 10, 'Client A'], ['2026-03-04', 10, 'Client A'], ['4 March 2026', 10, 'Client A'], ['04/03/2026', 10, 'Client A']];
+    for (const [then, now] of [['day', 'month'], ['month', 'day']] as const) {
+      expect(goesIn(as(now, mixed), saved({ id: 'b1', tab: as(then, mixed) }))).toBe(0);
+    }
   });
 
   it('after the undo, only payments with a receipt stay out', () => {
-    const before = saved({ id: 'b1', read: read('day', both(4)), undone: true });
-    before.rows = before.rows.map((r, i) => ({ ...r, receipt: i === 0 }));
-    const now = read('month', both(4));
-    expect(findOtherWay(now.otherWay, before, TAB)).toEqual({ batchIds: [], leaveOut: new Set([now.rows[0].fingerprint]), withReceipt: 1 });
+    const now = as('month', both(4));
+    const before = saved({ id: 'b1', tab: as('day', both(4)), kept: 2 });
+    expect(look(now, before)).toEqual({ imports: [], leaveOut: new Set(read(now).rows.slice(0, 2).map((r) => r.fingerprint)), withReceipt: 2 });
+    expect(goesIn(now, before)).toBe(2);
+    expect(goesIn(now, saved({ id: 'b1', tab: as('day', both(4)), kept: 0 }))).toBe(4);
   });
 
-  it('a payment that matches another sheet by chance is a payment of its own', () => {
-    const monthly: Cell[][] = [['03/05/2026', 350, 'Client A']];
-    const other = { id: 'b1', read: read('month', monthly), file: 'march.xlsx' };
-    expect(goesIn(read('day', monthly), saved(other))).toBe(1);
-    expect(goesIn(read('day', monthly), saved({ ...other, undone: true }))).toBe(1);
-    const big = { id: 'b1', read: read('month', [...monthly, ...both(100, 10)]), file: 'studio.xlsx' };
-    expect(goesIn(read('day', monthly), saved(big))).toBe(1);
+  it('month names an old import could not read: found, and not called swapped', () => {
+    const body: Cell[][] = [['3 April 2025', 10, 'Client A', 2025], ['4 May 2025', 20, 'Client B', 2025], ['25/04/2025', 30, 'Client C', 2025]];
+    const now = as('day', body, [], [...HEAD, 'Year']);
+    const before = saved({ id: 'b1', tab: now, legacy: true });
+    expect(look(now, before).imports).toMatchObject([{ id: 'b1', swapped: false }]);
+    expect(goesIn(now, before)).toBe(0);
   });
 
   it('leaves the rows out of the totals too', () => {
-    const now = read('month', [...both(2), ...late]);
-    const left = withoutRows(now, new Set(now.otherWay.values()));
+    const now = read(as('month', [...both(2), ...late]));
+    const left = withoutRows(now, new Set(now.fingerprints.slice(0, 2)));
     expect(left.totals.income).toEqual({ count: 1, minor: 4000 });
     expect(withoutRows(now, new Set())).toBe(now);
+  });
+});
+
+describe('a payment that only looks like an old one is a payment of its own', () => {
+  it.each(['day', 'month'] as const)('new payments on the mirrored days all go in when the order stayed %s first', (order) => {
+    for (const legacy of order === 'day' ? [true, false] : [false]) {
+      for (const file of [FILE, 'march.xlsx']) {
+        for (const n of [1, 2, 40]) {
+          const before = saved({ id: 'b1', tab: as(order, both(n)), file, legacy });
+          expect(goesIn(as(order, mirrored(both(n))), before)).toBe(n);
+          expect(goesIn(as(order, [...both(n), ...mirrored(both(n))]), before)).toBe(n);
+        }
+      }
+    }
+  });
+
+  it('one row alone in another file, or in a much bigger import, says too little', () => {
+    const monthly: Cell[][] = [['03/05/2026', 350, 'Client A']];
+    expect(goesIn(as('day', monthly), saved({ id: 'b1', tab: as('month', monthly), file: 'march.xlsx' }))).toBe(1);
+    expect(goesIn(as('day', monthly), saved({ id: 'b1', tab: as('month', monthly), file: 'march.xlsx', kept: 1 }))).toBe(1);
+    expect(goesIn(as('day', monthly), saved({ id: 'b1', tab: as('month', [...monthly, ...both(100, 10)]) }))).toBe(1);
+    expect(goesIn(as('day', monthly), saved({ id: 'b1', tab: as('month', monthly) }))).toBe(0);
+  });
+
+  it('a few chance matches in a big unrelated sheet are not that sheet', () => {
+    const before = saved({ id: 'b1', tab: as('month', both(100)), file: 'march.xlsx' });
+    expect(goesIn(as('day', [...both(5), ...both(100, 700)]), before)).toBe(105);
   });
 });
 
@@ -149,7 +235,7 @@ describe('what the imports saved', () => {
   beforeEach(() => {
     db.fail = '';
     db.tables = {
-      finance_import_batches: [{ id: 'b1', tenant_id: T, file_name: 'studio.xlsx', sheet_name: null, undone_at: null }],
+      finance_import_batches: [{ id: 'b1', tenant_id: T, file_name: 'studio.xlsx', sheet_name: null, undone_at: null, mapping: {} }],
       imported_income: [
         ...Array.from({ length: 1500 }, (_, i) => ({ tenant_id: T, fingerprint: `i${i}`, batch_id: 'b1', payment_id: i === 0 ? 'p1' : null })),
         { tenant_id: 'tenant-2', fingerprint: 'theirs', batch_id: 'x', payment_id: null },

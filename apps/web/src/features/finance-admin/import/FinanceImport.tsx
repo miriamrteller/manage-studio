@@ -11,7 +11,6 @@ import { useExpenseCategories } from '../hooks/useExpenses';
 import { expenseCategoryName, expenseLanguage } from '../lib/expenseCategoryName';
 import {
   FIELD_KEYS,
-  buildImportRows,
   cellText,
   distinctValues,
   findHeaderRow,
@@ -40,9 +39,10 @@ import { useImportedReceiptsPath } from '../todo/useOldPayments';
 
 import { queryKeys } from '@/lib/queryKeys';
 import type { ImportPart } from '@/features/import/importPart';
+import { datesForMapping } from '@/features/import/sheetDates';
 import { useTabDates } from '@/features/import/useTabDates';
 import { MoneyTabDates } from './MoneyTabDates';
-import { useOtherWay } from './useOtherWay';
+import { useOtherWay, type ReadTab } from './useOtherWay';
 const SHEET_KINDS: SheetKind[] = ['mixed', 'expenses', 'income', 'receipts'];
 const NEW_CATEGORY = '__new__';
 
@@ -198,19 +198,14 @@ export function FinanceImport({ part }: { part: ImportPart }) {
   }, [categoryValues, categoryOverrides, categories]);
 
   const { order: dateOrder, turnedColumns } = dates;
-  const read = useMemo(() => {
+  const tab = useMemo<ReadTab | null>(() => {
     if (!sheet) return null;
-    return buildImportRows(
-      sheet.rows,
-      headerRow,
-      { sheetKind, columns, kindValues: kindChoices, categoryChoices, dateOrder, turnedColumns },
-      studioDate(),
-      currency,
-    );
-  }, [sheet, headerRow, sheetKind, columns, kindChoices, categoryChoices, dateOrder, turnedColumns, currency]);
+    const settings = { sheetKind, columns, kindValues: kindChoices, categoryChoices, dateOrder, turnedColumns };
+    return { fileName: part.file.name, rows: sheet.rows, headerRow, settings, today: studioDate(), currency };
+  }, [sheet, headerRow, sheetKind, columns, kindChoices, categoryChoices, dateOrder, turnedColumns, currency, part.file.name]);
   const sheetName = loaded && loaded.sheets.length > 1 && sheet ? sheet.name : null;
-  // Rows that are in already with the day and month the other way round stay out of the counts and the import.
-  const otherWay = useOtherWay(tenant?.id, read, { fileName: part.file.name, sheetName }, !result);
+  // Rows that are in already with another date stay out of the counts and the import.
+  const otherWay = useOtherWay(tenant?.id, tab, dates, !result);
   const { built } = otherWay;
 
   // Upload log: how the columns were matched and which rows can't go in (counts and codes only).
@@ -249,7 +244,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
         fileName: loaded!.file.name,
         sheetName,
         fileFingerprint,
-        mapping: Object.fromEntries(columns.map((c) => [c.header, c.field])),
+        mapping: { ...Object.fromEntries(columns.map((c) => [c.header, c.field])), ...datesForMapping(dates.answers) },
         rows: sending.rows,
         waiting: sending.waiting,
       });

@@ -1,27 +1,57 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { mayReadOtherwise } from '@/features/import/sheetDates';
+import type { TabDatesState } from '@/features/import/useTabDates';
 import { queryKeys } from '@/lib/queryKeys';
 import { FinanceImportService } from './financeImportService';
-import type { BuildResult } from './importRows';
-import { findOtherWay, readSavedImports, withoutRows } from './otherWay';
+import { buildImportRows, type BuildResult, type ImportSettings } from './importRows';
+import { findOtherWay, readSavedImports, withoutRows, type Reading, type SavedImports } from './otherWay';
+import type { Cell } from './readSpreadsheet';
 import { refreshFinanceImports } from './refreshFinanceImports';
 
-/** Rows of this tab that are in already with the day and month the other way round, and the way to undo them. */
-export function useOtherWay(
-  tenantId: string | undefined,
-  read: BuildResult | null,
-  { fileName, sheetName }: { fileName: string; sheetName: string | null },
-  enabled: boolean,
-) {
+/** A tab as it is read now, with all it takes to read it another way. */
+export interface ReadTab {
+  fileName: string;
+  rows: Cell[][];
+  headerRow: number;
+  settings: ImportSettings;
+  today: string;
+  currency: string;
+}
+
+/** Reads the tab, and leaves out rows that are in already with another date. */
+export function useOtherWay(tenantId: string | undefined, tab: ReadTab | null, { answers }: TabDatesState, enabled: boolean) {
   const queryClient = useQueryClient();
-  // Only a tab with dates that can be read both ways has anything to look up.
-  const needed = !!tenantId && !!read && read.otherWay.size > 0;
+  const read = useMemo(() => (tab ? buildImportRows(tab.rows, tab.headerRow, tab.settings, tab.today, tab.currency) : null), [tab]);
+  const dateColumn = tab?.settings.columns.find((c) => c.field === 'date');
+  // Only a tab with dates that can be read another way has anything to look up.
+  const needed = useMemo(
+    () => !!tenantId && !!tab && !!dateColumn && tab.rows.slice(tab.headerRow + 1).some((row) => mayReadOtherwise(row[dateColumn.index])),
+    [tenantId, tab, dateColumn],
+  );
   const options = { queryKey: queryKeys.importSavedRows(tenantId), queryFn: () => readSavedImports(tenantId ?? '') };
   const { data: saved } = useQuery({ ...options, enabled: enabled && needed });
-  const found = useMemo(
-    () => (read && needed && saved ? findOtherWay(read.otherWay, saved, { fileName, sheetName }) : null),
-    [read, needed, saved, fileName, sheetName],
-  );
+
+  const dates = JSON.stringify(answers);
+  const find = useMemo(() => {
+    if (!tab || !read) return null;
+    const readAs = (then: Reading) =>
+      buildImportRows(
+        tab.rows,
+        tab.headerRow,
+        {
+          ...tab.settings,
+          dateOrder: then.order,
+          turnedColumns: new Set(dateColumn && then.turnBack.includes(dateColumn.header) ? [dateColumn.index] : []),
+          monthNames: then.monthNames,
+        },
+        tab.today,
+        tab.currency,
+      );
+    return (imports: SavedImports) => findOtherWay(read, readAs, imports, { fileName: tab.fileName, dates: JSON.parse(dates) });
+  }, [tab, read, dateColumn, dates]);
+
+  const found = useMemo(() => (needed && saved && find ? find(saved) : null), [needed, saved, find]);
   const built = useMemo(() => (read && found ? withoutRows(read, found.leaveOut) : read), [read, found]);
 
   // Pending until everything is read again, so Import waits for what the undo left.
@@ -42,10 +72,9 @@ export function useOtherWay(
      * saved: going on could count the same money twice.
      */
     check: async (): Promise<BuildResult> => {
-      if (!read) throw new Error('nothing to import');
+      if (!read || !find) throw new Error('nothing to import');
       if (!needed) return read;
-      const now = await queryClient.fetchQuery({ ...options, staleTime: 0 });
-      return withoutRows(read, findOtherWay(read.otherWay, now, { fileName, sheetName }).leaveOut);
+      return withoutRows(read, find(await queryClient.fetchQuery({ ...options, staleTime: 0 })).leaveOut);
     },
   };
 }

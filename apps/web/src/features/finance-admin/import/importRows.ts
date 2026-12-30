@@ -1,5 +1,5 @@
 import type { Cell } from './readSpreadsheet';
-import { monthNumber, readDate, readsBothWays, turnedRound, type DateOrder } from '@/features/import/sheetDates';
+import { monthNumber, readDate, type DateOrder } from '@/features/import/sheetDates';
 import { majorToMinor } from '@shared/money';
 import { DEFAULT_CURRENCY } from '@shared/currency';
 
@@ -72,6 +72,8 @@ export interface ImportSettings {
   dateOrder: DateOrder;
   /** Columns whose spreadsheet dates are turned back (SheetDates.turned). */
   turnedColumns?: ReadonlySet<number>;
+  /** Off: dates with a month's name aren't read, as before 30 Dec 2026 (otherWay.ts). */
+  monthNames?: boolean;
 }
 
 export interface ImportRow {
@@ -127,11 +129,8 @@ export interface BuildResult {
   /** Rows the studio chose to leave out (for example a "Transfer" type). */
   leftOut: number;
   totals: Record<RowKind, { count: number; minor: number }>;
-  /**
-   * Rows whose date could be read the other way round: the fingerprint such a row would have had
-   * then -> the one it has now (otherWay.ts).
-   */
-  otherWay: ReadonlyMap<string, string>;
+  /** Every row's fingerprint, ready or waiting, in the order of the sheet (otherWay.ts). */
+  fingerprints: string[];
 }
 
 // ── text helpers ─────────────────────────────────────────────────────────────
@@ -351,16 +350,9 @@ export function buildImportRows(
     waiting: [],
     leftOut: 0,
     totals: { income: { count: 0, minor: 0 }, expense: { count: 0, minor: 0 }, receipt: { count: 0, minor: 0 } },
-    otherWay: new Map(),
+    fingerprints: [],
   };
   const occurrences = new Map<string, number>();
-  const count = (seen: Map<string, number>, key: string) => {
-    const n = (seen.get(key) ?? 0) + 1;
-    seen.set(key, n);
-    return n;
-  };
-  const otherOccurrences = new Map<string, number>();
-  const others: Array<[string, string]> = [];
 
   rows.slice(headerRow + 1).forEach((row, offset) => {
     const rowNumber = headerRow + offset + 2;
@@ -384,13 +376,12 @@ export function buildImportRows(
       kind = settings.sheetKind === 'expenses' ? 'expense' : settings.sheetKind === 'receipts' ? 'receipt' : 'income';
     }
 
-    let date = readDate(get(row, idx.date), settings.dateOrder, idx.date !== undefined && settings.turnedColumns?.has(idx.date));
+    let date = readDate(get(row, idx.date), settings.dateOrder, idx.date !== undefined && settings.turnedColumns?.has(idx.date), settings.monthNames);
     if (!date && idx.year !== undefined) {
       const year = parseAmount(get(row, idx.year));
       const month = parseMonth(get(row, idx.month)) ?? 1;
       if (year && year >= 1970 && year <= 2100) date = `${Math.trunc(year)}-${pad(month)}-01`;
     }
-    const swapped = date && readsBothWays(get(row, idx.date)) ? turnedRound(date) : null;
     let dateReason: WaitingDateReason | undefined;
     if (!date) dateReason = 'no_date';
     else if (date > today) {
@@ -447,15 +438,14 @@ export function buildImportRows(
 
     // Waiting rows are told apart by the sheet's own text, so importing the same sheet again
     // doesn't add the same row twice, even after the studio has filled it in.
-    const waitingKey = ['waiting', normalise(row.map((c) => cellText(c)).join('\u241f'))].join('|');
-    const keyOn = (day: string | null) =>
-      kind && day && minor !== 0 ? moneyRowKey(kind, day, minor, name, book, number) : waitingKey;
-    const key = keyOn(date);
-    out.fingerprint = moneyRowFingerprint(key, count(occurrences, key));
-    if (swapped) {
-      const otherKey = keyOn(swapped > today ? null : swapped);
-      if (otherKey !== key) others.push([moneyRowFingerprint(otherKey, count(otherOccurrences, otherKey)), out.fingerprint]);
-    }
+    const key =
+      needs.length > 0
+        ? ['waiting', normalise(row.map((c) => cellText(c)).join('\u241f'))].join('|')
+        : moneyRowKey(kind as RowKind, out.date, minor, name, book, number);
+    const seen = (occurrences.get(key) ?? 0) + 1;
+    occurrences.set(key, seen);
+    out.fingerprint = moneyRowFingerprint(key, seen);
+    result.fingerprints.push(out.fingerprint);
 
     if (needs.length > 0) {
       const waitingRow: WaitingImportRow = {
@@ -481,9 +471,6 @@ export function buildImportRows(
     result.totals[rowKind].minor += minor;
   });
 
-  // Paid on 3 April and on 4 March, both in the sheet: two real rows, not one read twice.
-  const own = new Set([...result.rows, ...result.waiting].map((r) => r.fingerprint));
-  result.otherWay = new Map(others.filter(([other]) => !own.has(other)));
   return result;
 }
 

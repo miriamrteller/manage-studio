@@ -8,10 +8,10 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { lookAtDates, readDate, readTabDates, turnedRound } from '@/features/import/sheetDates';
+import { DATES_IN_MAPPING, datesForMapping, lookAtDates, readDate, readTabDates, turnedRound } from '@/features/import/sheetDates';
 import { buildImportRows, guessColumns, type ImportSettings } from '@/features/finance-admin/import/importRows';
 import { buildClients, guessClientColumns } from '@/features/students/import/clientImportRows';
-import { DATES_IN_MAPPING, datesForMapping, readTheOtherWay } from '@/features/students/import/useClientDatesIn';
+import { mayBeSwapped, readTheOtherWay } from '@/features/students/import/useClientDatesIn';
 import { toLookUp, withoutSwappedProjects } from '@/features/students/import/clientProjectDays';
 import type { ClientImportBatch } from '@/features/students/import/clientImportService';
 import type { Cell } from '@/features/finance-admin/import/readSpreadsheet';
@@ -169,6 +169,11 @@ describe('clients that came in the other way round', () => {
     ];
     expect(readTheOtherWay(batches, tab, { order: 'month', turnBack: [] }).map((b) => b.id)).toEqual(['old', 'broken']);
     expect(readTheOtherWay(batches, tab, { order: 'day', turnBack: [] }).map((b) => b.id)).toEqual(['month']);
+    // A project on the mirrored day is only looked up if some import read dates another way.
+    expect(mayBeSwapped([batch('old')], { order: 'day', turnBack: [] })).toBe(false);
+    expect(mayBeSwapped([], { order: 'month', turnBack: [] })).toBe(false);
+    expect(mayBeSwapped([batch('undone', { undone_at: '2026-12-02T10:00:00Z' })], { order: 'month', turnBack: [] })).toBe(true);
+    expect(mayBeSwapped(undefined, { order: 'day', turnBack: [] })).toBe(true);
   });
 
   it('a project is not added beside itself with its day and month swapped, and is counted', () => {
