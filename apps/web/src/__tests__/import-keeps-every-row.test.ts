@@ -76,7 +76,7 @@ describe('the money import keeps every row', () => {
       const kindValues: Record<string, KindChoice> = {};
       for (const v of TYPES) kindValues[normalise(v)] = guessKindValue(String(v));
       kindValues[normalise('Refund')] = 'skip';
-      const built = buildImportRows(sheet, 0, { sheetKind: 'mixed', columns, kindValues, categoryChoices: {}, dayFirst: true }, '2026-12-24');
+      const built = buildImportRows(sheet, 0, { sheetKind: 'mixed', columns, kindValues, categoryChoices: {}, dateOrder: 'day' }, '2026-12-24');
 
       const rows = sheet.slice(1).filter(nonEmpty);
       const leftByChoice = rows.filter((row) => normalise(row[1]) === normalise('Refund')).length;
@@ -92,7 +92,7 @@ describe('the money import keeps every row', () => {
       const built = buildImportRows(
         sheet,
         0,
-        { sheetKind, columns: guessColumns(sheet[0].map(String)), kindValues: {}, categoryChoices: {}, dayFirst: true },
+        { sheetKind, columns: guessColumns(sheet[0].map(String)), kindValues: {}, categoryChoices: {}, dateOrder: 'day' },
         '2026-12-24',
       );
       expect(built.leftOut).toBe(0);
@@ -122,7 +122,7 @@ describe('the client import keeps every row', () => {
         const built = buildClients(sheet, 0, {
           columns: guessClientColumns(sheet[0].map(String), families),
           families,
-          dayFirst: true,
+          dateOrder: 'day',
           familyName: (n) => `${n} family`,
         });
         const kept = new Set(built.clients.flatMap((c) => c.rowNumbers));
@@ -148,7 +148,7 @@ describe('the client import keeps every row', () => {
     const built = buildClients([['Name', 'Phone'], ['', '050-000-0003']], 0, {
       columns: guessClientColumns(['Name', 'Phone'], false),
       families: false,
-      dayFirst: true,
+      dateOrder: 'day',
       familyName: (n) => n,
     });
     expect(built.clients.map((c) => c.name)).toEqual(['050-000-0003']);

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import type { UploadAttempt } from '@/lib/uploadLog';
+import { readTabDates, type TabDates } from '@/features/import/sheetDates';
 import { SavedSheetsService, type SavedSheet, type SavedSheetBatch, type SavedTabMappings } from './savedSheetsService';
 
 /** Columns as both imports hold them: the sheet's header and what it was matched to. */
@@ -63,18 +64,30 @@ export function useImportSheet(kind: string) {
     [],
   );
 
+  /** How this tab's dates were read last time. */
+  const savedDates = useCallback((tab: string) => readTabDates(lastMappings.current[tab]?.dates), []);
+
   /** After an import, or a try that stopped. */
   const recordImport = useCallback(
-    (use: { tab: string; columns: Record<string, string>; ok: boolean; added?: number; total?: number; batch?: SavedSheetBatch }) => {
+    (use: {
+      tab: string;
+      columns: Record<string, string>;
+      dates: TabDates;
+      ok: boolean;
+      added?: number;
+      total?: number;
+      batch?: SavedSheetBatch;
+    }) => {
+      const tabMappings: SavedTabMappings = { [use.tab]: { kind, columns: use.columns, dates: use.dates } };
       void sheetId.current.then(async (id) => {
         if (!id) return;
         try {
           await SavedSheetsService.recordUse(id, {
-            tabMappings: { [use.tab]: { kind, columns: use.columns } },
+            tabMappings,
             result: { ok: use.ok, added: use.added, total: use.total },
             batches: use.batch ? [{ ...use.batch, tab: use.tab }] : [],
           });
-          lastMappings.current = { ...lastMappings.current, [use.tab]: { kind, columns: use.columns } };
+          lastMappings.current = { ...lastMappings.current, ...tabMappings };
           void queryClient.invalidateQueries({ queryKey: queryKeys.savedSheets(tenantId) });
         } catch (e) {
           console.warn('[saved-sheets] could not record the import', e);
@@ -84,5 +97,5 @@ export function useImportSheet(kind: string) {
     [kind, queryClient, tenantId],
   );
 
-  return { openKept, savedColumns, recordImport };
+  return { openKept, savedColumns, savedDates, recordImport };
 }

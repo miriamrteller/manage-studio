@@ -47,6 +47,8 @@ const EXEMPT = new Set([
   'packages/shared/src/studioLookups.ts',
   'packages/shared/src/emailTexts.ts',
   'packages/shared/src/format.ts',
+  // Recognises the month names a person typed in an imported sheet (moved out of finance-admin/import/).
+  'apps/web/src/features/import/sheetDates.ts',
   'apps/web/src/features/scheduling/lib/holidayShading.ts',
   'apps/web/src/features/finance-admin/components/CsvLanguageSelect.tsx',
   'apps/web/src/features/notifications-admin/lib/notificationBlastSchema.ts',

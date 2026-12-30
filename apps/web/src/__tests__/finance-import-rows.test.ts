@@ -9,10 +9,10 @@ import {
   headerNames,
   parseAmount,
   parseCurrency,
-  parseDate,
   parseMonth,
   type ImportSettings,
 } from '@/features/finance-admin/import/importRows';
+import { readDate } from '@/features/import/sheetDates';
 import { decodeText, parseCsv, readXlsx } from '@/features/finance-admin/import/readSpreadsheet';
 
 const ENTRIES_HEADERS = [
@@ -88,14 +88,14 @@ describe('finance import: values', () => {
   });
 
   it('reads dates day-first unless told otherwise', () => {
-    expect(parseDate('03/04/2025')).toBe('2025-04-03');
-    expect(parseDate('03/04/2025', false)).toBe('2025-03-04');
-    expect(parseDate('25/12/24', false)).toBe('2024-12-25');
-    expect(parseDate('2025-03-04')).toBe('2025-03-04');
-    expect(parseDate('4.3.2025')).toBe('2025-03-04');
-    expect(parseDate(45720)).toBe('2025-03-04');
-    expect(parseDate('31/02/2025')).toBeNull();
-    expect(parseDate('soon')).toBeNull();
+    expect(readDate('03/04/2025')).toBe('2025-04-03');
+    expect(readDate('03/04/2025', 'month')).toBe('2025-03-04');
+    expect(readDate('25/12/24', 'month')).toBe('2024-12-25');
+    expect(readDate('2025-03-04')).toBe('2025-03-04');
+    expect(readDate('4.3.2025')).toBe('2025-03-04');
+    expect(readDate(45720)).toBe('2025-03-04');
+    expect(readDate('31/02/2025')).toBeNull();
+    expect(readDate('soon')).toBeNull();
   });
 
   it('reads currencies and months', () => {
@@ -128,7 +128,7 @@ describe('finance import: building rows', () => {
     columns,
     kindValues: { income: 'income', expense: 'expense', transfer: 'skip' },
     categoryChoices: { albums: { newName: 'Albums' }, rent: { categoryId: 'cat-rent' }, '': { categoryId: 'cat-other' } },
-    dayFirst: true,
+    dateOrder: 'day',
   };
 
   it('turns the ledger into income and expense rows', () => {

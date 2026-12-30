@@ -11,7 +11,8 @@ import { useTenant } from '@/hooks/useTenant';
 import { localStore } from '@/lib/browserStorage';
 import { queryKeys } from '@/lib/queryKeys';
 import { fileReducer, progressOf, startFile, stateOf } from './fileImport';
-import type { TabState } from './importPart';
+import type { ImportPart, TabState } from './importPart';
+import type { DateOrder } from './sheetDates';
 import type { SortedTab, TabKind } from './sortTabs';
 
 export interface ChosenFile {
@@ -59,6 +60,8 @@ export function ImportFileCard({
   const tenantId = useTenant()?.id;
   const fileName = chosen.file.name;
   const [f, act] = useReducer(fileReducer, null, () => startFile(sorted, openTabsOf(fileName)));
+  // The order of the dates chosen on one tab starts the others (owner, 30 Dec 2026).
+  const [dateOrder, setDateOrder] = useState<DateOrder>();
   const progress = progressOf(f);
   const bodyId = useId();
   const card = useRef<HTMLElement>(null);
@@ -177,6 +180,7 @@ export function ImportFileCard({
               onKind={(kind) => act({ do: 'kind', tab: tab.name, kind })}
               onState={(kind, state) => act({ do: 'state', tab: tab.name, kind, state })}
               onNext={() => act({ do: 'next', tab: tab.name })}
+              dates={{ dateOrder, onDateOrder: setDateOrder, manyTabs: progress.total > 1 }}
             />
           ))}
         </ul>
@@ -209,6 +213,7 @@ function TabLine({
   onKind,
   onState,
   onNext,
+  dates,
 }: {
   tab: SortedTab;
   chosen: ChosenFile;
@@ -221,6 +226,7 @@ function TabLine({
   onKind: (kind: TabKind) => void;
   onState: (kind: TabKind, state: TabState | null) => void;
   onNext: () => void;
+  dates: Pick<ImportPart, 'dateOrder' | 'onDateOrder' | 'manyTabs'>;
 }) {
   const { t } = useTranslation();
   const bodyId = useId();
@@ -248,6 +254,7 @@ function TabLine({
   );
   const part = (kind: TabKind) => ({
     ...chosen,
+    ...dates,
     tabName: tab.name,
     onState: (next: TabState | null) => onState(kind, next),
     onNext,
