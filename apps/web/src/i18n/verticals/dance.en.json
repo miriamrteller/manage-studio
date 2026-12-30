@@ -21,12 +21,12 @@
       "confirmation_title_pending_waiver": "Payment received — health declaration required",
       "pending_waiver_heading": "Action required: sign your health declaration",
       "pending_waiver_email_hint": "A link to sign your health declaration has been sent to {{email}}. Click the link to complete your enrolment.",
-      "pending_waiver_legal_notice": "Your spot is reserved but you may NOT attend class until the health declaration is signed. Classes missed while your health declaration is pending are not eligible for refund, credit, or makeup. If the health declaration is not signed within 7 days your enrolment will be automatically cancelled and a full refund issued.",
+      "pending_waiver_legal_notice": "Your spot is reserved but you may NOT attend class until the health declaration is signed. Classes missed while your health declaration is pending are not eligible for refund, credit, or makeup. Please sign within 7 days, using the link in your email. A paid place is not cancelled for a missing health declaration.",
       "guest_waiver_heading": "This class requires a signed health declaration",
       "guest_waiver_point_inactive": "Your enrolment will NOT be active until the health declaration is signed.",
       "guest_waiver_point_no_attend": "You may not attend class until the health declaration is signed, regardless of payment.",
       "guest_waiver_point_no_refund": "Classes missed while your health declaration is pending are NOT eligible for refund, credit, or makeup.",
-      "guest_waiver_point_auto_cancel": "If the health declaration is not signed within 7 days, your enrolment will be automatically cancelled and a full refund issued.",
+      "guest_waiver_point_auto_cancel": "Please sign the health declaration within 7 days. A paid place is not cancelled for a missing health declaration.",
       "guest_waiver_how_it_works_body": "After payment, a link to sign the health declaration will be emailed to {{email}}. It only takes a minute.",
       "guest_waiver_ack_label": "I acknowledge the health declaration requirement",
       "guest_waiver_ack_text": "I understand my enrolment is NOT active until I sign the health declaration, and that I may not attend class or receive a refund for missed classes during this period."
@@ -36,7 +36,6 @@
       "no_active_template": "No active health declaration template found. Please contact us.",
       "already_signed_heading": "Health declaration already signed",
       "already_signed_body": "Your health declaration has been signed and your enrolment is now active.",
-      "cancelled_body": "This enrolment was cancelled because the health declaration was not signed in time. A refund has been issued. Please re-enrol if you would like to rejoin.",
       "signed_heading": "Health declaration signed — welcome!",
       "signed_body": "Your health declaration has been signed and your enrolment is now active. See you in class!",
       "sign_prompt": "Please read the health declaration carefully and sign below to activate your enrolment."

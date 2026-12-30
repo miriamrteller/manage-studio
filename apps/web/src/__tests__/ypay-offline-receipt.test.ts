@@ -409,7 +409,7 @@ describe('client receipt email wording', () => {
     expect(en.subject).toBe('Studio <x>: Invoice-receipt 42');
     expect(en.html).toContain('Studio &lt;x&gt;');
     expect(en.html).toContain('by bank transfer');
-    expect(en.html).toContain('client portal');
+    expect(en.html).toContain('If you need a copy, just reply to this email.');
   });
 
   it('uses a neutral label when the provider does not tell us the document kind', () => {
