@@ -46,6 +46,8 @@ export interface ClientImportBatch {
   created_at: string;
   /** When the studio undid it (absent before 27 Dec 2026). */
   undone_at?: string | null;
+  /** How its columns were matched, and its dates read (useClientDatesIn.ts). */
+  mapping?: Record<string, unknown> | null;
 }
 
 /** Clients per save call. Small enough that one dropped connection loses little. */
@@ -309,7 +311,7 @@ export const ClientImportService = {
   async listBatches(tenantId: string): Promise<ClientImportBatch[]> {
     const { data, error } = await supabase
       .from('client_import_batches')
-      .select('id, file_name, sheet_name, clients_count, students_count, skipped_count, shoots_count, created_at, undone_at')
+      .select('id, file_name, sheet_name, clients_count, students_count, skipped_count, shoots_count, created_at, undone_at, mapping')
       .eq('tenant_id', tenantId)
       .order('created_at', { ascending: false })
       .limit(50);

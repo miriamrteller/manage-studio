@@ -53,6 +53,10 @@ vi.mock('@/features/finance-admin/import/financeImportService', () => ({
     listWaiting: async () => [...h.waiting],
   },
 }));
+vi.mock('@/features/finance-admin/import/otherWay', async (orig) => ({
+  ...(await orig<typeof import('@/features/finance-admin/import/otherWay')>()),
+  readSavedImports: async () => ({ rows: [], batches: [] }),
+}));
 vi.mock('@/features/students/import/clientImportService', async (orig) => ({
   ...(await orig<typeof import('@/features/students/import/clientImportService')>()),
   ClientImportService: {

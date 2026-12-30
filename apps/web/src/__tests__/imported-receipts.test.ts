@@ -142,7 +142,7 @@ describe('import keeps the payer email', () => {
     const headers = ['Date', 'Amount', 'Name', 'Email'];
     const columns = guessColumns(headers);
     expect(columns.map((c) => c.field)).toEqual(['date', 'amount', 'name', 'email']);
-    const settings: ImportSettings = { sheetKind: 'income', columns, kindValues: {}, categoryChoices: {}, dayFirst: true };
+    const settings: ImportSettings = { sheetKind: 'income', columns, kindValues: {}, categoryChoices: {}, dateOrder: 'day' };
     const built = buildImportRows(
       [headers, ['01/02/2026', '100', 'Dana', 'Dana@Example.test'], ['02/02/2026', '50', 'Ron', 'not an email']],
       0,

@@ -86,6 +86,8 @@ export const queryKeys = {
   homeBookable: key('home-bookable'),
   importedIncome: key('imported-income'),
   importedIncomeClients: key('imported-income-clients'),
+  importProjectDays: key('import-project-days'),
+  importSavedRows: key('import-saved-rows'),
   importWaitingRows: key('import-waiting-rows'),
   importMatches: key('import-matches'),
   jobAcceptedQuote: key('job-accepted-quote'),
