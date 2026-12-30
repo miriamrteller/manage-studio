@@ -36,7 +36,7 @@ Deno.test("each kind of business gets only its own guides", () => {
   assert(!ids.includes("new_class"));
   assert(dance.includes("business_details") && ids.includes("business_details"));
   // Excel sheets and card payments are for every kind of business.
-  assertEquals(guideIdsFor("en", "generic"), ["import", "card_payments"]);
+  assertEquals(guideIdsFor("en", "generic"), ["import", "card_account", "card_payments"]);
   // Every kind of business is answered: one with no guides answers from the app pages.
   assert(buildSystemPrompt("en", "a-new-kind").includes("No guides for this kind of business yet"));
   const noGuides = replyJsonSchema([]) as { properties: { guide_ids: { items: { enum: string[] } } } };

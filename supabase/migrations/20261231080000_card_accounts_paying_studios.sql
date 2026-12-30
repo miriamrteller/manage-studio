@@ -51,7 +51,7 @@ COMMENT ON COLUMN tenants.takbull_account_opening_at IS
   'When the request to open this studio''s Takbull account was sent, until Takbull refuses it. Kept when the answer is unknown, so OpalSwift never pays twice. Set by begin_takbull_account.';
 COMMENT ON COLUMN tenants.card_account_notice IS
   'What OpalSwift still has to be emailed about paying for this studio''s Takbull account; cleared once the email went. Set by settle_card_accounts.';
-GRANT SELECT (invoicing_elsewhere, card_account_unpaid_since) ON TABLE public.tenants TO authenticated;
+GRANT SELECT (invoicing_elsewhere, card_account_unpaid_since, takbull_account_opening_at, card_account_notice) ON TABLE public.tenants TO authenticated;
 
 UPDATE feature_definitions
    SET description = 'Card account without a paid plan (the platform owner''s tick for one studio); on the dev website also the Takbull test forms'

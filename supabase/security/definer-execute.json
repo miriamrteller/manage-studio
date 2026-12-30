@@ -332,6 +332,7 @@
       "booking_balance_follows_booking",
       "card_onboarding_open_for",
       "studio_plan_running",
+      "card_account_paid_for",
       "class_cards_follow_request",
       "client_discount_follows_email",
       "client_import_add_shoots",

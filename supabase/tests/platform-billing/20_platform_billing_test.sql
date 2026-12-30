@@ -200,12 +200,13 @@ BEGIN
   PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', false);
   PERFORM save_opened_takbull_account(photo, admin, ' child-key-1234 ', ' child-secret ', ' mid-77 ');
   SELECT * INTO r FROM tenants WHERE id = photo;
-  IF r.payment_provider <> 'takbull' OR r.invoicing_provider <> 'takbull' OR r.takbull_merchant_id <> 'mid-77'
+  -- How clients pay stays until UPay approves the account (set_card_payments_state 'on').
+  IF r.payment_provider = 'takbull' OR r.card_payments_state IS DISTINCT FROM 'waiting' OR r.invoicing_provider <> 'takbull' OR r.takbull_merchant_id <> 'mid-77'
      OR r.takbull_account_opened_at IS NULL THEN
     RAISE EXCEPTION 'FAIL opened account row';
   END IF;
   IF position('child-key-1234' IN encode(r.takbull_api_key_enc, 'escape')) > 0 THEN RAISE EXCEPTION 'FAIL key not encrypted'; END IF;
   SELECT * INTO r FROM get_tenant_takbull_credentials(photo);
   IF r.api_key <> 'child-key-1234' OR r.api_secret <> 'child-secret' THEN RAISE EXCEPTION 'FAIL keys read back'; END IF;
-  RAISE NOTICE 'ok  an opened Takbull account is saved encrypted and the studio switches to Takbull';
+  RAISE NOTICE 'ok  an opened Takbull account is saved encrypted, and how clients pay waits for UPay';
 END $$;
