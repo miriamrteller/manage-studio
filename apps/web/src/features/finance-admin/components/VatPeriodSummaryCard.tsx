@@ -61,9 +61,9 @@ export function VatPeriodSummaryCard() {
   return (
     <section className="card border border-gray-200 p-4 space-y-3" aria-labelledby={`${ids}-title`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h3 id={`${ids}-title`} className="text-lg font-semibold">
+        <h2 id={`${ids}-title`} className="text-lg font-semibold">
           {t('finance.vat_summary.title')}
-        </h3>
+        </h2>
         <label className="block text-sm" htmlFor={`${ids}-period`}>
           <span className="mb-1 block font-medium">{t('finance.accountant_export.period')}</span>
           <select

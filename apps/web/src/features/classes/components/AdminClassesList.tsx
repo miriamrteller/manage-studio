@@ -5,6 +5,7 @@ import { fetchClassCounts } from '../moveStudents';
 import { formatTime } from '@shared/format';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import { Button } from '@/components/ui/button';
+import { DialogBox } from '@/components/ui/dialog-box';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 import { MoreMenu } from '@/components/ui/more-menu';
@@ -566,7 +567,14 @@ export function AdminClassesList() {
 
       {showFormModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-white shadow-lg">
+          <DialogBox
+            label={editingClass ? t('pages.admin_classes.edit_title', { entity: classLabels.singular }) : t('pages.admin_classes.create_button', { entity: classLabels.singular })}
+            onClose={() => {
+              setIsCreating(false);
+              setEditingClass(null);
+            }}
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-white shadow-lg"
+          >
             <div className="flex items-center justify-between border-b p-4">
               <h2 className="text-xl font-semibold">
                 {editingClass
@@ -609,7 +617,7 @@ export function AdminClassesList() {
                 </Button>
               </div>
             )}
-          </div>
+          </DialogBox>
         </div>
       )}
 
@@ -618,7 +626,7 @@ export function AdminClassesList() {
           className="fixed inset-0 z-50 flex items-center justify-center"
           style={{ backgroundColor: 'var(--color-surface-overlay)' }}
         >
-          <div className="card mx-4 max-w-sm">
+          <DialogBox label={t('common.confirm_delete')} onClose={() => setDeleteConfirmId(null)} className="card mx-4 max-w-sm">
             <h3 className="mb-4 text-lg font-medium">{t('common.confirm_delete')}</h3>
             <p className="mb-6">
               {t('common.delete_class_confirm', {
@@ -645,7 +653,7 @@ export function AdminClassesList() {
                 {t('form.cancel')}
               </Button>
             </div>
-          </div>
+          </DialogBox>
         </div>
       )}
     </div>

@@ -10063,10 +10063,12 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Students table",
     "en": [
-     "Tick everyone shown"
+     "Tick everyone shown",
+     "More"
     ],
     "he": [
-     "סימון כל המוצגים"
+     "סימון כל המוצגים",
+     "עוד"
     ]
    },
    {
@@ -11643,15 +11645,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יוצר…",
      "יצירה ושליחת הצעת מחיר",
      "יצירה בלי הצעת מחיר"
-    ]
-   },
-   {
-    "part": "Job gallery link",
-    "en": [
-     "Open the files for …"
-    ],
-    "he": [
-     "פתיחת הקבצים של …"
     ]
    },
    {
@@ -13261,15 +13254,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יוצר…",
      "יצירה ושליחת הצעת מחיר",
      "יצירה בלי הצעת מחיר"
-    ]
-   },
-   {
-    "part": "Job gallery link",
-    "en": [
-     "Open the files for …"
-    ],
-    "he": [
-     "פתיחת הקבצים של …"
     ]
    },
    {
@@ -16565,9 +16549,17 @@ export const APP_PAGES: Record<string, AppPage> = {
   "kind": "admin",
   "parts": [
    {
+    "part": "Invoicing settings page",
+    "en": [
+     "Invoicing provider"
+    ],
+    "he": [
+     "ספק חשבוניות"
+    ]
+   },
+   {
     "part": "Invoicing settings form",
     "en": [
-     "Invoicing provider",
      "You are not using an invoicing service, so there is nothing to connect here. If you start using one, choose it under “Tax documents” in Settings.",
      "Invoicing credentials saved.",
      "Connection OK (…).",
@@ -16578,7 +16570,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Secret"
     ],
     "he": [
-     "ספק חשבוניות",
      "אינכם משתמשים בשירות חשבוניות, ולכן אין כאן מה לחבר. אם תתחילו להשתמש בשירות כזה, בחרו אותו תחת ״מסמכי מס״ בהגדרות.",
      "פרטי החשבוניות נשמרו.",
      "החיבור תקין (…).",
@@ -16595,6 +16586,15 @@ export const APP_PAGES: Record<string, AppPage> = {
   "kind": "admin",
   "parts": [
    {
+    "part": "Payment settings page",
+    "en": [
+     "Payment provider"
+    ],
+    "he": [
+     "ספק תשלומים"
+    ]
+   },
+   {
     "part": "Payment settings form",
     "en": [
      "Connect online payments",
@@ -16603,7 +16603,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Manage connection",
      "Connect now",
      "Payment credentials saved.",
-     "Payment provider",
      "Configure payment capture credentials.",
      "Provider",
      "Secret key",
@@ -16619,7 +16618,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ניהול החיבור",
      "לחיבור עכשיו",
      "פרטי התשלום נשמרו.",
-     "ספק תשלומים",
      "הגדרת פרטי הגישה לסליקה.",
      "ספק",
      "מפתח סודי",
@@ -17441,7 +17439,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "All active classes use the same form for now. Choosing a different form for each class is coming later.",
      "Everything you offer uses this same form for now. Choosing a different form for each is coming later.",
      "The forms could not be loaded. Refresh the page to try again.",
-     "No forms yet. Create one to get started."
+     "No forms yet. Create one to get started.",
+     "View"
     ],
     "he": [
      "טיוטה",
@@ -17483,7 +17482,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כל השיעורים הפעילים חולקים תבנית טופס זו. הקצאת תבנית לכל שיעור בנפרד זמינה בגרסה הבאה.",
      "כל מה שאתם מציעים משתמש כרגע באותו טופס. בחירת טופס שונה לכל אחד תגיע בהמשך.",
      "לא הצלחנו לטעון את הטפסים. רעננו את הדף כדי לנסות שוב.",
-     "אין עדיין טפסים. צרו טופס כדי להתחיל."
+     "אין עדיין טפסים. צרו טופס כדי להתחיל.",
+     "צפייה"
     ]
    },
    {
@@ -18142,11 +18142,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -18157,11 +18157,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -18554,11 +18554,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -18569,11 +18569,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -19690,11 +19690,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -19705,11 +19705,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -22222,11 +22222,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -22237,11 +22237,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -22445,11 +22445,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -22460,11 +22460,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -22676,6 +22676,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Public pay request",
     "en": [
      "The payment page didn't open. Please try again.",
+     "Complete payment",
      "Sign the contract",
      "now or later, whichever suits you",
      "Price",
@@ -22694,6 +22695,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "דף התשלום לא נפתח. נסו שוב.",
+     "השלמת תשלום",
      "לחתימה על החוזה",
      "עכשיו או אחר כך, מה שנוח",
      "מחיר",
@@ -22988,10 +22990,12 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Client shoot photos page",
     "en": [
+     "Buy your photos",
      "This gallery isn't open yet. The studio will let you know when it is.",
      "Go to my page"
     ],
     "he": [
+     "קניית התמונות שלך",
      "הגלריה הזו עוד לא פתוחה. הסטודיו יעדכן אותך כשהיא תיפתח.",
      "לעמוד שלי"
     ]
@@ -23011,7 +23015,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Order sent. Pay the studio directly by cash, bank transfer or another way they accept. They will prepare your photos.",
      "Digital …",
      "Digital file",
-     "Buy your photos",
      "… per photo",
      "you can buy until …",
      "buying has closed",
@@ -23067,7 +23070,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ההזמנה נשלחה. התשלום ישירות לסטודיו, במזומן, בהעברה בנקאית או בכל דרך אחרת שהסטודיו מקבל. הסטודיו יכין את התמונות.",
      "דיגיטלי …",
      "קובץ דיגיטלי",
-     "קניית התמונות שלך",
      "… לתמונה",
      "אפשר לקנות עד …",
      "הקנייה נסגרה",
@@ -23291,10 +23293,12 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Receipt link page",
     "en": [
+     "Open receipt",
      "This receipt link doesn't open any more. Please ask the studio to send it again.",
      "Opening your receipt…"
     ],
     "he": [
+     "פתיחת הקבלה",
      "הקישור לקבלה כבר לא נפתח. אפשר לבקש מהעסק לשלוח אותו שוב.",
      "פותחים את הקבלה…"
     ]
@@ -23532,11 +23536,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -23547,11 +23551,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -24482,11 +24486,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "Thank you. The form is signed and your free trial class is booked.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -24497,11 +24501,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "תודה! הטופס נחתם ושיעור הניסיון החינמי שלכם שוריין.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -24634,7 +24638,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Sent. The client has the email with their files.": "Sent. The client has the gallery email.",
    "Send files to selected": "Send gallery to selected",
    "Each client gets an email with one button to their files.": "Each client gets an email with one button to their gallery.",
-   "Open the files for …": "Open the gallery for …",
    "Open files": "Open gallery",
    "This moves on by itself: Work done the day after the %project% date, and Delivered once your client has the work. You can still change it.": "This moves on by itself: Shot the day after the %project% date, and Delivered once your client has the photos. You can still change it.",
    "Link to the files": "Gallery link",
@@ -24738,7 +24741,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "נשלח. הלקוח/ה קיבל/ה את המייל עם הקבצים.": "נשלח. הלקוח/ה קיבל/ה את המייל עם הגלריה.",
    "שליחת הקבצים לכל מי שנבחר": "שליחת הגלריה לכל מי שנבחר",
    "כל לקוח/ה מקבל/ת מייל עם כפתור אחד לקבצים.": "כל לקוח/ה מקבל/ת מייל עם כפתור אחד לגלריה.",
-   "פתיחת הקבצים של …": "פתיחת הגלריה של …",
    "פתיחת הקבצים": "פתיחת הגלריה",
    "הסטטוס מתעדכן מעצמו: „בוצע” ביום שאחרי מועד %the_project%, ו„נמסר” כשהעבודה אצל הלקוח. אפשר תמיד לשנות אותו.": "הסטטוס מתעדכן מעצמו: „צולם” ביום שאחרי מועד %the_project%, ו„נמסר” כשהתמונות אצל הלקוח. אפשר תמיד לשנות אותו.",
    "קישור לקבצים": "קישור לגלריה",

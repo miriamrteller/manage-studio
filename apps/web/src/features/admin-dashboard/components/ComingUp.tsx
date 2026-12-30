@@ -76,7 +76,7 @@ export function ComingUp() {
                       {event.event_type === 'blocked' ? t('home.coming_up.blocked') : time(event.starts_at)}
                     </span>
                     {hasDiary && event.event_type !== 'blocked' ? (
-                      <Link to={diaryLink(event)} className="underline underline-offset-2">{event.title}</Link>
+                      <Link to={diaryLink(event)} className="inline-flex min-h-6 items-center underline underline-offset-2">{event.title}</Link>
                     ) : (
                       <span>{event.title}</span>
                     )}

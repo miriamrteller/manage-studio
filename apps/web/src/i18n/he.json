@@ -2165,7 +2165,6 @@
       "gallery_url": "קישור לקבצים",
       "gallery_released_at": "שוחרר ללקוח",
       "open_gallery": "פתיחת הקבצים",
-      "open_gallery_for": "פתיחת הקבצים של {{name}}",
       "gallery_url_invalid": "יש להזין קישור מלא שמתחיל ב-https://",
       "gallery_visible_to_client": "גלוי ללקוח",
       "gallery_hidden_from_client": "עדיין לא גלוי ללקוח",

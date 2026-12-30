@@ -13,9 +13,9 @@ export function UpcomingSessionsSection({ sessions, showPersonName }: UpcomingSe
 
   return (
     <section aria-labelledby="portal-upcoming-heading">
-      <h3 id="portal-upcoming-heading" className="text-lg font-semibold text-gray-900 mb-4">
+      <h2 id="portal-upcoming-heading" className="text-lg font-semibold text-gray-900 mb-4">
         {t('pages.portal.upcoming_heading')}
-      </h3>
+      </h2>
 
       {sessions.length === 0 ? (
         <p className="text-sm text-gray-500">{t('pages.portal.no_upcoming')}</p>

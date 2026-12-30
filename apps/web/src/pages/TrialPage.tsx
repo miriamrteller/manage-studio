@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { TrialWaiver } from '@/features/crm/components/TrialWaiver';
+import { TrialStopped, TrialWaiver } from '@/features/crm/components/TrialWaiver';
 
 /**
  * /trial?t=<token> — the emailed link for a free trial class asked for on the
@@ -15,7 +15,7 @@ export default function TrialPage() {
       {token ? (
         <TrialWaiver token={token} />
       ) : (
-        <p className="alert-error" role="alert">{t('pages.crm.trial.link_expired')}</p>
+        <TrialStopped message={t('pages.crm.trial.link_expired')} />
       )}
     </div>
   );

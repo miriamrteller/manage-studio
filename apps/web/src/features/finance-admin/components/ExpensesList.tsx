@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
 import { Button } from '@/components/ui/button';
+import { DialogBox } from '@/components/ui/dialog-box';
 import { EmptyState } from '@/components/shared';
 import { PhoneList, FilterMultiSelect, ListSearchInput, NoSearchMatches, type FilterOption } from '@/components/shared/table';
 import { useTenant } from '@/hooks/useTenant';
@@ -253,7 +254,11 @@ export function ExpensesList() {
 
       {(showForm || correctingExpense) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-lg">
+          <DialogBox
+            label={correctingExpense ? t('finance.expenses.correction_title') : t('finance.expenses.form_title')}
+            onClose={closeForm}
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-lg"
+          >
             <div className="border-b p-4">
               <h2 className="text-xl font-semibold">
                 {correctingExpense
@@ -273,7 +278,7 @@ export function ExpensesList() {
                 await createExpense(params);
               }}
             />
-          </div>
+          </DialogBox>
         </div>
       )}
     </div>

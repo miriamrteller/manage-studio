@@ -16,7 +16,8 @@ export default function ClientShootPhotosPage() {
   const shop = useClientPhotoShopOpen(engagementId ? [engagementId] : []);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
+    <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
+      <h1 className="sr-only">{t('pages.client_portal.photo_shop.title')}</h1>
       {shop.loading ? (
         <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{t('common.loading')}</p>
       ) : shop.open ? (
@@ -29,6 +30,6 @@ export default function ClientShootPhotosPage() {
           {t('pages.client_portal.photo_shop.my_page')}
         </Link>
       </p>
-    </main>
+    </div>
   );
 }

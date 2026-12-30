@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { DialogBox } from '@/components/ui/dialog-box';
 import { EmptyState } from '@/components/shared';
 import { PhoneList, FilterMultiSelect, ListSearchInput, SortableHeader, type FilterOption } from '@/components/shared/table';
 import { useSortState } from '@/hooks/useSortState';
@@ -275,7 +276,14 @@ export const TermsList = () => {
 
       {showFormModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-lg">
+          <DialogBox
+            label={editingTerm ? t('pages.terms.edit_title', { entity: labels.season.singular }) : t('common.add_entity', { entity: labels.season.singular })}
+            onClose={() => {
+              setIsCreating(false);
+              setEditingTerm(null);
+            }}
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-lg"
+          >
             <div className="flex items-center justify-between border-b p-4">
               <h2 className="text-xl font-semibold">
                 {editingTerm
@@ -302,14 +310,14 @@ export const TermsList = () => {
               onSubmit={handleFormSubmit}
               isLoading={termsData.isCreating || termsData.isUpdating}
             />
-          </div>
+          </DialogBox>
         </div>
       )}
 
       {/* Delete confirmation modal */}
       {deleteConfirmId && (
         <div className="fixed inset-inline-0 inset-block-0 flex items-center justify-center z-50" style={{ backgroundColor: 'var(--color-surface-overlay)' }}>
-          <div className="card max-w-sm mx-4">
+          <DialogBox label={t('common.confirm_delete')} onClose={handleCancelDelete} className="card max-w-sm mx-4">
             <h3 className="text-lg font-medium mb-4">
               {t('common.confirm_delete')}
             </h3>
@@ -338,7 +346,7 @@ export const TermsList = () => {
                 {t('form.cancel')}
               </Button>
             </div>
-          </div>
+          </DialogBox>
         </div>
       )}
     </div>

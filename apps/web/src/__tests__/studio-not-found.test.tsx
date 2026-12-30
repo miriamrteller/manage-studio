@@ -68,8 +68,8 @@ describe('StudioHostGate', () => {
       "We couldn't find a studio at creativeballet.opalswift.com. Check the address.",
     );
     expect(screen.queryByText('studio app')).not.toBeInTheDocument();
-    // The only links (the logo and "Go to opalswift.com") lead to the marketing site.
-    const links = screen.getAllByRole('link');
+    // The only links off this page (the logo and "Go to opalswift.com") lead to the marketing site.
+    const links = screen.getAllByRole('link').filter((link) => link.getAttribute('href') !== '#main');
     expect(links).toHaveLength(2);
     for (const link of links) expect(link).toHaveAttribute('href', 'https://opalswift.com');
     expect(screen.getByRole('link', { name: 'Go to opalswift.com' })).toBeInTheDocument();
