@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
@@ -13,6 +13,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
+import { ClientReceiptDetailsBox } from '@/features/receipts/ClientReceiptDetailsBox';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
 import { SendChoicesWaiting } from '@/features/receipts/SendChoices';
 import { DontSendTick } from '@/features/receipts/DontSendTick';
@@ -61,6 +62,7 @@ export function ImportedPaymentReceipt({
   const queryClient = useQueryClient();
   const [email, setEmail] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
+  const saveDetails = useRef<(() => Promise<boolean>) | null>(null);
   const { startWith } = useReceiptCommentStart();
   const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date }, useReceiptLanguageClient(client.id));
   const [askedEmail, setAskedEmail] = useState(false);
@@ -94,6 +96,7 @@ export function ImportedPaymentReceipt({
     mutationFn: async () => {
       // An email still being typed is saved first; one that can't be saved says why under its field.
       if (email && !(await email.save())) return null;
+      if (saveDetails.current && !(await saveDetails.current())) return null;
       await comment?.save();
       const [result] = await ImportedReceiptsService.make([
         { income_id: row.id, comment: comment ? comment.own : row.receipt_comment || undefined },
@@ -165,6 +168,14 @@ export function ImportedPaymentReceipt({
         onState={setComment}
       />
       {!noReceipts && <DontSendTick incomeIds={[row.id]} on={importedRowNotSent(row)} disabled={busy} />}
+      <ClientReceiptDetailsBox
+        personId={client.id}
+        folds
+        disabled={busy}
+        onSaveNow={(save) => {
+          saveDetails.current = save;
+        }}
+      />
       <div className="flex flex-wrap items-end gap-2">
         {(needsEmail || askedEmail) && (
           <div className="min-w-[14rem] flex-1">

@@ -75,6 +75,8 @@ export interface TakbullCustomer {
   Email?: string;
   PhoneNumber?: string;
   IdentityNumber?: string;
+  /** Docs read 30 Dec 2026: Address1, Address2, City, Country, Zip. We keep one line. */
+  Address?: { Address1?: string };
 }
 
 export interface TakbullOrderRequest {
@@ -177,7 +179,7 @@ export interface TakbullRefundRequest {
 export interface TakbullDocumentRequest {
   documentType: number;
   invoiceItems: Array<{ description: string; unitPrice: number; quantity: number; isTaxteble?: boolean; totalPrice?: number }>;
-  customerVM: { customerFullName: string; email?: string; phoneNumber?: string; identityNumber?: string };
+  customerVM: { customerFullName: string; email?: string; phoneNumber?: string; identityNumber?: string; address?: { address1?: string } };
   sendToCustomer: boolean;
   documentDate?: string;
   currency?: string;

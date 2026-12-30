@@ -190,6 +190,14 @@ function financeSummary(ctx: DemoContext, start: string, end: string): Row {
   };
 }
 
+/** Who a receipt is for: the parent who holds a child's family account, else the client. */
+function receiptPayer(ctx: DemoContext, personId: unknown): Row {
+  const person = rows(ctx, 'people').find((p) => p.id === personId);
+  if (!person) throw new DemoRpcError('Client not found');
+  const account = rows(ctx, 'accounts').find((a) => a.id === person.account_id);
+  return rows(ctx, 'people').find((p) => p.id === account?.person_id) ?? person;
+}
+
 export const baseRpcs: Record<string, RpcHandler> = {
   get_tenant_config_by_subdomain: (_args, ctx) => tenantConfigRow(ctx),
 
@@ -353,6 +361,30 @@ export const baseRpcs: Record<string, RpcHandler> = {
     if (!person) throw new DemoRpcError('Client not found');
     person.no_receipts_or_sign_in = args.p_on === true;
     return null;
+  },
+
+  /** A client's address, phone and business number for their receipts: like the SQL, a child's are the parent's. */
+  get_client_receipt_details: (args, ctx) => {
+    const client = receiptPayer(ctx, args.p_person_id);
+    const saved = rows(ctx, 'client_receipt_details').find((d) => d.person_id === client.id);
+    const prefs = rows(ctx, 'contact_preferences').find((c) => c.person_id === client.id && c.whatsapp_number);
+    return {
+      person_id: client.id,
+      address: saved?.address || null,
+      phone: (saved?.phone ?? prefs?.whatsapp_number ?? (client.emergency_contact_name ? null : client.emergency_contact_phone)) || null,
+      tax_number: saved?.tax_number || null,
+    };
+  },
+  save_client_receipt_detail: (args, ctx) => {
+    const client = receiptPayer(ctx, args.p_person_id);
+    const list = rows(ctx, 'client_receipt_details');
+    let saved = list.find((d) => d.person_id === client.id);
+    if (!saved) {
+      saved = { person_id: client.id, tenant_id: client.tenant_id, address: null, phone: null, tax_number: null };
+      list.push(saved);
+    }
+    saved[String(args.p_field)] = String(args.p_value ?? '').trim();
+    return { ok: true };
   },
 
   get_my_last_signer_details: (_args, ctx) => {

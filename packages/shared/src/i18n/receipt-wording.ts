@@ -22,6 +22,8 @@ export interface ReceiptWording {
   noDate: Record<ReceiptPart, string>;
   /** "The day the money came in", as one detail of a comment chosen in Receipt settings. */
   received: string;
+  /** The client's phone, beside their address. */
+  phone: string;
   month: 'numeric' | 'long';
   /** What it was for when nothing more is known; the studio's own word goes in (config/studio-words.ts). */
   work: Record<'project' | 'appointment' | 'classes', string>;
@@ -44,6 +46,7 @@ export const RECEIPT_WORDING: Record<Language, ReceiptWording> = {
       balance: 'Balance for {what}, received {date}',
     },
     received: 'received {date}',
+    phone: 'Tel. {phone}',
     noDate: { payment: 'Payment for {what}', deposit: 'Deposit for {what}', balance: 'Balance for {what}' },
     month: 'long',
     work: { project: '%a_project%', appointment: '%a_appointment%', classes: 'classes' },
@@ -81,6 +84,7 @@ export const RECEIPT_WORDING: Record<Language, ReceiptWording> = {
       balance: 'יתרת תשלום עבור {what}, התקבלה בתאריך {date}',
     },
     received: 'התקבל בתאריך {date}',
+    phone: 'טל׳ {phone}',
     noDate: { payment: 'תשלום עבור {what}', deposit: 'מקדמה עבור {what}', balance: 'יתרת תשלום עבור {what}' },
     month: 'numeric',
     work: { project: '%project%', appointment: '%appointment%', classes: 'שיעורים' },

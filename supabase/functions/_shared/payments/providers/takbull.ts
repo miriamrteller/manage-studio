@@ -154,6 +154,7 @@ export function buildTakbullOrder(input: {
       ...(input.payer.email ? { Email: input.payer.email } : {}),
       ...(input.payer.phone ? { PhoneNumber: input.payer.phone } : {}),
       ...(input.payer.identityNumber ? { IdentityNumber: input.payer.identityNumber } : {}),
+      ...(input.payer.address ? { Address: { Address1: input.payer.address } } : {}),
     },
     DealType: instalments > 1 ? 2 : 1,
     ...(instalments > 1 ? { MaxNumberOfPayments: instalments, NumberOfPayments: 1 } : {}),

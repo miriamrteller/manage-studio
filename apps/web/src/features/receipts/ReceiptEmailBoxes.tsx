@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RECEIPT_COMMENT_MAX } from '@shared/receiptComment';
+import { ClientReceiptDetailsBox } from './ClientReceiptDetailsBox';
 import { StudioCopyLine } from './EmailMeEveryReceipt';
 import { RECEIPT_SETTINGS_PATH } from './receiptSettings';
 import { clientCannotGetIt, useStudioAddresses, type ReceiptClient, type RecordedPaymentEmails, type ReceiptEmails } from './receiptEmails';
@@ -100,6 +101,7 @@ export function RecordedPaymentEmailBoxes({ emails, disabled = false }: { emails
           {t('finance.receipt_emails.when_saved')}
         </p>
         <CommentBox emails={emails} id={commentId} disabled={disabled} />
+        {emails.personId && <ClientReceiptDetailsBox key={emails.personId} personId={emails.personId} folds disabled={disabled} onSaveNow={emails.onSaveDetails} />}
         <ClientBox on={emails.value} onChange={emails.set} client={emails.client} disabled={disabled} />
         <StudioCopyLine />
         <p className="text-xs text-gray-600">{t('finance.receipt_emails.hint')}</p>
@@ -122,6 +124,7 @@ export function RecordedPaymentEmailBoxes({ emails, disabled = false }: { emails
       {emails.makeNow && (
         <div className="ms-6 space-y-2">
           <CommentBox emails={emails} id={commentId} disabled={disabled} />
+          {emails.personId && <ClientReceiptDetailsBox key={emails.personId} personId={emails.personId} folds disabled={disabled} onSaveNow={emails.onSaveDetails} />}
           <ClientBox on={emails.value} onChange={emails.set} client={emails.client} disabled={disabled} />
           <StudioCopyLine />
         </div>

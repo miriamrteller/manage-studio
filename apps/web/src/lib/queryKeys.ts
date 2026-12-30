@@ -137,6 +137,7 @@ export const queryKeys = {
   paymentOriginalDocument: key('payment-original-document'),
   paymentReceipt: key('payment-receipt'),
   receiptClient: key('receipt-client'),
+  clientReceiptDetails: key('client-receipt-details'),
   receiptSettings: key('receipt-settings'),
   receiptClientChoices: key('receipt-client-choices'),
   emailEveryReceipt: key('email-every-receipt'),

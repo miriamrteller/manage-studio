@@ -9,7 +9,7 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 
 vi.mock('@/features/receipts/receiptEmails', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/receipts/receiptEmails')>()),
-  useRecordedPaymentEmails: () => ({ shown: false, value: { client: true, me: true }, set: () => {}, client: null, toSend: undefined }),
+  useRecordedPaymentEmails: () => ({ shown: false, value: { client: true, me: true }, set: () => {}, client: null, toSend: undefined, settle: async () => undefined }),
 }));
 vi.mock('@/features/finance/hooks/useManualPaymentMethods', () => ({
   useManualPaymentMethods: () => ['cash', 'bank_transfer', 'own:w1'],
