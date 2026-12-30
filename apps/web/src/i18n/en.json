@@ -4752,6 +4752,22 @@
       "all_what_filtered": "This changes only the ones your search or filter found.",
       "left_out_one": "1 is marked “Don’t send this receipt to the client”, so it stays with you.",
       "left_out_other": "{{count}} are marked “Don’t send this receipt to the client”, so they stay with you."
+    },
+    "receipt_details": {
+      "title": "Client details on the receipt",
+      "address": "Address",
+      "phone": "Phone",
+      "tax_number": "Business or ID number",
+      "hint": "What’s empty is left off. You can still make the receipt.",
+      "change": "Change",
+      "failed": "We couldn’t load the client’s details for the receipt.",
+      "choose_client": "To add an address, phone or business number to this receipt, choose the client first.",
+      "incomplete": {
+        "address": "This is a little too long. Could you shorten it?",
+        "phone": "Not a full phone number yet, but we keep it here.",
+        "tax_number": "Not a full number yet, but we keep it here. It has 9 digits. Could you check it?"
+      },
+      "check_first": "Could you check the client’s details for the receipt? One of them isn’t complete yet."
     }
   },
   "enrolment": {
@@ -8429,6 +8445,10 @@
       "excel_and_card_guides": {
         "title": "New guides: Excel sheets and card payments",
         "body": "How to bring in clients, payments and expenses from Excel, and how to take card payments. Both are in Help."
+      },
+      "receipt_client_details": {
+        "title": "Your client’s details on the receipt",
+        "body": "Add their address, phone and business or ID number where you make a receipt, or on their page. They go under the client’s name."
       }
     }
   },

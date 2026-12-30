@@ -307,6 +307,9 @@ export const RELEASES: readonly Release[] = [
   { id: 'setup_first', liveOn: '2026-12-30', gated: false },
   // Two help guides for every kind of business: nothing to switch on, so nothing to hold back.
   { id: 'excel_and_card_guides', liveOn: '2026-12-30', gated: false, tour: 'import' },
+  // The client's address, phone and business number on their receipts (owner yes, 30 Dec 2026: "build
+  // and release"). For every studio at once: receipts can't be changed once made.
+  { id: 'receipt_client_details', liveOn: '2026-12-30', gated: false },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

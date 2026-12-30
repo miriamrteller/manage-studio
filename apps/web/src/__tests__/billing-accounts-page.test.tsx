@@ -151,7 +151,7 @@ describe('BillingAccountDetail (card studio)', () => {
     await waitFor(() =>
       expect(calls).toContainEqual({
         op: 'update',
-        args: [{ business_name: 'Thornby Studio Ltd', business_tax_id: '515555555', status: 'active' }],
+        args: [{ business_name: 'Thornby Studio Ltd', status: 'active' }], // the number only when changed here
       }),
     );
   });
