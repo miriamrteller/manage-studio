@@ -7576,6 +7576,19 @@
           "To use your own word, choose Type your own, fill in one and many in English and in Hebrew, and press Save this word.",
           "The line under the list shows what your menu says and what your clients read."
         ]
+      },
+      "receipt_language": {
+        "title": "Receipts in Hebrew or English",
+        "summary": "Choose the language your receipts are made in, for the whole studio or for one client.",
+        "steps": [
+          "Open Finance › Receipt settings.",
+          "Under Language of receipts, choose Hebrew or English. It saves as you pick it.",
+          "For one client, open their page. Under Payments and receipts, choose Receipt language for this client."
+        ],
+        "notes": [
+          "The receipt, the comment it starts with and your own copy are in this language. A comment you typed stays as you typed it.",
+          "Receipts you already made don’t change."
+        ]
       }
     }
   },
