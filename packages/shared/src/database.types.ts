@@ -8053,6 +8053,7 @@ export type Database = {
           billing_policy: Json
           bookings_close_at: string | null
           business_preset: string
+          card_account_notice: string | null
           card_account_unpaid_since: string | null
           card_payments_state: string | null
           celebrations: Json
@@ -8173,6 +8174,7 @@ export type Database = {
           billing_policy?: Json
           bookings_close_at?: string | null
           business_preset?: string
+          card_account_notice?: string | null
           card_account_unpaid_since?: string | null
           card_payments_state?: string | null
           celebrations?: Json
@@ -8293,6 +8295,7 @@ export type Database = {
           billing_policy?: Json
           bookings_close_at?: string | null
           business_preset?: string
+          card_account_notice?: string | null
           card_account_unpaid_since?: string | null
           card_payments_state?: string | null
           celebrations?: Json

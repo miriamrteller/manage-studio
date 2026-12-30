@@ -29,8 +29,8 @@ export async function getTakbullCredentials(
 
 /** Thrown when OpalSwift's own Takbull keys (Platform → Billing) are not saved. */
 export class PlatformTakbullNotConnectedError extends Error {
-  constructor() {
-    super("OpalSwift's own Takbull keys are not saved");
+  constructor(cause?: Error) {
+    super("OpalSwift's own Takbull keys are not saved", { cause });
     this.name = "PlatformTakbullNotConnectedError";
   }
 }
@@ -41,7 +41,8 @@ export class PlatformTakbullNotConnectedError extends Error {
  */
 export async function getPlatformTakbullCredentials(service: SupabaseClient): Promise<TakbullCredentials> {
   const { data, error } = await service.rpc("get_platform_takbull_credentials");
+  if (error) throw new PlatformTakbullNotConnectedError(new DatabaseFailedError("OpalSwift's Takbull keys", error.message));
   const row = (data as Array<{ api_key: string | null; api_secret: string | null }> | null)?.[0];
-  if (error || !row?.api_key?.trim() || !row?.api_secret?.trim()) throw new PlatformTakbullNotConnectedError();
+  if (!row?.api_key?.trim() || !row?.api_secret?.trim()) throw new PlatformTakbullNotConnectedError();
   return { apiKey: row.api_key.trim(), apiSecret: row.api_secret.trim() };
 }

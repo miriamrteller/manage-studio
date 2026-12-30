@@ -82,7 +82,6 @@ describe('Open my Takbull account', () => {
 
   it.each([
     [{ ok: true, merchant_id: 'm1', clearing_failed: true }, /Your account is open and your receipts now come from it/],
-    [{ ok: false, code: 'unfinished' }, /Please press the button again in a few minutes/],
     [{ ok: false, code: 'payment_unclear' }, /Please don't try again/],
     [{ ok: false, code: 'busy' }, /already being opened/],
     [{ ok: false, code: 'not_set_up' }, /can't be opened just now/],

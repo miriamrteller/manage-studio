@@ -4,6 +4,8 @@
  * Takbull only; the new keys are saved through save_opened_takbull_account. Fake database and
  * the mock Takbull only.
  */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
 import {
@@ -20,7 +22,9 @@ import {
   type OpenAccountInput,
 } from '../../../../supabase/functions/_shared/payments/takbull/open-account';
 import { TakbullApiError } from '../../../../supabase/functions/_shared/payments/takbull/client';
-import { DatabaseFailedError } from '../../../../supabase/functions/_shared/edge-runtime/must-read';
+import { DatabaseFailedError, isDatabaseFailure } from '../../../../supabase/functions/_shared/edge-runtime/must-read';
+import { RETRY_DAYS } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing-charge';
+import { PLATFORM_HQ_SUBDOMAIN } from '@shared/platformPlan';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
@@ -136,7 +140,9 @@ describe('the request', () => {
     expect(accountOutcome({ ErrorCode: 600128, ErrorMessage: 'duplicate BusinessNumber' })).toMatchObject({ code: 'details_rejected', message: 'duplicate BusinessNumber' });
     expect(accountOutcome({ ErrorCode: 600108 })).toMatchObject({ code: 'not_allowed' });
     expect(accountOutcome({ ErrorCode: 600113 })).toMatchObject({ code: 'payment_required' });
-    expect(accountOutcome({ ErrorCode: 600115 })).toMatchObject({ code: 'takbull_error' });
+    expect(accountOutcome({ ErrorCode: 600116 })).toMatchObject({ code: 'takbull_error' });
+    // "Unexpected internal error": Takbull doesn't say nothing was charged.
+    expect(accountOutcome({ ErrorCode: 600115 })).toMatchObject({ code: 'payment_unclear' });
   });
 });
 
@@ -206,7 +212,7 @@ describe('opening the account', () => {
   }
   const KEYS = { ApiKey: 'k', ApiSecret: 's', MerchantId: 'm9' };
 
-  it('paid but unfinished (600125): the same request goes once more, then the studio is asked to try again', async () => {
+  it('paid but unfinished (600125): the same request goes once more, then OpalSwift is told and no other account can be opened', async () => {
     const { client } = seed();
     const alert = vi.fn(async () => {});
     const once = answering({ ErrorCode: 600125 }, { ErrorCode: 0, ...KEYS });
@@ -215,8 +221,9 @@ describe('opening the account', () => {
     expect(alert).toHaveBeenLastCalledWith({ kind: 'opened', tenantId: TENANT, merchantId: 'm9' });
     const twice = answering({ ErrorCode: 600125 });
     expect(await openStudioTakbullAccount(seed().client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api: twice.api, alert }))
-      .toMatchObject({ ok: false, code: 'unfinished' });
+      .toMatchObject({ ok: false, code: 'payment_unclear' });
     expect(twice.sent).toHaveLength(2);
+    expect(alert).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'unfinished' }));
   });
 
   it('a payment Takbull cannot confirm (600126) is never sent again', async () => {
@@ -314,6 +321,8 @@ describe('never pays for the same studio twice', () => {
     ['no answer in time', () => Promise.reject(new TakbullApiError('timed out', { endpoint: 'x', retryable: true }))],
     ['Takbull broke off (500)', () => Promise.reject(new TakbullApiError('HTTP 500', { endpoint: 'x', httpStatus: 500, retryable: true }))],
     ['an answer without a code', () => Promise.resolve({})],
+    ['a code Takbull has not explained', () => Promise.resolve({ ErrorCode: 600115 })],
+    ['asked to wait too long (408)', () => Promise.reject(new TakbullApiError('HTTP 408', { endpoint: 'x', httpStatus: 408, retryable: false }))],
   ])('%s: may have been paid for, so it is not sent again and OpalSwift is told', async (_what, createAccount) => {
     const { client } = seed();
     const alert = vi.fn(async () => {});
@@ -334,6 +343,44 @@ describe('never pays for the same studio twice', () => {
     expect(await open(client, { api, alert })).toMatchObject({ code: 'payment_unclear' });
     expect(api.accounts).toHaveLength(1);
     spy.mockRestore();
+  });
+
+  it.each([
+    ['a refusal', () => Promise.resolve({ ErrorCode: 600109 })],
+    ['an outright refusal', () => Promise.reject(new TakbullApiError('HTTP 400', { endpoint: 'x', httpStatus: 400, retryable: false }))],
+  ])('paid for, then %s: still held, so another email can’t be charged for', async (_what, second) => {
+    const { client } = seed();
+    const alert = vi.fn(async () => {});
+    const createAccount = vi.fn(second as () => Promise<unknown>).mockImplementationOnce(() => Promise.resolve({ ErrorCode: 600125 }));
+    expect(await open(client, { api: { createAccount }, alert })).toMatchObject({ ok: false, code: 'payment_unclear' });
+    expect(alert).toHaveBeenCalledWith(expect.objectContaining({ kind: 'unfinished' }));
+    expect(await open(client, { api: { createAccount }, alert })).toMatchObject({ code: 'payment_unclear' });
+    expect(createAccount).toHaveBeenCalledTimes(2);
+  });
+
+  it('OpalSwift’s own keys that can’t be read: nothing is opened on its other account, and no false "not set up"', async () => {
+    vi.stubGlobal('Deno', { env: { get: (k: string) => (k === 'TAKBULL_MOCK' ? 'true' : undefined) } });
+    // After the studio's own three look-ups: OpalSwift's studio (4), its keys (5), or the other keys.
+    for (const [hqHere, n, what] of [[true, 4, 'tenants'], [true, 5, 'get_tenant_takbull_credentials'], [false, 5, 'get_platform_takbull_credentials']] as const) {
+      const { client, db, rpc } = seed();
+      if (hqHere) db.tables.tenants.push({ id: 'hq', subdomain: PLATFORM_HQ_SUBDOMAIN });
+      const withKeys = Object.assign(client, {
+        rpc: async (fn: string) => (fn.endsWith('takbull_credentials') ? { data: [{ api_key: 'k', api_secret: 's' }], error: null } : rpc(fn)),
+      });
+      const broken = failNth(withKeys, n);
+      const alert = vi.fn(async () => {});
+      const problem = await open(broken.client, { alert }).catch((e: unknown) => e);
+      expect(broken.seen.at(-1), what).toBe(what);
+      expect(isDatabaseFailure(problem), what).toBe(true);
+      expect(alert, what).not.toHaveBeenCalled();
+      expect(await open(withKeys, { alert }), what).toMatchObject({ ok: true });
+    }
+    vi.unstubAllGlobals();
+  });
+
+  it('a plan whose card was declined at every try can’t open one: the database counts the same tries', () => {
+    const sql = readFileSync(resolve(process.cwd(), '../../supabase/migrations/20261231080000_card_accounts_paying_studios.sql'), 'utf8');
+    expect(sql).toContain(`s.failed_attempts >= ${RETRY_DAYS.length})`);
   });
 
   it.each([

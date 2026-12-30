@@ -21,6 +21,10 @@ export function cardAccountEmail(kind: CardAccountEvent, studioName: string, mer
         lines: [`${name}'s Takbull account is open and makes receipts, but the UPay card part didn't finish.`, "Takbull's support finishes it: send them the account id.", id],
       };
     case "unfinished":
+      return {
+        subject: `${name}: its Takbull account is paid for, not finished`,
+        lines: [`OpalSwift paid for ${name}'s Takbull account, and its set-up stopped half way.`, "Ask Takbull's support to finish it, then email the studio: it was told you would. It can't try again for 3 days, so nothing is paid twice.", id],
+      };
     case "no_keys":
     case "not_saved":
       return {
@@ -61,29 +65,38 @@ export async function sendCardAccountEmail(kind: CardAccountEvent, studioName: s
 }
 
 export async function alertCardAccount(service: SupabaseClient, a: AccountAlert): Promise<void> {
-  const { data } = await service.from("tenants").select("name").eq("id", a.tenantId).maybeSingle();
+  // A name we can't read must not stop the email.
+  const { data, error } = await service.from("tenants").select("name").eq("id", a.tenantId).maybeSingle();
+  if (error) console.error("card accounts: the studio's name couldn't be read", error.message);
   await sendCardAccountEmail(a.kind, (data?.name as string | undefined) ?? "", a.merchantId);
 }
 
 /**
- * The daily run: accounts whose payer changed (settle_card_accounts switches card payments off for
- * a studio whose plan ended). One email each; one that fails doesn't stop the others.
+ * The daily run (settle_card_accounts): card payments switch off for a studio whose plan ended, and
+ * OpalSwift is told who to stop or start paying for, and which openings nobody finished. A stop or
+ * resume is told again every day until its email went. One that fails doesn't stop the others.
  */
 export async function settleCardAccounts(
   service: SupabaseClient,
   send: typeof sendCardAccountEmail = sendCardAccountEmail,
-): Promise<{ stopped: number; resumed: number }> {
+): Promise<{ stopped: number; resumed: number; unclear: number }> {
   const { data, error } = await service.rpc("settle_card_accounts");
   if (error) throw error;
-  const counts = { stopped: 0, resumed: 0 };
-  for (const row of (data ?? []) as Array<{ name: string | null; merchant_id: string | null; change: string }>) {
-    const kind = row.change === "resume" ? "resume" : "stop";
-    if (kind === "stop") counts.stopped++;
-    else counts.resumed++;
+  const counts = { stopped: 0, resumed: 0, unclear: 0 };
+  for (const row of (data ?? []) as Array<{ tenant_id: string; name: string | null; merchant_id: string | null; change: string }>) {
+    const kind = row.change === "resume" ? "resume" : row.change === "stop" ? "stop" : "payment_unclear";
     try {
       await send(kind, row.name ?? "", row.merchant_id);
+      if (kind === "payment_unclear") {
+        counts.unclear++;
+        continue;
+      }
+      const { error: notSaved } = await service.from("tenants").update({ card_account_notice: null }).eq("id", row.tenant_id).eq("card_account_notice", kind);
+      if (notSaved) throw new Error(notSaved.message);
+      if (kind === "stop") counts.stopped++;
+      else counts.resumed++;
     } catch (err) {
-      console.error(`card accounts: "${kind}" email failed for account ${row.merchant_id ?? "?"}`, err);
+      console.error(`card accounts: "${kind}" not finished for account ${row.merchant_id ?? "?"}, tried again tomorrow`, err);
     }
   }
   return counts;

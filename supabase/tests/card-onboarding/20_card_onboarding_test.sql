@@ -73,6 +73,20 @@ UPDATE tenants SET takbull_account_opened_at = now() WHERE id = 'a0000000-0000-4
 SELECT pg_temp.expect(begin_takbull_account('a0000000-0000-4000-8000-000000000001') = 'already_opened', 'open already: never a second one');
 UPDATE tenants SET takbull_account_opened_at = NULL, takbull_account_opening_at = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001';
 SELECT pg_temp.expect(begin_takbull_account('a0000000-0000-4000-8000-0000000000ff') = 'not_available', 'no such studio');
+UPDATE tenants SET takbull_api_key_enc = 'x'::bytea WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(begin_takbull_account('a0000000-0000-4000-8000-000000000001') = 'already_opened', 'its own Takbull account is connected: its keys are never replaced');
+UPDATE tenants SET takbull_api_key_enc = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001';
+UPDATE studio_subscriptions SET failed_attempts = 3 WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(begin_takbull_account('a0000000-0000-4000-8000-000000000001') = 'not_available', 'a plan declined at every try: no new account');
+UPDATE studio_subscriptions SET failed_attempts = 0 WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
+UPDATE tenants SET takbull_account_opening_at = now() - interval '1 day' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'opening_unclear') FROM settle_card_accounts()), 'an opening nobody finished: OpalSwift is told');
+UPDATE tenants SET takbull_account_opening_at = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001';
+INSERT INTO private.platform_config (key, value) VALUES ('encryption_key', 'test-key-only') ON CONFLICT (key) DO NOTHING;
+UPDATE tenants SET card_payments_state = NULL, payment_provider = 'offline' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT save_opened_takbull_account('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-00000000000e', 'k', 's', 'm-0');
+SELECT pg_temp.expect((SELECT payment_provider = 'offline' AND card_payments_state = 'waiting' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), '"Not now" pressed while it opened: clients still pay as before, and the studio can turn cards on later');
+UPDATE tenants SET takbull_account_opened_at = NULL, takbull_api_key_enc = NULL, card_payments_state = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001';
 SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);
 
 -- Turning cards on needs an open account, and a plan that runs.
@@ -93,13 +107,18 @@ SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'the pl
 UPDATE studio_subscriptions SET next_charge_on = (now() AT TIME ZONE 'Asia/Jerusalem')::date - 1 WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
 SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'stop' AND merchant_id = 'm-1') FROM settle_card_accounts()), 'plan over: stop paying for its account');
 SELECT pg_temp.expect((SELECT NOT takes_cards AND card_account_unpaid_since IS NOT NULL AND payment_provider = 'takbull' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'plan over: card payments off, nothing else changed');
-SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'told once only');
+SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'stop') FROM settle_card_accounts()), 'the email didn''t go: told again the next day');
+UPDATE tenants SET card_account_notice = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'once the email went: not told again');
 -- The studio can't switch cards back on, or rewrite who pays, by changing its own row directly.
 SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);
 SET ROLE authenticated;
 SELECT pg_temp.expect_fail(
   $q$UPDATE tenants SET takes_cards = true WHERE id = 'a0000000-0000-4000-8000-000000000001'$q$,
   'card_account_plan_ended', 'plan over: the studio can''t switch cards back on');
+SELECT pg_temp.expect_fail(
+  $q$UPDATE tenants SET takbull_merchant_id = 'other' WHERE id = 'a0000000-0000-4000-8000-000000000001'$q$,
+  'opalswift_only', 'the studio can''t change which account OpalSwift is told about');
 SELECT pg_temp.expect_fail(
   $q$UPDATE tenants SET card_account_unpaid_since = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001'$q$,
   'opalswift_only', 'the studio can''t say its account is paid for');

@@ -41,13 +41,16 @@ COMMENT ON COLUMN platform_billing_settings.takbull_launched IS
 ALTER TABLE tenants
   ADD COLUMN IF NOT EXISTS invoicing_elsewhere BOOLEAN NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS card_account_unpaid_since DATE,
-  ADD COLUMN IF NOT EXISTS takbull_account_opening_at TIMESTAMPTZ;
+  ADD COLUMN IF NOT EXISTS takbull_account_opening_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS card_account_notice TEXT CHECK (card_account_notice IN ('stop', 'resume'));
 COMMENT ON COLUMN tenants.invoicing_elsewhere IS
   'The studio makes its receipts in software that does not connect to OpalSwift ("Already using invoicing software?").';
 COMMENT ON COLUMN tenants.card_account_unpaid_since IS
   'The day OpalSwift stopped paying for this studio''s Takbull account (its plan ended). NULL while OpalSwift pays. Set by settle_card_accounts.';
 COMMENT ON COLUMN tenants.takbull_account_opening_at IS
   'When the request to open this studio''s Takbull account was sent, until Takbull refuses it. Kept when the answer is unknown, so OpalSwift never pays twice. Set by begin_takbull_account.';
+COMMENT ON COLUMN tenants.card_account_notice IS
+  'What OpalSwift still has to be emailed about paying for this studio''s Takbull account; cleared once the email went. Set by settle_card_accounts.';
 GRANT SELECT (invoicing_elsewhere, card_account_unpaid_since) ON TABLE public.tenants TO authenticated;
 
 UPDATE feature_definitions
@@ -71,7 +74,8 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION private.studio_plan_running(UUID) FROM PUBLIC, anon, authenticated;
 
-CREATE OR REPLACE FUNCTION card_account_open_for(p_tenant_id UUID)
+-- Whether OpalSwift pays for this studio's account: a plan, or the platform owner's tick.
+CREATE OR REPLACE FUNCTION private.card_account_paid_for(p_tenant_id UUID)
 RETURNS BOOLEAN
 LANGUAGE sql
 STABLE
@@ -89,8 +93,22 @@ AS $$
          AND (t.trial_ends_at IS NULL OR t.trial_ends_at > now()))
   );
 $$;
+REVOKE ALL ON FUNCTION private.card_account_paid_for(UUID) FROM PUBLIC, anon, authenticated;
+
+-- A new account also needs a plan whose card works: after 3 declined tries (RETRY_DAYS) the plan
+-- isn't being paid. Cards already on stay on, so a family's payment is never stopped by it.
+CREATE OR REPLACE FUNCTION card_account_open_for(p_tenant_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT private.card_account_paid_for(p_tenant_id)
+     AND NOT EXISTS (SELECT 1 FROM studio_subscriptions s WHERE s.tenant_id = p_tenant_id AND s.failed_attempts >= 3);
+$$;
 COMMENT ON FUNCTION card_account_open_for(UUID) IS
-  'Whether OpalSwift opens and pays for this studio''s Takbull account now: on a paid plan, or ticked by the platform owner while its free time lasts.';
+  'Whether OpalSwift opens a Takbull account for this studio now: on a plan it pays for, or ticked by the platform owner while its free time lasts.';
 REVOKE ALL ON FUNCTION card_account_open_for(UUID) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION card_account_open_for(UUID) TO service_role;
 
@@ -106,14 +124,17 @@ AS $$
 DECLARE
   v_opened  TIMESTAMPTZ;
   v_opening TIMESTAMPTZ;
+  v_own     BOOLEAN;
 BEGIN
   IF NOT is_service_role() THEN
     RAISE EXCEPTION 'begin_takbull_account: service_role only' USING ERRCODE = 'insufficient_privilege';
   END IF;
-  SELECT takbull_account_opened_at, takbull_account_opening_at INTO v_opened, v_opening
+  SELECT takbull_account_opened_at, takbull_account_opening_at, takbull_api_key_enc IS NOT NULL
+    INTO v_opened, v_opening, v_own
     FROM tenants WHERE id = p_tenant_id FOR UPDATE;
   IF NOT FOUND OR NOT card_account_open_for(p_tenant_id) THEN RETURN 'not_available'; END IF;
-  IF v_opened IS NOT NULL THEN RETURN 'already_opened'; END IF;
+  -- Its own account counts too: a new one would replace the keys it saved.
+  IF v_opened IS NOT NULL OR v_own THEN RETURN 'already_opened'; END IF;
   IF v_opening > now() - interval '3 minutes' THEN RETURN 'busy'; END IF;
   IF v_opening > now() - interval '3 days' THEN RETURN 'unclear'; END IF;
   UPDATE tenants SET takbull_account_opening_at = now() WHERE id = p_tenant_id;
@@ -122,6 +143,49 @@ END;
 $$;
 REVOKE ALL ON FUNCTION begin_takbull_account(UUID) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION begin_takbull_account(UUID) TO service_role;
+
+-- As in 20261223082231_card_onboarding, but how clients pay always stays until UPay approves the
+-- account: a "Not now" pressed while it was opening no longer moves payments to it early.
+CREATE OR REPLACE FUNCTION save_opened_takbull_account(
+  p_tenant_id   UUID,
+  p_actor_id    UUID,
+  p_api_key     TEXT,
+  p_api_secret  TEXT,
+  p_merchant_id TEXT
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+BEGIN
+  IF NOT is_service_role() THEN
+    RAISE EXCEPTION 'save_opened_takbull_account: service_role only' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF p_api_key IS NULL OR btrim(p_api_key) = '' OR p_api_secret IS NULL OR btrim(p_api_secret) = '' THEN
+    RAISE EXCEPTION 'p_api_key and p_api_secret are required';
+  END IF;
+  UPDATE tenants SET
+    takbull_api_key_enc            = pgp_sym_encrypt(btrim(p_api_key), get_app_encryption_key()),
+    takbull_api_secret_enc         = pgp_sym_encrypt(btrim(p_api_secret), get_app_encryption_key()),
+    takbull_credentials_updated_at = now(),
+    takbull_merchant_id            = nullif(btrim(coalesce(p_merchant_id, '')), ''),
+    takbull_account_opened_at      = now(),
+    invoicing_provider             = 'takbull',
+    card_payments_state            = 'waiting',
+    updated_at                     = now()
+  WHERE id = p_tenant_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'studio not found';
+  END IF;
+  -- Who opened it and which account, never the keys.
+  INSERT INTO audit_log (tenant_id, actor_id, action, entity_type, entity_id, after_state)
+  VALUES (p_tenant_id, p_actor_id, 'CREATE', 'takbull_account', p_tenant_id,
+          jsonb_build_object('merchant_id', p_merchant_id, 'api_key_last4', right(btrim(p_api_key), 4)));
+END;
+$$;
+REVOKE ALL ON FUNCTION save_opened_takbull_account(UUID, UUID, TEXT, TEXT, TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION save_opened_takbull_account(UUID, UUID, TEXT, TEXT, TEXT) TO service_role;
 
 CREATE OR REPLACE FUNCTION my_card_account_open()
 RETURNS BOOLEAN
@@ -246,9 +310,11 @@ BEGIN
 END;
 $$;
 
--- Daily (run-platform-billing): the accounts whose payer changed since the last run, once each.
--- 'stop': the plan (or the free time the owner gave) is over. Card payments switch off through the
--- studio's one card switch (takes_cards); its keys and receipts stay. 'resume': a plan again.
+-- Daily (run-platform-billing): what OpalSwift has to be told about the accounts it pays for.
+-- 'stop': the plan (or the free time the owner gave) is over. Payments through that account switch
+-- off with the studio's one card switch (takes_cards); its keys and receipts stay. 'resume': a plan
+-- again. Both are answered every day until their email went (card_account_notice).
+-- 'opening_unclear': an opening nobody finished, told daily until the studio may try again.
 CREATE OR REPLACE FUNCTION settle_card_accounts()
 RETURNS TABLE (tenant_id UUID, name TEXT, merchant_id TEXT, change TEXT)
 LANGUAGE plpgsql
@@ -259,21 +325,28 @@ BEGIN
   IF NOT is_service_role() THEN
     RAISE EXCEPTION 'settle_card_accounts: service_role only' USING ERRCODE = 'insufficient_privilege';
   END IF;
-  RETURN QUERY
   WITH changed AS (
-    SELECT t.id, card_account_open_for(t.id) AS pays
+    SELECT t.id, private.card_account_paid_for(t.id) AS pays
       FROM tenants t
      WHERE t.takbull_account_opened_at IS NOT NULL
-       AND card_account_open_for(t.id) = (t.card_account_unpaid_since IS NOT NULL)
+       AND private.card_account_paid_for(t.id) = (t.card_account_unpaid_since IS NOT NULL)
        FOR UPDATE OF t
   )
   UPDATE tenants t
      SET card_account_unpaid_since = CASE WHEN c.pays THEN NULL ELSE (now() AT TIME ZONE 'Asia/Jerusalem')::date END,
-         takes_cards = CASE WHEN c.pays THEN t.takes_cards ELSE false END,
+         takes_cards = CASE WHEN c.pays OR t.payment_provider <> 'takbull' THEN t.takes_cards ELSE false END,
+         card_account_notice = CASE WHEN c.pays THEN 'resume' ELSE 'stop' END,
          updated_at = now()
     FROM changed c
-   WHERE t.id = c.id
-  RETURNING t.id, t.name, t.takbull_merchant_id, CASE WHEN c.pays THEN 'resume' ELSE 'stop' END;
+   WHERE t.id = c.id;
+  RETURN QUERY
+  SELECT t.id, t.name, t.takbull_merchant_id, t.card_account_notice
+    FROM tenants t WHERE t.card_account_notice IS NOT NULL
+  UNION ALL
+  SELECT t.id, t.name, NULL, 'opening_unclear'
+    FROM tenants t
+   WHERE t.takbull_account_opening_at BETWEEN now() - interval '3 days' AND now() - interval '3 minutes'
+     AND t.takbull_account_opened_at IS NULL AND t.takbull_api_key_enc IS NULL;
 END;
 $$;
 REVOKE ALL ON FUNCTION settle_card_accounts() FROM PUBLIC, anon, authenticated;
@@ -362,12 +435,16 @@ BEGIN
      OR NEW.card_payments_state IS DISTINCT FROM OLD.card_payments_state
      OR NEW.takbull_account_opened_at IS DISTINCT FROM OLD.takbull_account_opened_at
      OR NEW.takbull_account_opening_at IS DISTINCT FROM OLD.takbull_account_opening_at
-     OR NEW.card_account_unpaid_since IS DISTINCT FROM OLD.card_account_unpaid_since THEN
+     OR NEW.card_account_unpaid_since IS DISTINCT FROM OLD.card_account_unpaid_since
+     OR NEW.card_account_notice IS DISTINCT FROM OLD.card_account_notice
+     OR NEW.takbull_merchant_id IS DISTINCT FROM OLD.takbull_merchant_id THEN
     RAISE EXCEPTION 'opalswift_only' USING ERRCODE = 'insufficient_privilege',
       DETAIL = 'The free trial dates and the card account are set by OpalSwift.';
   END IF;
-  -- Its plan ended, so OpalSwift stopped paying for the account: cards wait for a plan.
-  IF NEW.takes_cards AND NOT OLD.takes_cards
+  -- Its plan ended, so OpalSwift stopped paying for the account: cards through it wait for a plan.
+  -- Cards through another provider are the studio's own.
+  IF NEW.takes_cards AND NEW.payment_provider = 'takbull'
+     AND NOT (OLD.takes_cards AND OLD.payment_provider = 'takbull')
      AND OLD.card_account_unpaid_since IS NOT NULL AND NOT my_card_account_open() THEN
     RAISE EXCEPTION 'card_account_plan_ended' USING ERRCODE = 'insufficient_privilege';
   END IF;
@@ -378,5 +455,5 @@ DROP TRIGGER IF EXISTS tenants_guard_opalswift_columns ON tenants;
 CREATE TRIGGER tenants_guard_opalswift_columns
   BEFORE UPDATE OF trial_ends_at, signup_trial_ends_at, bookings_close_at, trial_emails_sent,
     card_payments_state, takbull_account_opened_at, takbull_account_opening_at, card_account_unpaid_since,
-    takes_cards ON tenants
+    card_account_notice, takbull_merchant_id, takes_cards, payment_provider ON tenants
   FOR EACH ROW EXECUTE FUNCTION guard_tenant_opalswift_columns();

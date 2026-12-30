@@ -8673,7 +8673,6 @@
       "error_takbull_error": "Couldn't open the account. Try again.",
       "error_not_available": "Card accounts open with a paid plan.",
       "opened_support": "Your account is open and your receipts now come from it. The card part needs Takbull's support team to finish it. We've been told and are following it up. You don't need to fill this in again.",
-      "error_unfinished": "The account isn't open yet, and nothing was lost. Please press the button again in a few minutes.",
       "error_busy": "This account is already being opened. Wait a few minutes, then open this page again.",
       "error_payment_unclear": "We can't tell yet whether the account opened. Please don't try again: we're checking with Takbull and will email you."
     },

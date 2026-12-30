@@ -214,6 +214,14 @@ export type OpenAccountResult =
   | { ok: true; merchantId: string | null; clearingFailed: boolean }
   | { ok: false; code: OpenAccountCode; fields?: string[]; message?: string };
 
+/**
+ * Takbull's codes for "no": nothing was opened or charged (ApiDocs, CreateAccount). Any code not
+ * here (600110, 600115, 600126 or a new one) may have been charged for.
+ */
+const REFUSALS = new Set([600104, 600105, 600106, 600107, 600108, 600109, 600113, 600114, 600116, 600117, 600118, 600119, 600127, 600128, 600129]);
+/** HTTP answers that mean the request was turned away before anything was done. */
+const REFUSED_HTTP = new Set([400, 401, 403, 404, 422, 429]);
+
 /** Pure: Takbull's answer → our outcome. Keys only count when both came back. */
 export function accountOutcome(r: TakbullCreateAccountResult): OpenAccountResult & { apiKey?: string; apiSecret?: string } {
   const code = r.ErrorCode === null || r.ErrorCode === undefined ? NaN : Number(r.ErrorCode);
@@ -224,8 +232,6 @@ export function accountOutcome(r: TakbullCreateAccountResult): OpenAccountResult
     if (!r.ApiKey || !r.ApiSecret) return { ok: false, code: "no_keys", message };
     return { ok: true, merchantId: r.MerchantId ?? null, clearingFailed: code !== 0, apiKey: r.ApiKey, apiSecret: r.ApiSecret };
   }
-  // An answer without a code says nothing about the payment.
-  if (!Number.isFinite(code)) return { ok: false, code: "payment_unclear", message };
   switch (code) {
     case 600106:
     case 600109:
@@ -243,11 +249,10 @@ export function accountOutcome(r: TakbullCreateAccountResult): OpenAccountResult
     // OpalSwift paid and the set-up stopped half way: the same request finishes it, free.
     case 600125:
       return { ok: false, code: "unfinished", message };
-    // Takbull can't tell whether it was paid: never sent again by itself.
-    case 600126:
-      return { ok: false, code: "payment_unclear", message };
     default:
-      return { ok: false, code: "takbull_error", message: message ?? `Takbull error ${code}` };
+      return REFUSALS.has(code)
+        ? { ok: false, code: "takbull_error", message: message ?? `Takbull error ${code}` }
+        : { ok: false, code: "payment_unclear", message };
   }
 }
 
@@ -322,6 +327,8 @@ export async function openStudioTakbullAccount(
   };
 
   let answer: TakbullCreateAccountResult;
+  // Takbull said OpalSwift has paid: from then on nothing may start again as a new account.
+  let paid = false;
   try {
     answer = await api.createAccount(request);
     // The line of business isn't on Takbull's list any more (nothing was opened or charged).
@@ -330,23 +337,29 @@ export async function openStudioTakbullAccount(
       answer = await api.createAccount(request);
     }
     // Paid but not finished: Takbull says to send exactly the same request again, with no new charge.
-    if (Number(answer.ErrorCode) === 600125) answer = await api.createAccount(request);
+    if (Number(answer.ErrorCode) === 600125) {
+      paid = true;
+      answer = await api.createAccount(request);
+    }
   } catch (err) {
     // Never pass the request on: it holds the password, ID and bank details.
     const message = err instanceof Error ? err.message.slice(0, 200) : "Takbull error";
-    const status = err instanceof TakbullApiError ? err.details.httpStatus ?? 0 : 0;
-    if (status >= 400 && status < 500) {
+    if (!paid && err instanceof TakbullApiError && REFUSED_HTTP.has(err.details.httpStatus ?? 0)) {
       await release();
       return { ok: false, code: "takbull_error", message };
     }
     // No answer (time ran out, or Takbull broke off): it may have opened the account and charged.
-    await alert("payment_unclear");
+    await alert(paid ? "unfinished" : "payment_unclear");
     return { ok: false, code: "payment_unclear", message };
   }
   const outcome = accountOutcome(answer);
   if (!outcome.ok) {
-    if (outcome.code !== "payment_unclear" && outcome.code !== "no_keys") await release();
-    if (outcome.code === "payment_unclear" || outcome.code === "no_keys" || outcome.code === "unfinished") await alert(outcome.code, answer.MerchantId);
+    if (paid || outcome.code === "unfinished") {
+      await alert("unfinished", answer.MerchantId);
+      return { ok: false, code: "payment_unclear", message: outcome.message };
+    }
+    if (outcome.code === "payment_unclear" || outcome.code === "no_keys") await alert(outcome.code, answer.MerchantId);
+    else await release();
     return outcome;
   }
 
