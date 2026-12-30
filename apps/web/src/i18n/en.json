@@ -3235,7 +3235,7 @@
     "resend": "Resend the email",
     "resent": "We sent it again to {{email}}.",
     "error_send": "We couldn't send the email. Please try again.",
-    "captcha_needed": "Please complete the check above.",
+    "captcha_needed": "Please tick the box above. We carry on as soon as you do.",
     "signing_in": "Confirming your email…",
     "link_failed": "This link didn't work. It may have expired. Ask for a new one below.",
     "wizard_title": "Set up your studio",

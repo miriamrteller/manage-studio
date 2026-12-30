@@ -46,6 +46,28 @@ const base = {
   html: '<p>Hi there</p>',
 };
 
+describe('alert-from-yourself-missed: an email never comes from the address it goes to', () => {
+  // Gmail files a message from yourself under Sent, already read, so OpalSwift's own alerts
+  // (from its address, to its address) were easy to miss.
+  beforeEach(() => { process.env.NOTIFICATION_FROM_EMAIL = 'OpalSwift <no-reply@opalswift.com>'; });
+  afterEach(() => { delete process.env.NOTIFICATION_FROM_EMAIL; });
+
+  it('comes from the no-reply address, and a reply still goes to who it is about', async () => {
+    await sendHtmlEmail({ ...base, from: 'OpalSwift <hq@opalswift.com>', to: 'HQ@opalswift.com', replyTo: 'maya@example.com' });
+    expect(body()).toMatchObject({ from: { address: 'no-reply@opalswift.com' }, reply_to: { address: 'maya@example.com' } });
+  });
+
+  it('with no reply address, a reply goes back to the studio', async () => {
+    await sendHtmlEmail({ ...base, from: 'hq@opalswift.com', to: 'hq@opalswift.com' });
+    expect(body()).toMatchObject({ from: { address: 'no-reply@opalswift.com' }, reply_to: { address: 'hq@opalswift.com' } });
+  });
+
+  it('every other email keeps its own sender', async () => {
+    await sendHtmlEmail(base);
+    expect(body()).toMatchObject({ from: { address: 'creativeballet@opalswift.com' } });
+  });
+});
+
 describe('Cloudflare Email REST wire format', () => {
   it('posts to the account-scoped sending endpoint with a bearer token', async () => {
     await sendHtmlEmail(base);

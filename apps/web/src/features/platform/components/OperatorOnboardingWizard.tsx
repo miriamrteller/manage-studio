@@ -35,15 +35,13 @@ import { fieldFromSearch, signupFieldSearch, skinColours, usePageSearch, wizardF
 
 import { platformTermsVersion } from '@/legal/acceptance';
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
-import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
-import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
+import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { CardPaymentsWayChoice } from '@/features/card-payments/CardPaymentsWayChoice';
 import { BusinessNumberField } from '@/features/card-payments/BusinessNumberField';
 import { InvoicingQuestion } from '@/features/card-payments/InvoicingQuestion';
 import { cardsWantedAtSignup, isBusinessNumber } from '@shared/cardOnboarding';
 import {
   createSelfServeStudio,
-  turnstileSiteKey,
   type SelfServeStudioResult,
 } from '@/features/self-serve/selfServeSignup';
 import { friendlyError } from '@/lib/userError';
@@ -135,10 +133,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   const businessEmail = form.businessEmail ?? ownerEmailDefault;
   // A typed business email must be an address; untouched, it simply follows the owner's email.
   const businessEmailOk = form.businessEmail === null || EMAIL_RE.test(form.businessEmail.trim());
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  // The check can't load on this network (filters): the studio is still made (the inbox is proved).
-  const [checkUnavailable, setCheckUnavailable] = useState(false);
-  const siteKey = selfServe ? turnstileSiteKey() : null;
+  // Runs out of sight; "Create studio" waits for it. Where it can't run (filters) the studio is
+  // still made (the inbox is proved).
+  const captcha = useCaptcha();
 
   const step: Step = STEPS[stepIndex];
 
@@ -204,12 +201,13 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       const request: Partial<ReturnType<typeof toSetupRequest>> = toSetupRequest(form);
       delete request.ownerEmail;
       const offerCode = rememberedPrivateCode();
+      const check = await captcha.pass();
       return createSelfServeStudio({
         ...(request as Omit<ReturnType<typeof toSetupRequest>, 'ownerEmail'>),
         termsVersion: await platformTermsVersion(),
         termsLanguage: languageOf(i18n.language),
         ...(offerCode ? { offerCode } : {}),
-        ...(captchaToken ? { captchaToken } : checkUnavailable ? { checkUnavailable: true } : {}),
+        ...check,
       });
     },
     onSuccess: async (result) => {
@@ -229,6 +227,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       const key = SELF_SERVE_ERRORS[err.message];
       if (err.message === 'subdomain_unavailable') setSubdomainStatus('taken');
       setError(key ? t(key) : t('studio_setup.error_create'));
+      // A security-check token works once; the next press needs a fresh one.
+      captcha.reset();
     },
   });
 
@@ -306,7 +306,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       case 'owner':
         return EMAIL_RE.test(form.ownerEmail.trim()) && businessEmailOk;
       case 'review':
-        return !selfServe || (termsAccepted && (!siteKey || Boolean(captchaToken) || checkUnavailable));
+        return !selfServe || termsAccepted;
       default:
         return true;
     }
@@ -328,7 +328,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       case 'owner':
         return EMAIL_RE.test(form.ownerEmail.trim()) ? 'studio_setup.need_business_email' : 'studio_setup.need_owner_email';
       case 'review':
-        return !termsAccepted ? 'studio_setup.need_terms' : 'self_serve.captcha_needed';
+        return 'studio_setup.need_terms';
       default:
         return null;
     }
@@ -703,6 +703,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   type="checkbox"
                   className="mt-1"
                   checked={termsAccepted}
+                  disabled={isPending}
                   onChange={(e) => setTermsAccepted(e.target.checked)}
                 />
                 <span>
@@ -722,15 +723,10 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                 </span>
               </label>
               <p className="text-sm text-gray-700"><TrialPriceNote /></p>
-              {siteKey && (
-                <TurnstileWidget
-                  siteKey={siteKey}
-                  language={languageOf(i18n.language)}
-                  onToken={setCaptchaToken}
-                  onUnavailable={() => setCheckUnavailable(true)}
-                />
+              {captcha.widget}
+              {isPending && captcha.needsTick && (
+                <p className="text-sm text-gray-700" role="status">{t('self_serve.captcha_needed')}</p>
               )}
-              {checkUnavailable && !captchaToken && <CheckUnavailableNotice />}
             </div>
           )}
         </section>
@@ -744,7 +740,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
 
       <div className="flex gap-3">
         {stepIndex > 0 && (
-          <Button variant="outline" onClick={() => { setError(null); setStepIndex((i) => Math.max(i - 1, 0)); }}>
+          <Button variant="outline" disabled={isPending} onClick={() => { setError(null); setStepIndex((i) => Math.max(i - 1, 0)); }}>
             {t('studio_setup.back')}
           </Button>
         )}

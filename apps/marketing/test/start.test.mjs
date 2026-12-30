@@ -124,3 +124,13 @@ test("the box and the server take the same emails", () => {
   const re = (s) => s.match(/EMAIL_RE = (\/.+\/);/)[1];
   assert.equal(re(box), re(readFileSync(new URL("../functions/api/start.js", import.meta.url), "utf8")));
 });
+
+test("the email is saved before and whatever happens to the sign-up page's security check", async () => {
+  // The box posts first and only then opens the sign-up page; nothing on the way asks for a check.
+  assert.equal((await call(post(good))).status, 200);
+  assert.equal(calls.length, 1);
+  assert.doesNotMatch(JSON.stringify(calls[0].body), /captcha|turnstile|check/i);
+  for (const file of ["../functions/api/start.js", "../public/start-box.js", "../../../supabase/functions/crm-lead-ingest/index.ts", "../../../supabase/functions/_shared/platform-hq-leads.ts"]) {
+    assert.doesNotMatch(readFileSync(new URL(file, import.meta.url), "utf8"), /captcha|turnstile/i, file);
+  }
+});
