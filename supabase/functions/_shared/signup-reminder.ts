@@ -34,7 +34,6 @@ const MIN_HOURS = 12;
 const MAX_DAYS = 8;
 /** One run sends at most this many, so a flood of typed-in addresses never becomes a flood of emails. */
 export const REMINDERS_PER_RUN = 100;
-const SEND_TIMEOUT_MS = 15_000;
 /** No new email is started after this long: the rest wait for the next day's run. */
 const RUN_MS = 60_000;
 
@@ -247,7 +246,7 @@ export async function runSignupReminders(service: SupabaseClient, deps: SignupRe
       continue;
     }
     try {
-      const sent = await (deps.send ?? sendHtmlEmail)({ to: email, from: deps.from, replyTo: sender.email, language, signal: AbortSignal.timeout(SEND_TIMEOUT_MS), ...message });
+      const sent = await (deps.send ?? sendHtmlEmail)({ to: email, from: deps.from, replyTo: sender.email, language, ...message });
       counts.sent += 1;
       await saveResult(service, claim.id as string, { status: "sent", sent_at: new Date().toISOString(), external_msg_id: sent.id ?? null });
     } catch (err) {

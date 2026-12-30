@@ -39,7 +39,7 @@ Unticked by default. Separate from accepting the terms. Not a condition of servi
 
 **OpalSwift (to studio owners) / OpalSwift (לבעלי סטודיו)**
 
-- EN: ☐ Send me OpalSwift product news and tips by email. I can unsubscribe at any time.
+- EN: ☐ Send me OpalSwift product news and tips by email. I can unsubscribe at any time. [[LAWYER: confirm whether OpalSwift's how-to emails to its studios, sent without this tick, are service messages (item L4)]]
 - HE: ☐ שלחו לי עדכוני מוצר וטיפים מ-OpalSwift בדוא"ל. אפשר להסיר את עצמי בכל עת.
 
 **The email box on opalswift.com and the sign-up page / תיבת הדוא"ל באתר ובדף ההרשמה** (`packages/shared/src/signupLead.ts`, version `opalswift-news-2026-12-29`) [[LAWYER: confirm]] L4

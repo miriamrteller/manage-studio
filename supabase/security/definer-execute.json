@@ -227,7 +227,10 @@
       "save_platform_founder_offer",
       "platform_founder_places",
       "add_platform_founder_place",
-      "end_platform_founder_place"
+      "end_platform_founder_place",
+      "set_studio_tips",
+      "platform_studio_emails",
+      "save_platform_studio_email"
     ]
   },
   "service": {
@@ -310,7 +313,8 @@
       "claim_private_offer_for",
       "private_offer_for_studio",
       "setup_call_credit_for",
-      "marketing_optin_by_email"
+      "marketing_optin_by_email",
+      "studio_email_facts"
     ]
   },
   "internal": {
@@ -389,7 +393,8 @@
       "platform_owner_only",
       "setup_call_bookings",
       "studio_emails",
-      "sync_founder_coupons"
+      "sync_founder_coupons",
+      "studio_email_rows"
     ]
   }
 }

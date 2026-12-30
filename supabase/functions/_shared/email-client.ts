@@ -95,6 +95,28 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+/** No answer came, so nobody knows whether the email went: never send it again by itself. */
+export class EmailResultUnknownError extends Error {}
+/** The address takes no email: sending again won't help. */
+export class EmailBouncedError extends Error {}
+
+/** Asks the email provider to send. No answer in 20 seconds, or an error on its side, says nothing. */
+async function askProvider(url: string, apiKey: string, body: unknown): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch (err) {
+    throw new EmailResultUnknownError(`Email provider gave no answer: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  if (response.status >= 500) throw new EmailResultUnknownError(`Email provider error: HTTP ${response.status}`);
+  return response;
+}
+
 async function sendViaResend(
   apiKey: string,
   options: {
@@ -105,7 +127,6 @@ async function sendViaResend(
     replyTo?: string;
     text?: string;
     attachments?: EmailAttachment[];
-    signal?: AbortSignal;
   },
 ): Promise<SendEmailResult> {
   const body: Record<string, unknown> = {
@@ -124,15 +145,7 @@ async function sendViaResend(
     }));
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-    signal: options.signal,
-  });
+  const response = await askProvider("https://api.resend.com/emails", apiKey, body);
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     throw new Error(
@@ -197,8 +210,6 @@ export async function sendHtmlEmail(options: {
   attachments?: EmailAttachment[];
   /** The email's language, for the "Powered by OpalSwift" line. Read from its <html lang/dir> when left out. */
   language?: Language;
-  /** Gives up waiting, for a run with many emails. The email may still have gone: don't send it again. */
-  signal?: AbortSignal;
 }): Promise<SendEmailResult> {
   options = withPoweredBy(options);
   // Transport selection. Both pipes stay wired; EMAIL_TRANSPORT flips between
@@ -257,17 +268,10 @@ export async function sendHtmlEmail(options: {
     }));
   }
 
-  const response = await fetch(
+  const response = await askProvider(
     `https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-      signal: options.signal,
-    },
+    apiToken,
+    body,
   );
 
   const data = await response.json().catch(() => null);
@@ -286,7 +290,7 @@ export async function sendHtmlEmail(options: {
   const permanentBounces: string[] = result.permanent_bounces ?? [];
 
   if (permanentBounces.length > 0) {
-    throw new Error(
+    throw new EmailBouncedError(
       `Cloudflare Email permanently bounced: ${permanentBounces.join(", ")}`,
     );
   }

@@ -1231,7 +1231,12 @@
         "sent_message": "We received your enquiry and will get back to you soon.",
         "error": "Something went wrong sending your enquiry. Please try again.",
         "about_package": "About: {{name}}",
-        "edit_this_form": "Edit this form"
+        "edit_this_form": "Edit this form",
+        "reach": "How can we reach you?",
+        "reach_hint": "Fill in a phone number, an email, or both.",
+        "reach_hint_phone": "An email is optional.",
+        "contact_required_error": "Please add a phone number or an email address, so the studio can reply to you.",
+        "phone_invalid_error": "Please check the phone number, or add an email address instead."
       },
       "tabs": {
         "label": "Leads sections",
@@ -2792,6 +2797,7 @@
     "shop": "Shop",
     "platform_studios": "Studios",
     "platform_features": "Platform features",
+    "platform_emails": "Emails to studios",
     "platform_skins": "Skins",
     "platform_feedback": "Feedback",
     "teachers": "Teachers",
@@ -3012,6 +3018,8 @@
   "platform_welcome": {
     "platform_billing": "Billing",
     "platform_billing_hint": "What each studio pays, your set-up call and the founder places.",
+    "platform_emails": "Emails to studios",
+    "platform_emails_hint": "Short how-to emails for new studios: when each goes, and who got it.",
     "slow_title": "This is taking longer than expected",
     "slow_body": "We could not finish loading your account. Try again, or sign in again.",
     "slow_reload": "Try again",
@@ -5207,7 +5215,9 @@
         "classes_what": "Shows or hides Classes in your menu. It is the same switch as in How you work.",
         "projects": "%Projects% (the whole area)",
         "projects_what": "Shows or hides %Projects% in your menu. It is the same switch as in How you work."
-      }
+      },
+      "studio_tips_label": "Tips from OpalSwift by email",
+      "studio_tips_what": "Short how-to emails. The link at the bottom of the email switches this off too."
     },
     "business": {
       "title": "Your business",
@@ -5332,7 +5342,8 @@
       "ready_made_untick": "Each one you tick appears in the list below, to reword and move. Untick it to take it off the form; its wording is kept.",
       "exact_date": "Also let them pick an exact date",
       "date_tip": "Tip: an easy choice like \"In the next month\" is quicker to answer than an exact date.",
-      "question_count": "Questions on your form: {{count}}."
+      "question_count": "Questions on your form: {{count}}.",
+      "phone_or_email": "Always asked with the phone box: people fill in a phone number, an email, or both."
     },
     "website_form": {
       "title": "Enquiry form on your website",
@@ -6237,7 +6248,9 @@
       "done_title": "You have been unsubscribed",
       "done_body": "You won't get marketing messages from {{studio}} any more. You will still get messages about your classes, bookings and payments.",
       "error_title": "This link didn't work",
-      "error_body": "The link may be incomplete. Reply to the message or contact the studio and they will remove you."
+      "error_body": "The link may be incomplete. Reply to the message or contact the studio and they will remove you.",
+      "tips_title": "Tips are switched off",
+      "tips_body": "You won't get tips by email from OpalSwift any more. To get them again, open Settings, Features."
     },
     "blast": {
       "purpose_legend": "What kind of message is this?",
@@ -6593,6 +6606,51 @@
       "sent_on": "Answer sent {{date}}"
     },
     "search": "Search by studio or words"
+  },
+  "platform_emails": {
+    "title": "Emails to studios",
+    "intro": "Short how-to emails from hello@opalswift.com, sent by themselves after a studio joins. Each studio gets each email once. Nothing goes out on Shabbat or holidays: it waits for the next working day.",
+    "load_failed": "This page couldn't be loaded.",
+    "col_email": "Email",
+    "col_when": "When",
+    "col_skipped": "Skipped when",
+    "col_on": "On",
+    "tip": {
+      "lead_forms": "Lead forms"
+    },
+    "skipped": {
+      "lead_forms": "A lead already came from a shared link"
+    },
+    "days_after": "days after joining, at",
+    "days_label": "{{email}}: days after joining",
+    "hour_label": "{{email}}: time",
+    "on_label": "{{email}}: on or off",
+    "days_error": "Use a whole number of days, up to {{max}}.",
+    "see": "See email",
+    "subject": "Subject:",
+    "language": "Language",
+    "send_test": "Send me a test",
+    "open_title": "Studios already open",
+    "open_body": "Lead forms goes to all of them once, on {{day}} at {{time}}, even if a lead already came from a shared link.",
+    "who_title": "Who gets {{email}}",
+    "no_studios": "No studios yet.",
+    "col_studio": "Studio",
+    "col_to": "Goes to",
+    "col_language": "Language",
+    "col_state": "Where it stands",
+    "state": {
+      "sent": "Sent {{day}}",
+      "bounced": "Not delivered: the address refused it, {{day}}",
+      "unsure": "Not sure it arrived, {{day}}",
+      "off": "This email is off",
+      "studio_off": "Studio switched tips off",
+      "no_admin": "No admin email",
+      "not_open": "Trial or plan ended",
+      "already_done": "Skipped: a lead already came from a shared link",
+      "late": "Not sent: too late",
+      "waiting": "Goes {{day}}",
+      "due": "Goes within the hour"
+    }
   },
   "skins": {
     "title": "Skins",
@@ -8310,6 +8368,14 @@
       "receipt_language": {
         "title": "Receipts in Hebrew or English",
         "body": "Choose the language in Finance › Receipt settings. For one client, choose it on their page."
+      },
+      "lead_form_phone_or_email": {
+        "title": "Leads can leave just a phone number",
+        "body": "Your enquiry form now takes a phone number, an email or both, so people who don't want to give an email can still reach you."
+      },
+      "studio_tips": {
+        "title": "Tips from OpalSwift by email",
+        "body": "Short how-to emails, a few days after a studio joins. Switch them off in Settings › Features."
       }
     }
   },

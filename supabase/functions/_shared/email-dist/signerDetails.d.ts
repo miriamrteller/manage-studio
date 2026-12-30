@@ -58,6 +58,8 @@ export type SignerDetailsErrors = Partial<Record<'confirmed' | 'signer.full_name
 /** Digits only, left-padded to 9. Returns null when it is not 5 to 9 digits. */
 export declare function normaliseIsraeliId(raw: string): string | null;
 export declare function normalisePassport(raw: string): string;
+/** A phone number a person could be called on: digits, spaces and + - ( ) . only, 7 to 15 digits. */
+export declare function isPhoneNumber(raw: string | null | undefined): boolean;
 /** A real calendar date in YYYY-MM-DD, not in the future and not before 1900. */
 export declare function isValidBirthDate(value: string, today?: Date): boolean;
 /**
