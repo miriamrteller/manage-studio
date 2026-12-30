@@ -46,11 +46,15 @@
     }
     var btnHe = document.getElementById('btn-he');
     var btnEn = document.getElementById('btn-en');
-    if (btnHe) btnHe.classList.toggle('active', isHe);
-    if (btnEn) btnEn.classList.toggle('active', !isHe);
+    if (btnHe) { btnHe.classList.toggle('active', isHe); btnHe.setAttribute('aria-pressed', String(isHe)); }
+    if (btnEn) { btnEn.classList.toggle('active', !isHe); btnEn.setAttribute('aria-pressed', String(!isHe)); }
     document.querySelectorAll('[data-he]').forEach(function (el) {
       var val = isHe ? el.getAttribute('data-he') : el.getAttribute('data-en');
       if (val !== null) el.innerHTML = val;
+    });
+    // Names only screen readers say follow the page language as well.
+    document.querySelectorAll('[data-he-label]').forEach(function (el) {
+      el.setAttribute('aria-label', el.getAttribute(isHe ? 'data-he-label' : 'data-en-label'));
     });
     // Links with a page per language (the blog) follow the page language.
     document.querySelectorAll('[data-he-href]').forEach(function (el) {
@@ -65,6 +69,9 @@
   /* expose globally so onclick="setLang('en',true)" works on every page */
   window.setLang = function (lang, remember) {
     applyLang(lang);
+    /* The button of the language in use is hidden: the keyboard moves on to the other one. */
+    var other = document.getElementById(lang === 'he' ? 'btn-en' : 'btn-he');
+    if (remember && other) other.focus();
     if (remember) { try { localStorage.setItem('os_lang_choice', lang); } catch (e) {} }
   };
 
@@ -79,13 +86,13 @@
   var html =
     '<div class="wrap nav-in">' +
     '  <a class="logo" href="/">' +
-    '    <img src="/opalswift_color_final.svg" class="gem" alt="OpalSwift logo">' +
+    '    <img src="/opalswift_color_final.svg" class="gem" alt="">' +
     '    OpalSwift' + subHTML +
     '  </a>' +
     '  <div class="nav-cta">' +
-    '    <div class="lang-toggle">' +
-    '      <button id="btn-he" onclick="setLang(\'he\', true)">עברית</button>' +
-    '      <button id="btn-en" onclick="setLang(\'en\', true)">EN</button>' +
+    '    <div class="lang-toggle" role="group" data-he-label="שפה" data-en-label="Language">' +
+    '      <button type="button" id="btn-he" lang="he" onclick="setLang(\'he\', true)">עברית</button>' +
+    '      <button type="button" id="btn-en" lang="en" aria-label="EN, English" onclick="setLang(\'en\', true)">EN</button>' +
     '    </div>' +
     '    <a href="/blog" class="nav-signin nav-blog" data-he-href="/blog" data-en-href="/en/blog" data-he="בלוג" data-en="Blog">בלוג</a>' +
     '    <a href="https://app.opalswift.com" class="nav-signin" data-he="כניסה" data-en="Sign in">כניסה</a>' +
@@ -114,10 +121,12 @@
     /* hide the ACTIVE language button; show only the opposite one */
     '.lang-toggle button.active{display:none}',
     '.lang-toggle button{display:inline-block}',
-    '.nav-signin{color:inherit;opacity:.8;text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}',
-    '.nav-signin:hover{opacity:1}',
+    '.nav-signin{color:inherit;text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}',
+    '.nav-signin:hover{text-decoration:underline}',
     /* no room for the Blog link on small phones: it stays on wider screens */
     '@media(max-width:560px){.nav-blog{display:none}}',
+    /* the narrowest screens, and 400% zoom: sign-in is in the footer as well */
+    '@media(max-width:360px){.nav-cta .nav-signin{display:none}}',
     '@media(max-width:640px){',
     '  html,body{overflow-x:hidden}',
     '  .nav-in{height:58px}',
@@ -142,7 +151,11 @@
   /* ── inject ─────────────────────────────────────────────── */
   function inject() {
     var nav = document.getElementById('opal-nav');
-    if (nav) { nav.innerHTML = html; }
+    if (nav) {
+      nav.setAttribute('data-he-label', 'ראשי');
+      nav.setAttribute('data-en-label', 'Main');
+      nav.innerHTML = html;
+    }
     injectFavicon();
     /* Apply saved (or browser-detected) language NOW that buttons exist */
     applyLang(getSavedLang());
