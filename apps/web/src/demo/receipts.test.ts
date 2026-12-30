@@ -6,6 +6,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { receiptBox } from '@shared/paymentReceipt';
+import { markedNotToSend } from '@/features/receipts/receiptEmails';
 import { DEMO_FUNCTIONS } from './handlers';
 import { getOutbox } from './outbox';
 import { DEMO_RECEIPT_TOKEN } from './receipts';
@@ -42,6 +43,21 @@ describe('receipts in the example studio', () => {
     expect(press({ action: 'create', payment_id: payment.id, then: 'later', comment: 'Family photos' })).toMatchObject({ ok: true });
     expect(getOutbox()).toHaveLength(before);
     expect(payment.document_comment).toBe('Family photos');
+  });
+
+  // Bug (30 Dec 2026, example studio only): once its receipt was made, a payment from the old system
+  // lost its "Don't send this receipt to the client" tick, as the example didn't mark it as imported.
+  it('a payment from the old system keeps "Don’t send to the client" once its receipt is made, until unticked', () => {
+    const row = db.imported_income.find((r) => !r.receipt_number && r.payer_email && r.payment_method) as Row;
+    const made = DEMO_FUNCTIONS['send-imported-receipts']({ rows: [{ income_id: row.id }], create_only: true }, ctx()) as { results: Row[] };
+    expect(made.results[0]).toMatchObject({ ok: true });
+    const payment = db.payments.find((p) => p.id === made.results[0].payment_id) as unknown as Row;
+    const sheetRow = () => [{ id: row.id as string, send_to_client: row.send_to_client as boolean | null }];
+    expect(markedNotToSend({ ...payment, sheet_row: sheetRow() } as never)).toBe(true);
+    expect(press({ action: 'send', payment_id: payment.id })).toMatchObject({ ok: false, reason: 'marked_not_to_send' });
+    row.send_to_client = true;
+    expect(markedNotToSend({ ...payment, sheet_row: sheetRow() } as never)).toBe(false);
+    expect(press({ action: 'send', payment_id: payment.id })).toMatchObject({ ok: true });
   });
 
   it('opens, and goes by WhatsApp to "Sent messages", never to a real number', () => {
