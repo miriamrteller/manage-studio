@@ -15525,7 +15525,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Invoicing provider",
      "You are not using an invoicing service, so there is nothing to connect here. If you start using one, choose it under “Tax documents” in Settings.",
-     "Connect your … account in Settings, Online payments.",
+     "Your … connection is in Settings, Online payments.",
      "Open Online payments",
      "Invoicing credentials saved.",
      "Connection OK (…).",
@@ -15538,7 +15538,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "ספק חשבוניות",
      "אינכם משתמשים בשירות חשבוניות, ולכן אין כאן מה לחבר. אם תתחילו להשתמש בשירות כזה, בחרו אותו תחת ״מסמכי מס״ בהגדרות.",
-     "את חשבון ה־… מחברים בהגדרות, תשלומים אונליין.",
+     "החיבור של … נמצא בהגדרות, תשלומים אונליין.",
      "לתשלומים אונליין",
      "פרטי החשבוניות נשמרו.",
      "החיבור תקין (…).",
@@ -17122,7 +17122,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Invoicing settings form",
     "en": [
      "You are not using an invoicing service, so there is nothing to connect here. If you start using one, choose it under “Tax documents” in Settings.",
-     "Connect your … account in Settings, Online payments.",
+     "Your … connection is in Settings, Online payments.",
      "Open Online payments",
      "Invoicing credentials saved.",
      "Connection OK (…).",
@@ -17134,7 +17134,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אינכם משתמשים בשירות חשבוניות, ולכן אין כאן מה לחבר. אם תתחילו להשתמש בשירות כזה, בחרו אותו תחת ״מסמכי מס״ בהגדרות.",
-     "את חשבון ה־… מחברים בהגדרות, תשלומים אונליין.",
+     "החיבור של … נמצא בהגדרות, תשלומים אונליין.",
      "לתשלומים אונליין",
      "פרטי החשבוניות נשמרו.",
      "החיבור תקין (…).",

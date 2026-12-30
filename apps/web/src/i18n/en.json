@@ -5518,7 +5518,7 @@
       "test": "Test connection",
       "test_ok": "Connection OK ({{provider}}).",
       "saved": "Invoicing credentials saved.",
-      "connect_in_payments": "Connect your {{provider}} account in Settings, Online payments.",
+      "connect_in_payments": "Your {{provider}} connection is in Settings, Online payments.",
       "connect_link": "Open Online payments"
     },
     "chrome": {
