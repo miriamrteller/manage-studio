@@ -64,6 +64,7 @@ describe('every form with the check has a way through when it is blocked', () =>
   ];
   it.each(files)('%s', (file) => {
     const src = readFileSync(resolve(root, file), 'utf8');
-    expect(src).toMatch(/unavailable|onUnavailable/i);
+    // captcha.pass() waits for the check and answers "it can't run here" by itself.
+    expect(src).toMatch(/captcha\??\.unavailable|captcha\.pass\(/);
   });
 });

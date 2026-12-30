@@ -50,7 +50,7 @@ describe('Powered by OpalSwift: emails', () => {
       'supabase/functions/_shared/email-client.ts',
     ]);
     const client = read('supabase/functions/_shared/email-client.ts');
-    expect(client).toMatch(/Promise<SendEmailResult> \{\n {2}options = withPoweredBy\(options\);/);
+    expect(client).toMatch(/Promise<SendEmailResult> \{\n {2}options = notFromItself\(withPoweredBy\(options\)\);/);
   });
 
   it('adds it once, before </body>, in the email language', () => {
