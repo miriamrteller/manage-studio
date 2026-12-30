@@ -861,7 +861,7 @@
         },
         "card_payments": {
             "subject": "Let clients pay you by card",
-            "intro": "Clients can pay you by card online, through your own YPay account.",
+            "intro": "Clients can pay you by card online, through your own YPay account. Monthly fees can't be charged by card yet.",
             "steps": {
                 "1": "Ask YPay for an account that takes cards, with API access. YPay charges for this, so ask for the price.",
                 "2": "In [Online payments](online_payments), choose **By card online, through my own YPay account** and save.",

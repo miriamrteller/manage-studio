@@ -13,6 +13,7 @@ import {
   studioEmailState,
   setupStepsLeft,
   STUDIO_TIPS,
+  studioTipsInOrder,
   type StudioEmailFacts,
   type StudioSetupRow,
   type StudioTip,
@@ -32,7 +33,7 @@ import { isUnsubscribePayload } from '../../../../supabase/functions/_shared/uns
 
 const SETUP: StudioSetupRow = {
   skin: 'photographer', payment_flow: 'project', teaches_classes: false, client_booking: false, first: null, skipped: [], has_logo: false, clients: 0, money_imports: 0,
-  levels: 0, seasons: 0, offerings: 0, enrolments: 0, leads: 0, quotes: 0, legal_published: false, online_payments: false, pay_words: false, payments_connected: false, plan_first_paid_at: null,
+  levels: 0, seasons: 0, offerings: 0, enrolments: 0, leads: 0, quotes: 0, legal_published: false, online_payments: false, pay_words: false, payments_connected: false, cards_asked: false, plan_first_paid_at: null,
 };
 const studio = (over: Partial<StudioEmailFacts> = {}): StudioEmailFacts => ({
   tenant_id: 't-1',
@@ -134,6 +135,9 @@ describe('when a studio gets the lead forms email', () => {
     expect(card(paid, at('2027-02-16', 9)).state).toBe('due');
     expect(card({ ...paid, online_payments: true }, at('2027-02-16', 9)).state).toBe('due');
     expect(card({ ...paid, online_payments: true, payments_connected: true }, at('2027-02-16', 9)).state).toBe('already_done');
+    // Cards through Takbull, on or on the way: the email is about YPay.
+    expect(card({ ...paid, cards_asked: true }, at('2027-02-16', 9)).state).toBe('already_done');
+    expect(card({ first: 'paid', cards_asked: true }, at('2027-02-02', 9)).state).toBe('already_done');
     // Paid before the email started: on its first day.
     expect(card({ plan_first_paid_at: '2026-12-20T08:00:00Z' }, at('2027-01-20', 9), { joined_at: '2026-10-01T10:00:00Z' })).toEqual({ state: 'waiting', day: '2027-01-25' });
   });
@@ -147,8 +151,14 @@ describe('when a studio gets the lead forms email', () => {
     expect(state(asked, now)).toEqual({ state: 'waiting', day: '2027-02-07' });
     // Answered too late for day 1: it goes after the first plan payment instead.
     const later = { ...asked, setup: { ...asked.setup, plan_first_paid_at: '2027-03-01T08:00:00Z' } };
-    expect(state(asked, at('2027-03-01', 12), 'card_payments').state).toBe('late');
+    expect(state(asked, at('2027-03-01', 12), 'card_payments').state).toBe('not_paying');
     expect(state(later, at('2027-03-01', 12), 'card_payments')).toEqual({ state: 'waiting', day: '2027-03-02' });
+  });
+
+  it('when several are due on one day, the ones its answer brings forward go first', () => {
+    expect(studioTipsInOrder(null)).toEqual(['excel_import', 'lead_forms', 'setup_left', 'card_payments']);
+    expect(studioTipsInOrder('leads')).toEqual(['lead_forms', 'excel_import', 'setup_left', 'card_payments']);
+    expect(studioTipsInOrder('paid')).toEqual(['card_payments', 'excel_import', 'lead_forms', 'setup_left']);
   });
 
   it('an answer given after its own day still brings the email, by the usual day', () => {

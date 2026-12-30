@@ -35,7 +35,7 @@ const STUDIO = {
   admin_email: 'dana@lens.test', admin_name: 'Dana', language: 'en', tips_on: true, is_open: true, shared_lead: true, sent: {}, not_delivered: {},
   setup: {
     skin: 'photographer', payment_flow: 'project', teaches_classes: false, client_booking: false, first: null, skipped: [], has_logo: false, clients: 0, money_imports: 0,
-    levels: 0, seasons: 0, offerings: 0, enrolments: 0, leads: 0, quotes: 0, legal_published: false, online_payments: false, pay_words: false, payments_connected: false, plan_first_paid_at: null,
+    levels: 0, seasons: 0, offerings: 0, enrolments: 0, leads: 0, quotes: 0, legal_published: false, online_payments: false, pay_words: false, payments_connected: false, cards_asked: false, plan_first_paid_at: null,
   },
 };
 const show = (ui: ReactNode, url = '/') =>

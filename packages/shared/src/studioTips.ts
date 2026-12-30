@@ -19,7 +19,7 @@ import {
 } from './setupChecklist.js';
 import { addStudioDays, studioDate, studioDateAndHour } from './studioTime.js';
 
-/** In the order they go when two are due: one email a day at most. */
+/** In the order they go when two are due (studioTipsInOrder): one email a day at most. */
 export const STUDIO_TIPS = ['excel_import', 'lead_forms', 'setup_left', 'card_payments'] as const;
 export type StudioTip = (typeof STUDIO_TIPS)[number];
 
@@ -65,6 +65,14 @@ const DAYS_BY_ANSWER: Partial<Record<SetupFirstAnswer, Partial<Record<StudioTip,
   leads: { lead_forms: 1, excel_import: 3 },
   paid: { card_payments: 1, excel_import: 3, lead_forms: 5 },
 };
+
+/** Pure: the order one studio gets the emails in when several are due: the ones its answer brings forward go first. */
+export function studioTipsInOrder(first: string | null): StudioTip[] {
+  const answer = parseSetupFirst(first);
+  const sooner: Partial<Record<StudioTip, number>> = (answer && DAYS_BY_ANSWER[answer]) ?? {};
+  const place = (tip: StudioTip) => sooner[tip] ?? STUDIO_EMAIL_LIMITS.maxDays + 1;
+  return [...STUDIO_TIPS].sort((a, b) => place(a) - place(b));
+}
 
 /** An email that is this many days late (switched off, or the job was down) isn't sent any more. */
 const LATE_AFTER_DAYS = 7;
@@ -125,6 +133,8 @@ export interface StudioSetupRow {
   /** The studio wrote how clients pay it. */
   pay_words: boolean;
   payments_connected: boolean;
+  /** Card payments through Takbull are asked for, on the way or on. */
+  cards_asked: boolean;
   /** When its first payment for an OpalSwift plan went through. */
   plan_first_paid_at: string | null;
 }
@@ -164,7 +174,8 @@ function alreadyDone(tip: StudioTip, studio: StudioEmailFacts, openAlready: bool
     case 'setup_left':
       return setupStepsLeft(studio.setup).length === 0;
     case 'card_payments':
-      return studio.setup.online_payments === true && studio.setup.payments_connected;
+      // The email is about YPay, so not for a studio whose cards go through Takbull.
+      return studio.setup.cards_asked || (studio.setup.online_payments === true && studio.setup.payments_connected);
   }
 }
 
@@ -231,9 +242,8 @@ export function studioEmailState(tip: StudioTip, setting: StudioEmailSetting, st
 
   const { date: today, hour } = studioDateAndHour(now);
   const days = daysItCouldGo(tip, setting, studio, openAlready).map(nextStudioEmailDay);
-  if (days.length === 0) return { state: 'not_paying' };
   const day = days.find((d) => today <= addStudioDays(d, LATE_AFTER_DAYS));
-  if (!day) return { state: 'late' };
+  if (!day) return { state: tip === 'card_payments' && !studio.setup.plan_first_paid_at ? 'not_paying' : 'late' };
   if (today < day) return { state: 'waiting', day };
   if (isAutoEmailRestDay(today)) return { state: 'waiting', day: nextStudioEmailDay(today) };
   if (hour < setting.hour) return { state: 'waiting', day: today };

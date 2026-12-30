@@ -9,7 +9,7 @@ import { isAutoEmailRestDay } from './autoEmails.js';
 import { profileFromTenant } from './config/studio-profile.js';
 import { buildSetupRows, EMPTY_FACTS, openRows, parseSetupFirst, setupFlavour, setupRowKey, } from './setupChecklist.js';
 import { addStudioDays, studioDate, studioDateAndHour } from './studioTime.js';
-/** In the order they go when two are due: one email a day at most. */
+/** In the order they go when two are due (studioTipsInOrder): one email a day at most. */
 export const STUDIO_TIPS = ['excel_import', 'lead_forms', 'setup_left', 'card_payments'];
 export function isStudioTip(value) {
     return STUDIO_TIPS.includes(value);
@@ -39,6 +39,13 @@ const DAYS_BY_ANSWER = {
     leads: { lead_forms: 1, excel_import: 3 },
     paid: { card_payments: 1, excel_import: 3, lead_forms: 5 },
 };
+/** Pure: the order one studio gets the emails in when several are due: the ones its answer brings forward go first. */
+export function studioTipsInOrder(first) {
+    const answer = parseSetupFirst(first);
+    const sooner = (answer && DAYS_BY_ANSWER[answer]) ?? {};
+    const place = (tip) => sooner[tip] ?? STUDIO_EMAIL_LIMITS.maxDays + 1;
+    return [...STUDIO_TIPS].sort((a, b) => place(a) - place(b));
+}
 /** An email that is this many days late (switched off, or the job was down) isn't sent any more. */
 const LATE_AFTER_DAYS = 7;
 /** No email goes out from this hour until the next day. */
@@ -86,7 +93,8 @@ function alreadyDone(tip, studio, openAlready) {
         case 'setup_left':
             return setupStepsLeft(studio.setup).length === 0;
         case 'card_payments':
-            return studio.setup.online_payments === true && studio.setup.payments_connected;
+            // The email is about YPay, so not for a studio whose cards go through Takbull.
+            return studio.setup.cards_asked || (studio.setup.online_payments === true && studio.setup.payments_connected);
     }
 }
 /** Pure: the next day an email may go, from this one on (never Shabbat or a holiday). */
@@ -137,11 +145,9 @@ export function studioEmailState(tip, setting, studio, now) {
         return { state: 'already_done' };
     const { date: today, hour } = studioDateAndHour(now);
     const days = daysItCouldGo(tip, setting, studio, openAlready).map(nextStudioEmailDay);
-    if (days.length === 0)
-        return { state: 'not_paying' };
     const day = days.find((d) => today <= addStudioDays(d, LATE_AFTER_DAYS));
     if (!day)
-        return { state: 'late' };
+        return { state: tip === 'card_payments' && !studio.setup.plan_first_paid_at ? 'not_paying' : 'late' };
     if (today < day)
         return { state: 'waiting', day };
     if (isAutoEmailRestDay(today))

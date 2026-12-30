@@ -6625,7 +6625,7 @@
       "excel_import": "They already have clients",
       "lead_forms": "A lead already came from a shared link",
       "setup_left": "Their setup guide is finished",
-      "card_payments": "Card payments are already connected"
+      "card_payments": "Card payments are connected, or on the way"
     },
     "days_after": "days after joining, at",
     "days_after_paying": "days after they first pay for a plan, at",

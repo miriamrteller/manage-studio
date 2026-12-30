@@ -14,7 +14,7 @@ import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 import { OPALSWIFT_CONTACT_EMAIL } from "./email-dist/poweredBy.js";
 import {
   setupStepsLeft,
-  STUDIO_TIPS,
+  studioTipsInOrder,
   type StudioEmailFacts,
   studioEmailSettings,
   studioEmailState,
@@ -82,7 +82,7 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
   let sent = 0;
   let failed = 0;
   for (const studio of studios) {
-    for (const tip of STUDIO_TIPS) {
+    for (const tip of studioTipsInOrder(studio.setup.first)) {
       if (studioEmailState(tip, settings[tip], studio, now).state !== "due" || !studio.admin_email) continue;
       const row = { tenant_id: studio.tenant_id, tip };
       const { error: claimError } = await service.from("platform_studio_email_sends").insert(row);

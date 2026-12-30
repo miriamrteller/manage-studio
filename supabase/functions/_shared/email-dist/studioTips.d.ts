@@ -1,5 +1,5 @@
 import { type SetupRowId } from './setupChecklist.js';
-/** In the order they go when two are due: one email a day at most. */
+/** In the order they go when two are due (studioTipsInOrder): one email a day at most. */
 export declare const STUDIO_TIPS: readonly ["excel_import", "lead_forms", "setup_left", "card_payments"];
 export type StudioTip = (typeof STUDIO_TIPS)[number];
 export declare function isStudioTip(value: unknown): value is StudioTip;
@@ -26,6 +26,8 @@ export declare const STUDIO_EMAIL_LIMITS: {
  */
 export declare const OPEN_STUDIOS_JOINED_BEFORE = "2027-01-01";
 export declare const OPEN_STUDIOS_DAYS: Record<StudioTip, string>;
+/** Pure: the order one studio gets the emails in when several are due: the ones its answer brings forward go first. */
+export declare function studioTipsInOrder(first: string | null): StudioTip[];
 /** What the owner saved (platform_studio_emails) over the defaults. */
 export declare function studioEmailSettings(rows: ReadonlyArray<{
     tip: string;
@@ -75,6 +77,8 @@ export interface StudioSetupRow {
     /** The studio wrote how clients pay it. */
     pay_words: boolean;
     payments_connected: boolean;
+    /** Card payments through Takbull are asked for, on the way or on. */
+    cards_asked: boolean;
     /** When its first payment for an OpalSwift plan went through. */
     plan_first_paid_at: string | null;
 }
