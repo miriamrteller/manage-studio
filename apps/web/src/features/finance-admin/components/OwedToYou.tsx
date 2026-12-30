@@ -139,7 +139,7 @@ function OwedClientCard({
           </span>
           <span className="shrink-0 text-lg font-semibold">
             {formatCurrency(client.totalMinor, client.currency, locale)}{' '}
-            <span aria-hidden="true" className="text-gray-400">
+            <span aria-hidden="true" className="text-gray-500">
               {open ? '▾' : i18n.dir() === 'rtl' ? '◂' : '▸'}
             </span>
           </span>

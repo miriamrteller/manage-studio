@@ -137,6 +137,32 @@
   }
 }
 
+/* The first Tab stop on every page: out of sight until the keyboard reaches it. */
+@layer components {
+  .skip-link {
+    position: absolute;
+    inset-inline-start: -9999px;
+    top: 0.5rem;
+    z-index: 100;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: #111827;
+    padding: 0.625rem 1rem;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .skip-link:focus {
+    position: fixed;
+    inset-inline-start: 0.5rem;
+  }
+  /* A place the keyboard was put, not a control: no ring round half the page. */
+  main:focus,
+  [data-focus-place]:focus,
+  [role='dialog'][tabindex='-1']:focus {
+    outline: none;
+  }
+}
+
 /* Accessibility: Focus visible on all interactive elements (WCAG 2.1 Level AA) */
 @layer components {
   /* Two-part focus ring (DL-DESIGN-009): crisp 2px outline for
@@ -147,6 +173,8 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible,
+  summary:focus-visible,
+  [tabindex="0"]:focus-visible,
   a:focus-visible {
     @apply outline-2 outline-offset-2;
     /* Brand ink, not the raw brand: a light brand colour (yellow, pastel)

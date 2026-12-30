@@ -95,7 +95,7 @@ export function ClientCameFromSection({ personId }: { personId: string }) {
                   )}
                 </>
               ) : (
-                <span className="text-gray-400">{t('client_sources.not_known')}</span>
+                <span className="text-gray-500">{t('client_sources.not_known')}</span>
               )}
             </div>
           </div>

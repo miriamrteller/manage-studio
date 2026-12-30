@@ -1,4 +1,6 @@
-import { Fragment, useEffect, useId, useState, type ReactNode } from 'react';
+import { useEntityLabels } from '@/hooks/useEntityLabels';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useDialogBox } from '@/components/ui/dialog-box';
 import { billingStatusLabel, memberRoleLabel } from '@/lib/recordLabels';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -91,6 +93,7 @@ export function StudentSlideOver({
 }: StudentSlideOverProps) {
   const asPage = variant === 'page';
   const { t, i18n } = useTranslation();
+  const { labels } = useEntityLabels();
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -134,6 +137,8 @@ export function StudentSlideOver({
 
   const invalidateFinanceCaches = () => invalidateAfterOfflinePayment(queryClient, tenant?.id, personId);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogBox(panelRef, { open: !asPage, onClose });
   const [isEditingPerson, setIsEditingPerson] = useState(false);
   const [isEditingContact, setIsEditingContact] = useState(false);
   const [contactName, setContactName] = useState('');
@@ -399,7 +404,7 @@ export function StudentSlideOver({
             </Button>
           </div>
           {classEngagements.length === 0 && (
-            <p className="text-sm text-gray-400">{t('pages.students.no_enrolments')}</p>
+            <p className="text-sm text-gray-500">{t('pages.students.no_enrolments')}</p>
           )}
           {currentClasses.length > 0 && (
             <ul className="divide-y text-sm" style={{ borderColor: 'var(--color-border-default)' }}>
@@ -454,6 +459,8 @@ export function StudentSlideOver({
 
       {/* Panel, or the person's own page */}
       <div
+        ref={panelRef}
+        tabIndex={asPage ? undefined : -1}
         className={
           asPage
             ? 'max-w-3xl flex flex-col'
@@ -468,7 +475,7 @@ export function StudentSlideOver({
           <div>
             {asPage ? (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 className="text-3xl font-bold">{person?.name ?? '...'}</h1>
+                <h1 className="text-3xl font-bold" data-tab-name={labels.contact.singular}>{person?.name ?? '...'}</h1>
                 {person && <PersonStatusChip status={person.status} />}
               </div>
             ) : (
@@ -496,7 +503,7 @@ export function StudentSlideOver({
               </Button>
               <button
                 onClick={onClose}
-                className="p-1.5 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+                className="p-1.5 rounded text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors"
                 aria-label={t('common.close')}
               >
                 ✕
@@ -680,7 +687,7 @@ export function StudentSlideOver({
                     </div>
 
                     {!family && (
-                      <p className="text-sm text-gray-400">{t('pages.students.no_family')}</p>
+                      <p className="text-sm text-gray-500">{t('pages.students.no_family')}</p>
                     )}
 
                     {family && !isEditingContact && (
@@ -765,7 +772,7 @@ export function StudentSlideOver({
                               ) : (
                                 <span>{m.name}</span>
                               )}
-                              <span className="text-xs text-gray-400">{memberRoleLabel(t, m.role)}</span>
+                              <span className="text-xs text-gray-500">{memberRoleLabel(t, m.role)}</span>
                             </li>
                           ))}
                         </ul>
@@ -796,7 +803,7 @@ export function StudentSlideOver({
               <section className="space-y-2">
                 <h3 className="font-semibold text-gray-700">{t('pages.students.notifications_section')}</h3>
                 {!contactPrefs ? (
-                  <p className="text-sm text-gray-400">{t('pages.students.no_contact_prefs')}</p>
+                  <p className="text-sm text-gray-500">{t('pages.students.no_contact_prefs')}</p>
                 ) : (
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                     <div>
@@ -841,7 +848,7 @@ export function StudentSlideOver({
               <section className="space-y-2">
                 <h3 className="font-semibold text-gray-700">{t('pages.students.billing_section')}</h3>
                 {billingAccounts.length === 0 ? (
-                  <p className="text-sm text-gray-400">{t('pages.students.no_billing')}</p>
+                  <p className="text-sm text-gray-500">{t('pages.students.no_billing')}</p>
                 ) : (
                   <ul className="divide-y text-sm">
                     {billingAccounts.map((ba) => (
@@ -853,7 +860,7 @@ export function StudentSlideOver({
                             <span dir="ltr" data-testid="saved-card">{formatSavedCard(ba.savedCard)}</span>
                           )}
                           <span
-                            className={ba.status === 'active' ? 'text-green-600' : 'text-gray-400'}
+                            className={ba.status === 'active' ? 'text-green-600' : 'text-gray-500'}
                           >
                             {billingStatusLabel(t, ba.status)}
                           </span>

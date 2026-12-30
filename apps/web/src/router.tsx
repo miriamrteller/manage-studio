@@ -12,6 +12,7 @@ import { RouteErrorFallback } from "./components/RouteErrorFallback";
 import { MonitoringContextSync } from "./lib/monitoring/MonitoringContextSync";
 import { UploadLogSync } from "./lib/UploadLogSync";
 import { StudioFavicon } from "./components/StudioFavicon";
+import { PageName } from "./components/PageName";
 import { RouteLoading } from "./components/RouteLoading";
 import { pageNeedsSignIn } from "./lib/inactivity/config";
 
@@ -117,6 +118,7 @@ function RootLayout() {
   return (
     <LanguageProvider>
       <StudioFavicon />
+      <PageName />
       <StudioHostGate>
         <LabelsProvider>
           <AppLayout>
@@ -173,6 +175,7 @@ const routes: RouteObject[] = [
     element: (
       <Page>
         <LanguageProvider>
+          <PageName />
           <CreateStudioPage />
         </LanguageProvider>
       </Page>
@@ -207,7 +210,7 @@ const routes: RouteObject[] = [
   },
   {
     path: '/platform-owner',
-    element: <Page><PlatformOwnerNotice /></Page>,
+    element: <Page><main><PlatformOwnerNotice /></main></Page>,
   },
   {
     path: '/',

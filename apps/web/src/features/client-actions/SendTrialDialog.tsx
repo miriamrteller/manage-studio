@@ -1,3 +1,4 @@
+import { ScrollBox } from '@/components/ui/scroll-box';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -194,9 +195,9 @@ export function SendTrialDialog({
             {previews.map((p) => (
               <div key={p.offeringId} className="mt-2 rounded border bg-white p-2">
                 <p className="text-sm font-medium">{p.subject}</p>
-                <pre className="mt-1 max-h-64 overflow-y-auto whitespace-pre-wrap font-sans text-xs" dir="auto">
+                <ScrollBox label={p.subject} className="mt-1 max-h-64 overflow-y-auto whitespace-pre-wrap font-sans text-xs" dir="auto">
                   {p.body}
-                </pre>
+                </ScrollBox>
               </div>
             ))}
           </details>

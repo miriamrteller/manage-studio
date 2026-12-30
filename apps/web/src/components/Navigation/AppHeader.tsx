@@ -12,7 +12,7 @@ import { supabase } from '@/lib/supabase';
 import { useNavDrawer } from './NavDrawerContext';
 import { HeaderLogo } from './HeaderLogo';
 import { OpalSwiftLogoLink } from '@/components/OpalSwiftShell';
-import { otherLanguage } from '@shared/i18n/languages';
+import { languageInfo, otherLanguage } from '@shared/i18n/languages';
 
 /** Class sets for the two header styles (tenants.chrome_style). */
 const CHROME = {
@@ -48,8 +48,9 @@ export function AppHeader() {
   const isStudioAdmin = Boolean(tenant) && (user?.role ?? []).includes('tenant_admin');
   const c = soft ? CHROME.soft : CHROME.solid;
 
+  const other = otherLanguage(language);
   const toggleLanguage = async () => {
-    await setLanguage(otherLanguage(language));
+    await setLanguage(other);
   };
 
   const handleLogout = async () => {
@@ -86,7 +87,7 @@ export function AppHeader() {
           )}
           {/* Phones, signed in: language and log out are in the menu, so the studio's name fits (audit C24). */}
           {(isPinned || !user) && (
-            <Button variant="outline" size="sm" onClick={toggleLanguage} aria-label={t('common.language')} className={c.pill}>
+            <Button variant="outline" size="sm" onClick={toggleLanguage} aria-label={`${languageInfo(other).nativeName}, ${t('common.language')}`} className={c.pill}>
               {language === 'he' && '🇬🇧 English'}
               {language === 'en' && '🇮🇱 עברית'}
             </Button>

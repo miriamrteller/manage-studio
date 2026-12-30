@@ -1,3 +1,4 @@
+import { ScrollBox } from '@/components/ui/scroll-box';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import type { ConsentTemplate } from '@shared/schemas';
@@ -41,13 +42,12 @@ export function WaiverSignedSummary({
         </div>
       </div>
 
-      <div
-        role="region"
-        aria-label={t('enrolment.waiver_document_region', { defaultValue: 'Form document' })}
+      <ScrollBox
+        label={t('enrolment.waiver_document_region', { defaultValue: 'Form document' })}
         className="h-72 overflow-y-auto rounded-md border border-border bg-muted/30 p-4 text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground"
       >
         {template.content}
-      </div>
+      </ScrollBox>
 
       <div className="flex justify-between pt-2">
         {canGoBack && (

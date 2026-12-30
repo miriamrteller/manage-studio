@@ -117,7 +117,7 @@ export function JobDetail({ engagementId }: { engagementId: string }) {
       </div>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-3xl font-bold" data-tab-name={labels.engagement.singular}>
             {labels.engagement.singular}: {job.client_name ?? '—'}
           </h1>
           <p className="text-sm text-muted-foreground">

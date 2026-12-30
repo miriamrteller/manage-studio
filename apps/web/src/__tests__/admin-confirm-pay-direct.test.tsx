@@ -54,7 +54,7 @@ describe('admin confirms a pay-direct payment', () => {
         renderClassDetails={(cls) => <span>{cls.name}</span>}
       />,
     );
-    const option = screen.getByRole('option');
+    const option = screen.getByRole('button');
     expect(option.getAttribute('aria-disabled')).toBe('false');
     expect(option.textContent).toContain(en.pages.enrolment.waiting_for_payment_class);
     expect(option.textContent).not.toContain(en.pages.enrolment.already_enrolled_class);

@@ -12,6 +12,8 @@ import { render } from '@testing-library/react';
 const h = vi.hoisted(() => ({ tenant: null as Record<string, unknown> | null }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => h.tenant }));
 
+import { MemoryRouter } from 'react-router-dom';
+import { PageName } from '@/components/PageName';
 import { StudioFavicon } from '@/components/StudioFavicon';
 import { applyFavicon, studioFaviconUrl, studioTabTitle } from '@/lib/studioFavicon';
 import { readFileSync } from 'node:fs';
@@ -95,24 +97,30 @@ describe('the tab icon', () => {
   });
 });
 
+const Tab = () => (
+  <MemoryRouter>
+    <PageName />
+  </MemoryRouter>
+);
+
 describe('the tab title', () => {
   it("is the studio's name on a studio host", () => {
     h.tenant = { name: 'Creative Ballet' };
-    render(<StudioFavicon />);
+    render(<Tab />);
     expect(document.title).toBe('Creative Ballet');
   });
 
   it('is OpalSwift with no studio (app.opalswift.com) or a studio with no name', () => {
-    render(<StudioFavicon />);
+    render(<Tab />);
     expect(document.title).toBe('OpalSwift');
     expect(studioTabTitle({ name: '  ' })).toBe('OpalSwift');
   });
 
   it('follows a rename', () => {
     h.tenant = { name: 'Creative Ballet' };
-    const { rerender } = render(<StudioFavicon />);
+    const { rerender } = render(<Tab />);
     h.tenant = { name: 'Creative Ballet Academy' };
-    rerender(<StudioFavicon />);
+    rerender(<Tab />);
     expect(document.title).toBe('Creative Ballet Academy');
   });
 
