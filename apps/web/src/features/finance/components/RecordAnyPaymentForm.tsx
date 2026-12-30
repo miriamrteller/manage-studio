@@ -234,7 +234,8 @@ export function RecordAnyPaymentForm({
   // What they owe is still loading: Save waits (with its loader) rather than record the money as
   // "Other", away from the booking or class it pays for, which would then still show as owed
   // (bug 30 Dec 2026: pressed within two seconds from Owed to you).
-  const itemsLoading = person !== null && openItems.isLoading;
+  // The same for what the studio sells: a teacher's note names the class it was for.
+  const itemsLoading = (person !== null && openItems.isLoading) || offerings.isLoading;
   const ready = payer !== null && !itemsLoading && amountMinor !== null && !!paidOn && paidOn <= today;
 
   const itemLabel = (i: PayableItem) =>
