@@ -80,9 +80,9 @@
   .mock-row .info b{font-size:14px;display:block}
   .mock-row .info small{font-size:12px;color:var(--slate)}
   .pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;font-family:'Rubik';white-space:nowrap}
-  .pill.ok{background:rgba(33,209,194,.15);color:#0a8f84}
+  .pill.ok{background:rgba(33,209,194,.15);color:var(--teal-text)}
   .pill.dep{background:var(--accent-light);color:#2D5016}
-  .pill.pend{background:rgba(91,108,255,.12);color:#4B5EE4}
+  .pill.pend{background:rgba(91,108,255,.12);color:var(--indigo-text)}
   .mock-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:14px;background:var(--ink);border-radius:14px;color:#fff}
   .mock-foot .amt{font-family:'Rubik';font-weight:800;font-size:22px}
   .float-badge{position:absolute;bottom:-18px;inset-inline-start:-18px;background:#fff;box-shadow:var(--shadow);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;font-family:'Rubik';display:flex;align-items:center;gap:8px}
@@ -177,13 +177,16 @@
   .back-link:hover{color:var(--accent)}
 </style>
 <link rel="stylesheet" href="/icons.css">
+<link rel="stylesheet" href="/base.css">
 </head>
 <body dir="rtl" lang="he">
+<div class="skip-links" role="navigation" data-he-label="קיצורי דרך" data-en-label="Shortcuts" aria-label="קיצורי דרך"><a href="#main" data-he="דילוג לתוכן הראשי" data-en="Skip to main content">דילוג לתוכן הראשי</a><a href="/accessibility" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a></div>
 
 <!-- ══════════════ NAV ══════════════ -->
 <nav id="opal-nav"></nav>
 <script>window.OPAL_SKIN={he:"למעצבי פנים",en:"for Interior Designers"};</script>
 <script src="/topbar.js"></script>
+<main id="main" tabindex="-1">
 <div class="wrap">
   <div class="back-bar">
     <a href="/skins" class="back-link" data-he="← לכל התחומים" data-en="← All industries">← לכל התחומים</a>
@@ -366,6 +369,8 @@
   </div>
 </section>
 
+</main>
+
 <!-- ══════════════ FOOTER ══════════════ -->
 <footer>
   <div style="text-align:center;padding:0 0 18px"><img src="/opalswift_gemstone_final.png" alt="" width="72" height="72" style="opacity:.88;filter:drop-shadow(0 3px 12px rgba(123,97,255,.28))"></div>
@@ -379,8 +384,8 @@
     </div>
     <div data-he="© 2026 OpalSwift · אתם מעצבים. אנחנו דואגים שתקבלו את הכסף." data-en="© 2026 OpalSwift · You design. We make sure you get paid.">© 2026 OpalSwift · אתם מעצבים. אנחנו דואגים שתקבלו את הכסף.</div>
   </div>
-  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
-  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
+  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a> · <a href="/about" style="color:inherit" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
+  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
 <script src="/price-switch.js"></script>
 <script src="/joining-price.js"></script>
