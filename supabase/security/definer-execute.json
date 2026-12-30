@@ -273,6 +273,7 @@
       "get_tenant_tranzila_credentials",
       "get_tenant_waiver_link_secret",
       "get_tenant_yesh_credentials",
+      "guard_invoicing_software",
       "guest_enrolment_create_engagement",
       "handle_new_user",
       "import_sheet_orphan_paths",
