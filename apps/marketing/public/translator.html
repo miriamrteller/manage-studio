@@ -31,6 +31,7 @@
     --radius:20px;
     /* Writers and translators accent — ink blue */
     --accent:#1D4ED8;
+    --accent-on-dark:#7C9AEB; /* the accent, light enough for small words on the dark band */
     --accent-light:rgba(29,78,216,.12);
     --accent-mid:rgba(29,78,216,.22);
     --hero-glow:radial-gradient(1100px 520px at 75% -5%,rgba(29,78,216,.13),transparent),
@@ -77,9 +78,9 @@
   .mock-row .l{display:flex;align-items:center;gap:12px}
   .dot{width:38px;height:38px;border-radius:12px;background:var(--canvas);display:flex;align-items:center;justify-content:center;font-size:18px}
   .pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;font-family:'Rubik'}
-  .pill.ok{background:rgba(33,209,194,.15);color:#0a8f84}
+  .pill.ok{background:rgba(33,209,194,.15);color:var(--teal-text)}
   .pill.auto{background:var(--accent-light);color:#1D4ED8}
-  .pill.pend{background:rgba(245,158,11,.15);color:#b45309}
+  .pill.pend{background:rgba(245,158,11,.15);color:#92400E}
   .mock-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:14px;background:var(--ink);border-radius:14px;color:#fff}
   .mock-foot .amt{font-family:'Rubik';font-weight:800;font-size:22px}
   .float-badge{position:absolute;bottom:-18px;inset-inline-start:-18px;background:#fff;box-shadow:var(--shadow);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;font-family:'Rubik';display:flex;align-items:center;gap:8px}
@@ -103,7 +104,7 @@
   .how-bg{background:var(--ink);border-radius:32px;margin:0 24px;padding:56px}
   .how-bg .sec-head h2{color:#fff}
   .how-bg .sec-head p{color:rgba(255,255,255,.7)}
-  .how-bg .sec-head .kicker{color:var(--accent)}
+  .how-bg .sec-head .kicker{color:var(--accent-on-dark)}
   .flow-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:8px}
   .flow-step{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px 16px;text-align:center;transition:.2s}
   .flow-step:hover{background:rgba(29,78,216,.15);border-color:rgba(29,78,216,.4)}
@@ -152,13 +153,16 @@
   .hero p.subhero,.hero-text p.subhero{font-size:17px;color:var(--accent);font-weight:600;font-family:'Rubik';max-width:520px;margin-bottom:20px;line-height:1.55}
 </style>
 <link rel="stylesheet" href="/icons.css">
+<link rel="stylesheet" href="/base.css">
 </head>
 <body>
+<div class="skip-links" role="navigation" data-he-label="קיצורי דרך" data-en-label="Shortcuts" aria-label="קיצורי דרך"><a href="#main" data-he="דילוג לתוכן הראשי" data-en="Skip to main content">דילוג לתוכן הראשי</a><a href="/accessibility" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a></div>
 
 <!-- NAV -->
 <nav id="opal-nav"></nav>
 <script>window.OPAL_SKIN={he:"לכותבים ולמתרגמים",en:"for Writers & Translators"};</script>
 <script src="/topbar.js"></script>
+<main id="main" tabindex="-1">
 
 <!-- HERO -->
 <section class="hero">
@@ -324,6 +328,8 @@
   </div>
 </section>
 
+</main>
+
 <!-- FOOTER -->
 <footer style="background:var(--ink);color:rgba(255,255,255,.6);padding:40px 0;text-align:center;font-size:14px">
   <div class="wrap">
@@ -336,8 +342,8 @@
       <a href="#pricing" style="color:rgba(255,255,255,.5);text-decoration:none" data-he="מחיר" data-en="Pricing">מחיר</a>
     </div>
   </div>
-  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
-  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
+  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a> · <a href="/about" style="color:inherit" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
+  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
 <script src="/price-switch.js"></script>
 <script src="/joining-price.js"></script>

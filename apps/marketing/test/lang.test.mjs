@@ -13,7 +13,7 @@ const home = readFileSync(new URL('index.html', pub), 'utf8');
 const homeScript = home.slice(home.lastIndexOf('<script>') + 8, home.lastIndexOf('</script>'));
 
 function browser({ languages, store = {}, search = '' }) {
-  const el = () => ({ classList: { toggle() {} }, setAttribute() {}, innerHTML: '' });
+  const el = () => ({ classList: { toggle() {} }, setAttribute() {}, focus() {}, innerHTML: '' });
   const html = { lang: 'he', dir: 'rtl' };
   const ctx = {
     navigator: { languages, language: languages[0] },
@@ -35,6 +35,7 @@ function browser({ languages, store = {}, search = '' }) {
     },
     location: { pathname: '/photographer.html', search },
     URLSearchParams,
+    getComputedStyle: () => ({ display: 'inline-block' }),
   };
   ctx.window = ctx;
   return { ctx, html, store };
