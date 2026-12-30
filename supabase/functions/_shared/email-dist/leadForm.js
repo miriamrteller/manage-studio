@@ -13,8 +13,8 @@
  *
  * The built-in fields (name, email, phone, message) can be reworded and put in
  * any order with the questions; phone and message can also be hidden or made
- * required, name and email always stay. The studio must be able to reply, so a
- * phone number or an email is required (leadContactProblem).
+ * required, name and email always stay. The studio must be able to reply, so an
+ * email is required (leadEmailProblem).
  * The form's own words (title, line under it, hint in the message box, Send
  * button, thank-you) can be reworded too. Marketing consent wording is legal
  * text and stays fixed; source tags and Turnstile are not configurable.
@@ -24,7 +24,6 @@
  */
 import { SUPPORTED_LANGUAGES, pickText } from './i18n/languages.js';
 import { copy } from './i18n/copy.js';
-import { isPhoneNumber } from './signerDetails.js';
 /** One piece of wording from the copy files, in every language (copy-<lang>.json). */
 function wording(key) {
     return Object.fromEntries(SUPPORTED_LANGUAGES.map((code) => [code, copy(code, key)]));
@@ -299,32 +298,22 @@ export function questionCount(config, kind) {
 }
 /**
  * A built-in field as the studio set it: phone and message are shown and not required unless
- * changed. Email always shows; it is required on its own only when the form has no phone box
- * (otherwise a phone number will do: leadContactProblem).
+ * changed. Name and email are always asked and required (leadEmailProblem).
  */
 export function builtinSetting(config, field) {
-    if (field === 'name')
+    if (field === 'name' || field === 'email')
         return { enabled: true, required: true };
-    if (field === 'email')
-        return { enabled: true, required: !builtinSetting(config, 'phone').enabled };
     return config.builtins?.[field] ?? { enabled: true, required: false };
 }
 /**
- * How the studio can reach the person (owner, 29 Dec 2026: a phone number or an email, so people
- * who message on WhatsApp don't have to give an email). `emailNeeded`: this enquiry can only go on
- * by email (a free trial or a booking request is confirmed by email, or the form has no phone box).
- * The app and crm-lead-capture both ask this.
+ * Every enquiry needs an email (owner, 30 Dec 2026: "Lead form needs to capture emails"): replies,
+ * quotes and receipts all go to it. The app and crm-lead-capture both ask this.
  */
-export function leadContactProblem(values, emailNeeded = false) {
-    const email = (values.email ?? '').trim();
-    const phone = (values.phone ?? '').trim();
-    if (email)
-        return email.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : 'email_invalid';
-    if (emailNeeded)
+export function leadEmailProblem(raw) {
+    const email = (raw ?? '').trim();
+    if (!email)
         return 'email_required';
-    if (!phone)
-        return 'contact_required';
-    return isPhoneNumber(phone) ? null : 'phone_invalid';
+    return email.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : 'email_invalid';
 }
 /** The studio's own words for one part of the form, or null for OpalSwift's wording. */
 export function formText(config, key, lang) {
@@ -397,7 +386,7 @@ export function moveField(order, key, delta, isListed) {
 /**
  * Built-in fields the studio made required but were left empty (crm-lead-capture refuses
  * these with invalid_answers, like a required question). The name and how to reach the person
- * (leadContactProblem) are checked on their own, with their own messages.
+ * (leadEmailProblem) are checked on their own, with their own messages.
  */
 export function missingBuiltins(config, values) {
     return OPTIONAL_BUILTINS.filter((f) => {

@@ -120,6 +120,8 @@ describe.each(['en', 'he'] as const)('a new client, in %s', (language) => {
     type(t('finance.record_payment.any.new_name'), `Payer ${language}`);
     typeNewSource('Radio');
     fireEvent.change(document.querySelector('input[inputmode="decimal"]')!, { target: { value: '120' } });
+    // What the studio sells loads first: Save waits for it (bug 30 Dec 2026).
+    await waitFor(() => expect(screen.getByRole('button', { name: t('finance.record_payment.submit') })).not.toBeDisabled());
     press(t('finance.record_payment.submit'));
     await waitFor(() => expect(byName(`Payer ${language}`)).toBeTruthy());
     const source = db().client_sources.find((s) => s.name === 'Radio')!;
@@ -136,6 +138,8 @@ describe.each(['en', 'he'] as const)('a new client, in %s', (language) => {
     fireEvent.change(document.querySelector('input[type="email"]')!, { target: { value: client.email } });
     fireEvent.change(from(), { target: { value: 'c:phone' } });
     fireEvent.change(document.querySelector('input[inputmode="decimal"]')!, { target: { value: language === 'en' ? '77' : '78' } });
+    // What the studio sells loads first: Save waits for it (bug 30 Dec 2026).
+    await waitFor(() => expect(screen.getByRole('button', { name: t('finance.record_payment.submit') })).not.toBeDisabled());
     press(t('finance.record_payment.submit'));
     await waitFor(() => expect(db().payments.some((p) => p.person_id === client.id && p.total_amount_minor === (language === 'en' ? 7700 : 7800))).toBe(true));
     expect(db().people.length).toBe(people);

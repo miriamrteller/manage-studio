@@ -12,8 +12,8 @@
  *
  * The built-in fields (name, email, phone, message) can be reworded and put in
  * any order with the questions; phone and message can also be hidden or made
- * required, name and email always stay. The studio must be able to reply, so a
- * phone number or an email is required (leadContactProblem).
+ * required, name and email always stay. The studio must be able to reply, so an
+ * email is required (leadEmailProblem).
  * The form's own words (title, line under it, hint in the message box, Send
  * button, thank-you) can be reworded too. Marketing consent wording is legal
  * text and stays fixed; source tags and Turnstile are not configurable.
@@ -102,7 +102,7 @@ export interface PresetSetting {
 }
 /**
  * The built-in fields every enquiry form has, in their usual order. Name always stays, and so
- * does email; phone and email stand together (a phone number or an email is enough).
+ * does email; phone and email stand together.
  */
 export type BuiltinField = 'name' | 'email' | 'phone' | 'message';
 export declare const BUILTIN_FIELDS: readonly BuiltinField[];
@@ -165,22 +165,16 @@ export declare function parseLeadFormConfig(raw: unknown): LeadFormConfig;
 export declare function questionCount(config: LeadFormConfig, kind: LeadFormKind): number;
 /**
  * A built-in field as the studio set it: phone and message are shown and not required unless
- * changed. Email always shows; it is required on its own only when the form has no phone box
- * (otherwise a phone number will do: leadContactProblem).
+ * changed. Name and email are always asked and required (leadEmailProblem).
  */
 export declare function builtinSetting(config: Pick<LeadFormConfig, 'builtins'>, field: BuiltinField): BuiltinSetting;
-/** Why the studio couldn't answer this enquiry: what is missing or wrong in the contact details. */
-export type LeadContactProblem = 'contact_required' | 'email_required' | 'email_invalid' | 'phone_invalid';
+/** What is wrong with the enquiry's email. */
+export type LeadEmailProblem = 'email_required' | 'email_invalid';
 /**
- * How the studio can reach the person (owner, 29 Dec 2026: a phone number or an email, so people
- * who message on WhatsApp don't have to give an email). `emailNeeded`: this enquiry can only go on
- * by email (a free trial or a booking request is confirmed by email, or the form has no phone box).
- * The app and crm-lead-capture both ask this.
+ * Every enquiry needs an email (owner, 30 Dec 2026: "Lead form needs to capture emails"): replies,
+ * quotes and receipts all go to it. The app and crm-lead-capture both ask this.
  */
-export declare function leadContactProblem(values: {
-    email?: string | null;
-    phone?: string | null;
-}, emailNeeded?: boolean): LeadContactProblem | null;
+export declare function leadEmailProblem(raw: string | null | undefined): LeadEmailProblem | null;
 /** The studio's own words for one part of the form, or null for OpalSwift's wording. */
 export declare function formText(config: Pick<LeadFormConfig, 'texts'>, key: FormTextKey, lang: Language): string | null;
 /**
@@ -199,7 +193,7 @@ export declare function moveField(order: readonly string[], key: string, delta: 
 /**
  * Built-in fields the studio made required but were left empty (crm-lead-capture refuses
  * these with invalid_answers, like a required question). The name and how to reach the person
- * (leadContactProblem) are checked on their own, with their own messages.
+ * (leadEmailProblem) are checked on their own, with their own messages.
  */
 export declare function missingBuiltins(config: Pick<LeadFormConfig, 'builtins'>, values: {
     phone?: string | null;

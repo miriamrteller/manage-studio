@@ -257,7 +257,7 @@ export function AskForPaymentDialog({
 
         {error && <p role="alert" className="text-sm text-error">{error}</p>}
 
-        <Button type="submit" variant="primary" fullWidth disabled={!person || send.isPending} isLoading={send.isPending}>
+        <Button type="submit" variant="primary" fullWidth disabled={!person || isLoading || send.isPending} isLoading={send.isPending || isLoading}>
           {t('ask_payment.send')}
         </Button>
       </form>
