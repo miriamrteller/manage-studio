@@ -1,4 +1,5 @@
 import type { SavedSheet } from '@/features/saved-sheets/savedSheetsService';
+import type { DateOrder } from './sheetDates';
 
 /** How one tab's import stands, for the state at the end of its line. */
 export type TabState =
@@ -25,6 +26,11 @@ export interface ImportPart {
   keptSheet: Promise<string | null>;
   /** Set by Import again: how each tab's columns were matched last time. */
   saved?: SavedSheet;
+  /** How the dates are written, as chosen on another tab of this file. This tab starts the same way. */
+  dateOrder?: DateOrder;
+  onDateOrder: (order: DateOrder) => void;
+  /** The file has other tabs to import. */
+  manyTabs: boolean;
   /** Told each time the import starts, stops or finishes; null once it was undone. */
   onState: (state: TabState | null) => void;
   /** "Skip this tab for now", and "Next tab" where the tab stays open after its import. */

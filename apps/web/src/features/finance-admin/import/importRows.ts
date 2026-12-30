@@ -1,4 +1,5 @@
 import type { Cell } from './readSpreadsheet';
+import { monthNumber, readDate, type DateOrder } from '@/features/import/sheetDates';
 import { majorToMinor } from '@shared/money';
 import { DEFAULT_CURRENCY } from '@shared/currency';
 
@@ -67,8 +68,12 @@ export interface ImportSettings {
   kindValues: Record<string, KindChoice>;
   /** Expense category for each value of the category column (keys normalised; '' = empty). */
   categoryChoices: Record<string, CategoryChoice>;
-  /** 03/04/2025 is 3 April (true, Israeli order) or 4 March (false). */
-  dayFirst: boolean;
+  /** 03/04/2025 is 3 April ('day', Israeli order) or 4 March ('month'). */
+  dateOrder: DateOrder;
+  /** Columns whose spreadsheet dates are turned back (SheetDates.turned). */
+  turnedColumns?: ReadonlySet<number>;
+  /** Off: dates with a month's name aren't read, as before 30 Dec 2026 (otherWay.ts). */
+  monthNames?: boolean;
 }
 
 export interface ImportRow {
@@ -124,6 +129,8 @@ export interface BuildResult {
   /** Rows the studio chose to leave out (for example a "Transfer" type). */
   leftOut: number;
   totals: Record<RowKind, { count: number; minor: number }>;
+  /** Every row's fingerprint, ready or waiting, in the order of the sheet (otherWay.ts). */
+  fingerprints: string[];
 }
 
 // ── text helpers ─────────────────────────────────────────────────────────────
@@ -284,13 +291,6 @@ export function parseCurrency(cell: Cell | undefined): string | null {
   return /^[A-Z]{3}$/.test(code) ? code : null;
 }
 
-const MONTHS: Record<string, number> = {
-  jan: 1, january: 1, ינואר: 1, feb: 2, february: 2, פברואר: 2, mar: 3, march: 3, מרץ: 3, מרס: 3,
-  apr: 4, april: 4, אפריל: 4, may: 5, מאי: 5, jun: 6, june: 6, יוני: 6, jul: 7, july: 7, יולי: 7,
-  aug: 8, august: 8, אוגוסט: 8, sep: 9, sept: 9, september: 9, ספטמבר: 9, oct: 10, october: 10, אוקטובר: 10,
-  nov: 11, november: 11, נובמבר: 11, dec: 12, december: 12, דצמבר: 12,
-};
-
 export function parseMonth(cell: Cell | undefined): number | null {
   if (typeof cell === 'number') return cell >= 1 && cell <= 12 ? Math.trunc(cell) : null;
   const v = normalise(cell);
@@ -299,48 +299,11 @@ export function parseMonth(cell: Cell | undefined): number | null {
     return n >= 1 && n <= 12 ? n : null;
   }
   if (/^\d{4}-\d{2}/.test(cellText(cell))) return Number(cellText(cell).slice(5, 7));
-  return MONTHS[v] ?? MONTHS[v.slice(0, 3)] ?? null;
+  return monthNumber(v);
 }
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
-}
-
-function validYmd(y: number, m: number, d: number): string | null {
-  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-  const date = new Date(Date.UTC(y, m - 1, d));
-  if (date.getUTCMonth() !== m - 1) return null;
-  return `${y}-${pad(m)}-${pad(d)}`;
-}
-
-/** Dates as written in Israeli or US sheets, ISO, or Excel day numbers → 'YYYY-MM-DD'. */
-export function parseDate(cell: Cell | undefined, dayFirst = true): string | null {
-  if (typeof cell === 'number') {
-    if (cell < 20000 || cell > 80000) return null;
-    const ms = Date.UTC(1899, 11, 30) + Math.floor(cell) * 86400000;
-    return new Date(ms).toISOString().slice(0, 10);
-  }
-  const s = cellText(cell);
-  let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-  if (m) return validYmd(Number(m[1]), Number(m[2]), Number(m[3]));
-  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})(\D|$)/);
-  if (!m) return null;
-  const a = Number(m[1]);
-  const b = Number(m[2]);
-  let y = Number(m[3]);
-  if (m[3].length === 2) y += y < 70 ? 2000 : 1900;
-  let first = dayFirst;
-  if (a > 12) first = true;
-  else if (b > 12) first = false;
-  return first ? validYmd(y, b, a) : validYmd(y, a, b);
-}
-
-/** True when some date in the column reads differently day-first and month-first. */
-export function hasAmbiguousDates(rows: Cell[][], headerRow: number, col: number): boolean {
-  return rows.slice(headerRow + 1).some((row) => {
-    const m = cellText(row[col]).match(/^(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}/);
-    return !!m && Number(m[1]) <= 12 && Number(m[2]) <= 12 && m[1] !== m[2];
-  });
 }
 
 /** Short, stable id for a row, so the same row is never imported twice. */
@@ -387,6 +350,7 @@ export function buildImportRows(
     waiting: [],
     leftOut: 0,
     totals: { income: { count: 0, minor: 0 }, expense: { count: 0, minor: 0 }, receipt: { count: 0, minor: 0 } },
+    fingerprints: [],
   };
   const occurrences = new Map<string, number>();
 
@@ -412,7 +376,7 @@ export function buildImportRows(
       kind = settings.sheetKind === 'expenses' ? 'expense' : settings.sheetKind === 'receipts' ? 'receipt' : 'income';
     }
 
-    let date = parseDate(get(row, idx.date), settings.dayFirst);
+    let date = readDate(get(row, idx.date), settings.dateOrder, idx.date !== undefined && settings.turnedColumns?.has(idx.date), settings.monthNames);
     if (!date && idx.year !== undefined) {
       const year = parseAmount(get(row, idx.year));
       const month = parseMonth(get(row, idx.month)) ?? 1;
@@ -472,16 +436,20 @@ export function buildImportRows(
       out.extra.unshift({ label: categoryHeader, value: categoryText });
     }
 
+    // Waiting rows are told apart by the sheet's own text, so importing the same sheet again
+    // doesn't add the same row twice, even after the studio has filled it in.
+    const key =
+      needs.length > 0
+        ? ['waiting', normalise(row.map((c) => cellText(c)).join('\u241f'))].join('|')
+        : moneyRowKey(kind as RowKind, out.date, minor, name, book, number);
+    const seen = (occurrences.get(key) ?? 0) + 1;
+    occurrences.set(key, seen);
+    out.fingerprint = moneyRowFingerprint(key, seen);
+    result.fingerprints.push(out.fingerprint);
+
     if (needs.length > 0) {
-      // Waiting rows are told apart by the sheet's own text, so importing the same sheet again
-      // doesn't add the same row twice, even after the studio has filled it in.
-      const raw = row.map((c) => cellText(c)).join('\u241f');
-      const key = ['waiting', normalise(raw)].join('|');
-      const seen = (occurrences.get(key) ?? 0) + 1;
-      occurrences.set(key, seen);
       const waitingRow: WaitingImportRow = {
         ...withoutMoney(out),
-        fingerprint: rowFingerprint([key, String(seen)]),
         waiting: {
           needs,
           row_number: rowNumber,
@@ -498,11 +466,6 @@ export function buildImportRows(
     }
 
     const rowKind = kind as RowKind;
-    const key = moneyRowKey(rowKind, out.date, minor, name, book, number);
-    const seen = (occurrences.get(key) ?? 0) + 1;
-    occurrences.set(key, seen);
-    out.fingerprint = moneyRowFingerprint(key, seen);
-
     result.rows.push(out);
     result.totals[rowKind].count++;
     result.totals[rowKind].minor += minor;
