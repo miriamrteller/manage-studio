@@ -302,6 +302,21 @@ it('a new payment on the mirrored day of an old one goes in', async () => {
   expect(h.importRows.mock.calls[0][0].mapping['#dates']).toBe(JSON.stringify({ order: 'day', turnBack: [] }));
 });
 
+it('an import from before month names were read: says its dates were read differently, not swapped', async () => {
+  await i18n.changeLanguage('en');
+  const sheet = tab('Money', ['3 April 2026', '25/04/2026']);
+  const now = savedAs(sheet, 'day');
+  const old = buildImportRows(sheet.rows, 0, { sheetKind: 'income', columns: guessColumns(HEAD), kindValues: {}, categoryChoices: {}, dateOrder: 'day', monthNames: false }, '2026-12-30');
+  h.readSavedImports.mockResolvedValue({
+    batches: [{ ...now.batches[0], mapping: { Date: 'date' } }],
+    rows: old.fingerprints.map((fingerprint) => ({ fingerprint, batchId: 'b0', receipt: false })),
+  });
+  open([sheet]);
+  const el = await openTab('Money');
+  await waitFor(() => expect(text(el)).toContain('some of its dates were read differently then'));
+  expect(text(el)).not.toContain('the other way round');
+});
+
 it('money whose earlier import cannot be looked up is not sent', async () => {
   await i18n.changeLanguage('en');
   h.readSavedImports.mockRejectedValue(new Error('no connection'));

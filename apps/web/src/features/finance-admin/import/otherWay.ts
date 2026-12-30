@@ -11,7 +11,7 @@ export interface EarlierImport {
   /** Its rows, and how many of them this tab doesn't have. */
   rows: number;
   notInTab: number;
-  /** It read the day and month the other way round; if not, it only lacked dates with a month's name. */
+  /** It read the day and month the other way round; if not, it couldn't read some dates yet. */
   swapped: boolean;
 }
 

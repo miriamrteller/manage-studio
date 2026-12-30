@@ -8995,7 +8995,7 @@
       "turned_back_other": "{{count}} dates turned back, so the first is {{date}}.",
       "turned_undo": "Leave them as they were",
       "already_in": "This tab is already in, with the day and month the other way round. To change its dates, undo that import and then import it again.",
-      "already_in_names": "This tab is already in, from before dates with a month's name could be read. To add those dates, undo that import and then import it again.",
+      "already_in_names": "This tab is already in, but some of its dates were read differently then. To update them, undo that import and then import it again.",
       "already_in_receipts": "Payments that already have a receipt stay as they are, and aren't added twice.",
       "already_in_undo": "Undo that import",
       "undo_rows_one": "This undoes the import of {{name}}, which has 1 row.",

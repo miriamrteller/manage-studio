@@ -16,7 +16,7 @@ export function AlreadyInNote({
   error,
   onUndo,
 }: {
-  /** The day and month were the other way round; if not, dates with a month's name weren't read. */
+  /** The day and month were the other way round; if not, some dates couldn't be read yet. */
   swapped?: boolean;
   detail?: string;
   question: string;

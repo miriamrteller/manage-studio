@@ -8112,12 +8112,12 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Undo that import",
      "This tab is already in, with the day and month the other way round. To change its dates, undo that import and then import it again.",
-     "This tab is already in, from before dates with a month's name could be read. To add those dates, undo that import and then import it again."
+     "This tab is already in, but some of its dates were read differently then. To update them, undo that import and then import it again."
     ],
     "he": [
      "ביטול הייבוא ההוא",
      "הלשונית הזאת כבר יובאה, כשהיום והחודש הפוכים. כדי לשנות את התאריכים צריך לבטל את הייבוא ההוא ואז לייבא שוב.",
-     "הלשונית הזאת כבר יובאה, לפני שהיה אפשר לקרוא תאריכים עם שם של חודש. כדי להוסיף את התאריכים האלה צריך לבטל את הייבוא ההוא ואז לייבא שוב."
+     "הלשונית הזאת כבר יובאה, אבל חלק מהתאריכים שלה נקראו אז אחרת. כדי לעדכן אותם צריך לבטל את הייבוא ההוא ואז לייבא שוב."
     ]
    },
    {
