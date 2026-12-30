@@ -43,6 +43,7 @@ const TenantSettingsPage = lazy(() => import("./pages/TenantSettingsPage"));
 const PlatformOnboardPage = lazy(() => import("./pages/PlatformOnboardPage"));
 const PlatformFeaturesPage = lazy(() => import("./pages/PlatformFeaturesPage"));
 const PlatformBillingPage = lazy(() => import("./pages/PlatformBillingPage"));
+const PlatformEmailsPage = lazy(() => import("./pages/PlatformEmailsPage"));
 const PlatformFeedbackPage = lazy(() => import("./pages/PlatformFeedbackPage"));
 const SkinsPage = lazy(() => import("./features/skins/SkinsPage"));
 const FinanceWalkthroughPage = lazy(() => import("./pages/FinanceWalkthroughPage"));
@@ -356,6 +357,7 @@ const routes: RouteObject[] = [
           { path: "platform/onboard", element: <SuperAdminRoute><PlatformOnboardPage /></SuperAdminRoute> },
           { path: "platform/features", element: <SuperAdminRoute><PlatformFeaturesPage /></SuperAdminRoute> },
           { path: "platform/billing", element: <SuperAdminRoute><PlatformBillingPage /></SuperAdminRoute> },
+          { path: "platform/emails", element: <SuperAdminRoute><PlatformEmailsPage /></SuperAdminRoute> },
           { path: "platform/feedback", element: <SuperAdminRoute><PlatformFeedbackPage /></SuperAdminRoute> },
           { path: "platform/skins", element: <SuperAdminRoute><SkinsPage /></SuperAdminRoute> },
 

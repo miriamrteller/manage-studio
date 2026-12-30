@@ -789,5 +789,29 @@
   "receipt_line": {
     "payment": "Payment",
     "refund": "Credit note"
+  },
+  "studio_tips": {
+    "greeting": "Hi :)",
+    "greeting_named": "Hi {name} :)",
+    "closing": "Let me know how it goes!",
+    "signature": "Miriam",
+    "stop": "Stop tips like this",
+    "lead_forms": {
+      "subject": "Turn WhatsApp and Instagram messages into leads",
+      "intro": "Got a lead on WhatsApp or social media? Send them [your form](form), and they'll land in [your leads](leads).",
+      "steps": {
+        "1": "Open [Lead forms](lead_forms).",
+        "2": "Scroll to **A link for each place you share it**.",
+        "3": "Share it:"
+      },
+      "places": {
+        "1": "**WhatsApp:** press **Open**, choose the chat, send.",
+        "2": "**Instagram:** press **Copy**, paste it in a message or your profile links.",
+        "3": "**Facebook:** press **Copy**, paste it in a message or post.",
+        "4": "**Your website:** press **Copy link** at the top, add it to your contact page.",
+        "5": "**Print:** press **Download poster (PDF)**."
+      },
+      "after": "Each lead shows where it came from."
+    }
   }
 }

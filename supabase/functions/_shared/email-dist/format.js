@@ -79,3 +79,12 @@ export function formatPhone(phone) {
         return `+972${digits.slice(1)}`;
     return `+972${digits}`;
 }
+/** Israeli-friendly wa.me number: 05x → 9725x, strips +, spaces, dashes. Null when it isn't one. */
+export function whatsAppNumber(phone) {
+    let digits = phone.replace(/[^\d+]/g, '');
+    if (digits.startsWith('+'))
+        digits = digits.slice(1);
+    else if (digits.startsWith('0'))
+        digits = `972${digits.slice(1)}`;
+    return /^\d{8,15}$/.test(digits) ? digits : null;
+}

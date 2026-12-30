@@ -8,6 +8,7 @@ import {
   MAX_CUSTOM_QUESTIONS,
   MAX_FORM_TEXT_LENGTH,
   builtinSetting,
+  moveField,
   orderedFields,
   presetKeysFor,
   PRESET_QUESTIONS,
@@ -89,7 +90,7 @@ function ownWording(value: Bilingual | undefined, fallback: Bilingual): Bilingua
  * reword the title, each field and question (and the answers of ready-made questions), the
  * hint in the message box, the Send button and the thank-you, and put every question in any
  * order with ↑ and ↓. Phone and message can be hidden or made required; name and email always
- * stay. The marketing consent wording is legal text and stays fixed. Leads keep the wording
+ * stay (on the form, phone and email stand together: one of them is enough). The marketing consent wording is legal text and stays fixed. Leads keep the wording
  * they were asked (answers copy their labels), so nothing already received changes.
  * Saved to tenants.lead_form; the public form and crm-lead-capture read it.
  */
@@ -235,19 +236,8 @@ export function LeadFormSettings({
     return !def || config.presets[key as PresetKey]?.enabled === true;
   };
 
-  /** Swap a line with the next listed line above or below it. */
-  const move = (key: string, delta: number) =>
-    setOrder((current) => {
-      const listed = current.filter(isListed);
-      const at = listed.indexOf(key);
-      const other = listed[at + delta];
-      if (at < 0 || other === undefined) return current;
-      const next = [...current];
-      const from = next.indexOf(key);
-      const to = next.indexOf(other);
-      [next[from], next[to]] = [next[to], next[from]];
-      return next;
-    });
+  /** Move a line past the listed one above or below it (phone and email go together). */
+  const move = (key: string, delta: 1 | -1) => setOrder((current) => moveField(current, key, delta, isListed));
 
   const add = () => {
     if (config.custom.length >= MAX_CUSTOM_QUESTIONS) return;
@@ -394,7 +384,9 @@ export function LeadFormSettings({
                 <p className="font-medium" id={rowId}>
                   {t(`settings.lead_form.field_${field}`)}
                 </p>
-                <p className="text-xs text-muted-foreground">{t('settings.lead_form.always_asked')}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t(field === 'email' && !setting.required ? 'settings.lead_form.phone_or_email' : 'settings.lead_form.always_asked')}
+                </p>
               </div>
             )}
             {moveButtons(key, index)}
