@@ -163,6 +163,29 @@ describe('a tab that is in already the other way round', () => {
     expect(goesIn(as('month', both(30)), before)).toBe(0);
   });
 
+  it('a rolling export with some old rows and many new ones: the old ones stay out', () => {
+    const before = saved({ id: 'b1', tab: as('day', both(100)) });
+    for (const [old, fresh] of [[60, 40], [40, 90], [10, 25]]) {
+      expect(goesIn(as('month', [...both(old), ...both(fresh, 1000)]), before)).toBe(fresh);
+    }
+  });
+
+  it('a waiting row that was filled in since is one row, not two', () => {
+    const tab = as('day', both(10));
+    const before = saved({ id: 'b1', tab });
+    // Three of the ten waited and were filled in: the waiting row stays beside what it became.
+    before.rows.push(...[1, 2, 3].map((n) => ({ fingerprint: `waited-${n}`, batchId: 'b1', receipt: false, filledIn: true })));
+    expect(look(as('month', both(10)), before).imports).toMatchObject([{ rows: 10, notInTab: 0 }]);
+  });
+
+  it('dates old imports could not read are read as they were then', () => {
+    const spaced: Cell[][] = [['13 / 04 / 2025', 10, 'Client A', 2025], ['\u200f03/04/2025', 20, 'Client B', 2025]];
+    const now = as('day', spaced, [], [...HEAD, 'Year']);
+    expect(read(now).rows.map((x) => x.date)).toEqual(['2025-04-13', '2025-04-03']);
+    expect(read(now, false).rows.map((x) => x.date)).toEqual(['2025-01-01', '2025-01-01']);
+    expect(goesIn(now, saved({ id: 'b1', tab: now, legacy: true }))).toBe(0);
+  });
+
   it('a row that waited because its date was after today is not added beside itself', () => {
     const swap: Cell[][] = [['06/01/2027', 30, 'Client C'], ['12/11/2026', 30, 'Client D']];
     expect(read(as('month', swap)).waiting).toHaveLength(1);
@@ -186,6 +209,10 @@ describe('a tab that is in already the other way round', () => {
     expect(look(now, before)).toEqual({ imports: [], leaveOut: new Set(read(now).rows.slice(0, 2).map((r) => r.fingerprint)), withReceipt: 2 });
     expect(goesIn(now, before)).toBe(2);
     expect(goesIn(now, saved({ id: 'b1', tab: as('day', both(4)), kept: 0 }))).toBe(4);
+    // One receipt left, and the file downloaded a second time under another name.
+    const one = saved({ id: 'b1', tab: as('day', both(4)), kept: 1 });
+    expect(goesIn(now, one, 'studio (1).xlsx')).toBe(3);
+    expect(look(now, one, 'studio (1).xlsx').withReceipt).toBe(1);
   });
 
   it('month names an old import could not read: found, and not called swapped', () => {
@@ -247,6 +274,7 @@ describe('what the imports saved', () => {
       import_waiting_rows: [
         { tenant_id: T, fingerprint: 'w1', batch_id: 'b1', outcome: null },
         { tenant_id: T, fingerprint: 'w2', batch_id: 'b1', outcome: 'left_out' },
+        { tenant_id: T, fingerprint: 'w3', batch_id: 'b1', outcome: 'income' },
       ],
     };
   });
@@ -254,9 +282,9 @@ describe('what the imports saved', () => {
   it('reads every row of this studio, past the first thousand, and no other studio', async () => {
     const { rows, batches } = await readSavedImports(T);
     expect(batches).toHaveLength(1);
-    expect(rows).toHaveLength(1502);
+    expect(rows).toHaveLength(1503);
     expect(rows[0]).toEqual({ fingerprint: 'i0', batchId: 'b1', receipt: true });
-    expect(rows.slice(-2).map((r) => r.fingerprint)).toEqual(['e1', 'w1']);
+    expect(rows.slice(-3).map((r) => [r.fingerprint, r.filledIn])).toEqual([['e1', undefined], ['w1', false], ['w3', true]]);
   });
 
   it.each(['imported_income', 'expenses', 'import_waiting_rows', 'finance_import_batches'])('a failed read of %s stops, and is not "nothing there"', async (table) => {

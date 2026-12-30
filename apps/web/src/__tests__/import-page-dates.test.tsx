@@ -118,6 +118,11 @@ const openTab = async (name: string) => {
 };
 const text = (el: Element) => (el.textContent ?? '').replace(/\s+/g, ' ');
 const press = (el: HTMLElement, words: string | RegExp) => fireEvent.click(within(el).getByText(words).closest('button')!);
+/** Import waits for the look at what is in already. */
+const pressImport = async (el: HTMLElement, words: RegExp) => {
+  await waitFor(() => expect(within(el).getByText(words).closest('button')!.disabled).toBe(false));
+  press(el, words);
+};
 const order = (el: HTMLElement) => el.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value;
 const sent = () => h.importRows.mock.calls.at(-1)![0].rows.map((r: { date: string }) => r.date);
 
@@ -148,7 +153,7 @@ describe.each(['en', 'he'] as const)('the date choice (%s)', (lang) => {
     expect(order(el)).toBe('day');
     expect(text(el)).toContain(says.april);
     expect(text(el)).not.toContain(says.others);
-    press(el, says.imp);
+    await pressImport(el, says.imp);
     await waitFor(() => expect(h.importRows).toHaveBeenCalled());
     expect(sent()).toEqual(['2026-04-03', '2026-04-25']);
   });
@@ -159,7 +164,7 @@ describe.each(['en', 'he'] as const)('the date choice (%s)', (lang) => {
     fireEvent.click(within(el).getByLabelText(new RegExp(says.month)));
     expect(text(el)).toContain(says.march);
     expect(text(el)).toContain(says.others);
-    press(el, says.imp);
+    await pressImport(el, says.imp);
     await waitFor(() => expect(h.importRows).toHaveBeenCalled());
     expect(sent()).toEqual(['2026-03-04', '2026-04-25']);
     await waitFor(() => expect(h.recordUse).toHaveBeenCalled());
@@ -188,14 +193,14 @@ describe.each(['en', 'he'] as const)('the date choice (%s)', (lang) => {
     const el = await openTab('Money');
     expect(text(el)).toContain(says.turned);
     press(el, says.back);
-    press(el, says.imp);
+    await pressImport(el, says.imp);
     await waitFor(() => expect(h.importRows).toHaveBeenCalled());
     expect(sent()).toEqual(['2026-04-03', '2026-04-25', '2026-05-07']);
     cleanup();
     open([tab('Money', cells)]);
     const again = await openTab('Money');
     press(again, says.right);
-    press(again, says.imp);
+    await pressImport(again, says.imp);
     await waitFor(() => expect(h.importRows).toHaveBeenCalledTimes(2));
     expect(sent()).toEqual(['2026-03-04', '2026-04-25', '2026-07-05']);
   });
@@ -218,7 +223,7 @@ describe.each(['en', 'he'] as const)('the date choice (%s)', (lang) => {
     press(el, says.undo);
     expect(h.undo).not.toHaveBeenCalled();
     expect(asked.mock.calls[0][0]).toContain(says.asks);
-    press(el, says.imp);
+    await pressImport(el, says.imp);
     await waitFor(() => expect(h.importRows).toHaveBeenCalled());
     // 25 April is the same row both ways: the database skips it by itself.
     expect(sent()).toEqual(['2026-04-25']);
@@ -237,7 +242,7 @@ describe.each(['en', 'he'] as const)('the date choice (%s)', (lang) => {
     undone();
     await waitFor(() => expect(text(again)).not.toContain(says.already));
     await waitFor(() => expect(within(again).getByText(says.imp).closest('button')!.disabled).toBe(false));
-    press(again, says.imp);
+    await pressImport(again, says.imp);
     await waitFor(() => expect(h.importRows).toHaveBeenCalledTimes(2));
     expect(sent()).toEqual(['2026-04-03', '2026-06-05', '2026-04-25']);
   });
@@ -250,7 +255,7 @@ describe.each(['en', 'he'] as const)('the date choice (%s)', (lang) => {
     const el = await openTab('Money');
     await waitFor(() => expect(text(el)).toContain(says.receipt));
     expect(text(el)).not.toContain(says.already);
-    press(el, says.imp);
+    await pressImport(el, says.imp);
     await waitFor(() => expect(h.importRows).toHaveBeenCalled());
     expect(sent()).toEqual(['2026-04-25']);
   });
@@ -260,7 +265,7 @@ describe.each(['en', 'he'] as const)('the date choice (%s)', (lang) => {
     h.importRows.mockImplementation(() => new Promise((r) => (done = r)));
     open([tab('Money', ['03/04/2026'])]);
     const el = await openTab('Money');
-    press(el, says.imp);
+    await pressImport(el, says.imp);
     await waitFor(() => expect(el.querySelector<HTMLFieldSetElement>('fieldset')!.disabled).toBe(true));
     done({ batch_id: 'b1', income: 1, expenses: 0, receipts_matched: 0, skipped: 0, new_categories: 0, waiting: 0 });
     await waitFor(() => expect(h.recordUse).toHaveBeenCalled());
@@ -291,7 +296,7 @@ it('a new payment on the mirrored day of an old one goes in', async () => {
   open([tab('Money', ['04/03/2026'])]);
   const el = await openTab('Money');
   await waitFor(() => expect(h.readSavedImports).toHaveBeenCalled());
-  press(el, SAYS.en.imp);
+  await pressImport(el, SAYS.en.imp);
   await waitFor(() => expect(h.importRows).toHaveBeenCalled());
   expect(sent()).toEqual(['2026-03-04']);
   expect(h.importRows.mock.calls[0][0].mapping['#dates']).toBe(JSON.stringify({ order: 'day', turnBack: [] }));
@@ -302,7 +307,7 @@ it('money whose earlier import cannot be looked up is not sent', async () => {
   h.readSavedImports.mockRejectedValue(new Error('no connection'));
   open([tab('Money', ['03/04/2026'])]);
   const el = await openTab('Money');
-  press(el, SAYS.en.imp);
+  await pressImport(el, SAYS.en.imp);
   await waitFor(() => expect(within(el).getByRole('alert')).toBeTruthy());
   expect(h.importRows).not.toHaveBeenCalled();
   expect(screen.queryByText(/Imported 2/)).toBeNull();

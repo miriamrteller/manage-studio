@@ -12,6 +12,8 @@ export interface TabDatesState {
   found: SheetDates;
   /** Undefined until the studio says whether the spreadsheet turned dates round. */
   turnBack: boolean | undefined;
+  /** Chosen here or on another tab of the file, so the others start the same way. */
+  leads: boolean;
   setOrder: (order: DateOrder) => void;
   setTurnBack: (turnBack: boolean) => void;
   /** A tab was opened: last time's answers on Import again, or none yet. */
@@ -22,7 +24,7 @@ export interface TabDatesState {
 
 /**
  * How one tab's dates are read. Until the studio answers for this tab it follows what they chose
- * for another tab of the same file, and otherwise day first.
+ * for another tab of the same file, then what this tab had last time, and otherwise day first.
  */
 export function useTabDates(
   sheet: { rows: Cell[][] } | null,
@@ -31,9 +33,11 @@ export function useTabDates(
   part: Pick<ImportPart, 'dateOrder' | 'onDateOrder'>,
 ): TabDatesState {
   const [chosen, setChosen] = useState<DateOrder | null>(null);
+  /** Last time's order, on Import again. */
+  const [before, setBefore] = useState<DateOrder | null>(null);
   /** Headings turned back. Kept whatever is added to the sheet later: the answer was the studio's. */
   const [turned, setTurned] = useState<string[] | undefined>(undefined);
-  const order = chosen ?? part.dateOrder ?? DEFAULT_DATE_ORDER;
+  const order = chosen ?? part.dateOrder ?? before ?? DEFAULT_DATE_ORDER;
   const cols = JSON.stringify(columns.map((c) => [c.index, c.header]));
   const { found, turnedColumns } = useMemo(() => {
     const list = JSON.parse(cols) as Array<[number, string]>;
@@ -47,13 +51,15 @@ export function useTabDates(
     answers: { order, turnBack: columns.filter((c) => turnedColumns.has(c.index)).map((c) => c.header) },
     found,
     turnBack: turned && turned.length > 0,
+    leads: part.dateOrder === order,
     setOrder: (next) => {
       setChosen(next);
       part.onDateOrder(next);
     },
     setTurnBack: (yes) => setTurned(yes ? columns.filter((c) => found.turned?.columns.has(c.index)).map((c) => c.header) : []),
     start: (saved) => {
-      setChosen(saved?.order ?? null);
+      setChosen(null);
+      setBefore(saved?.order ?? null);
       setTurned(saved?.turnBack.length ? saved.turnBack : undefined);
     },
     settle: () => setChosen(order),

@@ -35,6 +35,8 @@ export interface SavedRow {
   batchId: string;
   /** It became a payment with a receipt. */
   receipt: boolean;
+  /** A waiting row the studio filled in: the money it became is a row of its own. */
+  filledIn?: boolean;
 }
 
 export interface SavedBatch {
@@ -102,7 +104,12 @@ export async function readSavedImports(tenantId: string): Promise<SavedImports> 
       ...expenses.flatMap((r) =>
         r.import_fingerprint && r.import_batch_id ? [{ fingerprint: r.import_fingerprint, batchId: r.import_batch_id, receipt: false }] : [],
       ),
-      ...waiting.filter((r) => r.outcome !== 'left_out').map((r) => ({ fingerprint: r.fingerprint, batchId: r.batch_id, receipt: false })),
+      ...waiting.filter((r) => r.outcome !== 'left_out').map((r) => ({
+        fingerprint: r.fingerprint,
+        batchId: r.batch_id,
+        receipt: false,
+        filledIn: r.outcome !== null,
+      })),
     ],
   };
 }
@@ -112,13 +119,17 @@ export interface Reading extends TabDates {
   monthNames: boolean;
 }
 
+/** This many rows with the same written date, amount and payer are the same rows. */
+const NOT_CHANCE = 10;
+
 /**
  * Pure: which rows are in already with another date. Each earlier import says how it read its
  * dates; the tab is read that way once more (`readAs`), and a row found there is this row. An import
  * read the same way as now is never looked at: a new payment that happens to mirror an old one
- * (3 April and 4 March) is a payment of its own. At least half the rows have to be there, of the
- * tab or of the import, so an unrelated sheet isn't taken for this one; one row alone says that
- * little that only the same file, with nothing else in it, counts.
+ * (3 April and 4 March) is a payment of its own. So an unrelated sheet isn't taken for this one,
+ * half the rows have to be there, of the tab or of the import, or enough that it can't be chance.
+ * One row alone says that little that it only counts as all there was in the same file, or as the
+ * one payment an undo left of a bigger import.
  */
 export function findOtherWay(
   now: BuildResult,
@@ -127,10 +138,12 @@ export function findOtherWay(
   { fileName, dates }: { fileName: string; dates: TabDates },
 ): OtherWay {
   const byBatch = new Map<string, Set<string>>();
+  const filledIn = new Map<string, number>();
   const undone = new Set(saved.batches.filter((b) => b.undone_at).map((b) => b.id));
   for (const r of saved.rows) {
     // After an undo only payments with a receipt are still money.
     if (undone.has(r.batchId) && !r.receipt) continue;
+    if (r.filledIn) filledIn.set(r.batchId, (filledIn.get(r.batchId) ?? 0) + 1);
     byBatch.set(r.batchId, (byBatch.get(r.batchId) ?? new Set()).add(r.fingerprint));
   }
 
@@ -150,8 +163,11 @@ export function findOtherWay(
 
     const inIt = before.flatMap((f, i) => (here.has(f) ? [i] : []));
     const changed = inIt.filter((i) => before[i] !== now.fingerprints[i]);
+    const rows = here.size - (filledIn.get(batch.id) ?? 0);
     const sameTab =
-      inIt.length > 1 ? inIt.length * 2 >= Math.min(here.size, before.length) : here.size === 1 && batch.file_name === fileName;
+      inIt.length > 1
+        ? inIt.length >= NOT_CHANCE || inIt.length * 2 >= Math.min(rows, before.length)
+        : here.size === 1 && (batch.file_name === fileName || (undone.has(batch.id) && before.length > 1));
     if (changed.length === 0 || !sameTab) continue;
     for (const i of changed) (undone.has(batch.id) ? receipts : leaveOut).add(now.fingerprints[i]);
     if (!undone.has(batch.id)) {
@@ -159,8 +175,8 @@ export function findOtherWay(
         id: batch.id,
         fileName: batch.file_name,
         sheetName: batch.sheet_name,
-        rows: here.size,
-        notInTab: here.size - inIt.length,
+        rows,
+        notInTab: Math.max(0, rows - inIt.length),
         swapped: !sameReading(then, dates),
       });
     }

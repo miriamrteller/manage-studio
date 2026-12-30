@@ -514,7 +514,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
               <Button
                 type="button"
                 variant="primary"
-                disabled={totalRows === 0 || otherWay.undo.isPending}
+                disabled={totalRows === 0 || otherWay.wait}
                 isLoading={importMutation.isPending}
                 onClick={() => importMutation.mutate()}
               >

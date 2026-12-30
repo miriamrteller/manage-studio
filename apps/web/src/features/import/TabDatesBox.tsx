@@ -94,7 +94,7 @@ export function TabDatesBox({
               components={{ d: <bdi dir="ltr" />, b: <strong /> }}
             />
           </p>
-          {manyTabs && order === 'month' && <p className="text-sm text-gray-600">{t('import_page.dates.other_tabs')}</p>}
+          {manyTabs && dates.leads && <p className="text-sm text-gray-600">{t('import_page.dates.other_tabs')}</p>}
         </div>
 
         {misfits && misfitsMeant !== order && (

@@ -1,3 +1,4 @@
+import { onlyDates } from '@/features/import/sheetDates';
 import { supabase } from '@/lib/supabase';
 import type { Json } from '@shared/database.types';
 import type { ImportClient } from './clientImportRows';
@@ -162,12 +163,13 @@ export const ClientImportService = {
     args: { fileName: string; sheetName: string | null; mapping: Record<string, string> },
   ): Promise<number> {
     if (!batchIds.length) return 0;
-    const { data, error } = await supabase.rpc('name_client_import_batch', {
-      p_batch_ids: batchIds,
-      p_file_name: args.fileName,
-      p_sheet_name: args.sheetName ?? '',
-      p_mapping: args.mapping as Json,
-    });
+    const name = (fileName: string, sheetName: string, mapping: Record<string, string>) =>
+      supabase.rpc('name_client_import_batch', { p_batch_ids: batchIds, p_file_name: fileName, p_sheet_name: sheetName, p_mapping: mapping as Json });
+    const { data, error } = await name(args.fileName, args.sheetName ?? '', args.mapping);
+    // How the dates were read has to arrive even where the names can't, or a project could be
+    // added a second time on the mirrored day.
+    const dates = error && onlyDates(args.mapping);
+    if (dates) await name('', '', dates);
     if (error) throw error;
     return (data as number | null) ?? 0;
   },

@@ -30,7 +30,7 @@ export function useOtherWay(tenantId: string | undefined, tab: ReadTab | null, {
     [tenantId, tab, dateColumn],
   );
   const options = { queryKey: queryKeys.importSavedRows(tenantId), queryFn: () => readSavedImports(tenantId ?? '') };
-  const { data: saved } = useQuery({ ...options, enabled: enabled && needed });
+  const { data: saved, isLoading } = useQuery({ ...options, enabled: enabled && needed });
 
   const dates = JSON.stringify(answers);
   const find = useMemo(() => {
@@ -42,7 +42,8 @@ export function useOtherWay(tenantId: string | undefined, tab: ReadTab | null, {
         {
           ...tab.settings,
           dateOrder: then.order,
-          turnedColumns: new Set(dateColumn && then.turnBack.includes(dateColumn.header) ? [dateColumn.index] : []),
+          // Money has one date column, so a column turned back is that one, whatever its heading was.
+          turnedColumns: new Set(dateColumn && then.turnBack.length > 0 ? [dateColumn.index] : []),
           monthNames: then.monthNames,
         },
         tab.today,
@@ -67,6 +68,8 @@ export function useOtherWay(tenantId: string | undefined, tab: ReadTab | null, {
     built,
     found,
     undo,
+    /** Import waits: for the first look at what is in already, and for an undo. */
+    wait: isLoading || undo.isPending,
     /**
      * Looked up again as the import starts. If it can't be read the import stops with nothing
      * saved: going on could count the same money twice.
