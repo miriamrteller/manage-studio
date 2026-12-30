@@ -1,7 +1,7 @@
 -- Emails to studios: "Card payments" goes the day after a studio's first payment for its plan
 -- (packages/shared/src/studioTips.ts), so the facts gain the day that payment went through,
 -- and know a studio whose cards go through Takbull. The rest of the function is as it was
--- (20261229231000).
+-- (20261230010000).
 SET lock_timeout = '10s';
 
 -- A row is written when the studio opens the payment page or a charge starts, so created_at can be

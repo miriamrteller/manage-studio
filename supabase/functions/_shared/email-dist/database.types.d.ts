@@ -5605,6 +5605,7 @@ export type Database = {
                     id: string;
                     joining_price_agorot: number | null;
                     live_price: boolean;
+                    paid_at: string | null;
                     period_month: string;
                     period_start: string | null;
                     private_offer: boolean;
@@ -5630,6 +5631,7 @@ export type Database = {
                     id?: string;
                     joining_price_agorot?: number | null;
                     live_price?: boolean;
+                    paid_at?: string | null;
                     period_month: string;
                     period_start?: string | null;
                     private_offer?: boolean;
@@ -5655,6 +5657,7 @@ export type Database = {
                     id?: string;
                     joining_price_agorot?: number | null;
                     live_price?: boolean;
+                    paid_at?: string | null;
                     period_month?: string;
                     period_start?: string | null;
                     private_offer?: boolean;
