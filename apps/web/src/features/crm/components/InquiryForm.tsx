@@ -20,15 +20,14 @@ import { resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { readInquiryTags } from '../lib/inquiryTags';
 import {
   EMPTY_LEAD_FORM,
-  asksForTrial,
   builtinSetting,
   formText,
-  leadContactProblem,
+  leadEmailProblem,
   missingBuiltins,
   orderedFields,
   validateLeadAnswers,
   type FormTextKey,
-  type LeadContactProblem,
+  type LeadEmailProblem,
   type NamedFormPublic,
 } from '@shared/index';
 import { useLeadFormQuestions } from '../hooks/useLeadFormQuestions';
@@ -93,7 +92,7 @@ export function InquiryForm({
   // The class example only for studios that teach classes; a general one for everyone else.
   // The Classes tick decides, never the skin (audit N1).
   const teachesClasses = tenant?.profile?.teachesClasses ?? true;
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error' | 'captcha' | 'answers' | 'spam' | 'own_email' | LeadContactProblem>('idle');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error' | 'captcha' | 'answers' | 'spam' | 'own_email' | LeadEmailProblem>('idle');
 
   // Embedded on a studio's own website: once sent, show the thank-you at the
   // top and tell the host page, so it can scroll the form back into view
@@ -134,10 +133,7 @@ export function InquiryForm({
     });
   }, [questions, searchParams, tenant, questionsLoading]);
   const [invalid, setInvalid] = useState<string[]>([]);
-  // A free trial is confirmed by email, and a form with no phone box asks only for one.
-  const emailNeeded = builtinSetting(config, 'email').required || asksForTrial(questions, answers);
-  const emailWrong = status === 'email_required' || status === 'email_invalid' || status === 'contact_required';
-  const phoneWrong = status === 'phone_invalid' || status === 'contact_required';
+  const emailWrong = status === 'email_required' || status === 'email_invalid';
   // "Yes" to a trial question: sign the studio's form next, which books the free trial.
   const [trial, setTrial] = useState<{ token: string | null; booked: boolean } | null>(null);
 
@@ -176,10 +172,10 @@ export function InquiryForm({
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim() || status === 'sending') return;
-    // A phone number or an email, so the studio can always reply (the server checks the same way).
-    const contactProblem = leadContactProblem({ email, phone: phoneSetting.enabled ? phone : '' }, emailNeeded);
-    if (contactProblem) {
-      setStatus(contactProblem);
+    // An email, so the studio can always reply (the server checks the same way).
+    const emailProblem = leadEmailProblem(email);
+    if (emailProblem) {
+      setStatus(emailProblem);
       return;
     }
     const checked = validateLeadAnswers(questions, answers);
@@ -199,7 +195,7 @@ export function InquiryForm({
         body: {
           tenantSubdomain: resolveTenantSubdomain(),
           name: name.trim(),
-          email: email.trim() || null,
+          email: email.trim(),
           phone: phoneSetting.enabled ? phone.trim() || null : null,
           message: messageSetting.enabled ? message.trim() || null : null,
           src,
@@ -226,7 +222,7 @@ export function InquiryForm({
           return;
         }
         setStatus(
-          refusedAsSpam(body) ? 'spam' : refusedAsOwnEmail(body) ? 'own_email' : (contactRefusal(body) ?? 'error'),
+          refusedAsSpam(body) ? 'spam' : refusedAsOwnEmail(body) ? 'own_email' : (emailRefusal(body) ?? 'error'),
         );
         return;
       }
@@ -280,8 +276,8 @@ export function InquiryForm({
         type="tel"
         autoComplete="tel"
         required={phoneSetting.required}
-        aria-invalid={phoneMissing || phoneWrong || undefined}
-        aria-describedby={phoneMissing ? 'inquire-phone-error' : phoneWrong ? 'inquire-contact-error' : undefined}
+        aria-invalid={phoneMissing || undefined}
+        aria-describedby={phoneMissing ? 'inquire-phone-error' : undefined}
         className="w-full border rounded px-3 py-2"
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
@@ -296,16 +292,15 @@ export function InquiryForm({
   const emailBox = (
     <div key="email">
       <label htmlFor="inquire-email" className="block text-sm font-medium mb-1" dir="auto">
-        {words('email', t('pages.crm.inquire.email'))}
-        {emailNeeded && ' *'}
+        {words('email', t('pages.crm.inquire.email'))} *
       </label>
       <input
         id="inquire-email"
         placeholder={formText(config, 'email_placeholder', lang) ?? undefined}
         type="email"
-        required={emailNeeded}
+        required
         aria-invalid={emailWrong || undefined}
-        aria-describedby={emailWrong ? 'inquire-contact-error' : undefined}
+        aria-describedby={emailWrong ? 'inquire-email-error' : undefined}
         autoComplete="email"
         className="w-full border rounded px-3 py-2"
         value={email}
@@ -360,19 +355,14 @@ export function InquiryForm({
               );
             }
             // How to reach them: phone and email together, where the first of them comes in the
-            // studio's order. A phone number, an email or both.
+            // studio's order. The email is always needed.
             if (key === 'email' || key === 'phone') {
               const pair = fields.filter((f) => f === 'email' || f === 'phone');
               if (pair[0] !== key) return null;
               if (pair.length === 1) return emailBox;
               return (
-                <fieldset key="reach" className="space-y-2" aria-describedby={emailNeeded ? undefined : 'inquire-reach-hint'}>
-                  <legend className="block text-sm font-medium">{t('pages.crm.inquire.reach')} *</legend>
-                  {!emailNeeded && (
-                    <p id="inquire-reach-hint" className="text-xs text-muted-foreground">
-                      {t(phoneSetting.required ? 'pages.crm.inquire.reach_hint_phone' : 'pages.crm.inquire.reach_hint')}
-                    </p>
-                  )}
+                <fieldset key="reach" className="space-y-2">
+                  <legend className="block text-sm font-medium">{t('pages.crm.inquire.reach')}</legend>
                   <div className="grid gap-3 sm:grid-cols-2">{pair.map((f) => (f === 'phone' ? phoneBox : emailBox))}</div>
                 </fieldset>
               );
@@ -440,9 +430,9 @@ export function InquiryForm({
             {t('pages.crm.inquire.error')}
           </div>
         )}
-        {(emailWrong || phoneWrong) && (
-          <div id="inquire-contact-error" className="alert-error" role="alert">
-            {t(CONTACT_ERRORS[status as LeadContactProblem])}
+        {emailWrong && (
+          <div id="inquire-email-error" className="alert-error" role="alert">
+            {t('pages.crm.inquire.email_required_error')}
           </div>
         )}
         {status === 'spam' && (
@@ -522,18 +512,10 @@ export function refusedAsSpam(body: unknown): boolean {
   return !!body && typeof body === 'object' && (body as { error?: unknown }).error === 'looks_like_spam';
 }
 
-/** What each missing or wrong contact detail says. */
-const CONTACT_ERRORS: Record<LeadContactProblem, string> = {
-  contact_required: 'pages.crm.inquire.contact_required_error',
-  email_required: 'pages.crm.inquire.email_required_error',
-  email_invalid: 'pages.crm.inquire.email_required_error',
-  phone_invalid: 'pages.crm.inquire.phone_invalid_error',
-};
-
-/** The server refused the contact details (400): which problem, or null for another reason. */
-export function contactRefusal(body: unknown): LeadContactProblem | null {
+/** The server refused a missing or invalid email (400): which, or null for another reason. */
+export function emailRefusal(body: unknown): LeadEmailProblem | null {
   const code = body && typeof body === 'object' ? (body as { error?: unknown }).error : null;
-  return typeof code === 'string' && code in CONTACT_ERRORS ? (code as LeadContactProblem) : null;
+  return code === 'email_required' || code === 'email_invalid' ? code : null;
 }
 
 /** Sent with the studio's own email (422 own_studio_email): someone at the studio trying the form. */

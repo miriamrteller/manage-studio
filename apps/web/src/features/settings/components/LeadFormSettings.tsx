@@ -90,7 +90,7 @@ function ownWording(value: Bilingual | undefined, fallback: Bilingual): Bilingua
  * reword the title, each field and question (and the answers of ready-made questions), the
  * hint in the message box, the Send button and the thank-you, and put every question in any
  * order with ↑ and ↓. Phone and message can be hidden or made required; name and email always
- * stay (on the form, phone and email stand together: one of them is enough). The marketing consent wording is legal text and stays fixed. Leads keep the wording
+ * stay (on the form, phone and email stand together). The marketing consent wording is legal text and stays fixed. Leads keep the wording
  * they were asked (answers copy their labels), so nothing already received changes.
  * Saved to tenants.lead_form; the public form and crm-lead-capture read it.
  */
@@ -384,9 +384,7 @@ export function LeadFormSettings({
                 <p className="font-medium" id={rowId}>
                   {t(`settings.lead_form.field_${field}`)}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  {t(field === 'email' && !setting.required ? 'settings.lead_form.phone_or_email' : 'settings.lead_form.always_asked')}
-                </p>
+                <p className="text-xs text-muted-foreground">{t('settings.lead_form.always_asked')}</p>
               </div>
             )}
             {moveButtons(key, index)}
