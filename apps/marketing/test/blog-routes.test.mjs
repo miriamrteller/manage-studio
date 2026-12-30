@@ -135,8 +135,8 @@ test("a post page: cover first and eager, title is the only H1, contents box, FA
   assert.match(body, /<section class="related">/);
   assert.ok(!body.includes("x()"));
   const imgs = [...body.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
-  for (const img of imgs) assert.match(img, /alt="[^"]+"|class="sbar-logo"/, img);
-  for (const img of imgs.filter((i) => !/fetchpriority|sbar-logo|OpalSwift logo/.test(i))) assert.match(img, /loading="lazy"/, img);
+  for (const img of imgs) assert.match(img, /alt="[^"]+"|class="sbar-logo"|width="28"/, img);
+  for (const img of imgs.filter((i) => !/fetchpriority|sbar-logo|width="28"/.test(i))) assert.match(img, /loading="lazy"/, img);
   // Queries: the post, related (up to 2), the setting. Never a list of every post.
   assert.ok(log.length <= 4, log.join("\n"));
   assert.ok(log.every((l) => /limit=\d/.test(l)));

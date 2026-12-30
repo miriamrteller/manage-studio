@@ -61,6 +61,10 @@ export async function sendEnrolmentPayLink(
     studentName: input.studentName,
     language,
     linkExpiresAt,
+  }).catch((err) => {
+    // The link itself is made: say that only the email could not go.
+    console.error("[enrolment-link] price not read:", err instanceof Error ? err.message : err);
+    return null;
   });
 
   if (!sender) return { paymentUrl, emailSent: false, emailError: "Sender email is not configured" };

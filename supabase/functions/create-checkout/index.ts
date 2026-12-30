@@ -1,3 +1,4 @@
+import { isDatabaseFailure } from "../_shared/edge-runtime/must-read.ts";
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createCheckoutCharge } from "../_shared/create-checkout-charge.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
@@ -68,6 +69,8 @@ Deno.serve(withMonitoring("create-checkout", async (req) => {
     });
   } catch (error) {
     console.error("[create-checkout]", error);
+    // The database's own words mean nothing to a family.
+    if (isDatabaseFailure(error)) return jsonResponse({ error: "Something went wrong. Please try again." }, 500);
     return jsonResponse(
       { error: error instanceof Error ? error.message : "Internal error" },
       500,

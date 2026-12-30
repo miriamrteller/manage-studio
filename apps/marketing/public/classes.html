@@ -30,6 +30,7 @@
     --shadow:0 18px 50px -18px rgba(11,20,55,.35);
     --radius:20px;
     --accent:#10B981;
+    --accent-text:#0B8059; /* the accent, dark enough for small words on light */
     --accent-light:rgba(16,185,129,.12);
     --accent-mid:rgba(16,185,129,.22);
   }
@@ -49,7 +50,7 @@
   .nav-in{display:flex;align-items:center;justify-content:space-between;height:70px}
   .logo{display:flex;align-items:center;gap:10px;font-family:'Rubik';font-weight:800;font-size:22px;letter-spacing:-0.5px;background:var(--opal);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
   .logo .gem{width:30px;height:30px}
-  .logo .sub{font-size:13px;font-weight:600;color:var(--accent);padding-inline-start:8px;border-inline-start:1px solid rgba(16,185,129,.3);margin-inline-start:4px}
+  .logo .sub{font-size:13px;font-weight:600;color:var(--accent-text);padding-inline-start:8px;border-inline-start:1px solid rgba(16,185,129,.3);margin-inline-start:4px}
   .nav-cta{display:flex;gap:12px;align-items:center}
   .lang-toggle{display:flex;border:1px solid rgba(11,20,55,.15);border-radius:999px;overflow:hidden;font-family:'Rubik';font-size:13px;font-weight:600}
   .lang-toggle button{border:0;background:transparent;padding:7px 14px;cursor:pointer;color:var(--slate)}
@@ -57,7 +58,7 @@
 
   .hero{position:relative;background:radial-gradient(1200px 600px at 80% -10%,rgba(123,97,255,.18),transparent),radial-gradient(900px 500px at 0% 10%,rgba(33,209,194,.16),transparent);padding:74px 0 56px}
   .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(16,185,129,.2);box-shadow:var(--shadow);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--accent);margin-bottom:22px;font-family:'Rubik'}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(16,185,129,.2);box-shadow:var(--shadow);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--accent-text);margin-bottom:22px;font-family:'Rubik'}
   .hero h1{font-size:50px;font-weight:800;letter-spacing:-1px;margin-bottom:18px}
   .hero p.lead{font-size:19px;color:var(--slate);max-width:520px;margin-bottom:28px}
   .hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -69,8 +70,8 @@
   .mock-row .l{display:flex;align-items:center;gap:12px}
   .dot{width:38px;height:38px;border-radius:12px;background:var(--canvas);display:flex;align-items:center;justify-content:center;font-size:18px}
   .pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;font-family:'Rubik'}
-  .pill.ok{background:rgba(33,209,194,.15);color:#0a8f84}
-  .pill.auto{background:rgba(91,108,255,.13);color:var(--indigo)}
+  .pill.ok{background:rgba(33,209,194,.15);color:var(--teal-text)}
+  .pill.auto{background:rgba(91,108,255,.13);color:var(--indigo-text)}
   .pill.wait{background:rgba(255,143,177,.18);color:#c2456b}
   .mock-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:14px;background:var(--ink);border-radius:14px;color:#fff}
   .mock-foot .amt{font-family:'Rubik';font-weight:800;font-size:22px}
@@ -78,7 +79,7 @@
 
   section.block{padding:66px 0}
   .sec-head{text-align:center;max-width:680px;margin:0 auto 44px}
-  .sec-head .kicker{font-family:'Rubik';font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px}
+  .sec-head .kicker{font-family:'Rubik';font-weight:700;color:var(--accent-text);font-size:14px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px}
   .sec-head h2{font-size:36px;font-weight:800;letter-spacing:-.5px;margin-bottom:14px}
   .sec-head p{font-size:18px;color:var(--slate)}
 
@@ -148,15 +149,18 @@
   }
   .back-bar{padding:18px 0 0}
   .back-link{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--slate);text-decoration:none;font-family:"Rubik";transition:.2s}
-  .back-link:hover{color:var(--accent)}
+  .back-link:hover{color:var(--accent-text)}
 </style>
 <link rel="stylesheet" href="/icons.css">
+<link rel="stylesheet" href="/base.css">
 </head>
 <body dir="rtl" lang="he">
+<div class="skip-links" role="navigation" data-he-label="קיצורי דרך" data-en-label="Shortcuts" aria-label="קיצורי דרך"><a href="#main" data-he="דילוג לתוכן הראשי" data-en="Skip to main content">דילוג לתוכן הראשי</a><a href="/accessibility" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a></div>
 
 <nav id="opal-nav"></nav>
 <script>window.OPAL_SKIN={he:"לחוגים",en:"for Classes"};</script>
 <script src="/topbar.js"></script>
+<main id="main" tabindex="-1">
 <div class="wrap">
   <div class="back-bar">
     <a href="/skins" class="back-link" data-he="← לכל התחומים" data-en="← All industries">← לכל התחומים</a>
@@ -328,6 +332,8 @@
   </div>
 </section>
 
+</main>
+
 <footer>
   <div style="text-align:center;padding:0 0 18px"><img src="/opalswift_gemstone_final.png" alt="" width="72" height="72" style="opacity:.88;filter:drop-shadow(0 3px 12px rgba(123,97,255,.28))"></div>
   <div class="wrap foot-in">
@@ -337,8 +343,8 @@
     </div>
     <div data-he="© 2026 OpalSwift · אתם עושים את העבודה. אנחנו דואגים שתקבלו את הכסף." data-en="© 2026 OpalSwift · You do the work. We make sure you get paid.">© 2026 OpalSwift · אתם עושים את העבודה. אנחנו דואגים שתקבלו את הכסף.</div>
   </div>
-  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
-  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
+  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a> · <a href="/about" style="color:inherit" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
+  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
 <script src="/price-switch.js"></script>
 <script src="/joining-price.js"></script>

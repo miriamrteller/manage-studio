@@ -303,6 +303,21 @@ describe('a notice for a saved-card charge that stayed pending', () => {
     expect(finalise).toHaveBeenCalledTimes(1);
   });
 
+  it('what fails after a paid notice is tried again at once, then finished by Takbull\'s next notice, once', async () => {
+    const { db, client } = seedPending();
+    const deps = (finalise: unknown) => ({ apiFor: async () => api(PAYMENT), finalise: finalise as never });
+    const down = vi.fn(async () => { throw new Error('Could not save the plan'); });
+    await expect(processTakbullIpn(client as never, notice, deps(down))).rejects.toThrow('Could not save the plan');
+    expect(down).toHaveBeenCalledTimes(2);
+    expect(db.tables.payments[0].status).toBe('succeeded');
+
+    const finalise = vi.fn(async () => undefined);
+    expect(await processTakbullIpn(client as never, notice, deps(finalise))).toMatchObject({ status: 'succeeded', duplicate: true });
+    expect(finalise).toHaveBeenCalledWith(client, expect.objectContaining({ paidForPeriod: '2026-12', billingScheduleId: SCHEDULE }));
+    await processTakbullIpn(client as never, notice, deps(finalise));
+    expect(finalise).toHaveBeenCalledTimes(1);
+  });
+
   it('a decline counts one failed attempt, once', async () => {
     const { db, client } = seedPending();
     const result = await processTakbullIpn(client as never, notice, { apiFor: async () => api(PAYMENT, 2) });

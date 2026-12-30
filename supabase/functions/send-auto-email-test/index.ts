@@ -8,6 +8,9 @@
  * "every email should have a test button"): with `email_key`, the words as typed in one language
  * (emailTextTestEmail in packages/shared/src/leadShare.ts). Same rules: only to the admin, the
  * same daily limit, nothing made. Receipt emails have their own test in Receipt settings.
+ *
+ * And "Send me a test" in Platform > Emails to studios: with `studio_tip`, one of OpalSwift's how-to
+ * emails, for the platform owner only and only to the owner's own address.
  */
 import { z } from "npm:zod@4.6.7";
 import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
@@ -26,6 +29,8 @@ import {
 } from "../_shared/email-dist/autoEmails.js";
 import { EMAIL_TEXT_KEYS, type EmailTextSet } from "../_shared/email-dist/emailTexts.js";
 import { emailTextTestEmail } from "../_shared/email-dist/leadShare.js";
+import { STUDIO_TIPS } from "../_shared/email-dist/studioTips.js";
+import { sendStudioTip } from "../_shared/studio-tips.ts";
 import { SUPPORTED_LANGUAGES, type Language } from "../_shared/email-dist/i18n/languages.js";
 import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
 import { addStudioDays, studioDate } from "../_shared/email-dist/studioTime.js";
@@ -48,7 +53,12 @@ const emailTextSchema = z.object({
   words: z.object({ message: textWords.optional(), signoff: textWords.optional() }),
 });
 
-const requestSchema = z.union([emailTextSchema, autoEmailSchema]);
+const studioTipSchema = z.object({
+  studio_tip: z.enum(STUDIO_TIPS),
+  lang: z.enum(SUPPORTED_LANGUAGES),
+});
+
+const requestSchema = z.union([studioTipSchema, emailTextSchema, autoEmailSchema]);
 
 function startOfUtcDay(now: Date): string {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
@@ -77,8 +87,10 @@ Deno.serve(withMonitoring("send-auto-email-test", async (req) => {
   } catch {
     return jsonResponse({ error: "Invalid payload" }, 400);
   }
+  const tip = "studio_tip" in body ? body : null;
+  if (tip && !roles.includes("super_admin")) return jsonResponse({ error: "Forbidden" }, 403);
   const textTest = "email_key" in body ? body : null;
-  const own = "email_key" in body ? null : body;
+  const own = "email_key" in body || "studio_tip" in body ? null : body;
   const words = own ? parseAutoEmailWords(own.words) : null;
   if (own && !autoEmailWordsReady(words!)) return jsonResponse({ error: "empty" }, 400);
   const gift = own?.kind === "marketing" ? parseAutoEmailGift(own.gift) : null;
@@ -100,6 +112,25 @@ Deno.serve(withMonitoring("send-auto-email-test", async (req) => {
   const studio = (tenant as { name: string }).name;
   const name = typeof user.user_metadata?.full_name === "string" ? (user.user_metadata.full_name as string) : null;
   const colour = (tenant as { primary_color: string | null }).primary_color;
+  const logTest = (entity_type: string, after_state: Record<string, string>) =>
+    service.from("audit_log").insert({ tenant_id: tenantId, actor_id: profile.id, action: AUDIT_ACTION, entity_type, after_state });
+
+  if (tip) {
+    try {
+      await sendStudioTip(service, {
+        tip: tip.studio_tip,
+        to: user.email,
+        name,
+        lang: tip.lang,
+        studio: { tenant_id: tenantId, ...(tenant as unknown as { subdomain: string | null; custom_domain: string | null }) },
+      });
+    } catch (err) {
+      console.error("send-auto-email-test: studio tip not sent", err instanceof Error ? err.message : err);
+      return jsonResponse({ error: "send_failed" }, 502);
+    }
+    await logTest("studio_tip", { tip: tip.studio_tip });
+    return jsonResponse({ ok: true, to: user.email });
+  }
 
   let built: { subject: string; html: string; text: string };
   if (textTest) {
@@ -154,12 +185,7 @@ Deno.serve(withMonitoring("send-auto-email-test", async (req) => {
     console.error("send-auto-email-test: send failed", err instanceof Error ? err.message : err);
     return jsonResponse({ error: "send_failed" }, 502);
   }
-  await service.from("audit_log").insert({
-    tenant_id: tenantId,
-    actor_id: profile.id,
-    action: AUDIT_ACTION,
-    entity_type: textTest ? "email_text" : "auto_email",
-    after_state: textTest ? { email_key: textTest.email_key } : { kind: own!.kind },
-  });
+  if (textTest) await logTest("email_text", { email_key: textTest.email_key });
+  else await logTest("auto_email", { kind: own!.kind });
   return jsonResponse({ ok: true, to: user.email });
 }));

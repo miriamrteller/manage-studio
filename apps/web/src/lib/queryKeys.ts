@@ -169,6 +169,8 @@ export const queryKeys = {
   platformSetupCall: key('platform-setup-call'),
   platformFounderPrices: key('platform-founder-prices'),
   platformFounderStep: key('platform-founder-step'),
+  platformStudioEmails: key('platform-studio-emails'),
+  studioTips: key('studio-tips'),
   platformTermsAcceptance: key('platform-terms-acceptance'),
   platformTermsNotice: key('platform-terms-notice'),
   projectRequests: key('project-requests'),
