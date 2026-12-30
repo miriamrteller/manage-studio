@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { tenantOrigin } from '@/lib/tenantUrl';
 import type { UserProfile } from '@/types/auth';
+import { SETUP_FIRST, type SetupFirst } from '@shared/setupChecklist';
 
 import { queryKeys } from '@/lib/queryKeys';
 export interface StudioLink {
@@ -15,6 +16,8 @@ export interface StudioLink {
   /** tenants.sub_status ('trialing' = free beta while trial_ends_at is empty). */
   status?: string;
   createdAt?: string;
+  /** Its answer to "What would help you most first?" in the setup guide. */
+  first?: SetupFirst;
 }
 
 /**
@@ -27,7 +30,7 @@ export function useMyStudios(user: Pick<UserProfile, 'id' | 'role' | 'tenant_id'
     queryKey: queryKeys.myStudios(user?.id, isSuperAdmin),
     enabled: Boolean(user),
     queryFn: async (): Promise<StudioLink[]> => {
-      let query = supabase.from('tenants').select('id, name, subdomain, signup_source, sub_status, created_at').order('name');
+      let query = supabase.from('tenants').select('id, name, subdomain, signup_source, sub_status, created_at, setup_first').order('name');
       if (!isSuperAdmin) query = query.eq('id', user?.tenant_id ?? '');
       const { data, error } = await query;
       if (error) throw new Error(`Failed to load studios: ${error.message}`);
@@ -41,6 +44,7 @@ export function useMyStudios(user: Pick<UserProfile, 'id' | 'role' | 'tenant_id'
           signupSource: row.signup_source === 'self_serve' ? 'self_serve' : 'operator',
           status: row.sub_status ?? undefined,
           createdAt: row.created_at ?? undefined,
+          first: SETUP_FIRST.find((f) => f === row.setup_first),
         }));
     },
   });

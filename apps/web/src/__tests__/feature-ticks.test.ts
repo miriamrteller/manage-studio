@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FEATURES, type FeatureKey, type StudioProfile } from '@shared/index';
 import { navigationConfig } from '@/components/Navigation/navigationConfig';
 import { isPageSwitchedOff } from '@/layouts/HiddenPageGuard';
-import { rowsForModes } from '@/features/setup-guide/lib/setupChecklist';
+import { rowsForModes } from '@shared/setupChecklist';
 
 const item = (path: string) => {
   const found = navigationConfig.find((entry) => entry.path === path);

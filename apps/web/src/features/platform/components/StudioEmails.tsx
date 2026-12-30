@@ -4,10 +4,10 @@ import { Button } from '@/components/ui/button';
 import { PhoneList } from '@/components/shared/table';
 import { fetchStudioEmails, type StudioEmailsData } from '@/features/platform/services/studioEmailService';
 import { queryKeys } from '@/lib/queryKeys';
-import { formatDate, formatTime } from '@shared/format';
+import { formatDate } from '@shared/format';
 import { languageInfo, languageOf } from '@shared/i18n/languages';
 import { studioDate } from '@shared/studioTime';
-import { OPEN_STUDIOS_DAY, STUDIO_TIPS, studioEmailState, type StudioTip } from '@shared/studioTips';
+import { OPEN_STUDIOS_DAYS, STUDIO_TIPS, studioEmailState, type StudioTip } from '@shared/studioTips';
 import { StudioEmailRow } from './StudioEmailRow';
 
 const atNoon = (day: string) => `${day}T12:00:00Z`;
@@ -20,7 +20,16 @@ const atNoon = (day: string) => `${day}T12:00:00Z`;
 export function StudioEmails() {
   const { t, i18n } = useTranslation();
   const emails = useQuery({ queryKey: queryKeys.platformStudioEmails(), queryFn: fetchStudioEmails });
-  const day = formatDate(atNoon(OPEN_STUDIOS_DAY), i18n.language, { weekday: 'long', year: undefined });
+  const lastOpenDay = Object.values(OPEN_STUDIOS_DAYS).sort().reverse()[0];
+  const openList = [...STUDIO_TIPS]
+    .sort((a, b) => OPEN_STUDIOS_DAYS[a].localeCompare(OPEN_STUDIOS_DAYS[b]))
+    .map((tip) =>
+      t('platform_emails.open_item', {
+        email: t(`platform_emails.tip.${tip}`),
+        day: formatDate(atNoon(OPEN_STUDIOS_DAYS[tip]), i18n.language, { weekday: 'long', year: undefined }),
+      }),
+    )
+    .join(', ');
   const head = 'px-2 py-2 text-start font-semibold';
   return (
     <div className="space-y-8">
@@ -54,38 +63,32 @@ export function StudioEmails() {
               </tbody>
             </table>
           </PhoneList>
-          {studioDate() <= OPEN_STUDIOS_DAY && <section className="space-y-1 rounded-lg border border-border p-4" aria-labelledby="open-studios-title">
+          <p className="text-sm text-muted-foreground">{t('platform_emails.answer_note')}</p>
+          {studioDate() <= lastOpenDay && <section className="space-y-1 rounded-lg border border-border p-4" aria-labelledby="open-studios-title">
             <h2 id="open-studios-title" className="font-semibold">{t('platform_emails.open_title')}</h2>
-            <p className="text-sm text-muted-foreground">
-              {t('platform_emails.open_body', {
-                day,
-                time: formatTime(`${String(emails.data.settings.lead_forms.hour).padStart(2, '0')}:00`, i18n.language),
-              })}
-            </p>
+            <p className="text-sm text-muted-foreground">{t('platform_emails.open_body', { list: openList })}</p>
           </section>}
-          {STUDIO_TIPS.map((tip) => <WhoGetsIt key={tip} tip={tip} data={emails.data} />)}
+          <WhoGetsWhat data={emails.data} />
         </>
       )}
     </div>
   );
 }
 
-/** Each studio, the address and language the email goes in, and where it stands. */
-function WhoGetsIt({ tip, data }: { tip: StudioTip; data: StudioEmailsData }) {
+/** Each studio, the address and language its emails go in, and where it stands with each. */
+function WhoGetsWhat({ data }: { data: StudioEmailsData }) {
   const { t, i18n } = useTranslation();
   const now = new Date();
   const head = 'px-2 py-2 text-start font-semibold';
-  const stand = (studio: StudioEmailsData['studios'][number]) => {
+  const stand = (tip: StudioTip, studio: StudioEmailsData['studios'][number]) => {
     const s = studioEmailState(tip, data.settings[tip], studio, now);
     return t(`platform_emails.state.${s.state}`, {
       day: 'day' in s ? formatDate(atNoon(s.day), i18n.language, { weekday: 'short', year: undefined }) : '',
     });
   };
   return (
-    <section className="space-y-2" aria-labelledby={`who-${tip}`}>
-      <h2 id={`who-${tip}`} className="text-lg font-semibold">
-        {t('platform_emails.who_title', { email: t(`platform_emails.tip.${tip}`) })}
-      </h2>
+    <section className="space-y-2" aria-labelledby="who-gets-what">
+      <h2 id="who-gets-what" className="text-lg font-semibold">{t('platform_emails.who_title')}</h2>
       {data.studios.length === 0 ? (
         <p className="text-sm">{t('platform_emails.no_studios')}</p>
       ) : (
@@ -96,18 +99,18 @@ function WhoGetsIt({ tip, data }: { tip: StudioTip; data: StudioEmailsData }) {
                 <th scope="col" className={head}>{t('platform_emails.col_studio')}</th>
                 <th scope="col" className={head}>{t('platform_emails.col_to')}</th>
                 <th scope="col" className={head}>{t('platform_emails.col_language')}</th>
-                <th scope="col" className={head}>{t('platform_emails.col_state')}</th>
+                {STUDIO_TIPS.map((tip) => <th key={tip} scope="col" className={head}>{t(`platform_emails.tip.${tip}`)}</th>)}
               </tr>
             </thead>
             <tbody>
               {data.studios.map((studio) => {
                 const language = languageInfo(languageOf(studio.language, 'he'));
                 return (
-                  <tr key={studio.tenant_id} className="border-b">
+                  <tr key={studio.tenant_id} className="border-b align-top">
                     <th scope="row" className="px-2 py-2 text-start font-normal"><bdi>{studio.name}</bdi></th>
                     <td className="px-2 py-2"><bdi>{studio.admin_email}</bdi></td>
                     <td className="px-2 py-2"><span lang={language.code}>{language.nativeName}</span></td>
-                    <td className="px-2 py-2">{stand(studio)}</td>
+                    {STUDIO_TIPS.map((tip) => <td key={tip} className="px-2 py-2">{stand(tip, studio)}</td>)}
                   </tr>
                 );
               })}

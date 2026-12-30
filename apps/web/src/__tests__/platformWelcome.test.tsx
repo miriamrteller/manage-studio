@@ -70,11 +70,13 @@ describe('signed-in welcome page', () => {
 
   it('with studios: the Studios table, and a compact primary "Set up a new studio" in the card header', () => {
     mocks.studios.value = [
-      { id: 's1', name: 'Creative Ballet', url: 'https://creativeballet.opalswift.com', signupSource: 'operator', status: 'trialing', createdAt: '2026-10-01T00:00:00Z' },
+      { id: 's1', name: 'Creative Ballet', url: 'https://creativeballet.opalswift.com', signupSource: 'operator', status: 'trialing', createdAt: '2026-10-01T00:00:00Z', first: 'leads' },
     ];
     renderPage();
     const card = screen.getByRole('region', { name: /studios/i });
     expect(within(card).getByRole('table')).toBeInTheDocument();
+    // What the studio asked its setup guide to help with first.
+    expect(within(card).getByRole('cell', { name: 'Get more leads' })).toBeInTheDocument();
     expect(within(card).getAllByRole('button', { name: 'Set up a new studio' })).toHaveLength(1);
   });
 

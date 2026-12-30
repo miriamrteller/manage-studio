@@ -80,6 +80,41 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   RAISE NOTICE 'ok  a studio changes only its own switch, and can''t open the owner''s page';
 
+  -- The setup guide's choices are the studio's own.
+  PERFORM set_setup_first(t1, 'leads');
+  -- One step at a time: another device's skip stays, a second tap adds nothing, and a skip can be taken back.
+  PERFORM set_setup_step_skipped(t1, 'leads', true);
+  PERFORM set_setup_step_skipped(t1, 'branding', true);
+  PERFORM set_setup_step_skipped(t1, 'branding', true);
+  PERFORM set_setup_step_skipped(t1, 'leads', false);
+  BEGIN
+    PERFORM set_setup_step_skipped(t1, 'not a step!', true);
+    RAISE EXCEPTION 'FAIL bad step';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  SELECT * INTO f FROM studio_email_facts() WHERE tenant_id = t1;
+  IF f.setup->>'first' <> 'leads' OR f.setup->'skipped' <> '["branding"]'::jsonb THEN RAISE EXCEPTION 'FAIL setup choices: %', f.setup; END IF;
+  IF (f.setup->>'clients')::int <> 1 OR (f.setup->>'leads')::int <> 2 OR (f.setup->>'has_logo')::boolean OR (f.setup->>'levels')::int <> 0 THEN
+    RAISE EXCEPTION 'FAIL setup facts: %', f.setup;
+  END IF;
+  BEGIN
+    PERFORM set_setup_first(t1, 'something');
+    RAISE EXCEPTION 'FAIL an unknown answer was saved';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN
+    PERFORM set_setup_first('a0000000-0000-4000-8000-0000000007a5', 'leads');
+    RAISE EXCEPTION 'FAIL another studio''s answer';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN
+    PERFORM set_setup_step_skipped('a0000000-0000-4000-8000-0000000007a5', 'branding', true);
+    RAISE EXCEPTION 'FAIL another studio''s skipped steps';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  -- The studio shop's hidden class and order are not steps the studio finished.
+  j := f.setup;
+  PERFORM private.shop_engagement_id(t1, (SELECT id FROM people WHERE tenant_id = t1 LIMIT 1));
+  SELECT * INTO f FROM studio_email_facts() WHERE tenant_id = t1;
+  IF f.setup <> j THEN RAISE EXCEPTION 'FAIL the shop counts as a setup step: % then %', j, f.setup; END IF;
+  RAISE NOTICE 'ok  the setup guide''s choices are saved on the studio, by its own admin';
+
   -- The owner's page.
   PERFORM set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-0000000007b9', true);
   PERFORM save_platform_studio_email('lead_forms', false, 5, 10);

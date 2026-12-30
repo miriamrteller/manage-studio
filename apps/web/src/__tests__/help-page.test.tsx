@@ -30,7 +30,7 @@ vi.mock('@/components/ReportProblem', () => ({
 
 import HelpPage from '@/pages/HelpPage';
 
-type Topic = { title: string; summary: string; steps: string[] };
+type Topic = { title: string; summary: string; steps: string[]; notes?: string[] };
 const enTopics = (en as unknown as { help: { topics: Record<string, Topic> } }).help.topics;
 const heTopics = (he as unknown as { help: { topics: Record<string, Topic> } }).help.topics;
 
@@ -43,6 +43,7 @@ describe('help guides', () => {
         expect(topics[id]?.steps.length, id).toBeGreaterThan(0);
       }
       expect(heTopics[id].steps.length, id).toBe(enTopics[id].steps.length);
+      expect(heTopics[id].notes?.length, id).toBe(enTopics[id].notes?.length);
     }
     expect(Object.keys(enTopics).sort()).toEqual(Object.keys(heTopics).sort());
   });
@@ -53,9 +54,10 @@ describe('help guides', () => {
     expect(photographer.length).toBeGreaterThan(0);
     expect(dance.map((x) => x.id)).toContain('new_class');
     const shared = photographer.filter((x) => dance.includes(x));
-    expect(shared.map((x) => x.id)).toEqual(['business_details', 'own_words', 'card_payments', 'ai_assistant_link']);
+    expect(shared.map((x) => x.id)).toEqual(['import', 'card_account', 'card_payments', 'business_details', 'own_words', 'ai_assistant_link']);
     expect(photographer.length + dance.length - shared.length).toBe(HELP_TOPICS.length);
-    expect(helpTopicsFor('generic')).toEqual([]);
+    // Bringing in Excel sheets and taking card payments are for every kind of business.
+    for (const vertical of ['generic', 'beautician']) expect(helpTopicsFor(vertical).map((x) => x.id)).toEqual(['import', 'card_account', 'card_payments']);
     expect(helpTopicsFor(null)).toEqual([]);
   });
 
@@ -83,8 +85,22 @@ describe('HelpPage', () => {
     expect(openReportProblem).toHaveBeenCalledWith('help');
   });
 
-  it('says so when there are no guides for this kind of business yet', () => {
+  it('a link to one guide goes to that guide', () => {
     vertical = 'generic';
+    const scrolled: string[] = [];
+    const before = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this.id); };
+    try {
+      render(<MemoryRouter initialEntries={['/admin/help#help-card_payments']}><HelpPage /></MemoryRouter>);
+      expect(scrolled).toEqual(['help-card_payments']);
+      expect(document.activeElement?.id).toBe('help-card_payments-title');
+    } finally {
+      Element.prototype.scrollIntoView = before;
+    }
+  });
+
+  it('says so when there are no guides for this kind of business yet', () => {
+    vertical = '';
     render(
       <MemoryRouter>
         <HelpPage />

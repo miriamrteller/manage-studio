@@ -188,6 +188,7 @@ export const queryKeys = {
   requirementTemplates: key('requirement_templates'),
   savedSheets: key('saved-sheets'),
   schedulingBlocks: key('schedulingBlocks'),
+  setupChoices: key('setup-choices'),
   setupGuideFacts: key('setup-guide-facts'),
   shootRequestBusy: key('shootRequestBusy'),
   signedFormsReview: key('signed-forms-review'),

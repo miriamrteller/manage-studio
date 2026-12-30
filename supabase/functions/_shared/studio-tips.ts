@@ -13,13 +13,14 @@ import { EmailBouncedError, EmailResultUnknownError, sendHtmlEmail } from "./ema
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 import { OPALSWIFT_CONTACT_EMAIL } from "./email-dist/poweredBy.js";
 import {
+  setupStepsLeft,
   STUDIO_TIPS,
   type StudioEmailFacts,
   studioEmailSettings,
   studioEmailState,
   type StudioTip,
-  studioTipEmail,
 } from "./email-dist/studioTips.js";
+import { studioTipEmail } from "./email-dist/studioTipEmail.js";
 import { tenantBaseUrl } from "./tenant-url.ts";
 import { signUnsubscribeToken } from "./unsubscribe-token.ts";
 
@@ -37,7 +38,14 @@ const signedStopToken = (service: SupabaseClient, tenantId: string) =>
 /** Emails one tip to one address, with the links of the studio it is about. */
 export async function sendStudioTip(
   service: SupabaseClient,
-  input: { tip: StudioTip; to: string; name: string | null; lang: Language; studio: Pick<StudioEmailFacts, "tenant_id" | "subdomain" | "custom_domain"> },
+  input: {
+    tip: StudioTip;
+    to: string;
+    name: string | null;
+    lang: Language;
+    studio: Pick<StudioEmailFacts, "tenant_id" | "subdomain" | "custom_domain">;
+    stepsLeft: ReadonlyArray<ReturnType<typeof setupStepsLeft>[number]>;
+  },
   deps: StudioTipsDeps = {},
 ): Promise<void> {
   const baseUrl = tenantBaseUrl(input.studio).replace(/\/+$/, "");
@@ -48,6 +56,7 @@ export async function sendStudioTip(
     recipientName: input.name,
     baseUrl,
     stopUrl: `${baseUrl}/unsubscribe/${encodeURIComponent(token)}`,
+    stepsLeft: input.stepsLeft,
   });
   await (deps.send ?? sendHtmlEmail)({ to: input.to, from: STUDIO_TIPS_FROM, replyTo: OPALSWIFT_CONTACT_EMAIL, ...email });
 }
@@ -72,18 +81,18 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
 
   let sent = 0;
   let failed = 0;
-  for (const tip of STUDIO_TIPS) {
-    for (const studio of studios) {
+  for (const studio of studios) {
+    for (const tip of STUDIO_TIPS) {
       if (studioEmailState(tip, settings[tip], studio, now).state !== "due" || !studio.admin_email) continue;
       const row = { tenant_id: studio.tenant_id, tip };
       const { error: claimError } = await service.from("platform_studio_email_sends").insert(row);
       if (claimError) {
-        // 23505: another run has just sent it.
+        // 23505: another run is sending it, and that is this studio's email for today.
         if (claimError.code !== "23505") {
           console.error("studio emails: could not write down", studio.tenant_id, claimError.message);
           failed += 1;
         }
-        continue;
+        break;
       }
       try {
         await sendStudioTip(service, {
@@ -92,6 +101,7 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
           name: studio.admin_name,
           lang: languageOf(studio.language, "he"),
           studio,
+          stepsLeft: setupStepsLeft(studio.setup),
         }, deps);
         sent += 1;
         await noteOutcome(service, row, "sent");
@@ -101,11 +111,13 @@ export async function runStudioTips(service: SupabaseClient, deps: StudioTipsDep
         console.error("studio emails: not sent", studio.tenant_id, why);
         if (err instanceof EmailResultUnknownError || err instanceof EmailBouncedError) {
           await noteOutcome(service, row, err instanceof EmailBouncedError ? "bounced" : "unknown");
-          continue;
+        } else {
+          const { error: undoError } = await service.from("platform_studio_email_sends").delete().match(row);
+          if (undoError) console.error("studio emails: could not take back", studio.tenant_id, undoError.message);
         }
-        const { error: undoError } = await service.from("platform_studio_email_sends").delete().match(row);
-        if (undoError) console.error("studio emails: could not take back", studio.tenant_id, undoError.message);
       }
+      // One email a day. One that was refused is tried again next hour, before any other.
+      break;
     }
   }
   return { sent, failed };

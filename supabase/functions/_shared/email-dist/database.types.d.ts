@@ -8123,6 +8123,8 @@ export type Database = {
                     require_admin_mfa: boolean;
                     review_url: string | null;
                     separate_logins: boolean;
+                    setup_first: string | null;
+                    setup_skipped: string[] | null;
                     signup_source: string;
                     signup_trial_ends_at: string | null;
                     skin: string;
@@ -8244,6 +8246,8 @@ export type Database = {
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
                     separate_logins?: boolean;
+                    setup_first?: string | null;
+                    setup_skipped?: string[] | null;
                     signup_source?: string;
                     signup_trial_ends_at?: string | null;
                     skin?: string;
@@ -8365,6 +8369,8 @@ export type Database = {
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
                     separate_logins?: boolean;
+                    setup_first?: string | null;
+                    setup_skipped?: string[] | null;
                     signup_source?: string;
                     signup_trial_ends_at?: string | null;
                     skin?: string;
@@ -12044,6 +12050,21 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            set_setup_first: {
+                Args: {
+                    p_first: string;
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
+            };
+            set_setup_step_skipped: {
+                Args: {
+                    p_skipped: boolean;
+                    p_step: string;
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
+            };
             set_shop_order_status: {
                 Args: {
                     p_order_id: string;
@@ -12162,6 +12183,7 @@ export type Database = {
                     name: string;
                     not_delivered: Json;
                     sent: Json;
+                    setup: Json;
                     shared_lead: boolean;
                     subdomain: string;
                     tenant_id: string;
