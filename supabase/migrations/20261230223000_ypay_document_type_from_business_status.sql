@@ -19,6 +19,9 @@ COMMENT ON COLUMN tenants.ypay_document_type_settled IS
 COMMENT ON COLUMN tenants.ypay_document_type IS
   'YPay document type issued for this studio: 108 receipt, 109 tax invoice-receipt. Starts from business status when the studio moves to YPay; once settled (ypay_document_type_settled) only the owner changes it (Settings -> Payment).';
 
+-- Readable like every other tenants column (supabase/tests/security); it says nothing private.
+GRANT SELECT (ypay_document_type_settled) ON TABLE tenants TO authenticated;
+
 -- No studio's document type is changed: every studio on YPay today, and every studio that already
 -- has a receipt, is marked settled, so it stays exactly as it is.
 -- safe: fills only the new internal column above, never something a studio saved.
