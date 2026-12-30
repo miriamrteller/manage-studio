@@ -251,10 +251,6 @@ export const RELEASES = [
     // Receipts in Hebrew or English: one choice for the studio, and one for a client (owner, 29 Dec 2026).
     // Nothing changes until a studio picks another language.
     { id: 'receipt_language', liveOn: '2026-12-29', gated: false },
-    // The enquiry form takes a phone number or an email, not always an email (owner yes, 29 Dec 2026).
-    // For every studio at once: the form and the server that takes it follow one rule, and the lead
-    // forms email (next line) tells studios to send the form to people who only want to give a number.
-    { id: 'lead_form_phone_or_email', liveOn: '2026-12-30', gated: false },
     // Short how-to emails from OpalSwift to its studios (owner yes, 29 Dec 2026): Settings > Features
     // switches them off. Not held to the 1st: a new studio gets its first one 3 days after joining.
     { id: 'studio_tips', liveOn: '2026-12-30', gated: false },
