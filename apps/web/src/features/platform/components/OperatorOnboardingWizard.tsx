@@ -38,7 +38,9 @@ import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
 import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { CardPaymentsWayChoice } from '@/features/card-payments/CardPaymentsWayChoice';
+import { BusinessNumberField } from '@/features/card-payments/BusinessNumberField';
 import { InvoicingQuestion } from '@/features/card-payments/InvoicingQuestion';
+import { cardsWantedAtSignup, isBusinessNumber } from '@shared/cardOnboarding';
 import {
   createSelfServeStudio,
   turnstileSiteKey,
@@ -94,6 +96,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   }));
   const [form, setForm] = useState<StudioSetupForm>(blank);
   const [subdomainTouched, setSubdomainTouched] = useState(false);
+  /** A business number was typed before a reload. */
+  const [numberAgain, setNumberAgain] = useState(false);
   // Optional logo (self-serve): uploaded right after the studio is created.
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
@@ -250,13 +254,14 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   }
 
   // Kept until the studio is created: the answers and the step. Never the logo file, the terms
-  // tick or the security check: those are given again.
+  // tick, the security check or the business number (often a personal ID number): those are given again.
   const atStart = !started && stepIndex === 0;
   const notStarted = {
     ...blank,
     step: 0,
     subdomainTouched: false,
     fieldPrefilled: false,
+    numberTyped: false,
   };
   const kept = useKeptTyping({
     key: selfServe ? 'create-studio' : 'operator-new-studio',
@@ -264,19 +269,23 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       ? notStarted
       : {
           ...form,
+          businessNumber: '',
+          numberTyped: numberAgain || form.businessNumber.trim() !== '',
           step: stepIndex,
           subdomainTouched,
           fieldPrefilled: fieldPrefilled.current,
         },
     restore: (v) => {
       const again = JSON.stringify(v) === JSON.stringify(notStarted);
-      const { step: at, subdomainTouched: own, fieldPrefilled: prefilled, ...answers } = v;
+      const { step: at, subdomainTouched: own, fieldPrefilled: prefilled, numberTyped, ...answers } = v;
       fieldPrefilled.current = prefilled;
       // Answers kept before a question was added start on that question's blank answer.
       setForm({ ...blank, ...answers });
       setSubdomainTouched(own);
       setSubdomainStatus('idle');
-      setStepIndex(Math.min(at, STEPS.length - 1));
+      // The number is typed again, so the page goes back to where it is asked.
+      setNumberAgain(Boolean(numberTyped));
+      setStepIndex(Math.min(at, numberTyped ? STEPS.indexOf('payments') : STEPS.length - 1));
       setStarted(!again);
       if (again) setRound((n) => n + 1);
     },
@@ -290,6 +299,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         return form.name.trim().length > 0 && SUBDOMAIN_RE.test(form.subdomain.trim().toLowerCase());
       case 'address':
         return SUBDOMAIN_RE.test(form.subdomain.trim().toLowerCase()) && subdomainStatus !== 'taken';
+      case 'payments':
+        return form.businessNumber.trim() === '' || isBusinessNumber(form.businessNumber);
       case 'look':
         return HEX_COLOR.test(form.primaryColor) && HEX_COLOR.test(form.accentColor);
       case 'owner':
@@ -310,6 +321,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         return selfServe && !businessEmailOk ? 'studio_setup.need_business_email' : 'studio_setup.need_address';
       case 'address':
         return subdomainStatus === 'taken' ? null : 'studio_setup.need_address';
+      case 'payments':
+        return 'card_payments.business_number_wrong';
       case 'look':
         return 'studio_setup.need_colours';
       case 'owner':
@@ -345,6 +358,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       return;
     }
     if (!canAdvance()) return;
+    if (step === 'payments') setNumberAgain(false);
     setStepIndex((i) => Math.min(i + 1, STEPS.length - 1));
   }
 
@@ -572,7 +586,13 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
 
       {step === 'payments' && (
         <section className="space-y-6">
-          <CardPaymentsWayChoice wantsCards={form.wantsCards} onChange={(wants) => update('wantsCards', wants)}>
+          <CardPaymentsWayChoice
+            wantsCards={cardsWantedAtSignup(form)}
+            onChange={(wants) => update('wantsCards', wants)}
+            businessNumber={
+              <BusinessNumberField value={form.businessNumber} onChange={(n) => update('businessNumber', n)} typeAgain={numberAgain} />
+            }
+          >
             <InvoicingQuestion answer={form.invoicingAnswer} onChange={(answer) => update('invoicingAnswer', answer)} />
           </CardPaymentsWayChoice>
         </section>
@@ -669,8 +689,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
             <ReviewRow label={t('settings.business.flow_legend')} value={t(`settings.business.flow_${form.paymentFlow}`)} />
             <ReviewRow
               label={t('card_payments.wizard_question')}
-              value={t(form.wantsCards ? 'card_payments.review_with_cards' : 'card_payments.ways_title')}
+              value={t(cardsWantedAtSignup(form) ? 'card_payments.review_with_cards' : 'card_payments.ways_title')}
             />
+            {form.businessNumber.trim() && <ReviewRow label={t('card_payments.form.field_businessNumber')} value={form.businessNumber.trim()} ltr />}
             <ReviewRow label={t('card_payments.invoicing.question')} value={t(`card_payments.invoicing.${form.invoicingAnswer}`)} />
             {!selfServe && <ReviewRow label={t('studio_setup.owner_email')} value={form.ownerEmail.trim()} ltr />}
             {businessEmail.trim() && <ReviewRow label={t('studio_setup.business_email')} value={businessEmail.trim()} ltr />}

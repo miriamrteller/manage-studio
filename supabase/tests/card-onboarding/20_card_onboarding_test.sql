@@ -182,3 +182,52 @@ BEGIN
   UPDATE tenants SET payment_provider = 'takbull', takbull_api_key_enc = 'x'::bytea, takbull_api_secret_enc = NULL WHERE id = v_id;
   PERFORM pg_temp.expect((SELECT NOT payment_provider_secret_configured FROM get_tenant_config_by_subdomain(v_sub)), 'Takbull with half its keys: not connected');
 END $$;
+
+-- A business number makes Takbull the starting choice for cards and receipts (owner, 30 Dec 2026), on a
+-- trial too: only the wish is kept, nothing is opened. A studio's own choice always wins.
+DO $$
+DECLARE
+  v_id UUID := 'a0000000-0000-4000-8000-000000000001';
+  v_case RECORD;
+  v_number CONSTANT JSONB := '{"business_status": "osek_patur", "business_number": "512345678"}';
+BEGIN
+  PERFORM set_config('request.jwt.claims', '', false);
+  FOR v_case IN SELECT * FROM (VALUES
+    ('new number',                 v_number, 'offline', 'none',    false, NULL::timestamptz, 'IL', 'wanted'),
+    ('no number',                  '{"business_status": "osek_patur"}', 'offline', 'none', false, NULL, 'IL', NULL),
+    ('blank number',               '{"business_number": "  "}', 'offline', 'none', false, NULL, 'IL', NULL),
+    ('not registered',             '{"business_status": "not_registered", "business_number": "512345678"}', 'offline', 'none', false, NULL, 'IL', NULL),
+    ('receipts with YPay',         v_number, 'offline', 'ypay',    false, NULL, 'IL', NULL),
+    ('cards with YPay',            v_number, 'ypay',    'ypay',    false, NULL, 'IL', NULL),
+    ('its own Takbull',            v_number, 'offline', 'takbull', false, NULL, 'IL', NULL),
+    ('receipts in other software', v_number, 'offline', 'none',    true,  NULL, 'IL', NULL),
+    ('said no to cards',           v_number, 'offline', 'none',    false, now(), 'IL', NULL),
+    ('another country',            v_number, 'offline', 'none',    false, NULL, 'US', NULL)
+  ) AS c(name, profile, cards, receipts, elsewhere, declined, country, want) LOOP
+    UPDATE tenants SET legal_profile = '{}', card_payments_state = NULL, takbull_account_opened_at = NULL,
+           payment_provider = v_case.cards, invoicing_provider = v_case.receipts, invoicing_elsewhere = v_case.elsewhere,
+           card_payments_declined_at = v_case.declined, country = v_case.country
+     WHERE id = v_id;
+    UPDATE tenants SET legal_profile = v_case.profile::jsonb WHERE id = v_id;
+    PERFORM pg_temp.expect((SELECT card_payments_state IS NOT DISTINCT FROM v_case.want AND takbull_account_opened_at IS NULL
+                                   AND payment_provider = v_case.cards AND invoicing_provider = v_case.receipts
+                              FROM tenants WHERE id = v_id), 'business number: ' || v_case.name);
+  END LOOP;
+  -- A studio that already had its number before this went live is left as it is.
+  UPDATE tenants SET country = 'IL', card_payments_declined_at = NULL, card_payments_state = NULL, legal_profile = v_number WHERE id = v_id;
+  UPDATE tenants SET card_payments_state = NULL WHERE id = v_id;
+  UPDATE tenants SET legal_profile = v_number || '{"phone": "04-1234567"}' WHERE id = v_id;
+  PERFORM pg_temp.expect((SELECT card_payments_state IS NULL FROM tenants WHERE id = v_id), 'business number: already there, nothing changes');
+END $$;
+-- Typed by the studio itself in Settings -> Legal; and "Not now" stays, whatever is typed later.
+UPDATE tenants SET legal_profile = '{}', card_payments_state = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);
+GRANT EXECUTE ON FUNCTION pg_temp.expect(BOOLEAN, TEXT) TO authenticated;
+SET ROLE authenticated;
+UPDATE tenants SET legal_profile = '{"business_number": "512345678"}' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect((SELECT card_payments_state = 'wanted' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'the studio types its number in Settings: Takbull is its choice');
+SELECT set_card_payments_state('a0000000-0000-4000-8000-000000000001', NULL);
+UPDATE tenants SET legal_profile = '{}' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+UPDATE tenants SET legal_profile = '{"business_number": "512345679"}' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect((SELECT card_payments_state IS NULL FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), '"Not now" stays, whatever number is typed later');
+RESET ROLE;

@@ -76,6 +76,25 @@ export function parseInvoicingAnswer(value: unknown): InvoicingAnswer {
   return (INVOICING_ANSWERS as readonly unknown[]).includes(value) ? (value as InvoicingAnswer) : 'none';
 }
 
+/** An Israeli business number (or company number): 8 or 9 digits, however it is spaced. */
+export function isBusinessNumber(value: string | null | undefined): boolean {
+  return /^\d{8,9}$/.test((value ?? '').replace(/[\s-]/g, ''));
+}
+
+/**
+ * Whether sign-up asks for card payments (owner, 30 Dec 2026: a studio with a business number
+ * defaults to Takbull). Its own tick wins; untouched, a business number ticks it, unless it already
+ * makes its receipts in other software. The database applies the same rule to a number typed later
+ * (private.default_takbull_for_business_number).
+ */
+export function cardsWantedAtSignup(form: {
+  wantsCards: boolean | null;
+  businessNumber: string;
+  invoicingAnswer: InvoicingAnswer;
+}): boolean {
+  return form.wantsCards ?? (isBusinessNumber(form.businessNumber) && form.invoicingAnswer === 'none');
+}
+
 /** The invoicing service saved for an answer (tenants.invoicing_provider). */
 export function invoicingProviderForAnswer(answer: InvoicingAnswer): 'none' | 'ypay' | 'takbull' {
   return answer === 'other' ? 'none' : answer;

@@ -8097,6 +8097,7 @@ export type Database = {
           business_preset: string
           card_account_notice: string | null
           card_account_unpaid_since: string | null
+          card_payments_declined_at: string | null
           card_payments_state: string | null
           celebrations: Json
           chrome_style: string
@@ -8220,6 +8221,7 @@ export type Database = {
           business_preset?: string
           card_account_notice?: string | null
           card_account_unpaid_since?: string | null
+          card_payments_declined_at?: string | null
           card_payments_state?: string | null
           celebrations?: Json
           chrome_style?: string
@@ -8343,6 +8345,7 @@ export type Database = {
           business_preset?: string
           card_account_notice?: string | null
           card_account_unpaid_since?: string | null
+          card_payments_declined_at?: string | null
           card_payments_state?: string | null
           celebrations?: Json
           chrome_style?: string

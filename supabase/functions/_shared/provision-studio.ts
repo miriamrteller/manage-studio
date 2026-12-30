@@ -56,12 +56,14 @@ export const BusinessProfileSchema = z.object({
 export type BusinessProfileInput = z.infer<typeof BusinessProfileSchema>;
 
 /**
- * The business address and phone the owner gave on the wizard's first screen (both optional).
+ * The business address and phone the owner gave on the wizard's first screen, and the business number
+ * from its payments step (all optional).
  * They go into the studio's legal profile, which the legal documents pre-fill from.
  */
 export const BusinessContactSchema = z.object({
   address: z.string().trim().max(300).optional(),
   phone: z.string().trim().max(40).optional(),
+  businessNumber: z.string().trim().regex(/^\d{8,9}$/).optional(),
   /**
    * "Business email (clients see this)": tenants.contact_email (Reply-To on client emails,
    * enquiry alerts). Separate from the login; when missing, the owner's email stays the studio email.
@@ -98,6 +100,8 @@ async function applyProfileBestEffort(
 /** The wizard's payments step: card payments asked for, and receipts made in other software. */
 export const PaymentsWishSchema = z.object({
   cardsWanted: z.boolean().default(false),
+  /** The owner unticked cards: the business number then doesn't ask for them by itself. */
+  cardsDeclined: z.boolean().default(false),
   invoicingElsewhere: z.boolean().default(false),
 });
 export type PaymentsWish = z.infer<typeof PaymentsWishSchema>;
@@ -108,7 +112,7 @@ async function applyPaymentsBestEffort(
   tenantId: string,
   wish: PaymentsWish,
 ): Promise<void> {
-  if (!deps.applyPayments || (!wish.cardsWanted && !wish.invoicingElsewhere)) return;
+  if (!deps.applyPayments || (!wish.cardsWanted && !wish.cardsDeclined && !wish.invoicingElsewhere)) return;
   try {
     await deps.applyPayments(tenantId, wish);
   } catch (err) {
@@ -116,13 +120,13 @@ async function applyPaymentsBestEffort(
   }
 }
 
-/** Stores the optional address / phone on a new studio; best effort like the profile. */
+/** Stores the optional address / phone / business number on a new studio; best effort like the profile. */
 async function applyContactBestEffort(
   deps: { applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void> },
   tenantId: string,
   contact: BusinessContactInput,
 ): Promise<void> {
-  if (!deps.applyContact || (!contact.address && !contact.phone && !contact.email)) return;
+  if (!deps.applyContact || (!contact.address && !contact.phone && !contact.businessNumber && !contact.email)) return;
   try {
     await deps.applyContact(tenantId, contact);
   } catch (err) {
@@ -146,7 +150,7 @@ const ProvisionStudioFields = z.object({
   accentColor: z.string().regex(HEX).default("#21D1C2"),
   profile: BusinessProfileSchema.default(GENERAL_BUSINESS_PROFILE),
   contact: BusinessContactSchema.default({}),
-  payments: PaymentsWishSchema.default({ cardsWanted: false, invoicingElsewhere: false }),
+  payments: PaymentsWishSchema.default({ cardsWanted: false, cardsDeclined: false, invoicingElsewhere: false }),
 });
 
 /** Rejects an invoicing service that cannot issue documents for the chosen payment provider. */
@@ -281,8 +285,9 @@ export async function provisionStudio(
   const tenantId = await deps.provisionStudio(input);
   await deps.startTrial(tenantId, newStudioTrial(deps.now?.() ?? new Date()));
   await applyProfileBestEffort(deps, tenantId, input.profile);
-  await applyContactBestEffort(deps, tenantId, input.contact);
+  // The answers first: saving the business number then keeps to them (tenants_takbull_for_business_number).
   await applyPaymentsBestEffort(deps, tenantId, input.payments);
+  await applyContactBestEffort(deps, tenantId, input.contact);
   const owner = await inviteStudioOwner(deps, tenantId, input.ownerEmail);
   return { ok: true, tenantId, subdomain: input.subdomain, owner };
 }
@@ -420,8 +425,9 @@ export async function selfServeStudio(
     const endsAt = trial.endsAt;
     const tenantId = await deps.createStudio(user.id, input, trial);
     await applyProfileBestEffort(deps, tenantId, input.profile);
-    await applyContactBestEffort(deps, tenantId, input.contact);
+    // The answers first: saving the business number then keeps to them (tenants_takbull_for_business_number).
     await applyPaymentsBestEffort(deps, tenantId, input.payments);
+    await applyContactBestEffort(deps, tenantId, input.contact);
     // Trial studios show as HQ leads: hidden until TRIAL_LEADS_IN_HQ, except the private test list.
     if (((deps.trialLeadsOn ?? TRIAL_LEADS_IN_HQ) || isPrivateSignup(deps.privateEmails, user))) {
       await deps.addTrialLead({

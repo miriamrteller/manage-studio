@@ -17,6 +17,8 @@
 --   email ask it; they looked in one place only, so the step never ticked on Takbull.
 -- * "Already using invoicing software?" (sign-up): tenants.invoicing_elsewhere remembers "Yes,
 --   something else", and YPay can be connected for receipts only.
+-- * A studio that gives its business number starts with Takbull as its choice for cards and receipts
+--   (owner, 30 Dec 2026), unless it chose otherwise. Only the wish: no account is opened by it.
 -- No data is changed. To undo: card_onboarding_live() answering false closes it for every studio.
 -- =============================================================================
 SET lock_timeout = '10s';
@@ -45,7 +47,10 @@ ALTER TABLE tenants
   ADD COLUMN IF NOT EXISTS invoicing_elsewhere BOOLEAN NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS card_account_unpaid_since DATE,
   ADD COLUMN IF NOT EXISTS takbull_account_opening_at TIMESTAMPTZ,
-  ADD COLUMN IF NOT EXISTS card_account_notice TEXT CHECK (card_account_notice IN ('stop', 'resume'));
+  ADD COLUMN IF NOT EXISTS card_account_notice TEXT CHECK (card_account_notice IN ('stop', 'resume')),
+  ADD COLUMN IF NOT EXISTS card_payments_declined_at TIMESTAMPTZ;
+COMMENT ON COLUMN tenants.card_payments_declined_at IS
+  'When the studio said no to card payments (unticked at sign-up, or "Not now"): its business number then never asks for them by itself.';
 COMMENT ON COLUMN tenants.invoicing_elsewhere IS
   'The studio makes its receipts in software that does not connect to OpalSwift ("Already using invoicing software?").';
 COMMENT ON COLUMN tenants.card_account_unpaid_since IS
@@ -54,7 +59,7 @@ COMMENT ON COLUMN tenants.takbull_account_opening_at IS
   'When the request to open this studio''s Takbull account was sent, until Takbull refuses it. Kept when the answer is unknown, so OpalSwift never pays twice. Set by begin_takbull_account.';
 COMMENT ON COLUMN tenants.card_account_notice IS
   'What OpalSwift still has to be emailed about paying for this studio''s Takbull account; cleared once the email went. Set by settle_card_accounts.';
-GRANT SELECT (invoicing_elsewhere, card_account_unpaid_since, takbull_account_opening_at, card_account_notice) ON TABLE public.tenants TO authenticated;
+GRANT SELECT (invoicing_elsewhere, card_account_unpaid_since, takbull_account_opening_at, card_account_notice, card_payments_declined_at) ON TABLE public.tenants TO authenticated;
 
 UPDATE feature_definitions
    SET description = 'Card account without a paid plan (the platform owner''s tick for one studio); on the dev website also the Takbull test forms'
@@ -244,7 +249,9 @@ BEGIN
     IF v_opened IS NOT NULL THEN
       RAISE EXCEPTION 'card_payments_account_open' USING ERRCODE = 'check_violation';
     END IF;
-    UPDATE tenants SET card_payments_state = p_state, updated_at = now() WHERE id = p_tenant_id;
+    UPDATE tenants SET card_payments_state = p_state, updated_at = now(),
+           card_payments_declined_at = CASE WHEN p_state IS NULL THEN now() END
+     WHERE id = p_tenant_id;
   ELSIF p_state = 'on' THEN
     IF NOT v_own_acc THEN
       IF v_state IS DISTINCT FROM 'waiting' AND v_state IS DISTINCT FROM 'on' THEN
@@ -268,6 +275,38 @@ END;
 $$;
 REVOKE ALL ON FUNCTION set_card_payments_state(UUID, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION set_card_payments_state(UUID, TEXT) TO authenticated;
+
+-- A business number makes Takbull the studio's starting choice for cards and receipts (owner, 30 Dec
+-- 2026), wherever the number is typed: sign-up, Settings -> Legal or OpalSwift's own pages. It is only
+-- the wish ('wanted'), which the studio can turn back: nothing is opened or paid for by it. A studio
+-- that already takes cards or makes receipts another way, or said no, keeps its own choice.
+CREATE OR REPLACE FUNCTION private.default_takbull_for_business_number()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+DECLARE
+  v_before TEXT := CASE WHEN TG_OP = 'UPDATE' THEN btrim(COALESCE(OLD.legal_profile->>'business_number', '')) ELSE '' END;
+BEGIN
+  IF btrim(COALESCE(NEW.legal_profile->>'business_number', '')) <> '' AND v_before = ''
+     AND NEW.legal_profile->>'business_status' IS DISTINCT FROM 'not_registered'
+     AND NEW.country = 'IL'
+     AND NEW.card_payments_state IS NULL
+     AND NEW.card_payments_declined_at IS NULL
+     AND NEW.takbull_account_opened_at IS NULL
+     AND NEW.payment_provider = 'offline'
+     AND NEW.invoicing_provider = 'none'
+     AND NOT NEW.invoicing_elsewhere THEN
+    NEW.card_payments_state := 'wanted';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION private.default_takbull_for_business_number() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS tenants_takbull_for_business_number ON tenants;
+CREATE TRIGGER tenants_takbull_for_business_number
+  BEFORE INSERT OR UPDATE OF legal_profile ON tenants
+  FOR EACH ROW EXECUTE FUNCTION private.default_takbull_for_business_number();
 
 -- As in 20261223082231_card_onboarding, plus the studio's own connected Takbull account.
 CREATE OR REPLACE FUNCTION guard_tenant_payment_provider_switch()
@@ -436,6 +475,7 @@ BEGIN
      OR NEW.bookings_close_at IS DISTINCT FROM OLD.bookings_close_at
      OR NEW.trial_emails_sent IS DISTINCT FROM OLD.trial_emails_sent
      OR NEW.card_payments_state IS DISTINCT FROM OLD.card_payments_state
+     OR NEW.card_payments_declined_at IS DISTINCT FROM OLD.card_payments_declined_at
      OR NEW.takbull_account_opened_at IS DISTINCT FROM OLD.takbull_account_opened_at
      OR NEW.takbull_account_opening_at IS DISTINCT FROM OLD.takbull_account_opening_at
      OR NEW.card_account_unpaid_since IS DISTINCT FROM OLD.card_account_unpaid_since
@@ -457,7 +497,7 @@ $$;
 DROP TRIGGER IF EXISTS tenants_guard_opalswift_columns ON tenants;
 CREATE TRIGGER tenants_guard_opalswift_columns
   BEFORE UPDATE OF trial_ends_at, signup_trial_ends_at, bookings_close_at, trial_emails_sent,
-    card_payments_state, takbull_account_opened_at, takbull_account_opening_at, card_account_unpaid_since,
+    card_payments_state, card_payments_declined_at, takbull_account_opened_at, takbull_account_opening_at, card_account_unpaid_since,
     card_account_notice, takbull_merchant_id, takes_cards, payment_provider ON tenants
   FOR EACH ROW EXECUTE FUNCTION guard_tenant_opalswift_columns();
 

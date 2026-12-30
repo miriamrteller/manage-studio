@@ -1,7 +1,7 @@
 import { OPALSWIFT_BRAND } from '@/lib/theme/opalswiftBrand';
 import { profileFromSkin, type PaymentFlow, type Skin, type StudioProfile, type WordChoices } from '@shared/index';
 import { fieldHealthDeclarations } from '@shared/legal/field-defaults';
-import { invoicingProviderForAnswer, parseInvoicingAnswer, type InvoicingAnswer } from '@shared/cardOnboarding';
+import { cardsWantedAtSignup, invoicingProviderForAnswer, parseInvoicingAnswer, type InvoicingAnswer } from '@shared/cardOnboarding';
 import { languageOf, type Language } from '@shared/i18n/languages';
 
 /** A skin id (verticals.id). The wizard lists the live skins; VERTICALS is the built-in fallback. */
@@ -14,8 +14,13 @@ export interface StudioSetupForm {
   languageDefault: Language;
   country: 'IL' | 'US';
   vertical: StudioVertical;
-  /** "I also want to take card payments": remembered, and opened later in Settings → Payments. */
-  wantsCards: boolean;
+  /**
+   * "I also want to take card payments": remembered, and opened later in Settings → Payments.
+   * null = not chosen yet, so it follows the business number (cardsWantedAtSignup).
+   */
+  wantsCards: boolean | null;
+  /** Optional; saved in the studio's legal profile. */
+  businessNumber: string;
   /** "Already using invoicing software?" */
   invoicingAnswer: InvoicingAnswer;
   primaryColor: string;
@@ -50,7 +55,8 @@ export const INITIAL_FORM: StudioSetupForm = {
   languageDefault: 'en',
   country: 'IL',
   vertical: 'generic',
-  wantsCards: false,
+  wantsCards: null,
+  businessNumber: '',
   invoicingAnswer: 'none',
   primaryColor: OPALSWIFT_BRAND.primary,
   accentColor: OPALSWIFT_BRAND.accent,
@@ -135,12 +141,17 @@ export function toSetupRequest(form: StudioSetupForm) {
     // Every new studio takes payments itself from day one; cards open later in Settings.
     paymentProvider: 'offline' as const,
     invoicingProvider: invoicingProviderForAnswer(parseInvoicingAnswer(form.invoicingAnswer)),
-    payments: { cardsWanted: form.wantsCards === true, invoicingElsewhere: form.invoicingAnswer === 'other' },
+    payments: {
+      cardsWanted: cardsWantedAtSignup(form),
+      cardsDeclined: form.wantsCards === false,
+      invoicingElsewhere: form.invoicingAnswer === 'other',
+    },
     primaryColor: form.primaryColor,
     accentColor: form.accentColor,
     contact: {
       ...(form.businessAddress.trim() ? { address: form.businessAddress.trim() } : {}),
       ...(form.businessPhone.trim() ? { phone: form.businessPhone.trim() } : {}),
+      ...(form.businessNumber.trim() ? { businessNumber: form.businessNumber.replace(/[\s-]/g, '') } : {}),
       ...(form.businessEmail?.trim() ? { email: form.businessEmail.trim().toLowerCase() } : {}),
     },
     profile: {

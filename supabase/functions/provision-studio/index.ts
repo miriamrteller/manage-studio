@@ -92,6 +92,7 @@ function serviceDeps(service: ServiceClient): ProvisionStudioDeps {
         ...current,
         ...(contact.address ? { address: contact.address } : {}),
         ...(contact.phone ? { phone: contact.phone } : {}),
+        ...(contact.businessNumber ? { business_number: contact.businessNumber } : {}),
       };
       const { error } = await service
         .from("tenants")
@@ -129,6 +130,7 @@ async function savePaymentsWish(service: ServiceClient, tenantId: string, wish: 
     .from("tenants")
     .update({
       ...(wish.cardsWanted ? { card_payments_state: "wanted" } : {}),
+      ...(wish.cardsDeclined ? { card_payments_declined_at: new Date().toISOString() } : {}),
       invoicing_elsewhere: wish.invoicingElsewhere,
     })
     .eq("id", tenantId);
@@ -230,6 +232,7 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
         ...current,
         ...(contact.address ? { address: contact.address } : {}),
         ...(contact.phone ? { phone: contact.phone } : {}),
+        ...(contact.businessNumber ? { business_number: contact.businessNumber } : {}),
       };
       const { error } = await service
         .from("tenants")

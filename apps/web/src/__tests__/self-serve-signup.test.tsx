@@ -423,4 +423,42 @@ describe('self-serve signup: payments step', () => {
       paymentProvider: 'offline', invoicingProvider: 'ypay', payments: { cardsWanted: true, invoicingElsewhere: false },
     });
   });
+
+  it('a business number ticks card payments, and YPay or an untick of one\'s own wins', async () => {
+    h.invoke.mockResolvedValue({ data: { tenantId: 't-new', subdomain: 'harbour-yoga' }, error: null });
+    renderPage();
+    await toPayments();
+    const number = screen.getByLabelText('Business number (optional)');
+    const cards = screen.getByRole('checkbox', { name: 'I also want to take card payments' });
+    fireEvent.change(number, { target: { value: '12345' } });
+    expect(cards).not.toBeChecked();
+    expect(screen.getByText('Check the business number: it has 8 or 9 digits.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    fireEvent.change(number, { target: { value: '512345678' } });
+    expect(cards).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'Yes, YPay' }));
+    expect(cards).not.toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'No' }));
+    expect(cards).toBeChecked();
+    fireEvent.click(cards);
+    expect(cards).not.toBeChecked();
+    fireEvent.click(cards);
+    await finish(() => expect(screen.getByText('512345678')).toBeInTheDocument());
+    expect(h.invoke.mock.calls[0][1].body).toMatchObject({
+      paymentProvider: 'offline', invoicingProvider: 'none', payments: { cardsWanted: true, cardsDeclined: false }, contact: { businessNumber: '512345678' },
+    });
+  });
+
+  it('the business number is never kept on the device: after a reload the page asks for it again', async () => {
+    const first = renderPage();
+    await toPayments();
+    fireEvent.change(screen.getByLabelText('Business number (optional)'), { target: { value: '512345678' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(JSON.stringify({ ...sessionStorage })).toContain('numberTyped'));
+    expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toContain('512345678');
+    first.unmount();
+    renderPage();
+    expect(await screen.findByLabelText('Business number (optional)')).toHaveValue('');
+    expect(screen.getByText(/Please type your business number again/)).toBeInTheDocument();
+  });
 });

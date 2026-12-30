@@ -120,7 +120,7 @@ describe('studio setup wizard', () => {
         plan: 'professional',
         paymentProvider: 'offline',
         invoicingProvider: 'none',
-        payments: { cardsWanted: true, invoicingElsewhere: true },
+        payments: { cardsWanted: true, cardsDeclined: false, invoicingElsewhere: true },
         ownerEmail: 'owner@example.com',
         languageDefault: 'en',
       }),

@@ -56,6 +56,19 @@ export declare function cardAccountCostsWithVat(vatRatePercent: number): {
 export declare const INVOICING_ANSWERS: readonly ["none", "ypay", "takbull", "other"];
 export type InvoicingAnswer = (typeof INVOICING_ANSWERS)[number];
 export declare function parseInvoicingAnswer(value: unknown): InvoicingAnswer;
+/** An Israeli business number (or company number): 8 or 9 digits, however it is spaced. */
+export declare function isBusinessNumber(value: string | null | undefined): boolean;
+/**
+ * Whether sign-up asks for card payments (owner, 30 Dec 2026: a studio with a business number
+ * defaults to Takbull). Its own tick wins; untouched, a business number ticks it, unless it already
+ * makes its receipts in other software. The database applies the same rule to a number typed later
+ * (private.default_takbull_for_business_number).
+ */
+export declare function cardsWantedAtSignup(form: {
+    wantsCards: boolean | null;
+    businessNumber: string;
+    invoicingAnswer: InvoicingAnswer;
+}): boolean;
 /** The invoicing service saved for an answer (tenants.invoicing_provider). */
 export declare function invoicingProviderForAnswer(answer: InvoicingAnswer): 'none' | 'ypay' | 'takbull';
 /**

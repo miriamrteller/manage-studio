@@ -7,14 +7,18 @@ import { PoweredByTakbull } from './PoweredByTakbull';
  * Sign-up, payments step (owner, 23 Dec 2026): cash, cheque, Bit and bank transfer are always
  * included (a label, not a tick), and one tick asks for card payments too. The tick only
  * remembers the wish: the card account's details are filled in once the studio exists.
+ * A business number ticks it (owner, 30 Dec 2026), and the owner can untick it.
  */
 export function CardPaymentsWayChoice({
   wantsCards,
   onChange,
+  businessNumber,
   children,
 }: {
   wantsCards: boolean;
   onChange: (wants: boolean) => void;
+  /** The business number's field, right above the tick it changes. */
+  businessNumber: ReactNode;
   /** Asked between the ways to pay and the closing note (the invoicing question). */
   children?: ReactNode;
 }) {
@@ -29,6 +33,7 @@ export function CardPaymentsWayChoice({
         <p className="font-medium">{t('card_payments.ways_title')}</p>
         <p className="text-sm text-muted-foreground">{t('card_payments.ways_hint')}</p>
       </div>
+      {businessNumber}
       <label htmlFor="ss-cards" className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 font-medium">
         <input
           id="ss-cards"

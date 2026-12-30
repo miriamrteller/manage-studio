@@ -128,13 +128,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Card payments: finish your card account",
      "Card payments: what happens next",
-     "You asked for card payments. Fill in a few details to open your card account with UPay.",
+     "Fill in a few details to open your card account with UPay.",
      "Fill in the details"
     ],
     "he": [
      "תשלום באשראי: להשלים את חשבון הסליקה",
      "תשלום באשראי: מה הלאה",
-     "ביקשת לקבל תשלום באשראי. ממלאים כמה פרטים כדי לפתוח חשבון סליקה ב־UPay.",
+     "ממלאים כמה פרטים כדי לפתוח חשבון סליקה ב־UPay.",
      "למילוי הפרטים"
     ]
    },

@@ -145,6 +145,7 @@ What already exists and Takbull plugs into:
    - **When a plan ends:** the daily run (`settle_card_accounts`) switches card payments through that account off and emails OpalSwift to stop paying for it, again each day until the email went. The account stays the studio's, and payments through another provider aren't touched. A new plan emails OpalSwift to start again.
    - **"Connect payments"** in the setup guide, and the "What's left" email, tick from one rule, `private.card_provider_connected(studio)`: the keys of the studio's own provider are saved, wherever that provider keeps them.
    - **Sign-up** asks "Already using invoicing software?" (No, YPay, Takbull, something else). Every new studio starts with cash, cheque, Bit and bank transfer; a studio with its own Takbull connects it in Settings and turns cards on itself.
+   - **A business number makes Takbull the starting choice** (owner, 30 Dec 2026): typed at sign-up it ticks card payments, typed later in Settings › Legal it does the same in the database (`private.default_takbull_for_business_number`). It only sets the wish (`card_payments_state = 'wanted'`): no account is opened, and a trial still waits for a paid plan. YPay, its own Takbull, other software, an untick and "Not now" all win. Studios that already had a number are left as they are.
 
 ## What changes elsewhere
 
