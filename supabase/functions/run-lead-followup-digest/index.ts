@@ -93,7 +93,7 @@ Deno.serve(withMonitoring("run-lead-followup-digest", async (req) => {
       leads,
       today,
       leadsUrl: `${base}/admin/leads`,
-      settingsUrl: `${base}/admin/setup/settings`,
+      settingsUrl: `${base}/admin/leads/settings`,
       lang,
     });
 

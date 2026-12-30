@@ -76,7 +76,7 @@ describe('Make it later', () => {
     const group = within(await screen.findByTestId('record-payment-emails'));
     expect(group.getByRole('radio', { name: 'Make it later' })).toBeChecked();
     expect(group.queryByRole('checkbox')).toBeNull();
-    expect(group.getByText('It waits for you in Finance › Payments › Receipts.')).toBeInTheDocument();
+    expect(group.getByText('It waits for you in Finance › Payments received › Receipts.')).toBeInTheDocument();
     save();
     await waitFor(() => expect(db.calls).toHaveLength(1));
     expect(db.calls[0].body).toMatchObject({ engagement_id: 'e1', make_receipt: false });
@@ -108,6 +108,6 @@ describe('Make it later', () => {
     record();
     expect(await screen.findByRole('radio', { name: 'להפיק אחר כך' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'להפיק עכשיו' })).not.toBeChecked();
-    expect(screen.getByText('היא מחכה לכם בכספים › תשלומים › קבלות.')).toBeInTheDocument();
+    expect(screen.getByText('היא מחכה לכם בכספים › תשלומים שהתקבלו › קבלות.')).toBeInTheDocument();
   });
 });

@@ -44,6 +44,6 @@ describe('Settings page', () => {
       initialEntry: '/admin/settings?tab=invoicing',
     });
     expect(screen.getByRole('heading', { name: 'Tax documents' })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /Issue tax documents automatically/ })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Make receipts and invoices with OpalSwift/ })).not.toBeChecked();
   });
 });
