@@ -32,6 +32,10 @@ import UnsubscribePage from '@/pages/UnsubscribePage';
 const STUDIO = {
   tenant_id: 't-1', name: 'Lens', subdomain: 'lens', custom_domain: null, joined_at: '2026-10-01T10:00:00Z',
   admin_email: 'dana@lens.test', admin_name: 'Dana', language: 'en', tips_on: true, is_open: true, shared_lead: true, sent: {}, not_delivered: {},
+  setup: {
+    skin: 'photographer', payment_flow: 'project', teaches_classes: false, client_booking: false, first: null, skipped: [], has_logo: false, clients: 0, money_imports: 0,
+    levels: 0, seasons: 0, offerings: 0, enrolments: 0, leads: 0, quotes: 0, legal_published: false, online_payments: false, pay_words: false, payments_connected: false,
+  },
 };
 const show = (ui: ReactNode, url = '/') =>
   render(
@@ -67,12 +71,12 @@ describe('Emails to studios', () => {
     expect(await screen.findByRole('textbox', { name: 'Lead forms: days after joining' })).toHaveValue('3');
     expect(screen.getByRole('combobox', { name: 'Lead forms: time' })).toHaveValue('9');
     expect(screen.getByRole('switch', { name: 'Lead forms: on or off' })).toBeChecked();
-    expect(screen.getByText(/goes to all of them once, on Monday, (4 January|January 4)/)).toBeInTheDocument();
+    expect(screen.getByText(/One email a week at most: Lead forms on Monday, (4 January|January 4), Bring in your Excel sheets on Monday, (11 January|January 11)/)).toBeInTheDocument();
     const lens = within(screen.getByRole('row', { name: /Lens/ }));
     expect(lens.getByText('dana@lens.test')).toBeInTheDocument();
     expect(lens.getByText('English')).toBeInTheDocument();
-    expect(lens.getByText(/^Goes Mon/)).toBeInTheDocument();
-    expect(within(screen.getByRole('row', { name: /Two/ })).getByText('Studio switched tips off')).toBeInTheDocument();
+    expect(lens.getAllByText(/^Goes Mon/)).toHaveLength(3);
+    expect(within(screen.getByRole('row', { name: /Two/ })).getAllByText('Studio switched tips off')).toHaveLength(3);
   });
 
   it('saves each change by itself, and keeps the others', async () => {
@@ -120,9 +124,17 @@ describe('Emails to studios', () => {
       expect(h.rpc).toHaveBeenCalledWith('save_platform_studio_email', { p_tip: 'lead_forms', p_enabled: false, p_days: 3, p_hour: 9 }));
   });
 
+  it('the preview of "What\'s left to set up" has example steps', async () => {
+    show(<StudioEmails />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'See email' }))[2]);
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByText('3 steps left to finish your studio')).toBeInTheDocument();
+    expect(dialog.getByTitle("What's left to set up")).toHaveAttribute('srcdoc', expect.stringContaining('Choose how customers pay'));
+  });
+
   it('shows the email in both languages and sends a test only to the owner', async () => {
     show(<StudioEmails />);
-    fireEvent.click(await screen.findByRole('button', { name: 'See email' }));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'See email' }))[1]);
     const dialog = within(await screen.findByRole('dialog'));
     expect(dialog.getByText('Turn WhatsApp and Instagram messages into leads')).toBeInTheDocument();
     fireEvent.click(dialog.getByRole('button', { name: 'עברית' }));

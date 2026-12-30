@@ -299,7 +299,8 @@ export function personNumbersIn(text: string): number[] {
 
 function guideText(id: string, guide: HelpGuide): string {
   const steps = guide.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
-  return `<guide id="${id}">\n# ${guide.title}\n${guide.summary}\n${steps}\n</guide>`;
+  const notes = (guide.notes ?? []).map((n) => `\nNote: ${n}`).join("");
+  return `<guide id="${id}">\n# ${guide.title}\n${guide.summary}\n${steps}${notes}\n</guide>`;
 }
 
 /** The fixed instructions plus the guides for this kind of business, in the asker's language. Stable, so it can be cached. */

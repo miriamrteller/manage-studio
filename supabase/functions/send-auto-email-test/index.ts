@@ -30,6 +30,7 @@ import {
 import { EMAIL_TEXT_KEYS, type EmailTextSet } from "../_shared/email-dist/emailTexts.js";
 import { emailTextTestEmail } from "../_shared/email-dist/leadShare.js";
 import { STUDIO_TIPS } from "../_shared/email-dist/studioTips.js";
+import { EXAMPLE_STEPS_LEFT } from "../_shared/email-dist/studioTipEmail.js";
 import { sendStudioTip } from "../_shared/studio-tips.ts";
 import { SUPPORTED_LANGUAGES, type Language } from "../_shared/email-dist/i18n/languages.js";
 import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
@@ -122,6 +123,7 @@ Deno.serve(withMonitoring("send-auto-email-test", async (req) => {
         to: user.email,
         name,
         lang: tip.lang,
+        stepsLeft: EXAMPLE_STEPS_LEFT,
         studio: { tenant_id: tenantId, ...(tenant as unknown as { subdomain: string | null; custom_domain: string | null }) },
       });
     } catch (err) {

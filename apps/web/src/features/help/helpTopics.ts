@@ -4,7 +4,7 @@ import { safeVertical, type VerticalId } from '@shared/index';
  * In-app help guides (Admin → Help, /admin/help).
  *
  * Each guide is one task, written in en.json / he.json under `help.topics.<id>`
- * (title, summary, steps). `verticals` says which kinds of business it is for,
+ * (title, summary, steps, and notes: what else to know, when there is any). `verticals` says which kinds of business it is for,
  * so a photographer never sees class-studio steps. `path` is the page the
  * guide's "Open this page" button goes to.
  *
@@ -33,7 +33,6 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { id: 'photo_prices', verticals: ['photographer'], path: '/admin/shop/photos' },
   { id: 'photo_orders', verticals: ['photographer'], path: '/admin/shop/photos' },
   { id: 'client_view', verticals: ['photographer'], path: '/admin/shop/photos' },
-  { id: 'import_clients', verticals: ['photographer'], path: '/admin/import' },
   { id: 'automatic_emails', verticals: ['photographer'], path: '/admin/projects/quotes' },
   { id: 'client_notifications', verticals: ['photographer'], path: '/admin/people/notifications' },
   // Dance studios (classes, seasons, parents enrolling children).
@@ -52,8 +51,9 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { id: 'class_emails', verticals: ['dance-studio'], path: '/admin/people/notifications' },
   { id: 'notifications', verticals: ['dance-studio'], path: '/admin/people/notifications' },
   { id: 'email_words', verticals: ['dance-studio'], path: '/admin/people' },
-  { id: 'import_sheets', verticals: ['dance-studio'], path: '/admin/import' },
   // Every kind of business.
+  { id: 'import', verticals: ['photographer', 'dance-studio', 'beautician', 'generic'], path: '/admin/import' },
+  { id: 'card_payments', verticals: ['photographer', 'dance-studio', 'beautician', 'generic'], path: '/admin/settings/payments' },
   { id: 'business_details', verticals: ['photographer', 'dance-studio'], path: '/admin/settings' },
   { id: 'own_words', verticals: ['photographer', 'dance-studio'], path: '/admin/settings' },
   { id: 'ai_assistant_link', verticals: ['photographer', 'dance-studio'], path: '/admin/finance' },

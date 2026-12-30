@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
@@ -6,46 +6,17 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import {
   buildSetupRows,
   EMPTY_FACTS,
+  setupFirstSteps,
   setupProgress,
   type SetupFacts,
   type SetupProgress,
   type SetupRow,
-} from '../lib/setupChecklist';
+  type SetupFirstAnswer,
+  type SetupModes,
+} from '@shared/setupChecklist';
 
 import { queryKeys } from '@/lib/queryKeys';
-import { localStore } from '@/lib/browserStorage';
-interface Saved {
-  skipped: string[];
-  closed: boolean;
-}
-
-const storageKey = (tenantId: string) => `setup-guide:${tenantId}`;
-
-function load(tenantId: string | undefined): Saved {
-  if (!tenantId) return { skipped: [], closed: false };
-  try {
-    const raw = localStore.getItem(storageKey(tenantId));
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<Saved>;
-      return {
-        skipped: Array.isArray(parsed.skipped) ? parsed.skipped.filter((s) => typeof s === 'string') : [],
-        closed: parsed.closed === true,
-      };
-    }
-  } catch {
-    /* private window or blocked storage: start fresh */
-  }
-  return { skipped: [], closed: false };
-}
-
-function save(tenantId: string | undefined, value: Saved) {
-  if (!tenantId) return;
-  try {
-    localStore.setItem(storageKey(tenantId), JSON.stringify(value));
-  } catch {
-    /* ignore: the guide still works for this visit */
-  }
-}
+import { useSetupChoices } from './useSetupChoices';
 
 /** Head-only row count for this studio (no row data is read). */
 async function count(table: 'categories' | 'seasons' | 'offerings' | 'engagements' | 'leads' | 'quotes' | 'people', tenantId: string, activeOnly = false) {
@@ -145,6 +116,13 @@ export interface SetupGuide {
   rows: SetupRow[];
   /** The facts the rows tick from (the celebrations read leads and paid clients). */
   facts: SetupFacts;
+  modes: SetupModes;
+  /** "What would help you most first?", and whether the last choice couldn't be saved. */
+  first: SetupFirstAnswer | null;
+  setFirst: (first: SetupFirstAnswer) => void;
+  saveFailed: boolean;
+  /** The studio's own choices have loaded. */
+  isKnown: boolean;
   skipped: string[];
   progress: SetupProgress;
   closed: boolean;
@@ -157,51 +135,42 @@ export interface SetupGuide {
   reopen: () => void;
 }
 
-/** The checklist plus what the owner chose to skip or close (kept on this device). */
+/** The checklist plus what the owner chose: what comes first, what to skip, and closing it here. */
 export function useSetupGuide(): SetupGuide {
   const tenant = useTenant();
-  const tenantId = tenant?.id;
   const { facts, isLoading } = useSetupFacts();
   const modes = useWorkModes();
-  const [saved, setSaved] = useState<Saved>(() => load(tenantId));
+  const choices = useSetupChoices(tenant?.id);
+  const { setClosed } = choices;
   // Opened from the menu: stays visible this visit even when everything is done.
   const [pinned, setPinned] = useState(false);
 
-  useEffect(() => {
-    setSaved(load(tenantId));
-  }, [tenantId]);
-
-  const update = useCallback(
-    (fn: (s: Saved) => Saved) => {
-      setSaved((prev) => {
-        const next = fn(prev);
-        save(tenantId, next);
-        return next;
-      });
-    },
-    [tenantId],
-  );
-
-  const rows = buildSetupRows(facts, modes);
-  const progress = setupProgress(rows, saved.skipped);
+  const rows = buildSetupRows(facts, modes, choices.first);
+  const progress = setupProgress(rows, choices.skipped);
   const close = useCallback(() => {
     setPinned(false);
-    update((s) => ({ ...s, closed: true }));
-  }, [update]);
+    setClosed(true);
+  }, [setClosed]);
   const reopen = useCallback(() => {
     setPinned(true);
-    update((s) => ({ ...s, closed: false }));
-  }, [update]);
+    setClosed(false);
+  }, [setClosed]);
   return {
     rows,
     facts,
-    skipped: saved.skipped,
+    modes,
+    first: choices.first,
+    setFirst: (first) => choices.setFirst(first, setupFirstSteps(first)),
+    saveFailed: choices.failed,
+    skipped: choices.skipped,
     progress,
-    closed: saved.closed,
-    visible: pinned || (!saved.closed && !progress.complete),
-    isLoading,
-    skip: (id) => update((s) => ({ ...s, skipped: s.skipped.includes(id) ? s.skipped : [...s.skipped, id] })),
-    unskip: (id) => update((s) => ({ ...s, skipped: s.skipped.filter((x) => x !== id) })),
+    closed: choices.closed,
+    isKnown: choices.isKnown,
+    // Also while a choice wasn't saved, so that is seen even when it finished the list.
+    visible: pinned || (!choices.closed && (!progress.complete || choices.failed)),
+    isLoading: isLoading || choices.isLoading,
+    skip: choices.skip,
+    unskip: choices.unskip,
     close,
     reopen,
   };

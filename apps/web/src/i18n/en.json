@@ -3048,6 +3048,7 @@
     "status_past_due": "Payment overdue",
     "status_canceled": "Canceled",
     "col_created": "Created",
+    "col_first": "Wants first",
     "welcome_back": "Welcome back",
     "welcome_back_name": "Welcome back, {{name}}",
     "signed_in_hint": "Manage your studios and the platform from here.",
@@ -3191,7 +3192,23 @@
     "call_price_off": "{{price}}, taken off your first plan payment.",
     "call_free_title": "Your {{minutes}}-minute set-up call is free",
     "call_free_body": "It comes with your founder place. Book a {{minutes}}-minute video call. We finish one thing with you.",
-    "call_pick": "Pick a time"
+    "call_pick": "Pick a time",
+    "first": {
+      "title": "What would help you most first?",
+      "hint": "One tap, and your guide starts there.",
+      "not_now": "Not now",
+      "starting_with": "Starting with:",
+      "change": "Change",
+      "failed": "That choice wasn't saved. Please try again.",
+      "choice": {
+        "clients": "Bring in my clients",
+        "leads": "Get more leads",
+        "paid": "Get paid",
+        "quotes": "Send quotes",
+        "signups": "Open sign-ups",
+        "bookings": "Take bookings"
+      }
+    }
   },
   "colour_presets": {
     "title": "Pick a colour set",
@@ -6615,10 +6632,14 @@
     "col_skipped": "Skipped when",
     "col_on": "On",
     "tip": {
-      "lead_forms": "Lead forms"
+      "excel_import": "Bring in your Excel sheets",
+      "lead_forms": "Lead forms",
+      "setup_left": "What's left to set up"
     },
     "skipped": {
-      "lead_forms": "A lead already came from a shared link"
+      "excel_import": "They already have clients",
+      "lead_forms": "A lead already came from a shared link",
+      "setup_left": "Their setup guide is finished"
     },
     "days_after": "days after joining, at",
     "days_label": "{{email}}: days after joining",
@@ -6630,13 +6651,12 @@
     "language": "Language",
     "send_test": "Send me a test",
     "open_title": "Studios already open",
-    "open_body": "Lead forms goes to all of them once, on {{day}} at {{time}}, even if a lead already came from a shared link.",
-    "who_title": "Who gets {{email}}",
+    "open_body": "One email a week at most: {{list}}. Lead forms goes to all of them; the others only for things they haven't done.",
+    "who_title": "Who gets what",
     "no_studios": "No studios yet.",
     "col_studio": "Studio",
     "col_to": "Goes to",
     "col_language": "Language",
-    "col_state": "Where it stands",
     "state": {
       "sent": "Sent {{day}}",
       "bounced": "Not delivered: the address refused it, {{day}}",
@@ -6645,11 +6665,13 @@
       "studio_off": "Studio switched tips off",
       "no_admin": "No admin email",
       "not_open": "Trial or plan ended",
-      "already_done": "Skipped: a lead already came from a shared link",
+      "already_done": "Skipped: already done",
       "late": "Not sent: too late",
       "waiting": "Goes {{day}}",
       "due": "Goes within the hour"
-    }
+    },
+    "open_item": "{{email}} on {{day}}",
+    "answer_note": "A studio that taps \"Get more leads\" in its setup guide gets Lead forms on day 1 and Excel on day 3."
   },
   "skins": {
     "title": "Skins",
@@ -7313,14 +7335,39 @@
           "Pick photos and try the buttons. It is only a preview."
         ]
       },
-      "import_clients": {
-        "title": "Bring in your existing clients",
-        "summary": "Import your client list from a spreadsheet. Each row becomes a client, and can bring a past %project% with its SmugMug gallery.",
+      "import": {
+        "title": "Bring in your old system from Excel",
+        "summary": "Clients, payments and expenses, from any spreadsheet.",
         "steps": [
-          "Open Clients and press Import.",
-          "Upload your sheet. Each column is matched for you; change any that are wrong.",
-          "Add a SmugMug gallery column to link each %project% to its gallery. Connect SmugMug first.",
-          "Check the preview, which shows who is already here, then import the rest."
+          "Save your data as Excel (.xlsx) or CSV. Several tabs in one file are fine.",
+          "Open Import sheets and upload the file.",
+          "For each tab, check What is in it: Clients, Income and expenses, or Don't import.",
+          "Check how the columns were matched, change any that are wrong, then import.",
+          "We link payments to clients by email or full name. If we're not sure, we ask you.",
+          "Need receipts for old payments? Open Old payment receipts in Finance."
+        ],
+        "notes": [
+          "Nothing is emailed to your clients.",
+          "Clients who are already here aren't added twice.",
+          "Made a mistake? Find it under Past imports and undo it.",
+          "Photographers: add a SmugMug gallery column to link each %project% to its gallery."
+        ]
+      },
+      "card_payments": {
+        "title": "Take card payments online",
+        "summary": "Through your own YPay account.",
+        "steps": [
+          "Ask YPay for an account that takes cards, with API access. YPay charges for this.",
+          "In Settings, open Online payments. Choose By card online, through my own YPay account and press Save.",
+          "Under Connect YPay, enter your YPay client ID and client secret. They're in your YPay account, under the API details.",
+          "Press Save YPay details, then Test connection.",
+          "Under Which document does YPay issue?, choose what your YPay account issues."
+        ],
+        "notes": [
+          "Each client needs an email address to pay by card.",
+          "Monthly fees can't be charged by card yet.",
+          "Refund a card payment in YPay, then record it in OpalSwift.",
+          "If you can't change how clients pay, email hello@opalswift.com and we'll change it."
         ]
       },
       "automatic_emails": {
@@ -7518,16 +7565,6 @@
           "Grok Build: run grok mcp add --transport http opalswift followed by the link.",
           "Ask your assistant, for example \"How much came in this month?\" or \"Who owes me?\"",
           "To stop it, press Switch off next to the link. It stops at once."
-        ]
-      },
-      "import_sheets": {
-        "title": "Bring in your families and payments",
-        "summary": "Import your families, students, payments and expenses from any spreadsheet, all in one place.",
-        "steps": [
-          "Open Import sheets: it is a tab in Students, Finance and Settings.",
-          "Upload your sheet. Several tabs in one file are fine: each one is sorted into clients or money.",
-          "Check how the columns were matched, change any that are wrong, then import.",
-          "Anything missing a detail waits under Still to do. To use the same sheet again, press Import again under Your saved sheets."
         ]
       },
       "own_words": {
@@ -8375,6 +8412,14 @@
       "studio_tips": {
         "title": "Tips from OpalSwift by email",
         "body": "Short how-to emails, a few days after a studio joins. Switch them off in Settings › Features."
+      },
+      "setup_first": {
+        "title": "Start your setup where it helps most",
+        "body": "Your setup guide asks what would help you most first. One tap, and it starts there."
+      },
+      "excel_and_card_guides": {
+        "title": "New guides: Excel sheets and card payments",
+        "body": "How to bring in clients, payments and expenses from Excel, and how to take card payments. Both are in Help."
       }
     }
   },

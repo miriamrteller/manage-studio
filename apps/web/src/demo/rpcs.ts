@@ -8,6 +8,7 @@ import { demoFeatures, type FeatureTenant } from './features';
 import { TENANT_ID } from './seed';
 import { currencyOf } from '@shared/currency';
 import { studioDate } from '@shared/studioTime';
+import { parseSetupFirst } from '@shared/setupChecklist';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -220,6 +221,27 @@ export const baseRpcs: Record<string, RpcHandler> = {
     const at = list.findIndex((o) => o.tenant_id === TENANT_ID && o.feature_key === key);
     if (args.p_off === true && at < 0) list.push({ tenant_id: TENANT_ID, feature_key: key });
     if (args.p_off !== true && at >= 0) list.splice(at, 1);
+    return null;
+  },
+
+  /** Settings > Features: "Tips from OpalSwift by email" (the example studios are sent none). */
+  set_studio_tips: (args, ctx) => {
+    requireAdmin(ctx);
+    rows(ctx, 'tenants')[0].studio_tips = args.p_on === true;
+    return null;
+  },
+
+  /** The setup guide's question and skipped steps. */
+  set_setup_first: (args, ctx) => {
+    requireAdmin(ctx);
+    rows(ctx, 'tenants')[0].setup_first = parseSetupFirst(args.p_first);
+    return null;
+  },
+  set_setup_step_skipped: (args, ctx) => {
+    requireAdmin(ctx);
+    const tenant = rows(ctx, 'tenants')[0];
+    const others = (Array.isArray(tenant.setup_skipped) ? tenant.setup_skipped : []).filter((id) => id !== args.p_step);
+    tenant.setup_skipped = args.p_skipped === true ? [...others, args.p_step] : others;
     return null;
   },
 
