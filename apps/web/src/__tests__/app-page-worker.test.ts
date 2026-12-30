@@ -1,14 +1,15 @@
 /**
  * Slow opening (29 Dec 2026): the Worker held a studio's page back until the studio lookup had
- * answered (0.3 to 1.2 seconds), and then the app looked the same studio up again.
+ * answered (0.3 to 1.2 seconds), and then the app looked the same studio up again. The first fix sent
+ * the start of the page at once but still held its end back, and the app only runs once the whole
+ * page is in, so a studio's page on a computer got slower.
  *
- * The page must go out at once, bring the studio's details with it, and a built file that is gone
- * must never be answered with the page (browsers keep whatever /assets/ answers for a year).
+ * The page must go out whole at once and ask for the studio's details itself, and a built file that
+ * is gone must never be answered with the page (browsers keep whatever /assets/ answers for a year).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../../worker/index';
 import { splitPage } from '../../worker/page';
-import { PAGE_STUDIO_ID } from '../lib/pageStudio';
 
 const INDEX = `<!doctype html>
 <html lang="en" dir="ltr">
@@ -28,7 +29,7 @@ const INDEX = `<!doctype html>
 
 const SB = 'https://p.supabase.co';
 const LOGO = `${SB}/storage/v1/object/public/tenant-assets/t1/logo.png`;
-const ROW = { id: 't-1', name: 'Studio </script><b>', tenant_subdomain: 'mystudio', language_default: 'he', logo_url: LOGO };
+const ROW = { id: 't-1', name: 'Studio </title><b>', tenant_subdomain: 'mystudio', language_default: 'he', logo_url: LOGO };
 
 /** Like Cloudflare's: a file, or 404, each with the headers public/_headers gives that address. */
 const assets = {
@@ -68,12 +69,39 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
+const visit = async (url: string) => (await open(url)).text();
+const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html');
+const icons = (page: Document) =>
+  [...page.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]')].map((l) => l.getAttribute('href'));
+
+/** Runs the page's own question and says what it asked the database. */
+function question(html: string): { site: string; url: URL; init: RequestInit } {
+  const code = /<script>(\(function\(s\)\{if\(!window\.fetch\)[\s\S]*?)<\/script>/.exec(html)![1];
+  const asked = vi.fn(async () => new Response('[]'));
+  const page = { fetch: asked } as unknown as Window & { __studio: { site: string } };
+  new Function('window', 'fetch', code)(page, asked);
+  const [url, init] = asked.mock.calls[0] as unknown as [string, RequestInit];
+  return { site: page.__studio.site, url: new URL(url), init };
+}
+
 describe("a studio's page", () => {
-  it('sends the part that starts the download before the lookup has answered', async () => {
+  it('goes out whole without waiting for any lookup, once the icon is known', async () => {
+    await visit('https://mystudio.opalswift.com/');
+    lookup.mockReturnValue(new Promise<Response>(() => undefined)); // never answers
+    vi.useFakeTimers({ now: Date.now() + 3_600_000, toFake: ['Date'] }); // an hour later: time to look again
+    const page = parse(await visit('https://mystudio.opalswift.com/login'));
+    vi.useRealTimers();
+    expect(lookup).toHaveBeenCalledTimes(2); // looked up again, behind the page
+    expect(page.querySelector('#root')).not.toBeNull();
+    expect(icons(page)).toEqual([LOGO, LOGO, LOGO]);
+  });
+
+  it('on the very first visit sends what starts the download before the lookup has answered', async () => {
     let answer: (r: Response) => void = () => undefined;
     lookup.mockReturnValue(new Promise<Response>((resolve) => { answer = resolve; }));
     const res = await open('https://mystudio.opalswift.com/login');
@@ -81,6 +109,7 @@ describe("a studio's page", () => {
     const first = new TextDecoder().decode((await reader.read()).value);
     expect(first).toContain('src="/assets/index-a1.js"');
     expect(first).toContain('href="/assets/index-b2.css"');
+    expect(first).toContain('window.__studio');
     expect(first).not.toContain('</head>');
 
     answer(new Response(JSON.stringify([ROW])));
@@ -88,30 +117,44 @@ describe("a studio's page", () => {
     for (let part = await reader.read(); !part.done; part = await reader.read()) rest += new TextDecoder().decode(part.value);
     expect(rest).toContain(LOGO);
     expect(rest).toContain('<div id="root"></div>');
-    expect(rest).toContain(`id="${PAGE_STUDIO_ID}"`);
   });
 
-  it('brings exactly the public details of this studio, which no name can break out of', async () => {
-    const html = await (await open('https://mystudio.opalswift.com/admin')).text();
-    const page = new DOMParser().parseFromString(html, 'text/html');
-    expect(JSON.parse(page.getElementById(PAGE_STUDIO_ID)!.textContent!)).toEqual({ site: 'mystudio', row: ROW });
-    expect(page.head.querySelector(`#${PAGE_STUDIO_ID}`)).not.toBeNull();
-    expect(page.querySelector('b')).toBeNull();
-    expect(page.title).toContain('Studio');
-    expect([...page.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]')].map((l) => l.getAttribute('href'))).toEqual([LOGO, LOGO, LOGO]);
-    expect(page.querySelector('#root')).not.toBeNull();
+  it('asks for the studio before anything else in the page, with the public lookup and nothing more', async () => {
+    const html = await visit('https://mystudio.opalswift.com/admin');
+    expect(html.indexOf('window.__studio')).toBeLessThan(html.indexOf('/assets/'));
+    const { site, url, init } = question(html);
+    expect(site).toBe('mystudio');
+    expect(url.origin + url.pathname).toBe(`${SB}/rest/v1/rpc/get_tenant_config_by_subdomain`);
+    expect(Object.fromEntries(url.searchParams)).toEqual({ p_subdomain: 'mystudio', apikey: 'sb_publishable_x' });
+    // No headers and no POST: the browser would have to ask permission first, one more trip.
+    expect(init).toEqual({ cache: 'no-store', credentials: 'omit' });
   });
 
   it("uses the app's own name for a custom domain", async () => {
-    const html = await (await open('https://app.mystudio.com/')).text();
-    expect(html).toContain('"site":"host:app.mystudio.com"');
+    const { site, url } = question(await visit('https://app.mystudio.com/'));
+    expect(site).toBe('host:app.mystudio.com');
+    expect(url.pathname).toMatch(/get_tenant_config_by_host$/);
+    expect(url.searchParams.get('p_host')).toBe('app.mystudio.com');
   });
 
-  it('is looked up again for every visit, so a setting saved a minute ago is never undone', async () => {
-    await (await open('https://mystudio.opalswift.com/')).text();
+  it("shows the studio's icon and name in the tab, which no name can break out of", async () => {
+    for (const time of ['first', 'later']) {
+      const page = parse(await visit('https://mystudio.opalswift.com/'));
+      expect(page.title, time).toContain('Studio');
+      expect(page.querySelector('b'), time).toBeNull();
+      expect(icons(page), time).toEqual([LOGO, LOGO, LOGO]);
+    }
+    expect(lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a changed name from the visit after it was looked up again', async () => {
+    await visit('https://mystudio.opalswift.com/');
     lookup.mockResolvedValue(new Response(JSON.stringify([{ ...ROW, name: 'New name' }])));
-    const html = await (await open('https://mystudio.opalswift.com/')).text();
-    expect(html).toContain('"name":"New name"');
+    vi.useFakeTimers({ now: Date.now() + 301_000, toFake: ['Date'] });
+    await visit('https://mystudio.opalswift.com/');
+    await vi.waitFor(() => expect([...remembered.values()].join()).toContain('New name'));
+    expect(parse(await visit('https://mystudio.opalswift.com/')).title).toContain('New name');
+    vi.useRealTimers();
   });
 
   it('is never kept by the browser, and never answered "not changed"', async () => {
@@ -127,18 +170,18 @@ describe("a studio's page", () => {
     ['finds no studio', async () => new Response('[]')],
   ])('is the plain page when the lookup %s', async (_name, reply) => {
     lookup.mockImplementation(reply);
-    const html = await (await open('https://mystudio.opalswift.com/login')).text();
-    expect(html).not.toContain(PAGE_STUDIO_ID);
+    const html = await visit('https://mystudio.opalswift.com/login');
+    expect(html).toContain('window.__studio'); // the app still finds out as soon as it can
     expect(html).toContain('<title>OpalSwift</title>');
     expect(html).toContain('href="/favicon.ico"');
     expect(html).toContain('<div id="root"></div>');
   });
 
-  it('remembers that an address has no studio', async () => {
+  it('remembers that an address has no studio, without telling the app so', async () => {
     lookup.mockResolvedValue(new Response('[]'));
     await (await open('https://nobody.opalswift.com/')).text();
     await vi.waitFor(() => expect(remembered.size).toBe(1));
-    await (await open('https://nobody.opalswift.com/')).text();
+    expect(question(await visit('https://nobody.opalswift.com/')).site).toBe('nobody');
     expect(lookup).toHaveBeenCalledTimes(1);
   });
 
@@ -195,5 +238,13 @@ describe('splitPage', () => {
     expect(parts.icons).toContain('<title>OpalSwift</title>');
     expect(parts.rest.startsWith('</head>')).toBe(true);
     expect(splitPage('<p>no head</p>')).toBeNull();
+  });
+});
+
+describe('without its settings', () => {
+  it('the Worker sends the plain page and asks nothing', async () => {
+    const res = await worker.fetch(new Request('https://mystudio.opalswift.com/', { headers: { accept: 'text/html' } }), { ...env, SUPABASE_URL: undefined }, ctx);
+    expect(await res.text()).toBe(INDEX);
+    expect(lookup).not.toHaveBeenCalled();
   });
 });

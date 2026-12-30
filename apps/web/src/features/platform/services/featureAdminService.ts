@@ -42,3 +42,22 @@ export async function setStudioProfile(tenantId: string, patch: Record<string, s
   const { error } = await supabase.rpc('set_business_profile', { p_tenant_id: tenantId, ...patch });
   if (error) throw new Error(`Failed to change feature: ${error.message}`);
 }
+
+/** What "Free until" needs about one studio (platform_billing_overview, platform owner only). */
+export interface StudioFreeTime {
+  tenant_id: string;
+  trial_ends_at: string | null;
+  card_last4: string | null;
+}
+
+export async function fetchStudioFreeTime(tenantId: string): Promise<StudioFreeTime | null> {
+  const { data, error } = await supabase.rpc('platform_billing_overview');
+  if (error) throw new Error(`Failed to fetch the studio's free time: ${error.message}`);
+  return ((data ?? []) as StudioFreeTime[]).find((s) => s.tenant_id === tenantId) ?? null;
+}
+
+/** Free to the end of `day` (yyyy-mm-dd, Israel). The database refuses a day that can't be used. */
+export async function setFreeUntil(tenantId: string, day: string): Promise<void> {
+  const { error } = await supabase.rpc('platform_set_free_until', { p_tenant_id: tenantId, p_day: day });
+  if (error) throw new Error(error.message);
+}

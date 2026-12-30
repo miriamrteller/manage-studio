@@ -8130,6 +8130,7 @@ export type Database = {
           setup_first: string | null
           setup_skipped: string[] | null
           signup_source: string
+          signup_trial_ends_at: string | null
           skin: string
           smugmug_access_secret_enc: string | null
           smugmug_access_token_enc: string | null
@@ -8248,6 +8249,7 @@ export type Database = {
           setup_first?: string | null
           setup_skipped?: string[] | null
           signup_source?: string
+          signup_trial_ends_at?: string | null
           skin?: string
           smugmug_access_secret_enc?: string | null
           smugmug_access_token_enc?: string | null
@@ -8366,6 +8368,7 @@ export type Database = {
           setup_first?: string | null
           setup_skipped?: string[] | null
           signup_source?: string
+          signup_trial_ends_at?: string | null
           skin?: string
           smugmug_access_secret_enc?: string | null
           smugmug_access_token_enc?: string | null
@@ -10419,6 +10422,7 @@ export type Database = {
           paid_through: string
           pending_interval: string
           setup_included: boolean
+          signup_trial_ends_at: string
           sub_status: string
           trial_ends_at: string
         }[]
@@ -10601,6 +10605,10 @@ export type Database = {
           p_tenant_id: string
         }
         Returns: undefined
+      }
+      platform_set_free_until: {
+        Args: { p_day: string; p_tenant_id: string }
+        Returns: string
       }
       platform_setup_call_choices: {
         Args: never
