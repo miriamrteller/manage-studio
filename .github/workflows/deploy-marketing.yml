@@ -13,6 +13,8 @@
 #     the articles that are due with /blog/live.json on the live site and deploys
 #     when any is missing (only if the last deploy failed); otherwise it stops
 #     after the check (about 30 seconds).
+#     It also deploys when the launch offer written into the live pages has ended or
+#     is missing (scripts/joining-price-pages.mjs), which is what the 22:23 run is for.
 #     An article published more than 2 hours late gets a warning in the run
 #     summary; the run fails only if a due article is not live after deploying.
 #
@@ -36,8 +38,9 @@ on:
   # runs under load ("High load times include the start of every hour") and
   # may drop them, so they run at :23, and every run publishes whatever is
   # missing: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+  # 22:23 UTC is just after midnight in Israel, when a launch offer ends.
   schedule:
-    - cron: "23 5,6,9,15,16,19 * * *"
+    - cron: "23 5,6,9,15,16,19,22 * * *"
   push:
     branches: [main]
     paths:
@@ -63,7 +66,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      deploy: ${{ github.event_name != 'schedule' || steps.due.outputs.due == 'true' }}
+      deploy: ${{ github.event_name != 'schedule' || steps.due.outputs.due == 'true' || steps.offer.outputs.stale == 'true' }}
       overdue: ${{ steps.due.outputs.overdue == 'true' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -95,6 +98,13 @@ jobs:
         if: github.event_name == 'schedule'
         working-directory: apps/marketing
         run: node scripts/build-blog.mjs --missing-on=https://opalswift.com
+      # Scheduled runs only: the offer is written into the pages at deploy, so
+      # the day after it ends the pages need a deploy to say the normal prices.
+      - name: Do the live pages carry today's launch offer?
+        id: offer
+        if: github.event_name == 'schedule'
+        working-directory: apps/marketing
+        run: node scripts/joining-price-pages.mjs --stale-on=https://opalswift.com
 
   deploy:
     needs: check
@@ -207,6 +217,13 @@ jobs:
         working-directory: apps/marketing
         run: node scripts/build-blog.mjs
 
+      # Search engines, link previews and browsers without scripts read the page
+      # as it is, so the running launch offer is written into it.
+      - name: Write today's launch offer into the pages
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/joining-price-pages.mjs
+
       # Cloudflare's email obfuscation turns addresses into /cdn-cgi/ links that
       # answer 404 (Google listed one). Wraps every page's body in email_off.
       - name: Keep email addresses as they are
@@ -274,6 +291,11 @@ jobs:
 
           echo "### Smoke: home 200, release ${SHA::7} live, /api/contact answering — $([ $ok = 1 ] && echo all OK || echo FAILED)" >> "$GITHUB_STEP_SUMMARY"
           [ $ok = 1 ] || { echo "::error::Deployed, but the smoke check failed. Roll back: Cloudflare → Workers & Pages → $PAGES_PROJECT → Deployments → Rollback (docs/deployment/MARKETING-SITE.md)."; exit 1; }
+
+      - name: The live page's own text has today's prices
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/joining-price-pages.mjs --verify-live="$SITE"
 
       # Every due article must be served in both languages, or the run fails.
       - name: Blog articles are live
