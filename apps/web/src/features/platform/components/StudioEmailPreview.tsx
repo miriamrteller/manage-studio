@@ -5,13 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { sendStudioTipTest } from '@/features/platform/services/studioEmailService';
 import { LANGUAGES, languageOf, type Language } from '@shared/i18n/languages';
-import { studioTipEmail, type StudioTip } from '@shared/studioTips';
+import { EXAMPLE_STEPS_LEFT, studioTipEmail } from '@shared/studioTipEmail';
+import type { StudioTip } from '@shared/studioTips';
 
 /** "See email": the very email that studios get, in each language, and "Send me a test". */
 export function StudioEmailPreview({ tip, onClose }: { tip: StudioTip; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const [lang, setLang] = useState<Language>(() => languageOf(i18n.language, 'en'));
-  const email = studioTipEmail({ tip, lang, baseUrl: window.location.origin, stopUrl: '#' });
+  const email = studioTipEmail({ tip, lang, baseUrl: window.location.origin, stopUrl: '#', stepsLeft: EXAMPLE_STEPS_LEFT });
   const test = useMutation({ mutationFn: () => sendStudioTipTest(tip, lang) });
   const result = test.data;
   return (

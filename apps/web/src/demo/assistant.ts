@@ -55,7 +55,7 @@ const GUIDE_WORDS: { words: RegExp; ids: string[] }[] = [
   { words: /new class|add a class|timetable|חוג חדש|שיעור חדש|מערכת שעות/i, ids: ['new_class'] },
   { words: /teacher|מורה|מורים/i, ids: ['teachers'] },
   { words: /email|message|reminder|מייל|הודעה|תזכורת/i, ids: ['class_emails', 'automatic_emails', 'notifications'] },
-  { words: /import|spreadsheet|excel|ייבוא|אקסל|גיליון/i, ids: ['import_clients', 'import_sheets'] },
+  { words: /import|spreadsheet|excel|ייבוא|אקסל|גיליון/i, ids: ['import'] },
   { words: /package|חבילה|חבילות/i, ids: ['packages'] },
 ];
 

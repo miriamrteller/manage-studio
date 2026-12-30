@@ -336,6 +336,7 @@ function StudiosTable({ studios }: { studios: StudioLink[] }) {
             <th scope="col" className="px-2 py-2 text-start font-semibold">{t('platform_welcome.col_source')}</th>
             <th scope="col" className="px-2 py-2 text-start font-semibold">{t('platform_welcome.col_status')}</th>
             <th scope="col" className="px-2 py-2 text-start font-semibold">{t('platform_welcome.col_created')}</th>
+            <th scope="col" className="px-2 py-2 text-start font-semibold">{t('platform_welcome.col_first')}</th>
           </tr>
         </thead>
         <tbody>
@@ -357,6 +358,7 @@ function StudiosTable({ studios }: { studios: StudioLink[] }) {
               </td>
               <td className="px-2 py-2">{studio.status ? t(STATUS_KEYS[studio.status] ?? studio.status) : ''}</td>
               <td className="px-2 py-2">{studio.createdAt ? date.format(new Date(studio.createdAt)) : ''}</td>
+              <td className="px-2 py-2">{studio.first ? t(`setup_guide.first.choice.${studio.first}`) : ''}</td>
             </tr>
           ))}
         </tbody>

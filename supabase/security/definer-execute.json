@@ -230,7 +230,9 @@
       "end_platform_founder_place",
       "set_studio_tips",
       "platform_studio_emails",
-      "save_platform_studio_email"
+      "save_platform_studio_email",
+      "set_setup_first",
+      "set_setup_step_skipped"
     ]
   },
   "service": {
@@ -394,7 +396,8 @@
       "setup_call_bookings",
       "studio_emails",
       "sync_founder_coupons",
-      "studio_email_rows"
+      "studio_email_rows",
+      "studio_setup_facts"
     ]
   }
 }

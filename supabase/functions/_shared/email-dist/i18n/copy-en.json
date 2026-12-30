@@ -853,7 +853,53 @@
                 "4": "**Your website:** press **Copy link** at the top, add it to your contact page.",
                 "5": "**Print:** press **Download poster (PDF)**."
             },
-            "after": "Each lead shows where it came from."
+            "after": {
+                "1": "Each lead shows where it came from."
+            }
+        },
+        "excel_import": {
+            "subject": "Bring your Excel sheets into OpalSwift",
+            "intro": "Are your clients and payments in Excel, or in another system? Bring them in once, with no retyping.",
+            "steps": {
+                "1": "Save your list as Excel or CSV.",
+                "2": "Open [Import sheets](import) and upload it. Clients, payments and expenses can be in one file.",
+                "3": "Check what we matched, then import."
+            },
+            "after": {
+                "1": "Nothing is emailed to your clients.",
+                "2": "Every step is in [this guide](import_guide). Starting fresh? Ignore this one."
+            }
+        },
+        "setup_left": {
+            "subject_one": "1 step left to finish your studio",
+            "subject_other": "{count} steps left to finish your studio",
+            "intro": "Here's what's left to set up:",
+            "step": "{step}: {time}",
+            "minutes_one": "about 1 minute",
+            "minutes_other": "about {count} minutes",
+            "more_one": "And 1 more in your [setup guide](setup_guide).",
+            "more_other": "And {count} more in your [setup guide](setup_guide).",
+            "after": {
+                "1": "Don't need a step? Press Skip in your [setup guide](setup_guide)."
+            },
+            "closing": "Stuck? Just reply to this email.",
+            "rows": {
+                "branding": "Add your logo and colours",
+                "import": "Bring in your clients and payments",
+                "levels": "Add your levels",
+                "season": "Set up your season",
+                "classes": "Add your classes and prices",
+                "packages": "Add your packages and prices",
+                "offerings": "Add what you offer, and prices",
+                "payments": "Choose how customers pay",
+                "connect_payments": "Connect online payments",
+                "legal_dance": "Check your legal details and health declaration",
+                "legal_photographer": "Check your legal details and contract",
+                "legal_general": "Check your legal details and service agreement",
+                "leads": "Share your enquiry form",
+                "test_enrolment": "Try it as a parent",
+                "first_quote": "Send your first quote"
+            }
         }
     }
 }
