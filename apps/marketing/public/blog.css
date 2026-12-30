@@ -5,7 +5,7 @@ html,body{overflow-x:hidden}
 body{font-family:'Heebo','Inter',system-ui,sans-serif;color:var(--ink);background:var(--canvas);line-height:1.7}
 html[lang=en] body{font-family:'Inter',system-ui,sans-serif}
 h1,h2,h3,.logo{font-family:'Rubik',sans-serif;line-height:1.2}
-a{color:var(--indigo)}
+a{color:var(--indigo-text)}
 .bar{background:#fff;border-bottom:1px solid var(--line)}
 .bar .in,footer .in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
@@ -20,7 +20,7 @@ a{color:var(--indigo)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .card{display:block;background:#fff;border-radius:18px;box-shadow:0 10px 30px -18px rgba(11,20,55,.35);overflow:hidden;text-decoration:none;color:inherit}
 .card img{width:100%;height:auto;display:block;aspect-ratio:1200/630;object-fit:cover}
-.card .b{display:block;padding:14px 18px 18px}.card .who{display:block;font-size:13px;font-weight:600;color:#3F4BD8}
+.card .b{display:block;padding:14px 18px 18px}.card .who{display:block;font-size:13px;font-weight:600;color:var(--indigo-text)}
 .card .h{display:block;font-family:'Rubik',sans-serif;font-weight:700;font-size:18px;line-height:1.3;margin:6px 0 8px}
 .card .meta,.byline,.crumb{font-size:13.5px;color:var(--slate)}
 .crumb{margin-bottom:12px}.crumb a,.byline a{color:inherit}
@@ -62,7 +62,7 @@ footer .in{justify-content:space-between}footer a{color:inherit}
 .art .body ol{list-style:none;counter-reset:n;padding-inline-start:0}
 .art .body ol>li{counter-increment:n;position:relative;padding-inline-start:40px}
 .art .body ol>li::before{content:counter(n);position:absolute;inset-inline-start:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--opal);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
-.art .body a{overflow-wrap:anywhere;color:#3F4BD8}
+.art .body a{overflow-wrap:anywhere;color:var(--indigo-text)}
 .art pre{overflow-x:auto;background:#0B1437;color:#E6E8F2;border-radius:12px;padding:14px 16px;margin:14px 0;font-size:14px}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:#fff}
 .art .tw table{min-width:36em;width:100%;border-collapse:collapse;table-layout:auto;border-radius:0}
