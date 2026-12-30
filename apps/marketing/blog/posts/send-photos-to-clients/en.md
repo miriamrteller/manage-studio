@@ -4,7 +4,7 @@ description: "WhatsApp shrinks photos, and a folder of 400 files confuses people
 coverAlt: One large photo frame joined by dotted lines to a phone, a folder and a gallery grid
 author: yoni
 publish: 2026-12-29 16:00
-related: photography-quote-template, photographer-deposits-and-receipts, from-spreadsheets-to-one-system
+related: software-for-photographers, photography-quote-template, photographer-deposits-and-receipts
 ---
 
 **The short answer:** send an online gallery, with full-size files to download. Use WhatsApp for one preview photo and for the link, not for the photos themselves. WhatsApp makes ordinary photos smaller, and the client may print exactly those.

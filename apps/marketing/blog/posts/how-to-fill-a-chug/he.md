@@ -4,7 +4,7 @@ description: "הקבוצה חצי ריקה? מתחילים מההורים שכב
 coverAlt: שורת ווים מצוירת ברכות, על חלקם תלויים תיקים קטנים ואחד עדיין ריק ומחכה
 author: ruth
 publish: 2026-12-29 20:00
-related: how-to-start-a-chug, payment-reminder-messages, running-a-ballet-studio-on-opalswift
+related: class-management-software, how-to-start-a-chug, payment-reminder-messages
 ---
 
 ליד הדלת יש שורה של ווים. שנים עשר, בגובה של ילד בן שש. על שבעה תלויים תיקים ומעילים וכובע אחד שנשכח. חמישה ריקים.

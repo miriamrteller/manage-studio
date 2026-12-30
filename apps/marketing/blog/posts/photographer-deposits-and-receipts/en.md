@@ -5,7 +5,7 @@ coverAlt: Two payment cards, a small one and a larger one, each joined to its ow
 author: yoni
 publish: 2026-12-29 12:00
 taxOrLegal: true
-related: from-osek-patur-to-osek-murshe, from-spreadsheets-to-one-system, nothing-should-block-payment
+related: software-for-photographers, photography-quote-template, from-osek-patur-to-osek-murshe
 ---
 
 **The short answer:** a deposit is a payment like any other. Give a receipt for it when it arrives, and another one when the balance arrives. An osek patur gives receipts. An osek murshe also gives a tax invoice, or one combined document.

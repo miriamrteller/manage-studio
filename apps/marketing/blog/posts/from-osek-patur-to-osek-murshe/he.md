@@ -6,7 +6,7 @@ author: yoni
 publish: 2026-12-27 08:00
 updated: 2026-12-27 22:00
 taxOrLegal: true
-related: the-search-for-the-right-payments-partner, one-tool-for-all-your-admin, why-i-built-opalswift
+related: client-management-for-freelancers, get-paid-on-time-freelancer, software-for-photographers
 ---
 
 **התשובה הקצרה:** חייבים לעבור מעוסק פטור לעוסק מורשה כשהמחזור השנתי עובר את התקרה, [122,833 ₪ בשנת 2026](https://www.gov.il/he/service/request-open-exempt-dealer-via-internet). מבקשים את השינוי ממשרד מע״מ לפני התשלום שחוצה את התקרה, לא בסוף השנה. מיום המעבר גובים מע״מ, מוציאים חשבונית מס ומדווחים למע״מ באופן קבוע.

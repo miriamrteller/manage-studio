@@ -4,7 +4,7 @@ description: "הרשמה, טפסים, תשלומים ותזכורות לחוגי
 coverAlt: שולחן מטבח מצויר ברכות, ועליו טלפון, כוס תה ורשימה קצרה עם סימני וי
 author: ruth
 publish: 2026-12-28 12:00
-related: how-to-start-a-chug, running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin
+related: how-to-start-a-chug, how-to-fill-a-chug, payment-reminder-messages
 ---
 
 תשע בערב. המזרנים מגולגלים, הילד האחרון נאסף, ועל שולחן המטבח מונחים מחברת, טלפון עם ארבעים הודעות שלא נקראו, וכוס תה שכבר התקררה פעמיים.

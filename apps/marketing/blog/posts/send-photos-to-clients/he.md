@@ -4,7 +4,7 @@ description: "וואטסאפ מקטין תמונות, ותיקייה עם 400 ק
 coverAlt: מסגרת תמונה גדולה שמחוברת בקווים מקווקווים לטלפון, לתיקייה ולגלריה
 author: yoni
 publish: 2026-12-29 16:00
-related: photography-quote-template, photographer-deposits-and-receipts, from-spreadsheets-to-one-system
+related: software-for-photographers, photography-quote-template, photographer-deposits-and-receipts
 ---
 
 **התשובה הקצרה:** שולחים גלריה אונליין, עם קבצים בגודל מלא להורדה. בוואטסאפ שולחים תמונה אחת לטעימה ואת הקישור, לא את התמונות עצמן. וואטסאפ מקטין תמונות רגילות, והלקוח עלול להדפיס בדיוק אותן.

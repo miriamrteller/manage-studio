@@ -5,7 +5,7 @@ coverAlt: מחברת מצוירת ברכות עם שורות מסומנות, ו�
 author: ruth
 publish: 2026-12-28 20:00
 taxOrLegal: true
-related: running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin, from-osek-patur-to-osek-murshe
+related: class-management-software, how-to-fill-a-chug, payment-reminder-messages
 ---
 
 לפני שחוג מתחיל, יש חדר. הכיסאות מוזזים הצידה, הרצפה נקייה, והשעון מראה עשרה לארבע. עוד אף אחד לא הגיע. כל מה שיקרה מיד, הרעש והמעילים והנעליים הקטנות ליד הדלת, נשען על מה שהכנתם כשהחדר עוד היה שקט.

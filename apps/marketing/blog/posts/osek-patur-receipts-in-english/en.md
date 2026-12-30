@@ -5,7 +5,7 @@ coverAlt: Two receipts with matching lines, joined by a two-way arrow
 author: yoni
 publish: 2027-01-14 08:00
 taxOrLegal: true
-related: from-osek-patur-to-osek-murshe, the-search-for-the-right-payments-partner, why-i-built-opalswift
+related: from-osek-patur-to-osek-murshe, client-management-for-freelancers, get-paid-on-time-freelancer
 ---
 
 **The short answer:** as an osek patur you give clients a receipt (kabala), not a tax invoice, as soon as they pay. Your client can have it in English, but keep your own records in Hebrew. A receipt with both languages side by side does both jobs.

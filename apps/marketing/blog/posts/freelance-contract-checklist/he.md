@@ -4,7 +4,7 @@ description: "מה צריך להיות בחוזה בין עצמאים ללקוח
 coverAlt: שולחן מצויר ברכות לשניים, ועליו מחברת, שתי כוסות ואגרטל קטן
 author: ruth
 publish: 2026-12-30 20:00
-related: get-paid-on-time-freelancer, freelance-quote-template, one-tool-for-all-your-admin
+related: client-management-for-freelancers, freelance-quote-template, get-paid-on-time-freelancer
 ---
 
 שתי כוסות על שולחן ליד החלון. אתם כבר מחבבים זה את זה. הלקוח מספר על החנות, על הספר, על הגינה, ואתם כבר רואים את זה גמור, באור שמאחוריו. ומישהו אומר: "אז יאללה, מתחילים?"

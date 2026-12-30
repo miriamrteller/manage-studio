@@ -6,7 +6,7 @@ author: yoni
 publish: 2026-12-27 08:00
 updated: 2026-12-27 22:00
 taxOrLegal: true
-related: the-search-for-the-right-payments-partner, one-tool-for-all-your-admin, why-i-built-opalswift
+related: client-management-for-freelancers, get-paid-on-time-freelancer, software-for-photographers
 ---
 
 **The short answer:** you have to move from osek patur to osek murshe when your turnover for the year passes the limit, which is [₪122,833 for 2026](https://www.gov.il/he/service/request-open-exempt-dealer-via-internet). Ask the VAT office for the change before the payment that takes you over, not at the end of the year. From that day you charge VAT, give tax invoices and report to VAT regularly.

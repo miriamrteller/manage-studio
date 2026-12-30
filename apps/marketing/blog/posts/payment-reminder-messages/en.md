@@ -4,7 +4,7 @@ description: "Five short messages for the parent who forgot to pay, from the fir
 coverAlt: Soft painted envelope with a small sprig of leaves and a round clock beside it
 author: ruth
 publish: 2026-12-29 08:00
-related: how-to-start-a-chug, how-to-fill-a-chug, nothing-should-block-payment
+related: class-management-software, how-to-start-a-chug, get-paid-on-time-freelancer
 ---
 
 There is a note on the fridge, under a magnet shaped like a lemon. It says *pay for the chug*. It has been there for two weeks, beside a drawing of a house and a dentist's card, and nobody has seen it for ten days.

@@ -4,7 +4,7 @@ description: "איך עוקבים אחרי לקוחות כשעובדים לבד:
 coverAlt: רשימה אחת עם תגיות צבעוניות, ושלושה כרטיסים שעוברים בה משלב לשלב
 author: yoni
 publish: 2026-12-30 08:00
-related: from-osek-patur-to-osek-murshe, one-tool-for-all-your-admin, from-spreadsheets-to-one-system
+related: from-osek-patur-to-osek-murshe, get-paid-on-time-freelancer, freelance-quote-template
 ---
 
 **התשובה הקצרה:** מתחילים מרשימת לקוחות אחת ושבע עמודות. עוברים ל-CRM כשהרשימה כבר לא אומרת לכם מה לעשות עכשיו, או כשאתם מקלידים את אותם פרטים בשני מקומות.

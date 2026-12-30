@@ -4,7 +4,7 @@ description: "How to choose a CRM for a photography business in Israel: payments
 coverAlt: Seven steps in a row, from an envelope to a photo gallery, joined by one line
 author: yoni
 publish: 2026-12-28 08:00
-related: photographer-deposits-and-receipts, from-spreadsheets-to-one-system, from-osek-patur-to-osek-murshe
+related: photography-quote-template, photographer-deposits-and-receipts, from-osek-patur-to-osek-murshe
 ---
 
 **The short answer:** choose the CRM (client management system) that carries one job from the first message to the gallery, takes payments in Israel, writes to each client in Hebrew or English, and lets you take your data out. Everything else is a bonus.

@@ -4,7 +4,7 @@ description: "Late payments often start before the work does. Five small habits 
 coverAlt: Soft painted brown-paper parcel tied with string, with a clear label and a small stamp
 author: ruth
 publish: 2026-12-30 12:00
-related: nothing-should-block-payment, one-tool-for-all-your-admin, from-osek-patur-to-osek-murshe
+related: client-management-for-freelancers, freelance-quote-template, from-osek-patur-to-osek-murshe
 ---
 
 Think of a parcel on a post office counter. Brown paper, good string, corners folded with care. You worked on it for three weeks. And on the front, where the address should be, somebody has written: *to the client, some time soon*.

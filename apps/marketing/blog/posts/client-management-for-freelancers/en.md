@@ -4,7 +4,7 @@ description: "How to keep track of clients as a freelancer: seven columns to sta
 coverAlt: One list with coloured status tags, and three cards moving across it from left to right
 author: yoni
 publish: 2026-12-30 08:00
-related: from-osek-patur-to-osek-murshe, one-tool-for-all-your-admin, from-spreadsheets-to-one-system
+related: from-osek-patur-to-osek-murshe, get-paid-on-time-freelancer, freelance-quote-template
 ---
 
 **The short answer:** start with one list of clients and seven columns. Move to a CRM when the list stops telling you what to do next, or when you type the same details into two places.

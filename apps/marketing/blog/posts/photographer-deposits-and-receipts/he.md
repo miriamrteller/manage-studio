@@ -5,7 +5,7 @@ coverAlt: שני כרטיסי תשלום, קטן וגדול, וכל אחד מח�
 author: yoni
 publish: 2026-12-29 12:00
 taxOrLegal: true
-related: from-osek-patur-to-osek-murshe, from-spreadsheets-to-one-system, nothing-should-block-payment
+related: software-for-photographers, photography-quote-template, from-osek-patur-to-osek-murshe
 ---
 
 **התשובה הקצרה:** מקדמה היא תשלום לכל דבר. מוציאים עליה קבלה כשהיא מגיעה, ועוד קבלה כשמגיעה היתרה. עוסק פטור מוציא קבלות. עוסק מורשה מוציא גם חשבונית מס, או מסמך אחד משולב.

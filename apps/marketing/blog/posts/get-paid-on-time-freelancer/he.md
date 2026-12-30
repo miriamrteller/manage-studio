@@ -4,7 +4,7 @@ description: "הרבה פעמים האיחור בתשלום מתחיל עוד ל
 coverAlt: חבילה מצוירת ברכות, עטופה בנייר חום וחוט, עם תווית ברורה ובול קטן
 author: ruth
 publish: 2026-12-30 12:00
-related: nothing-should-block-payment, one-tool-for-all-your-admin, from-osek-patur-to-osek-murshe
+related: client-management-for-freelancers, freelance-quote-template, from-osek-patur-to-osek-murshe
 ---
 
 דמיינו חבילה על דלפק הדואר. נייר חום, חוט טוב, פינות מקופלות בקפידה. עבדתם עליה שלושה שבועות. ומלפנים, במקום שבו צריכה להיות הכתובת, מישהו כתב: *ללקוח, מתישהו בקרוב*.

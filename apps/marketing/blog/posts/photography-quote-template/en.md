@@ -4,7 +4,7 @@ description: "The eight lines every photography quote needs, a template to copy,
 coverAlt: A quote page with eight neat lines, beside a small calendar and a camera
 author: yoni
 publish: 2026-12-28 16:00
-related: photographer-deposits-and-receipts, send-photos-to-clients, nothing-should-block-payment
+related: software-for-photographers, photographer-deposits-and-receipts, send-photos-to-clients
 ---
 
 **The short answer:** a good photography quote fits on one page and answers eight questions. What is being photographed, when and where, for how long, what the client receives, by when, what it costs, how to pay, and until when the quote is valid.

@@ -4,7 +4,7 @@ description: "הצעות מחיר, חוזים, מקדמות, גלריות וקב
 coverAlt: שבעה שלבים בשורה, ממעטפה ועד גלריית תמונות, מחוברים בקו אחד
 author: yoni
 publish: 2026-12-28 08:00
-related: photographer-deposits-and-receipts, from-spreadsheets-to-one-system, from-osek-patur-to-osek-murshe
+related: photography-quote-template, photographer-deposits-and-receipts, from-osek-patur-to-osek-murshe
 ---
 
 **התשובה הקצרה:** בחרו מערכת שמלווה עבודה אחת מההודעה הראשונה ועד הגלריה, מקבלת תשלומים בישראל, כותבת לכל לקוח בעברית או באנגלית, ונותנת לכם להוציא את הנתונים. כל השאר בונוס.

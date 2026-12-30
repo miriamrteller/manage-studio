@@ -4,7 +4,7 @@ description: "שמונה שורות שחייבות להופיע בהצעת מח�
 coverAlt: דף הצעת מחיר עם שמונה שורות מסודרות, ולידו לוח שנה קטן ומצלמה
 author: yoni
 publish: 2026-12-28 16:00
-related: photographer-deposits-and-receipts, send-photos-to-clients, nothing-should-block-payment
+related: software-for-photographers, photographer-deposits-and-receipts, send-photos-to-clients
 ---
 
 **התשובה הקצרה:** הצעת מחיר טובה לצילום נכנסת בעמוד אחד ועונה על שמונה שאלות. מה מצלמים, מתי ואיפה, כמה שעות, מה הלקוח מקבל, עד מתי, כמה זה עולה, איך משלמים, ועד מתי ההצעה בתוקף.
