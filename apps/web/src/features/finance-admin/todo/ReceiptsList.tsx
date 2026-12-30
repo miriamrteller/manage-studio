@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatCalendarDay, formatCurrency, formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
-import { receiptBox, receiptNeedsClientEmail, type ReceiptBox } from '@shared/paymentReceipt';
+import { receiptBox, receiptNeedsClientEmail, receiptNotSentIsKnown, type ReceiptBox } from '@shared/paymentReceipt';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { RECEIPT_COMMENT_MAX } from '@shared/receiptComment';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { PersonName } from '@/features/people/components/PersonName';
 import { MadeNotSent } from '@/features/receipts/MadeNotSent';
+import { DontSendTick } from '@/features/receipts/DontSendTick';
 import { useInvoicingName, WhyNoReceipt } from '@/features/receipts/WhyNoReceipt';
 import { WhoGetsReceipts } from '@/features/receipts/WhoGetsReceipts';
 import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
@@ -29,6 +30,7 @@ import {
   ImportedReceiptsService,
   importedRowMethod,
   importedRowNeeds,
+  importedRowNotSent,
   prefilledEmail,
   type RowNeed,
   type SendResult,
@@ -258,6 +260,14 @@ export function ReceiptsList({
   const ticked = possible ? visible.filter((r) => selected.has(r.key)) : [];
   const chosen = ticked.filter(ready);
   const allTicked = visible.length > 0 && ticked.length === visible.length;
+  /**
+   * What the tick at the top changes: every payment from the old system the client doesn't have a
+   * receipt for yet, made or not, "Show more" or not. A search or a filter narrows it with the list.
+   */
+  const madeAndKept = done.filter((l) => l.kind === 'imported' && !!l.income.payment && receiptNotSentIsKnown(l.income.payment));
+  const fromOld = (only ? listed : [...listed, ...notSent, ...madeAndKept]).flatMap((l) =>
+    l.kind === 'imported' ? [{ id: l.income.id, off: importedRowNotSent(l.income) }] : l.incomeId ? [{ id: l.incomeId, off: l.notSent === true }] : [],
+  );
   const noMethod = ticked.filter((l) => l.kind === 'imported' && missingOf(l).includes('method'));
   const busy = make.isPending;
   const makingOne = (line: ReceiptLine) => busy && make.variables?.list.length === 1 && make.variables.list[0].key === line.key;
@@ -333,6 +343,19 @@ export function ReceiptsList({
         )}
       </div>
       <NoSearchMatches query={search} found={lists.shown} onClear={() => setSearch('')} />
+
+      {possible && fromOld.length > 0 && (
+        <div className="space-y-1 rounded border bg-gray-50 p-3" data-testid="dont-send-all">
+          <DontSendTick
+            incomeIds={fromOld.map((r) => r.id)}
+            on={fromOld.every((r) => r.off)}
+            some={fromOld.some((r) => r.off)}
+            label={t('finance.dont_send.all', { count: fromOld.length })}
+            disabled={busy}
+          />
+          <p className="text-xs text-gray-600">{t(searching || only ? 'finance.dont_send.all_what_filtered' : 'finance.dont_send.all_what')}</p>
+        </div>
+      )}
 
       <MadeNotSent
         items={notSent.map((line) => ({ paymentId: line.paymentId!, personId: personOf(line), name: nameOf(line), facts: factsOf(line) }))}

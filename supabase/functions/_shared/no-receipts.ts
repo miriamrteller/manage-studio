@@ -31,28 +31,50 @@ export async function signInIsOffFor(
 }
 
 /**
- * Whether this client is ticked, or the parent who holds their family account is: a child's page
- * ticks the parent, whose email it shows. Throws when it can't be read: nothing is sent on a guess.
+ * This client, and the parent who holds their family account when that is someone else: a child's page
+ * saves the parent's choices, whose email it shows. Throws when it can't be read.
  */
-export async function getsNoReceipts(service: SupabaseClient, personId: string | null | undefined): Promise<boolean> {
-  if (!personId) return false;
-  const ticked = async (id: string) => {
-    const { data, error } = await service
-      .from("people")
-      .select("id, account_id, no_receipts_or_sign_in")
-      .eq("id", id)
-      .maybeSingle();
+export async function clientAndHolder(
+  service: SupabaseClient,
+  personId: string,
+  columns: "no_receipts_or_sign_in" | "receipt_language",
+): Promise<Array<Record<string, unknown>>> {
+  const read = async (id: string) => {
+    const { data, error } = await service.from("people").select(`id, account_id, ${columns}`).eq("id", id).maybeSingle();
     if (error) throw error;
-    return data as { account_id: string | null; no_receipts_or_sign_in: boolean | null } | null;
+    return data as unknown as Record<string, unknown> | null;
   };
-  const person = await ticked(personId);
-  if (person?.no_receipts_or_sign_in === true) return true;
-  if (!person?.account_id) return false;
-  const { data: account, error } = await service.from("accounts").select("person_id").eq("id", person.account_id).maybeSingle();
+  const person = await read(personId);
+  if (!person) return [];
+  if (!person.account_id) return [person];
+  const { data: account, error } = await service.from("accounts").select("person_id").eq("id", person.account_id as string).maybeSingle();
   if (error) throw error;
   const holderId = (account?.person_id as string | null | undefined) ?? null;
-  if (!holderId || holderId === personId) return false;
-  return (await ticked(holderId))?.no_receipts_or_sign_in === true;
+  const holder = holderId && holderId !== personId ? await read(holderId) : null;
+  return holder ? [person, holder] : [person];
+}
+
+/** Whether this client is ticked, or their parent is. Throws when it can't be read: nothing is sent on a guess. */
+export async function getsNoReceipts(service: SupabaseClient, personId: string | null | undefined): Promise<boolean> {
+  if (!personId) return false;
+  return (await clientAndHolder(service, personId, "no_receipts_or_sign_in")).some((p) => p.no_receipts_or_sign_in === true);
+}
+
+/** The receipt language chosen on this client's page (for a child, the parent's); null: the studio's. Throws when it can't be read. */
+export async function receiptLanguageChoiceOf(service: SupabaseClient, personId: string | null | undefined): Promise<string | null> {
+  if (!personId) return null;
+  const chosen = (await clientAndHolder(service, personId, "receipt_language")).at(-1);
+  return (chosen?.receipt_language as string | undefined) ?? null;
+}
+
+/** The same as a card is charged: nothing may block a payment, so when it can't be read the studio's language is used. */
+export async function receiptLanguageChoiceForCharge(service: SupabaseClient, personId: string | null | undefined): Promise<string | null> {
+  try {
+    return await receiptLanguageChoiceOf(service, personId);
+  } catch (err) {
+    console.error("[receipt-language] could not be read, the studio's is used", personId, err);
+    return null;
+  }
 }
 
 /** Emails that let someone sign in to a studio's page. */

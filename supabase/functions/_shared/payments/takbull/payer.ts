@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { mustRead } from "../../edge-runtime/must-read.ts";
+import { receiptLanguageChoiceForCharge } from "../../no-receipts.ts";
 
 export interface TakbullPayer {
   name: string;
@@ -9,7 +10,7 @@ export interface TakbullPayer {
 }
 
 /** The payer on the order: the billing account's contact person (name, email, phone, ID). */
-export async function loadPayer(service: SupabaseClient, billingAccountId: string): Promise<TakbullPayer> {
+export async function loadPayer(service: SupabaseClient, billingAccountId: string): Promise<TakbullPayer & { receiptLanguage: string | null }> {
   const account = mustRead(
     await service
       .from("billing_accounts")
@@ -43,5 +44,6 @@ export async function loadPayer(service: SupabaseClient, billingAccountId: strin
     // people has no own phone column: a guardian's number lives in emergency_contact_phone.
     phone: (person?.emergency_contact_phone as string | null)?.trim() || null,
     identityNumber: (account?.business_tax_id as string | null)?.trim() || null,
+    receiptLanguage: await receiptLanguageChoiceForCharge(service, personId),
   };
 }

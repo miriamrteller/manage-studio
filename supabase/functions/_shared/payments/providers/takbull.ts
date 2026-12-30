@@ -263,7 +263,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       amountMinor: params.amountMinor,
       currency: params.currency,
       // Takbull has one language for its payment page and the receipt it makes.
-      language: receiptLanguage(tenant as { country?: string | null } | null),
+      language: receiptLanguage(tenant as Record<string, unknown> | null, { receipt_language: payer.receiptLanguage }),
       documentType: Number(tenant?.takbull_document_type) === 400 ? 400 : 320,
       payer,
       lineName: params.lineItem.name,
@@ -342,7 +342,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       chargeKey: params.idempotencyKey,
       paidForPeriod: period,
     });
-    const language = receiptLanguage(tenant as { country?: string | null } | null);
+    const language = receiptLanguage(tenant as Record<string, unknown> | null, { receipt_language: payer.receiptLanguage });
 
     const request = buildTakbullTokenCharge({
       paymentId,

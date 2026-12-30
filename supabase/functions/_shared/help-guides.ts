@@ -61,8 +61,8 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
         "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
         "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment on the payment, then press Make receipt. Making it never sends it to your client.",
-        "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
-        "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings.",
+        "Once it is made, press Send to client, Send to me or Send to both. Beside Send to me and Send to client you see when each was sent. Send by WhatsApp opens a message with it ready.",
+        "Choose when receipts are made, who gets them, their language and what their comment says in Finance › Receipt settings.",
         "Gave money back? Press Record refund on the payment, after you have refunded the client."
       ]
     },
@@ -224,8 +224,8 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "Choose who paid and what it's for. The amount is filled in from the price; change it if a different amount was paid.",
         "Choose the method (cash or bank transfer) and press Record payment.",
         "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment, then press Make receipt. Making it never sends it to your client.",
-        "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
-        "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings."
+        "Once it is made, press Send to client, Send to me or Send to both. Beside Send to me and Send to client you see when each was sent. Send by WhatsApp opens a message with it ready.",
+        "Choose when receipts are made, who gets them, their language and what their comment says in Finance › Receipt settings."
       ]
     },
     "class_discounts": {
@@ -421,8 +421,8 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "כדי לבקש תשלום עכשיו לוחצים על בקשת תשלום: מה שנשאר לשלם כבר מלא, והלקוח מקבל קישור לתשלום. כדי לתכנן עם תאריכים לוחצים על קביעת מקדמה ויתרה, ושולחים כל קישור לתשלום בזמנו.",
         "שילמו במזומן או בהעברה בנקאית? לוחצים על רישום תשלום ליד הבקשה. הסכום כבר ממולא, ואפשר לשנות אותו אם שולם סכום אחר.",
         "הקבלה מחכה לכם, אלא אם בהגדרות קבלות בחרתם להפיק אותה מיד. בודקים את ההערה ליד התשלום ולוחצים על הפקת קבלה. ההפקה אף פעם לא שולחת את הקבלה ללקוח.",
-        "אחרי שהקבלה הופקה, לוחצים על שליחת קבלה כדי לשלוח אותה במייל, או על וואטסאפ כדי לפתוח הודעה מוכנה איתה.",
-        "בכספים › הגדרות קבלות בוחרים מתי מפיקים קבלות, מי מקבל אותן ומה כתוב בהערה שלהן.",
+        "אחרי שהקבלה הופקה, לוחצים על שליחה ללקוח, שליחה אליי או שליחה לשנינו. ליד שליחה אליי ושליחה ללקוח רואים מתי כל אחת נשלחה. שליחה בוואטסאפ פותחת הודעה מוכנה איתה.",
+        "בכספים › הגדרות קבלות בוחרים מתי מפיקים קבלות, מי מקבל אותן, באיזו שפה הן ומה כתוב בהערה שלהן.",
         "החזרתם כסף? אחרי ההחזר ללקוח לוחצים על רישום החזר ליד התשלום."
       ]
     },
@@ -584,8 +584,8 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "בחרו מי שילם ועבור מה. הסכום ממולא לפי המחיר; שנו אותו אם שולם סכום אחר.",
         "בחרו את אמצעי התשלום (מזומן או העברה בנקאית) ולחצו על רישום תשלום.",
         "הקבלה מחכה לכם, אלא אם בהגדרות קבלות בחרתם להפיק אותה מיד. בדקו את ההערה ולחצו על הפקת קבלה. ההפקה אף פעם לא שולחת את הקבלה ללקוח.",
-        "אחרי שהקבלה הופקה, לחצו על שליחת קבלה כדי לשלוח אותה במייל, או על וואטסאפ כדי לפתוח הודעה מוכנה איתה.",
-        "בכספים › הגדרות קבלות בוחרים מתי מפיקים קבלות, מי מקבל אותן ומה כתוב בהערה שלהן."
+        "אחרי שהקבלה הופקה, לחצו על שליחה ללקוח, שליחה אליי או שליחה לשנינו. ליד שליחה אליי ושליחה ללקוח רואים מתי כל אחת נשלחה. שליחה בוואטסאפ פותחת הודעה מוכנה איתה.",
+        "בכספים › הגדרות קבלות בוחרים מתי מפיקים קבלות, מי מקבל אותן, באיזו שפה הן ומה כתוב בהערה שלהן."
       ]
     },
     "class_discounts": {
