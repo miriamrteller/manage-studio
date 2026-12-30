@@ -59,9 +59,12 @@ export function EmailClientsDialog({
     },
   });
 
+  // Clients' own opt-ins are checked as it sends; for leads the list shows only who agreed.
+  const leadPurpose = target.kind === 'leads' ? purpose : null;
   useEffect(() => {
     let cancelled = false;
-    const load = target.kind === 'people' ? previewPeopleRecipients(target.personIds) : previewLeadRecipients(target.emails);
+    setRecipients(null);
+    const load = target.kind === 'people' ? previewPeopleRecipients(target.personIds) : previewLeadRecipients(target.emails, purpose);
     load.then(
       (rows) => !cancelled && setRecipients(rows),
       (error: Error) => !cancelled && setLoadError(friendlyError(error, t)),
@@ -69,9 +72,9 @@ export function EmailClientsDialog({
     return () => {
       cancelled = true;
     };
-    // The target is fixed for the dialog's life.
+    // The target is fixed for the dialog's life; an advertisement goes to fewer leads.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the target is fixed for the dialog's life
-  }, []);
+  }, [leadPurpose]);
 
   const canSend =
     !!tenant &&
@@ -127,7 +130,7 @@ export function EmailClientsDialog({
           {!recipients && !loadError && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>}
           {recipients && recipients.length === 0 && (
             <p role="status" className="text-sm">
-              {t('client_actions.email.nobody')}
+              {t(leadPurpose === 'marketing' ? 'client_actions.email.nobody_agreed' : 'client_actions.email.nobody')}
             </p>
           )}
           {recipients && recipients.length > 0 && (
@@ -141,7 +144,14 @@ export function EmailClientsDialog({
           )}
           {recipients && target.kind === 'leads' && recipients.length < asked && (
             <p className="text-xs text-muted-foreground">
-              {t(classes ? 'client_actions.email.leads_left_out' : 'client_actions.email.leads_left_out_general', { count: asked - recipients.length })}
+              {t(
+                leadPurpose === 'marketing'
+                  ? 'client_actions.email.leads_left_out_news'
+                  : classes
+                    ? 'client_actions.email.leads_left_out'
+                    : 'client_actions.email.leads_left_out_general',
+                { count: asked - recipients.length },
+              )}
             </p>
           )}
           {recipients && target.kind === 'people' && recipients.length > 0 && (
@@ -175,19 +185,23 @@ export function EmailClientsDialog({
             onChange={(e) => setBody(e.target.value)}
           />
         </div>
-        {target.kind === 'people' && (
-          <fieldset className="space-y-1">
-            <legend className="text-sm font-medium">{t('client_actions.email.purpose_legend')}</legend>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="radio" name={`${id}-purpose`} checked={purpose === 'service'} onChange={() => setPurpose('service')} />
-              {t(classes ? 'client_actions.email.purpose_service' : 'client_actions.email.purpose_service_general')}
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="radio" name={`${id}-purpose`} checked={purpose === 'marketing'} onChange={() => setPurpose('marketing')} />
-              {t('client_actions.email.purpose_marketing')}
-            </label>
-          </fieldset>
-        )}
+        <fieldset className="space-y-1">
+          <legend className="text-sm font-medium">{t('client_actions.email.purpose_legend')}</legend>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="radio" name={`${id}-purpose`} checked={purpose === 'service'} onChange={() => setPurpose('service')} />
+            {t(
+              target.kind === 'leads'
+                ? 'client_actions.email.purpose_service_leads'
+                : classes
+                  ? 'client_actions.email.purpose_service'
+                  : 'client_actions.email.purpose_service_general',
+            )}
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="radio" name={`${id}-purpose`} checked={purpose === 'marketing'} onChange={() => setPurpose('marketing')} />
+            {t('client_actions.email.purpose_marketing')}
+          </label>
+        </fieldset>
 
         {result && (
           <p role={result.ok ? 'status' : 'alert'} className={result.ok ? 'text-sm text-green-800' : 'text-sm text-destructive'}>

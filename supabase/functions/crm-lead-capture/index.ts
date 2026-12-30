@@ -20,6 +20,7 @@ import { verifyTurnstile } from "../_shared/turnstile.ts";
 import { cleanInviteToken, inviteTokenHash } from "../_shared/lead-form-invite.ts";
 import { leadCaptchaGate, noCheckLimitKey, normaliseCampaign } from "../_shared/crm-contract/lead-capture-guard.ts";
 import { assessLeadSpam, filledTooFast } from "../_shared/crm-contract/lead-spam.ts";
+import { recordLeadMarketingConsent } from "../_shared/crm-contract/lead-marketing-consent.ts";
 import { enquiryUsesStudioEmail } from "../_shared/crm-contract/studio-own-email.ts";
 import { startLeadTrial, type LeadTrialResult } from "../_shared/lead-trial.ts";
 import { parseTrialConfig, trialOfferingId } from "../_shared/trial-reminders.ts";
@@ -179,38 +180,6 @@ async function corsHeadersFor(req: Request): Promise<Record<string, string>> {
 function nonEmpty(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
-}
-
-/** Record opt-ins as consent_records and set the lead's quick flag. Never fails the inquiry. */
-async function recordLeadMarketingConsent(
-  service: ReturnType<typeof createServiceClient>,
-  input: {
-    tenantId: string;
-    leadId: string;
-    version: string;
-    items: Array<{ kind: string; wording: string }>;
-    ip: string | null;
-    userAgent: string | null;
-  },
-): Promise<void> {
-  try {
-    const rows = input.items.map((item) => ({
-      tenant_id: input.tenantId,
-      lead_id: input.leadId,
-      kind: item.kind,
-      granted: true,
-      wording: item.wording,
-      wording_version: input.version,
-      source: "inquiry",
-      ip_address: input.ip,
-      user_agent: input.userAgent?.slice(0, 512) ?? null,
-    }));
-    const { error } = await service.from("consent_records").insert(rows);
-    if (error) throw error;
-    await service.from("leads").update({ marketing_consent: true }).eq("id", input.leadId);
-  } catch (err) {
-    console.error("crm-lead-capture: could not record marketing consent", err);
-  }
 }
 
 Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
@@ -449,6 +418,7 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
         leadId: result.leadId,
         version: payload.marketingConsent!.version,
         items: optIns,
+        source: "inquiry",
         ip: ip === "unknown" ? null : ip,
         userAgent: req.headers.get("user-agent"),
       });

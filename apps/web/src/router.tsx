@@ -383,9 +383,9 @@ const router = createBrowserRouter(routes);
  * of after them. A page that needs a sign-in is left alone when nobody is signed in on this device,
  * because that visit goes to the sign-in page.
  */
-export function preloadPageAt(pathname: string, signedIn: boolean): void {
-  if (!signedIn && pageNeedsSignIn(pathname)) return;
-  for (const { route } of matchRoutes(routes, pathname) ?? []) preloadPages(route.element);
+export function preloadPageAt(pathname: string, signedIn: boolean): Promise<unknown> {
+  if (!signedIn && pageNeedsSignIn(pathname)) return Promise.resolve();
+  return Promise.all((matchRoutes(routes, pathname) ?? []).map(({ route }) => preloadPages(route.element)));
 }
 
 export default router;

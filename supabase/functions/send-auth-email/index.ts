@@ -27,6 +27,8 @@ import {
   getTenantForAuthUser,
   type TenantEmailConfig,
 } from "../_shared/tenant-email.ts";
+import { recordSignupLead } from "../_shared/platform-hq-leads.ts";
+import { signupLinkLead } from "./signup-lead.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { signInEmailIsOff } from "../_shared/no-receipts.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
@@ -348,6 +350,22 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
         html: message.html,
         replyTo: message.replyTo,
       });
+    }
+
+    // The link is on its way: now they are a lead in HQ, or the lead they already were moves on.
+    // Supabase Auth waits only a few seconds for this answer, so it is saved after answering.
+    const lead = signupLinkLead({
+      action,
+      redirectTo: emailData.redirect_to,
+      loginStudioId: studio.id,
+      email: user.email,
+      metadata: user.user_metadata,
+    });
+    if (lead) {
+      const work = recordSignupLead(supabase, lead).catch((err) => console.error("send-auth-email: sign-up lead not saved", err));
+      const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+      if (runtime?.waitUntil) runtime.waitUntil(work);
+      else await work;
     }
 
     return new Response(JSON.stringify({}), {

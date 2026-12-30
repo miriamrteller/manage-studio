@@ -101,6 +101,16 @@ describe('sign up on the platform host', () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it("the email from the website's box survives the move to /create-studio", async () => {
+    vi.stubEnv('VITE_ENABLE_SELF_SERVE_SIGNUP', 'true');
+    Object.assign(window.location, { hash: '#email=maya%40example.com&news=en', pathname: '/signup', search: '?from=dance-teacher' });
+    renderGate('/signup');
+    expect(await screen.findByText('create studio page')).toBeInTheDocument();
+    expect(JSON.parse(window.sessionStorage.getItem('website-start') ?? 'null')).toEqual({ email: 'maya@example.com', news: 'en' });
+    Object.assign(window.location, { hash: '', search: '' });
+    window.sessionStorage.clear();
+  });
+
   it('is in Hebrew when Hebrew is chosen', async () => {
     await i18n.changeLanguage('he');
     renderGate('/signup');

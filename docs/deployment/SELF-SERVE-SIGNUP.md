@@ -5,6 +5,8 @@
 ## How it works
 
 1. **Start.** On app.opalswift.com/create-studio the owner enters their name and email. We email a confirmation link. The email comes from the existing auth email hook and is OpalSwift-branded. The account exists from now on, but it has **no studio and no profile**, so it can't see or change anything.
+   - Someone who came from the email box on opalswift.com finds their email filled in ([MARKETING-SITE.md](MARKETING-SITE.md#the-email-box)). Anyone else sees the same optional tick for news here.
+   - Sending the link makes them a lead in HQ's Leads, or moves on the lead they already are (`send-auth-email/signup-lead.ts`).
 2. **Confirm.** The link brings them back to /create-studio, signed in. They go through the setup wizard (the same one used at /platform/onboard), in self-serve mode:
    - Studio: name, language, country
    - Type
@@ -39,6 +41,10 @@ The platform owner can sign up as a new studio on the live site while sign-up st
 2. Open `https://app.opalswift.com/create-studio?private=1` and sign up with that address. Without `?private=1` the page still goes to sign-in, and any other address is refused by the server.
 3. To try the OpalSwift plan before prices are live: **Platform → Features**, that studio, switch on "Show the OpalSwift plan page to this studio before prices go live". It pays test amounts of ₪1.
 4. Afterwards, delete the secret.
+
+## Give one studio longer for free
+
+For a friend trying OpalSwift, once they have signed up: **Platform → Features**, choose their studio, **Free until**, press **3 more months** or pick a day, then Save. The studio is free to the end of that day, then asked to choose a plan at the price it signed up for.
 
 ## Switch it on
 

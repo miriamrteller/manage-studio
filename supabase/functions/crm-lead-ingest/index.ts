@@ -8,18 +8,22 @@ import {
 } from "../_shared/crm-contract/lead-ingest-core.ts";
 import { assessLeadSpam } from "../_shared/crm-contract/lead-spam.ts";
 import { enquiryUsesStudioEmail } from "../_shared/crm-contract/studio-own-email.ts";
+import { recordSignupLead } from "../_shared/platform-hq-leads.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { handleBlogApp, isBlogAppRequest } from "./blog.ts";
 
 /**
  * crm-lead-ingest — server-to-server write path for automated lead capture
- * (phase 2b; docs/plans/crm-lead-capture-channels.md). Two callers:
+ * (phase 2b; docs/plans/crm-lead-capture-channels.md). Callers:
  *   - EMAIL: the Cloudflare Email Worker (workers/lead-email-ingest), whenever
  *     an inquiry lands on a leads-<subdomain>@opalswift.com address
  *     (`message`, channel email).
  *   - WEBSITE: the opalswift.com contact form (apps/marketing/functions/api/
  *     contact.js) files each enquiry in the hq studio's Leads (`contact`,
  *     channel website; docs/plans/OPALSWIFT-ON-OPALSWIFT.md).
+ *   - SIGN-UP: the email box beside "Try it free" on opalswift.com
+ *     (apps/marketing/functions/api/start.js) sends `signup`, which becomes
+ *     or moves on a lead in hq (platform-hq-leads.ts recordSignupLead).
  * Creates or refreshes a row in `leads` via the shared lead-ingest-core
  * (dedupe rules + studio notification live there); never touches
  * people/accounts.
@@ -77,6 +81,18 @@ Deno.serve(withMonitoring("crm-lead-ingest", async (req) => {
 
   try {
     const service = createServiceClient();
+
+    if ("signup" in payload) {
+      const { email, page, language, news, ip, userAgent } = payload.signup;
+      const outcome = await recordSignupLead(service, {
+        email,
+        step: "email",
+        page,
+        language,
+        consent: news ? { language, ip, userAgent } : null,
+      });
+      return json({ outcome }, outcome === "created" ? 201 : 200);
+    }
 
     const { data: tenant, error: tenantError } = await service
       .from("tenants")
