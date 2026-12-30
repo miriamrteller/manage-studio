@@ -160,6 +160,6 @@ describe('the studio\'s own switch', () => {
     h.invoke.mockResolvedValueOnce({ data: { ok: true, studio: 'Lens', channel: 'studio_tips' }, error: null });
     show(<Routes><Route path="/unsubscribe/:token" element={<UnsubscribePage />} /></Routes>, '/unsubscribe/tok');
     expect(await screen.findByRole('heading', { name: 'Tips are switched off' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('open Settings, Features');
+    expect(screen.getByRole('status')).toHaveTextContent('open Settings → Extra features');
   });
 });

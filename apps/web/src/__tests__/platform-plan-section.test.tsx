@@ -110,7 +110,7 @@ describe('choosing a plan', () => {
     expect(await screen.findByRole('radio', { name: 'No help for now' })).toBeChecked();
     fireEvent.click(screen.getByRole('radio', { name: /^Help with one part: ₪149(\.00)? a part$/ }));
     expect(screen.getByText('A 30-minute video session where we do that part with you. Not refunded after the session.')).toBeInTheDocument();
-    expect(screen.getByText("You'll never pay more than ₪390 in total.")).toBeInTheDocument();
+    expect(screen.getByText("You'll never pay more than ₪390 in total for this help.")).toBeInTheDocument();
     expect(screen.getByText(/Pick the parts you want/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: /^Card payments/ }));
     expect(screen.getByRole('button', { name: /^Pay ₪2,537(\.00)?$/ })).toBeInTheDocument();
@@ -213,7 +213,7 @@ describe('adding set-up later', () => {
     expect(screen.queryByRole('button', { name: /^Pay ₪/ })).not.toBeInTheDocument();
     // The refund rule is shown before paying here too.
     expect(screen.getByText('A 30-minute video session where we do that part with you. Not refunded after the session.')).toBeInTheDocument();
-    expect(screen.getByText("You'll never pay more than ₪390 in total.")).toBeInTheDocument();
+    expect(screen.getByText("You'll never pay more than ₪390 in total for this help.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: /^What you offer and prices/ }));
     expect(screen.getByText(/Full set-up covers all three: ₪241(\.00)? more\./)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Pay ₪149(\.00)? with card •••• 4242$/ }));

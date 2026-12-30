@@ -37,7 +37,6 @@ async function renderShell(language, withOtp) {
   const variables = {
     magicLinkUrl: PLACEHOLDER.magicLinkUrl,
     confirmationUrl: PLACEHOLDER.magicLinkUrl,
-    expiresInMinutes: 15,
   };
   if (withOtp) {
     variables.otpCode = BUILD_OTP;

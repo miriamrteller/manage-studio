@@ -114,11 +114,11 @@ describe('adding the sentence to a stored health declaration', () => {
 });
 
 describe('one click: "Add the insurance note to my health declaration"', () => {
-  it('confirms that parents sign again, then adds and activates a new version', async () => {
+  it('says when parents sign the new version, then adds and activates a new version', async () => {
     h.templates = [stored('en'), stored('he')];
     wrap(<NoInsuranceFormUpdate />);
     fireEvent.click(screen.getByRole('button', { name: 'Add the insurance note to my health declarations' }));
-    expect(screen.getByText(/parents who already signed will need to sign it again/)).toBeInTheDocument();
+    expect(screen.getByText(/they sign the new version the next time they sign up/)).toBeInTheDocument();
     expect(h.createDraft).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Add it and use the new version' }));

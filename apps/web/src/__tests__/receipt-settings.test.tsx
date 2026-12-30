@@ -115,7 +115,7 @@ describe('Receipt settings', () => {
     renderInApp(<ReceiptSettings />);
     fireEvent.click(await screen.findByRole('button', { name: '1 client has their own choice' }));
     expect(screen.getByRole('link', { name: 'Dana Marlow' })).toHaveAttribute('href', '/admin/people/c1');
-    expect(screen.getByText('not emailed by itself')).toBeInTheDocument();
+    expect(screen.getByText('“Email to client” starts unticked')).toBeInTheDocument();
   });
 
   it('Hebrew', async () => {

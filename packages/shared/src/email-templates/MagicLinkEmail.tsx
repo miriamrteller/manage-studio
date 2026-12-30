@@ -16,7 +16,6 @@ export interface MagicLinkEmailProps {
   magicLinkUrl: string;
   /** 6-digit sign-in code (login Code tab) */
   otpCode?: string;
-  expiresInMinutes?: number;
   recipientName?: string;
   language: Language;
   colors?: EmailColorConfig;
@@ -45,7 +44,7 @@ const DEFAULT_STRINGS = {
   cta_button: 'Sign In',
   fallback_text:
     "If the button above doesn't work, copy and paste this link into your browser:",
-  expiration_notice: 'This link expires in {expiresInMinutes} minutes',
+  expiration_notice: 'This link works for 1 hour.',
   security_notice:
     "This link can only be used once. If you didn't request this sign-in link, you can safely ignore this message.",
 };
@@ -55,7 +54,6 @@ export default function MagicLinkEmail({
   schoolLogoUrl,
   magicLinkUrl,
   otpCode,
-  expiresInMinutes = 15,
   recipientName,
   language,
   colors,
@@ -69,11 +67,6 @@ export default function MagicLinkEmail({
     : (finalStrings.greeting_hello || '');
 
   const intro = (finalStrings.intro || '').replace('{schoolName}', schoolName);
-
-  const expirationText = (finalStrings.expiration_notice || '').replace(
-    '{expiresInMinutes}',
-    String(expiresInMinutes),
-  );
 
   const previewText = (finalStrings.preview || '').replace('{schoolName}', schoolName);
 
@@ -107,7 +100,7 @@ export default function MagicLinkEmail({
       </EmailMutedText>
       <EmailLinkBox href={magicLinkUrl} />
 
-      <EmailWarningText>{expirationText}</EmailWarningText>
+      <EmailWarningText>{finalStrings.expiration_notice}</EmailWarningText>
       <EmailMutedText>
         {finalStrings.security_notice || DEFAULT_STRINGS.security_notice}
       </EmailMutedText>
