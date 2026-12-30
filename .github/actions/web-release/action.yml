@@ -213,7 +213,9 @@ runs:
         if grep -q '^cache-control:.*\(immutable\|max-age=31536000\)' <<<"$gone"; then
           echo "::error::a missing file under /assets/ may be kept by browsers. Check wrangler.jsonc not_found_handling."; ok=0
         else
-          echo "/assets/ missing file → $(head -1 <<<"$gone"), not kept"
+          echo "/assets/ missing file → $(head -1 <<<"$gone"), $(grep '^cache-control:' <<<"$gone" || echo 'no cache-control')"
+          # The website's part of Cloudflare once had such answers kept for 4 hours (29 Dec 2026).
+          grep -q '^cache-control:.*no-store' <<<"$gone" || echo "::warning::a missing file under /assets/ is not marked no-store, so a browser could keep it for a while."
         fi
         if [ -n "${PROBE_ASSET:-}" ] && ! curl -s -o /dev/null -D - "https://$SMOKE_TENANT_HOST$PROBE_ASSET" | grep -qi '^cache-control:.*immutable'; then
           echo "::warning::built files are not kept by browsers, so repeat visits are slow. Check public/_headers."

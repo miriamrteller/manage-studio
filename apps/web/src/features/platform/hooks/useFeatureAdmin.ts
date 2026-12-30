@@ -2,9 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { StudioProfile } from '@shared/index';
 import {
   fetchFeatureStates,
+  fetchStudioFreeTime,
   fetchTenants,
   overrideFor,
   setFeatureOverride,
+  setFreeUntil,
   setStudioProfile,
 } from '../services/featureAdminService';
 import { profilePatch, type WholeFeature } from '../lib/wholeFeatures';
@@ -55,5 +57,25 @@ export function useSetWholeFeature(tenantId: string | null) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.featureGate(tenantId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     },
+  });
+}
+
+export function useStudioFreeTime(tenantId: string) {
+  return useQuery({
+    queryKey: queryKeys.platform('free-time', tenantId),
+    queryFn: () => fetchStudioFreeTime(tenantId),
+    staleTime: 0,
+  });
+}
+
+export function useSetFreeUntil(tenantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (day: string) => setFreeUntil(tenantId, day),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.platform('free-time', tenantId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.platformBillingOverview() }),
+      ]),
   });
 }

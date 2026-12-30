@@ -27,6 +27,8 @@ import type { Language } from "../email-dist/i18n/languages.js";
 
 export interface LeadFields {
   name: string;
+  /** The name is only taken from the email address: a lead that has a name keeps it. */
+  nameIsGuess?: boolean;
   email: string | null;
   phone: string | null;
   interest: string | null;
@@ -137,7 +139,7 @@ export function repeatEnquiryUpdate(
   opts: Pick<LeadWriteOptions, "receivedAt" | "form" | "language">,
 ): Record<string, unknown> {
   const update: Record<string, unknown> = { last_contacted_at: opts.receivedAt };
-  if (filled(fields.name)) update.name = fields.name.trim();
+  if (filled(fields.name) && !fields.nameIsGuess) update.name = fields.name.trim();
   // A good number is never replaced by one that can't be called.
   if (filled(fields.phone) && (isPhoneNumber(fields.phone) || !filled(existing.phone))) update.phone = fields.phone;
   if (filled(fields.interest)) update.interest = fields.interest;
@@ -325,7 +327,8 @@ export async function notifyTenantOfLead(
   service: ServiceClient,
   tenant: LeadTenant,
   fields: LeadFields,
-  outcome: "created" | "updated",
+  /** "studio_opened": OpalSwift's own leads only, someone HQ already knew opened their studio. */
+  outcome: "created" | "updated" | "studio_opened",
   shootRequest: ShootRequestAlert | null = null,
 ): Promise<void> {
   try {
@@ -336,6 +339,8 @@ export async function notifyTenantOfLead(
       ? `${inStudioWords(he ? "בקשה ל%project_def%" : "%Project% request")}: ${fields.name}, ${requestDay}`
       : outcome === "created"
       ? (he ? `ליד חדש: ${fields.name}` : `New lead: ${fields.name}`)
+      : outcome === "studio_opened"
+      ? (he ? `סטודיו חדש נפתח: ${fields.name}` : `Studio opened: ${fields.name}`)
       : (he ? `הודעה חדשה מליד קיים: ${fields.name}` : `New message from lead: ${fields.name}`);
 
     const rows: Array<[string, string | null]> = [
@@ -355,6 +360,10 @@ export async function notifyTenantOfLead(
       ? inStudioWords(he
         ? "התקבלה בקשה ל%project_def%. עדיין לא חויב דבר. אחרי שתאשרו, %the_project% %project:ייקבע|תיקבע% בתאריך הזה והלקוח יקבל במייל הצעת מחיר לאישור ולתשלום המקדמה."
         : "You have a new %project% request. Nothing has been charged. Once you confirm, the %project% is booked on this date and the client is emailed the quote to accept and pay the deposit.")
+      : outcome === "studio_opened"
+      ? (he
+        ? `ליד שכבר נמצא ברשימה פתח סטודיו והתחיל ניסיון חינם (${esc(tenant.name)}).`
+        : `Someone already in your leads opened their studio and started the free trial (${esc(tenant.name)}).`)
       : `${he ? "התקבלה פנייה חדשה במערכת הלידים" : "A new inquiry landed in your leads inbox"} (${esc(tenant.name)}).`;
     // The alert still goes out if the link cannot be built (no root domain set).
     let confirmUrl: string | null = null;

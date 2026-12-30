@@ -35,8 +35,8 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
   private op: 'select' | 'update' | 'insert' | 'delete' = 'select';
   private payload: Row | Row[] | null = null;
   private limitN: number | null = null;
-  private orderKey: string | null = null;
-  private orderAsc = true;
+  private rangeFrom = 0;
+  private orders: Array<{ key: string; asc: boolean }> = [];
   private wantSelect = false;
   private wantCount = false;
 
@@ -70,6 +70,12 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
   ilike(col: string, v: string) {
     const want = v.replace(/\\(.)/g, '$1').toLowerCase();
     this.filters.push((r) => String(r[col] ?? '').toLowerCase() === want);
+    return this;
+  }
+  /** A trailing % only ("starts with"). */
+  like(col: string, v: string) {
+    const start = v.replace(/%$/, '');
+    this.filters.push((r) => String(r[col] ?? '').startsWith(start));
     return this;
   }
   neq(col: string, v: unknown) {
@@ -117,27 +123,35 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
     return this;
   }
   order(col: string, opts?: { ascending?: boolean }) {
-    this.orderKey = col;
-    this.orderAsc = opts?.ascending ?? true;
+    this.orders.push({ key: col, asc: opts?.ascending ?? true });
     return this;
   }
   limit(n: number) {
     this.limitN = n;
     return this;
   }
+  /** Rows from..to, both included, as in the API. */
+  range(from: number, to: number) {
+    this.rangeFrom = from;
+    this.limitN = to - from + 1;
+    return this;
+  }
 
   private rows(): Row[] {
     const all = this.db.tables[this.table] ?? (this.db.tables[this.table] = []);
     let out = all.filter((r) => this.filters.every((f) => f(r)));
-    if (this.orderKey) {
-      const k = this.orderKey;
+    if (this.orders.length) {
       out = [...out].sort((a, b) => {
-        const av = a[k] as string | number;
-        const bv = b[k] as string | number;
-        return (av < bv ? -1 : av > bv ? 1 : 0) * (this.orderAsc ? 1 : -1);
+        for (const { key, asc } of this.orders) {
+          const av = a[key] as string | number;
+          const bv = b[key] as string | number;
+          if (av < bv) return asc ? -1 : 1;
+          if (av > bv) return asc ? 1 : -1;
+        }
+        return 0;
       });
     }
-    if (this.limitN != null) out = out.slice(0, this.limitN);
+    if (this.limitN != null) out = out.slice(this.rangeFrom, this.rangeFrom + this.limitN);
     return out;
   }
 

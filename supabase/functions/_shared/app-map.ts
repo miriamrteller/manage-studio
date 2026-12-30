@@ -858,18 +858,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -1316,6 +1320,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Leads list",
     "en": [
      "Won (became a client)",
+     "On free trial",
      "Child's name",
      "Child's date of birth",
      "Event date",
@@ -1363,6 +1368,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Free trial asked for: form not signed yet",
      "See the form",
      "%Project% request: …",
+     "✓ Agreed to news and offers",
+     "Didn't agree to news",
      "Form: …",
      "Overdue",
      "Due today",
@@ -1375,6 +1382,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הפך/ה ללקוח/ה",
+     "בתקופת ניסיון",
      "שם הילד/ה",
      "תאריך הלידה של הילד/ה",
      "תאריך האירוע",
@@ -1422,6 +1430,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ביקשו שיעור ניסיון חינם: הטופס עוד לא נחתם",
      "לטופס",
      "בקשה ל%project%: …",
+     "✓ אישרו לקבל עדכונים והצעות",
+     "לא אישרו לקבל עדכונים",
      "טופס: …",
      "באיחור",
      "להיום",
@@ -1856,18 +1866,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -3307,18 +3321,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -7931,6 +7949,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Leads list",
     "en": [
      "Won (became a client)",
+     "On free trial",
      "Child's name",
      "Child's date of birth",
      "Event date",
@@ -7978,6 +7997,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Free trial asked for: form not signed yet",
      "See the form",
      "%Project% request: …",
+     "✓ Agreed to news and offers",
+     "Didn't agree to news",
      "Form: …",
      "Overdue",
      "Due today",
@@ -7990,6 +8011,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הפך/ה ללקוח/ה",
+     "בתקופת ניסיון",
      "שם הילד/ה",
      "תאריך הלידה של הילד/ה",
      "תאריך האירוע",
@@ -8037,6 +8059,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ביקשו שיעור ניסיון חינם: הטופס עוד לא נחתם",
      "לטופס",
      "בקשה ל%project%: …",
+     "✓ אישרו לקבל עדכונים והצעות",
+     "לא אישרו לקבל עדכונים",
      "טופס: …",
      "באיחור",
      "להיום",
@@ -8200,18 +8224,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -10732,18 +10760,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -12094,9 +12126,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Sent … of …",
      "Something went wrong. Please try again.",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
@@ -12104,9 +12138,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "נשלחו … מתוך …",
      "משהו השתבש. נסו שוב.",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -13692,18 +13728,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -14548,9 +14588,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Sent … of …",
      "Something went wrong. Please try again.",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
@@ -14558,9 +14600,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "נשלחו … מתוך …",
      "משהו השתבש. נסו שוב.",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -23797,9 +23841,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Sent … of …",
      "Something went wrong. Please try again.",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
@@ -23807,9 +23853,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "נשלחו … מתוך …",
      "משהו השתבש. נסו שוב.",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
