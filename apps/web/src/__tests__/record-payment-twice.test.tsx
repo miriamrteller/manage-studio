@@ -84,6 +84,8 @@ describe('bug 29 Dec 2026: one Save, one payment, one receipt', () => {
     // Recording and making the receipt are separate (owner, 29 Dec 2026): the comment is under "Make it now".
     fireEvent.click(screen.getByRole('radio', { name: 'finance.receipt_later.now' }));
     fireEvent.change(screen.getByLabelText(/receipt_comment|comment\.label/), { target: { value: 'Deposit for the album' } });
+    // What they owe loads first (bug 30 Dec 2026: Save waits for it, never records it as "Other").
+    await waitFor(() => expect(screen.getByRole('button', { name: 'finance.record_payment.submit' })).not.toBeDisabled());
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() => expect(h.invoke).toHaveBeenCalledTimes(1));
     const first = keyOf(0);
@@ -116,6 +118,8 @@ describe('bug 29 Dec 2026: one Save, one payment, one receipt', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'pick:finance.record_payment.any.client' }));
     fireEvent.change(screen.getByLabelText(/finance.record_payment.amount/), { target: { value: '1535' } });
+    // What they owe loads first (bug 30 Dec 2026: Save waits for it, never records it as "Other").
+    await waitFor(() => expect(screen.getByRole('button', { name: 'finance.record_payment.submit' })).not.toBeDisabled());
     const save = screen.getByRole('button', { name: 'finance.record_payment.submit' });
     fireEvent.click(save);
     fireEvent.click(save);
@@ -140,6 +144,8 @@ describe('bug 29 Dec 2026: one Save, one payment, one receipt', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'pick:finance.record_payment.any.client' }));
     fireEvent.change(screen.getByLabelText(/finance.record_payment.amount/), { target: { value: '1535' } });
+    // What they owe loads first (bug 30 Dec 2026: Save waits for it, never records it as "Other").
+    await waitFor(() => expect(screen.getByRole('button', { name: 'finance.record_payment.submit' })).not.toBeDisabled());
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));

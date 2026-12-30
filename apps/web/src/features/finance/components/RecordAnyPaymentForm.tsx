@@ -231,7 +231,11 @@ export function RecordAnyPaymentForm({
     : notInList && newName.trim()
       ? { newName, newEmail }
       : null;
-  const ready = payer !== null && amountMinor !== null && !!paidOn && paidOn <= today;
+  // What they owe is still loading: Save waits (with its loader) rather than record the money as
+  // "Other", away from the booking or class it pays for, which would then still show as owed
+  // (bug 30 Dec 2026: pressed within two seconds from Owed to you).
+  const itemsLoading = person !== null && openItems.isLoading;
+  const ready = payer !== null && !itemsLoading && amountMinor !== null && !!paidOn && paidOn <= today;
 
   const itemLabel = (i: PayableItem) =>
     i.kind === 'first'
@@ -540,7 +544,7 @@ export function RecordAnyPaymentForm({
           type="button"
           variant="primary"
           disabled={!ready || once.saving || mutation.isPending}
-          isLoading={once.saving || mutation.isPending}
+          isLoading={once.saving || mutation.isPending || itemsLoading}
           aria-describedby={!payer ? `${id}-need-payer` : undefined}
           onClick={() => once.press(() => mutation.mutateAsync())}
         >
