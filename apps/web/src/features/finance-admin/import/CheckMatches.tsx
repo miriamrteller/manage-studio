@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatCurrency } from '@shared/format';
+import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 import { currencyOf } from '@shared/currency';
 import { Button } from '@/components/ui/button';
 import { RememberedFold, StatePill } from '@/components/ui/fold';
@@ -161,7 +161,7 @@ function PaymentRow({ payment: p }: { payment: SuggestedPayment }) {
   const facts: Array<[string, string | null]> = [
     [t('import_matches.field.name'), p.payer_name],
     [t('import_matches.field.email'), p.payer_email],
-    [t('import_matches.field.date'), new Date(`${p.income_date}T12:00:00Z`).toLocaleDateString(i18n.language)],
+    [t('import_matches.field.date'), formatCalendarDay(p.income_date, localeFor(i18n.language))],
     [t('import_matches.field.amount'), formatCurrency(p.amount_minor, currency, i18n.language)],
     [t('import_matches.field.method'), p.payment_method],
     [t('import_matches.field.job'), p.job_name],

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatDate, localeFor } from '@shared/format';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { RememberedFold } from '@/components/ui/fold';
@@ -53,7 +54,7 @@ export function PastImports() {
   });
 
   if (files.length === 0) return null;
-  const day = (iso: string) => new Date(iso).toLocaleDateString(i18n.language);
+  const day = (iso: string) => formatDate(iso, localeFor(i18n.language));
   const filesText = t('import_page.files', { count: files.length });
   const tabsText = (count: number) => t('import_page.tabs', { count });
 

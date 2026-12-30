@@ -16,19 +16,17 @@ import {
   buildClients,
   clientFieldKeys,
   guessClientColumns,
-  hasAmbiguousDates,
   newSourceNames,
   type ClientColumn,
   type ClientFieldKey,
+  type ImportClient,
 } from './clientImportRows';
 import type { ImportPart } from '@/features/import/importPart';
-import {
-  ClientImportService,
-  ClientImportStoppedError,
-  knownNamePairs,
-  type ClientImportResult,
-  type ClientMatch,
-} from './clientImportService';
+import { datesForMapping } from '@/features/import/sheetDates';
+import { useTabDates } from '@/features/import/useTabDates';
+import { ClientTabDates } from './ClientTabDates';
+import { useClientDatesIn } from './useClientDatesIn';
+import { ClientImportService, ClientImportStoppedError, knownNamePairs, type ClientImportResult, type ClientMatch } from './clientImportService';
 import { SmugMugService } from '@/features/settings/services/smugmugService';
 import { planGalleryLinks, previewGalleries, type GalleryLinkPlan } from './galleryLinks';
 import { friendlyError } from '@/lib/userError';
@@ -50,6 +48,8 @@ interface GalleryLinkResult {
   failed: number;
   plan: GalleryLinkPlan;
 }
+
+const DATE_FIELDS: ClientFieldKey[] = ['student_dob', 'birthday', 'shoot_date'];
 
 interface LoadedFile {
   file: File;
@@ -94,6 +94,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
   const { rows: sourceRows } = useClientSources();
   // Columns OpalSwift has no place for are kept under the sheet's own names (owner, 24 Dec 2026).
   const ownColumns = useIsReleased()('own_columns');
+  const undoOn = useIsReleased()('client_import_undo');
   const birthdays = useIsReleased()('birthday_every_studio');
   const fieldKeys = clientFieldKeys(families, projects, photoShop, cameFrom, ownColumns, birthdays);
   // A sheet's "Instagram" or "המלצה" is our ready-made channel, in any of the app's languages.
@@ -110,7 +111,6 @@ export function ClientImport({ part }: { part: ImportPart }) {
   const [readError, setReadError] = useState<string | null>(null);
   const [sheetIndex, setSheetIndex] = useState(0);
   const [columns, setColumns] = useState<ClientColumn[]>([]);
-  const [dayFirst, setDayFirst] = useState(true);
   // Same-name matches are left out unless the studio says otherwise (index → add anyway).
   const [result, setResult] = useState<ClientImportResult | null>(null);
   const [saveProgress, setSaveProgress] = useState<{ done: number; total: number } | null>(null);
@@ -129,6 +129,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
 
   const sheet = loaded?.sheets[sheetIndex] ?? null;
   const headerRow = sheet ? findHeaderRow(sheet.rows) : 0;
+  const dates = useTabDates(sheet, headerRow, columns.filter((c) => DATE_FIELDS.includes(c.field)), part);
   const example = useMemo(() => (sheet ? exampleRow(sheet.rows, headerRow) : []), [sheet, headerRow]);
 
   const chooseSheet = (data: LoadedFile, index: number) => {
@@ -148,7 +149,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
     );
     setColumns(applySavedMapping(guessed, importSheet.savedColumns(data.sheets[index]?.name ?? ''), fieldKeys));
     setGalleryResult(null);
-    setDayFirst(true);
+    dates.start(importSheet.savedDates(data.sheets[index]?.name ?? ''));
     setResult(null);
   };
 
@@ -185,22 +186,23 @@ export function ClientImport({ part }: { part: ImportPart }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
-  const dateCols = columns.filter((c) => c.field === 'student_dob' || c.field === 'birthday' || c.field === 'shoot_date').map((c) => c.index);
-  const showDateOrder = !!sheet && dateCols.some((col) => hasAmbiguousDates(sheet.rows, headerRow, col));
   const hasName = columns.some((c) => c.field === 'name' || c.field === 'first_name' || c.field === 'last_name');
 
+  const { order: dateOrder, turnedColumns } = dates;
+  const sheetName = loaded && loaded.sheets.length > 1 && sheet ? sheet.name : null;
   const built = useMemo(() => {
     if (!sheet || !hasName) return null;
     return buildClients(sheet.rows, headerRow, {
       columns,
       families,
-      dayFirst,
+      dateOrder,
+      turnedColumns,
       familyName: (name) => t('clients_import.family_name', { name }),
       projects,
       defaultShootName: t('clients_import.default_shoot_name'),
       channelFor,
     });
-  }, [sheet, headerRow, columns, families, dayFirst, hasName, projects, t, channelFor]);
+  }, [sheet, headerRow, columns, families, dateOrder, turnedColumns, hasName, projects, t, channelFor]);
 
   // Upload log: how the columns were matched and which rows can't go in (counts and codes only).
   useEffect(() => {
@@ -252,7 +254,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
   // (sent with their person_id, so they are not added twice; the database saves the
   // email only for a client who has none). A row with the same name as a client is that
   // client: nothing to tick or answer (owner, 22 Nov 2026: "don't ask her any questions").
-  const toImport = useMemo(() => {
+  const inSheet = useMemo(() => {
     if (!built) return [];
     return built.clients.flatMap((c, i) => {
       const m = matches.get(i);
@@ -263,6 +265,14 @@ export function ClientImport({ part }: { part: ImportPart }) {
         : [];
     });
   }, [built, matches]);
+  const datesIn = useClientDatesIn<ImportClient>(tenant?.id, inSheet, {
+    tab: { fileName: part.file.name, sheetName },
+    batches: batchesQuery.data,
+    canUndo: undoOn && !!dates.found.example,
+    answers: dates.answers,
+    open: !result,
+  });
+  const toImport = datesIn.clients;
   const newClients = toImport.filter((c) => !c.person_id);
   const studentsToImport = newClients.reduce((n, c) => n + (c.students?.length ?? 0), 0);
   const shootsToImport = toImport.reduce((n, c) => n + (c.shoots?.length ?? 0), 0);
@@ -333,15 +343,16 @@ export function ClientImport({ part }: { part: ImportPart }) {
   const importMutation = useMutation({
     onMutate: () => part.onState({ status: 'importing' }),
     mutationFn: async () => {
-      const sent = toImport;
+      dates.settle();
+      const sent = await datesIn.check();
       attemptRef.current?.step('save', `sending: ${sent.length}`);
       setSaveProgress({ done: 0, total: sent.length });
       try {
         const res = await ClientImportService.importInBatches(
           {
             fileName: loaded!.file.name,
-            sheetName: loaded!.sheets.length > 1 ? sheet!.name : null,
-            mapping: Object.fromEntries(columns.map((c) => [c.header, c.field])),
+            sheetName,
+            mapping: { ...mappingOf(columns), ...datesForMapping(dates.answers) },
             clients: sent,
           },
           (done, total) => setSaveProgress({ done, total }),
@@ -375,6 +386,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
         importSheet.recordImport({
           tab: sheet.name,
           columns: mappingOf(columns),
+          dates: dates.answers,
           ok: false,
           batch: partial ? { kind: 'clients', batch_id: partial } : undefined,
         });
@@ -400,6 +412,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
         importSheet.recordImport({
           tab: sheet.name,
           columns: mappingOf(columns),
+          dates: dates.answers,
           ok: true,
           added: res.clients,
           total: built?.clients.length,
@@ -453,6 +466,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
 
       {sheet && !result && (
         <>
+          <ClientTabDates dates={dates} manyTabs={part.manyTabs} busy={importMutation.isPending} datesIn={datesIn} />
           <RememberedFold
             id="import.columns"
             level={4}
@@ -501,22 +515,6 @@ export function ClientImport({ part }: { part: ImportPart }) {
                 </tbody>
               </table>
             </PhoneList>
-            {showDateOrder && (
-              <div className="space-y-3 text-sm">
-                <p className="font-semibold">{t('finance.import.details_filled')}</p>
-                <label className="block">
-                  <span className="mb-1 block font-medium">{t('finance.import.date_order_label')}</span>
-                  <select
-                    className="rounded border px-2 py-1"
-                    value={dayFirst ? 'day' : 'month'}
-                    onChange={(e) => setDayFirst(e.target.value === 'day')}
-                  >
-                    <option value="day">{t('finance.import.date_order_day')}</option>
-                    <option value="month">{t('finance.import.date_order_month')}</option>
-                  </select>
-                </label>
-              </div>
-            )}
           </RememberedFold>
           {!hasName && (
             <p className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
@@ -666,7 +664,7 @@ export function ClientImport({ part }: { part: ImportPart }) {
                   <Button
                     type="button"
                     variant="primary"
-                    disabled={toImport.length === 0 || matchesQuery.isFetching}
+                    disabled={toImport.length === 0 || matchesQuery.isFetching || datesIn.undo.isPending}
                     isLoading={importMutation.isPending}
                     onClick={() => importMutation.mutate()}
                   >
