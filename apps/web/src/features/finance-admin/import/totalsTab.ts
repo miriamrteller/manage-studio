@@ -1,4 +1,5 @@
-import { cellText, normalise, parseAmount, parseDate, parseMonth, type ColumnMapping } from './importRows';
+import { cellText, normalise, parseAmount, parseMonth, type ColumnMapping } from './importRows';
+import { readDate } from '@/features/import/sheetDates';
 import type { SheetData } from './readSpreadsheet';
 
 const TOTALS_NAME = /(^| )(totals?|sub ?totals?|summary|summaries|profit)( |$)|(^| )ה?(סיכום|סיכומים|סיכומי|סה"?כ|מאזן|רווח)( |$)|סך הכל/;
@@ -18,7 +19,7 @@ export function looksLikeTotals(sheet: SheetData, headerRow: number, columns: re
   if ((['date', 'kind', 'email', 'payment_method', 'receipt_book', 'receipt_number'] as const).some((f) => fields.has(f))) return false;
   const rows = sheet.rows.slice(headerRow + 1).filter((r) => r.some((c) => cellText(c) !== ''));
   // Only written dates: a big amount can look like Excel's day number.
-  if (rows.some((r) => r.some((c) => typeof c === 'string' && parseDate(c) !== null))) return false;
+  if (rows.some((r) => r.some((c) => typeof c === 'string' && readDate(c) !== null))) return false;
   if (!rows.some((r) => r.some((c) => parseAmount(c) !== null))) return false;
   if (TOTALS_NAME.test(normalise(sheet.name))) return true;
 

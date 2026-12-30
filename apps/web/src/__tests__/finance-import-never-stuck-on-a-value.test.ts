@@ -22,7 +22,7 @@ const settings: ImportSettings = {
   columns,
   kindValues: { income: 'income', expense: 'expense' },
   categoryChoices: { '': { categoryId: 'cat-other' } },
-  dayFirst: true,
+  dateOrder: 'day',
 };
 
 describe('finance import never gets stuck on a value', () => {

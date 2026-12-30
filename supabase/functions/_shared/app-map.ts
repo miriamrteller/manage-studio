@@ -7757,9 +7757,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Where \"…\" goes",
      "Details we filled in for you",
      "What this tab holds",
-     "How dates are written",
-     "Day first (31/12/2025)",
-     "Month first (12/31/2025)",
      "Which rows are income and which are expenses",
      "What \"…\" means",
      "Decide later (Still to do)",
@@ -7786,9 +7783,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לאן נכנסת העמודה \"…\"",
      "פרטים שמילאנו בשבילך",
      "מה יש בלשונית",
-     "איך כתובים התאריכים",
-     "יום קודם (31/12/2025)",
-     "חודש קודם (12/31/2025)",
      "אילו שורות הן הכנסות ואילו הוצאות",
      "מה המשמעות של \"…\"",
      "אחליט אחר כך (מה נשאר)",
@@ -7863,16 +7857,23 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Undo client import",
+    "en": [
+     "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays."
+    ],
+    "he": [
+     "להסיר את הלקוחות שהגיליון הזה הוסיף? מי שכבר קרה איתו משהו מאז (תשלום, הזמנה, כניסה) יישאר."
+    ]
+   },
+   {
+    "part": "Undo client import",
     "gate": "release:client_import_undo",
     "en": [
      "Undone",
-     "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays.",
      "Yes, undo it",
      "Undo this import"
     ],
     "he": [
      "בוטל",
-     "להסיר את הלקוחות שהגיליון הזה הוסיף? מי שכבר קרה איתו משהו מאז (תשלום, הזמנה, כניסה) יישאר.",
      "כן, לבטל",
      "ביטול הייבוא"
     ]
@@ -8008,6 +8009,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Money tab dates",
+    "en": [
+     "Payments that already have a receipt stay as they are, and aren't added twice."
+    ],
+    "he": [
+     "תשלומים שכבר יש להם קבלה נשארים כמו שהם ולא נוספים פעמיים."
+    ]
+   },
+   {
     "part": "Send choices",
     "shared": true,
     "en": [
@@ -8109,6 +8119,40 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "בגיליון כתוב „…” באמצעי התשלום, ולא ברור לנו מה זה. צריך לבחור תחת „אמצעי תשלום”."
+    ]
+   },
+   {
+    "part": "Already in note",
+    "en": [
+     "Undo that import",
+     "This tab is already in, with the day and month the other way round. To change its dates, undo that import and then import it again.",
+     "This tab is already in, but some of its dates were read differently then. To update them, undo that import and then import it again."
+    ],
+    "he": [
+     "ביטול הייבוא ההוא",
+     "הלשונית הזאת כבר יובאה, כשהיום והחודש הפוכים. כדי לשנות את התאריכים צריך לבטל את הייבוא ההוא ואז לייבא שוב.",
+     "הלשונית הזאת כבר יובאה, אבל חלק מהתאריכים שלה נקראו אז אחרת. כדי לעדכן אותם צריך לבטל את הייבוא ההוא ואז לייבא שוב."
+    ]
+   },
+   {
+    "part": "Tab dates box",
+    "en": [
+     "Leave them as they were",
+     "The spreadsheet keeps the dates in this tab as real dates, so there's nothing to choose. The first is <b>…</b>.",
+     "How are the dates in this tab written?",
+     "So <d>…</d> is <b>…</b>.",
+     "The other tabs in this file start the same way.",
+     "Turn them back",
+     "They're right"
+    ],
+    "he": [
+     "להשאיר כמו שהיה",
+     "הגיליון שומר את התאריכים בלשונית הזאת כתאריכים של ממש, ולכן אין מה לבחור. הראשון הוא <b>…</b>.",
+     "איך כתובים התאריכים בלשונית הזאת?",
+     "כלומר, <d>…</d> הוא <b>…</b>.",
+     "גם שאר הלשוניות בקובץ יתחילו כך.",
+     "להפוך בחזרה",
+     "זה נכון"
     ]
    }
   ]

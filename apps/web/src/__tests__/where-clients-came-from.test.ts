@@ -93,7 +93,7 @@ describe('came from: client import', () => {
     const built = buildClients(rows, 0, {
       columns,
       families: false,
-      dayFirst: true,
+      dateOrder: 'day',
       familyName: (n) => n,
       channelFor: (name) => channelForName(name, labels),
     });

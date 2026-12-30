@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { formatCurrency } from '@shared/format';
+import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 import { currencyOf } from '@shared/currency';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
@@ -125,7 +125,7 @@ function PaymentFacts({ row }: { row: ImportedIncome }) {
   const facts = [
     row.payer_name,
     row.payer_email,
-    new Date(`${row.income_date}T12:00:00Z`).toLocaleDateString(i18n.language),
+    formatCalendarDay(row.income_date, localeFor(i18n.language)),
     formatCurrency(row.amount_minor, currency, i18n.language),
     row.payment_method,
     row.job_name,
