@@ -38,7 +38,7 @@ vi.mock('@/lib/supabase', () => {
   return {
     supabase: {
       from,
-      rpc: async () => ({ data: [], error: null }),
+      rpc: async (name: string) => ({ data: name === 'get_client_receipt_details' ? { person_id: 'c1', name: 'Dana', address: null, phone: null, tax_number: null } : [], error: null }),
       functions: {
         invoke: async (fn: string, { body }: { body: Record<string, unknown> }) => {
           db.calls.push({ fn, body });
@@ -155,6 +155,19 @@ describe('recording a payment', () => {
     db.last = { receipt_email_client: true, email_every_receipt: false, receipt_make_now: true };
     record();
     expect(await screen.findByText('“Email me every receipt” is off, so no copy goes to you.')).toBeInTheDocument();
+  });
+
+  it('a client detail that can’t be saved yet never stops the payment: its receipt is left for later', async () => {
+    record();
+    const number = await screen.findByRole('textbox', { name: 'Business or ID number' });
+    fireEvent.change(number, { target: { value: '1234' } });
+    save();
+    await waitFor(() => expect(db.calls).toHaveLength(1));
+    expect(db.calls[0].body).toMatchObject({ make_receipt: false });
+    // Still there to put right; emptied here for the next test.
+    expect(number).toHaveValue('1234');
+    fireEvent.change(number, { target: { value: '' } });
+    fireEvent.blur(number);
   });
 
   it('no boxes where a recorded payment gets no receipt', () => {

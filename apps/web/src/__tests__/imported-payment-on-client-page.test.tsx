@@ -23,6 +23,8 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     rpc: async (name: string, args: Record<string, unknown>) => {
+      // Reading what goes on the receipt: receipt-client-details-box.test.tsx.
+      if (name === 'get_client_receipt_details') return { data: { person_id: 'c1', name: 'Dana Marlow', address: null, phone: null, tax_number: null }, error: null };
       h.calls.push([name, args]);
       return { data: name === 'save_imported_income_email' ? h.email : null, error: null };
     },

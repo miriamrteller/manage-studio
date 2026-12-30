@@ -10,8 +10,8 @@ SET lock_timeout = '10s';
 --   the studio filled in, else what OpalSwift already has: the client's own phone, and the business
 --   number kept on their billing account. NULL: never filled in here. '': emptied on purpose, so it
 --   is left off.
--- * A business number changed under Finance > Accounts changes here too, and the other way round, so
---   there is never an older one that prints.
+-- * A business number changed under Finance > Accounts changes here too, and one kept there follows
+--   what is saved here, so there is never an older one that prints. An account without one stays without.
 --
 -- The number may be a personal ID number: only the studio's admins read it, through a function that
 -- checks who is asking, and it is never written to the audit log.
@@ -72,6 +72,7 @@ SET search_path = public, pg_temp
 AS $$
   SELECT jsonb_build_object(
     'person_id', p.id,
+    'name', NULLIF(btrim(p.name), ''),
     'address', NULLIF(btrim(d.address), ''),
     'phone', NULLIF(btrim(coalesce(
       d.phone,
@@ -170,11 +171,13 @@ BEGIN
     tax_number = CASE WHEN p_field = 'tax_number' THEN EXCLUDED.tax_number ELSE d.tax_number END,
     updated_at = now();
 
+  -- Only where a number is kept already: kept the same, or emptied with it.
   IF p_field = 'tax_number' THEN
     UPDATE billing_accounts b SET business_tax_id = NULLIF(v_value, ''), updated_at = now()
     WHERE b.tenant_id = v_tenant_id
       AND (b.person_id = v_client OR b.account_id IN (
         SELECT a.id FROM accounts a WHERE a.person_id = v_client AND a.tenant_id = v_tenant_id))
+      AND NULLIF(btrim(b.business_tax_id), '') IS NOT NULL
       AND b.business_tax_id IS DISTINCT FROM NULLIF(v_value, '');
   END IF;
 

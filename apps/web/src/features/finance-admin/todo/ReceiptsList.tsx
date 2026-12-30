@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatCalendarDay, formatCurrency, formatDate, localeFor } from '@shared/format';
@@ -195,6 +195,8 @@ export function ReceiptsList({
       .filter(Boolean)
       .join(' · ');
 
+  /** What saves a client detail still being typed, for each recorded payment in view. */
+  const detailSaves = useRef(new Map<string, () => Promise<boolean>>());
   const make = useMutation({
     mutationFn: async ({ list, comment }: { list: ReceiptLine[]; comment?: string }) => {
       const done: string[] = [];
@@ -219,6 +221,11 @@ export function ReceiptsList({
       for (const line of list) {
         if (line.kind !== 'payment') continue;
         try {
+          // A client detail still being typed is saved first: a receipt can't be changed once it is made.
+          if ((await detailSaves.current.get(line.key)?.()) === false) {
+            failed[line.key] = t('finance.receipt_details.check_first');
+            continue;
+          }
           // Left empty: each gets its own comment, as its own box shows it (the server makes the same).
           const { box } = await PaymentReceiptService.create(line.paymentId, 'later', comment || undefined);
           const why = box ? whyNotMade(box) : null;
@@ -479,6 +486,10 @@ export function ReceiptsList({
                       <p className="text-gray-600" dir="auto">{factsOf(line)}</p>
                       <PaymentReceiptBox
                         paymentId={line.paymentId}
+                        onSaveDetails={(save) => {
+                          if (save) detailSaves.current.set(line.key, save);
+                          else detailSaves.current.delete(line.key);
+                        }}
                         onMade={() => setMadeNow((prev) => new Set([...prev, line.key]))}
                         onChanged={() => void refresh()}
                       />

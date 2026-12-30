@@ -807,16 +807,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
-   },
-   {
     "part": "Record payment modal",
     "shared": true,
     "en": [
@@ -2217,16 +2207,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
-   },
-   {
     "part": "Paid amount choice",
     "shared": true,
     "en": [
@@ -3056,16 +3036,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אם לא משלמים בזמן, לשחרר את השעה",
      "ההזמנה מתבטלת כשנגמר הזמן ששומרים לתשלום (… דקות), ומישהו אחר יכול להזמין את השעה. כשזה כבוי, ההזמנה נשמרת ואנחנו שולחים קישור לתשלום במייל."
     ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
    }
   ]
  },
@@ -3749,16 +3719,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
      "היא מחכה לכם בכספים › תשלומים › קבלות.",
      "הערה על הקבלה"
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    },
    {
@@ -4787,16 +4747,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
      "היא מחכה לכם בכספים › תשלומים › קבלות.",
      "הערה על הקבלה"
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    },
    {
@@ -6038,16 +5988,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
-   },
-   {
     "part": "Paid amount choice",
     "shared": true,
     "en": [
@@ -7191,16 +7131,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
     ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
    }
   ]
  },
@@ -7353,16 +7283,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
      "היא מחכה לכם בכספים › תשלומים › קבלות.",
      "הערה על הקבלה"
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    },
    {
@@ -8940,16 +8860,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
      "היא מחכה לכם בכספים › תשלומים › קבלות.",
      "הערה על הקבלה"
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    },
    {
@@ -11714,16 +11624,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
-   },
-   {
     "part": "Offering image storage",
     "shared": true,
     "en": [
@@ -12727,16 +12627,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
-   },
-   {
     "part": "Record payment modal",
     "shared": true,
     "en": [
@@ -13444,16 +13334,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מייל הניסיון נשלח אליך לכתובת …. כדאי לבדוק את תיבת הדואר.",
      "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
      "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב."
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    }
   ]
@@ -14266,16 +14146,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מאיפה הגיעו?",
      "+ להוסיף חדש…",
      "למשל: נטוורקינג, פה לאוזן"
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    },
    {
@@ -15134,16 +15004,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
-   },
-   {
     "part": "Offering image storage",
     "shared": true,
     "en": [
@@ -15476,16 +15336,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לשמור. נסו שוב.",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    }
   ]
@@ -16339,16 +16189,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
      "UPay אישרו אותי: להפעיל אשראי",
      "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    }
   ]
@@ -17535,16 +17375,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "UPay אישרו אותי: להפעיל אשראי",
      "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
     ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
    }
   ]
  },
@@ -18272,16 +18102,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
     ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
    }
   ]
  },
@@ -18470,16 +18290,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נא להוסיף מספר טלפון או כתובת מייל, כדי שהסטודיו יוכל לחזור אליכם.",
      "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
      "נא לבדוק את מספר הטלפון, או להוסיף כתובת מייל במקומו."
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    },
    {
@@ -19784,16 +19594,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הנחה של …"
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    },
    {
@@ -22119,16 +21919,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
-   },
-   {
     "part": "Kept typing",
     "shared": true,
     "en": [
@@ -23294,16 +23084,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
-    ]
-   },
-   {
     "part": "Pay pal pay button",
     "shared": true,
     "en": [
@@ -23560,16 +23340,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    }
   ]
@@ -24674,16 +24444,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
      "היא מחכה לכם בכספים › תשלומים › קבלות.",
      "הערה על הקבלה"
-    ]
-   },
-   {
-    "part": "Receipt emails",
-    "shared": true,
-    "en": [
-     "Could you check the client’s details for the receipt? One of them isn’t complete yet."
-    ],
-    "he": [
-     "אפשר לבדוק את פרטי הלקוח לקבלה? אחד מהם עוד לא שלם."
     ]
    },
    {

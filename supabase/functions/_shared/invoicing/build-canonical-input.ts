@@ -173,6 +173,13 @@ export async function buildCanonicalDocumentInput(
   // What the studio filled in for the client, else the number on the account that paid.
   if (details?.taxNumber) buyer = { ...buyer, businessTaxId: details.taxNumber };
 
+  // A child's receipt with the parent's number has the parent's name: a name and a number of two
+  // different people make a wrong receipt. Without a number, or with a name of its own, as before.
+  const ownName = person.name as string;
+  const printedName = row.document_name?.trim() || ownName;
+  const numberIsAnothers = !!details?.taxNumber && !!details.name && details.personId !== row.person_id;
+  const payerName = numberIsAnothers && printedName === ownName ? details.name as string : printedName;
+
   const { data: tenant, error: tenantError } = await service
     .from("tenants")
     .select(`${RECEIPT_LANGUAGE_COLUMNS}, receipt_comment_parts`)
@@ -206,7 +213,7 @@ export async function buildCanonicalDocumentInput(
     totalAmountMinor: row.total_amount_minor,
     vatRate: Number(row.vat_rate),
     payer: {
-      name: row.document_name?.trim() || (person.name as string),
+      name: payerName,
       email: (person.email as string | null) ?? undefined,
       noReceipts: row.document_send_after_issue === false || await getsNoReceipts(service, row.person_id),
       address: details?.address ?? null,

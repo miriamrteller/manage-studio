@@ -76,6 +76,19 @@ describe('client details on the receipt', () => {
     await act(async () => expect(await save!()).toBe(true));
   });
 
+  it('half an ID number waits while the page is open, never in the browser’s storage', async () => {
+    const first = renderInApp(<ClientReceiptDetailsBox personId="child" />);
+    type(await field('Business or ID number'), '98765');
+    type(await field('Phone'), '050-1');
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).toContain('050-1');
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('98765');
+    first.unmount();
+    renderInApp(<ClientReceiptDetailsBox personId="child" />);
+    const number = await field('Business or ID number');
+    expect(number).toHaveValue('98765');
+    type(number, '');
+  });
+
   it('emptied is saved as empty', async () => {
     renderInApp(<ClientReceiptDetailsBox personId="child" />);
     type(await field('Phone'), '');

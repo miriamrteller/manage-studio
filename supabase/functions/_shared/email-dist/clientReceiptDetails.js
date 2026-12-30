@@ -15,6 +15,7 @@ export function parseClientReceiptDetails(row) {
     const phone = text(r.phone);
     return {
         personId: text(r.person_id),
+        name: text(r.name),
         address: text(r.address),
         phone: phone && receiptPhone(phone),
         taxNumber: text(r.tax_number),

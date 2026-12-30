@@ -57,7 +57,8 @@ export function ClientReceiptDetailsBox({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- told once; saveAll never changes
   }, [saveAll]);
 
-  if (query.isError) {
+  // A later read that failed keeps the boxes, and what is being typed in them.
+  if (query.isError && !details) {
     return (
       <p className="text-sm text-destructive" role="alert">
         {t('finance.receipt_details.failed')}{' '}
@@ -136,9 +137,17 @@ function DetailField({
     draftKey: `receipt-${detail}:${tenant?.id ?? ''}:${clientId}`,
     isComplete: (value) => isWholeReceiptDetail(detail, value),
     exact: true,
+    secret: detail === 'tax_number',
     onSave: async (value) => {
       const refused = await ClientReceiptDetailsService.save(clientId, detail, value);
-      if (refused === null) await queryClient.invalidateQueries({ queryKey: queryKeys.clientReceiptDetails() });
+      if (refused === null) {
+        await queryClient.invalidateQueries({ queryKey: queryKeys.clientReceiptDetails() });
+        if (detail === 'tax_number') {
+          // The number on their account under Finance > Accounts changed with it.
+          void queryClient.invalidateQueries({ queryKey: queryKeys.billingAccounts() });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.billingAccount() });
+        }
+      }
       return detailSaveAnswer(refused, detail, t);
     },
   });

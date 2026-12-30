@@ -11,6 +11,7 @@ import {
   loadYpayPaymentByRef,
 } from "../ypay/pending-charge.ts";
 import { parseYpayCallback, peekYpayChargeIdentifier } from "../ypay/callback.ts";
+import { isYpayContactError } from "../ypay/errors.ts";
 import { verifyYpayTransaction } from "../ypay/verify-callback.ts";
 import { ypayDocTypeFor } from "../ypay/document.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
@@ -88,7 +89,12 @@ export class YpayPaymentProvider implements PaymentProvider {
     });
 
     const totalMajor = minorToMajor(params.amountMinor);
-    const payload = await ypayPost("payment", token, {
+    const contact = { email: customer.email, name: customer.name, ...(customer.phone ? { mobile: customer.phone } : {}) };
+    const onReceipt = {
+      ...(customer.businessId ? { businessID: customer.businessId } : {}),
+      ...(address ? { address } : {}),
+    };
+    const charge = {
       chargeIdentifier,
       payments: params.installments && params.installments > 1 ? params.installments : 1,
       docType,
@@ -98,13 +104,6 @@ export class YpayPaymentProvider implements PaymentProvider {
       signDoc: true,
       lang: tenant.language,
       currency: params.currency.toUpperCase(),
-      contact: {
-        email: customer.email,
-        name: customer.name,
-        ...(customer.phone ? { mobile: customer.phone } : {}),
-        ...(customer.businessId ? { businessID: customer.businessId } : {}),
-        ...(address ? { address } : {}),
-      },
       items: [
         {
           price: totalMajor,
@@ -117,6 +116,13 @@ export class YpayPaymentProvider implements PaymentProvider {
       notifyUrl: resolveNotifyUrl(),
       successUrl: params.returnUrls?.success ?? resolveAppUrl("/enrol/complete"),
       failureUrl: params.returnUrls?.failure ?? resolveAppUrl("/enrol/failed"),
+    };
+    // Nothing may block a payment: when YPay says no to the client's details, it is asked once more,
+    // for the same charge, without what is only for the receipt.
+    const payload = await ypayPost("payment", token, { ...charge, contact: { ...contact, ...onReceipt } }).catch((err: unknown) => {
+      if (Object.keys(onReceipt).length === 0 || !isYpayContactError(err)) throw err;
+      console.error(`[ypay] the client's receipt details were refused (${(err as YpayApiError).code}), the payment goes on without them`);
+      return ypayPost("payment", token, { ...charge, contact });
     });
 
     const redirectUrl = payload.url;

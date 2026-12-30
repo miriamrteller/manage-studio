@@ -11,13 +11,14 @@ import { isWholeReceiptDetail, parseClientReceiptDetails, receiptAddressLine, re
 import { makeFakeSupabase } from '../test/fakeSupabase';
 import { buildCanonicalDocumentInput } from '../../../../supabase/functions/_shared/invoicing/build-canonical-input.ts';
 import { InvoicingProviderError } from '../../../../supabase/functions/_shared/invoicing/types.ts';
+import { YpayPaymentProvider } from '../../../../supabase/functions/_shared/payments/providers/ypay.ts';
 import { YpayInvoicingProvider } from '../../../../supabase/functions/_shared/invoicing/providers/ypay.ts';
 import { TakbullInvoicingProvider } from '../../../../supabase/functions/_shared/invoicing/providers/takbull.ts';
 import { resolveYpayCustomer } from '../../../../supabase/functions/_shared/payments/ypay/customer.ts';
 import { loadPayer } from '../../../../supabase/functions/_shared/payments/takbull/payer.ts';
 
 const TENANT = '00000000-0000-0000-0000-0000000000aa';
-const SAVED = { person_id: 'person-1', address: 'רחוב הדוגמה 1, חיפה', phone: '+972505550123', tax_number: '000000018' };
+const SAVED = { person_id: 'person-1', name: 'Dana Thornby', address: 'רחוב הדוגמה 1, חיפה', phone: '+972505550123', tax_number: '000000018' };
 
 /** `details`: what the database answers for this client; 'down': it can't be read. */
 function studio(details: Record<string, unknown> | 'down', payment: Record<string, unknown> = {}) {
@@ -26,6 +27,7 @@ function studio(details: Record<string, unknown> | 'down', payment: Record<strin
     tenants: [{ id: TENANT, name: 'Lumen & Light', country: 'IL', receipt_language: null, ypay_document_type: 108, takbull_document_type: 400 }],
     people: [{ id: 'person-1', tenant_id: TENANT, name: 'Dana Thornby', email: 'dana@example.com', account_id: null, emergency_contact_phone: '050-555-0999' }],
     billing_accounts: [{ id: 'ba-1', tenant_id: TENANT, person_id: 'person-1', account_id: null, business_name: null, business_tax_id: '123456782' }],
+    engagements: [{ id: 'eng-1', tenant_id: TENANT, person_id: 'person-1', offering_id: null, billing_account_id: 'ba-1' }],
     payments: [
       {
         id: 'pay-1', tenant_id: TENANT, person_id: 'person-1', billing_account_id: null, engagement_id: null, payment_method: 'bank_transfer',
@@ -83,7 +85,7 @@ describe('what can be saved', () => {
   it('anything but the database’s own answer is no details', () => {
     expect(parseClientReceiptDetails([{ phone: 'x' }])).toBeNull();
     expect(parseClientReceiptDetails(null)).toBeNull();
-    expect(parseClientReceiptDetails({ person_id: 'p', address: '', phone: null })).toEqual({ personId: 'p', address: null, phone: null, taxNumber: null });
+    expect(parseClientReceiptDetails({ person_id: 'p', address: '', phone: null })).toEqual({ personId: 'p', name: null, address: null, phone: null, taxNumber: null });
   });
 });
 
@@ -105,11 +107,52 @@ describe('YPay', () => {
     expect(body.contact).toMatchObject({ name: 'D. Thornby', businessID: '000000018', address: expect.stringContaining('050-555-0123') });
   });
 
+  it('a child’s receipt with the parent’s number has the parent’s name; without a number, the child’s as before', async () => {
+    const parents = { ...SAVED, person_id: 'parent-1', name: 'Rena Thornby' };
+    expect((await ypayContact(parents)).contact).toMatchObject({ name: 'Rena Thornby', businessID: '000000018' });
+    expect((await ypayContact({ ...parents, tax_number: null })).contact).toMatchObject({ name: 'Dana Thornby', address: expect.stringContaining('050-555-0123') });
+  });
+
   it('nothing saved: the receipt is made as before', async () => {
     expect((await ypayContact({ person_id: 'person-1', address: null, phone: null, tax_number: null })).contact).toEqual({
       email: 'dana@example.com',
       name: 'Dana Thornby',
     });
+  });
+
+  it('a card payment is never stopped by them: refused by YPay, it is asked once more without', async () => {
+    const env = (key: string) => (({ SUPABASE_URL: 'https://db.example.test', APP_URL: 'https://app.example.test' }) as Record<string, string>)[key];
+    vi.stubGlobal('Deno', { env: { get: env } });
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const charge = async (answers: Array<Record<string, unknown>>) => {
+      const sent: Array<{ chargeIdentifier: string; contact: Record<string, string> }> = [];
+      vi.stubGlobal('fetch', vi.fn(async (_url: string, init: { body: string }) => {
+        sent.push(JSON.parse(init.body));
+        return new Response(JSON.stringify(answers[sent.length - 1]));
+      }));
+      const result = await new YpayPaymentProvider(studio(SAVED).client)
+        .createCharge({
+          amountMinor: 45000, currency: 'ILS', lineItem: { name: 'צילומי משפחה' },
+          metadata: { tenant_id: TENANT, engagement_id: 'eng-1', billing_account_id: 'ba-1', charge_type: 'initial' },
+        } as never)
+        .catch((e: { code?: number }) => e);
+      return { sent, result };
+    };
+    const ok = { responseCode: 1, url: 'https://pay.ypay.test/1' };
+    const again = await charge([{ responseCode: 5005 }, ok]);
+    expect(again.result).toMatchObject({ pageUrl: ok.url });
+    expect(again.sent.map((s) => s.contact)).toEqual([
+      { email: 'dana@example.com', name: 'Dana Thornby', mobile: '050-555-0123', businessID: '000000018', address: 'רחוב הדוגמה 1, חיפה · טל׳ 050-555-0123' },
+      { email: 'dana@example.com', name: 'Dana Thornby', mobile: '050-555-0123' },
+    ]);
+    // The same charge, so never two.
+    expect(again.sent[0].chargeIdentifier).toBe(again.sent[1].chargeIdentifier);
+    expect(JSON.stringify(said.mock.calls)).not.toMatch(/000000018|0123|הדוגמה/);
+    // Any other no is a no: not asked again.
+    const other = await charge([{ responseCode: 4003 }, ok]);
+    expect(other.sent).toHaveLength(1);
+    expect(other.result).toMatchObject({ code: 4003 });
+    said.mockRestore();
   });
 
   it('a card payment: the same details, and one that can’t read them still goes through', async () => {

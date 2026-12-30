@@ -17,6 +17,8 @@ export const RECEIPT_DETAILS: readonly ReceiptDetail[] = ['address', 'phone', 't
 export interface ClientReceiptDetails {
   /** Whose they are: for a child, the parent who holds the family account. */
   personId: string | null;
+  /** Their name: the one a number belongs to. */
+  name: string | null;
   address: string | null;
   phone: string | null;
   taxNumber: string | null;
@@ -34,6 +36,7 @@ export function parseClientReceiptDetails(row: unknown): ClientReceiptDetails | 
   const phone = text(r.phone);
   return {
     personId: text(r.person_id),
+    name: text(r.name),
     address: text(r.address),
     phone: phone && receiptPhone(phone),
     taxNumber: text(r.tax_number),

@@ -159,13 +159,13 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
     setSaving(true);
     setError(null);
     try {
-      if (!isRefund) await emails.saveDetails();
+      const toSend = isRefund ? undefined : await emails.settle();
       if (action.kind === 'record_new') {
         if (newAmountMinor === null || !onRecordNew) {
           setError(t('pages.jobs.payments.form.amountInvalid'));
           return;
         }
-        await onRecordNew(...given(newAmountMinor, method, note || undefined, sendConfirmation, paypalReference, emails.toSend));
+        await onRecordNew(...given(newAmountMinor, method, note || undefined, sendConfirmation, paypalReference, toSend));
       } else if (isRefund && request) {
         if (!request.payment_id) throw new Error(t('pages.jobs.payments.manual.noPayment'));
         if (refundMinor === null) return;
@@ -178,9 +178,9 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
           }
           // All of it typed as a part is simply all of it.
           const part = partMinor < request.amount_minor ? partMinor : undefined;
-          await onMarkPaid(...given(request.id, method, note || undefined, sendConfirmation, part, paypalReference, emails.toSend));
+          await onMarkPaid(...given(request.id, method, note || undefined, sendConfirmation, part, paypalReference, toSend));
         } else {
-          await onMarkPaid(...given(request.id, method, note || undefined, sendConfirmation, undefined, paypalReference, emails.toSend));
+          await onMarkPaid(...given(request.id, method, note || undefined, sendConfirmation, undefined, paypalReference, toSend));
         }
       }
       kept.done();

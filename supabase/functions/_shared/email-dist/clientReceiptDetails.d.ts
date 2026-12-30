@@ -12,6 +12,8 @@ export declare const RECEIPT_DETAILS: readonly ReceiptDetail[];
 export interface ClientReceiptDetails {
     /** Whose they are: for a child, the parent who holds the family account. */
     personId: string | null;
+    /** Their name: the one a number belongs to. */
+    name: string | null;
     address: string | null;
     phone: string | null;
     taxNumber: string | null;

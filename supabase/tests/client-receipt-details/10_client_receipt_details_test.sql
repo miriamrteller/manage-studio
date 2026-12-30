@@ -73,13 +73,16 @@ BEGIN
   IF save_client_receipt_detail(v.solo, 'tax_number', '00000-0018') <> '{"ok": true}' THEN RAISE EXCEPTION 'FAIL number'; END IF;
   PERFORM save_client_receipt_detail(v.solo, 'phone', '050-555-0199');
   j := get_client_receipt_details(v.solo);
-  IF j - 'person_id' <> '{"address": "1 Example Street, Haifa", "phone": "050-555-0199", "tax_number": "000000018"}' THEN
+  IF j->>'name' IS DISTINCT FROM 'Orla Quill' OR j - 'person_id' - 'name' <> '{"address": "1 Example Street, Haifa", "phone": "050-555-0199", "tax_number": "000000018"}' THEN
     RAISE EXCEPTION 'FAIL saved details: %', j;
   END IF;
   -- The same number under Finance > Accounts, both ways round.
-  IF (SELECT business_tax_id FROM billing_accounts WHERE id = v.solo_bill) IS DISTINCT FROM '000000018' THEN RAISE EXCEPTION 'FAIL account number'; END IF;
+  -- An account without one stays without.
+  IF (SELECT business_tax_id FROM billing_accounts WHERE id = v.solo_bill) IS NOT NULL THEN RAISE EXCEPTION 'FAIL copied to an account that had none'; END IF;
   UPDATE billing_accounts SET business_tax_id = '123456782' WHERE id = v.solo_bill;
   IF get_client_receipt_details(v.solo)->>'tax_number' IS DISTINCT FROM '123456782' THEN RAISE EXCEPTION 'FAIL changed under Accounts'; END IF;
+  PERFORM save_client_receipt_detail(v.solo, 'tax_number', '000000018');
+  IF (SELECT business_tax_id FROM billing_accounts WHERE id = v.solo_bill) IS DISTINCT FROM '000000018' THEN RAISE EXCEPTION 'FAIL an older number under Accounts'; END IF;
   UPDATE billing_accounts SET business_tax_id = NULL WHERE id = v.solo_bill;
   IF get_client_receipt_details(v.solo)->>'tax_number' IS NOT NULL THEN RAISE EXCEPTION 'FAIL an emptied number came back'; END IF;
 
@@ -88,6 +91,7 @@ BEGIN
   PERFORM save_client_receipt_detail(v.child, 'tax_number', '');
   j := get_client_receipt_details(v.parent);
   IF j->>'phone' IS NOT NULL OR j->>'tax_number' IS NOT NULL THEN RAISE EXCEPTION 'FAIL emptied details: %', j; END IF;
+  IF (SELECT business_tax_id FROM billing_accounts WHERE id = v.family_bill) IS NOT NULL THEN RAISE EXCEPTION 'FAIL emptied number stays under Accounts'; END IF;
   IF EXISTS (SELECT 1 FROM client_receipt_details WHERE person_id = v.child) THEN RAISE EXCEPTION 'FAIL kept on the child'; END IF;
 
   -- What can't be right is refused, and what was saved stays.

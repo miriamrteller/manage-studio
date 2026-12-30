@@ -49,11 +49,14 @@ export function PaymentReceiptBox({
   paymentId,
   onMade,
   onChanged,
+  onSaveDetails,
 }: {
   paymentId: string;
   /** Its receipt was just made: a list that only holds payments without one can keep it in view. */
   onMade?: () => void;
   onChanged?: () => void;
+  /** Gets what saves a client detail still being typed, for a list that makes several at once. */
+  onSaveDetails?: (save: (() => Promise<boolean>) | null) => void;
 }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
@@ -283,6 +286,7 @@ export function PaymentReceiptBox({
               disabled={busy}
               onSaveNow={(save) => {
                 saveDetails.current = save;
+                onSaveDetails?.(save);
               }}
             />
           )}

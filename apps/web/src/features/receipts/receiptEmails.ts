@@ -1,6 +1,5 @@
 import { RECEIPT_LANGUAGE_CLIENT_COLUMNS, clientReceiptLanguageChoice, type ReceiptLanguageClient } from '@shared/receiptLanguage';
 import { useCallback, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { isImportedPayment } from '@shared/importedReceipts';
@@ -192,10 +191,11 @@ export interface RecordedPaymentEmails {
   /** Gets what saves a client detail still being typed (ClientReceiptDetailsBox). */
   onSaveDetails: (save: (() => Promise<boolean>) | null) => void;
   /**
-   * Before the payment is recorded: saves those details, so a receipt made with it has them. Throws,
-   * in words for the person, when one can't be saved yet: a receipt can't be changed once it is made.
+   * Before the payment is recorded: saves those details, then gives what to send with it. One that
+   * can't be saved yet never stops the payment: its receipt is left for later, because a receipt
+   * can't be changed once it is made, and its box shows straight after with what was typed.
    */
-  saveDetails: () => Promise<void>;
+  settle: () => Promise<RecordedReceiptEmails | undefined>;
   /** The comment on its receipt, as shown: the wording it starts with until the studio changes it. */
   comment: string;
   /** What the studio typed in it, to keep with the rest of the form; null while it is untouched. */
@@ -244,13 +244,24 @@ export function useRecordedPaymentEmails(who: {
   }, { receipt_language: isFor.ownLanguage });
   const own = typed?.trim() || null;
 
-  const { t } = useTranslation();
   const detailsSave = useRef<(() => Promise<boolean>) | null>(null);
   const onSaveDetails = useCallback((save: (() => Promise<boolean>) | null) => {
     detailsSave.current = save;
   }, []);
-  const saveDetails = async () => {
-    if (detailsSave.current && !(await detailsSave.current())) throw new Error(t('finance.receipt_details.check_first'));
+  const toSend: RecordedReceiptEmails | undefined = shown
+    ? {
+        client: value,
+        ...(clientCannotGetIt(client) ? { clientCannot: true } : {}),
+        ...(makeNow !== null ? { makeNow } : {}),
+        // Made now: what is shown is what the receipt says, once everything it is made of was read.
+        // Made later: only what was typed. The server writes the rest when it makes the receipt, so
+        // it follows a language or a detail changed by then.
+        ...(own && own !== start ? { comment: own } : makeNow !== false && known && isFor.loaded ? { comment: start } : {}),
+      }
+    : undefined;
+  const settle = async () => {
+    const saved = !detailsSave.current || (await detailsSave.current());
+    return saved || !toSend ? toSend : { ...toSend, makeNow: false };
   };
   return {
     shown,
@@ -259,22 +270,12 @@ export function useRecordedPaymentEmails(who: {
     client,
     personId: who.typedEmail !== undefined ? null : isFor.personId,
     onSaveDetails,
-    saveDetails,
+    settle,
     makeNow,
     setMakeNow,
     comment: typed ?? start,
     commentTyped: typed,
     setComment: setTyped,
-    toSend: shown
-      ? {
-          client: value,
-          ...(clientCannotGetIt(client) ? { clientCannot: true } : {}),
-          ...(makeNow !== null ? { makeNow } : {}),
-          // Made now: what is shown is what the receipt says, once everything it is made of was read.
-          // Made later: only what was typed. The server writes the rest when it makes the receipt, so
-          // it follows a language or a detail changed by then.
-          ...(own && own !== start ? { comment: own } : makeNow !== false && known && isFor.loaded ? { comment: start } : {}),
-        }
-      : undefined,
+    toSend,
   };
 }

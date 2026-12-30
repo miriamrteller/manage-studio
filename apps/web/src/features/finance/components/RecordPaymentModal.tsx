@@ -139,7 +139,7 @@ export function RecordPaymentModal({
 
   const mutation = useMutation({
     mutationFn: async () => {
-      await emails.saveDetails();
+      const sent = await emails.settle();
       const { data, error } = await supabase.functions.invoke('record-payment', {
         body: {
           engagement_id: engagementId,
@@ -149,15 +149,15 @@ export function RecordPaymentModal({
           amount_minor: amountMinor ?? undefined,
           // Only an untick is sent: the server's default is to confirm.
           ...(sendConfirmation ? {} : { send_confirmation: false }),
-          ...receiptEmailsBody(emails.toSend),
+          ...receiptEmailsBody(sent),
           request_key: once.key,
         },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error as string);
-      return (data ?? {}) as { paymentId?: string; period?: string; leftMinor?: number; booking?: boolean };
+      return { sent, data: (data ?? {}) as { paymentId?: string; period?: string; leftMinor?: number; booking?: boolean } };
     },
-    onSuccess: (data) => {
+    onSuccess: ({ sent, data }) => {
       kept.done();
       once.markRecorded();
       const done =
@@ -169,7 +169,7 @@ export function RecordPaymentModal({
       const left = partLeftText(t, data, (minor) => formatCurrency(minor, currencyOf(currency), i18n.language), i18n.language);
       const said = left ? `${done} ${left}` : done;
       setMessage(said);
-      afterPaymentRecorded(emails.toSend, data);
+      afterPaymentRecorded(sent, data);
       onRecorded(said);
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
