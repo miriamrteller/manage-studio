@@ -3,7 +3,7 @@
  * as the real ones (supabase/functions/send-imported-receipts and the save_imported_income_* functions). Making sends nothing. Made-up names and amounts.
  */
 import { receiptBox, receiptNeedsClientEmail, type ReceiptPaymentFacts } from '@shared/paymentReceipt';
-import { rowState, type ImportedRowFacts } from '@shared/importedReceipts';
+import { IMPORTED_PAYMENT_REF, rowState, type ImportedRowFacts } from '@shared/importedReceipts';
 import { manualPaymentMethodFromText } from '@shared/paymentMethods';
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
 import { resolveClient } from './rpcs';
@@ -72,7 +72,7 @@ export const importedReceiptFunctions: Record<string, FunctionHandler> = {
       const number = String(30800 + rows(ctx, 'payments').length);
       rows(ctx, 'payments').push({
         id, tenant_id: row.tenant_id, person_id: person.person_id, account_id: person.account_id, offering_id: null, engagement_id: null,
-        charge_type: 'initial', provider: 'manual', payment_method: method, status: 'succeeded', currency: 'ILS',
+        charge_type: 'initial', provider: 'manual', provider_payment_ref: `${IMPORTED_PAYMENT_REF}${row.id as string}`, payment_method: method, status: 'succeeded', currency: 'ILS',
         total_amount_minor: row.amount_minor, pretax_amount_minor: 0, vat_amount_minor: 0, vat_rate: 0,
         paid_at: `${String(row.income_date)}T12:00:00.000Z`, created_at: ctx.now(), description: row.job_name ?? null,
         document_name: row.payer_name, document_comment: comment || row.receipt_comment || null, document_send_after_issue: false,
