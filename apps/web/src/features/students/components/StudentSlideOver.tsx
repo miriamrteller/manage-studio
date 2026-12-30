@@ -34,6 +34,7 @@ import { engagementDiscountFromRow, hasDiscount, parseDiscountLines, savedEnrolm
 import { parseTermPriceSnapshot } from '@shared/termPricing';
 import { MonthlyPlanSection } from '@/features/finance/components/MonthlyPlanSection';
 import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
+import { ClientReceiptDetailsBox } from '@/features/receipts/ClientReceiptDetailsBox';
 import { PersonPayments } from '@/features/people/components/PersonPayments';
 import { PersonStatusChip } from '@/features/people/components/PersonStatusChip';
 import { ClientContactLine } from '@/features/people/components/ClientContactLine';
@@ -597,6 +598,8 @@ export function StudentSlideOver({
                       )}
                     </dl>
                   )}
+                  {/* For a child these are the parent's too, who pays and gets the receipt. */}
+                  {detailsOpen && !isEditingPerson && <ClientReceiptDetailsBox personId={person.id} />}
                   {/* For a child it is the parent's, like the email: the family is the client. */}
                   {cameFromReleased && !isEditingPerson && !guardianLoading && (
                     <ClientCameFromSection personId={parent?.id ?? person.id} />

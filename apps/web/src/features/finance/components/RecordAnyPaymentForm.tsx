@@ -296,6 +296,7 @@ export function RecordAnyPaymentForm({
   const mutation = useMutation({
     mutationFn: async () => {
       if (!payer || amountMinor === null) throw new Error(t('common.error'));
+      const sent = await emails.settle();
       const { fn, body } = recordPaymentRequest({
         payer,
         item: chosenKey === OTHER ? null : item,
@@ -306,16 +307,16 @@ export function RecordAnyPaymentForm({
         paidOn,
         today,
         sendConfirmation,
-        emails: emails.toSend,
+        emails: sent,
         cameFrom: tenant && 'newName' in payer ? await ClientSourceService.columnsForNewClient(tenant.id, cameFrom) : null,
         requestKey: once.key,
       });
       const { data, error } = await supabase.functions.invoke(fn, { body });
       if (error) throw error;
       if (data?.error) throw new Error(data.error as string);
-      return (data ?? {}) as { paymentId?: string; leftMinor?: number; period?: string };
+      return { sent, result: (data ?? {}) as { paymentId?: string; leftMinor?: number; period?: string } };
     },
-    onSuccess: (result) => {
+    onSuccess: ({ sent, result }) => {
       kept.done();
       // Someone not in the list was added as a client.
       if (payer && 'newName' in payer) void refreshClientLists(queryClient);
@@ -323,7 +324,7 @@ export function RecordAnyPaymentForm({
       // Part of a month: say what is still to pay; it stays under Owes (owner, 17 Dec 2026).
       const left = partLeftText(t, result, (minor) => formatCurrency(minor, currencyOf(tenant?.currency), i18n.language), i18n.language);
       setMessage({ kind: 'ok', text: left ? `${t('finance.record_payment.success')} ${left}` : t('finance.record_payment.success') });
-      afterPaymentRecorded(emails.toSend, result);
+      afterPaymentRecorded(sent, result);
       onRecorded(result.paymentId);
     },
     onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),

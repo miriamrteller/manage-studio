@@ -25,6 +25,9 @@ export interface CanonicalDocumentInput {
      * made this receipt to send itself ("Email to client" unticked, Make receipt).
      */
     noReceipts?: boolean;
+    /** The client's address and phone, on the document under their name. */
+    address?: string | null;
+    phone?: string | null;
   };
   buyer?: { businessTaxId?: string; businessName?: string };
   originalExternalDocumentId?: string;
