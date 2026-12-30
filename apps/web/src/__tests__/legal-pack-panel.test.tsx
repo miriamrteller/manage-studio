@@ -160,7 +160,7 @@ describe('legal pack panel', () => {
     h.profile = { legal_name: 'Harbour Dance Ltd', address: '1 Harbour St' };
     renderPanel('acknowledge');
     expect(await screen.findByText(/You can confirm these documents once \d+ more details are in:/)).toBeInTheDocument();
-    expect(screen.getByText('Add them in your studio, under Settings → Legal.')).toBeInTheDocument();
+    expect(screen.getByText('Add them in your studio, under Settings → Legal documents.')).toBeInTheDocument();
     expect(screen.queryByText(/Fill them in before you confirm/)).toBeNull();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Confirm' })).not.toBeInTheDocument();

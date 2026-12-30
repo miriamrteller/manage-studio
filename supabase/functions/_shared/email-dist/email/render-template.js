@@ -76,7 +76,6 @@ function buildComponent(input, strings, colors, footerStrings) {
                 ...common,
                 magicLinkUrl: str(v.magicLinkUrl) || str(v.confirmationUrl),
                 otpCode: str(v.otpCode) || str(v.token) || undefined,
-                expiresInMinutes: num(v.expiresInMinutes, 15),
                 recipientName: str(v.recipientName) || undefined,
             });
         case EMAIL_TEMPLATE_NAMES.STUDIO_OWNER_WELCOME:
