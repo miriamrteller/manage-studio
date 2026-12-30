@@ -25,9 +25,9 @@ export function GuardianSelfSection({
     <section aria-labelledby="portal-myself-heading" id="portal-guardian-self">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 id="portal-myself-heading" className="text-lg font-semibold text-gray-900">
+          <h2 id="portal-myself-heading" className="text-lg font-semibold text-gray-900">
             {t('pages.portal.myself_heading')}
-          </h3>
+          </h2>
           <p className="text-gray-900">
             <span className="font-semibold">{guardian.name}</span>{' '}
             <span className="text-sm font-normal text-gray-500">
@@ -77,9 +77,9 @@ export function GuardianSetupRequiredCard({ onCompleteProfile }: GuardianSetupRe
       aria-labelledby="portal-myself-setup-heading"
       className="rounded-lg border border-dashed border-gray-300 bg-white p-6 text-center text-sm text-gray-600"
     >
-      <h3 id="portal-myself-setup-heading" className="text-lg font-semibold text-gray-900 mb-2">
+      <h2 id="portal-myself-setup-heading" className="text-lg font-semibold text-gray-900 mb-2">
         {t('pages.portal.myself_heading')}
-      </h3>
+      </h2>
       <p>{t('pages.portal.myself_setup_required')}</p>
       <Button variant="primary" className="mt-4" onClick={onCompleteProfile}>
         {t('pages.portal.myself_setup_cta')}

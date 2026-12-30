@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
+import { DialogBox } from '@/components/ui/dialog-box';
 import { PersonForm } from '@/features/people/components/PersonForm';
 import { PersonService } from '@/features/people/service';
 import { useTenant } from '@/hooks/useTenant';
@@ -21,14 +22,13 @@ export function EditChildModal({ child, onClose }: EditChildModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="edit-child-title"
+      <DialogBox
+        label={t('pages.portal.edit_child_title', { name: child.name })}
+        onClose={onClose}
         className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-lg"
       >
         <div className="flex items-center justify-between border-b p-4">
-          <h2 id="edit-child-title" className="text-xl font-semibold">
+          <h2 className="text-xl font-semibold">
             {t('pages.portal.edit_child_title', { name: child.name })}
           </h2>
           <Button
@@ -58,7 +58,7 @@ export function EditChildModal({ child, onClose }: EditChildModalProps) {
             onClose();
           }}
         />
-      </div>
+      </DialogBox>
     </div>
   );
 }

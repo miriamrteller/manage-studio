@@ -144,7 +144,7 @@ export function PersonPayments({
       ) : failed ? (
         <p role="alert" className="text-sm text-destructive">{t('pages.people.load_failed')}</p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-gray-400">{t('finance.payment_history.empty', { defaultValue: 'No payments yet.' })}</p>
+        <p className="text-sm text-gray-500">{t('finance.payment_history.empty', { defaultValue: 'No payments yet.' })}</p>
       ) : (
         <div className="space-y-2 rounded border border-gray-100 bg-white px-3 py-1.5">
           <ul>{item(rows[0])}</ul>

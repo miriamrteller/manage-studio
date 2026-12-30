@@ -116,7 +116,7 @@ export default function AdminQuoteEditorPage() {
     <div className="space-y-6">
       {back}
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-bold">{quote.client_name ?? t('pages.quotes.editor_title')}</h1>
+        <h1 className="text-3xl font-bold" data-tab-name={t('pages.quotes.editor_title')}>{quote.client_name ?? t('pages.quotes.editor_title')}</h1>
         <QuoteStatusBadge status={quote.status} />
         {quote.engagement_id && (
           <Link to={`/admin/projects/${quote.engagement_id}`} className="text-sm underline underline-offset-2">

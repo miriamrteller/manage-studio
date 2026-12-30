@@ -83,10 +83,10 @@ export function TrialEndedGate({ children }: { children: ReactNode }) {
 function CheckingPayment({ state }: { state: 'checking' | 'slow' | 'not_yet' }) {
   const { t } = useTranslation();
   return (
-    <main className="mx-auto max-w-2xl space-y-3 p-6" aria-labelledby="checking-payment-title">
+    <section className="mx-auto max-w-2xl space-y-3 p-6" aria-labelledby="checking-payment-title">
       <h1 id="checking-payment-title" className="text-2xl font-semibold text-foreground">{t('trial_ended.checking_title')}</h1>
       <p role="status">{t(`trial_ended.checking_${state}`)}</p>
-    </main>
+    </section>
   );
 }
 
@@ -106,7 +106,7 @@ function TrialEndedPage({ trialEndsAt, planEnd, closed }: { trialEndsAt: string 
   const closeDate = bookingsUntil(trialEndsAt, planEnd, localeFor(i18n.language));
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-6" aria-labelledby="trial-ended-title">
+    <section className="mx-auto max-w-2xl space-y-6 p-6" aria-labelledby="trial-ended-title">
       <div className="space-y-2">
         <h1 id="trial-ended-title" className="text-2xl font-semibold text-foreground">{t(planEnd ? 'trial_ended.plan_title' : 'trial_ended.title')}</h1>
         <p>{t('trial_ended.body')}</p>
@@ -143,6 +143,6 @@ function TrialEndedPage({ trialEndsAt, planEnd, closed }: { trialEndsAt: string 
           {t('trial_ended.download')}
         </Button>
       </section>
-    </main>
+    </section>
   );
 }

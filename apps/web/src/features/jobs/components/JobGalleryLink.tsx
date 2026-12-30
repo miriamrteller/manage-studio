@@ -12,7 +12,7 @@ export function JobGalleryRowLink({ url, clientName }: { url: string | null; cli
       target="_blank"
       rel="noopener noreferrer"
       className="text-xs font-medium underline"
-      aria-label={t('pages.jobs.open_gallery_for', { name: clientName ?? '—' })}
+      aria-label={`${t('pages.jobs.gallery')}: ${clientName ?? '—'}`}
     >
       {t('pages.jobs.gallery')}
     </a>

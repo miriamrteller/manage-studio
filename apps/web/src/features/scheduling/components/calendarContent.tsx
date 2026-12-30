@@ -1,4 +1,4 @@
-import type { DayCellContentArg, DayHeaderContentArg } from '@fullcalendar/core';
+import type { DatesSetArg, DayCellContentArg, DayHeaderContentArg } from '@fullcalendar/core';
 import { getDayShade } from '../lib/holidayShading';
 
 // Hebrew (Jewish) calendar formatters. Reused across renders; created once.
@@ -29,15 +29,15 @@ export function makeDayCellContent(language: string) {
         {/* Gregorian day + Hebrew day on one line to leave more room for events. */}
         <span className="flex items-baseline gap-1">
           <span>{arg.dayNumberText}</span>
-          <span className="text-[10px] font-normal text-gray-400">{hebrewDay}</span>
+          <span className="text-[10px] font-normal text-gray-600">{hebrewDay}</span>
         </span>
         {shade.he && (
-          <span className="max-w-[7rem] truncate text-center text-[9px] font-normal text-gray-500">
+          <span className="max-w-[7rem] truncate text-center text-[9px] font-normal text-gray-600">
             {shade.he}
           </span>
         )}
         {showEnglish && shade.en && (
-          <span className="max-w-[7rem] truncate text-center text-[8px] font-normal text-gray-400">
+          <span className="max-w-[7rem] truncate text-center text-[8px] font-normal text-gray-600">
             {shade.en}
           </span>
         )}
@@ -77,7 +77,16 @@ export function renderDayHeaderContent(arg: DayHeaderContentArg) {
   return (
     <div className="flex flex-col items-center leading-tight">
       <span>{weekday}</span>
-      <span className="text-[10px] font-normal text-gray-400">{hebrewDate}</span>
+      <span className="text-[10px] font-normal text-gray-600">{hebrewDate}</span>
     </div>
   );
+}
+
+/**
+ * The calendar's back and forward buttons have a name ("Next month"); the arrow inside them is a
+ * picture without one, which a screen reader would stop at. Call it from datesSet.
+ */
+export function hideCalendarArrows(arg: DatesSetArg): void {
+  const { el } = arg.view.calendar as unknown as { el: HTMLElement };
+  for (const arrow of el.querySelectorAll('.fc-icon')) arrow.setAttribute('aria-hidden', 'true');
 }

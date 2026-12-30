@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
+import { DialogBox } from '@/components/ui/dialog-box';
 import { useTenant } from '@/hooks/useTenant';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { EnrolmentOnboardingService } from '@/features/enrolment/onboardingService';
@@ -50,14 +51,13 @@ export function AddChildModal({ onClose }: AddChildModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="add-child-title"
+      <DialogBox
+        label={t('pages.portal.add_child_title')}
+        onClose={onClose}
         className="w-full max-w-md rounded-lg bg-white shadow-lg"
       >
         <div className="flex items-center justify-between border-b p-4">
-          <h2 id="add-child-title" className="text-xl font-semibold">
+          <h2 className="text-xl font-semibold">
             {t('pages.portal.add_child_title')}
           </h2>
           <Button
@@ -106,7 +106,7 @@ export function AddChildModal({ onClose }: AddChildModalProps) {
             </Button>
           </div>
         </form>
-      </div>
+      </DialogBox>
     </div>
   );
 }

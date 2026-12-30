@@ -51,7 +51,7 @@ export function PlatformOwnerNotice() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <div className="max-w-md w-full space-y-4 rounded-md border border-gray-200 bg-white p-6 text-center" role="status">
         <h1 className="text-lg font-semibold">{t('auth.platform_owner_title')}</h1>
         <p className="text-sm text-gray-700">{t('auth.platform_owner_body')}</p>
@@ -86,7 +86,7 @@ export function PlatformOwnerNotice() {
           {t('auth.platform_owner_back')}
         </a>
       </div>
-    </main>
+    </div>
   );
 }
 
