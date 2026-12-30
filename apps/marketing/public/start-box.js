@@ -11,6 +11,7 @@
  * - Saving never holds anyone up: sign-up opens after SAVE_WAIT_MS at the latest.
  * - The email travels to sign-up after the #, which browsers never send to a server.
  * - Without this script the page keeps its plain button.
+ * - The mark that shows where the keyboard is comes from /base.css, as on the rest of the page.
  */
 (function () {
   var SIGNUP = 'https://app.opalswift.com/signup';
@@ -32,18 +33,17 @@
 
   var style = document.createElement('style');
   style.textContent = [
-    '.hero-grid>*{min-width:0}',
     '.start{max-width:520px;margin:0 0 16px}',
     '.start-row{display:flex;align-items:center;background:#fff;border:1.5px solid #7C8398;border-radius:999px;padding:5px;box-shadow:0 10px 30px -16px rgba(11,20,55,.35)}',
-    '.start-row:focus-within{border-color:#4A58E8;box-shadow:0 0 0 3px rgba(74,88,232,.25)}',
-    '.start-row input{flex:1 1 0;width:0;min-width:0;border:0;outline:0;background:transparent;font:500 17px Heebo,Inter,sans-serif;color:var(--ink,#0B1437);padding:10px 18px}',
+    '.start-row:focus-within{border-color:#4A58E8}',
+    '.start-row input{flex:1 1 0;width:0;min-width:0;border:0;border-radius:999px;background:transparent;font:500 17px Heebo,Inter,sans-serif;color:var(--ink,#0B1437);padding:10px 18px}',
     '.start-row input::placeholder{color:#5A6178;opacity:1}',
     '.start-row button{border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:13px 26px}',
     '.start-row button[disabled]{opacity:.7;cursor:default}',
     '.start-tick{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px;line-height:1.45;color:var(--ink,#0B1437);cursor:pointer}',
-    '.start-tick input{flex:0 0 20px;width:20px;height:20px;margin:1px 0 0;accent-color:#4A58E8;cursor:pointer}',
+    '.start-tick input{flex:0 0 24px;width:24px;height:24px;margin:-1px 0 0;accent-color:#4A58E8;cursor:pointer}',
     '.start-keep{font-size:13px;color:var(--slate,#5A6178);margin:8px 0 0}',
-    '.start-keep a,.start-how a{color:var(--indigo,#4A58E8);font-weight:600;text-decoration:underline}',
+    '.start-keep a,.start-how a{color:var(--indigo-text,#3F4BD8);font-weight:600;text-decoration:underline}',
     '.start-how{font-size:15px;margin:0 0 18px}',
     '.start-error{color:#B42318;font-size:14.5px;font-weight:600;margin:8px 0 0}',
     '.start-error[hidden]{display:none}',
