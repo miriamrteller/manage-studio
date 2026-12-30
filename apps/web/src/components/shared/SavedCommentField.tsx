@@ -5,9 +5,13 @@ import { RECEIPT_COMMENT_MAX } from '@shared/receiptComment';
 import { SavedMark } from '@/components/ui/saved-mark';
 import { useSavedField } from '@/hooks/useSavedField';
 
-/** What the row around the field needs: the comment as shown, and how to save it now. */
+/** What the row around the field needs: the studio's own comment, and how to save it now. */
 export interface CommentFieldState {
-  text: string;
+  /**
+   * What to make the receipt with. Left out while the wording it starts with is untouched: the server
+   * writes that same wording as it makes it, in the language and with the details chosen by then.
+   */
+  own?: string;
   save: () => Promise<boolean>;
 }
 
@@ -50,9 +54,9 @@ export function SavedCommentField({
   const shown = text.trim() || start;
 
   useEffect(() => {
-    onState?.({ text: shown, save });
+    onState?.({ own: shown === start && !own ? undefined : shown, save });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- told only when the field itself changes
-  }, [shown, save]);
+  }, [shown, start, own, save]);
 
   const canPressTick = status === 'typing' || status === 'failed';
   return (

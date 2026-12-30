@@ -1,3 +1,4 @@
+import { DatabaseFailedError } from "../../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { parseInvoice4uCallback, peekInvoice4uOrderId } from "../invoice4u/callback.ts";
 import {
@@ -59,7 +60,9 @@ export class Invoice4uPaymentProvider implements PaymentProvider {
       p_tenant_id: tenantId,
     });
     if (error || !creds?.[0]?.payment_provider_secret_key) {
-      throw new Error("Invoice4U credentials not configured");
+      // The cause tells the monthly run "we couldn't look" from "there are none".
+      const cause = error ? new DatabaseFailedError("the studio's card account", error.message) : undefined;
+      throw new Error("Invoice4U credentials not configured", { cause });
     }
 
     const cred = creds[0] as {

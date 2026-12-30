@@ -1,7 +1,6 @@
+import { mustReadTwice } from "../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { monthAfter, savedTermPrice, termAmountNote } from "./term-price.ts";
-import { loadEngagementDiscount } from "./class-discount.ts";
-import { termMonthlyPayment } from "../email-dist/classCharge.js";
+import { makeMonthlyPlan } from "./monthly-plan.ts";
 import { enqueueDocument } from "../enqueue-document.ts";
 import { engagementHasSignedWaiver } from "../engagement-waiver.ts";
 import { resolveAdminLinkRecipientEmail } from "../enrolment-recipient.ts";
@@ -242,11 +241,16 @@ export async function activateInitialEngagement(
   tenantId: string,
   engagementId: string,
 ): Promise<ActivatedEngagement> {
-  const { data: engagement } = await service
-    .from("engagements")
-    .select("status, payment_received_at, offering_id, booked_starts_at, booked_ends_at, cancellation_reason")
-    .eq("id", engagementId)
-    .single();
+  // Not being able to look is never "nothing to do": they paid, and would get no place.
+  const engagement = await mustReadTwice(
+    () =>
+      service
+        .from("engagements")
+        .select("status, payment_received_at, offering_id, booked_starts_at, booked_ends_at, cancellation_reason")
+        .eq("id", engagementId)
+        .single(),
+    "the enrolment that was paid",
+  );
 
   if (
     engagement?.status === "active" ||
@@ -386,67 +390,6 @@ export async function activateInitialEngagement(
   return { status: engagementStatus, waiverDeadline, skipped: false };
 }
 
-async function ensureRecurringScheduleStub(
-  service: SupabaseClient,
-  engagementId: string,
-  tenantId: string,
-  billingAccountId: string,
-): Promise<void> {
-  const { data: existing } = await service
-    .from("billing_schedules")
-    .select("id")
-    .eq("engagement_id", engagementId)
-    .maybeSingle();
-  if (existing) return;
-
-  const { data: offering } = await service
-    .from("engagements")
-    .select("offering_id, own_monthly_minor")
-    .eq("id", engagementId)
-    .single();
-  if (!offering) return;
-
-  const { data: offeringRow } = await service
-    .from("offerings")
-    .select("billing_mode")
-    .eq("id", offering.offering_id)
-    .single();
-  if (offeringRow?.billing_mode !== "recurring") return;
-
-  // Term pricing: the whole term paid up front needs no monthly plan; monthly payments are the
-  // term's equal payments, one per month with a class, and stop after the last one.
-  const term = await savedTermPrice(service, engagementId);
-  if (term) {
-    if (term.plan === "upfront" || term.months.length < 2) return;
-    const discount = await loadEngagementDiscount(service, engagementId);
-    await service.from("billing_schedules").insert({
-      tenant_id: tenantId,
-      engagement_id: engagementId,
-      billing_account_id: billingAccountId,
-      next_billing_date: monthAfter(term.months[0]),
-      last_period: term.months[term.months.length - 1],
-      amount_minor: termMonthlyPayment(term.monthlyMinor, discount),
-      amount_note: termAmountNote(term),
-      status: "active",
-    });
-    return;
-  }
-
-  const now = new Date();
-  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-  const nextBillingDate = nextMonth.toISOString().slice(0, 10);
-
-  await service.from("billing_schedules").insert({
-    tenant_id: tenantId,
-    engagement_id: engagementId,
-    billing_account_id: billingAccountId,
-    next_billing_date: nextBillingDate,
-    // The client's own price a month, when the studio set one; else the class price applies.
-    ...(offering.own_monthly_minor ? { amount_minor: offering.own_monthly_minor, amount_note: "Own price a month" } : {}),
-    status: "active",
-  });
-}
-
 export async function finalisePayment(
   service: SupabaseClient,
   params: FinalisePaymentParams,
@@ -491,20 +434,8 @@ export async function finalisePayment(
     }
 
     if (!skipped) {
-      const { data: engagement } = await service
-        .from("engagements")
-        .select("billing_account_id")
-        .eq("id", params.engagementId)
-        .single();
-
-      if (engagement?.billing_account_id) {
-        await ensureRecurringScheduleStub(
-          service,
-          params.engagementId,
-          params.tenantId,
-          engagement.billing_account_id as string,
-        );
-      }
+      // Never in the way of the payment that just came in (see monthly-plan.ts).
+      await makeMonthlyPlan(service, { tenantId: params.tenantId, engagementId: params.engagementId });
 
       // A booking paid by deposit: the rest becomes a payment due on the day. Never in the
       // way of the booking: a failure is saved (audit_log) and retried by the daily payment

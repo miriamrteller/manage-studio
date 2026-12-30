@@ -36,7 +36,7 @@ html:not([lang="en"]) .doc[lang="en"]{display:none}
 .doc p{margin:0 0 14px}
 .doc ul,.doc ol{margin:0 0 16px;padding-inline-start:24px}
 .doc li{margin:0 0 6px}
-.doc a{color:var(--indigo);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.doc a{color:var(--indigo-text);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .doc code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:rgba(11,20,55,.05);padding:1px 5px;border-radius:5px;direction:ltr;unicode-bidi:isolate}
 .doc strong{font-weight:700}
 .doc table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:15px}

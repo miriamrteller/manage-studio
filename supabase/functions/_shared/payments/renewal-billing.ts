@@ -1,3 +1,5 @@
+import { AlreadyChargedError } from "./already-charged.ts";
+import { dueMonthOf, finishPaidMonth } from "./paid-month.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 
 import { resolveOfferingPrice } from "../email-dist/pricing.js";
@@ -14,6 +16,8 @@ import { STUDIO_CARD_COLUMNS, studioCardFacts } from "./card-offered.ts";
 
 import { renewalIdempotencyKey } from "./billing-time.ts";
 import { resolveMonthAmount } from "./month-amount.ts";
+import { isDatabaseFailure, mustRead } from "../edge-runtime/must-read.ts";
+import { reportEdgeError } from "../monitoring.ts";
 import { currencyOf } from "../email-dist/currency.js";
 import { takbullRenewalKey } from "./providers/takbull.ts";
 
@@ -50,25 +54,31 @@ export async function collectedAtStudio(
   service: SupabaseClient,
   params: { engagementId: string; billingAccountId: string; paymentProvider: string },
 ): Promise<boolean> {
-  const { data: card } = await service
-    .from("payment_method_tokens")
-    .select("id")
-    .eq("billing_account_id", params.billingAccountId)
-    .eq("provider", params.paymentProvider)
-    .is("revoked_at", null)
-    .limit(1)
-    .maybeSingle();
+  const card = mustRead(
+    await service
+      .from("payment_method_tokens")
+      .select("id")
+      .eq("billing_account_id", params.billingAccountId)
+      .eq("provider", params.paymentProvider)
+      .is("revoked_at", null)
+      .limit(1)
+      .maybeSingle(),
+    "the saved card",
+  );
   if (card) return false;
 
-  const { data: first } = await service
-    .from("payments")
-    .select("provider")
-    .eq("engagement_id", params.engagementId)
-    .eq("charge_type", "initial")
-    .in("status", ["succeeded", "partially_refunded", "refunded"])
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+  const first = mustRead(
+    await service
+      .from("payments")
+      .select("provider")
+      .eq("engagement_id", params.engagementId)
+      .eq("charge_type", "initial")
+      .in("status", ["succeeded", "partially_refunded", "refunded"])
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+    "the first payment",
+  );
   return first?.provider === "manual";
 }
 
@@ -84,14 +94,6 @@ export function nextMonthCheckAt(periodYm: string): string {
  * run, so these schedules never fill the run's batch and crowd out ones that can be charged.
  * Not a dunning attempt: attempt_count and last_error stay as they are.
  */
-/** The month (YYYY-MM) the plan is on, the one it would charge; null when unknown. */
-async function dueMonthOf(service: SupabaseClient, schedule: BillingScheduleRow): Promise<string | null> {
-  const date = schedule.next_billing_date ??
-    ((await service.from("billing_schedules").select("next_billing_date").eq("id", schedule.id).maybeSingle())
-      .data as { next_billing_date?: string | null } | null)?.next_billing_date;
-  return typeof date === "string" && /^\d{4}-\d{2}/.test(date) ? date.slice(0, 7) : null;
-}
-
 async function deferStudioSchedule(service: SupabaseClient, scheduleId: string, periodYm: string) {
   await service
     .from("billing_schedules")
@@ -124,7 +126,7 @@ export async function loadRenewalSavedToken(
 
   if (provider) query = query.eq("provider", provider);
 
-  const { data: tokenRow } = await query.maybeSingle();
+  const tokenRow = mustRead(await query.maybeSingle(), "the saved card");
 
   return (tokenRow?.provider_token as string | null) ?? undefined;
 
@@ -157,9 +159,34 @@ export type ProcessBillingScheduleResult =
 
   | { outcome: "failed"; error: string }
 
-  | { outcome: "skipped" };
+  | { outcome: "skipped" }
+
+  /** Something couldn't be read: nothing charged, nobody told, tried again on the next run. */
+  | { outcome: "not_tried"; error: string };
 
 
+
+/**
+ * One plan's turn in the nightly run. When its details can't be read, the plan stays exactly as it
+ * is (no charge, no counted attempt, no email to the family), we are told, and the next run tries
+ * again. One plan's trouble never stops the others.
+ */
+export async function runBillingSchedule(
+  service: SupabaseClient,
+  schedule: BillingScheduleRow,
+  periodYm: string,
+  report: (error: unknown) => Promise<unknown> = (error) =>
+    reportEdgeError(error, "run-monthly-billing", { billing_schedule_id: schedule.id }),
+): Promise<ProcessBillingScheduleResult> {
+  try {
+    return await processBillingSchedule(service, schedule, periodYm);
+  } catch (err) {
+    const error = err instanceof Error ? err.message : "Unknown error";
+    console.error("[run-monthly-billing] not tried:", schedule.id, error);
+    await report(err);
+    return { outcome: "not_tried", error };
+  }
+}
 
 export async function processBillingSchedule(
 
@@ -171,43 +198,38 @@ export async function processBillingSchedule(
 
 ): Promise<ProcessBillingScheduleResult> {
 
-  const { data: engagement } = await service
-
-    .from("engagements")
-
-    .select("id, offering_id, person_id, billing_account_id, provider_customer_ref")
-
-    .eq("id", schedule.engagement_id)
-
-    .single();
-
-
-
-  const { data: offering } = engagement
-
-    ? await service
-
-      .from("offerings")
-
-      .select("name, price_minor, currency, billing_mode")
-
-      .eq("id", engagement.offering_id)
-
-      .single()
-
-    : { data: null };
+  const engagement = mustRead(
+    await service
+      .from("engagements")
+      .select("id, offering_id, person_id, billing_account_id, provider_customer_ref")
+      .eq("id", schedule.engagement_id)
+      .single(),
+    "the enrolment",
+  );
 
 
 
-  const { data: tenant } = await service
+  const offering = engagement
+    ? mustRead(
+      await service
+        .from("offerings")
+        .select("name, price_minor, currency, billing_mode")
+        .eq("id", engagement.offering_id)
+        .single(),
+      "the class",
+    )
+    : null;
 
-    .from("tenants")
 
-    .select(`currency, ${STUDIO_CARD_COLUMNS}`)
 
-    .eq("id", schedule.tenant_id)
-
-    .single();
+  const tenant = mustRead(
+    await service
+      .from("tenants")
+      .select(`currency, ${STUDIO_CARD_COLUMNS}`)
+      .eq("id", schedule.tenant_id)
+      .single(),
+    "the studio",
+  );
 
 
 
@@ -216,6 +238,9 @@ export async function processBillingSchedule(
     return { outcome: "skipped" };
 
   }
+
+  const dueMonth = await dueMonthOf(service, schedule);
+  if (dueMonth !== null && await finishPaidMonth(service, schedule, dueMonth)) return { outcome: "skipped" };
 
   // Pay-at-the-studio tenant: nothing can be charged online; the studio collects and
   // records monthly amounts itself.
@@ -235,8 +260,14 @@ export async function processBillingSchedule(
   // Never a catch-up: a month before this one that was never tried (skipped while card was
   // off, or collected at the studio) is not charged to the card now. It stays owed for the
   // studio to collect, so turning card back on never charges several months at once.
-  const dueMonth = schedule.attempt_count === 0 ? await dueMonthOf(service, schedule) : null;
+  // The same after a failed try: charging this month instead would leave the plan on the old one.
   if (dueMonth !== null && dueMonth < periodYm) {
+    if (schedule.attempt_count > 0) {
+      await reportEdgeError(new Error("A month was still open when the next one began"), "run-monthly-billing", {
+        billing_schedule_id: schedule.id,
+        month: dueMonth,
+      });
+    }
     await deferStudioSchedule(service, schedule.id, periodYm);
     return { outcome: "skipped" };
   }
@@ -433,8 +464,11 @@ export async function processBillingSchedule(
     return { outcome: "charged" };
 
   } catch (err) {
+    // We couldn't read what the charge needs, so nothing was sent to the card company: not a
+    // failed payment, and nothing to tell the family.
+    if (isDatabaseFailure(err)) throw err;
     // This attempt was already sent (paid, or its result still unclear): not a failure.
-    if (err instanceof Error && err.name === "TakbullDuplicateChargeError") {
+    if (err instanceof AlreadyChargedError) {
       return { outcome: "skipped" };
     }
     const { applyBillingScheduleDunningFailure } = await import(
