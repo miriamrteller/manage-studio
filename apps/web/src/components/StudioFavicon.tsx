@@ -1,20 +1,15 @@
 import { useEffect } from 'react';
 import { useTenant } from '@/hooks/useTenant';
-import { applyFavicon, studioFaviconUrl, studioTabTitle } from '@/lib/studioFavicon';
+import { applyFavicon, studioFaviconUrl } from '@/lib/studioFavicon';
 
 /**
- * The browser tab on a studio host shows the studio's logo and name;
- * elsewhere (app.opalswift.com, no logo) OpalSwift's icon and name.
+ * The browser tab on a studio host shows the studio's logo; elsewhere (app.opalswift.com, no
+ * logo) OpalSwift's icon. The tab's words are PageName's.
  */
 export function StudioFavicon() {
-  const tenant = useTenant();
-  const url = studioFaviconUrl(tenant);
-  const title = studioTabTitle(tenant);
+  const url = studioFaviconUrl(useTenant());
   useEffect(() => {
     applyFavicon(url);
   }, [url]);
-  useEffect(() => {
-    document.title = title;
-  }, [title]);
   return null;
 }

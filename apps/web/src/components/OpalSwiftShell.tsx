@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { MAIN_ID, SkipLink } from '@/components/SkipLink';
+import { FocusKeeper } from '@/components/FocusKeeper';
 import { useLanguage } from '@/hooks/useLanguage';
 import { OPALSWIFT_BRAND } from '@/lib/theme/opalswiftBrand';
 import opalswiftGem from '@/assets/opalswift-gem.png';
 
 import { OPALSWIFT_SITE_URL } from '@/lib/opalswiftSite';
-import { otherLanguage } from '@shared/i18n/languages';
+import { languageInfo, otherLanguage } from '@shared/i18n/languages';
 
 export { OPALSWIFT_SITE_URL };
 
@@ -43,8 +45,11 @@ export function OpalSwiftShell({
 }) {
   const { t } = useTranslation();
   const { language, setLanguage } = useLanguage();
+  const other = otherLanguage(language);
   return (
     <div className="flex min-h-screen flex-col bg-white text-gray-900">
+      <SkipLink />
+      <FocusKeeper />
       <div aria-hidden="true" className="h-1" style={{ background: OPALSWIFT_BRAND.gradient }} />
       <header role="banner" className="border-b border-gray-200">
         <div className={`mx-auto flex h-14 items-center justify-between gap-4 px-4 ${wide ? 'max-w-4xl' : 'max-w-3xl'}`}>
@@ -53,16 +58,17 @@ export function OpalSwiftShell({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => void setLanguage(otherLanguage(language))}
-              aria-label={t('common.language')}
+              onClick={() => void setLanguage(other)}
+              aria-label={`${languageInfo(other).nativeName}, ${t('common.language')}`}
             >
-              {language === 'he' ? 'English' : 'עברית'}
+              {languageInfo(other).nativeName}
             </Button>
             {headerActions}
           </div>
         </div>
       </header>
       <main
+        id={MAIN_ID}
         role="main"
         className={
           wide

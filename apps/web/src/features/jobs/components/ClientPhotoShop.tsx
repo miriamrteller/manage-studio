@@ -292,7 +292,7 @@ function ShopBody({
   return (
     <section aria-labelledby={headingId} className="space-y-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
       <div className="space-y-1">
-        <h3 id={headingId} className="text-lg font-semibold text-gray-900">{t('pages.client_portal.photo_shop.title')}</h3>
+        <h2 id={headingId} className="text-lg font-semibold text-gray-900">{t('pages.client_portal.photo_shop.title')}</h2>
         {caption}
         <p className="text-sm text-gray-600">
           {[

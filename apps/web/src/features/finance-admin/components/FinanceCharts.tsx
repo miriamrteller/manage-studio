@@ -73,9 +73,9 @@ export function FinanceCharts() {
 
   return (
     <section className="space-y-6" aria-labelledby={`${ids}-title`}>
-      <h3 id={`${ids}-title`} className="text-lg font-semibold">
+      <h2 id={`${ids}-title`} className="text-lg font-semibold">
         {t('finance.charts.title')}
-      </h3>
+      </h2>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="card border border-gray-200 p-4">

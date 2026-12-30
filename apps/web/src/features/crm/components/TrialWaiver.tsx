@@ -48,6 +48,17 @@ async function callTrialFunction(token: string, body: Record<string, unknown>) {
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
+/** The free trial can't go on here: why, under the page's own title. */
+export function TrialStopped({ message }: { message: string }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <h1 className="sr-only">{t('pages.crm.trial.title')}</h1>
+      <p className="alert-error" role="alert">{message}</p>
+    </>
+  );
+}
+
 export function TrialWaiver({ token }: { token: string }) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -157,23 +168,23 @@ export function TrialWaiver({ token }: { token: string }) {
   if (state.kind === 'booked') {
     return (
       <div className="space-y-2" role="status" data-testid="trial-booked">
-        <h2 className="text-xl font-semibold">{t('pages.crm.trial.booked_title')}</h2>
+        <h1 className="text-xl font-semibold">{t('pages.crm.trial.booked_title')}</h1>
         <p>{t('pages.crm.trial.booked_body')}</p>
       </div>
     );
   }
 
   if (state.kind === 'expired') {
-    return <p className="alert-error" role="alert">{t('pages.crm.trial.link_expired')}</p>;
+    return <TrialStopped message={t('pages.crm.trial.link_expired')} />;
   }
 
   if (state.kind === 'error') {
-    return <p className="alert-error" role="alert">{t('pages.crm.trial.error')}</p>;
+    return <TrialStopped message={t('pages.crm.trial.error')} />;
   }
 
   const sign = signing && (
     <div className="space-y-3" hidden={state.kind !== 'sign'}>
-      <h2 className="text-xl font-semibold">{t('pages.crm.trial.sign_title')}</h2>
+      <h1 className="text-xl font-semibold">{t('pages.crm.trial.sign_title')}</h1>
       <WaiverStep
         key={`${signing.personId}-${signing.isMinor}`}
         personId={signing.personId}
@@ -198,9 +209,9 @@ export function TrialWaiver({ token }: { token: string }) {
     {sign}
     <form onSubmit={start} className="space-y-4 text-start" aria-labelledby={`${id}-title`} hidden={state.kind === 'sign'}>
       <div className="space-y-1">
-        <h2 id={`${id}-title`} className="text-xl font-semibold">
+        <h1 id={`${id}-title`} className="text-xl font-semibold">
           {t('pages.crm.trial.title')}
-        </h2>
+        </h1>
         <p className="text-sm text-muted-foreground">{t('pages.crm.trial.intro')}</p>
       </div>
       <fieldset className="space-y-1">

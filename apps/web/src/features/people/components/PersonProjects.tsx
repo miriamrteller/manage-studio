@@ -44,7 +44,7 @@ export function PersonProjects({ jobs }: { jobs: JobRow[] }) {
   const { first, ahead, rest, restIsPast } = comingUp(jobs, PROJECT_FACTS);
 
   if (!first) {
-    return <p className="text-sm text-gray-400">{t('pages.people.no_projects')}</p>;
+    return <p className="text-sm text-gray-500">{t('pages.people.no_projects')}</p>;
   }
 
   const row = (job: JobRow, label?: ReactNode) => {

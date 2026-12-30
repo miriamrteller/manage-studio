@@ -119,7 +119,7 @@ export function useStudentsListColumns({
         cell: ({ row }) => (
           <button
             onClick={row.getToggleExpandedHandler()}
-            className="p-1 text-gray-400 hover:text-gray-700 transition-colors"
+            className="p-1 text-gray-500 hover:text-gray-700 transition-colors"
             aria-label={row.getIsExpanded() ? t('common.close') : t('pages.students.expand_row')}
           >
             <svg
@@ -182,7 +182,7 @@ export function useStudentsListColumns({
           return email ? (
             <span className="block max-w-[16rem] truncate" dir="ltr" title={email}>{email}</span>
           ) : (
-            <span className="text-gray-400 text-xs">—</span>
+            <span className="text-gray-500 text-xs">—</span>
           );
         },
       }),
@@ -222,7 +222,7 @@ export function useStudentsListColumns({
           if (display.kind === 'age') {
             return `${display.value}`;
           }
-          return <span className="text-gray-400">—</span>;
+          return <span className="text-gray-500">—</span>;
         },
         size: 60,
       }),
@@ -231,9 +231,9 @@ export function useStudentsListColumns({
         header: t('pages.students.guardian_column'),
         cell: ({ row }) => {
           const fid = row.original.account_id;
-          if (!fid) return <span className="text-gray-400 text-xs">—</span>;
+          if (!fid) return <span className="text-gray-500 text-xs">—</span>;
           const family = familyMap.get(fid) as { contact_person_name: string | null } | undefined;
-          return family?.contact_person_name ?? <span className="text-gray-400 text-xs">—</span>;
+          return family?.contact_person_name ?? <span className="text-gray-500 text-xs">—</span>;
         },
       }),
       columnHelper.accessor('id', {
@@ -250,7 +250,7 @@ export function useStudentsListColumns({
               {formatCurrency(open, currency, i18n.language)}
             </button>
           ) : (
-            <span className="text-gray-400 text-xs">—</span>
+            <span className="text-gray-500 text-xs">—</span>
           );
         },
       }),

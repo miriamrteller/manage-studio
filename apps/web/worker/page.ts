@@ -1,15 +1,14 @@
 /**
  * The app's one page (dist/index.html), sent for every address that is not a file.
  *
- * On a studio's address the page goes out in two parts, so nothing waits for the studio lookup:
- *   1. straight away: everything the browser needs to start downloading the app;
- *   2. when the lookup answers: the studio's icon and name for the tab, and the studio's details
- *      for the app to start from (src/lib/pageStudio.ts).
- * The app's own script only runs once the whole page is in, so it always finds the details.
+ * On a studio's address it goes out with the studio's icon and name for the tab, and with a line
+ * that asks for the studio's details at once (src/lib/pageStudio.ts). Nothing in it waits: the
+ * app's script only runs once the whole page is in, so a page that waits holds the app back. Only
+ * when no icon is remembered yet (the first visit in this part of the world) does the end of the
+ * page wait for the lookup, and everything the browser needs to start downloading goes out first.
  *
  * Plain web APIs, no Cloudflare ones: src/__tests__/app-page-worker.test.ts.
  */
-import { pageStudioTag, type StudioConfigRow } from '../src/lib/pageStudio';
 import { rewriteIconLinks, type StudioIcon } from './studioIcon';
 
 export interface Assets {
@@ -63,31 +62,34 @@ export function splitPage(html: string): { start: string; icons: string; rest: s
   return { start, icons: icons.join('\n    '), rest: html.slice(headEnd) };
 }
 
-export interface PageStudioAnswer {
-  site: string;
-  row: StudioConfigRow | null;
-  icon: StudioIcon | null;
+/** Puts the studio's question first in the page, so it is on its way before anything else. */
+export function withScript(html: string, script: string): string {
+  return html.replace(/<meta charset[^>]*>/i, (tag) => `${tag}\n    ${script}`);
 }
 
-/** The studio's page. `answer` must not reject: null means "no answer", and the app looks it up itself. */
-export function studioPage(html: string, headers: Headers, answer: Promise<PageStudioAnswer | null>): Response {
+/**
+ * The studio's page. `icon`: the remembered one (null: this address has no studio), or, when nothing
+ * is remembered, the lookup that is under way, which must not reject.
+ */
+export function studioPage(html: string, headers: Headers, script: string, icon: StudioIcon | null | Promise<StudioIcon | null>): Response {
   const out = new Headers(headers);
   out.delete('Content-Length');
   out.delete('ETag');
-  // Always fetched again: it holds this visit's own studio details.
+  // Always fetched again: it is put together for this studio's address.
   out.set('Cache-Control', 'private, no-cache');
 
-  const parts = splitPage(html);
-  if (!parts) return new Response(html, { headers: out });
+  const page = withScript(html, script);
+  const dress = (part: string, found: StudioIcon | null) =>
+    found?.iconUrl ? rewriteIconLinks(part, found.iconUrl, found.name) : part;
+  if (!(icon instanceof Promise)) return new Response(dress(page, icon), { headers: out });
 
+  const parts = splitPage(page);
+  if (!parts) return new Response(page, { headers: out });
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
       controller.enqueue(encoder.encode(parts.start));
-      const found = await answer;
-      const icons = found?.icon?.iconUrl ? rewriteIconLinks(parts.icons, found.icon.iconUrl, found.icon.name) : parts.icons;
-      const studio = found?.row ? pageStudioTag(found.site, found.row) : '';
-      controller.enqueue(encoder.encode(`${icons}\n    ${studio}\n  ${parts.rest}`));
+      controller.enqueue(encoder.encode(`${dress(parts.icons, await icon)}\n  ${parts.rest}`));
       controller.close();
     },
   });

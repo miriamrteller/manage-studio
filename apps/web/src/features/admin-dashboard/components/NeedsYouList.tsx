@@ -67,7 +67,7 @@ export function NeedsYouList({ enrolments }: { enrolments?: EnrolmentCounts }) {
                 className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50 focus-visible:bg-gray-50"
               >
                 <span>{item.text}</span>
-                <span aria-hidden="true" className="text-gray-400 rtl:rotate-180">
+                <span aria-hidden="true" className="text-gray-500 rtl:rotate-180">
                   →
                 </span>
               </Link>

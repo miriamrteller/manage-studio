@@ -1,3 +1,4 @@
+import { ScrollBox } from '@/components/ui/scroll-box';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { NotificationLog } from '@shared/schemas';
@@ -109,9 +110,9 @@ export function NotificationLogDetailDialog({
             {redacted ? (
               <p className="text-sm text-gray-600">{t('pages.notifications.log_detail_body_redacted')}</p>
             ) : body ? (
-              <pre className="text-sm whitespace-pre-wrap font-sans bg-gray-50 border rounded p-3 max-h-64 overflow-y-auto">
+              <ScrollBox label={t('pages.notifications.log_detail_body')} className="text-sm whitespace-pre-wrap font-sans bg-gray-50 border rounded p-3 max-h-64 overflow-y-auto">
                 {body}
-              </pre>
+              </ScrollBox>
             ) : (
               <p className="text-sm text-gray-600">{t('pages.notifications.log_detail_body_unavailable')}</p>
             )}

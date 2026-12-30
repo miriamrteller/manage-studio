@@ -1,3 +1,5 @@
+import { AlreadyChargedError } from "../already-charged.ts";
+import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { auditPaymentPendingCreated } from "../payment-audit.ts";
 import type { ChargeMetadata } from "../types.ts";
@@ -43,16 +45,16 @@ export async function insertPendingGrowPayment(
       if (error) throw error;
       return { paymentId: existing.id };
     }
-    throw new Error(`Grow payment ${ref} is already ${existing.status}`);
+    throw new AlreadyChargedError(`Grow payment ${ref} is already ${existing.status}`);
   }
 
-  const { data: engagement, error: engError } = await service
-    .from("engagements")
-    .select("id, tenant_id, person_id, offering_id")
-    .eq("id", metadata.engagement_id)
-    .single();
+  // Nothing has been sent to Grow yet: a failure here is ours, never a declined card.
+  const engagement = mustRead(
+    await service.from("engagements").select("id, tenant_id, person_id, offering_id").eq("id", metadata.engagement_id).single(),
+    "the enrolment",
+  );
 
-  if (engError || !engagement || engagement.tenant_id !== metadata.tenant_id) {
+  if (!engagement || engagement.tenant_id !== metadata.tenant_id) {
     throw new Error(`Engagement not found for pending Grow payment: ${metadata.engagement_id}`);
   }
 
@@ -87,7 +89,7 @@ export async function insertPendingGrowPayment(
     .single();
 
   if (insertError || !inserted) {
-    throw insertError ?? new Error("Pending Grow payment insert failed");
+    throw new DatabaseFailedError("the new payment", insertError?.message ?? "no row", "save");
   }
 
   const paymentId = inserted.id as string;

@@ -15,9 +15,9 @@ export function ClientShootList({ jobs, compact = false }: ClientShootListProps)
 
   if (jobs.length === 0) {
     return compact ? (
-      <span className="text-gray-400 text-xs">—</span>
+      <span className="text-gray-500 text-xs">—</span>
     ) : (
-      <p className="text-sm text-gray-400">{t('pages.jobs.no_projects')}</p>
+      <p className="text-sm text-gray-500">{t('pages.jobs.no_projects')}</p>
     );
   }
 

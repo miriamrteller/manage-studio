@@ -12,6 +12,7 @@ import { RouteErrorFallback } from "./components/RouteErrorFallback";
 import { MonitoringContextSync } from "./lib/monitoring/MonitoringContextSync";
 import { UploadLogSync } from "./lib/UploadLogSync";
 import { StudioFavicon } from "./components/StudioFavicon";
+import { PageName } from "./components/PageName";
 import { RouteLoading } from "./components/RouteLoading";
 import { pageNeedsSignIn } from "./lib/inactivity/config";
 
@@ -43,6 +44,7 @@ const TenantSettingsPage = lazy(() => import("./pages/TenantSettingsPage"));
 const PlatformOnboardPage = lazy(() => import("./pages/PlatformOnboardPage"));
 const PlatformFeaturesPage = lazy(() => import("./pages/PlatformFeaturesPage"));
 const PlatformBillingPage = lazy(() => import("./pages/PlatformBillingPage"));
+const PlatformEmailsPage = lazy(() => import("./pages/PlatformEmailsPage"));
 const PlatformFeedbackPage = lazy(() => import("./pages/PlatformFeedbackPage"));
 const SkinsPage = lazy(() => import("./features/skins/SkinsPage"));
 const FinanceWalkthroughPage = lazy(() => import("./pages/FinanceWalkthroughPage"));
@@ -116,6 +118,7 @@ function RootLayout() {
   return (
     <LanguageProvider>
       <StudioFavicon />
+      <PageName />
       <StudioHostGate>
         <LabelsProvider>
           <AppLayout>
@@ -172,6 +175,7 @@ const routes: RouteObject[] = [
     element: (
       <Page>
         <LanguageProvider>
+          <PageName />
           <CreateStudioPage />
         </LanguageProvider>
       </Page>
@@ -206,7 +210,7 @@ const routes: RouteObject[] = [
   },
   {
     path: '/platform-owner',
-    element: <Page><PlatformOwnerNotice /></Page>,
+    element: <Page><main><PlatformOwnerNotice /></main></Page>,
   },
   {
     path: '/',
@@ -356,6 +360,7 @@ const routes: RouteObject[] = [
           { path: "platform/onboard", element: <SuperAdminRoute><PlatformOnboardPage /></SuperAdminRoute> },
           { path: "platform/features", element: <SuperAdminRoute><PlatformFeaturesPage /></SuperAdminRoute> },
           { path: "platform/billing", element: <SuperAdminRoute><PlatformBillingPage /></SuperAdminRoute> },
+          { path: "platform/emails", element: <SuperAdminRoute><PlatformEmailsPage /></SuperAdminRoute> },
           { path: "platform/feedback", element: <SuperAdminRoute><PlatformFeedbackPage /></SuperAdminRoute> },
           { path: "platform/skins", element: <SuperAdminRoute><SkinsPage /></SuperAdminRoute> },
 
@@ -381,9 +386,9 @@ const router = createBrowserRouter(routes);
  * of after them. A page that needs a sign-in is left alone when nobody is signed in on this device,
  * because that visit goes to the sign-in page.
  */
-export function preloadPageAt(pathname: string, signedIn: boolean): void {
-  if (!signedIn && pageNeedsSignIn(pathname)) return;
-  for (const { route } of matchRoutes(routes, pathname) ?? []) preloadPages(route.element);
+export function preloadPageAt(pathname: string, signedIn: boolean): Promise<unknown> {
+  if (!signedIn && pageNeedsSignIn(pathname)) return Promise.resolve();
+  return Promise.all((matchRoutes(routes, pathname) ?? []).map(({ route }) => preloadPages(route.element)));
 }
 
 export default router;

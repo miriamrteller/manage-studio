@@ -331,7 +331,7 @@ export function DiaryView(props: DiaryViewProps) {
         ))}
         <div className="relative" style={{ height: (hours.last - hours.first) * HOUR_PX }}>
           {Array.from({ length: hours.last - hours.first }, (_, i) => (
-            <div key={i} className="absolute inset-x-0 pe-1 text-end text-[11px] text-gray-400" style={{ top: i * HOUR_PX }}>
+            <div key={i} className="absolute inset-x-0 pe-1 text-end text-[11px] text-gray-500" style={{ top: i * HOUR_PX }}>
               <bdi dir="ltr">{String(hours.first + i).padStart(2, '0')}:00</bdi>
             </div>
           ))}

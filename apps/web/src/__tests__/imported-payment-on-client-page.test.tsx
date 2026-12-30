@@ -69,13 +69,13 @@ beforeEach(async () => {
 describe('an imported payment on the client’s page', () => {
   it.each(['photographer', 'generic', 'beautician', 'dance'] as FakeTenantKind[])('%s: one press on Make receipt makes it, once, and sends the client nothing', async (kind) => {
     show([imported()], { kind });
-    // The comment is there to check before the press.
+    // The comment is there to check before the press; left as it is, the server writes the same one.
     expect(screen.getByRole('textbox', { name: 'Comment on the receipt' })).toHaveValue('Family');
     const make = makeButton();
     fireEvent.click(make);
     fireEvent.click(make);
     await waitFor(() => expect(made()).toHaveLength(1));
-    expect(made()[0][1]).toEqual({ rows: [{ income_id: 'i1', comment: 'Family' }], create_only: true });
+    expect(made()[0][1]).toEqual({ rows: [{ income_id: 'i1' }], create_only: true });
     await waitFor(() => expect(changed).toHaveBeenCalled());
     expect(h.calls.map(([name]) => name)).toEqual(['send-imported-receipts']);
   });

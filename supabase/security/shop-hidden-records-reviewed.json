@@ -14,6 +14,7 @@
     "private.setup_call_bookings",
     "private.shop_engagement_id",
     "private.shop_offering_id",
+    "private.studio_setup_facts",
     "public.accept_quote",
     "public.add_health_fund_visit",
     "public.add_job_photo_shop_photos",

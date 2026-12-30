@@ -954,6 +954,9 @@
         "stage_trial_done": "Trial done",
         "stage_won": "Won (enrolled)",
         "stage_won_general": "Won (became a client)",
+        "stage_trial_booked_general": "On free trial",
+        "news_yes": "✓ Agreed to news and offers",
+        "news_no": "Didn't agree to news",
         "stage_lost": "Lost",
         "converted": "Converted",
         "last_contacted": "Last contacted",
@@ -1228,7 +1231,12 @@
         "sent_message": "We received your enquiry and will get back to you soon.",
         "error": "Something went wrong sending your enquiry. Please try again.",
         "about_package": "About: {{name}}",
-        "edit_this_form": "Edit this form"
+        "edit_this_form": "Edit this form",
+        "reach": "How can we reach you?",
+        "reach_hint": "Fill in a phone number, an email, or both.",
+        "reach_hint_phone": "An email is optional.",
+        "contact_required_error": "Please add a phone number or an email address, so the studio can reply to you.",
+        "phone_invalid_error": "Please check the phone number, or add an email address instead."
       },
       "tabs": {
         "label": "Leads sections",
@@ -2134,7 +2142,6 @@
       "gallery_url": "Link to the files",
       "gallery_released_at": "Released to client",
       "open_gallery": "Open files",
-      "open_gallery_for": "Open the files for {{name}}",
       "gallery_url_invalid": "Enter a full link starting with https://",
       "gallery_visible_to_client": "Visible to the client",
       "gallery_hidden_from_client": "Not visible to the client yet",
@@ -2789,6 +2796,7 @@
     "shop": "Shop",
     "platform_studios": "Studios",
     "platform_features": "Platform features",
+    "platform_emails": "Emails to studios",
     "platform_skins": "Skins",
     "platform_feedback": "Feedback",
     "teachers": "Teachers",
@@ -3009,6 +3017,8 @@
   "platform_welcome": {
     "platform_billing": "Billing",
     "platform_billing_hint": "What each studio pays, your set-up call and the founder places.",
+    "platform_emails": "Emails to studios",
+    "platform_emails_hint": "Short how-to emails for new studios: when each goes, and who got it.",
     "slow_title": "This is taking longer than expected",
     "slow_body": "We could not finish loading your account. Try again, or sign in again.",
     "slow_reload": "Try again",
@@ -3038,6 +3048,7 @@
     "status_past_due": "Payment overdue",
     "status_canceled": "Canceled",
     "col_created": "Created",
+    "col_first": "Wants first",
     "welcome_back": "Welcome back",
     "welcome_back_name": "Welcome back, {{name}}",
     "signed_in_hint": "Manage your studios and the platform from here.",
@@ -3181,7 +3192,23 @@
     "call_price_off": "{{price}}, taken off your first plan payment.",
     "call_free_title": "Your {{minutes}}-minute set-up call is free",
     "call_free_body": "It comes with your founder place. Book a {{minutes}}-minute video call. We finish one thing with you.",
-    "call_pick": "Pick a time"
+    "call_pick": "Pick a time",
+    "first": {
+      "title": "What would help you most first?",
+      "hint": "One tap, and your guide starts there.",
+      "not_now": "Not now",
+      "starting_with": "Starting with:",
+      "change": "Change",
+      "failed": "That choice wasn't saved. Please try again.",
+      "choice": {
+        "clients": "Bring in my clients",
+        "leads": "Get more leads",
+        "paid": "Get paid",
+        "quotes": "Send quotes",
+        "signups": "Open sign-ups",
+        "bookings": "Take bookings"
+      }
+    }
   },
   "colour_presets": {
     "title": "Pick a colour set",
@@ -3199,6 +3226,7 @@
     "start_button": "Start your 14-day free trial",
     "start_title": "Create your studio",
     "email": "Email",
+    "email_from_website": "Filled in from the website. You can change it.",
     "first_name": "First name",
     "last_name": "Last name",
     "send_link": "Email me a link",
@@ -4350,15 +4378,8 @@
       "unsure_not_found": "It's not there, try again",
       "made_in_provider": "This receipt is in {{provider}}. You can send it from there.",
       "receipt": "Receipt {{number}}",
-      "sent_email": "sent by email on {{date}}",
-      "sent_whatsapp": "opened in WhatsApp on {{date}}",
       "view": "View",
-      "send": "Send receipt",
-      "send_again": "Send again",
       "not_sent_yet": "not sent yet",
-      "by_whatsapp": "WhatsApp",
-      "whatsapp_hint": "Opens WhatsApp with the message ready. It goes when you press send there.",
-      "cancel": "Cancel",
       "sent_to": "Sent to {{email}}.",
       "whatsapp_message": "Hello, here is your receipt {{number}} from {{studio}}: {{url}}",
       "link_opening": "Opening your receipt…",
@@ -4373,30 +4394,31 @@
         "not_unsure": "This has already been sorted. Could you refresh the page?",
         "not_sent": "The email didn't go out. Could you try again in a minute?",
         "failed": "Something went wrong. Could you try again in a minute?",
-        "no_receipts_for_client": "This client isn't sent receipts, so it wasn't sent. You can change that on the client."
+        "no_receipts_for_client": "This client isn't sent receipts, so it wasn't sent. You can change that on the client.",
+        "marked_not_to_send": "“Don’t send this receipt to the client” is ticked, so it wasn't sent. Untick it to send."
       },
       "open": "Open receipt",
       "open_failed": "We couldn't open this receipt. Could you try again in a moment?",
       "make": "Make receipt",
-      "made_not_sent": "The receipt is being made. Nothing is sent until you press Send.",
+      "made_not_sent": "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
       "invoice": {
         "receipt": "Invoice {{number}}",
         "open": "Open invoice",
-        "send": "Send invoice",
         "whatsapp_message": "Hello, here is your invoice {{number}} from {{studio}}: {{url}}",
         "open_failed": "We couldn't open this invoice. Could you try again in a moment?"
       },
       "document": {
         "receipt": "Document {{number}}",
         "open": "Open document",
-        "send": "Send document",
-        "sent_email": "sent by email on {{date}}",
-        "sent_whatsapp": "opened in WhatsApp on {{date}}",
         "not_sent_yet": "not sent yet",
         "whatsapp_message": "Hello, here is your document {{number}} from {{studio}}: {{url}}",
-        "open_failed": "We couldn't open this document. Could you try again in a moment?"
+        "open_failed": "We couldn't open this document. Could you try again in a moment?",
+        "sent_on": "Sent on {{date}}",
+        "opened_whatsapp": "Opened in WhatsApp on {{date}}"
       },
-      "make_sends_nothing": "Your client isn’t sent it. You send it when you’re ready."
+      "make_sends_nothing": "Your client isn’t sent it. You send it when you’re ready.",
+      "sent_on": "Sent on {{date}}",
+      "opened_whatsapp": "Opened in WhatsApp on {{date}}"
     },
     "receipts_download": {
       "title": "Receipts for your accountant",
@@ -4510,7 +4532,6 @@
     "receipt_emails": {
       "client": "Email to client",
       "me": "Email to me",
-      "send": "Send",
       "no_email": "no email saved yet",
       "no_receipts": "isn't sent receipts",
       "when_saved": "When it’s saved, the receipt is made. Send it now?",
@@ -4523,8 +4544,6 @@
       "title_one": "1 receipt made, not sent",
       "title_other": "{{count}} receipts made, not sent",
       "what": "Your clients haven't been sent these.",
-      "send_one": "Send 1 receipt",
-      "send_other": "Send {{count}} receipts",
       "sent_one": "1 receipt sent.",
       "sent_other": "{{count}} receipts sent."
     },
@@ -4558,7 +4577,7 @@
     "who_gets": {
       "title": "Who gets the receipts",
       "client": "Your client:",
-      "client_when": "only when you tick “Email to client” or press Send receipt.",
+      "client_when": "only when you press “Send to client” or “Send to both”.",
       "nobody": "A client who shouldn't be sent any:",
       "nobody_how": "tick “No receipts sent, and no sign-in” beside their email."
     },
@@ -4580,7 +4599,7 @@
       "when_each": "The payment form starts on this. You can pick the other for one payment.",
       "who": "Who gets it by email",
       "email_client": "Email it to the client",
-      "email_client_hint": "“Email to client” starts ticked on every receipt. For one client, change it on their page.",
+      "email_client_hint": "“Email to client” starts ticked when you record a payment. For one client, change it on their page.",
       "own_one": "1 client has their own choice",
       "own_other": "{{count}} clients have their own choice",
       "own_none": "No client has their own choice yet.",
@@ -4610,11 +4629,16 @@
         "location": "Tel Aviv",
         "quote_notes": "Includes 30 edited photos"
       },
-      "make_never_sends": "“Make receipt” never emails it by itself. Your client gets it when you press “Send receipt”, or straight away with “Make it now”.",
+      "make_never_sends": "“Make receipt” never emails it by itself. Your client gets it when you press “Send to client”, or straight away with “Make it now”.",
       "test_button": "Test email with an old receipt",
       "test_hint": "Goes only to you. It uses your latest receipt as it is. No new receipt is made, and nothing goes to your client.",
       "test_sent_old": "Test sent to {{email}}, with receipt {{number}}.",
-      "test_sent_sample": "You have no receipts yet, so the test used sample details. No real receipt. Sent to {{email}}."
+      "test_sent_sample": "You have no receipts yet, so the test used sample details. No real receipt. Sent to {{email}}.",
+      "language": "Language of receipts",
+      "language_hint": "The receipt, the comment it starts with and your own copy are in this language. A comment you typed stays as you typed it.",
+      "language_each": "One choice for the whole studio. For one client, change it on their page. Receipts you already made don’t change.",
+      "client_language": "Receipt language for this client",
+      "client_language_settings": "As in Receipt settings ({{language}})"
     },
     "receipts_page": {
       "title": "Receipts",
@@ -4700,6 +4724,38 @@
       "answer": "What {{provider}} answered",
       "open_settings": "Open Settings",
       "open_client": "Open the client's page"
+    },
+    "send_to": {
+      "title": "Send the receipt",
+      "me": "Send to me",
+      "me_again": "Send to me again",
+      "client": "Send to client",
+      "client_again": "Send to client again",
+      "both": "Send to both",
+      "waits": "You can send it once it’s made.",
+      "whatsapp": "Send by WhatsApp",
+      "no_client": "This payment has no client yet.",
+      "no_receipts": "This client isn’t sent receipts.",
+      "no_email": "Add the client’s email first.",
+      "marked": "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+      "me_has_all": "You already have a copy of all of these.",
+      "client_none": "None of these can go to a client yet. Each one says why.",
+      "me_several_one": "Send 1 to me",
+      "me_several_other": "Send {{count}} to me",
+      "client_several_one": "Send 1 to its client",
+      "client_several_other": "Send {{count}} to clients",
+      "whatsapp_hint": "Opens with the message ready. You press send there.",
+      "me_unknown": "We couldn’t check if your copy was already sent.",
+      "waits_me": "Once it’s made, you can send it to yourself. This client isn’t sent receipts."
+    },
+    "dont_send": {
+      "tick": "Don’t send this receipt to the client",
+      "all_one": "Don’t send to the client: the 1 old payment not sent yet",
+      "all_other": "Don’t send to clients: all {{count}} old payments not sent yet",
+      "all_what": "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
+      "all_what_filtered": "This changes only the ones your search or filter found.",
+      "left_out_one": "1 is marked “Don’t send this receipt to the client”, so it stays with you.",
+      "left_out_other": "{{count}} are marked “Don’t send this receipt to the client”, so they stay with you."
     }
   },
   "enrolment": {
@@ -5175,7 +5231,9 @@
         "classes_what": "Shows or hides Classes in your menu. It is the same switch as in How you work.",
         "projects": "%Projects% (the whole area)",
         "projects_what": "Shows or hides %Projects% in your menu. It is the same switch as in How you work."
-      }
+      },
+      "studio_tips_label": "Tips from OpalSwift by email",
+      "studio_tips_what": "Short how-to emails. The link at the bottom of the email switches this off too."
     },
     "business": {
       "title": "Your business",
@@ -5300,7 +5358,8 @@
       "ready_made_untick": "Each one you tick appears in the list below, to reword and move. Untick it to take it off the form; its wording is kept.",
       "exact_date": "Also let them pick an exact date",
       "date_tip": "Tip: an easy choice like \"In the next month\" is quicker to answer than an exact date.",
-      "question_count": "Questions on your form: {{count}}."
+      "question_count": "Questions on your form: {{count}}.",
+      "phone_or_email": "Always asked with the phone box: people fill in a phone number, an email, or both."
     },
     "website_form": {
       "title": "Enquiry form on your website",
@@ -6205,7 +6264,9 @@
       "done_title": "You have been unsubscribed",
       "done_body": "You won't get marketing messages from {{studio}} any more. You will still get messages about your classes, bookings and payments.",
       "error_title": "This link didn't work",
-      "error_body": "The link may be incomplete. Reply to the message or contact the studio and they will remove you."
+      "error_body": "The link may be incomplete. Reply to the message or contact the studio and they will remove you.",
+      "tips_title": "Tips are switched off",
+      "tips_body": "You won't get tips by email from OpalSwift any more. To get them again, open Settings, Features."
     },
     "blast": {
       "purpose_legend": "What kind of message is this?",
@@ -6455,6 +6516,19 @@
     "lock": {
       "needs_parent": "Part of the feature above: tick that first.",
       "last_payment_way": "A studio needs monthly plans or projects. Tick the other one first to switch this off."
+    },
+    "free_until": {
+      "label": "Free until",
+      "more": "{{months}} more months",
+      "saved": "Saved",
+      "now": "Now: {{date}}.",
+      "ended": "It ended on {{date}}.",
+      "hint": "Until the end of this day the studio keeps everything, and nothing is charged. After it, the studio is asked to choose a plan, at the price it signed up for.",
+      "later_day": "Choose a day after today.",
+      "save_failed": "The new date wasn't saved. Please try again. It can be up to a year from today.",
+      "load_failed": "This studio's free time couldn't be loaded. Please try again.",
+      "on_plan": "This studio is on a paid plan.",
+      "no_end": "This studio is free, with no end date."
     }
   },
   "platform_feedback": {
@@ -6548,6 +6622,56 @@
       "sent_on": "Answer sent {{date}}"
     },
     "search": "Search by studio or words"
+  },
+  "platform_emails": {
+    "title": "Emails to studios",
+    "intro": "Short how-to emails from hello@opalswift.com, sent by themselves after a studio joins. Each studio gets each email once. Nothing goes out on Shabbat or holidays: it waits for the next working day.",
+    "load_failed": "This page couldn't be loaded.",
+    "col_email": "Email",
+    "col_when": "When",
+    "col_skipped": "Skipped when",
+    "col_on": "On",
+    "tip": {
+      "excel_import": "Bring in your Excel sheets",
+      "lead_forms": "Lead forms",
+      "setup_left": "What's left to set up"
+    },
+    "skipped": {
+      "excel_import": "They already have clients",
+      "lead_forms": "A lead already came from a shared link",
+      "setup_left": "Their setup guide is finished"
+    },
+    "days_after": "days after joining, at",
+    "days_label": "{{email}}: days after joining",
+    "hour_label": "{{email}}: time",
+    "on_label": "{{email}}: on or off",
+    "days_error": "Use a whole number of days, up to {{max}}.",
+    "see": "See email",
+    "subject": "Subject:",
+    "language": "Language",
+    "send_test": "Send me a test",
+    "open_title": "Studios already open",
+    "open_body": "One email a week at most: {{list}}. Lead forms goes to all of them; the others only for things they haven't done.",
+    "who_title": "Who gets what",
+    "no_studios": "No studios yet.",
+    "col_studio": "Studio",
+    "col_to": "Goes to",
+    "col_language": "Language",
+    "state": {
+      "sent": "Sent {{day}}",
+      "bounced": "Not delivered: the address refused it, {{day}}",
+      "unsure": "Not sure it arrived, {{day}}",
+      "off": "This email is off",
+      "studio_off": "Studio switched tips off",
+      "no_admin": "No admin email",
+      "not_open": "Trial or plan ended",
+      "already_done": "Skipped: already done",
+      "late": "Not sent: too late",
+      "waiting": "Goes {{day}}",
+      "due": "Goes within the hour"
+    },
+    "open_item": "{{email}} on {{day}}",
+    "answer_note": "A studio that taps \"Get more leads\" in its setup guide gets Lead forms on day 1 and Excel on day 3."
   },
   "skins": {
     "title": "Skins",
@@ -7138,8 +7262,8 @@
           "To ask for money now, press Ask for a payment: what is left to pay is filled in and the client gets a pay link. To plan it with dates, press Set a deposit and balance, then send each pay link when it is due.",
           "Paid in cash or by bank transfer? Press Record a payment on that request. The amount is filled in; change it if a different amount was paid.",
           "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment on the payment, then press Make receipt. Making it never sends it to your client.",
-          "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
-          "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings.",
+          "Once it is made, press Send to client, Send to me or Send to both. Beside Send to me and Send to client you see when each was sent. Send by WhatsApp opens a message with it ready.",
+          "Choose when receipts are made, who gets them, their language and what their comment says in Finance › Receipt settings.",
           "Gave money back? Press Record refund on the payment, after you have refunded the client."
         ]
       },
@@ -7211,14 +7335,39 @@
           "Pick photos and try the buttons. It is only a preview."
         ]
       },
-      "import_clients": {
-        "title": "Bring in your existing clients",
-        "summary": "Import your client list from a spreadsheet. Each row becomes a client, and can bring a past %project% with its SmugMug gallery.",
+      "import": {
+        "title": "Bring in your old system from Excel",
+        "summary": "Clients, payments and expenses, from any spreadsheet.",
         "steps": [
-          "Open Clients and press Import.",
-          "Upload your sheet. Each column is matched for you; change any that are wrong.",
-          "Add a SmugMug gallery column to link each %project% to its gallery. Connect SmugMug first.",
-          "Check the preview, which shows who is already here, then import the rest."
+          "Save your data as Excel (.xlsx) or CSV. Several tabs in one file are fine.",
+          "Open Import sheets and upload the file.",
+          "For each tab, check What is in it: Clients, Income and expenses, or Don't import.",
+          "Check how the columns were matched, change any that are wrong, then import.",
+          "We link payments to clients by email or full name. If we're not sure, we ask you.",
+          "Need receipts for old payments? Open Old payment receipts in Finance."
+        ],
+        "notes": [
+          "Nothing is emailed to your clients.",
+          "Clients who are already here aren't added twice.",
+          "Made a mistake? Find it under Past imports and undo it.",
+          "Photographers: add a SmugMug gallery column to link each %project% to its gallery."
+        ]
+      },
+      "card_payments": {
+        "title": "Take card payments online",
+        "summary": "Through your own YPay account.",
+        "steps": [
+          "Ask YPay for an account that takes cards, with API access. YPay charges for this.",
+          "In Settings, open Online payments. Choose By card online, through my own YPay account and press Save.",
+          "Under Connect YPay, enter your YPay client ID and client secret. They're in your YPay account, under the API details.",
+          "Press Save YPay details, then Test connection.",
+          "Under Which document does YPay issue?, choose what your YPay account issues."
+        ],
+        "notes": [
+          "Each client needs an email address to pay by card.",
+          "Monthly fees can't be charged by card yet.",
+          "Refund a card payment in YPay, then record it in OpalSwift.",
+          "If you can't change how clients pay, email hello@opalswift.com and we'll change it."
         ]
       },
       "automatic_emails": {
@@ -7301,8 +7450,8 @@
           "Choose who paid and what it's for. The amount is filled in from the price; change it if a different amount was paid.",
           "Choose the method (cash or bank transfer) and press Record payment.",
           "Its receipt waits for you, unless Receipt settings say to make it straight away. Check the comment, then press Make receipt. Making it never sends it to your client.",
-          "Once it is made, press Send receipt to email it, or WhatsApp to open a message with it ready.",
-          "Choose when receipts are made, who gets them and what their comment says in Finance › Receipt settings."
+          "Once it is made, press Send to client, Send to me or Send to both. Beside Send to me and Send to client you see when each was sent. Send by WhatsApp opens a message with it ready.",
+          "Choose when receipts are made, who gets them, their language and what their comment says in Finance › Receipt settings."
         ]
       },
       "class_discounts": {
@@ -7416,16 +7565,6 @@
           "Grok Build: run grok mcp add --transport http opalswift followed by the link.",
           "Ask your assistant, for example \"How much came in this month?\" or \"Who owes me?\"",
           "To stop it, press Switch off next to the link. It stops at once."
-        ]
-      },
-      "import_sheets": {
-        "title": "Bring in your families and payments",
-        "summary": "Import your families, students, payments and expenses from any spreadsheet, all in one place.",
-        "steps": [
-          "Open Import sheets: it is a tab in Students, Finance and Settings.",
-          "Upload your sheet. Several tabs in one file are fine: each one is sorted into clients or money.",
-          "Check how the columns were matched, change any that are wrong, then import.",
-          "Anything missing a detail waits under Still to do. To use the same sheet again, press Import again under Your saved sheets."
         ]
       },
       "own_words": {
@@ -7680,6 +7819,10 @@
       "purpose_legend": "What kind of message is this?",
       "purpose_service": "About their classes (schedule, payments, news)",
       "purpose_service_general": "About what they booked (times, payments, news)",
+      "purpose_service_leads": "About what they asked you",
+      "nobody_agreed": "None of them agreed to get news and offers.",
+      "leads_left_out_news_one": "{{count}} ticked lead is left out (they didn't agree to news and offers).",
+      "leads_left_out_news_other": "{{count}} ticked leads are left out (they didn't agree to news and offers).",
       "purpose_marketing": "An advertisement (only to people who agreed to get offers)",
       "send_one": "Send to {{count}} person",
       "send_other": "Send to {{count}} people"
@@ -7932,6 +8075,10 @@
       "fixes": "Fixes always arrive straight away, whichever you choose."
     },
     "items": {
+      "lead_news": {
+        "title": "News and offers to leads who agreed",
+        "body": "The Leads list now says who agreed to get news. Send them an offer from Leads or Notifications: it goes only to those who agreed, with a link to stop."
+      },
       "early_features": {
         "title": "Choose when new features arrive",
         "body": "New features now arrive on the 1st of each month. To get them the day they're ready, go to Settings › Features."
@@ -8248,6 +8395,31 @@
       "receipt_reasons": {
         "title": "See why a receipt can't be made",
         "body": "A payment that can't get its receipt says what is missing, such as “Paid by”, and takes you to it. Fill it in for several payments at once."
+      },
+      "receipt_send_buttons": {
+        "title": "Send a receipt to you, your client or both",
+        "body": "Three buttons, one press each. After sending, the button says “again” and shows the date and time it went.",
+        "action": "Receipts for old payments start as “Don’t send this receipt to the client”. Untick it on one, or at the top for all, to be able to send them."
+      },
+      "receipt_language": {
+        "title": "Receipts in Hebrew or English",
+        "body": "Choose the language in Finance › Receipt settings. For one client, choose it on their page."
+      },
+      "lead_form_phone_or_email": {
+        "title": "Leads can leave just a phone number",
+        "body": "Your enquiry form now takes a phone number, an email or both, so people who don't want to give an email can still reach you."
+      },
+      "studio_tips": {
+        "title": "Tips from OpalSwift by email",
+        "body": "Short how-to emails, a few days after a studio joins. Switch them off in Settings › Features."
+      },
+      "setup_first": {
+        "title": "Start your setup where it helps most",
+        "body": "Your setup guide asks what would help you most first. One tap, and it starts there."
+      },
+      "excel_and_card_guides": {
+        "title": "New guides: Excel sheets and card payments",
+        "body": "How to bring in clients, payments and expenses from Excel, and how to take card payments. Both are in Help."
       }
     }
   },

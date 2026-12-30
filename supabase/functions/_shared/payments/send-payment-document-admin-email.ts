@@ -160,7 +160,7 @@ export async function sendPaymentDocumentAdminEmail(
     clientName = ((person?.name as string | null) ?? "").trim();
   }
 
-  const language = receiptLanguage(tenant as { country?: string | null } | null);
+  const language = receiptLanguage(tenant as Record<string, unknown> | null);
   const base = tenantBaseUrl(tenant as unknown as { subdomain: string; custom_domain?: string | null });
   const { subject, html } = renderAdminDocumentEmail({
     language,

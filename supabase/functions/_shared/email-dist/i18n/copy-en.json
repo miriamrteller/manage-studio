@@ -638,6 +638,17 @@
         "help_part_cards": "Help with one part: card payments (30 minutes)",
         "help_part_data": "Help with one part: moving data in (30 minutes)",
         "help_part_offer": "Help with one part: what you offer and prices (30 minutes)",
+        "signup_reminder": {
+            "subject": "Your free trial is still waiting",
+            "title": "Your 14 days are still here",
+            "started_yesterday": "You started with OpalSwift yesterday and didn't finish. It takes a few minutes, and there's no card to enter.",
+            "started": "You started with OpalSwift and didn't finish. It takes a few minutes, and there's no card to enter.",
+            "price_joining": "Join by {day}: {price} a month for your first 3 months, then {normal}.",
+            "price": "After the free trial: {perMonth} a month billed yearly ({year} a year), or {normal} billed monthly.",
+            "button": "Carry on",
+            "why": "You get this because you ticked \"Email me a reminder, tips and offers from OpalSwift\" on opalswift.com.",
+            "stop": "Stop these emails"
+        },
         "founder": {
             "subject": "Your founder place at OpalSwift",
             "title": "You have a founder place at OpalSwift",
@@ -703,6 +714,37 @@
             "ready": "If you don't choose by then, they get the soft step: {amount} a month for {months}, then {normal}.",
             "use": "Use this price",
             "other": "Choose another"
+        }
+    },
+    "signup_lead": {
+        "step": {
+            "email": "Free trial: left an email",
+            "link": "Free trial: asked for the sign-up link",
+            "studio": "Free trial: studio open until {day}"
+        },
+        "news_consent": "Email me a reminder, tips and offers from OpalSwift. I can stop at any time.",
+        "page": {
+            "home": "Home page",
+            "adviser": "Advisers page",
+            "art-class": "Art classes page",
+            "beautician": "Beauticians page",
+            "classes": "Classes page",
+            "dance-teacher": "Dance teachers page",
+            "designer": "Designers page",
+            "driving-instructor": "Driving instructors page",
+            "event-planner": "Event planners page",
+            "interior": "Interior designers page",
+            "music-teacher": "Music teachers page",
+            "personal-trainer": "Personal trainers page",
+            "photographer": "Photographers page",
+            "private-tutor": "Private tutors page",
+            "swim-coach": "Swimming coaches page",
+            "therapist": "Therapists page",
+            "trades": "Trades page",
+            "translator": "Translators page",
+            "workshops": "Workshops page",
+            "signup": "Sign-up page",
+            "contact": "Contact form"
         }
     },
     "waiver_reminder": {
@@ -789,5 +831,75 @@
     "receipt_line": {
         "payment": "Payment",
         "refund": "Credit note"
+    },
+    "studio_tips": {
+        "greeting": "Hi :)",
+        "greeting_named": "Hi {name} :)",
+        "closing": "Let me know how it goes!",
+        "signature": "Miriam",
+        "stop": "Stop tips like this",
+        "lead_forms": {
+            "subject": "Turn WhatsApp and Instagram messages into leads",
+            "intro": "Got a lead on WhatsApp or social media? Send them [your form](form), and they'll land in [your leads](leads).",
+            "steps": {
+                "1": "Open [Lead forms](lead_forms).",
+                "2": "Scroll to **A link for each place you share it**.",
+                "3": "Share it:"
+            },
+            "places": {
+                "1": "**WhatsApp:** press **Open**, choose the chat, send.",
+                "2": "**Instagram:** press **Copy**, paste it in a message or your profile links.",
+                "3": "**Facebook:** press **Copy**, paste it in a message or post.",
+                "4": "**Your website:** press **Copy link** at the top, add it to your contact page.",
+                "5": "**Print:** press **Download poster (PDF)**."
+            },
+            "after": {
+                "1": "Each lead shows where it came from."
+            }
+        },
+        "excel_import": {
+            "subject": "Bring your Excel sheets into OpalSwift",
+            "intro": "Are your clients and payments in Excel, or in another system? Bring them in once, with no retyping.",
+            "steps": {
+                "1": "Save your list as Excel or CSV.",
+                "2": "Open [Import sheets](import) and upload it. Clients, payments and expenses can be in one file.",
+                "3": "Check what we matched, then import."
+            },
+            "after": {
+                "1": "Nothing is emailed to your clients.",
+                "2": "Every step is in [this guide](import_guide). Starting fresh? Ignore this one."
+            }
+        },
+        "setup_left": {
+            "subject_one": "1 step left to finish your studio",
+            "subject_other": "{count} steps left to finish your studio",
+            "intro": "Here's what's left to set up:",
+            "step": "{step}: {time}",
+            "minutes_one": "about 1 minute",
+            "minutes_other": "about {count} minutes",
+            "more_one": "And 1 more in your [setup guide](setup_guide).",
+            "more_other": "And {count} more in your [setup guide](setup_guide).",
+            "after": {
+                "1": "Don't need a step? Press Skip in your [setup guide](setup_guide)."
+            },
+            "closing": "Stuck? Just reply to this email.",
+            "rows": {
+                "branding": "Add your logo and colours",
+                "import": "Bring in your clients and payments",
+                "levels": "Add your levels",
+                "season": "Set up your season",
+                "classes": "Add your classes and prices",
+                "packages": "Add your packages and prices",
+                "offerings": "Add what you offer, and prices",
+                "payments": "Choose how customers pay",
+                "connect_payments": "Connect online payments",
+                "legal_dance": "Check your legal details and health declaration",
+                "legal_photographer": "Check your legal details and contract",
+                "legal_general": "Check your legal details and service agreement",
+                "leads": "Share your enquiry form",
+                "test_enrolment": "Try it as a parent",
+                "first_quote": "Send your first quote"
+            }
+        }
     }
 }

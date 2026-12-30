@@ -1,7 +1,7 @@
 /**
  * Minimal in-memory stand-in for the supabase-js query builder, for unit tests
  * of edge-function modules. Supports the chain subset those modules use:
- * from().select()/update()/insert() + eq/neq/in/is/not/filter/lt/lte/gt/gte/
+ * from().select()/update()/insert()/delete() + eq/neq/in/is/not/filter/lt/lte/gt/gte/
  * or/order/limit + maybeSingle/single/await.
  */
 type Row = Record<string, unknown>;
@@ -32,11 +32,11 @@ function jsonPath(row: Row, path: string): unknown {
 
 class Query implements PromiseLike<{ data: unknown; error: null }> {
   private filters: Filter[] = [];
-  private op: 'select' | 'update' | 'insert' = 'select';
+  private op: 'select' | 'update' | 'insert' | 'delete' = 'select';
   private payload: Row | Row[] | null = null;
   private limitN: number | null = null;
-  private orderKey: string | null = null;
-  private orderAsc = true;
+  private rangeFrom = 0;
+  private orders: Array<{ key: string; asc: boolean }> = [];
   private wantSelect = false;
   private wantCount = false;
 
@@ -53,6 +53,10 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
     this.payload = payload;
     return this;
   }
+  delete() {
+    this.op = 'delete';
+    return this;
+  }
   insert(payload: Row | Row[]) {
     this.op = 'insert';
     this.payload = payload;
@@ -66,6 +70,12 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
   ilike(col: string, v: string) {
     const want = v.replace(/\\(.)/g, '$1').toLowerCase();
     this.filters.push((r) => String(r[col] ?? '').toLowerCase() === want);
+    return this;
+  }
+  /** A trailing % only ("starts with"). */
+  like(col: string, v: string) {
+    const start = v.replace(/%$/, '');
+    this.filters.push((r) => String(r[col] ?? '').startsWith(start));
     return this;
   }
   neq(col: string, v: unknown) {
@@ -113,27 +123,35 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
     return this;
   }
   order(col: string, opts?: { ascending?: boolean }) {
-    this.orderKey = col;
-    this.orderAsc = opts?.ascending ?? true;
+    this.orders.push({ key: col, asc: opts?.ascending ?? true });
     return this;
   }
   limit(n: number) {
     this.limitN = n;
     return this;
   }
+  /** Rows from..to, both included, as in the API. */
+  range(from: number, to: number) {
+    this.rangeFrom = from;
+    this.limitN = to - from + 1;
+    return this;
+  }
 
   private rows(): Row[] {
     const all = this.db.tables[this.table] ?? (this.db.tables[this.table] = []);
     let out = all.filter((r) => this.filters.every((f) => f(r)));
-    if (this.orderKey) {
-      const k = this.orderKey;
+    if (this.orders.length) {
       out = [...out].sort((a, b) => {
-        const av = a[k] as string | number;
-        const bv = b[k] as string | number;
-        return (av < bv ? -1 : av > bv ? 1 : 0) * (this.orderAsc ? 1 : -1);
+        for (const { key, asc } of this.orders) {
+          const av = a[key] as string | number;
+          const bv = b[key] as string | number;
+          if (av < bv) return asc ? -1 : 1;
+          if (av > bv) return asc ? 1 : -1;
+        }
+        return 0;
       });
     }
-    if (this.limitN != null) out = out.slice(0, this.limitN);
+    if (this.limitN != null) out = out.slice(this.rangeFrom, this.rangeFrom + this.limitN);
     return out;
   }
 
@@ -144,6 +162,11 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
       for (const r of targets) Object.assign(r, this.payload as Row);
       this.db.log.push({ table: this.table, op: 'update', payload: this.payload as Row });
       return targets;
+    }
+    if (this.op === 'delete') {
+      const gone = this.rows();
+      this.db.tables[this.table] = (this.db.tables[this.table] ?? []).filter((r) => !gone.includes(r));
+      return gone;
     }
     const list = Array.isArray(this.payload) ? this.payload : [this.payload as Row];
     const inserted = list.map((p) => {

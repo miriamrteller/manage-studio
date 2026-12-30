@@ -591,6 +591,12 @@ export const navigationConfig: NavItem[] = [
     sectionKey: 'platform',
   },
   {
+    path: '/platform/emails',
+    labelKey: 'nav.platform_emails',
+    requiredRoles: ['super_admin'],
+    sectionKey: 'platform',
+  },
+  {
     path: '/platform/feedback',
     labelKey: 'nav.platform_feedback',
     requiredRoles: ['super_admin'],

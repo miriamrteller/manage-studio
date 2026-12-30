@@ -1,3 +1,4 @@
+import { reportEdgeError } from "../monitoring.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import {
   resolveTenantSender,
@@ -66,20 +67,28 @@ export async function sendPaymentDunningReminder(
     tenantDefault: tenant.language_default as string | null,
   });
 
-  const context = await buildDunningEmailContext(service, {
-    kind: input.kind,
-    tenantId: input.tenantId,
-    engagementId: input.engagementId,
-    billingScheduleId: input.billingScheduleId,
-    offeringId: input.offeringId,
-    personId: input.personId,
-    attemptCount: input.attemptCount,
-    nextActionAt: input.nextActionAt,
-    paymentUrl: input.paymentUrl,
-    language,
-    linkExpiresAt: input.linkExpiresAt,
-    offline: input.offline,
-  });
+  // An amount we couldn't look up is never guessed in an email: no email this time, and we are told.
+  let context: Awaited<ReturnType<typeof buildDunningEmailContext>>;
+  try {
+    context = await buildDunningEmailContext(service, {
+      kind: input.kind,
+      tenantId: input.tenantId,
+      engagementId: input.engagementId,
+      billingScheduleId: input.billingScheduleId,
+      offeringId: input.offeringId,
+      personId: input.personId,
+      attemptCount: input.attemptCount,
+      nextActionAt: input.nextActionAt,
+      paymentUrl: input.paymentUrl,
+      language,
+      linkExpiresAt: input.linkExpiresAt,
+      offline: input.offline,
+    });
+  } catch (err) {
+    console.error("[dunning-reminder] amount not read:", err instanceof Error ? err.message : err);
+    await reportEdgeError(err, "payment-dunning-reminder", { kind: input.kind });
+    return { sent: false, skipped: "amount_not_read" };
+  }
 
   if (!context) {
     return { sent: false, skipped: "no_recipient" };

@@ -41,7 +41,7 @@ export const ClassTableRow = ({
           <span data-testid="enrolled-count" className="tabular-nums">
             {cls.enrolled_count}
           </span>
-          <span className="text-gray-400">/</span>
+          <span className="text-gray-500">/</span>
           <span className="tabular-nums text-gray-600">{cls.max_capacity}</span>
           <OccupancyBar
             enrolled={cls.enrolled_count}

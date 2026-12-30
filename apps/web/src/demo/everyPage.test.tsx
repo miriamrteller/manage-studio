@@ -87,6 +87,12 @@ describe('every page of every example studio opens', () => {
         if (BROKEN.test(text)) broken.push(`${who} ${router.state.location.pathname}`);
         const bare = BARE_KEY.exec(text);
         if (bare) broken.push(`${who} ${router.state.location.pathname}: ${bare[0]}`);
+        // One title and one main part, so tabs, history and screen readers can tell pages apart.
+        // A part of the page can still be on its way when the rest has settled, so the title gets a moment.
+        const titled = () => [...document.querySelectorAll('main h1')].some((h) => !h.closest('[hidden]'));
+        for (let tries = 0; !titled() && tries < 75; tries++) await new Promise((r) => setTimeout(r, 40));
+        if (!titled()) broken.push(`${who} ${router.state.location.pathname}: no page title (h1)`);
+        if (document.querySelectorAll('main').length !== 1) broken.push(`${who} ${router.state.location.pathname}: not one <main>`);
       }
     }
     expect(broken).toEqual([]);

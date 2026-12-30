@@ -9,6 +9,8 @@ import type { TakbullApi, TakbullOrder, TakbullTransaction, TakbullValidation } 
 import { takbullApiForTenant } from "./index.ts";
 import { takbullPaymentMethod, type TakbullIpn } from "./ipn.ts";
 import { loadTakbullOrder, loadTakbullPayment, type TakbullOrderRow, type TakbullPaymentRow } from "./pending-charge.ts";
+import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
+import { reportEdgeError } from "../../monitoring.ts";
 import { majorToMinor } from "../../email-dist/money.js";
 
 export type TakbullIpnResult =
@@ -108,7 +110,7 @@ async function saveCardToken(
     .is("revoked_at", null);
   const month = Number(tx.cardTokenExpirationMonth);
   const year = Number(tx.cardTokenExpirationYear);
-  await service.from("payment_method_tokens").insert({
+  const card = {
     tenant_id: row.tenant_id,
     billing_account_id: row.billing_account_id,
     provider: "takbull",
@@ -118,7 +120,14 @@ async function saveCardToken(
     exp_month: month >= 1 && month <= 12 ? month : null,
     exp_year: Number.isFinite(year) && year > 0 ? (year < 100 ? 2000 + year : year) : null,
     is_default: true,
-  });
+  };
+  let { error } = await service.from("payment_method_tokens").insert(card);
+  if (error) ({ error } = await service.from("payment_method_tokens").insert(card));
+  if (error) {
+    // The payment stands; without a saved card the next month asks the client to pay.
+    console.error("[takbull-ipn] card not saved:", row.id, error.message);
+    await reportEdgeError(new DatabaseFailedError("the client's card", error.message, "save"), "takbull-ipn", { payment_id: row.id });
+  }
 }
 
 async function settle(
@@ -150,6 +159,50 @@ async function settle(
   });
 }
 
+const NOT_FINISHED = "payment.not_finished";
+const FINISHED_LATE = "payment.finished_late";
+
+/** What follows a payment that is saved as paid: the enrolment or month it pays, and its document. */
+async function finishPaid(
+  service: SupabaseClient,
+  row: TakbullPaymentRow,
+  order: TakbullOrderRow,
+  tx: TakbullTransaction,
+  txNumber: string,
+  finalise: typeof finalisePayment,
+): Promise<void> {
+  await settle(service, row, order, tx, finalise);
+  if (!tx.isDocumentCreated || !tx.invoiceUniqId) return;
+  const { data: tenant } = await service
+    .from("tenants")
+    .select("takbull_document_type")
+    .eq("id", row.tenant_id)
+    .maybeSingle();
+  await applyBundledDocumentNotify(service, {
+    tenantId: row.tenant_id,
+    providerPaymentRef: txNumber,
+    externalDocumentId: tx.invoiceUniqId,
+    externalDocumentNumber: tx.documentNumber != null ? String(tx.documentNumber) : undefined,
+    documentKind: documentKindFromTakbullType(tenant?.takbull_document_type),
+  });
+}
+
+/** Was this paid payment left half done by an earlier notice? Then this one finishes it. */
+async function leftUnfinished(service: SupabaseClient, row: TakbullPaymentRow): Promise<boolean> {
+  const notes = mustRead(
+    await service
+      .from("audit_log")
+      .select("action")
+      .eq("tenant_id", row.tenant_id)
+      .eq("entity_type", "payment")
+      .eq("entity_id", row.id)
+      .in("action", [NOT_FINISHED, FINISHED_LATE])
+      .limit(100),
+    "what was left to finish",
+  ) ?? [];
+  return notes.some((n) => n.action === NOT_FINISHED) && !notes.some((n) => n.action === FINISHED_LATE);
+}
+
 /**
  * The takbull-ipn handler. Idempotent: a notice for a settled payment changes nothing, and two
  * notices racing settle once (the status update is conditional). A notice we can't confirm with
@@ -166,7 +219,19 @@ export async function processTakbullIpn(
     transactionInternalNumber: ipn.transactionInternalNumber,
   });
   if (!row) return { status: "unknown_order" };
-  if (row.status === "succeeded") return { status: "succeeded", paymentId: row.id, duplicate: true };
+  if (row.status === "succeeded") {
+    if (ipn.transactionInternalNumber === row.provider_payment_ref && await leftUnfinished(service, row)) {
+      const paidOrder = await loadTakbullOrder(service, row.id);
+      if (paidOrder) {
+        const paidApi = await (deps.apiFor ?? ((r: TakbullPaymentRow) => takbullApiForTenant(service, r.tenant_id)))(row);
+        // Read back from Takbull, as always: the notice itself decides nothing.
+        const tx = await paidApi.getTransaction(row.provider_payment_ref);
+        await finishPaid(service, row, paidOrder, tx, row.provider_payment_ref, deps.finalise ?? finalisePayment);
+        await audit(service, row, FINISHED_LATE, {});
+      }
+    }
+    return { status: "succeeded", paymentId: row.id, duplicate: true };
+  }
   // A row marked failed by an earlier try on the same payment page can still be paid by a later
   // try (bug 26 Dec 2026: a card charged with nothing recorded). Other statuses are final.
   if (row.status !== "pending" && row.status !== "failed") return { status: "failed", paymentId: row.id, duplicate: true };
@@ -282,23 +347,15 @@ export async function processTakbullIpn(
   // Lost the race with another notice for the same payment: that one settles.
   if (!upgraded) return { status: "succeeded", paymentId: row.id, duplicate: true };
 
-  await settle(service, row, order, tx, deps.finalise ?? finalisePayment);
-
-  if (tx.isDocumentCreated && tx.invoiceUniqId) {
-    const { data: tenant } = await service
-      .from("tenants")
-      .select("takbull_document_type")
-      .eq("id", row.tenant_id)
-      .maybeSingle();
-    await applyBundledDocumentNotify(service, {
-      tenantId: row.tenant_id,
-      providerPaymentRef: txNumber,
-      externalDocumentId: tx.invoiceUniqId,
-      externalDocumentNumber: tx.documentNumber != null ? String(tx.documentNumber) : undefined,
-      documentKind: documentKindFromTakbullType(tenant?.takbull_document_type),
-    });
-  }
-
+  // The card first: whatever goes wrong after this, the next month can be charged to it.
   if (order.save_card) await saveCardToken(service, row, tx);
+  const finish = () => finishPaid(service, row, order, tx, txNumber, deps.finalise ?? finalisePayment);
+  try {
+    await finish().catch(finish);
+  } catch (err) {
+    // Written down, so Takbull's next notice for this payment finishes it (see leftUnfinished).
+    await audit(service, row, NOT_FINISHED, { reason: (err instanceof Error ? err.message : "Unknown error").slice(0, 200) });
+    throw err;
+  }
   return { status: "succeeded", paymentId: row.id, duplicate: false };
 }

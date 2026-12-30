@@ -194,6 +194,9 @@ export const RELEASES = [
     // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
     // as it worked before, and stay as the studio leaves them.
     { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+    // Leads who agreed to news (owner yes, 29 Dec 2026): the Leads list says who did, and an
+    // advertisement can go to them. For every studio at once: nothing they already send changes.
+    { id: 'lead_news', liveOn: '2026-12-30', gated: false },
     // The Import page folds (owner yes, 29 Dec 2026): every tab of a sheet is one line, a finished one
     // folds and the next opens, and a tab of totals starts left out. For every studio at once; nothing
     // moves to another page, so studios have nothing to do.
@@ -241,6 +244,25 @@ export const RELEASES = [
     // why"): on the payment before anything is pressed, at the top for all of them, and after making
     // several. For every studio at once.
     { id: 'receipt_reasons', liveOn: '2026-12-29', gated: false },
+    // "Send to me", "Send to client", "Send to both", each one press, and when it was last sent (owner, 29
+    // Dec 2026). Old payments start as "don't send to the client": the studio unticks them to send, so
+    // it is told. For every studio at once.
+    { id: 'receipt_send_buttons', liveOn: '2026-12-29', gated: false, needsAction: true },
+    // Receipts in Hebrew or English: one choice for the studio, and one for a client (owner, 29 Dec 2026).
+    // Nothing changes until a studio picks another language.
+    { id: 'receipt_language', liveOn: '2026-12-29', gated: false },
+    // The enquiry form takes a phone number or an email, not always an email (owner yes, 29 Dec 2026).
+    // For every studio at once: the form and the server that takes it follow one rule, and the lead
+    // forms email (next line) tells studios to send the form to people who only want to give a number.
+    { id: 'lead_form_phone_or_email', liveOn: '2026-12-30', gated: false },
+    // Short how-to emails from OpalSwift to its studios (owner yes, 29 Dec 2026): Settings > Features
+    // switches them off. Not held to the 1st: a new studio gets its first one 3 days after joining.
+    { id: 'studio_tips', liveOn: '2026-12-30', gated: false },
+    // The setup guide's one-tap question (owner yes, 29 Dec 2026). Not held to the 1st: only studios
+    // still setting up see it, and those emails follow its answer.
+    { id: 'setup_first', liveOn: '2026-12-30', gated: false },
+    // Two help guides for every kind of business: nothing to switch on, so nothing to hold back.
+    { id: 'excel_and_card_guides', liveOn: '2026-12-30', gated: false, tour: 'import' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

@@ -169,7 +169,7 @@ export default function PlatformWelcomePage() {
     body = (
       <>
         <div className="mb-6">
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-3xl font-bold" data-tab-name={t('platform_welcome.welcome_back')}>
             {user?.full_name
               ? t('platform_welcome.welcome_back_name', { name: user.full_name })
               : t('platform_welcome.welcome_back')}
@@ -213,6 +213,20 @@ export default function PlatformWelcomePage() {
                 {t('platform_welcome.platform_billing')}
               </span>
               <span className="block text-sm text-gray-700">{t('platform_welcome.platform_billing_hint')}</span>
+            </span>
+            <span aria-hidden="true" className="text-gray-700 rtl:rotate-180">›</span>
+          </Link>
+        )}
+        {isSuperAdmin && (
+          <Link
+            to="/platform/emails"
+            className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white px-5 py-4 hover:bg-gray-50 focus-visible:outline-2 outline-offset-2"
+          >
+            <span>
+              <span className="block font-semibold" style={{ color: OPALSWIFT_BRAND.ink }}>
+                {t('platform_welcome.platform_emails')}
+              </span>
+              <span className="block text-sm text-gray-700">{t('platform_welcome.platform_emails_hint')}</span>
             </span>
             <span aria-hidden="true" className="text-gray-700 rtl:rotate-180">›</span>
           </Link>
@@ -322,6 +336,7 @@ function StudiosTable({ studios }: { studios: StudioLink[] }) {
             <th scope="col" className="px-2 py-2 text-start font-semibold">{t('platform_welcome.col_source')}</th>
             <th scope="col" className="px-2 py-2 text-start font-semibold">{t('platform_welcome.col_status')}</th>
             <th scope="col" className="px-2 py-2 text-start font-semibold">{t('platform_welcome.col_created')}</th>
+            <th scope="col" className="px-2 py-2 text-start font-semibold">{t('platform_welcome.col_first')}</th>
           </tr>
         </thead>
         <tbody>
@@ -343,6 +358,7 @@ function StudiosTable({ studios }: { studios: StudioLink[] }) {
               </td>
               <td className="px-2 py-2">{studio.status ? t(STATUS_KEYS[studio.status] ?? studio.status) : ''}</td>
               <td className="px-2 py-2">{studio.createdAt ? date.format(new Date(studio.createdAt)) : ''}</td>
+              <td className="px-2 py-2">{studio.first ? t(`setup_guide.first.choice.${studio.first}`) : ''}</td>
             </tr>
           ))}
         </tbody>

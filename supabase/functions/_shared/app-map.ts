@@ -314,6 +314,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "You're …% there",
      "Setup progress",
      "Your studio is live! Share your link so clients can find you.",
+     "That choice wasn't saved. Please try again.",
      "Next: …",
      "done",
      "skipped",
@@ -332,6 +333,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הגעתם ל-…%",
      "התקדמות ההגדרה",
      "הסטודיו שלכם באוויר! כדאי לשתף את הקישור כדי שלקוחות ימצאו אתכם.",
+     "הבחירה לא נשמרה. נסו שוב.",
      "הצעד הבא: …",
      "הושלם",
      "דולג",
@@ -365,6 +367,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
      "UPay phone",
      "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
      "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
      "Message UPay on WhatsApp",
      "Opens WhatsApp with a message about your application. You can read and change it before sending.",
@@ -380,6 +383,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
      "הטלפון של UPay",
      "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
      "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
      "הודעה ל־UPay בוואטסאפ",
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
@@ -643,6 +647,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Setup first question",
+    "en": [
+     "Starting with:",
+     "What would help you most first?",
+     "One tap, and your guide starts there."
+    ],
+    "he": [
+     "מתחילים עם:",
+     "מה הכי יעזור לכם קודם?",
+     "לחיצה אחת, והמדריך יתחיל משם."
+    ]
+   },
+   {
     "part": "Powered by takbull",
     "gate": "card_onboarding",
     "en": [
@@ -856,18 +873,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -956,9 +977,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -967,13 +992,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "We couldn’t check if your copy was already sent.",
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -982,7 +1012,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -1146,6 +1177,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
+    ]
+   },
+   {
     "part": "Who sent them input",
     "shared": true,
     "en": [
@@ -1282,6 +1335,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Leads list",
     "en": [
      "Won (became a client)",
+     "On free trial",
      "Child's name",
      "Child's date of birth",
      "Event date",
@@ -1329,6 +1383,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Free trial asked for: form not signed yet",
      "See the form",
      "%Project% request: …",
+     "✓ Agreed to news and offers",
+     "Didn't agree to news",
      "Form: …",
      "Overdue",
      "Due today",
@@ -1341,6 +1397,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הפך/ה ללקוח/ה",
+     "בתקופת ניסיון",
      "שם הילד/ה",
      "תאריך הלידה של הילד/ה",
      "תאריך האירוע",
@@ -1388,6 +1445,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ביקשו שיעור ניסיון חינם: הטופס עוד לא נחתם",
      "לטופס",
      "בקשה ל%project%: …",
+     "✓ אישרו לקבל עדכונים והצעות",
+     "לא אישרו לקבל עדכונים",
      "טופס: …",
      "באיחור",
      "להיום",
@@ -1822,18 +1881,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -2246,9 +2309,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -2257,13 +2324,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "We couldn’t check if your copy was already sent.",
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -2272,7 +2344,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -2528,6 +2601,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לפתוח את עמוד הלקוח",
      "הקבלה הזו לא הופקה ב־…"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -3241,18 +3336,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -3661,9 +3760,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -3672,13 +3775,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "We couldn’t check if your copy was already sent.",
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -3687,7 +3795,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -3772,6 +3881,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לפתוח את עמוד הלקוח",
      "הקבלה הזו לא הופקה ב־…"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -4617,9 +4748,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -4628,13 +4763,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "We couldn’t check if your copy was already sent.",
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -4643,7 +4783,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -4730,6 +4871,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לפתוח את עמוד הלקוח",
      "הקבלה הזו לא הופקה ב־…"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -5215,6 +5378,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No receipt can be made yet",
      "… can't make receipts for payments you record yourself. See Settings > Receipts & invoices.",
      "Which payments to show",
+     "This changes only the ones your search or filter found.",
+     "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
      "Show these",
@@ -5234,6 +5399,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד אי אפשר להפיק קבלה",
      "… לא מפיקה קבלות על תשלומים שרושמים לבד. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "אילו תשלומים להציג",
+     "זה משנה רק את אלה שנמצאו בחיפוש או בסינון.",
+     "תשלומים ישנים מתחילים ככה. כדי שאפשר יהיה לשלוח מבטלים את הסימון כאן, או בתשלום אחד למטה.",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
      "להציג אותם",
@@ -5258,10 +5425,30 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Made not sent",
     "en": [
-     "Your clients haven't been sent these."
+     "The copy to you didn't go out. Could you try again in a minute?",
+     "Your clients haven't been sent these.",
+     "You already have a copy of all of these.",
+     "We couldn’t check if your copy was already sent.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "None of these can go to a client yet. Each one says why."
     ],
     "he": [
-     "הן עוד לא נשלחו ללקוחות."
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
+     "הן עוד לא נשלחו ללקוחות.",
+     "כבר יש לכם עותק של כולן.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "אף אחת מהן עוד לא יכולה להישלח ללקוח. ליד כל אחת כתוב למה."
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
     ]
    },
    {
@@ -5281,14 +5468,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Who gets the receipts",
      "Your client:",
-     "only when you tick “Email to client” or press Send receipt.",
+     "only when you press “Send to client” or “Send to both”.",
      "A client who shouldn't be sent any:",
      "tick “No receipts sent, and no sign-in” beside their email."
     ],
     "he": [
      "מי מקבל את הקבלות",
      "הלקוח:",
-     "רק כשמסמנים „מייל ללקוח” או לוחצים על שליחת קבלה.",
+     "רק כשלוחצים על „שליחה ללקוח” או „שליחה לשנינו”.",
      "לקוח שלא רוצים לשלוח לו קבלות:",
      "מסמנים „בלי שליחת קבלות ובלי כניסה” ליד המייל שלו."
     ]
@@ -5297,30 +5484,34 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
-     "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "Add the client’s email first.",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
      "Your client isn’t sent it. You send it when you’re ready.",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
-     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -5366,19 +5557,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt email boxes",
+    "part": "Send choices",
     "shared": true,
     "en": [
-     "When it’s saved, the receipt is made. Send it now?",
-     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
-     "It waits for you in Finance › Payments › Receipts.",
-     "Comment on the receipt"
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
     ],
     "he": [
-     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
-     "היא מחכה לכם בכספים › תשלומים › קבלות.",
-     "הערה על הקבלה"
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -5409,6 +5596,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
      "המייל עוד לא שלם, אבל הוא נשמר כאן."
+    ]
+   },
+   {
+    "part": "Saved comment field",
+    "shared": true,
+    "en": [
+     "Comment on the receipt"
+    ],
+    "he": [
+     "הערה על הקבלה"
     ]
    },
    {
@@ -6148,6 +6345,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No receipt can be made yet",
      "… can't make receipts for payments you record yourself. See Settings > Receipts & invoices.",
      "Which payments to show",
+     "This changes only the ones your search or filter found.",
+     "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
      "Show these",
@@ -6167,6 +6366,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד אי אפשר להפיק קבלה",
      "… לא מפיקה קבלות על תשלומים שרושמים לבד. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "אילו תשלומים להציג",
+     "זה משנה רק את אלה שנמצאו בחיפוש או בסינון.",
+     "תשלומים ישנים מתחילים ככה. כדי שאפשר יהיה לשלוח מבטלים את הסימון כאן, או בתשלום אחד למטה.",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
      "להציג אותם",
@@ -6234,29 +6435,39 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
      "Your client isn’t sent it. You send it when you’re ready.",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "We couldn’t check if your copy was already sent.",
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -6457,10 +6668,24 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Made not sent",
     "en": [
-     "Your clients haven't been sent these."
+     "Your clients haven't been sent these.",
+     "You already have a copy of all of these.",
+     "None of these can go to a client yet. Each one says why."
     ],
     "he": [
-     "הן עוד לא נשלחו ללקוחות."
+     "הן עוד לא נשלחו ללקוחות.",
+     "כבר יש לכם עותק של כולן.",
+     "אף אחת מהן עוד לא יכולה להישלח ללקוח. ליד כל אחת כתוב למה."
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
     ]
    },
    {
@@ -6480,14 +6705,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Who gets the receipts",
      "Your client:",
-     "only when you tick “Email to client” or press Send receipt.",
+     "only when you press “Send to client” or “Send to both”.",
      "A client who shouldn't be sent any:",
      "tick “No receipts sent, and no sign-in” beside their email."
     ],
     "he": [
      "מי מקבל את הקבלות",
      "הלקוח:",
-     "רק כשמסמנים „מייל ללקוח” או לוחצים על שליחת קבלה.",
+     "רק כשלוחצים על „שליחה ללקוח” או „שליחה לשנינו”.",
      "לקוח שלא רוצים לשלוח לו קבלות:",
      "מסמנים „בלי שליחת קבלות ובלי כניסה” ליד המייל שלו."
     ]
@@ -6620,6 +6845,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
+    ]
+   },
+   {
     "part": "Came from fields",
     "shared": true,
     "en": [
@@ -6712,8 +6949,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The payment form starts on this. You can pick the other for one payment.",
      "Who gets it by email",
      "Email it to the client",
-     "“Email to client” starts ticked on every receipt. For one client, change it on their page.",
-     "“Make receipt” never emails it by itself. Your client gets it when you press “Send receipt”, or straight away with “Make it now”.",
+     "“Email to client” starts ticked when you record a payment. For one client, change it on their page.",
+     "“Make receipt” never emails it by itself. Your client gets it when you press “Send to client”, or straight away with “Make it now”.",
+     "Language of receipts",
+     "The receipt, the comment it starts with and your own copy are in this language. A comment you typed stays as you typed it.",
+     "One choice for the whole studio. For one client, change it on their page. Receipts you already made don’t change.",
      "We couldn't save that. Please try again.",
      "Your invoicing service, receipt type and business details are in",
      "Test sent to …, with receipt ….",
@@ -6742,8 +6982,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "טופס התשלום מתחיל מזה. לתשלום אחד אפשר לבחור את האפשרות השנייה.",
      "מי מקבל אותה במייל",
      "לשלוח ללקוח במייל",
-     "\"מייל ללקוח\" מסומן מראש בכל קבלה. ללקוח מסוים משנים את זה בדף שלו.",
-     "\"הפקת קבלה\" לא שולחת אותה בעצמה. הלקוח מקבל אותה כשלוחצים \"שליחת קבלה\", או מיד כשבוחרים \"להפיק עכשיו\".",
+     "„מייל ללקוח” מסומן מראש כשרושמים תשלום. ללקוח מסוים משנים את זה בדף שלו.",
+     "„הפקת קבלה” לא שולחת אותה בעצמה. הלקוח מקבל אותה כשלוחצים „שליחה ללקוח”, או מיד כשבוחרים „להפיק עכשיו”.",
+     "שפת הקבלות",
+     "הקבלה, ההערה שהיא מתחילה איתה והעותק שלכם יהיו בשפה הזו. הערה שהקלדתם נשארת כמו שהקלדתם.",
+     "בחירה אחת לכל הסטודיו. ללקוח אחד אפשר לשנות בעמוד שלו. קבלות שכבר הפקתם לא משתנות.",
      "לא הצלחנו לשמור. נסו שוב.",
      "שירות החשבוניות, סוג הקבלה ופרטי העסק נמצאים ב",
      "הבדיקה נשלחה אל …, עם קבלה ….",
@@ -7316,6 +7559,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No receipt can be made yet",
      "… can't make receipts for payments you record yourself. See Settings > Receipts & invoices.",
      "Which payments to show",
+     "This changes only the ones your search or filter found.",
+     "Old payments start this way. Untick it here, or on one payment below, to be able to send its receipt.",
      "Every imported payment has a receipt.",
      "Every payment has its receipt. Nothing to do here.",
      "Show these",
@@ -7335,6 +7580,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד אי אפשר להפיק קבלה",
      "… לא מפיקה קבלות על תשלומים שרושמים לבד. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
      "אילו תשלומים להציג",
+     "זה משנה רק את אלה שנמצאו בחיפוש או בסינון.",
+     "תשלומים ישנים מתחילים ככה. כדי שאפשר יהיה לשלוח מבטלים את הסימון כאן, או בתשלום אחד למטה.",
      "לכל התשלומים המיובאים יש קבלה.",
      "לכל תשלום יש קבלה. אין כאן מה לעשות.",
      "להציג אותם",
@@ -7493,10 +7740,30 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Made not sent",
     "en": [
-     "Your clients haven't been sent these."
+     "The copy to you didn't go out. Could you try again in a minute?",
+     "Your clients haven't been sent these.",
+     "You already have a copy of all of these.",
+     "We couldn’t check if your copy was already sent.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "None of these can go to a client yet. Each one says why."
     ],
     "he": [
-     "הן עוד לא נשלחו ללקוחות."
+     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
+     "הן עוד לא נשלחו ללקוחות.",
+     "כבר יש לכם עותק של כולן.",
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "אף אחת מהן עוד לא יכולה להישלח ללקוח. ליד כל אחת כתוב למה."
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
     ]
    },
    {
@@ -7516,14 +7783,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Who gets the receipts",
      "Your client:",
-     "only when you tick “Email to client” or press Send receipt.",
+     "only when you press “Send to client” or “Send to both”.",
      "A client who shouldn't be sent any:",
      "tick “No receipts sent, and no sign-in” beside their email."
     ],
     "he": [
      "מי מקבל את הקבלות",
      "הלקוח:",
-     "רק כשמסמנים „מייל ללקוח” או לוחצים על שליחת קבלה.",
+     "רק כשלוחצים על „שליחה ללקוח” או „שליחה לשנינו”.",
      "לקוח שלא רוצים לשלוח לו קבלות:",
      "מסמנים „בלי שליחת קבלות ובלי כניסה” ליד המייל שלו."
     ]
@@ -7532,30 +7799,34 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
-     "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "Add the client’s email first.",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
      "Your client isn’t sent it. You send it when you’re ready.",
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "Opens with the message ready. You press send there."
     ],
     "he": [
-     "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
      "הקבלה לא נשלחת ללקוח. שולחים אותה מתי שמוכנים.",
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -7595,19 +7866,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Receipt email boxes",
+    "part": "Send choices",
     "shared": true,
     "en": [
-     "When it’s saved, the receipt is made. Send it now?",
-     "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
-     "It waits for you in Finance › Payments › Receipts.",
-     "Comment on the receipt"
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
     ],
     "he": [
-     "אחרי השמירה הקבלה מופקת. לשלוח אותה עכשיו?",
-     "בלי סימון הקבלה נשמרת ואפשר לשלוח אותה אחר כך. הבחירה נזכרת לפעם הבאה.",
-     "היא מחכה לכם בכספים › תשלומים › קבלות.",
-     "הערה על הקבלה"
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -7638,6 +7905,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "עוד לא נשמר. זה נשאר כאן, ואפשר ללחוץ על הסימן כדי לנסות שוב.",
      "המייל עוד לא שלם, אבל הוא נשמר כאן."
+    ]
+   },
+   {
+    "part": "Saved comment field",
+    "shared": true,
+    "en": [
+     "Comment on the receipt"
+    ],
+    "he": [
+     "הערה על הקבלה"
     ]
    },
    {
@@ -7687,6 +7964,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Leads list",
     "en": [
      "Won (became a client)",
+     "On free trial",
      "Child's name",
      "Child's date of birth",
      "Event date",
@@ -7734,6 +8012,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Free trial asked for: form not signed yet",
      "See the form",
      "%Project% request: …",
+     "✓ Agreed to news and offers",
+     "Didn't agree to news",
      "Form: …",
      "Overdue",
      "Due today",
@@ -7746,6 +8026,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הפך/ה ללקוח/ה",
+     "בתקופת ניסיון",
      "שם הילד/ה",
      "תאריך הלידה של הילד/ה",
      "תאריך האירוע",
@@ -7793,6 +8074,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ביקשו שיעור ניסיון חינם: הטופס עוד לא נחתם",
      "לטופס",
      "בקשה ל%project%: …",
+     "✓ אישרו לקבל עדכונים והצעות",
+     "לא אישרו לקבל עדכונים",
      "טופס: …",
      "באיחור",
      "להיום",
@@ -7956,18 +8239,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -8500,9 +8787,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -8511,13 +8802,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "We couldn’t check if your copy was already sent.",
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -8526,7 +8822,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -8624,6 +8921,28 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לפתוח את עמוד הלקוח",
      "הקבלה הזו לא הופקה ב־…"
     ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
+    ]
    }
   ]
  },
@@ -8642,6 +8961,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Move up",
      "Move \"…\" down",
      "Move down",
+     "Always asked with the phone box: people fill in a phone number, an email, or both.",
      "Always asked, so you can reply.",
      "Hint inside the box",
      "Required",
@@ -8692,6 +9012,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "למעלה",
      "להזיז את \"…\" למטה",
      "למטה",
+     "תמיד נשאל יחד עם הטלפון: ממלאים מספר טלפון, מייל או שניהם.",
      "תמיד נשאל, כדי שתוכלו לחזור לפונה.",
      "רמז בתוך התיבה",
      "חובה",
@@ -9302,6 +9623,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Move up",
      "Move \"…\" down",
      "Move down",
+     "Always asked with the phone box: people fill in a phone number, an email, or both.",
      "Always asked, so you can reply.",
      "Hint inside the box",
      "Required",
@@ -9352,6 +9674,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "למעלה",
      "להזיז את \"…\" למטה",
      "למטה",
+     "תמיד נשאל יחד עם הטלפון: ממלאים מספר טלפון, מייל או שניהם.",
      "תמיד נשאל, כדי שתוכלו לחזור לפונה.",
      "רמז בתוך התיבה",
      "חובה",
@@ -9740,10 +10063,12 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Students table",
     "en": [
-     "Tick everyone shown"
+     "Tick everyone shown",
+     "More"
     ],
     "he": [
-     "סימון כל המוצגים"
+     "סימון כל המוצגים",
+     "עוד"
     ]
    },
    {
@@ -10452,18 +10777,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -10964,9 +11293,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -10975,13 +11308,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "We couldn’t check if your copy was already sent.",
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -10990,7 +11328,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -11018,6 +11357,17 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "מיילים של קבלות ללקוח הזה",
      "לפתוח את הגדרות קבלות"
+    ]
+   },
+   {
+    "part": "Client receipt language",
+    "en": [
+     "Receipt language for this client",
+     "As in Receipt settings (…)"
+    ],
+    "he": [
+     "שפת הקבלות ללקוח הזה",
+     "כמו בהגדרות קבלות (…)"
     ]
    },
    {
@@ -11298,15 +11648,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Job gallery link",
-    "en": [
-     "Open the files for …"
-    ],
-    "he": [
-     "פתיחת הקבצים של …"
-    ]
-   },
-   {
     "part": "Send admin waiver link modal",
     "en": [
      "Form link sent to ….",
@@ -11436,6 +11777,28 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ברגע שקבלה מופקת, עותק נשלח אל:",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
+    ]
+   },
+   {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
     ]
    },
    {
@@ -11771,9 +12134,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Sent … of …",
      "Something went wrong. Please try again.",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
@@ -11781,9 +12146,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "נשלחו … מתוך …",
      "משהו השתבש. נסו שוב.",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -12156,9 +12523,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -12167,13 +12538,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "We couldn’t check if your copy was already sent.",
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -12182,7 +12558,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -12272,6 +12649,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
+    ]
+   },
+   {
     "part": "Offering image storage",
     "shared": true,
     "en": [
@@ -12326,6 +12725,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Name, email, or phone",
      "Channel",
      "All channels",
+     "WhatsApp",
      "All statuses",
      "Sent",
      "Delivered",
@@ -12341,6 +12741,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שם, אימייל או טלפון",
      "ערוץ",
      "כל הערוצים",
+     "וואטסאפ",
      "כל הסטטוסים",
      "נשלח",
      "נמסר",
@@ -12856,15 +13257,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Job gallery link",
-    "en": [
-     "Open the files for …"
-    ],
-    "he": [
-     "פתיחת הקבצים של …"
-    ]
-   },
-   {
     "part": "Send gallery",
     "en": [
      "A photo from …",
@@ -13072,6 +13464,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Link for …, works until …:",
      "Copied",
      "Copy link",
+     "WhatsApp",
      "No payment screenshot yet. The client gets a reminder email 1, 3 and 7 days after ordering.",
      "Payment screenshot sent",
      "View screenshot",
@@ -13124,6 +13517,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קישור עבור …, פעיל עד …:",
      "הועתק",
      "העתקת הקישור",
+     "WhatsApp",
      "עדיין אין צילום מסך של התשלום. הלקוח/ה יקבל/תקבל מייל תזכורת יום, 3 ימים ו-7 ימים אחרי ההזמנה.",
      "נשלח צילום מסך של התשלום",
      "לצפייה בצילום המסך",
@@ -13333,18 +13727,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Sent … of …",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
      "נשלחו … מתוך …",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -13671,9 +14069,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -13682,13 +14084,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "We couldn’t check if your copy was already sent.",
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -13697,7 +14104,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -13971,6 +14379,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
+    ]
+   },
+   {
     "part": "Record payment modal",
     "shared": true,
     "en": [
@@ -14157,9 +14587,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Sent … of …",
      "Something went wrong. Please try again.",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
@@ -14167,9 +14599,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "נשלחו … מתוך …",
      "משהו השתבש. נסו שוב.",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -14593,6 +15027,17 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לשאול על הנתונים של הסטודיו",
      "אפשר להפעיל ולשאול דברים כמו ״מאיה כבר שילמה?״. ‏OpalSwift בודקת ברשומות שלכם ומציגה את התשובה עם קישור. מה שאתם מקלידים נשלח ל-AI כדי שיבין את השאלה, ושמות שא…"
+    ]
+   },
+   {
+    "part": "Studio tips setting",
+    "en": [
+     "Tips from OpalSwift by email",
+     "Short how-to emails. The link at the bottom of the email switches this off too."
+    ],
+    "he": [
+     "טיפים מ־OpalSwift באימייל",
+     "אימיילים קצרים עם הסברים. גם הקישור שבתחתית האימייל מכבה את זה."
     ]
    },
    {
@@ -15524,6 +15969,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
      "UPay phone",
      "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
      "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
      "Message UPay on WhatsApp",
      "Opens WhatsApp with a message about your application. You can read and change it before sending.",
@@ -15539,6 +15985,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
      "הטלפון של UPay",
      "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
      "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
      "הודעה ל־UPay בוואטסאפ",
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
@@ -16102,9 +16549,17 @@ export const APP_PAGES: Record<string, AppPage> = {
   "kind": "admin",
   "parts": [
    {
+    "part": "Invoicing settings page",
+    "en": [
+     "Invoicing provider"
+    ],
+    "he": [
+     "ספק חשבוניות"
+    ]
+   },
+   {
     "part": "Invoicing settings form",
     "en": [
-     "Invoicing provider",
      "You are not using an invoicing service, so there is nothing to connect here. If you start using one, choose it under “Tax documents” in Settings.",
      "Invoicing credentials saved.",
      "Connection OK (…).",
@@ -16115,7 +16570,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Secret"
     ],
     "he": [
-     "ספק חשבוניות",
      "אינכם משתמשים בשירות חשבוניות, ולכן אין כאן מה לחבר. אם תתחילו להשתמש בשירות כזה, בחרו אותו תחת ״מסמכי מס״ בהגדרות.",
      "פרטי החשבוניות נשמרו.",
      "החיבור תקין (…).",
@@ -16132,6 +16586,15 @@ export const APP_PAGES: Record<string, AppPage> = {
   "kind": "admin",
   "parts": [
    {
+    "part": "Payment settings page",
+    "en": [
+     "Payment provider"
+    ],
+    "he": [
+     "ספק תשלומים"
+    ]
+   },
+   {
     "part": "Payment settings form",
     "en": [
      "Connect online payments",
@@ -16140,7 +16603,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Manage connection",
      "Connect now",
      "Payment credentials saved.",
-     "Payment provider",
      "Configure payment capture credentials.",
      "Provider",
      "Secret key",
@@ -16156,7 +16618,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ניהול החיבור",
      "לחיבור עכשיו",
      "פרטי התשלום נשמרו.",
-     "ספק תשלומים",
      "הגדרת פרטי הגישה לסליקה.",
      "ספק",
      "מפתח סודי",
@@ -16693,6 +17154,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
      "UPay phone",
      "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
      "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
      "Message UPay on WhatsApp",
      "Opens WhatsApp with a message about your application. You can read and change it before sending.",
@@ -16708,6 +17170,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
      "הטלפון של UPay",
      "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
      "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
      "הודעה ל־UPay בוואטסאפ",
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
@@ -16976,7 +17439,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "All active classes use the same form for now. Choosing a different form for each class is coming later.",
      "Everything you offer uses this same form for now. Choosing a different form for each is coming later.",
      "The forms could not be loaded. Refresh the page to try again.",
-     "No forms yet. Create one to get started."
+     "No forms yet. Create one to get started.",
+     "View"
     ],
     "he": [
      "טיוטה",
@@ -17018,7 +17482,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כל השיעורים הפעילים חולקים תבנית טופס זו. הקצאת תבנית לכל שיעור בנפרד זמינה בגרסה הבאה.",
      "כל מה שאתם מציעים משתמש כרגע באותו טופס. בחירת טופס שונה לכל אחד תגיע בהמשך.",
      "לא הצלחנו לטעון את הטפסים. רעננו את הדף כדי לנסות שוב.",
-     "אין עדיין טפסים. צרו טופס כדי להתחיל."
+     "אין עדיין טפסים. צרו טופס כדי להתחיל.",
+     "צפייה"
     ]
    },
    {
@@ -17580,43 +18045,53 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Thank you!",
      "We received your enquiry and will get back to you soon.",
      "Thank you. The form is signed and your free trial class is booked.",
+     "Please answer this question.",
      "Get in touch with …",
      "Leave your details and we'll get back to you.",
      "About: …",
      "Your name",
-     "Please answer this question.",
+     "How can we reach you?",
+     "An email is optional.",
+     "Fill in a phone number, an email, or both.",
      "What are you interested in?",
      "e.g. a trial class for my daughter, or what you're looking for and when",
      "e.g. what you're looking for and when",
      "Please check this answer.",
      "Something went wrong sending your enquiry. Please try again.",
-     "Please add a valid email address so the studio can reply to you.",
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)"
+     "News and offers (optional)",
+     "Please add a phone number or an email address, so the studio can reply to you.",
+     "Please add a valid email address so the studio can reply to you.",
+     "Please check the phone number, or add an email address instead."
     ],
     "he": [
      "תודה!",
      "קיבלנו את הפנייה ונחזור אליכם בהקדם.",
      "תודה! הטופס נחתם ושיעור הניסיון החינמי שלכם שוריין.",
+     "נא לענות על השאלה.",
      "צרו קשר עם …",
      "השאירו פרטים ונחזור אליכם.",
      "בנושא: …",
      "השם שלך",
-     "נא לענות על השאלה.",
+     "איך אפשר לחזור אליכם?",
+     "המייל הוא רשות.",
+     "ממלאים מספר טלפון, מייל או שניהם.",
      "במה אתם מתעניינים?",
      "למשל שיעור ניסיון לבת שלי, או מה אתם מחפשים ומתי",
      "למשל מה אתם מחפשים ומתי",
      "נא לבדוק את התשובה.",
      "משהו השתבש בשליחת הפנייה. נסו שוב.",
-     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)"
+     "עדכונים והצעות (רשות)",
+     "נא להוסיף מספר טלפון או כתובת מייל, כדי שהסטודיו יוכל לחזור אליכם.",
+     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
+     "נא לבדוק את מספר הטלפון, או להוסיף כתובת מייל במקומו."
     ]
    },
    {
@@ -17667,11 +18142,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -17682,11 +18157,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -18008,37 +18483,47 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Thank you!",
      "We received your enquiry and will get back to you soon.",
      "Thank you. The form is signed and your free trial class is booked.",
+     "Please answer this question.",
      "Get in touch with …",
      "Leave your details and we'll get back to you.",
      "About: …",
      "Your name",
-     "Please answer this question.",
+     "How can we reach you?",
+     "An email is optional.",
+     "Fill in a phone number, an email, or both.",
      "What are you interested in?",
      "e.g. a trial class for my daughter, or what you're looking for and when",
      "e.g. what you're looking for and when",
      "Please check this answer.",
      "Something went wrong sending your enquiry. Please try again.",
-     "Please add a valid email address so the studio can reply to you.",
      "Please check the highlighted questions.",
-     "News and offers (optional)"
+     "News and offers (optional)",
+     "Please add a phone number or an email address, so the studio can reply to you.",
+     "Please add a valid email address so the studio can reply to you.",
+     "Please check the phone number, or add an email address instead."
     ],
     "he": [
      "תודה!",
      "קיבלנו את הפנייה ונחזור אליכם בהקדם.",
      "תודה! הטופס נחתם ושיעור הניסיון החינמי שלכם שוריין.",
+     "נא לענות על השאלה.",
      "צרו קשר עם …",
      "השאירו פרטים ונחזור אליכם.",
      "בנושא: …",
      "השם שלך",
-     "נא לענות על השאלה.",
+     "איך אפשר לחזור אליכם?",
+     "המייל הוא רשות.",
+     "ממלאים מספר טלפון, מייל או שניהם.",
      "במה אתם מתעניינים?",
      "למשל שיעור ניסיון לבת שלי, או מה אתם מחפשים ומתי",
      "למשל מה אתם מחפשים ומתי",
      "נא לבדוק את התשובה.",
      "משהו השתבש בשליחת הפנייה. נסו שוב.",
-     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
      "נא לבדוק את השאלות המסומנות.",
-     "עדכונים והצעות (רשות)"
+     "עדכונים והצעות (רשות)",
+     "נא להוסיף מספר טלפון או כתובת מייל, כדי שהסטודיו יוכל לחזור אליכם.",
+     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
+     "נא לבדוק את מספר הטלפון, או להוסיף כתובת מייל במקומו."
     ]
    },
    {
@@ -18069,11 +18554,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -18084,11 +18569,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -18467,6 +18952,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "In E.164 format (e.g., +972123456789)",
      "Preferred contact method",
      "Primary way to contact you",
+     "WhatsApp",
      "WhatsApp (disabled)",
      "Save your number, then contact the studio to verify WhatsApp.",
      "Saving...",
@@ -18485,6 +18971,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בפורמט E.164 (לדוגמה, +972123456789)",
      "שיטת יצירת קשר מועדפת",
      "דרך ראשית ליצור קשר אתך",
+     "WhatsApp",
      "WhatsApp (מושבת)",
      "שמרו את המספר, ולאחר מכן פנו לסטודיו לאימות WhatsApp.",
      "שומר...",
@@ -19051,41 +19538,51 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Thank you!",
      "We received your enquiry and will get back to you soon.",
      "Thank you. The form is signed and your free trial class is booked.",
+     "Please answer this question.",
      "Get in touch with …",
      "Leave your details and we'll get back to you.",
      "About: …",
      "Your name",
-     "Please answer this question.",
+     "How can we reach you?",
+     "An email is optional.",
+     "Fill in a phone number, an email, or both.",
      "What are you interested in?",
      "e.g. a trial class for my daughter, or what you're looking for and when",
      "e.g. what you're looking for and when",
      "Please check this answer.",
      "Something went wrong sending your enquiry. Please try again.",
-     "Please add a valid email address so the studio can reply to you.",
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
-     "Please complete the security check."
+     "Please complete the security check.",
+     "Please add a phone number or an email address, so the studio can reply to you.",
+     "Please add a valid email address so the studio can reply to you.",
+     "Please check the phone number, or add an email address instead."
     ],
     "he": [
      "תודה!",
      "קיבלנו את הפנייה ונחזור אליכם בהקדם.",
      "תודה! הטופס נחתם ושיעור הניסיון החינמי שלכם שוריין.",
+     "נא לענות על השאלה.",
      "צרו קשר עם …",
      "השאירו פרטים ונחזור אליכם.",
      "בנושא: …",
      "השם שלך",
-     "נא לענות על השאלה.",
+     "איך אפשר לחזור אליכם?",
+     "המייל הוא רשות.",
+     "ממלאים מספר טלפון, מייל או שניהם.",
      "במה אתם מתעניינים?",
      "למשל שיעור ניסיון לבת שלי, או מה אתם מחפשים ומתי",
      "למשל מה אתם מחפשים ומתי",
      "נא לבדוק את התשובה.",
      "משהו השתבש בשליחת הפנייה. נסו שוב.",
-     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
-     "יש להשלים את בדיקת האבטחה."
+     "יש להשלים את בדיקת האבטחה.",
+     "נא להוסיף מספר טלפון או כתובת מייל, כדי שהסטודיו יוכל לחזור אליכם.",
+     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
+     "נא לבדוק את מספר הטלפון, או להוסיף כתובת מייל במקומו."
     ]
    },
    {
@@ -19193,11 +19690,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -19208,11 +19705,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -21618,43 +22115,53 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Thank you!",
      "We received your enquiry and will get back to you soon.",
      "Thank you. The form is signed and your free trial class is booked.",
+     "Please answer this question.",
      "Get in touch with …",
      "Leave your details and we'll get back to you.",
      "About: …",
      "Your name",
-     "Please answer this question.",
+     "How can we reach you?",
+     "An email is optional.",
+     "Fill in a phone number, an email, or both.",
      "What are you interested in?",
      "e.g. a trial class for my daughter, or what you're looking for and when",
      "e.g. what you're looking for and when",
      "Please check this answer.",
      "Something went wrong sending your enquiry. Please try again.",
-     "Please add a valid email address so the studio can reply to you.",
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)"
+     "News and offers (optional)",
+     "Please add a phone number or an email address, so the studio can reply to you.",
+     "Please add a valid email address so the studio can reply to you.",
+     "Please check the phone number, or add an email address instead."
     ],
     "he": [
      "תודה!",
      "קיבלנו את הפנייה ונחזור אליכם בהקדם.",
      "תודה! הטופס נחתם ושיעור הניסיון החינמי שלכם שוריין.",
+     "נא לענות על השאלה.",
      "צרו קשר עם …",
      "השאירו פרטים ונחזור אליכם.",
      "בנושא: …",
      "השם שלך",
-     "נא לענות על השאלה.",
+     "איך אפשר לחזור אליכם?",
+     "המייל הוא רשות.",
+     "ממלאים מספר טלפון, מייל או שניהם.",
      "במה אתם מתעניינים?",
      "למשל שיעור ניסיון לבת שלי, או מה אתם מחפשים ומתי",
      "למשל מה אתם מחפשים ומתי",
      "נא לבדוק את התשובה.",
      "משהו השתבש בשליחת הפנייה. נסו שוב.",
-     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)"
+     "עדכונים והצעות (רשות)",
+     "נא להוסיף מספר טלפון או כתובת מייל, כדי שהסטודיו יוכל לחזור אליכם.",
+     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
+     "נא לבדוק את מספר הטלפון, או להוסיף כתובת מייל במקומו."
     ]
    },
    {
@@ -21715,11 +22222,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -21730,11 +22237,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -21831,43 +22338,53 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Thank you!",
      "We received your enquiry and will get back to you soon.",
      "Thank you. The form is signed and your free trial class is booked.",
+     "Please answer this question.",
      "Get in touch with …",
      "Leave your details and we'll get back to you.",
      "About: …",
      "Your name",
-     "Please answer this question.",
+     "How can we reach you?",
+     "An email is optional.",
+     "Fill in a phone number, an email, or both.",
      "What are you interested in?",
      "e.g. a trial class for my daughter, or what you're looking for and when",
      "e.g. what you're looking for and when",
      "Please check this answer.",
      "Something went wrong sending your enquiry. Please try again.",
-     "Please add a valid email address so the studio can reply to you.",
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)"
+     "News and offers (optional)",
+     "Please add a phone number or an email address, so the studio can reply to you.",
+     "Please add a valid email address so the studio can reply to you.",
+     "Please check the phone number, or add an email address instead."
     ],
     "he": [
      "תודה!",
      "קיבלנו את הפנייה ונחזור אליכם בהקדם.",
      "תודה! הטופס נחתם ושיעור הניסיון החינמי שלכם שוריין.",
+     "נא לענות על השאלה.",
      "צרו קשר עם …",
      "השאירו פרטים ונחזור אליכם.",
      "בנושא: …",
      "השם שלך",
-     "נא לענות על השאלה.",
+     "איך אפשר לחזור אליכם?",
+     "המייל הוא רשות.",
+     "ממלאים מספר טלפון, מייל או שניהם.",
      "במה אתם מתעניינים?",
      "למשל שיעור ניסיון לבת שלי, או מה אתם מחפשים ומתי",
      "למשל מה אתם מחפשים ומתי",
      "נא לבדוק את התשובה.",
      "משהו השתבש בשליחת הפנייה. נסו שוב.",
-     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)"
+     "עדכונים והצעות (רשות)",
+     "נא להוסיף מספר טלפון או כתובת מייל, כדי שהסטודיו יוכל לחזור אליכם.",
+     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
+     "נא לבדוק את מספר הטלפון, או להוסיף כתובת מייל במקומו."
     ]
    },
    {
@@ -21928,11 +22445,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -21943,11 +22460,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -22159,6 +22676,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Public pay request",
     "en": [
      "The payment page didn't open. Please try again.",
+     "Complete payment",
      "Sign the contract",
      "now or later, whichever suits you",
      "Price",
@@ -22177,6 +22695,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "דף התשלום לא נפתח. נסו שוב.",
+     "השלמת תשלום",
      "לחתימה על החוזה",
      "עכשיו או אחר כך, מה שנוח",
      "מחיר",
@@ -22471,10 +22990,12 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Client shoot photos page",
     "en": [
+     "Buy your photos",
      "This gallery isn't open yet. The studio will let you know when it is.",
      "Go to my page"
     ],
     "he": [
+     "קניית התמונות שלך",
      "הגלריה הזו עוד לא פתוחה. הסטודיו יעדכן אותך כשהיא תיפתח.",
      "לעמוד שלי"
     ]
@@ -22494,7 +23015,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Order sent. Pay the studio directly by cash, bank transfer or another way they accept. They will prepare your photos.",
      "Digital …",
      "Digital file",
-     "Buy your photos",
      "… per photo",
      "you can buy until …",
      "buying has closed",
@@ -22550,7 +23070,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ההזמנה נשלחה. התשלום ישירות לסטודיו, במזומן, בהעברה בנקאית או בכל דרך אחרת שהסטודיו מקבל. הסטודיו יכין את התמונות.",
      "דיגיטלי …",
      "קובץ דיגיטלי",
-     "קניית התמונות שלך",
      "… לתמונה",
      "אפשר לקנות עד …",
      "הקנייה נסגרה",
@@ -22774,10 +23293,12 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Receipt link page",
     "en": [
+     "Open receipt",
      "This receipt link doesn't open any more. Please ask the studio to send it again.",
      "Opening your receipt…"
     ],
     "he": [
+     "פתיחת הקבלה",
      "הקישור לקבלה כבר לא נפתח. אפשר לבקש מהעסק לשלוח אותו שוב.",
      "פותחים את הקבלה…"
     ]
@@ -22940,41 +23461,51 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Thank you!",
      "We received your enquiry and will get back to you soon.",
      "Thank you. The form is signed and your free trial class is booked.",
+     "Please answer this question.",
      "Get in touch with …",
      "Leave your details and we'll get back to you.",
      "About: …",
      "Your name",
-     "Please answer this question.",
+     "How can we reach you?",
+     "An email is optional.",
+     "Fill in a phone number, an email, or both.",
      "What are you interested in?",
      "e.g. a trial class for my daughter, or what you're looking for and when",
      "e.g. what you're looking for and when",
      "Please check this answer.",
      "Something went wrong sending your enquiry. Please try again.",
-     "Please add a valid email address so the studio can reply to you.",
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
-     "News and offers (optional)"
+     "News and offers (optional)",
+     "Please add a phone number or an email address, so the studio can reply to you.",
+     "Please add a valid email address so the studio can reply to you.",
+     "Please check the phone number, or add an email address instead."
     ],
     "he": [
      "תודה!",
      "קיבלנו את הפנייה ונחזור אליכם בהקדם.",
      "תודה! הטופס נחתם ושיעור הניסיון החינמי שלכם שוריין.",
+     "נא לענות על השאלה.",
      "צרו קשר עם …",
      "השאירו פרטים ונחזור אליכם.",
      "בנושא: …",
      "השם שלך",
-     "נא לענות על השאלה.",
+     "איך אפשר לחזור אליכם?",
+     "המייל הוא רשות.",
+     "ממלאים מספר טלפון, מייל או שניהם.",
      "במה אתם מתעניינים?",
      "למשל שיעור ניסיון לבת שלי, או מה אתם מחפשים ומתי",
      "למשל מה אתם מחפשים ומתי",
      "נא לבדוק את התשובה.",
      "משהו השתבש בשליחת הפנייה. נסו שוב.",
-     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
-     "עדכונים והצעות (רשות)"
+     "עדכונים והצעות (רשות)",
+     "נא להוסיף מספר טלפון או כתובת מייל, כדי שהסטודיו יוכל לחזור אליכם.",
+     "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
+     "נא לבדוק את מספר הטלפון, או להוסיף כתובת מייל במקומו."
     ]
    },
    {
@@ -23005,11 +23536,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "This link has expired or is not valid. Please send the enquiry form again.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -23020,11 +23551,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "הקישור פג תוקף או שאינו תקין. נא לשלוח שוב את טופס הפנייה.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -23329,9 +23860,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Sent … of …",
      "Something went wrong. Please try again.",
+     "None of them agreed to get news and offers.",
      "Nobody to send to: no email on file, or they asked not to get emails.",
      "For a child, the email goes to the parent. People who asked not to get emails are left out.",
      "What kind of message is this?",
+     "About what they asked you",
      "About their classes (schedule, payments, news)",
      "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
@@ -23339,9 +23872,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "נשלחו … מתוך …",
      "משהו השתבש. נסו שוב.",
+     "אף אחד מהם לא אישר לקבל עדכונים והצעות.",
      "אין למי לשלוח: אין אימייל, או שביקשו לא לקבל אימיילים.",
      "עבור ילד, האימייל נשלח להורה. מי שביקש לא לקבל אימיילים לא יקבל.",
      "איזה סוג הודעה זו?",
+     "על מה ששאלו אתכם",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
      "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
@@ -23764,9 +24299,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "The copy to you didn't go out. Could you try again in a minute?",
-     "The receipt is being made. Nothing is sent until you press Send.",
+     "The receipt is being made. Nothing goes to the client until you press “Send to client”.",
      "Something went wrong. Could you try again in a minute?",
      "not sent, this client isn't sent receipts",
+     "This payment has no client yet.",
+     "This client isn’t sent receipts.",
+     "“Don’t send this receipt to the client” is ticked. Untick it to send.",
+     "Add the client’s email first.",
      "No receipt can be made yet",
      "The client's email is missing. … needs an email for each client, and nothing is sent to it.",
      "This payment has no client, and … needs the client's email to make a receipt.",
@@ -23775,13 +24314,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
-     "Opens WhatsApp with the message ready. It goes when you press send there."
+     "We couldn’t check if your copy was already sent.",
+     "Opens with the message ready. You press send there."
     ],
     "he": [
      "העותק אליכם לא יצא. אפשר לנסות שוב בעוד דקה?",
-     "הקבלה בהפקה. שום דבר לא נשלח עד שלוחצים על שליחה.",
+     "הקבלה בהפקה. שום דבר לא נשלח ללקוח עד שלוחצים על „שליחה ללקוח”.",
      "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
      "לא נשלחה, ללקוח הזה לא שולחים קבלות",
+     "התשלום הזה עוד לא משויך ללקוח.",
+     "ללקוח הזה לא שולחים קבלות.",
+     "מסומן „לא לשלוח את הקבלה הזו ללקוח”. כדי לשלוח מבטלים את הסימון.",
+     "קודם מוסיפים את המייל של הלקוח.",
      "עוד אי אפשר להפיק קבלה",
      "חסר המייל של הלקוח. … צריכה מייל לכל לקוח, ולא נשלח אליו כלום.",
      "לתשלום הזה אין לקוח, ו־… צריכה את המייל של הלקוח כדי להפיק קבלה.",
@@ -23790,7 +24334,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "נפתח וואטסאפ עם הודעה מוכנה. היא נשלחת כשלוחצים שם על שליחה."
+     "לא הצלחנו לבדוק אם העותק שלכם כבר נשלח.",
+     "נפתח עם הודעה מוכנה, ושולחים אותה שם."
     ]
    },
    {
@@ -23878,6 +24423,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Dont send tick",
+    "shared": true,
+    "en": [
+     "Don’t send this receipt to the client"
+    ],
+    "he": [
+     "לא לשלוח את הקבלה הזו ללקוח"
+    ]
+   },
+   {
+    "part": "Send choices",
+    "shared": true,
+    "en": [
+     "Once it’s made, you can send it to yourself. This client isn’t sent receipts.",
+     "You can send it once it’s made."
+    ],
+    "he": [
+     "אחרי שהקבלה מופקת אפשר לשלוח אותה אליכם. ללקוח הזה לא שולחים קבלות.",
+     "אפשר לשלוח אחרי שהקבלה מופקת."
+    ]
+   },
+   {
     "part": "Offering image storage",
     "shared": true,
     "en": [
@@ -23919,11 +24486,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Trial waiver",
     "shared": true,
     "en": [
+     "Book your free trial class",
      "Your free trial class is booked",
      "Thank you. The form is signed and your free trial class is booked.",
      "Something went wrong. Please try again, or use the link in the email we sent you.",
      "Sign the form to book your free trial",
-     "Book your free trial class",
      "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
      "Who is coming to the trial?",
      "Please type the full name.",
@@ -23934,11 +24501,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to the form"
     ],
     "he": [
+     "שריינו שיעור ניסיון חינם",
      "שיעור הניסיון החינמי שלכם שוריין",
      "תודה! הטופס נחתם ושיעור הניסיון החינמי שלכם שוריין.",
      "משהו השתבש. נסו שוב, או השתמשו בקישור שבמייל ששלחנו לכם.",
      "חתמו על הטופס כדי לשריין את שיעור הניסיון",
-     "שריינו שיעור ניסיון חינם",
      "נשאר עוד צעד אחד: לחתום על הטופס של הסטודיו. החתימה משריינת את שיעור הניסיון. אין מה לשלם.",
      "מי מגיע/ה לשיעור הניסיון?",
      "נא לכתוב את השם המלא.",
@@ -24071,7 +24638,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Sent. The client has the email with their files.": "Sent. The client has the gallery email.",
    "Send files to selected": "Send gallery to selected",
    "Each client gets an email with one button to their files.": "Each client gets an email with one button to their gallery.",
-   "Open the files for …": "Open the gallery for …",
    "Open files": "Open gallery",
    "This moves on by itself: Work done the day after the %project% date, and Delivered once your client has the work. You can still change it.": "This moves on by itself: Shot the day after the %project% date, and Delivered once your client has the photos. You can still change it.",
    "Link to the files": "Gallery link",
@@ -24175,7 +24741,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "נשלח. הלקוח/ה קיבל/ה את המייל עם הקבצים.": "נשלח. הלקוח/ה קיבל/ה את המייל עם הגלריה.",
    "שליחת הקבצים לכל מי שנבחר": "שליחת הגלריה לכל מי שנבחר",
    "כל לקוח/ה מקבל/ת מייל עם כפתור אחד לקבצים.": "כל לקוח/ה מקבל/ת מייל עם כפתור אחד לגלריה.",
-   "פתיחת הקבצים של …": "פתיחת הגלריה של …",
    "פתיחת הקבצים": "פתיחת הגלריה",
    "הסטטוס מתעדכן מעצמו: „בוצע” ביום שאחרי מועד %the_project%, ו„נמסר” כשהעבודה אצל הלקוח. אפשר תמיד לשנות אותו.": "הסטטוס מתעדכן מעצמו: „צולם” ביום שאחרי מועד %the_project%, ו„נמסר” כשהתמונות אצל הלקוח. אפשר תמיד לשנות אותו.",
    "קישור לקבצים": "קישור לגלריה",

@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -45,6 +45,7 @@ export function Modal({
   describedById,
 }: ModalProps) {
   const { t } = useTranslation();
+  const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
 
@@ -85,11 +86,11 @@ export function Modal({
         'motion-safe animate-scale-in',
         className
       )}
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
       aria-describedby={describedById}
     >
       <div className="flex justify-between items-center mb-4">
-        <h2 id="modal-title" className="text-h4">
+        <h2 id={titleId} className="text-h4">
           {title}
         </h2>
         <Button

@@ -28,8 +28,11 @@ export default function ReceiptLinkPage() {
   }, [token]);
 
   return (
-    <main className="mx-auto max-w-md p-6 text-center" role="status">
-      {missing || !token ? t('finance.receipt_box.link_missing') : t('finance.receipt_box.link_opening')}
-    </main>
+    <div className="mx-auto max-w-md p-6 text-center">
+      <h1 className="sr-only">{t('finance.receipt_box.open')}</h1>
+      <p role="status">
+        {missing || !token ? t('finance.receipt_box.link_missing') : t('finance.receipt_box.link_opening')}
+      </p>
+    </div>
   );
 }

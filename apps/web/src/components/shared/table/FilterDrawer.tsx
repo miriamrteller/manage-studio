@@ -1,6 +1,7 @@
-import { useEffect, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { useDialogBox } from '@/components/ui/dialog-box';
 
 export interface ActiveFilterChip {
   key: string;
@@ -27,14 +28,9 @@ export function FilterDrawer({
 }: FilterDrawerProps) {
   const { t } = useTranslation();
 
-  useEffect(() => {
-    if (!open) return;
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [open, onClose]);
+  const boxRef = useRef<HTMLDivElement>(null);
+  // Every filter works as it is picked, so nothing typed here is lost by closing.
+  useDialogBox(boxRef, { open, onClose, keepTyping: false });
 
   if (!open) return null;
 
@@ -45,8 +41,13 @@ export function FilterDrawer({
         className="fixed inset-0 z-40 bg-black/30"
         aria-label={t('common.close')}
         onClick={onClose}
+        tabIndex={-1}
       />
-      <aside
+      <div
+        ref={boxRef}
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
         className="fixed inset-y-0 end-0 z-50 w-full max-w-sm bg-white shadow-xl flex flex-col"
         aria-label={title}
       >
@@ -76,7 +77,7 @@ export function FilterDrawer({
             {t('common.filters.apply')}
           </Button>
         </div>
-      </aside>
+      </div>
     </>
   );
 }
@@ -129,7 +130,7 @@ export function FilterToolbar({
                 type="button"
                 onClick={chip.onRemove}
                 className="text-gray-500 hover:text-gray-800"
-                aria-label={t('common.clear')}
+                aria-label={`${t('common.clear')}: ${chip.label}`}
               >
                 ✕
               </button>

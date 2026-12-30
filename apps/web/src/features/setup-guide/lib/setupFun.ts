@@ -7,24 +7,7 @@
  * - Each step has a rough time estimate for the next-step button.
  * - Three moments are celebrated once per studio (stored on tenants.celebrations).
  */
-import type { SetupProgress, SetupRowId } from './setupChecklist';
-
-/** Rough minutes per step: shown on the next-step button. */
-export const ROW_MINUTES: Record<SetupRowId, number> = {
-  branding: 2,
-  import: 5,
-  levels: 3,
-  season: 3,
-  classes: 5,
-  packages: 5,
-  offerings: 5,
-  payments: 3,
-  connect_payments: 5,
-  legal: 10,
-  leads: 2,
-  test_enrolment: 3,
-  first_quote: 5,
-};
+import type { SetupProgress } from '@shared/setupChecklist';
 
 export type SetupLevel = 'getting_started' | 'open_for_enquiries' | 'ready_for_clients' | 'fully_set_up';
 export const SETUP_LEVELS: readonly SetupLevel[] = ['getting_started', 'open_for_enquiries', 'ready_for_clients', 'fully_set_up'];

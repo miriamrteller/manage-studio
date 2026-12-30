@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { DialogBox } from '@/components/ui/dialog-box';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/shared';
 import { PhoneList, FilterMultiSelect, ListSearchInput, SortableHeader, type FilterOption } from '@/components/shared/table';
@@ -166,12 +167,16 @@ export function BillingAccountsList(): React.ReactNode {
 
       {selectedAccountId && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <DialogBox
+            label={t('pages.billing.title')}
+            onClose={() => setSelectedAccountId(null)}
+            className="bg-white rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+          >
             <BillingAccountDetail
               id={selectedAccountId}
               onClose={() => setSelectedAccountId(null)}
             />
-          </div>
+          </DialogBox>
         </div>
       )}
 

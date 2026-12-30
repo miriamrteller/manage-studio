@@ -107,3 +107,49 @@ BEGIN
   RAISE NOTICE 'receipt-comment: OK';
 END;
 $$;
+
+-- The language of receipts (29 Dec 2026): not chosen for anyone, a language of ours or nothing, and a
+-- client's own is the studio's to choose. "Don't send to the client" on old payments: nobody chose yet,
+-- the studio changes one or many of its own, and nobody else can.
+SELECT set_config('request.jwt.claims', '', false), set_config('request.jwt.claim.sub', '', false);
+DO $$
+DECLARE
+  v rc%ROWTYPE;
+  v_ids uuid[];
+  v_send text;
+BEGIN
+  SELECT * INTO v FROM rc;
+  IF EXISTS (SELECT 1 FROM tenants WHERE receipt_language IS NOT NULL) OR EXISTS (SELECT 1 FROM people WHERE receipt_language IS NOT NULL) THEN RAISE EXCEPTION 'FAIL: a language was chosen for someone'; END IF;
+  UPDATE tenants SET receipt_language = 'en' WHERE id = v.studio;
+  IF pg_temp.error_of(format('UPDATE tenants SET receipt_language = ''xx'' WHERE id = %L', v.studio)) IS NULL THEN RAISE EXCEPTION 'FAIL: a language we don''t have (studio)'; END IF;
+  IF pg_temp.error_of(format('UPDATE people SET receipt_language = ''xx'' WHERE id = %L', v.person)) IS NULL THEN RAISE EXCEPTION 'FAIL: a language we don''t have (client)'; END IF;
+  IF NOT has_column_privilege('authenticated', 'public.tenants', 'receipt_language', 'SELECT') THEN RAISE EXCEPTION 'FAIL: the setting can''t be read'; END IF;
+  IF has_column_privilege('anon', 'public.tenants', 'receipt_language', 'SELECT') THEN RAISE EXCEPTION 'FAIL: the public can read the setting'; END IF;
+
+  PERFORM pg_temp.act_as(v.admin);
+  UPDATE people SET receipt_language = 'en' WHERE id = v.person;
+  IF (SELECT receipt_language FROM people WHERE id = v.person) IS DISTINCT FROM 'en' THEN RAISE EXCEPTION 'FAIL: the studio can''t choose for a client'; END IF;
+  PERFORM pg_temp.act_as(v.client_login);
+  UPDATE people SET receipt_language = 'he' WHERE id = v.person;
+  IF (SELECT receipt_language FROM people WHERE id = v.person) IS DISTINCT FROM 'en' THEN RAISE EXCEPTION 'FAIL: a client changed the studio''s choice'; END IF;
+
+  PERFORM pg_temp.act_as(v.admin);
+  PERFORM import_finance_rows('rc2.xlsx', 'Entries', 'rc2', '{}', jsonb_build_array(
+    jsonb_build_object('kind', 'income', 'date', '2026-03-02', 'amount_minor', 1000, 'name', 'Rena Pemberly', 'fingerprint', 'rc_two')));
+  SELECT array_agg(id) INTO v_ids FROM imported_income WHERE tenant_id = v.studio;
+  IF EXISTS (SELECT 1 FROM imported_income WHERE send_to_client IS NOT NULL) THEN RAISE EXCEPTION 'FAIL: an old payment starts with a choice'; END IF;
+  IF save_imported_income_send(v_ids, true) <> 2 THEN RAISE EXCEPTION 'FAIL: not all counted'; END IF;
+  IF EXISTS (SELECT 1 FROM imported_income WHERE id = ANY(v_ids) AND send_to_client IS NOT TRUE) THEN RAISE EXCEPTION 'FAIL: not saved on all'; END IF;
+  IF save_imported_income_send(v_ids[1:1], false) <> 1 THEN RAISE EXCEPTION 'FAIL: more than one changed'; END IF;
+  IF (SELECT count(*) FROM imported_income WHERE id = ANY(v_ids) AND send_to_client) <> 1 THEN RAISE EXCEPTION 'FAIL: not saved on one'; END IF;
+  v_send := format('SELECT save_imported_income_send(%L::uuid[], true)', v_ids);
+  PERFORM pg_temp.act_as(v.other_admin);
+  IF save_imported_income_send(v_ids, true) <> 0 THEN RAISE EXCEPTION 'FAIL: another studio changed it'; END IF;
+  PERFORM pg_temp.act_as(v.client_login);
+  IF pg_temp.error_of(v_send) IS NULL THEN RAISE EXCEPTION 'FAIL: a client changed it'; END IF;
+  PERFORM pg_temp.act_as(NULL);
+  IF pg_temp.error_of(v_send) IS NULL THEN RAISE EXCEPTION 'FAIL: nobody signed in'; END IF;
+  IF has_function_privilege('anon', 'public.save_imported_income_send(uuid[], boolean)', 'EXECUTE') THEN RAISE EXCEPTION 'FAIL: anon can call it'; END IF;
+  RAISE NOTICE 'receipt language and sending: OK';
+END;
+$$;
