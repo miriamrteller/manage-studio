@@ -9,10 +9,8 @@ import {
   STUDIO_LINK_PATHS,
   studioLinkEmail,
   studioWordsOf,
-  asksForTrial,
-  builtinSetting,
   formQuestions,
-  leadContactProblem,
+  leadEmailProblem,
   leadFormKindFor,
   parseLeadFormConfig,
   validateLeadAnswers,
@@ -80,11 +78,8 @@ export const leadFunctions: Record<string, FunctionHandler> = {
     const questions = formQuestions(config, kind, needsClasses ? publicClasses(ctx, String(tenant.id)) : []);
     const checked = validateLeadAnswers(questions, body.answers ?? {});
     if (!checked.ok) return { error: 'invalid_answers', fields: checked.invalid };
-    const contactProblem = leadContactProblem(
-      { email: nonEmpty(body.email), phone: nonEmpty(body.phone) },
-      !!body.shootRequest || builtinSetting(config, 'email').required || asksForTrial(questions, body.answers),
-    );
-    if (contactProblem) return { error: contactProblem };
+    const emailProblem = leadEmailProblem(nonEmpty(body.email));
+    if (emailProblem) return { error: emailProblem };
     const form = questions.length > 0 ? { columns: checked.columns, answers: checked.answers } : null;
 
     const now = new Date().toISOString();

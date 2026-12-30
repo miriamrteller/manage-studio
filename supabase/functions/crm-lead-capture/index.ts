@@ -26,9 +26,8 @@ import { startLeadTrial, type LeadTrialResult } from "../_shared/lead-trial.ts";
 import { parseTrialConfig, trialOfferingId } from "../_shared/trial-reminders.ts";
 import {
   asksForTrial,
-  builtinSetting,
   formQuestions,
-  leadContactProblem,
+  leadEmailProblem,
   leadFormIsOpen,
   leadFormKindFor,
   missingBuiltins,
@@ -67,14 +66,14 @@ import { languageOf, type Language } from "../_shared/email-dist/i18n/languages.
  *   - Turnstile: when TURNSTILE_SECRET_KEY is set, a valid captchaToken is
  *     required (403 captcha_failed otherwise). Same widget as the login forms.
  *   - Rate limit: the shared fail-closed limiter (5/hour) keyed on the
- *     submitter's email, else their phone, else the caller IP.
+ *     submitter's email, else the caller IP.
  *   - Writes go only to `leads`, via the shared lead-ingest-core.
  */
 
 const payloadSchema = z.object({
   tenantSubdomain: z.string().min(1).max(63),
   name: z.string().min(1).max(200),
-  /** A phone number or an email is required (leadContactProblem, with a clear refusal code). */
+  /** Required (leadEmailProblem, with a clear refusal code). */
   email: z.string().max(320).nullable().optional(),
   phone: z.string().max(30).nullable().optional(),
   message: z.string().max(5000).nullable().optional(),
@@ -209,11 +208,10 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
     return json({ outcome: "created" });
   }
 
-  // A phone number or an email, so the studio can always reply. A booking request is confirmed
-  // by email. (An email needed for another reason is checked once the studio's form is known.)
-  const contactProblem = leadContactProblem(payload, !!payload.shootRequest);
-  if (contactProblem) {
-    return json({ error: contactProblem }, 400);
+  // An email, so the studio can always reply (the form checks the same way).
+  const emailProblem = leadEmailProblem(payload.email);
+  if (emailProblem) {
+    return json({ error: emailProblem }, 400);
   }
 
   const spamCheck = assessLeadSpam({ name: payload.name, email: payload.email, message: payload.message });
@@ -318,18 +316,8 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
       return json({ error: "invalid_answers", fields: [...missing, ...checked.invalid] }, 400);
     }
 
-    // A free trial is booked and confirmed by email, and a form with no phone box asks only for one.
-    const emailNeeded = asksForTrial(questions, payload.answers) ||
-      (!unknownForm && builtinSetting(formConfig, "email").required);
-    const emailProblem = leadContactProblem(payload, emailNeeded);
-    if (emailProblem) {
-      return json({ error: emailProblem }, 400);
-    }
-
     const email = nonEmpty(payload.email)?.toLowerCase() ?? null;
-    // The last 9 digits, as leads are matched (lead_phone_key): 050…, 972… and +972… count together.
-    const phoneDigits = (payload.phone ?? "").replace(/\D/g, "");
-    const contactPoint = normaliseContactPoint(email ?? (phoneDigits ? `tel:${phoneDigits.slice(-9)}` : `ip:${ip}`));
+    const contactPoint = normaliseContactPoint(email ?? `ip:${ip}`);
     const limit = await checkAndIncrementAttempt(service, leadTenant.id, contactPoint, "email");
     if (!limit.allowed) {
       return json({ error: "Too many requests. Please try again later." }, 429);

@@ -8,7 +8,12 @@
  * yearly shows founding annual (₪1,788 for year 1, then ₪2,388); monthly shows ₪149 for the first
  * 3 months, then ₪229. Lines marked data-joining-line="hero" or "final", and the FAQ item marked
  * data-joining-faq, show the offer too. No timers and no customer counts (owner).
- * Without this script the normal prices show.
+ *
+ * Search engines, link previews and browsers that block scripts read the page without running this
+ * file, so each deploy writes the running offer into the pages themselves
+ * (apps/marketing/scripts/joining-price-pages.mjs, which takes every word from here). What the page
+ * says without an offer is kept beside it in data-normal-*. In a browser this script first puts that
+ * back, then shows the offer of today's date, so a page deployed in January is right in February too.
  */
 (function () {
   var JOINING_PRICES = [
@@ -56,8 +61,7 @@
       tagYear: { en: 'Founding annual', he: 'שנתי מייסדים' },
       normalMonth: { en: 'Normal price: ₪' + NORMAL_MONTHLY + ' a month', he: 'המחיר הרגיל: ₪' + NORMAL_MONTHLY + ' לחודש' },
       normalYear: { en: 'Normal price: ' + yearEn + ' a year', he: 'המחיר הרגיל: ' + yearHe + ' לשנה' },
-      monthPrice: { en: p, he: p },
-      yearPrice: { en: p, he: p },
+      price: { en: p, he: step.monthly + ' ₪' },
       perMonth: { en: 'a month', he: 'לחודש' },
       months: { en: 'for your first 3 months', he: 'ב־3 החודשים הראשונים' },
       yearNote: { en: foundingEn + ' for the first year, then ' + yearEn + ' a year.', he: foundingHe + ' לשנה הראשונה, ואחר כך ' + yearHe + ' לשנה.' },
@@ -70,6 +74,22 @@
       finalBox: { en: '14 days free. Join by ' + by.en + ' for ' + p + ' a month, or founding annual.', he: '14 ימים בחינם. מצטרפים עד ' + by.he + ' ב־' + p + ' לחודש, או בשנתי מייסדים.' }
     };
   }
+  /* The offer's box above the price: one line each, [tag, class, words]. */
+  function boxLines(w, yearly) {
+    return [
+      ['div', 'joining-tag', yearly ? w.tagYear : w.tagMonth],
+      ['p', 'joining-normal', yearly ? w.normalYear : w.normalMonth],
+      ['p', 'joining-deadline', w.deadline],
+      ['p', 'joining-small', yearly ? w.afterYear : w.afterMonth]
+    ];
+  }
+
+  /* The deploy runs this file with no page, to write the same words into the pages. */
+  if (typeof document === 'undefined') {
+    globalThis.joiningOffer = { today: function (now) { return current(israelDay(now)); }, words: words, boxLines: boxLines };
+    return;
+  }
+
   function isHe() { return (document.documentElement.lang || '').indexOf('he') === 0; }
   /* The words only: whether the line shows stays as it is (the Yearly / Monthly switch owns that). */
   function write(e, text) {
@@ -81,13 +101,22 @@
     write(e, text);
     e.hidden = false;
   }
-  function setPriceAmt(el, amount) {
+  function setPriceAmt(el, price) {
     var span = el.querySelector('span');
-    if (!span) return;
-    var he = isHe();
-    span.setAttribute('data-en', '₪' + amount);
-    span.setAttribute('data-he', amount + ' ₪');
-    span.textContent = he ? amount + ' ₪' : '₪' + amount;
+    if (span) write(span, price);
+  }
+  /* Takes out the offer that the deploy wrote into the page, back to the page's normal words. */
+  function backToNormal() {
+    document.querySelectorAll('.joining[data-offer-until]').forEach(function (e) { e.remove(); });
+    document.querySelectorAll('[data-normal-he]').forEach(function (e) {
+      write(e, { he: e.getAttribute('data-normal-he'), en: e.getAttribute('data-normal-en') });
+      e.removeAttribute('data-normal-he');
+      e.removeAttribute('data-normal-en');
+    });
+    document.querySelectorAll('[data-normal-hidden]').forEach(function (e) {
+      e.hidden = true;
+      e.removeAttribute('data-normal-hidden');
+    });
   }
 
   var style = document.createElement('style');
@@ -101,6 +130,7 @@
   document.head.appendChild(style);
 
   function show() {
+    backToNormal();
     var step = current(israelDay(new Date()));
     if (!step) return;
     var w = words(step);
@@ -110,32 +140,23 @@
       var monthAmt = scope.querySelector('[data-bill-show="month"].price-amt, [data-bill-show="month"][style*="font-size:46px"]');
       if (!yearAmt) yearAmt = scope.querySelector('[data-bill-show="year"]');
       if (!monthAmt) monthAmt = scope.querySelector('[data-bill-show="month"]');
-      if (yearAmt) setPriceAmt(yearAmt, step.monthly);
-      if (monthAmt) setPriceAmt(monthAmt, step.monthly);
+      if (yearAmt) setPriceAmt(yearAmt, w.price);
+      if (monthAmt) setPriceAmt(monthAmt, w.price);
       scope.querySelectorAll('p.bill-note[data-bill-show="year"]').forEach(function (n) { write(n, w.yearNote); });
       scope.querySelectorAll('p.bill-note[data-bill-show="month"]').forEach(function (n) { write(n, w.monthNote); });
       var box = document.createElement('div');
       box.className = 'joining';
-      var tag = document.createElement('div');
-      tag.className = 'joining-tag';
-      box.appendChild(tag);
-      var normal = document.createElement('p');
-      normal.className = 'joining-normal';
-      box.appendChild(normal);
-      var deadline = document.createElement('p');
-      deadline.className = 'joining-deadline';
-      say(deadline, w.deadline);
-      box.appendChild(deadline);
-      var after = document.createElement('p');
-      after.className = 'joining-small';
-      box.appendChild(after);
+      var lines = boxLines(w, true).map(function (line) {
+        var e = document.createElement(line[0]);
+        e.className = line[1];
+        box.appendChild(e);
+        return e;
+      });
       function paint() {
         var yearly = (scope.querySelector('.bill-switch button[aria-pressed="true"]') || {}).getAttribute
           ? scope.querySelector('.bill-switch button[aria-pressed="true"]').getAttribute('data-bill') !== 'month'
           : true;
-        say(tag, yearly ? w.tagYear : w.tagMonth);
-        say(normal, yearly ? w.normalYear : w.normalMonth);
-        say(after, yearly ? w.afterYear : w.afterMonth);
+        boxLines(w, yearly).forEach(function (line, i) { say(lines[i], line[2]); });
       }
       paint();
       scope.addEventListener('click', function (e) {
