@@ -74,7 +74,8 @@ export interface YpayDocumentPayloadInput {
   language: Language;
   /** ISO timestamp the money was received; defaults to now. */
   paidAt?: string | null;
-  contact: { name: string; email: string; mobile?: string | null; businessId?: string | null };
+  /** `address` is the line under the name, the phone on it (receiptAddressLine): YPay's docs don't say a phone sent on its own is printed. */
+  contact: { name: string; email: string; businessId?: string | null; address?: string | null };
   lineName: string;
   lineDescription?: string | null;
   /** When true YPay emails the document itself; we send our own branded email instead. */
@@ -114,8 +115,8 @@ export function buildYpayDocumentPayload(input: YpayDocumentPayloadInput): Recor
     contact: {
       email: input.contact.email,
       name: input.contact.name,
-      ...(input.contact.mobile ? { mobile: input.contact.mobile } : {}),
       ...(input.contact.businessId ? { businessID: input.contact.businessId } : {}),
+      ...(input.contact.address ? { address: input.contact.address } : {}),
     },
     // Same gross amount as the method, or YPay answers 3022.
     items: [

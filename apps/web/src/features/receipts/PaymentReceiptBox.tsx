@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { receiptBox, receiptNotSentIsKnown, receiptWord, type ReceiptBox } from '@shared/paymentReceipt';
@@ -23,6 +23,7 @@ import {
 } from './paymentReceiptService';
 import { ClientReceiptSettings, emailSaveAnswer } from './clientReceiptSettings';
 import { NoReceiptsTick } from './NoReceiptsTick';
+import { ClientReceiptDetailsBox } from './ClientReceiptDetailsBox';
 import { ReceiptRefused, WhyNoReceipt } from './WhyNoReceipt';
 import { StudioCopyLine } from './EmailMeEveryReceipt';
 import { shootForComment } from './shootForComment';
@@ -62,6 +63,7 @@ export function PaymentReceiptBox({
   const [askEmail, setAskEmail] = useState(false);
   const [emailTyped, setEmailTyped] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
+  const saveDetails = useRef<(() => Promise<boolean>) | null>(null);
   const { startWith } = useReceiptCommentStart();
   const [changeOpen, setChangeOpen] = useState(false);
   const mine = useStudioAddresses();
@@ -132,6 +134,8 @@ export function PaymentReceiptBox({
       const usesEmail = a.kind === 'make' || (a.kind === 'email' && SEND_TO[a.to].client);
       if (usesEmail && emailTyped && !(await emailTyped.save())) return null;
       if (a.kind === 'make') {
+        // The same for a detail still being typed: a receipt can't be changed once it is made.
+        if (saveDetails.current && !(await saveDetails.current())) return null;
         await comment?.save();
         return { a, r: await PaymentReceiptService.create(paymentId, 'later', comment?.own) };
       }
@@ -272,6 +276,16 @@ export function PaymentReceiptBox({
             onState={setComment}
           />
           {(box.needsEmail || askEmail) && emailField}
+          {person && (
+            <ClientReceiptDetailsBox
+              personId={person.id}
+              folds
+              disabled={busy}
+              onSaveNow={(save) => {
+                saveDetails.current = save;
+              }}
+            />
+          )}
           <Button
             type="button"
             variant="primary"

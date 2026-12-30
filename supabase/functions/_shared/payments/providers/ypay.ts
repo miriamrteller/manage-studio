@@ -1,4 +1,5 @@
 import type { Language } from "../../email-dist/i18n/languages.js";
+import { receiptAddressLine } from "../../email-dist/clientReceiptDetails.js";
 import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../../email-dist/receiptLanguage.js";
 import { ManualRefundRequiredError } from "../refund-errors.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
@@ -74,6 +75,7 @@ export class YpayPaymentProvider implements PaymentProvider {
     const customer = await resolveYpayCustomer(this.service, metadata.billing_account_id);
     const tenant = await loadTenantReceipt(this.service, metadata.tenant_id, customer.receiptLanguage);
     const docType = ypayDocTypeFor(tenant.documentType);
+    const address = receiptAddressLine(customer, tenant.language);
 
     // chargeIdentifier must be unique per charge (YPay error 4001 otherwise).
     const chargeIdentifier = crypto.randomUUID();
@@ -101,6 +103,7 @@ export class YpayPaymentProvider implements PaymentProvider {
         name: customer.name,
         ...(customer.phone ? { mobile: customer.phone } : {}),
         ...(customer.businessId ? { businessID: customer.businessId } : {}),
+        ...(address ? { address } : {}),
       },
       items: [
         {

@@ -296,6 +296,7 @@ export function RecordAnyPaymentForm({
   const mutation = useMutation({
     mutationFn: async () => {
       if (!payer || amountMinor === null) throw new Error(t('common.error'));
+      await emails.saveDetails();
       const { fn, body } = recordPaymentRequest({
         payer,
         item: chosenKey === OTHER ? null : item,

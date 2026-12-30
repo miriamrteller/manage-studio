@@ -4,6 +4,7 @@ import { InvoicingProviderError } from "./types.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
 import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../email-dist/receiptLanguage.js";
 import { getsNoReceipts, receiptLanguageChoiceOf } from "../no-receipts.ts";
+import { receiptDetailsOf } from "../receipt-details.ts";
 import { paymentCommentFacts, type QuoteForComment, receiptComment, typedWhatFor } from "../email-dist/receiptComment.js";
 import { isImportedPayment } from "../email-dist/importedReceipts.js";
 import { isPaymentMethod } from "../email-dist/paymentMethods.js";
@@ -166,6 +167,12 @@ export async function buildCanonicalDocumentInput(
     throw new InvoicingProviderError("Payer person not found", { retryable: false });
   }
 
+  const details = await receiptDetailsOf(service, { tenantId: row.tenant_id, personId: row.person_id }).catch(() => {
+    throw new InvoicingProviderError("The client's details for the receipt could not be read", { retryable: true });
+  });
+  // What the studio filled in for the client, else the number on the account that paid.
+  if (details?.taxNumber) buyer = { ...buyer, businessTaxId: details.taxNumber };
+
   const { data: tenant, error: tenantError } = await service
     .from("tenants")
     .select(`${RECEIPT_LANGUAGE_COLUMNS}, receipt_comment_parts`)
@@ -202,6 +209,8 @@ export async function buildCanonicalDocumentInput(
       name: row.document_name?.trim() || (person.name as string),
       email: (person.email as string | null) ?? undefined,
       noReceipts: row.document_send_after_issue === false || await getsNoReceipts(service, row.person_id),
+      address: details?.address ?? null,
+      phone: details?.phone ?? null,
     },
     buyer,
     originalExternalDocumentId,

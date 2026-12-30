@@ -159,6 +159,7 @@ function ManualPaymentForm({ action, engagementId, language, isSubmitting, onClo
     setSaving(true);
     setError(null);
     try {
+      if (!isRefund) await emails.saveDetails();
       if (action.kind === 'record_new') {
         if (newAmountMinor === null || !onRecordNew) {
           setError(t('pages.jobs.payments.form.amountInvalid'));

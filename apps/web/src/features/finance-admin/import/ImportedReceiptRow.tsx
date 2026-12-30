@@ -14,6 +14,7 @@ import { PersonName } from '@/features/people/components/PersonName';
 import { DontSendTick } from '@/features/receipts/DontSendTick';
 import { SendChoicesWaiting } from '@/features/receipts/SendChoices';
 import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
+import { ClientReceiptDetailsBox } from '@/features/receipts/ClientReceiptDetailsBox';
 import { emailSaveAnswer } from '@/features/receipts/clientReceiptSettings';
 import { WhyNoReceipt } from '@/features/receipts/WhyNoReceipt';
 import { ReceiptMethodOptions } from './ReceiptMethodOptions';
@@ -36,8 +37,8 @@ export interface RowState {
   ready: boolean;
   /** What is still missing on it, as typed so far. */
   needs: RowNeed[];
-  /** Saves an email still being typed. False when it can't be (then no receipt is made). */
-  save: () => Promise<boolean>;
+  /** Saves what is still being typed. When it can't be, no receipt is made: false for the email, 'details' for the client's details. */
+  save: () => Promise<boolean | 'details'>;
   /** The comment typed for its receipt; left out while the wording it starts with is untouched. */
   comment?: string;
 }
@@ -99,6 +100,7 @@ export function ImportedReceiptRow({
   const method = importedRowMethod(row);
   const [email, setEmail] = useState<EmailFieldState | null>(null);
   const [comment, setComment] = useState<CommentFieldState | null>(null);
+  const saveDetails = useRef<(() => Promise<boolean>) | null>(null);
   const { startWith } = useReceiptCommentStart();
   const startComment = startWith({ imported: true, extra: row.extra, paid_at: row.income_date }, row.person);
 
@@ -149,6 +151,8 @@ export function ImportedReceiptRow({
       // The comment goes with the receipt as shown, so one that couldn't be saved stops nothing.
       save: async () => {
         await saveComment?.();
+        // A detail that can't be saved yet stops this receipt: it can't be changed once it is made.
+        if (saveDetails.current && !(await saveDetails.current())) return 'details';
         return saveEmail ? saveEmail() : true;
       },
     });
@@ -268,6 +272,21 @@ export function ImportedReceiptRow({
           onState={setComment}
         />
       )}
+
+      {!receiptsOff &&
+        (row.person_id ? (
+          <ClientReceiptDetailsBox
+            key={row.person_id}
+            personId={row.person_id}
+            folds
+            disabled={busy}
+            onSaveNow={(save) => {
+              saveDetails.current = save;
+            }}
+          />
+        ) : (
+          <p className="text-xs text-gray-600">{t('finance.receipt_details.choose_client')}</p>
+        ))}
 
       {!receiptsOff && !importedRowNoReceipts(row) && <DontSendTick incomeIds={[row.id]} on={importedRowNotSent(row)} disabled={busy} />}
       {!receiptsOff && <SendChoicesWaiting notToClient={importedRowNoReceipts(row)} />}

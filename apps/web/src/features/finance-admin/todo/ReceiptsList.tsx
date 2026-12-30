@@ -203,7 +203,9 @@ export function ReceiptsList({
       for (const line of list) {
         if (line.kind !== 'imported') continue;
         // An email still being typed is saved first; the receipt is made with what is saved.
-        if ((await states[line.income.id]?.save()) === false) failed[line.key] = t('finance.import.receipts.refusal.no_email', { provider });
+        const saved = await states[line.income.id]?.save();
+        if (saved === false) failed[line.key] = t('finance.import.receipts.refusal.no_email', { provider });
+        else if (saved === 'details') failed[line.key] = t('finance.receipt_details.check_first');
         else sheet.push(line);
       }
       if (sheet.length > 0) {

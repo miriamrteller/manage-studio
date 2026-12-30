@@ -139,6 +139,7 @@ export function RecordPaymentModal({
 
   const mutation = useMutation({
     mutationFn: async () => {
+      await emails.saveDetails();
       const { data, error } = await supabase.functions.invoke('record-payment', {
         body: {
           engagement_id: engagementId,

@@ -20,6 +20,7 @@ import {
   type InvoicingProvider,
 } from "../types.ts";
 import { documentKindFromYpayDocType } from "../../email-dist/documentKind.js";
+import { receiptAddressLine } from "../../email-dist/clientReceiptDetails.js";
 import { invoicingOutcomeUnknown } from "../../email-dist/paymentReceipt.js";
 
 /**
@@ -100,6 +101,7 @@ export class YpayInvoicingProvider implements InvoicingProvider {
         name: input.buyer?.businessName?.trim() || input.payer.name,
         email,
         businessId: input.buyer?.businessTaxId ?? null,
+        address: receiptAddressLine(input.payer, input.language),
       },
       lineName,
       lineDescription: input.description?.trim() || null,
