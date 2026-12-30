@@ -1,7 +1,7 @@
 /**
  * Minimal in-memory stand-in for the supabase-js query builder, for unit tests
  * of edge-function modules. Supports the chain subset those modules use:
- * from().select()/update()/insert() + eq/neq/in/is/not/filter/lt/lte/gt/gte/
+ * from().select()/update()/insert()/delete() + eq/neq/in/is/not/filter/lt/lte/gt/gte/
  * or/order/limit + maybeSingle/single/await.
  */
 type Row = Record<string, unknown>;
@@ -32,7 +32,7 @@ function jsonPath(row: Row, path: string): unknown {
 
 class Query implements PromiseLike<{ data: unknown; error: null }> {
   private filters: Filter[] = [];
-  private op: 'select' | 'update' | 'insert' = 'select';
+  private op: 'select' | 'update' | 'insert' | 'delete' = 'select';
   private payload: Row | Row[] | null = null;
   private limitN: number | null = null;
   private rangeFrom = 0;
@@ -51,6 +51,10 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
   update(payload: Row) {
     this.op = 'update';
     this.payload = payload;
+    return this;
+  }
+  delete() {
+    this.op = 'delete';
     return this;
   }
   insert(payload: Row | Row[]) {
@@ -158,6 +162,11 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
       for (const r of targets) Object.assign(r, this.payload as Row);
       this.db.log.push({ table: this.table, op: 'update', payload: this.payload as Row });
       return targets;
+    }
+    if (this.op === 'delete') {
+      const gone = this.rows();
+      this.db.tables[this.table] = (this.db.tables[this.table] ?? []).filter((r) => !gone.includes(r));
+      return gone;
     }
     const list = Array.isArray(this.payload) ? this.payload : [this.payload as Row];
     const inserted = list.map((p) => {

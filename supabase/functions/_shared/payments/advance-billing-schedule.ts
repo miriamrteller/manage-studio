@@ -1,3 +1,4 @@
+import { DatabaseFailedError } from "../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 
 /**
@@ -17,7 +18,8 @@ export async function advanceBillingSchedule(
     .eq("id", billingScheduleId)
     .single();
 
-  if (error || !schedule) {
+  if (error && error.code !== "PGRST116") throw new DatabaseFailedError("the monthly plan", error.message);
+  if (!schedule) {
     throw new Error(`Billing schedule not found: ${billingScheduleId}`);
   }
 
@@ -39,7 +41,7 @@ export async function advanceBillingSchedule(
   const lastPeriod = (schedule.last_period as string | null) ?? null;
   const completed = lastPeriod !== null && nextDate.slice(0, 7) > lastPeriod;
 
-  await service
+  const { error: saveError } = await service
     .from("billing_schedules")
     .update({
       ...(completed ? { status: "completed" } : {}),
@@ -51,4 +53,5 @@ export async function advanceBillingSchedule(
     })
     .eq("id", billingScheduleId)
     .eq("next_billing_date", nextBillingDate);
+  if (saveError) throw new DatabaseFailedError("the plan's next month", saveError.message, "save");
 }
