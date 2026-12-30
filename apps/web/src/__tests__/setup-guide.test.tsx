@@ -213,6 +213,17 @@ describe('SetupGuideCard', () => {
     expect(link).toHaveAttribute('href', '/admin/settings?tab=payment');
   });
 
+  it.each(['takbull', 'ypay', 'grow'])('on %s, the step is ticked once its keys are saved', async (payment_provider) => {
+    const rowOf = async () => (await screen.findByRole('link', { name: /Connect online payments/ })).textContent;
+    h.tenant = { id: 't1', vertical: 'generic', payment_provider, payment_provider_secret_configured: false };
+    const { unmount } = renderHarness();
+    expect(await rowOf()).toContain('to do');
+    unmount();
+    h.tenant = { ...h.tenant, payment_provider_secret_configured: true };
+    renderHarness();
+    expect(await rowOf()).toContain('done');
+  });
+
   it('skip and undo update the count; the choice is kept on the studio, not only in this browser', async () => {
     renderHarness();
     await screen.findByText("You're 11% there");

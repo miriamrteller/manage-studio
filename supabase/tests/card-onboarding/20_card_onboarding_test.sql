@@ -152,3 +152,33 @@ SELECT pg_temp.expect((SELECT payment_provider = 'offline' AND invoicing_provide
 UPDATE tenants SET invoicing_provider = 'none' WHERE id = 'a0000000-0000-4000-8000-000000000001';
 SELECT save_tenant_ypay_credentials('client-1', 'secret-1');
 SELECT pg_temp.expect((SELECT payment_provider = 'ypay' AND invoicing_provider = 'ypay' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'YPay for card payments: as before');
+
+-- "Connect payments" (setup guide) and the "What's left" email: ticked once the keys of the studio's
+-- own provider are saved, for every provider, and both always say the same.
+DO $$
+DECLARE
+  v_id UUID := 'a0000000-0000-4000-8000-000000000001';
+  v_sub TEXT := (SELECT subdomain FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001');
+  v_provider TEXT;
+  v_keys TEXT;
+  v_want BOOLEAN;
+BEGIN
+  PERFORM set_config('request.jwt.claims', '', false);
+  FOREACH v_provider IN ARRAY ARRAY['takbull', 'ypay', 'grow', 'invoice4u', 'icount', 'tranzila'] LOOP
+    FOREACH v_keys IN ARRAY ARRAY['none', 'own', 'left from another provider'] LOOP
+      UPDATE tenants SET
+        payment_provider = v_provider,
+        takbull_api_key_enc         = CASE WHEN (v_provider = 'takbull') = (v_keys = 'own') AND v_keys <> 'none' THEN 'x'::bytea END,
+        takbull_api_secret_enc      = CASE WHEN (v_provider = 'takbull') = (v_keys = 'own') AND v_keys <> 'none' THEN 'x'::bytea END,
+        payment_provider_secret_enc = CASE WHEN (v_provider = 'takbull') <> (v_keys = 'own') AND v_keys <> 'none' THEN 'x'::bytea END
+       WHERE id = v_id;
+      v_want := v_keys = 'own';
+      PERFORM pg_temp.expect((SELECT payment_provider_secret_configured = v_want FROM get_tenant_config_by_subdomain(v_sub)),
+        format('setup guide, %s, keys: %s', v_provider, v_keys));
+      PERFORM pg_temp.expect((SELECT (private.studio_setup_facts(v_id)->>'payments_connected')::boolean = v_want),
+        format('What''s left email, %s, keys: %s', v_provider, v_keys));
+    END LOOP;
+  END LOOP;
+  UPDATE tenants SET payment_provider = 'takbull', takbull_api_key_enc = 'x'::bytea, takbull_api_secret_enc = NULL WHERE id = v_id;
+  PERFORM pg_temp.expect((SELECT NOT payment_provider_secret_configured FROM get_tenant_config_by_subdomain(v_sub)), 'Takbull with half its keys: not connected');
+END $$;

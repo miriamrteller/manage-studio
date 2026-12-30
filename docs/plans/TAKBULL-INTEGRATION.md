@@ -143,6 +143,7 @@ What already exists and Takbull plugs into:
    - **Never paid for twice:** Takbull charges OpalSwift's card when it opens an account, so `begin_takbull_account(studio)` lets one request through at a time. Only the codes Takbull's docs give for "no" let the studio correct its details and try again. After anything else (no answer in time, HTTP 5xx, 600125, 600126, an unexplained code, no keys, keys not saved) nothing more is sent for 3 days: the studio is asked to wait, and OpalSwift is emailed at once and daily. A database read that fails opens nothing.
    - **A studio that saved its own Takbull keys** is never opened a second account, and neither is one whose plan payment was declined at every try.
    - **When a plan ends:** the daily run (`settle_card_accounts`) switches card payments through that account off and emails OpalSwift to stop paying for it, again each day until the email went. The account stays the studio's, and payments through another provider aren't touched. A new plan emails OpalSwift to start again.
+   - **"Connect payments"** in the setup guide, and the "What's left" email, tick from one rule, `private.card_provider_connected(studio)`: the keys of the studio's own provider are saved, wherever that provider keeps them.
    - **Sign-up** asks "Already using invoicing software?" (No, YPay, Takbull, something else). Every new studio starts with cash, cheque, Bit and bank transfer; a studio with its own Takbull connects it in Settings and turns cards on itself.
 
 ## What changes elsewhere

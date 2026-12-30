@@ -12,6 +12,9 @@
 -- * A studio that already has its own Takbull account connects it and turns cards on itself.
 -- * settle_card_accounts(): the daily billing run asks which accounts OpalSwift should stop (or
 --   start again) paying for. When a studio's plan is over, its card payments switch off.
+-- * card_provider_connected(studio): whether its card provider's keys are saved, wherever that
+--   provider keeps them. The setup guide's "Connect payments" step and OpalSwift's "What's left"
+--   email ask it; they looked in one place only, so the step never ticked on Takbull.
 -- * "Already using invoicing software?" (sign-up): tenants.invoicing_elsewhere remembers "Yes,
 --   something else", and YPay can be connected for receipts only.
 -- No data is changed. To undo: card_onboarding_live() answering false closes it for every studio.
@@ -457,3 +460,146 @@ CREATE TRIGGER tenants_guard_opalswift_columns
     card_payments_state, takbull_account_opened_at, takbull_account_opening_at, card_account_unpaid_since,
     card_account_notice, takbull_merchant_id, takes_cards, payment_provider ON tenants
   FOR EACH ROW EXECUTE FUNCTION guard_tenant_opalswift_columns();
+
+-- Whether the keys of the studio's own payment provider are saved. Takbull's have their own columns;
+-- every other provider's are in payment_provider_secret_enc. Keys left from a provider the studio
+-- has moved away from don't count.
+CREATE OR REPLACE FUNCTION private.card_provider_connected(p_tenant_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT CASE WHEN t.payment_provider = 'takbull'
+              THEN t.takbull_api_key_enc IS NOT NULL AND t.takbull_api_secret_enc IS NOT NULL
+              ELSE t.payment_provider_secret_enc IS NOT NULL END
+    FROM tenants t WHERE t.id = p_tenant_id;
+$$;
+REVOKE ALL ON FUNCTION private.card_provider_connected(UUID) FROM PUBLIC, anon, authenticated;
+
+-- As in 20261224124136_studio_takes_cards; payment_provider_secret_configured is the rule above.
+CREATE OR REPLACE FUNCTION get_tenant_config_by_subdomain(p_subdomain TEXT)
+RETURNS TABLE (
+  id                                UUID,
+  name                              TEXT,
+  tenant_subdomain                  TEXT,
+  language_default                  TEXT,
+  country                           TEXT,
+  currency                          TEXT,
+  primary_color                     TEXT,
+  accent_color                      TEXT,
+  plan                              tenant_plan,
+  skin                              TEXT,
+  labels                            JSONB,
+  payment_provider                  TEXT,
+  invoicing_provider                TEXT,
+  payment_provider_public_key            TEXT,
+  payment_provider_secret_configured     BOOLEAN,
+  payment_provider_webhook_configured    BOOLEAN,
+  payment_provider_updated_at            TIMESTAMPTZ,
+  enabled_features                  TEXT[],
+  font_pair                         TEXT,
+  logo_url                          TEXT,
+  logo_dark_url                     TEXT,
+  chrome_style                      TEXT,
+  logo_tone                         JSONB,
+  logo_dark_tone                    JSONB,
+  logo_autofix                      BOOLEAN,
+  privacy_policy_url                TEXT,
+  terms_url                         TEXT,
+  accessibility_statement_url       TEXT,
+  offline_payment_instructions      TEXT,
+  payment_flow                      TEXT,
+  teaches_classes                   BOOLEAN,
+  family_accounts                   BOOLEAN,
+  client_booking                    BOOLEAN,
+  takes_cards                       BOOLEAN
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF p_subdomain IS NULL OR trim(p_subdomain) = '' THEN
+    RAISE EXCEPTION 'p_subdomain is required';
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    t.id,
+    t.name,
+    t.subdomain,
+    t.language_default,
+    t.country,
+    t.currency,
+    t.primary_color,
+    t.accent_color,
+    t.plan,
+    t.skin,
+    t.labels,
+    t.payment_provider,
+    t.invoicing_provider,
+    t.payment_provider_public_key,
+    private.card_provider_connected(t.id),
+    (t.payment_provider_webhook_enc IS NOT NULL),
+    t.payment_provider_updated_at,
+    get_tenant_features(t.id),
+    t.font_pair,
+    t.logo_url,
+    t.logo_dark_url,
+    t.chrome_style,
+    t.logo_tone,
+    t.logo_dark_tone,
+    t.logo_autofix,
+    t.privacy_policy_url,
+    t.terms_url,
+    t.accessibility_statement_url,
+    t.offline_payment_instructions,
+    t.payment_flow,
+    t.teaches_classes,
+    t.family_accounts,
+    t.client_booking,
+    t.takes_cards
+  FROM tenants t
+  WHERE t.subdomain = trim(p_subdomain)
+  LIMIT 1;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION get_tenant_config_by_subdomain(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION get_tenant_config_by_subdomain(TEXT) TO anon, authenticated, service_role;
+
+-- As in 20261230010000_setup_first_and_studio_email_facts; payments_connected is the rule above.
+CREATE OR REPLACE FUNCTION private.studio_setup_facts(p_tenant_id UUID)
+RETURNS JSONB
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT jsonb_build_object(
+    'skin', t.skin,
+    'payment_flow', t.payment_flow,
+    'teaches_classes', t.teaches_classes,
+    'client_booking', t.client_booking,
+    'first', t.setup_first,
+    'skipped', to_jsonb(coalesce(t.setup_skipped, '{}')),
+    'has_logo', coalesce(nullif(t.logo_url, ''), nullif(t.logo_dark_url, '')) IS NOT NULL,
+    'clients', (SELECT count(*) FROM people x WHERE x.tenant_id = t.id),
+    'money_imports', (SELECT count(*) FROM finance_import_batches x WHERE x.tenant_id = t.id AND x.undone_at IS NULL),
+    'levels', (SELECT count(*) FROM categories x WHERE x.tenant_id = t.id),
+    'seasons', (SELECT count(*) FROM seasons x WHERE x.tenant_id = t.id),
+    'offerings', (SELECT count(*) FROM offerings x WHERE x.tenant_id = t.id AND x.status = 'active' AND x.offering_type <> 'shop'),
+    'enrolments', (SELECT count(*) FROM engagements x WHERE x.tenant_id = t.id AND x.status <> 'shop'),
+    'leads', (SELECT count(*) FROM leads x WHERE x.tenant_id = t.id),
+    'quotes', (SELECT count(*) FROM quotes x WHERE x.tenant_id = t.id),
+    'legal_published', t.legal_pages_published,
+    'online_payments', t.payment_provider NOT IN ('offline', 'mock'),
+    'pay_words', nullif(btrim(t.offline_payment_instructions), '') IS NOT NULL,
+    'payments_connected', private.card_provider_connected(t.id)
+  )
+    FROM tenants t
+   WHERE t.id = p_tenant_id;
+$$;
+REVOKE ALL ON FUNCTION private.studio_setup_facts(UUID) FROM PUBLIC, anon, authenticated;

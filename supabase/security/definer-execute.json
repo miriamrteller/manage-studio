@@ -333,6 +333,7 @@
       "card_onboarding_open_for",
       "studio_plan_running",
       "card_account_paid_for",
+      "card_provider_connected",
       "class_cards_follow_request",
       "client_discount_follows_email",
       "client_import_add_shoots",
