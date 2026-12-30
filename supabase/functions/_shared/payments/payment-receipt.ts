@@ -8,6 +8,7 @@ import {
   type ReceiptRefusal,
 } from "../email-dist/paymentReceipt.js";
 import { getsNoReceipts } from "../no-receipts.ts";
+import { isImportedPayment } from "../email-dist/importedReceipts.js";
 import { RECEIPT_COMMENT } from "./receipt-emails.ts";
 import { sendPaymentDocumentAdminEmail } from "./send-payment-document-admin-email.ts";
 import { sendPaymentDocumentClientEmail } from "./send-payment-document-client-email.ts";
@@ -53,6 +54,8 @@ export const PaymentReceiptRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("files"), payment_ids: z.array(z.string().uuid()).max(2000) }),
   /** The invoicing service didn't answer in time; the studio looked: found or not. */
   z.object({ action: z.literal("resolve_unsure"), payment_id: z.string().uuid(), found: z.boolean() }),
+  /** Receipt settings: "Test email with an old receipt", to the signed-in admin only (receipt-test-email.ts). */
+  z.object({ action: z.literal("test_email") }),
 ]);
 export type PaymentReceiptRequest = z.input<typeof PaymentReceiptRequestSchema>;
 
@@ -72,7 +75,7 @@ export type ReceiptResult =
   | { ok: false; reason: ReceiptRefusal; box?: ReceiptBox };
 
 const PAYMENT_COLUMNS =
-  "id, tenant_id, person_id, status, charge_type, provider, payment_method, external_document_id, " +
+  "id, tenant_id, person_id, status, charge_type, provider, payment_method, external_document_id, provider_payment_ref, " +
   "external_document_number, invoice_url, document_pdf_path, document_sent_at, document_sent_via, receipt_link_token, " +
   "document_queue(status, document_kind, created_at, last_error)";
 
@@ -91,6 +94,7 @@ interface PaymentRow {
   document_sent_at: string | null;
   document_sent_via: string | null;
   receipt_link_token: string | null;
+  provider_payment_ref: string | null;
   document_queue: Array<{ status: string; document_kind: string; created_at: string; last_error: string | null }> | null;
 }
 
@@ -218,11 +222,29 @@ export async function openReceiptLink(
   return url ? { url } : null;
 }
 
+/**
+ * A payment from the studio's old system starts as "Don't send this receipt to the client" (owner, 29
+ * Dec 2026). Read again at the press, so a tick made in another window holds. Throws when it can't be
+ * read: nothing is sent on a guess. No sheet row any more: nothing says not to.
+ */
+async function markedNotToSend(service: SupabaseClient, tenantId: string, payment: PaymentRow): Promise<boolean> {
+  if (!isImportedPayment(payment)) return false;
+  const { data, error } = await service
+    .from("imported_income")
+    .select("send_to_client")
+    .eq("tenant_id", tenantId)
+    .eq("payment_id", payment.id)
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return !!data && data.send_to_client !== true;
+}
+
 /** A studio admin's press on the receipt box. */
 export async function handleStudioReceiptAction(
   service: SupabaseClient,
   ctx: { tenantId: string; actorId: string },
-  request: Exclude<PaymentReceiptRequest, { action: "open" | "file" | "files" }>,
+  request: Exclude<PaymentReceiptRequest, { action: "open" | "file" | "files" | "test_email" }>,
 ): Promise<ReceiptResult> {
   const { tenantId, actorId } = ctx;
   const payment = await loadPayment(service, tenantId, request.payment_id);
@@ -235,6 +257,7 @@ export async function handleStudioReceiptAction(
   const wouldSend = (request.action === "send" && request.to_client !== false) || request.action === "whatsapp" ||
     (request.action === "create" && request.then === "email");
   if (person?.noReceipts && wouldSend) return { ok: false, reason: "no_receipts_for_client", box };
+  if (wouldSend && await markedNotToSend(service, tenantId, payment)) return { ok: false, reason: "marked_not_to_send", box };
 
   if (request.action === "comment") {
     // Once the receipt is made (or being made) it says what it says.
@@ -260,11 +283,13 @@ export async function handleStudioReceiptAction(
       }
     }
     // The client is emailed now only when asked. The studio's own copy goes as soon as it's made, always.
+    // A payment left for later (receipt_later) is now asked for, so the queue takes it.
     await service
       .from("payments")
       .update({
         document_send_after_issue: emailIt,
         document_copy_to_studio: true,
+        receipt_later: false,
         ...(request.comment ? { document_comment: request.comment } : {}),
       })
       .eq("id", payment.id)

@@ -4,8 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
-import { ImportedReceiptsService, rowState } from '@/features/finance-admin/import/importedReceipts';
-import { IMPORTED_RECEIPTS_PATH } from '@/features/finance-admin/todo/paymentsTodo';
+import { ImportedReceiptsService, importedRowMethod, rowState } from '@/features/finance-admin/import/importedReceipts';
+import { OLD_PAYMENTS_RELEASE } from '@/features/finance-admin/todo/paymentsTodo';
+import { useImportedReceiptsPath } from '@/features/finance-admin/todo/useOldPayments';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 /**
  * Top of the Import page (owner, 27 Dec 2026: "where is the import page?? ... why isn't this
@@ -22,6 +24,12 @@ export function ImportStartHere() {
     enabled: !!tenant?.id,
   });
   const waiting = (rowsQuery.data ?? []).filter((r) => rowState(r) === 'needs_receipt').length;
+  // Said where the sheet came in: without it no receipt can be made (owner, 29 Dec 2026).
+  const noMethod = (rowsQuery.data ?? []).filter((r) => rowState(r) === 'needs_receipt' && !importedRowMethod(r)).length;
+  const receiptsPath = useImportedReceiptsPath();
+  // Its own tab shows the list to every studio, with where to switch receipts on when they are off.
+  const ownTab = useIsReleased()(OLD_PAYMENTS_RELEASE);
+  const hasRows = (rowsQuery.data ?? []).length > 0;
 
   return (
     <section className="space-y-3" aria-labelledby="import-start-title">
@@ -33,12 +41,22 @@ export function ImportStartHere() {
         <li>{t('import_page.start_here.step_link')}</li>
         <li>{t('import_page.start_here.step_receipts')}</li>
       </ol>
-      {waiting > 0 && receiptForManualPaymentPossible(tenant?.invoicing_provider) && (
+      {waiting > 0 && (ownTab || receiptForManualPaymentPossible(tenant?.invoicing_provider)) && (
         <Link
-          to={IMPORTED_RECEIPTS_PATH}
+          to={receiptsPath}
           className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-2 outline-offset-2"
         >
           {t('import_page.start_here.go_receipts', { count: waiting })}
+        </Link>
+      )}
+      {noMethod > 0 && receiptForManualPaymentPossible(tenant?.invoicing_provider) && (
+        <p className="text-sm text-amber-900" data-testid="import-no-method">
+          {t('import_page.start_here.no_method', { count: noMethod })}
+        </p>
+      )}
+      {waiting === 0 && ownTab && hasRows && (
+        <Link to={receiptsPath} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2">
+          {t('import_page.start_here.see_old_payments')}
         </Link>
       )}
     </section>

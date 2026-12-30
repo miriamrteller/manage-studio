@@ -13,7 +13,8 @@
  *
  * The built-in fields (name, email, phone, message) can be reworded and put in
  * any order with the questions; phone and message can also be hidden or made
- * required, name and email always stay (the studio must be able to reply).
+ * required, name and email always stay. The studio must be able to reply, so a
+ * phone number or an email is required (leadContactProblem).
  * The form's own words (title, line under it, hint in the message box, Send
  * button, thank-you) can be reworded too. Marketing consent wording is legal
  * text and stays fixed; source tags and Turnstile are not configurable.
@@ -23,6 +24,7 @@
  */
 import { SUPPORTED_LANGUAGES, pickText } from './i18n/languages.js';
 import { copy } from './i18n/copy.js';
+import { isPhoneNumber } from './signerDetails.js';
 /** One piece of wording from the copy files, in every language (copy-<lang>.json). */
 function wording(key) {
     return Object.fromEntries(SUPPORTED_LANGUAGES.map((code) => [code, copy(code, key)]));
@@ -151,7 +153,7 @@ export const PLACEHOLDER_TYPES = ['short_text', 'long_text', 'number'];
 export function takesPlaceholder(type) {
     return PLACEHOLDER_TYPES.includes(type);
 }
-export const BUILTIN_FIELDS = ['name', 'email', 'phone', 'message'];
+export const BUILTIN_FIELDS = ['name', 'phone', 'email', 'message'];
 export const OPTIONAL_BUILTINS = ['phone', 'message'];
 /** The form's own words a studio can change. Each falls back to OpalSwift's wording. */
 export const FORM_TEXT_KEYS = [
@@ -295,11 +297,34 @@ export function questionCount(config, kind) {
     const presets = presetKeysFor(config, kind).filter((k) => config.presets[k]?.enabled).length;
     return (builtinSetting(config, 'message').enabled ? 1 : 0) + presets + config.custom.length;
 }
-/** Phone or message as the studio set it: shown and not required unless changed. */
+/**
+ * A built-in field as the studio set it: phone and message are shown and not required unless
+ * changed. Email always shows; it is required on its own only when the form has no phone box
+ * (otherwise a phone number will do: leadContactProblem).
+ */
 export function builtinSetting(config, field) {
-    if (field === 'name' || field === 'email')
+    if (field === 'name')
         return { enabled: true, required: true };
+    if (field === 'email')
+        return { enabled: true, required: !builtinSetting(config, 'phone').enabled };
     return config.builtins?.[field] ?? { enabled: true, required: false };
+}
+/**
+ * How the studio can reach the person (owner, 29 Dec 2026: a phone number or an email, so people
+ * who message on WhatsApp don't have to give an email). `emailNeeded`: this enquiry can only go on
+ * by email (a free trial or a booking request is confirmed by email, or the form has no phone box).
+ * The app and crm-lead-capture both ask this.
+ */
+export function leadContactProblem(values, emailNeeded = false) {
+    const email = (values.email ?? '').trim();
+    const phone = (values.phone ?? '').trim();
+    if (email)
+        return email.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : 'email_invalid';
+    if (emailNeeded)
+        return 'email_required';
+    if (!phone)
+        return 'contact_required';
+    return isPhoneNumber(phone) ? null : 'phone_invalid';
 }
 /** The studio's own words for one part of the form, or null for OpalSwift's wording. */
 export function formText(config, key, lang) {
@@ -312,7 +337,8 @@ export function formText(config, key, lang) {
  * Every field the form shows, in the studio's order: shown built-in fields and the given
  * question keys. Keys in `order` come first in that order; anything not listed (a new
  * question, or a studio that never reordered) keeps its usual place: built-in fields first,
- * then the questions, each after the field it followed before.
+ * then the questions, each after the field it followed before. Phone and email always stand
+ * together, where the first of them comes: one of the two is enough.
  */
 export function orderedFields(config, questionKeys) {
     const shownBuiltins = BUILTIN_FIELDS.filter((f) => builtinSetting(config, f).enabled);
@@ -329,12 +355,49 @@ export function orderedFields(config, questionKeys) {
         const at = before ? out.indexOf(before) + 1 : 0;
         out.splice(at, 0, key);
     });
-    return out;
+    return withReachTogether(out);
+}
+/** The two fields that say how to reach the person. */
+const REACH = ['phone', 'email'];
+function withReachTogether(order) {
+    const reach = order.filter((k) => REACH.includes(k));
+    if (reach.length < 2)
+        return order;
+    return order.flatMap((k) => (k === reach[0] ? reach : k === reach[1] ? [] : [k]));
+}
+/**
+ * The order after moving a field one place up (-1) or down (1) among the listed ones. Phone and
+ * email move together, and anything else moves past both; between themselves they swap.
+ */
+export function moveField(order, key, delta, isListed) {
+    const listed = order.filter(isListed);
+    const at = listed.indexOf(key);
+    if (at < 0)
+        return [...order];
+    const blockOf = (k) => (REACH.includes(k) ? listed.filter((l) => REACH.includes(l)) : [k]);
+    let moving = blockOf(key);
+    let other;
+    if (moving.includes(listed[at + delta] ?? '')) {
+        moving = [key];
+        other = [listed[at + delta]];
+    }
+    else {
+        const next = listed[delta < 0 ? listed.indexOf(moving[0]) - 1 : listed.indexOf(moving[moving.length - 1]) + 1];
+        if (next === undefined)
+            return [...order];
+        other = blockOf(next);
+    }
+    const start = Math.min(listed.indexOf(moving[0]), listed.indexOf(other[0]));
+    const moved = [...listed];
+    moved.splice(start, moving.length + other.length, ...(delta < 0 ? [...moving, ...other] : [...other, ...moving]));
+    // Fields that aren't listed keep their place.
+    const queue = [...moved];
+    return order.map((k) => (isListed(k) ? (queue.shift() ?? k) : k));
 }
 /**
  * Built-in fields the studio made required but were left empty (crm-lead-capture refuses
- * these with invalid_answers, like a required question). Name and email are checked on
- * their own, with their own messages.
+ * these with invalid_answers, like a required question). The name and how to reach the person
+ * (leadContactProblem) are checked on their own, with their own messages.
  */
 export function missingBuiltins(config, values) {
     return OPTIONAL_BUILTINS.filter((f) => {
@@ -517,6 +580,8 @@ export function answerText(answer, lang) {
 }
 /** Ready-made questions that say what the enquiry is about ("Type of event", "Service ..."). */
 export const INTEREST_ANSWER_KEYS = ['event_type', 'service_interest', 'class_interest'];
+/** OpalSwift's own sign-up leads: how far they got (signupLead.ts SIGNUP_LEAD_KEY). */
+const SIGNUP_ANSWER_KEY = 'opalswift_trial';
 /**
  * What a lead is interested in: what was typed in (leads.interest), else the answer to the form's
  * "what is it about" question. One place for the Leads list and the Send quote form (workflow
@@ -526,7 +591,7 @@ export function leadInterestText(lead, lang) {
     const typed = lead.interest?.trim();
     if (typed)
         return typed;
-    for (const key of INTEREST_ANSWER_KEYS) {
+    for (const key of [SIGNUP_ANSWER_KEY, ...INTEREST_ANSWER_KEYS]) {
         const answer = lead.answers?.[key];
         if (answer) {
             const text = answerText(answer, lang).trim();

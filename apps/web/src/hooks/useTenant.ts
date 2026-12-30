@@ -2,13 +2,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { rememberCustomHostSubdomain, resolveTenantSite, type TenantSite } from '../lib/resolveTenantSubdomain';
-import { studioFromPage, type StudioConfigRow } from '../lib/pageStudio';
+import { studioFromPage, studioRowsFromPage, type StudioConfigRow } from '../lib/pageStudio';
 import type { TenantConfig } from '../types/auth';
 import { parseLogoTone } from '../lib/theme/logoTone';
 import { parseEntityLabelOverrides, parseWordChoices, profileFromTenant, resolvePresetModules, resolveStudioLabels, safePreset, safeVertical } from '@shared/index';
 
 import { queryKeys } from '@/lib/queryKeys';
-/** The studio as the app uses it, from the database's row (looked up here or sent with the page). */
+/** The studio as the app uses it, from the database's row (asked for here or by the page itself). */
 function tenantFromRow(row: StudioConfigRow, site: TenantSite): TenantConfig {
   if (site.kind === 'custom' && row.tenant_subdomain) {
     rememberCustomHostSubdomain(site.host, row.tenant_subdomain);
@@ -87,6 +87,10 @@ export function useTenantQuery(): {
     queryKey: queryKeys.tenant(siteKey),
     queryFn: async () => {
       if (!site) return null;
+      // The page itself already asked, before the app had loaded (lib/pageStudio.ts). Used once:
+      // after a setting is saved the database is asked again.
+      const sent = await studioRowsFromPage(siteKey);
+      if (sent) return sent.length > 0 ? tenantFromRow(sent[0], site) : null;
       // Custom domain (e.g. app.creativeballetacademy.com) → look up by host; otherwise by subdomain.
       const { data, error } =
         site.kind === 'custom'
@@ -98,8 +102,7 @@ export function useTenantQuery(): {
       if (!data || !Array.isArray(data) || data.length === 0) return null;
       return tenantFromRow(data[0], site);
     },
-    // The page itself brings the studio's details when they were looked up for this very visit
-    // (worker/index.ts), so nothing waits for a second lookup. Saving a setting still refreshes them.
+    // The page's own answer when it is already in: nothing to wait for at all.
     initialData: () => {
       const sent = site && studioFromPage(siteKey);
       return sent ? tenantFromRow(sent, site) : undefined;

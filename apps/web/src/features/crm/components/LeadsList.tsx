@@ -12,10 +12,14 @@ import { LeadSourceCounts } from '@/features/client-sources/LeadSourceCounts';
 import { cameFromFromKey, cameFromKey, leadCameFrom } from '@shared/clientSources';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useNamedForms } from '../hooks/useNamedForms';
-import { answerText, FEATURES, leadInterestText } from '@shared/index';
+import { answerText, campaignText, FEATURES, leadInterestText } from '@shared/index';
 import { answerFilterOptions, filterByAnswer } from '../lib/leadAnswers';
+import { ContactButtons } from '@/features/client-actions/ContactButtons';
+import { personPagePath } from '@/features/people/lib/personPagePath';
+import { LeadFollowUp } from './LeadFollowUp';
 import { useTranslation } from 'react-i18next';
-import { PhoneList } from '@/components/shared/table';
+import { ListSearchInput, NoSearchMatches, PhoneList } from '@/components/shared/table';
+import { matchesSearch } from '@shared/nameSearch';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
@@ -94,9 +98,11 @@ function leadTarget(lead: Lead, lang: Language): ClientTarget {
  * the sibling Get leads tab. Leads are a separate entity from students/families.
  */
 
-/** Stage name; "Won" says "enrolled" only where there are classes. */
+/** Stage name; "Won" says "enrolled", and a trial is a trial class, only where there are classes. */
 function stageKey(stage: string, classes: boolean): string {
-  return stage === 'won' && !classes ? 'pages.crm.leads.stage_won_general' : `pages.crm.leads.stage_${stage}`;
+  if (!classes && stage === 'won') return 'pages.crm.leads.stage_won_general';
+  if (!classes && stage === 'trial_booked') return 'pages.crm.leads.stage_trial_booked_general';
+  return `pages.crm.leads.stage_${stage}`;
 }
 
 function formatDate(value: string | null, locale: string): string {
@@ -216,6 +222,7 @@ export function LeadsList() {
     isCreating,
     createError,
     updateStage,
+    saveFollowUp,
     isUpdatingStage,
     enrolmentsById,
     linkToEnrolment,
@@ -271,6 +278,8 @@ export function LeadsList() {
   }, [allLeads, today]);
   const [source, setSource] = useState('');
   const [formFilter, setFormFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const searchOn = useIsReleased()('search_by_name');
   const { forms: namedForms } = useNamedForms();
   const formNames = useMemo(() => new Map(namedForms.map((f) => [f.id, f.name])), [namedForms]);
   // Where they came from (owner, 24 Dec 2026): the studio's own list; before it, the ready-made channels.
@@ -288,13 +297,14 @@ export function LeadsList() {
         allLeads.filter(
           (l) =>
             (!source || (cameFromOn ? cameFromKey(leadCameFrom(l)) : `c:${l.channel}`) === source) &&
-            (!formFilter || (formFilter === 'general' ? !l.form_id : l.form_id === formFilter)),
+            (!formFilter || (formFilter === 'general' ? !l.form_id : l.form_id === formFilter)) &&
+            matchesSearch(search, [l.name, l.child_name, l.company, l.email, l.phone]),
         ),
         answerKey,
         answerValue,
         lang,
       ),
-    [allLeads, source, formFilter, answerKey, answerValue, lang, cameFromOn],
+    [allLeads, source, formFilter, search, answerKey, answerValue, lang, cameFromOn],
   );
   const valuesForKey = answerOptions.find((o) => o.key === answerKey)?.values ?? [];
 
@@ -403,6 +413,10 @@ export function LeadsList() {
       },
     );
   };
+
+  /** The client a lead became, once it did. */
+  const clientOf = (lead: Lead) =>
+    (lead.converted_engagement_id ? enrolmentsById.get(lead.converted_engagement_id)?.person_id : null) ?? null;
 
   return (
     <div className="space-y-6">
@@ -556,6 +570,9 @@ export function LeadsList() {
         <LeadSourceCounts leads={allLeads} labelOf={labelOf} activeKey={source} onPick={setSource} />
       )}
 
+      {/* Search by name, with whichever filter is on (owner, 29 Dec 2026). */}
+      {searchOn && allLeads.length > 0 && <ListSearchInput id="leads-search" value={search} onChange={setSearch} />}
+
       {allLeads.length > 0 && (
         <div className="flex flex-wrap items-end gap-3" role="search" aria-label={t('pages.crm.leads.filter_answers')}>
           <div>
@@ -646,7 +663,10 @@ export function LeadsList() {
           onAction={() => navigate('/admin/leads/get')}
         />
       )}
-      {!isLoading && allLeads.length > 0 && leads.length === 0 && (
+      {!isLoading && allLeads.length > 0 && leads.length === 0 && search.trim() !== '' && (
+        <NoSearchMatches query={search} found={0} onClear={() => setSearch('')} />
+      )}
+      {!isLoading && allLeads.length > 0 && leads.length === 0 && search.trim() === '' && (
         <p role="status" className="text-sm text-muted-foreground">
           {t('pages.crm.leads.filter_none')}
         </p>
@@ -796,7 +816,13 @@ export function LeadsList() {
                     />
                   </td>
                   <td className="px-3 py-2 font-medium">
-                    {lead.name}
+                    {clientOf(lead) ? (
+                      <Link to={personPagePath(clientOf(lead)!)} className="underline underline-offset-2">
+                        {lead.name}
+                      </Link>
+                    ) : (
+                      lead.name
+                    )}
                     {lead.converted_account_id && (
                       <span className="ms-2 text-xs text-muted-foreground">
                         {t('pages.crm.leads.converted')}
@@ -840,9 +866,15 @@ export function LeadsList() {
                   <td className="px-3 py-2">
                     <div className="space-y-0.5">
                       {lead.email && <div dir="ltr">{lead.email}</div>}
+                      {lead.email && (
+                        <div className={`text-xs ${lead.marketing_consent ? 'font-medium text-green-800' : 'text-muted-foreground'}`}>
+                          {t(lead.marketing_consent ? 'pages.crm.leads.news_yes' : 'pages.crm.leads.news_no')}
+                        </div>
+                      )}
                       {lead.phone && <div dir="ltr">{lead.phone}</div>}
                       {!lead.email && !lead.phone && '—'}
                     </div>
+                    <ContactButtons iconsOnly name={lead.name} phone={lead.phone} email={lead.email} />
                   </td>
                   <td className="px-3 py-2">
                     {labelOf(leadCameFrom(lead)) ?? t(`pages.crm.leads.channel_${lead.channel}`)}
@@ -853,7 +885,7 @@ export function LeadsList() {
                     )}
                     {lead.campaign && (
                       <span className="block text-xs text-muted-foreground" dir="auto">
-                        {lead.campaign}
+                        {campaignText(lead.campaign, lang)}
                       </span>
                     )}
                   </td>
@@ -883,7 +915,11 @@ export function LeadsList() {
                   </td>
                   <td className="px-3 py-2">{formatDate(lead.last_contacted_at, i18n.language)}</td>
                   <td className="px-3 py-2">
-                    {formatDate(lead.next_follow_up_at, i18n.language)}
+                    {lead.converted_account_id || lead.stage === 'won' || lead.stage === 'lost' ? (
+                      formatDate(lead.next_follow_up_at, i18n.language)
+                    ) : (
+                      <LeadFollowUp lead={lead} save={(day) => saveFollowUp({ id: lead.id, day })} />
+                    )}
                     {followUpState(lead, today) === 'overdue' && (
                       <span className="block text-xs font-medium text-red-700">{t('pages.crm.leads.overdue')}</span>
                     )}

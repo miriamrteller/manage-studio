@@ -6,7 +6,8 @@ import { BASE_NAMESPACE } from './verticalNamespace'
 import { NAMESPACES, type Bundle } from './bundles'
 import { STUDIO_WORDS_CHANGED, studioWordsProcessor } from './studioWords'
 import { localStore } from '@/lib/browserStorage'
-import { studioLanguageFromPage } from '@/lib/pageStudio'
+import { loadOrReload } from '@/lib/staleBuildReload'
+import { studioLanguageFromPage, studioLanguageOnItsWay } from '@/lib/pageStudio'
 
 // Note: FullCalendar locales are registered in plugins/calendar configuration
 
@@ -27,7 +28,7 @@ const loading = new Map<Language, Promise<Record<string, Bundle>>>()
 function bundlesOf(language: Language): Promise<Record<string, Bundle>> {
   let pending = loading.get(language)
   if (!pending) {
-    pending = loaders[language]().then((module) => module.bundles)
+    pending = loadOrReload(() => loaders[language]().then((module) => module.bundles))
     // A failed download (e.g. offline) is tried again next time, not remembered.
     pending.catch(() => loading.delete(language))
     loading.set(language, pending)
@@ -52,25 +53,25 @@ const lazyWording: BackendModule = {
 
 /**
  * The language the first screen is drawn in: a ?lang= link, else this browser's last choice, else
- * the studio's own language when the page brought it (so a new visitor to a Hebrew studio doesn't
- * download the English wording first). The build's preload follows the same order (startupPreload.ts).
+ * the studio's own language when the page asked for it (so a new visitor to a Hebrew studio doesn't
+ * get the English wording first). The build's preload follows the same order (startupPreload.ts).
  */
+const chosenLanguage = (): Language | null =>
+  readLangParam(window.location.href).lang ?? parseLiveLanguage(localStore.getItem('language'))
+
 function firstLanguage(): Language {
   if (typeof window === 'undefined') return 'en'
-  return (
-    readLangParam(window.location.href).lang ??
-    parseLiveLanguage(localStore.getItem('language')) ??
-    parseLiveLanguage(studioLanguageFromPage()) ??
-    'en'
-  )
+  return chosenLanguage() ?? parseLiveLanguage(studioLanguageFromPage()) ?? 'en'
 }
 
+/** Only a new visitor to a studio waits, and only when its language is still on its way. */
+const languageToWaitFor = typeof window !== 'undefined' && !chosenLanguage() ? studioLanguageOnItsWay() : null
+
 /** Resolves once the first language's wording is in; main.tsx waits for it before drawing. */
-export const i18nReady = i18n
-  .use(lazyWording)
-  .use(studioWordsProcessor)
-  .use(initReactI18next)
-  .init({
+export const i18nReady = languageToWaitFor ? languageToWaitFor.then(start) : start()
+
+function start() {
+  return i18n.use(lazyWording).use(studioWordsProcessor).use(initReactI18next).init({
     lng: firstLanguage(),
     supportedLngs: [...SUPPORTED_LANGUAGES],
     load: 'currentOnly',
@@ -97,6 +98,7 @@ export const i18nReady = i18n
         }
       : undefined,
   })
+}
 
 /** Loads a language's wording if it is not in yet (for text in a language other than the screen's). */
 export function loadLanguages(languages: Language | readonly Language[]): Promise<void> {

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazyPage as lazy } from '@/lib/lazyPage';
 import { useSearchParams } from 'react-router-dom';
 import { useLeadFormInvite } from '../hooks/useLeadFormInvite';
 import { useTranslation } from 'react-i18next';
@@ -19,12 +20,15 @@ import { resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { readInquiryTags } from '../lib/inquiryTags';
 import {
   EMPTY_LEAD_FORM,
+  asksForTrial,
   builtinSetting,
   formText,
+  leadContactProblem,
   missingBuiltins,
   orderedFields,
   validateLeadAnswers,
   type FormTextKey,
+  type LeadContactProblem,
   type NamedFormPublic,
 } from '@shared/index';
 import { useLeadFormQuestions } from '../hooks/useLeadFormQuestions';
@@ -89,7 +93,7 @@ export function InquiryForm({
   // The class example only for studios that teach classes; a general one for everyone else.
   // The Classes tick decides, never the skin (audit N1).
   const teachesClasses = tenant?.profile?.teachesClasses ?? true;
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error' | 'captcha' | 'answers' | 'spam' | 'own_email' | 'email'>('idle');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error' | 'captcha' | 'answers' | 'spam' | 'own_email' | LeadContactProblem>('idle');
 
   // Embedded on a studio's own website: once sent, show the thank-you at the
   // top and tell the host page, so it can scroll the form back into view
@@ -130,6 +134,10 @@ export function InquiryForm({
     });
   }, [questions, searchParams, tenant, questionsLoading]);
   const [invalid, setInvalid] = useState<string[]>([]);
+  // A free trial is confirmed by email, and a form with no phone box asks only for one.
+  const emailNeeded = builtinSetting(config, 'email').required || asksForTrial(questions, answers);
+  const emailWrong = status === 'email_required' || status === 'email_invalid' || status === 'contact_required';
+  const phoneWrong = status === 'phone_invalid' || status === 'contact_required';
   // "Yes" to a trial question: sign the studio's form next, which books the free trial.
   const [trial, setTrial] = useState<{ token: string | null; booked: boolean } | null>(null);
 
@@ -168,9 +176,10 @@ export function InquiryForm({
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim() || status === 'sending') return;
-    // Email is required so the studio can always reply (phone stays optional).
-    if (!looksLikeEmail(email)) {
-      setStatus('email');
+    // A phone number or an email, so the studio can always reply (the server checks the same way).
+    const contactProblem = leadContactProblem({ email, phone: phoneSetting.enabled ? phone : '' }, emailNeeded);
+    if (contactProblem) {
+      setStatus(contactProblem);
       return;
     }
     const checked = validateLeadAnswers(questions, answers);
@@ -190,7 +199,7 @@ export function InquiryForm({
         body: {
           tenantSubdomain: resolveTenantSubdomain(),
           name: name.trim(),
-          email: email.trim(),
+          email: email.trim() || null,
           phone: phoneSetting.enabled ? phone.trim() || null : null,
           message: messageSetting.enabled ? message.trim() || null : null,
           src,
@@ -217,7 +226,7 @@ export function InquiryForm({
           return;
         }
         setStatus(
-          refusedAsSpam(body) ? 'spam' : refusedAsOwnEmail(body) ? 'own_email' : refusedForEmail(body) ? 'email' : 'error',
+          refusedAsSpam(body) ? 'spam' : refusedAsOwnEmail(body) ? 'own_email' : (contactRefusal(body) ?? 'error'),
         );
         return;
       }
@@ -257,6 +266,54 @@ export function InquiryForm({
     );
   }
 
+  const fields = orderedFields(config, [...questions.filter((q) => q.trial), ...questions.filter((q) => !q.trial)].map((q) => q.key));
+  const phoneMissing = invalid.includes('phone');
+  const phoneBox = (
+    <div key="phone">
+      <label htmlFor="inquire-phone" className="block text-sm font-medium mb-1" dir="auto">
+        {words('phone', t('pages.crm.inquire.phone'))}
+        {phoneSetting.required && ' *'}
+      </label>
+      <input
+        id="inquire-phone"
+        placeholder={formText(config, 'phone_placeholder', lang) ?? undefined}
+        type="tel"
+        autoComplete="tel"
+        required={phoneSetting.required}
+        aria-invalid={phoneMissing || phoneWrong || undefined}
+        aria-describedby={phoneMissing ? 'inquire-phone-error' : phoneWrong ? 'inquire-contact-error' : undefined}
+        className="w-full border rounded px-3 py-2"
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+      />
+      {phoneMissing && (
+        <p id="inquire-phone-error" className="text-xs text-destructive mt-1">
+          {t('pages.crm.inquire.answer_required')}
+        </p>
+      )}
+    </div>
+  );
+  const emailBox = (
+    <div key="email">
+      <label htmlFor="inquire-email" className="block text-sm font-medium mb-1" dir="auto">
+        {words('email', t('pages.crm.inquire.email'))}
+        {emailNeeded && ' *'}
+      </label>
+      <input
+        id="inquire-email"
+        placeholder={formText(config, 'email_placeholder', lang) ?? undefined}
+        type="email"
+        required={emailNeeded}
+        aria-invalid={emailWrong || undefined}
+        aria-describedby={emailWrong ? 'inquire-contact-error' : undefined}
+        autoComplete="email"
+        className="w-full border rounded px-3 py-2"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+    </div>
+  );
+
   return (
     <div className={wrapper}>
       {/* Signed-in admins of this studio only; never inside a studio's own website. */}
@@ -282,7 +339,7 @@ export function InquiryForm({
 
       <form onSubmit={handleSubmit} className="space-y-4" aria-label={t('pages.crm.inquire.title')}>
         <KeptTyping kept={kept} />
-        {orderedFields(config, [...questions.filter((q) => q.trial), ...questions.filter((q) => !q.trial)].map((q) => q.key)).map(
+        {fields.map(
           (key) => {
             if (key === 'name') {
               return (
@@ -302,53 +359,22 @@ export function InquiryForm({
                 </div>
               );
             }
-            if (key === 'email') {
+            // How to reach them: phone and email together, where the first of them comes in the
+            // studio's order. A phone number, an email or both.
+            if (key === 'email' || key === 'phone') {
+              const pair = fields.filter((f) => f === 'email' || f === 'phone');
+              if (pair[0] !== key) return null;
+              if (pair.length === 1) return emailBox;
               return (
-                <div key={key}>
-                  <label htmlFor="inquire-email" className="block text-sm font-medium mb-1" dir="auto">
-                    {words('email', t('pages.crm.inquire.email'))} *
-                  </label>
-                  <input
-                    id="inquire-email"
-                    placeholder={formText(config, 'email_placeholder', lang) ?? undefined}
-                    type="email"
-                    required
-                    aria-invalid={status === 'email' || undefined}
-                    aria-describedby={status === 'email' ? 'inquire-email-error' : undefined}
-                    autoComplete="email"
-                    className="w-full border rounded px-3 py-2"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-              );
-            }
-            if (key === 'phone') {
-              const bad = invalid.includes('phone');
-              return (
-                <div key={key}>
-                  <label htmlFor="inquire-phone" className="block text-sm font-medium mb-1" dir="auto">
-                    {words('phone', t('pages.crm.inquire.phone'))}
-                    {phoneSetting.required && ' *'}
-                  </label>
-                  <input
-                    id="inquire-phone"
-                    placeholder={formText(config, 'phone_placeholder', lang) ?? undefined}
-                    type="tel"
-                    autoComplete="tel"
-                    required={phoneSetting.required}
-                    aria-invalid={bad || undefined}
-                    aria-describedby={bad ? 'inquire-phone-error' : undefined}
-                    className="w-full border rounded px-3 py-2"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
-                  {bad && (
-                    <p id="inquire-phone-error" className="text-xs text-destructive mt-1">
-                      {t('pages.crm.inquire.answer_required')}
+                <fieldset key="reach" className="space-y-2" aria-describedby={emailNeeded ? undefined : 'inquire-reach-hint'}>
+                  <legend className="block text-sm font-medium">{t('pages.crm.inquire.reach')} *</legend>
+                  {!emailNeeded && (
+                    <p id="inquire-reach-hint" className="text-xs text-muted-foreground">
+                      {t(phoneSetting.required ? 'pages.crm.inquire.reach_hint_phone' : 'pages.crm.inquire.reach_hint')}
                     </p>
                   )}
-                </div>
+                  <div className="grid gap-3 sm:grid-cols-2">{pair.map((f) => (f === 'phone' ? phoneBox : emailBox))}</div>
+                </fieldset>
               );
             }
             if (key === 'message') {
@@ -414,9 +440,9 @@ export function InquiryForm({
             {t('pages.crm.inquire.error')}
           </div>
         )}
-        {status === 'email' && (
-          <div id="inquire-email-error" className="alert-error" role="alert">
-            {t('pages.crm.inquire.email_required_error')}
+        {(emailWrong || phoneWrong) && (
+          <div id="inquire-contact-error" className="alert-error" role="alert">
+            {t(CONTACT_ERRORS[status as LeadContactProblem])}
           </div>
         )}
         {status === 'spam' && (
@@ -496,15 +522,18 @@ export function refusedAsSpam(body: unknown): boolean {
   return !!body && typeof body === 'object' && (body as { error?: unknown }).error === 'looks_like_spam';
 }
 
-/** A non-empty address with one @ and a dot after it (the server checks the same way). */
-export function looksLikeEmail(raw: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw.trim());
-}
+/** What each missing or wrong contact detail says. */
+const CONTACT_ERRORS: Record<LeadContactProblem, string> = {
+  contact_required: 'pages.crm.inquire.contact_required_error',
+  email_required: 'pages.crm.inquire.email_required_error',
+  email_invalid: 'pages.crm.inquire.email_required_error',
+  phone_invalid: 'pages.crm.inquire.phone_invalid_error',
+};
 
-/** The server refused a missing or invalid email (400 email_required / email_invalid). */
-export function refusedForEmail(body: unknown): boolean {
+/** The server refused the contact details (400): which problem, or null for another reason. */
+export function contactRefusal(body: unknown): LeadContactProblem | null {
   const code = body && typeof body === 'object' ? (body as { error?: unknown }).error : null;
-  return code === 'email_required' || code === 'email_invalid';
+  return typeof code === 'string' && code in CONTACT_ERRORS ? (code as LeadContactProblem) : null;
 }
 
 /** Sent with the studio's own email (422 own_studio_email): someone at the studio trying the form. */

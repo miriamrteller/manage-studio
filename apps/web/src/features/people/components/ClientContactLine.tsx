@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { WhatsAppButton } from '@/components/ui/whatsapp-button';
 
 /**
  * The client's phone and email right under their name (owner, 29 Dec 2026), each one press to call
@@ -32,6 +33,9 @@ export function ClientContactLine({
         <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="font-medium text-primary underline underline-offset-2">
           <bdi dir="ltr">{phone}</bdi>
         </a>
+      )}
+      {phone && (
+        <WhatsAppButton phoneNumber={phone} name={contactName || undefined} variant="outline" className="font-medium text-primary underline underline-offset-2" />
       )}
       {email && (
         <a href={`mailto:${email}`} className="break-all font-medium text-primary underline underline-offset-2">

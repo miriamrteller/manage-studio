@@ -145,6 +145,10 @@
       "platform_billing_overview",
       "platform_billing_status",
       "platform_child_package",
+      "platform_founder_prices",
+      "set_founder_next_price",
+      "platform_founder_step",
+      "save_platform_founder_step",
       "platform_set_feature_override",
       "platform_set_free_until",
       "platform_tenant_feature_states",
@@ -168,6 +172,7 @@
       "save_imported_income_comment",
       "save_imported_income_email",
       "save_imported_income_method",
+      "save_imported_income_send",
       "save_job_photo_shop",
       "save_platform_takbull_credentials",
       "save_quote",
@@ -223,7 +228,10 @@
       "save_platform_founder_offer",
       "platform_founder_places",
       "add_platform_founder_place",
-      "end_platform_founder_place"
+      "end_platform_founder_place",
+      "set_studio_tips",
+      "platform_studio_emails",
+      "save_platform_studio_email"
     ]
   },
   "service": {
@@ -290,6 +298,7 @@
       "resolve_people_blast_recipients",
       "save_job_photo_shop_smugmug_check",
       "card_account_open_for",
+      "begin_takbull_account",
       "settle_card_accounts",
       "save_opened_takbull_account",
       "save_studio_card_token",
@@ -308,7 +317,8 @@
       "claim_private_offer_for",
       "private_offer_for_studio",
       "setup_call_credit_for",
-      "marketing_optin_by_email"
+      "marketing_optin_by_email",
+      "studio_email_facts"
     ]
   },
   "internal": {
@@ -364,6 +374,8 @@
       "quote_balance_follows_project",
       "quote_job_offering_id",
       "quote_lines_json",
+      "receipt_email_choice_is_the_studios",
+      "receipt_language_is_the_studios",
       "seed_expense_categories",
       "set_engagement_own_price",
       "shop_engagement_id",
@@ -386,7 +398,8 @@
       "platform_owner_only",
       "setup_call_bookings",
       "studio_emails",
-      "sync_founder_coupons"
+      "sync_founder_coupons",
+      "studio_email_rows"
     ]
   }
 }

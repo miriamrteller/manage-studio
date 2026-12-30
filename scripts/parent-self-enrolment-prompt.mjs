@@ -44,6 +44,6 @@ const prompt = match[1];
 
 console.log(`# Parent self-enrolment Stage ${stageArg} — paste into Cursor Agent\n`);
 console.log('@docs/plans/parent-self-enrolment/CONTRACTS.md');
-console.log('@.cursor/rules/parent-self-enrolment.mdc');
+console.log('@CLAUDE.md');
 console.log('@docs/plans/parent-self-enrolment/AGENT-RUNBOOK.md\n');
 console.log(prompt);

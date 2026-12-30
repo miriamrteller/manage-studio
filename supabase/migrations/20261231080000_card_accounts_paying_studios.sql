@@ -6,14 +6,17 @@
 --   or one the platform owner ticked ("Card account without a paid plan", Platform -> Features)
 --   while its free time lasts. takbull-open-account asks it before anything is sent to Takbull;
 --   the studio's own screens ask the same through my_card_account_open().
+-- * begin_takbull_account(): one opening at a time for a studio, and none while it is unknown
+--   whether the last one was paid for.
 -- * Asking for card payments at sign-up stays open to every studio: it only remembers the wish.
 -- * A studio that already has its own Takbull account connects it and turns cards on itself.
 -- * settle_card_accounts(): the daily billing run asks which accounts OpalSwift should stop (or
 --   start again) paying for. When a studio's plan is over, its card payments switch off.
 -- * "Already using invoicing software?" (sign-up): tenants.invoicing_elsewhere remembers "Yes,
 --   something else", and YPay can be connected for receipts only.
--- No data is changed.
+-- No data is changed. To undo: card_onboarding_live() answering false closes it for every studio.
 -- =============================================================================
+SET lock_timeout = '10s';
 
 CREATE OR REPLACE FUNCTION card_onboarding_live()
 RETURNS BOOLEAN
@@ -37,11 +40,14 @@ COMMENT ON COLUMN platform_billing_settings.takbull_launched IS
 
 ALTER TABLE tenants
   ADD COLUMN IF NOT EXISTS invoicing_elsewhere BOOLEAN NOT NULL DEFAULT false,
-  ADD COLUMN IF NOT EXISTS card_account_unpaid_since DATE;
+  ADD COLUMN IF NOT EXISTS card_account_unpaid_since DATE,
+  ADD COLUMN IF NOT EXISTS takbull_account_opening_at TIMESTAMPTZ;
 COMMENT ON COLUMN tenants.invoicing_elsewhere IS
   'The studio makes its receipts in software that does not connect to OpalSwift ("Already using invoicing software?").';
 COMMENT ON COLUMN tenants.card_account_unpaid_since IS
   'The day OpalSwift stopped paying for this studio''s Takbull account (its plan ended). NULL while OpalSwift pays. Set by settle_card_accounts.';
+COMMENT ON COLUMN tenants.takbull_account_opening_at IS
+  'When the request to open this studio''s Takbull account was sent, until Takbull refuses it. Kept when the answer is unknown, so OpalSwift never pays twice. Set by begin_takbull_account.';
 GRANT SELECT (invoicing_elsewhere, card_account_unpaid_since) ON TABLE public.tenants TO authenticated;
 
 UPDATE feature_definitions
@@ -87,6 +93,35 @@ COMMENT ON FUNCTION card_account_open_for(UUID) IS
   'Whether OpalSwift opens and pays for this studio''s Takbull account now: on a paid plan, or ticked by the platform owner while its free time lasts.';
 REVOKE ALL ON FUNCTION card_account_open_for(UUID) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION card_account_open_for(UUID) TO service_role;
+
+-- Asked right before the request goes to Takbull, which charges OpalSwift's card at once. 'go' for one
+-- caller only: another press gets 'busy' for 3 minutes, and then 'unclear' for 3 days, because an
+-- opening nobody finished may have been paid for. OpalSwift is emailed and has those days to ask.
+CREATE OR REPLACE FUNCTION begin_takbull_account(p_tenant_id UUID)
+RETURNS TEXT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_opened  TIMESTAMPTZ;
+  v_opening TIMESTAMPTZ;
+BEGIN
+  IF NOT is_service_role() THEN
+    RAISE EXCEPTION 'begin_takbull_account: service_role only' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  SELECT takbull_account_opened_at, takbull_account_opening_at INTO v_opened, v_opening
+    FROM tenants WHERE id = p_tenant_id FOR UPDATE;
+  IF NOT FOUND OR NOT card_account_open_for(p_tenant_id) THEN RETURN 'not_available'; END IF;
+  IF v_opened IS NOT NULL THEN RETURN 'already_opened'; END IF;
+  IF v_opening > now() - interval '3 minutes' THEN RETURN 'busy'; END IF;
+  IF v_opening > now() - interval '3 days' THEN RETURN 'unclear'; END IF;
+  UPDATE tenants SET takbull_account_opening_at = now() WHERE id = p_tenant_id;
+  RETURN 'go';
+END;
+$$;
+REVOKE ALL ON FUNCTION begin_takbull_account(UUID) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION begin_takbull_account(UUID) TO service_role;
 
 CREATE OR REPLACE FUNCTION my_card_account_open()
 RETURNS BOOLEAN
@@ -307,7 +342,7 @@ END;
 $$;
 GRANT EXECUTE ON FUNCTION save_tenant_ypay_credentials(TEXT, TEXT, TEXT) TO authenticated;
 
--- As in 20261229161000_studio_free_until, plus the card account's own columns: which account is
+-- As in 20261230004500_studio_free_until, plus the card account's own columns: which account is
 -- open, who pays for it and how far it got are changed by our functions and server only.
 CREATE OR REPLACE FUNCTION guard_tenant_opalswift_columns()
 RETURNS TRIGGER
@@ -326,6 +361,7 @@ BEGIN
      OR NEW.trial_emails_sent IS DISTINCT FROM OLD.trial_emails_sent
      OR NEW.card_payments_state IS DISTINCT FROM OLD.card_payments_state
      OR NEW.takbull_account_opened_at IS DISTINCT FROM OLD.takbull_account_opened_at
+     OR NEW.takbull_account_opening_at IS DISTINCT FROM OLD.takbull_account_opening_at
      OR NEW.card_account_unpaid_since IS DISTINCT FROM OLD.card_account_unpaid_since THEN
     RAISE EXCEPTION 'opalswift_only' USING ERRCODE = 'insufficient_privilege',
       DETAIL = 'The free trial dates and the card account are set by OpalSwift.';
@@ -341,5 +377,6 @@ $$;
 DROP TRIGGER IF EXISTS tenants_guard_opalswift_columns ON tenants;
 CREATE TRIGGER tenants_guard_opalswift_columns
   BEFORE UPDATE OF trial_ends_at, signup_trial_ends_at, bookings_close_at, trial_emails_sent,
-    card_payments_state, takbull_account_opened_at, card_account_unpaid_since, takes_cards ON tenants
+    card_payments_state, takbull_account_opened_at, takbull_account_opening_at, card_account_unpaid_since,
+    takes_cards ON tenants
   FOR EACH ROW EXECUTE FUNCTION guard_tenant_opalswift_columns();

@@ -7,9 +7,9 @@ import {
   CAMPAIGN_MAX_LENGTH,
   leadCaptchaGate,
   leadCaptchaPasses,
-  leadEmailProblem,
   normaliseCampaign,
 } from "../_shared/crm-contract/lead-capture-guard.ts";
+import { leadContactProblem } from "../_shared/email-dist/leadForm.js";
 
 const yes = () => Promise.resolve(true);
 const no = () => Promise.resolve(false);
@@ -49,13 +49,14 @@ Deno.test("campaign: trimmed, whitespace collapsed, control chars removed, empty
   assertEquals(normaliseCampaign("x".repeat(500))?.length, CAMPAIGN_MAX_LENGTH);
 });
 
-Deno.test("email is required and must look like an address", () => {
-  assertEquals(leadEmailProblem(null), "email_required");
-  assertEquals(leadEmailProblem(undefined), "email_required");
-  assertEquals(leadEmailProblem("   "), "email_required");
-  assertEquals(leadEmailProblem("not-an-email"), "email_invalid");
-  assertEquals(leadEmailProblem("a@b"), "email_invalid");
-  assertEquals(leadEmailProblem(" parent@example.com "), null);
+Deno.test("a phone number or an email is needed, and must look like one", () => {
+  assertEquals(leadContactProblem({}), "contact_required");
+  assertEquals(leadContactProblem({ email: "   ", phone: null }), "contact_required");
+  assertEquals(leadContactProblem({ email: "a@b" }), "email_invalid");
+  assertEquals(leadContactProblem({ email: " parent@example.com " }), null);
+  assertEquals(leadContactProblem({ phone: "050-0000000" }), null);
+  assertEquals(leadContactProblem({ phone: "12" }), "phone_invalid");
+  assertEquals(leadContactProblem({ phone: "050-0000000" }, true), "email_required");
 });
 
 Deno.test("check couldn't load on the visitor's network (filters): goes through as no_check", async () => {

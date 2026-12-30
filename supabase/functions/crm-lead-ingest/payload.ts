@@ -1,5 +1,7 @@
 import { z } from "npm:zod@4.6.7";
 import { parseLeadEmail } from "../_shared/crm-contract/parse-lead-email.ts";
+import { SUPPORTED_LANGUAGES } from "../_shared/email-dist/i18n/languages.js";
+import { siteCampaign } from "../_shared/email-dist/signupLead.js";
 
 /** What crm-lead-ingest accepts, and how each kind becomes a lead (see index.ts). */
 const emailPayload = z.object({
@@ -26,12 +28,29 @@ const contactPayload = z.object({
   }),
 });
 
-export const payloadSchema = z.union([emailPayload, contactPayload]);
+/** An email left in the box beside "Try it free" on opalswift.com (functions/api/start.js). */
+const signupPayload = z.object({
+  signup: z.object({
+    email: z.string().trim().email().max(254),
+    /** The page the box was on; a page we don't know is left out of the lead. */
+    page: z.string().max(60),
+    language: z.enum(SUPPORTED_LANGUAGES),
+    /** The unticked, optional box about news and offers: true only when they ticked it. */
+    news: z.boolean(),
+    /** Kept with their yes; anything that isn't an address is left out, never refused. */
+    ip: z.union([z.ipv4(), z.ipv6()]).nullable().catch(null),
+    userAgent: z.string().max(512).nullable(),
+  }),
+});
+
+export const payloadSchema = z.union([emailPayload, contactPayload, signupPayload]);
 
 export type IngestPayload = z.infer<typeof payloadSchema>;
+export type SignupPayload = z.infer<typeof signupPayload>;
+export type EnquiryPayload = Exclude<IngestPayload, SignupPayload>;
 
 /** Lead fields and write options for either caller. */
-export function leadFromPayload(payload: IngestPayload, now: string) {
+export function leadFromPayload(payload: EnquiryPayload, now: string) {
   if ("contact" in payload) {
     const c = payload.contact;
     return {
@@ -42,7 +61,12 @@ export function leadFromPayload(payload: IngestPayload, now: string) {
         interest: null,
         lastCommunicationNote: c.message.trim() || null,
       },
-      opts: { channel: "website" as const, sourceRef: `contact:${c.submissionId}`, receivedAt: now },
+      opts: {
+        channel: "website" as const,
+        sourceRef: `contact:${c.submissionId}`,
+        receivedAt: now,
+        campaign: siteCampaign("contact"),
+      },
     };
   }
   return {

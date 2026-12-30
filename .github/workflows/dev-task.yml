@@ -49,7 +49,7 @@ jobs:
       path: ${{ steps.check.outputs.path }}
       sha256: ${{ steps.check.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: File is on main and is a data-only task
         id: check
@@ -96,7 +96,7 @@ jobs:
           case "$DB_URL" in *"$PROD_REF"*) echo "::error::SUPABASE_DEV_DB_URL points at the PROD project. Dev tasks never run on prod."; exit 1 ;; esac
           case "$DB_URL" in *"$DEV_REF"*) ;; *) echo "::error::SUPABASE_DEV_DB_URL does not name the dev project ($DEV_REF)."; exit 1 ;; esac
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Same file as checked
         run: |

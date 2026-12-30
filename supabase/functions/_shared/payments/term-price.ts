@@ -1,3 +1,4 @@
+import { DatabaseFailedError, mustRead } from "../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import {
   computeTermPrice,
@@ -32,6 +33,24 @@ const DEFAULT_RULES: TermPricingRules = {
 /** Statuses that count as "enrolled" this term (sisters); a withdrawn one still counts for the early price. */
 const ENROLLED_STATUSES = ["active", "pending_payment", "pending_waiver"];
 
+interface TermEngagementRow {
+  id: string;
+  tenant_id: string;
+  person_id: string;
+  offering_id: string;
+  season_id: string | null;
+  created_at: string;
+  own_monthly_minor: number | null;
+  own_upfront_minor: number | null;
+  offering: {
+    price_per_class_minor: number | null;
+    early_price_per_class_minor: number | null;
+    min_price_per_class_minor: number | null;
+    day_of_week: number | null;
+    season_id: string | null;
+  } | null;
+}
+
 export interface LoadedTermPrice {
   price: TermPrice;
   trialPaymentId: string | null;
@@ -42,25 +61,30 @@ export async function loadTermPrice(
   engagementId: string,
   now: Date = new Date(),
 ): Promise<LoadedTermPrice | null> {
-  const { data: engagement } = await service
-    .from("engagements")
-    .select("id, tenant_id, person_id, offering_id, season_id, created_at, own_monthly_minor, own_upfront_minor")
-    .eq("id", engagementId)
-    .maybeSingle();
+  // As few waits as the reads allow: each one is a full trip to the database and back, and a studio's
+  // Owed list works this out for every place waiting for its first payment.
+  // Every read must answer: a price worked out without one of them would be saved and charged.
+  const data = mustRead(
+    await service
+      .from("engagements")
+      .select(
+        "id, tenant_id, person_id, offering_id, season_id, created_at, own_monthly_minor, own_upfront_minor, " +
+          "offering:offerings(price_per_class_minor, early_price_per_class_minor, min_price_per_class_minor, day_of_week, season_id)",
+      )
+      .eq("id", engagementId)
+      .maybeSingle(),
+    "the enrolment",
+  );
+  const engagement = data as unknown as TermEngagementRow | null;
   if (!engagement) return null;
   const tenantId = engagement.tenant_id as string;
-
-  const { data: offering } = await service
-    .from("offerings")
-    .select("price_per_class_minor, early_price_per_class_minor, min_price_per_class_minor, day_of_week, season_id")
-    .eq("id", engagement.offering_id)
-    .maybeSingle();
+  const offering = engagement.offering;
   const pricePerClass = (offering?.price_per_class_minor as number | null | undefined) ?? null;
   const dayOfWeek = (offering?.day_of_week as number | null | undefined) ?? null;
   const seasonId = (engagement.season_id as string | null) ?? (offering?.season_id as string | null) ?? null;
   if (!pricePerClass || dayOfWeek === null || !seasonId) return null;
 
-  const [{ data: season }, { data: tenant }, { data: rulesRow }, { data: person }] = await Promise.all([
+  const [seasonRead, tenantRead, rulesRead, personRead] = await Promise.all([
     service.from("seasons").select("start_date, end_date").eq("id", seasonId).maybeSingle(),
     service.from("tenants").select("class_reminders").eq("id", tenantId).maybeSingle(),
     service
@@ -72,6 +96,10 @@ export async function loadTermPrice(
       .maybeSingle(),
     service.from("people").select("account_id").eq("id", engagement.person_id).maybeSingle(),
   ]);
+  const season = mustRead(seasonRead, "the season");
+  const tenant = mustRead(tenantRead, "the studio's closed days");
+  const rulesRow = mustRead(rulesRead, "the term's price rules");
+  const person = mustRead(personRead, "the family account");
   if (!season) return null;
 
   const closed = new Set(parseClassReminders(tenant?.class_reminders).closed_dates);
@@ -94,6 +122,12 @@ export async function loadTermPrice(
       }
     : DEFAULT_RULES;
 
+  const trialOfferingId = (rulesRow?.trial_offering_id as string | null | undefined) ?? null;
+  const trialAsked = trialOfferingId
+    ? paidTrial(service, { tenantId, engagementId: engagement.id, personId: engagement.person_id, trialOfferingId })
+    : Promise.resolve(null);
+  trialAsked.catch(() => undefined); // looked at below; if an earlier read throws first, nobody would
+
   // The family: everyone on the same family account, else just this person. Sisters are the
   // account's children (not the parent or an adult student enrolled on the same account).
   let familyIds = [engagement.person_id as string];
@@ -101,16 +135,13 @@ export async function loadTermPrice(
   const accountId = (person?.account_id as string | null) ?? null;
   let familyEarlyUntil: string | null = null;
   if (accountId) {
-    const { data: account } = await service
-      .from("accounts")
-      .select("early_price_until")
-      .eq("id", accountId)
-      .maybeSingle();
+    const [accountRead, membersRead] = await Promise.all([
+      service.from("accounts").select("early_price_until").eq("id", accountId).maybeSingle(),
+      service.from("account_members").select("person_id, role").eq("account_id", accountId),
+    ]);
+    const account = mustRead(accountRead, "the family's early price");
+    const members = mustRead(membersRead, "the family");
     familyEarlyUntil = (account?.early_price_until as string | null | undefined) ?? null;
-    const { data: members } = await service
-      .from("account_members")
-      .select("person_id, role")
-      .eq("account_id", accountId);
     const all = (members ?? []).map((m) => m.person_id as string);
     if (all.length > 0) familyIds = [...new Set([...all, engagement.person_id as string])];
     const children = (members ?? [])
@@ -119,12 +150,15 @@ export async function loadTermPrice(
     childIds = new Set(children);
   }
 
-  const { data: familyEngagements } = await service
-    .from("engagements")
-    .select("id, person_id, season_id, offering_id, created_at, status")
-    .eq("tenant_id", tenantId)
-    .in("person_id", familyIds)
-    .in("status", [...ENROLLED_STATUSES, "withdrawn"]);
+  const familyEngagements = mustRead(
+    await service
+      .from("engagements")
+      .select("id, person_id, season_id, offering_id, created_at, status")
+      .eq("tenant_id", tenantId)
+      .in("person_id", familyIds)
+      .in("status", [...ENROLLED_STATUSES, "withdrawn"]),
+    "the family's enrolments",
+  );
   const rows = [...(familyEngagements ?? [])];
   if (!rows.some((r) => r.id === engagement.id)) {
     rows.push({ ...engagement, status: "pending_payment" });
@@ -150,39 +184,7 @@ export async function loadTermPrice(
     ? Math.max(1, order.findIndex(([pid]) => pid === engagement.person_id) + 1)
     : 1;
 
-  // A paid trial class, not yet taken off another enrolment of the same girl.
-  let trialCreditMinor = 0;
-  let trialPaymentId: string | null = null;
-  const trialOfferingId = (rulesRow?.trial_offering_id as string | null | undefined) ?? null;
-  if (trialOfferingId) {
-    const { data: trials } = await service
-      .from("payments")
-      .select("id, total_amount_minor")
-      .eq("tenant_id", tenantId)
-      .eq("person_id", engagement.person_id)
-      .eq("offering_id", trialOfferingId)
-      .eq("status", "succeeded")
-      .order("paid_at", { ascending: false });
-    if (trials && trials.length > 0) {
-      const { data: others } = await service
-        .from("engagements")
-        .select("id, term_price")
-        .eq("tenant_id", tenantId)
-        .eq("person_id", engagement.person_id)
-        .neq("id", engagement.id)
-        .not("term_price", "is", null);
-      const used = new Set(
-        (others ?? [])
-          .map((o) => parseTermPriceSnapshot(o.term_price)?.trialPaymentId ?? null)
-          .filter((id): id is string => !!id),
-      );
-      const trial = trials.find((t) => !used.has(t.id as string));
-      if (trial) {
-        trialPaymentId = trial.id as string;
-        trialCreditMinor = Number(trial.total_amount_minor) || 0;
-      }
-    }
-  }
+  const trial = await trialAsked;
 
   const price = computeTermPrice({
     rules,
@@ -193,13 +195,49 @@ export async function loadTermPrice(
     classDates,
     familyFirstEnrolledOn,
     sisterPosition,
-    trialCreditMinor,
+    trialCreditMinor: trial?.amountMinor ?? 0,
   });
   if (!price) return null;
   // The client's own price a month (a fixed special price) replaces the monthly payment.
   const own = (engagement.own_monthly_minor as number | null | undefined) ?? null;
   const ownUpfront = (engagement.own_upfront_minor as number | null | undefined) ?? null;
-  return { price: withOwnMonthlyPrice(price, own, rules.round_minor, ownUpfront), trialPaymentId };
+  return { price: withOwnMonthlyPrice(price, own, rules.round_minor, ownUpfront), trialPaymentId: trial?.paymentId ?? null };
+}
+
+/** A paid trial class, not yet taken off another enrolment of the same person. */
+async function paidTrial(
+  service: SupabaseClient,
+  input: { tenantId: string; engagementId: string; personId: string; trialOfferingId: string },
+): Promise<{ paymentId: string; amountMinor: number } | null> {
+  const trials = mustRead(
+    await service
+      .from("payments")
+      .select("id, total_amount_minor")
+      .eq("tenant_id", input.tenantId)
+      .eq("person_id", input.personId)
+      .eq("offering_id", input.trialOfferingId)
+      .eq("status", "succeeded")
+      .order("paid_at", { ascending: false }),
+    "paid trial classes",
+  );
+  if (!trials || trials.length === 0) return null;
+  const others = mustRead(
+    await service
+      .from("engagements")
+      .select("id, term_price")
+      .eq("tenant_id", input.tenantId)
+      .eq("person_id", input.personId)
+      .neq("id", input.engagementId)
+      .not("term_price", "is", null),
+    "trial classes already used",
+  );
+  const used = new Set(
+    (others ?? [])
+      .map((o) => parseTermPriceSnapshot(o.term_price)?.trialPaymentId ?? null)
+      .filter((id): id is string => !!id),
+  );
+  const trial = trials.find((t) => !used.has(t.id as string));
+  return trial ? { paymentId: trial.id as string, amountMinor: Number(trial.total_amount_minor) || 0 } : null;
 }
 
 /** The plan the family picked (or monthly), with the price shown, saved on the enrolment. */
@@ -210,11 +248,13 @@ export async function saveTermPlan(
   plan: PayPlan,
 ): Promise<TermPriceSnapshot> {
   const snapshot: TermPriceSnapshot = { ...loaded.price, plan, trialPaymentId: loaded.trialPaymentId };
-  await service
+  const { error } = await service
     .from("engagements")
     .update({ pay_plan: plan, term_price: snapshot })
     .eq("id", engagementId)
     .eq("status", "pending_payment");
+  // The monthly plan is made from this later: without it, no payment is started.
+  if (error) throw new DatabaseFailedError("the term's price", error.message, "save");
   return snapshot;
 }
 
@@ -223,11 +263,10 @@ export async function savedTermPrice(
   service: SupabaseClient,
   engagementId: string,
 ): Promise<TermPriceSnapshot | null> {
-  const { data } = await service
-    .from("engagements")
-    .select("term_price")
-    .eq("id", engagementId)
-    .maybeSingle();
+  const data = mustRead(
+    await service.from("engagements").select("term_price").eq("id", engagementId).maybeSingle(),
+    "the term's price",
+  );
   return parseTermPriceSnapshot(data?.term_price);
 }
 

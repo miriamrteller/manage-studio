@@ -14,16 +14,18 @@ const FUNCTIONS = join(__dirname, '../../../../supabase/functions');
 const AUTOMATIC_SENDERS = new Set([
   '_shared/enrol-reminder-send.ts',
   '_shared/trial-send.ts',
+  '_shared/signup-reminder.ts',
 ]);
 
 /** Files that read leads but never send to one on their own, with why. */
 const NOT_AUTOMATIC: Record<string, string> = {
-  '_shared/platform-hq-leads.ts': 'writes the trial-studio leads',
+  '_shared/platform-hq-leads.ts': 'writes the trial-studio leads; the new-lead alert goes to HQ, never the studio',
   '_shared/auto-email-send.ts': 'reads leads of booked lead_trials only; trial studios have none',
   '_shared/trial-booking.ts': 'a trial the person booked themselves',
   '_shared/lead-trial.ts': 'updates a lead after its own trial form',
   '_shared/resolve-email-language.ts': 'language lookup only',
   '_shared/crm-contract/lead-ingest-core.ts': 'stores a lead that came in',
+  '_shared/crm-contract/lead-marketing-consent.ts': 'records and reads who agreed to news; sends nothing',
   'lead-trial-offer/index.ts': 'the studio picks the leads by hand and presses send',
   'crm-lead-capture/index.ts': 'records consent from the lead form',
   'accept-waiver/index.ts': 'the lead signs their own trial form',

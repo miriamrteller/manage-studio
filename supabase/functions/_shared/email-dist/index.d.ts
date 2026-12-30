@@ -17,6 +17,7 @@ export * from './schemas.js';
 export * from './personStatus.js';
 export * from './leadForm.js';
 export * from './leadContact.js';
+export * from './signupLead.js';
 export * from './payText.js';
 export * from './emailTexts.js';
 export * from './automaticNudges.js';
@@ -41,4 +42,6 @@ export * from './emailReplies.js';
 export * from './receiptCopies.js';
 export * from './savedSheets.js';
 export * from './takbullReceiptSettings.js';
+export * from './nameSearch.js';
+export * from './studioTips.js';
 //# sourceMappingURL=index.d.ts.map

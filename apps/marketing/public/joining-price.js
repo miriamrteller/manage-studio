@@ -93,7 +93,7 @@
   var style = document.createElement('style');
   style.textContent = [
     '.joining{margin:0 0 14px}',
-    '.joining-tag{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(91,108,255,.12);color:var(--indigo,#5B6CFF);font-size:13px;font-weight:700;margin:0 0 10px}',
+    '.joining-tag{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(91,108,255,.12);color:var(--indigo-text,#3F4BD8);font-size:13px;font-weight:700;margin:0 0 10px}',
     '.joining-normal{font-size:15px;color:var(--slate,#5A6178);margin:0 0 6px}',
     '.joining-small{font-size:14px;color:var(--slate,#5A6178);margin:0 0 4px}',
     '.joining-deadline{font-size:15px;font-weight:700;color:var(--ink,#0B1437);background:rgba(33,209,194,.16);border-radius:10px;padding:8px 12px;margin:10px 0}'

@@ -1,0 +1,64 @@
+// Every page of opalswift.com can be read and used without a mouse: the links at the very top,
+// one main part, the shared /base.css, real links and buttons, and pictures with a description
+// (empty when the picture only decorates). The colours and the rest are checked in a browser by
+// apps/web/e2e/example-studios/site-pages.spec.ts.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const dir = join(dirname(fileURLToPath(import.meta.url)), "../public");
+const pages = readdirSync(dir).filter((f) => f.endsWith(".html")).map((f) => [f, readFileSync(join(dir, f), "utf8")]);
+
+test("there are pages to check", () => assert.ok(pages.length >= 24));
+
+for (const [name, html] of pages) {
+  test(`${name}: the top links, one main part and the shared styles`, () => {
+    const body = html.slice(html.search(/<body[^>]*>/));
+    const first = body.match(/<(a|button|input|select|textarea)\b[^>]*>/)[0];
+    const target = first.match(/href="#([\w-]+)"/)?.[1];
+    assert.ok(target, `the first thing the keyboard reaches must be "Skip to main content", not ${first}`);
+    assert.equal((html.match(/<main\b/g) || []).length, 1, "one <main>");
+    assert.match(html, new RegExp(`<main\\b[^>]*\\bid="${target}"[^>]*tabindex="-1"`), "the skip link goes to <main>");
+    const sheets = [...html.slice(0, html.indexOf("</head>")).matchAll(/<link rel="stylesheet" href="(\/[^"]+)"|<\/style>/g)].map((m) => m[1] || "style");
+    assert.equal(sheets.at(-1), "/base.css", "/base.css comes last, so its focus mark wins");
+  });
+
+  test(`${name}: the accessibility statement is linked at the top and at the bottom`, () => {
+    assert.equal((html.match(/href="\/accessibility"[^>]*>הצהרת נגישות</g) || []).length >= 2, true);
+  });
+
+  test(`${name}: links are links, pictures have alt, small words use the readable colours`, () => {
+    assert.doesNotMatch(html, /onclick="location/, "use <a href>, which the keyboard and screen readers know");
+    for (const [img] of html.matchAll(/<img\b[^>]*>/g)) assert.match(img, /\balt="/, img);
+    assert.doesNotMatch(html, /[{;"\s]color:var\(--indigo\)/, "for words use --indigo-text");
+    assert.doesNotMatch(html, /outline:\s*(none|0)\b/, "keep the focus mark");
+  });
+}
+
+test("the language button says what it is and which language is on", () => {
+  for (const file of ["index.html", "topbar.js"]) {
+    const s = readFileSync(join(dir, file), "utf8");
+    assert.match(s, /class="lang-toggle" role="group" data-he-label="שפה" data-en-label="Language"/, file);
+    assert.match(s, /id="btn-en" lang="en" aria-label="EN, English"/, file);
+    assert.match(s, /aria-pressed/, file);
+  }
+});
+
+test("the contact form answers on the page, not in a pop-up", () => {
+  const html = readFileSync(join(dir, "index.html"), "utf8");
+  assert.doesNotMatch(html, /\balert\(/);
+  assert.match(html, /id="form-error" role="alert"/);
+  assert.match(html, /id="form-success" tabindex="-1"/);
+});
+
+test("a wide table in the blog can be scrolled with the keyboard, and an empty corner isn't a heading", async () => {
+  const { renderArticle } = await import("../server/blog-markdown.js");
+  for (const [lang, name] of [["en", "Table, scrolls sideways"], ["he", "טבלה, אפשר לגלול לצדדים"]]) {
+    const out = renderArticle("|  | A |\n|---|---|\n| b | 1 |\n", { lang });
+    const html = typeof out === "string" ? out : out.html;
+    assert.ok(html.includes(`<div class="tw" role="group" tabindex="0" aria-label="${name}"><table>`), html);
+    assert.ok(html.includes('<tr><td></td><th scope="col">A</th></tr>'), html);
+  }
+});

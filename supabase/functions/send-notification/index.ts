@@ -3,6 +3,7 @@ import { isPhotographerEmailKey } from "../_shared/photographer-emails/render.ts
 import { applyBlastSelection, validPersonIds } from "./blast-selection.ts";
 import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { senderCopyAddress, senderCopyNote } from "./sender-copy.ts";
+import { leadsWhoAgreedToNews } from "../_shared/crm-contract/lead-marketing-consent.ts";
 import { buildMarketingFooter, loadMarketingFooterContext, withAdvertisementPrefix } from "../_shared/marketing.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
@@ -57,7 +58,7 @@ interface AdminBlastPayload {
   body: string;
   /**
    * 'marketing' = an advertisement under Communications Law §30A: sent only to
-   * people who opted in to email marketing, subject starts with "פרסומת",
+   * people (and leads) who opted in to email marketing, subject starts with "פרסומת",
    * footer carries the studio's details and a one-click unsubscribe link.
    * Default 'service' (class, schedule and payment updates).
    */
@@ -670,12 +671,6 @@ async function handleAdminAnnouncementBlast(
     return jsonResponse({ error: "accountId required for account scope" }, 400);
   }
 
-  if (payload.scope === "leads" && payload.purpose === "marketing") {
-    // Leads asked to hear about the studio's classes (a service message); an
-    // advertisement needs a recorded marketing opt-in per person.
-    return jsonResponse({ error: "Leads can be sent service emails only" }, 400);
-  }
-
   const personIds = payload.scope === "people" ? validPersonIds(payload.personIds) : null;
   if (payload.scope === "people" && !personIds) {
     return jsonResponse({ error: "personIds required for people scope (1-500 ids)" }, 400);
@@ -713,7 +708,15 @@ async function handleAdminAnnouncementBlast(
   rows = selected.rows;
 
   const marketing = payload.purpose === "marketing";
-  if (marketing && rows.length > 0) {
+  // News and offers to leads go only to leads whose latest answer is yes (consent_records).
+  let leadIdByEmail = new Map<string, string>();
+  if (marketing && payload.scope === "leads" && rows.length > 0) {
+    leadIdByEmail = await leadsWhoAgreedToNews(service, payload.tenantId, rows.map((row) => row.recipient_email));
+    rows = rows.filter((row) => leadIdByEmail.has(row.recipient_email.trim().toLowerCase()));
+    if (rows.length === 0) {
+      return jsonResponse({ error: "No recipients have opted in to marketing email" }, 400);
+    }
+  } else if (marketing && rows.length > 0) {
     const { data: optedIn, error: optError } = await service.rpc("marketing_optins", {
       p_tenant_id: payload.tenantId,
       p_person_ids: rows.map((row) => row.person_id).filter((id): id is string => id !== null),
@@ -764,7 +767,10 @@ async function handleAdminAnnouncementBlast(
       const rowBody = marketingFooter
         ? body + (await buildMarketingFooter(service, marketingFooter, {
           tenantId: payload.tenantId,
-          personId: row.person_id as string, // marketing rows are filtered to opted-in people above
+          // Marketing rows are filtered above to people, or leads, who said yes.
+          ...(payload.scope === "leads"
+            ? { leadId: leadIdByEmail.get(row.recipient_email.trim().toLowerCase()) as string }
+            : { personId: row.person_id as string }),
           language,
           studioName: tenant.name,
         }))

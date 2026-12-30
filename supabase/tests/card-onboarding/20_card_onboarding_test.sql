@@ -60,6 +60,21 @@ SELECT pg_temp.expect(my_card_account_open(), 'paid plan: may open');
 UPDATE studio_subscriptions SET cancel_at_period_end = true WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
 SELECT pg_temp.expect(my_card_account_open(), 'cancelled, still paid for: may open');
 
+-- Opening at Takbull charges OpalSwift's card, so only one request goes out, whatever is pressed.
+SELECT pg_temp.expect_fail($q$SELECT begin_takbull_account('a0000000-0000-4000-8000-000000000001')$q$, 'service_role only', 'a studio can''t take the turn itself');
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', false);
+SELECT pg_temp.expect(begin_takbull_account('a0000000-0000-4000-8000-000000000001') = 'go', 'first press: goes to Takbull');
+SELECT pg_temp.expect(begin_takbull_account('a0000000-0000-4000-8000-000000000001') = 'busy', 'second press at the same time: not sent');
+UPDATE tenants SET takbull_account_opening_at = now() - interval '4 minutes' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(begin_takbull_account('a0000000-0000-4000-8000-000000000001') = 'unclear', 'nobody finished the first: may be paid for, not sent');
+UPDATE tenants SET takbull_account_opening_at = now() - interval '73 hours' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(begin_takbull_account('a0000000-0000-4000-8000-000000000001') = 'go', 'after 3 days OpalSwift has had time to ask: may try again');
+UPDATE tenants SET takbull_account_opened_at = now() WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(begin_takbull_account('a0000000-0000-4000-8000-000000000001') = 'already_opened', 'open already: never a second one');
+UPDATE tenants SET takbull_account_opened_at = NULL, takbull_account_opening_at = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(begin_takbull_account('a0000000-0000-4000-8000-0000000000ff') = 'not_available', 'no such studio');
+SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);
+
 -- Turning cards on needs an open account, and a plan that runs.
 SELECT pg_temp.expect_fail(
   $q$SELECT set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'on')$q$,
@@ -91,6 +106,9 @@ SELECT pg_temp.expect_fail(
 SELECT pg_temp.expect_fail(
   $q$UPDATE tenants SET card_payments_state = 'waiting' WHERE id = 'a0000000-0000-4000-8000-000000000001'$q$,
   'opalswift_only', 'the studio can''t move its card state directly');
+SELECT pg_temp.expect_fail(
+  $q$UPDATE tenants SET takbull_account_opening_at = now() WHERE id = 'a0000000-0000-4000-8000-000000000001'$q$,
+  'opalswift_only', 'the studio can''t change whether an opening is under way');
 RESET ROLE;
 SELECT set_config('request.jwt.claims', '{"role":"service_role"}', false);
 UPDATE studio_subscriptions SET cancel_at_period_end = false WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';

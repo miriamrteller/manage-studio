@@ -5,7 +5,7 @@
 
 Add **Invoice4U** as the **bundled IL payment + invoicing** provider (pay + tax docs). Grow/iCount adapters stay in code as fallbacks.
 
-**Read before any stage:** this file → [PLAN-READINESS.md](PLAN-READINESS.md) → [GAP-ANALYSIS.md](GAP-ANALYSIS.md) → [SPIKE-ADR.md](SPIKE-ADR.md) → [API-REFERENCE.md](API-REFERENCE.md) → active `stage-uN-*.md` → `.instructions.md`.
+**Read before any stage:** this file → [PLAN-READINESS.md](PLAN-READINESS.md) → [GAP-ANALYSIS.md](GAP-ANALYSIS.md) → [SPIKE-ADR.md](SPIKE-ADR.md) → [API-REFERENCE.md](API-REFERENCE.md) → active `stage-uN-*.md` → `CLAUDE.md`.
 
 **Agent prompts:** [AGENT-RUNBOOK.md](AGENT-RUNBOOK.md)
 

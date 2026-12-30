@@ -6,10 +6,10 @@ import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
 import { importPath } from '@/lib/importPath';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useDebounce } from '@/hooks/useDebounce';
 import { useTenant } from '@/hooks/useTenant';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
+import { ListSearchInput, NoSearchMatches } from '@/components/shared/table';
 import { PaymentsLogFiltersBar, usePaymentsLogFilterState } from './PaymentsLogFilters';
 import { PaymentsLogTable } from './PaymentsLogTable';
 import { PaymentDetailDrawer } from './PaymentDetailDrawer';
@@ -48,34 +48,33 @@ export function PaymentsLog() {
     page,
     setPage,
   } = usePaymentsLogFilterState();
-  const debouncedPayerSearch = useDebounce(payerSearch, 300);
   const [selectedRow, setSelectedRow] = useState<PaymentLogRow | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const queryClient = useQueryClient();
 
   const payerIdsQuery = useQuery({
-    queryKey: queryKeys.paymentsPayerSearch(tenant?.id, debouncedPayerSearch),
+    queryKey: queryKeys.paymentsPayerSearch(tenant?.id, payerSearch),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
-      return PaymentsLogService.searchPayerPersonIds(tenant, debouncedPayerSearch);
+      return PaymentsLogService.searchPayerPersonIds(tenant, payerSearch);
     },
-    enabled: !!tenant?.id && debouncedPayerSearch.trim().length > 0,
+    enabled: !!tenant?.id && payerSearch.trim().length > 0,
   });
 
   const effectiveFilters = useMemo(() => {
-    if (!debouncedPayerSearch.trim()) return filters;
+    if (!payerSearch.trim()) return filters;
     const ids = payerIdsQuery.data ?? [];
     if (ids.length === 0) {
       return { ...filters, personIds: ['00000000-0000-0000-0000-000000000000'] };
     }
     return { ...filters, personIds: ids };
-  }, [filters, debouncedPayerSearch, payerIdsQuery.data]);
+  }, [filters, payerSearch, payerIdsQuery.data]);
 
   const { rows, totalCount, pageSize, isLoading, error } = usePaymentsLog({
     page,
     filters: effectiveFilters,
-    enabled: !debouncedPayerSearch.trim() || payerIdsQuery.isFetched,
+    enabled: !payerSearch.trim() || payerIdsQuery.isFetched,
   });
 
   const handleExport = async (csvLanguage: Language) => {
@@ -178,15 +177,19 @@ export function PaymentsLog() {
             ]}
           />
 
+          {/* Search by name, with whichever filter is on (owner, 29 Dec 2026). */}
+          <ListSearchInput
+            id="payments-payer-search"
+            value={payerSearch}
+            onChange={setPayerSearch}
+            isSearching={payerIdsQuery.isFetching || isLoading}
+            placeholder={t('finance.payments.filter_payer_search')}
+          />
+
           <details className="rounded border border-gray-200 bg-white p-3">
             <summary className="cursor-pointer text-sm font-medium">{t('common.filters.title')}</summary>
             <div className="pt-3">
-              <PaymentsLogFiltersBar
-                filters={filters}
-                onChange={setFilters}
-                payerSearch={payerSearch}
-                onPayerSearchChange={setPayerSearch}
-              />
+              <PaymentsLogFiltersBar filters={filters} onChange={setFilters} />
             </div>
           </details>
 
@@ -202,7 +205,10 @@ export function PaymentsLog() {
             <div className="alert-error" role="alert">{friendlyError(error, t)}</div>
           )}
 
-          {!isLoading && rows.length === 0 && (
+          {!isLoading && rows.length === 0 && payerSearch.trim() !== '' && (
+            <NoSearchMatches query={payerSearch} found={0} onClear={() => setPayerSearch('')} />
+          )}
+          {!isLoading && rows.length === 0 && payerSearch.trim() === '' && (
             <EmptyState title={t('finance.payments.empty')} message="" />
           )}
 

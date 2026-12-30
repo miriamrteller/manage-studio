@@ -59,6 +59,22 @@ SELECT set_config('request.jwt.claim.sub', (SELECT id::text FROM auth.users WHER
 SELECT platform_set_free_until('a0000000-0000-4000-8000-000000000002', current_date + 120);
 SELECT pg_temp.expect((SELECT signup_trial_ends_at = '2027-01-12 10:00+02' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000002'), 'moved again: still the sign-up end');
 
+-- A founder on free trial keeps its price as long as the free time and the days after it.
+WITH k AS (INSERT INTO platform_private_codes (code, email, monthly_agorot, last_day)
+             VALUES ('FREE-UNTIL-1', 'free-until@x.test', 9900, current_date + 7) RETURNING id)
+INSERT INTO platform_private_claims (tenant_id, code_id, held_until)
+SELECT 'a0000000-0000-4000-8000-000000000002', id, now() + interval '5 days' FROM k;
+SELECT platform_set_free_until('a0000000-0000-4000-8000-000000000002', current_date + 90);
+SELECT pg_temp.expect((SELECT c.held_until = t.bookings_close_at FROM platform_private_claims c JOIN tenants t ON t.id = c.tenant_id
+  WHERE t.id = 'a0000000-0000-4000-8000-000000000002'), 'a founder price is held through the free time');
+SELECT platform_set_free_until('a0000000-0000-4000-8000-000000000002', current_date + 30);
+SELECT pg_temp.expect((SELECT c.held_until > t.bookings_close_at FROM platform_private_claims c JOIN tenants t ON t.id = c.tenant_id
+  WHERE t.id = 'a0000000-0000-4000-8000-000000000002'), 'an earlier day never shortens a founder price');
+UPDATE platform_private_claims SET held_until = now() - interval '1 day' WHERE tenant_id = 'a0000000-0000-4000-8000-000000000002';
+SELECT platform_set_free_until('a0000000-0000-4000-8000-000000000002', current_date + 120);
+SELECT pg_temp.expect((SELECT held_until < now() FROM platform_private_claims WHERE tenant_id = 'a0000000-0000-4000-8000-000000000002'), 'a founder place that ran out stays free for someone else');
+DELETE FROM platform_private_codes WHERE code = 'FREE-UNTIL-1';
+
 INSERT INTO studio_subscriptions (tenant_id, card_token_enc) VALUES ('a0000000-0000-4000-8000-000000000002', 'x'::bytea);
 SELECT pg_temp.refused(current_date + 90, 'free_until_on_plan', 'a studio on a plan is refused');
 DELETE FROM studio_subscriptions WHERE tenant_id = 'a0000000-0000-4000-8000-000000000002';

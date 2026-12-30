@@ -195,9 +195,9 @@
       cell.appendChild(button(demo, slug, 'try-btn--tile'));
     });
     // "Choose your field" cards.
-    document.querySelectorAll('.skin-card[onclick]').forEach(function (card) {
-      var m = card.getAttribute('onclick').match(/location\.href='([^']+)'/);
-      var slug = m && slugOf(m[1]);
+    document.querySelectorAll('.skin-card').forEach(function (card) {
+      var link = card.querySelector('a.card-link');
+      var slug = link && slugOf(link.getAttribute('href'));
       var demo = slug && EDITIONS[slug];
       if (demo && !card.querySelector('.try-btn')) card.appendChild(button(demo, slug, 'try-btn--card'));
     });

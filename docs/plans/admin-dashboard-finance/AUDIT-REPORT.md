@@ -4,7 +4,7 @@
 
 Initial gaps: client-side SUM, direct expense INSERT, RLS immutability, logAudit no-op, wrong VAT API, terms vs seasons, optional scope drift, receipt upload order.
 
-Resolved in: [CONTRACTS.md](CONTRACTS.md), stage file rewrites, `.cursor/rules/admin-finance-stages.mdc`, `pnpm finance-admin:prompt`.
+Resolved in: [CONTRACTS.md](CONTRACTS.md), stage file rewrites, `CLAUDE.md`, `pnpm finance-admin:prompt`.
 
 ---
 

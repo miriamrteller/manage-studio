@@ -5,6 +5,7 @@ import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
 import { FormTextarea } from '@/components/ui/form';
 import type { EditableEmail } from './useEditableEmail';
+import { EmailTestButton } from './EmailTestButton';
 import type { Language } from '@shared/i18n/languages';
 import { directionOf } from '@shared/i18n/languages';
 
@@ -38,9 +39,12 @@ export function EditEmailSection({
 
   return (
     <div className="space-y-2">
-      <Button type="button" variant="ghost" size="sm" aria-expanded={ed.editing} disabled={disabled} onClick={() => ed.setEditing(!ed.editing)}>
-        {t('email_texts.edit')}
-      </Button>
+      <div className="flex flex-wrap items-start gap-2">
+        <Button type="button" variant="ghost" size="sm" aria-expanded={ed.editing} disabled={disabled} onClick={() => ed.setEditing(!ed.editing)}>
+          {t('email_texts.edit')}
+        </Button>
+        <EmailTestButton ed={ed} disabled={disabled} />
+      </div>
       {ed.editing && (
         <div className="space-y-4 rounded-md border p-3">
           <KeptTyping kept={ed.kept} />

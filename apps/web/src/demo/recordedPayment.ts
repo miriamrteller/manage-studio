@@ -19,6 +19,13 @@ export function paidAtOf(ctx: DemoContext, body: Row): string {
   return body.paid_on ? `${String(body.paid_on)}T12:00:00.000Z` : ctx.now();
 }
 
+/** The line the server writes when the studio's copy went: "Send to me" then says when. */
+export function studioCopyWent(ctx: DemoContext, paymentId: string): void {
+  rows(ctx, 'audit_log').push({
+    id: ctx.uuid(), tenant_id: TENANT_ID, action: 'payment_document_admin_email_sent', entity_type: 'payment', entity_id: paymentId, created_at: ctx.now(),
+  });
+}
+
 /** "Email me every receipt" is on, as it is until the studio switches it off in Finance. */
 export const studioCopyGoes = (ctx: DemoContext) => !!ctx.user?.email && rows(ctx, 'tenants')[0]?.email_every_receipt !== false;
 
@@ -42,6 +49,12 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
   if (route !== 'queue') return;
   // The box starts the same way next time.
   if (tenant && typeof body.email_client === 'boolean') tenant.receipt_email_client = body.email_client;
+  if (tenant && typeof body.make_receipt === 'boolean') tenant.receipt_make_now = body.make_receipt;
+  // "Make it later" (owner, 29 Dec 2026): nothing is made until the studio presses Make receipt.
+  if (body.make_receipt === false) {
+    Object.assign(payment, { receipt_later: true, document_send_after_issue: false, document_copy_to_studio: true });
+    return;
+  }
 
   const person = rows(ctx, 'people').find((p) => p.id === payment.person_id);
   const clientEmail = person?.no_receipts_or_sign_in === true ? null : ((person?.email as string | null | undefined) ?? null);
@@ -59,7 +72,10 @@ export function makeRecordedReceipt(ctx: DemoContext, payment: Row, body: Row): 
     document_sent_at: toClient ? ctx.now() : null,
     document_sent_via: toClient ? 'email' : null,
   });
-  if (toStudio) sendStudioCopy(ctx, number, String(person?.name ?? ''), link.href);
+  if (toStudio) {
+    sendStudioCopy(ctx, number, String(person?.name ?? ''), link.href);
+    studioCopyWent(ctx, String(payment.id));
+  }
   if (toClient) {
     sendToOutbox({
       to: String(clientEmail),

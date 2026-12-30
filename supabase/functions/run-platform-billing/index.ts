@@ -4,7 +4,7 @@ import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/su
 import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { declineEmail, type DeclineEmail, runPlatformBilling } from "../_shared/payments/takbull/platform-billing-charge.ts";
-import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
+import { tenantBaseUrl, tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 import { retryCardCheckRefunds } from "../_shared/payments/takbull/platform-card-check.ts";
 import { alertCardCheckRefundFailed } from "../_shared/payments/takbull/platform-alerts.ts";
 import { settleCardAccounts } from "../_shared/payments/takbull/card-account-alerts.ts";
@@ -12,6 +12,8 @@ import { retrySetupRefunds, runSetupOffers } from "../_shared/payments/takbull/p
 import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
 import { renewalReminderEmail, runRenewalReminders, type RenewalDue } from "../_shared/payments/takbull/platform-renewal-reminder.ts";
 import { runTrialEmails, trialEmail, type TrialEmailStage } from "../_shared/platform-trial-emails.ts";
+import { runSignupReminders } from "../_shared/signup-reminder.ts";
+import { type FounderDue, founderNextEmail, founderOwnerEmail, type FounderOwnerDue, runFounderPrices } from "../_shared/payments/takbull/platform-founder-price.ts";
 import { studioFirstPlanPrice } from "../_shared/payments/takbull/platform-billing.ts";
 import { sendFounderInvitations } from "../_shared/founder-invitations.ts";
 import { OPALSWIFT_CONTACT_EMAIL } from "../_shared/email-dist/poweredBy.js";
@@ -29,7 +31,8 @@ import { studioDate } from "../_shared/email-dist/studioTime.js";
  *   (_shared/founder-invitations.ts) and answers what happened to each. Charges nothing.
  * Either way nothing is charged unless the owner switched charging on, and a month already
  * paid is never charged again. The daily run also sends the trial-end emails
- * (_shared/platform-trial-emails.ts), the yearly renewal reminders
+ * (_shared/platform-trial-emails.ts), the one reminder to people who left an email on the website
+ * (_shared/signup-reminder.ts), the yearly renewal reminders
  * (platform-renewal-reminder.ts), runs the set-up offer (platform-setup-offer.ts) and settles the
  * card accounts OpalSwift pays for (card-account-alerts.ts).
  */
@@ -84,6 +87,20 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
     }
   }
 
+  // Founder prices ending: the owner chooses the next price, the founder is told it (before any
+  // charge today, so a price never rises untold).
+  if (!tenantId) {
+    try {
+      const founders = await runFounderPrices(service, {
+        sendOwner: (due) => sendFounderOwnerReminder(service, due),
+        sendFounder: (due) => sendFounderNextPrice(service, due),
+      });
+      if (founders.owner || founders.founders) console.log("run-platform-billing: founder prices", founders);
+    } catch (err) {
+      console.error("run-platform-billing: founder prices failed", err);
+    }
+  }
+
   // Yearly plans renewing in 2 weeks: the amount, the date and how to cancel.
   if (!tenantId) {
     try {
@@ -121,6 +138,19 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
     tenantId ? { tenantId, force: true } : {},
     { notifyDeclined: (email) => sendDeclineEmails(service, email) },
   );
+  // People who left an email on opalswift.com, ticked news, and haven't opened a studio: one
+  // reminder, the day after. After the charges, so a slow email never holds them up.
+  if (!tenantId) {
+    try {
+      const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
+      if (!from) throw new Error("NOTIFICATION_FROM_EMAIL is not set");
+      const reminders = await runSignupReminders(service, { from });
+      if (reminders.sent || reminders.failed) console.log("run-platform-billing: sign-up reminders", reminders);
+    } catch (err) {
+      console.error("run-platform-billing: sign-up reminders failed", err);
+    }
+  }
+
   if (!result.ok) return jsonResponse({ ok: false, code: result.code }, tenantId ? 409 : 200);
   const counts: Record<string, number> = {};
   for (const s of result.studios) counts[s.result] = (counts[s.result] ?? 0) + 1;
@@ -219,4 +249,50 @@ async function sendRenewalReminders(service: ReturnType<typeof createServiceClie
     });
     await sendHtmlEmail({ to: admin.email, from, replyTo, subject: message.subject, html: message.html });
   }
+}
+
+/** Tells OpalSwift (SUPPORT_EMAIL) to choose a founder's next price, with the soft step ready. */
+async function sendFounderOwnerReminder(service: ReturnType<typeof createServiceClient>, due: FounderOwnerDue): Promise<void> {
+  const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
+  if (!from) throw new Error("NOTIFICATION_FROM_EMAIL is not set");
+  const to = Deno.env.get("SUPPORT_EMAIL")?.trim() || "support@opalswift.com";
+  const { data: tenant } = await service.from("tenants").select("name").eq("id", due.tenantId).single();
+  const message = founderOwnerEmail({
+    language: "en",
+    studioName: (tenant?.name as string | undefined) ?? "",
+    currentAgorot: due.currentAgorot,
+    endsOn: due.endsOn,
+    tellOn: due.tellOn,
+    step: due.step,
+    chooseUrl: `${tenantBaseUrl("hq").replace(/\/+$/, "")}/platform/billing?founder=${encodeURIComponent(due.tenantId)}`,
+  });
+  await sendHtmlEmail({ to, from, subject: message.subject, html: message.html });
+}
+
+/** Emails each admin of a founder studio its next price, in their own language. */
+async function sendFounderNextPrice(service: ReturnType<typeof createServiceClient>, due: FounderDue): Promise<number> {
+  const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
+  if (!from) throw new Error("NOTIFICATION_FROM_EMAIL is not set");
+  const replyTo = Deno.env.get("SUPPORT_EMAIL")?.trim() || "support@opalswift.com";
+  const [{ data: tenant }, { data: admins }] = await Promise.all([
+    service.from("tenants").select("name, language_default").eq("id", due.tenantId).single(),
+    service.from("user_profiles").select("email, language").eq("tenant_id", due.tenantId).contains("role", ["tenant_admin"]).eq("is_platform_support", false),
+  ]);
+  const planUrl = `${(await tenantBaseUrlFor(service, due.tenantId)).replace(/\/+$/, "")}/admin/settings/payments`;
+  let sent = 0;
+  for (const admin of (admins ?? []) as Array<{ email: string | null; language: string | null }>) {
+    if (!admin.email) continue;
+    const message = founderNextEmail({
+      language: languageOf(admin.language ?? tenant?.language_default, "he"),
+      studioName: (tenant?.name as string | undefined) ?? "",
+      currentAgorot: due.currentAgorot,
+      endsOn: due.endsOn,
+      next: due.next,
+      last4: due.last4,
+      planUrl,
+    });
+    await sendHtmlEmail({ to: admin.email, from, replyTo, subject: message.subject, html: message.html });
+    sent += 1;
+  }
+  return sent;
 }

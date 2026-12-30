@@ -12,11 +12,15 @@ on:
       - "packages/shared/src/markdownEmailLinks.ts"
       - "pnpm-lock.yaml"
       - "scripts/ci/check-marketing-links.mjs"
+      - "scripts/ci/website-first-screen.mjs"
       - ".github/workflows/marketing-ci.yml"
       - ".github/workflows/deploy-marketing.yml"
       # What opens the "Try it" example studios (job example-studios).
       - "apps/web/src/demo/**"
       - "apps/web/scripts/startupPreload.ts"
+      - "apps/web/src/lib/staleBuildReload.ts"
+      - "apps/web/src/lib/lazyPage.ts"
+      - "apps/web/src/i18n/i18n.ts"
       - "apps/web/vite.config.ts"
       - "apps/web/playwright.example-studios.config.ts"
       - "apps/web/e2e/example-studios/**"
@@ -35,9 +39,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "pnpm"
@@ -69,15 +73,38 @@ jobs:
             echo "::error::apps/marketing/functions/api/contact.* is missing; the signup form would break on the next deploy."; exit 1
           fi
 
+  # The first screen with the email box, in a real browser: English and Hebrew, computer and phones.
+  first-screen:
+    runs-on: ubuntu-24.04 # Playwright cannot install browsers on ubuntu-latest (26.04)
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile --filter web
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: node scripts/ci/website-first-screen.mjs
+        env:
+          SHOTS: website-pictures
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: website-first-screen
+          path: website-pictures
+          retention-days: 7
+
   # Every example studio, opened from the website's own window in English (computer) and Hebrew
   # (phone), also while a release is going out. The site runs in Cloudflare's own local server.
   example-studios:
     runs-on: ubuntu-24.04  # Playwright 1.59 cannot install browsers on ubuntu-latest (26.04)
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "pnpm"

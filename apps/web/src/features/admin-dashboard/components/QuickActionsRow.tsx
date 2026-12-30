@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { managePackagesPath } from '@/features/classes/lib/managePackagesPath';
 import { useState } from 'react';
+import { RecordPaymentDialog } from '@/features/client-actions/RecordPaymentDialog';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { AskForPaymentDialog } from '@/features/ask-payment/AskForPaymentDialog';
 import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
@@ -30,6 +31,7 @@ export const QuickActionsRow = ({
   const calmer = isReleased(CALMER_LOOK_RELEASE);
   const ask = calmer && isReleased('ask_for_payment');
   const [asking, setAsking] = useState(false);
+  const [recording, setRecording] = useState(false);
   const rest = calmer ? 'outline' : 'primary';
 
   return (
@@ -52,7 +54,7 @@ export const QuickActionsRow = ({
         </Button>
         <Button
           variant={rest}
-          onClick={onRecordPayment ?? (() => navigate('/admin/finance'))}
+          onClick={onRecordPayment ?? (() => setRecording(true))}
         >
           {t('pages.admin.overview.record_payment')}
         </Button>
@@ -63,6 +65,7 @@ export const QuickActionsRow = ({
           {t('pages.admin.overview.send_notification')}
         </Button>
       </div>
+      {recording && <RecordPaymentDialog onClose={() => setRecording(false)} />}
       {asking && <AskForPaymentDialog person={null} onClose={() => setAsking(false)} />}
     </div>
   );

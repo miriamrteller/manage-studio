@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency, localeFor } from '@shared/format';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { ListSearchInput, NoSearchMatches } from '@/components/shared/table';
 import { Select } from '@/components/ui/select';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useTenant } from '@/hooks/useTenant';
@@ -72,10 +72,7 @@ export function OwedToYou() {
           </Card>
 
           <div className="flex flex-wrap gap-2">
-            <label className="min-w-[12rem] flex-1">
-              <span className="sr-only">{t('owed.search')}</span>
-              <Input type="search" value={search} placeholder={t('owed.search')} onChange={(e) => setSearch(e.target.value)} />
-            </label>
+            <ListSearchInput id="owed-search" value={search} onChange={setSearch} placeholder={t('owed.search')} />
             <label className="w-auto">
               <span className="sr-only">{t('owed.sort_label')}</span>
               <Select value={sort} onChange={(e) => setSort(e.target.value as OwedSort)}>
@@ -87,7 +84,7 @@ export function OwedToYou() {
           </div>
 
           {shown.length === 0 ? (
-            <p className="text-sm text-gray-600">{t('owed.no_match')}</p>
+            <NoSearchMatches query={search} found={0} onClear={() => setSearch('')} />
           ) : (
             <ul className="space-y-3" aria-label={t('owed.title')}>
               {shown.map((client) => (

@@ -10,10 +10,10 @@ Operational finance under `/admin/finance` — **not** `/admin/setup/*` (configu
 
 1. Read [CONTRACTS.md](CONTRACTS.md) (mandatory).
 2. Read this file + active `stage-fN-*.md`.
-3. Read `.instructions.md` (deterministic finance; no AI in money logic).
+3. Read `CLAUDE.md` (deterministic finance; no AI in money logic).
 4. Run `pnpm finance-admin:prompt fN` and paste into Agent.
 
-Rule file: `.cursor/rules/admin-finance-stages.mdc`.
+Rule file: `CLAUDE.md`.
 
 ## Out of scope
 

@@ -8,10 +8,7 @@ export function useNotificationBlast() {
 
   const previewMutation = useMutation({
     mutationFn: (
-      values: Pick<
-        NotificationBlastFormValues,
-        'scope' | 'categoryId' | 'offeringId' | 'accountId'
-      >,
+      values: Parameters<typeof previewRecipients>[0],
     ) => previewRecipients(values),
   });
 

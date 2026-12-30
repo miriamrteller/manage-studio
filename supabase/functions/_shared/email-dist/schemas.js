@@ -5,6 +5,7 @@ import { ENGAGEMENT_STATUSES } from './enrolmentStatuses.js';
 import { DEFAULT_CURRENCY } from './currency.js';
 import { PERSON_STATUSES } from './personStatus.js';
 import { FINANCE_PERIOD_KEYS } from './financePeriods.js';
+import { PAYMENT_METHODS } from './paymentMethods.js';
 /**
  * Zod schemas for type-safe validation
  * Use on all external data: API responses, form inputs, webhooks
@@ -523,6 +524,9 @@ const PaymentLogOfferingSchema = z.object({ id: UUIDSchema, name: z.string() }).
 const PaymentLogEngagementSchema = z.object({
     id: UUIDSchema,
     status: z.string(),
+    booked_starts_at: z.string().nullable().optional(),
+    /** Set for a project (a shoot), which has its own page. */
+    job_details: z.unknown().optional(),
 }).nullable();
 /**
  * Tax document actually issued for a payment (payments.issued_document_kind).
@@ -556,18 +560,25 @@ export const PaymentLogRowSchema = z.object({
     ]),
     charge_type: z.enum(['initial', 'renewal', 'setup', 'adjustment', 'refund']),
     provider: z.string(),
-    payment_method: z.enum(['card', 'cash', 'bank_transfer', 'bit', 'other']).nullable().optional(),
+    payment_method: z.enum(PAYMENT_METHODS).nullable().optional(),
+    /** 'other': the studio's own way it was paid by ("Zelle"). */
+    payment_method_name: z.string().nullable().optional(),
     paid_at: TimestampSchema.nullable().optional(),
     created_at: TimestampSchema,
     external_document_number: z.string().nullable().optional(),
     invoice_url: z.string().nullable().optional(),
     /** Our own stored copy of the receipt (Receipts for your accountant). */
     document_pdf_path: z.string().nullable().optional(),
+    /** When the receipt last went to the client (Finance > Receipts: sent or not). */
+    document_sent_at: TimestampSchema.nullable().optional(),
+    /** False when the studio made the receipt without sending it. */
+    document_send_after_issue: z.boolean().nullable().optional(),
     external_document_id: z.string().nullable().optional(),
     issued_document_kind: IssuedDocumentKindSchema.nullable().optional(),
     invoice_issued_at: TimestampSchema.nullable().optional(),
     allocation_number: z.string().nullable().optional(),
     refunds_payment_id: UUIDSchema.nullable().optional(),
+    refund_amount_minor: z.number().int().nullable().optional(),
     document_queue: z.array(PaymentLogDocumentQueueSchema).optional(),
     /** Only on the accountant export: the payer's business details, when billed to a business. */
     // One object for this many-to-one embed; a one-element list is accepted too.
