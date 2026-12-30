@@ -91,3 +91,9 @@ export function ypayErrorMessage(code: number | undefined): string {
   if (code === undefined || Number.isNaN(code)) return "Unknown YPay error";
   return MESSAGES[code] ?? `YPay error ${code}`;
 }
+
+/** YPay said no to the client's own details (its 50xx codes): nothing was charged or made. */
+export function isYpayContactError(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === "number" && code >= 5001 && code <= 5099;
+}

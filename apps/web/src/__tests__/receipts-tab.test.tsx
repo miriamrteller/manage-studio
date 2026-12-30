@@ -78,7 +78,9 @@ vi.mock('@/lib/supabase', () => {
   for (const m of ['select', 'eq', 'contains', 'order', 'limit', 'in', 'is', 'not']) chain[m] = () => chain;
   chain.then = (done: (v: unknown) => unknown) => Promise.resolve({ data: [{ email: 'Owner@example.com' }], error: null }).then(done);
   chain.maybeSingle = async () => ({ data: null, error: null });
-  return { supabase: { from: () => chain } };
+  // Only the payment recorded here has a client whose details can be filled in.
+  const rpc = async (name: string) => ({ data: name === 'get_client_receipt_details' ? { person_id: 'c1', name: 'Orla Pemberly', address: null, phone: null, tax_number: null } : null, error: null });
+  return { supabase: { from: () => chain, rpc } };
 });
 
 import { ReceiptsList } from '@/features/finance-admin/todo/ReceiptsList';
@@ -145,6 +147,20 @@ describe('the comment on a receipt, before it is made', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Make 3 receipts' }));
     await waitFor(() => expect(h.created).toEqual([{ id: 'p1', comment: 'family photos' }]));
     expect(h.made).toEqual([{ income_id: 'i1', comment: 'family photos' }, { income_id: 'i2', comment: 'family photos' }]);
+  });
+
+  it('several at once: one with a client detail that can’t be saved yet waits and says why, the rest are made', async () => {
+    show();
+    const number = within(await screen.findByTestId('todo-receipt-row')).findByRole('textbox', { name: 'Business or ID number' });
+    fireEvent.change(await number, { target: { value: '1234' } });
+    fireEvent.click(await screen.findByRole('checkbox', { name: /^Select all/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Make 3 receipts' }));
+    await waitFor(() => expect(h.made).toHaveLength(2));
+    expect((await screen.findAllByText(/Could you check the client’s details for the receipt/)).length).toBeGreaterThan(0);
+    expect(h.created).toEqual([]);
+    // Emptied for the next test: half a number waits while the page is open.
+    fireEvent.change(await number, { target: { value: '' } });
+    fireEvent.blur(await number);
   });
 
   it('several at once with the comment left empty: each gets its own', async () => {

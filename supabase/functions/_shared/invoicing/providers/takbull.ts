@@ -73,7 +73,7 @@ export function buildTakbullDocument(input: {
   currency: string;
   language: Language;
   paidAt: string | null;
-  customer: { name: string; email?: string; identityNumber?: string };
+  customer: { name: string; email?: string; identityNumber?: string; phone?: string | null; address?: string | null };
   lineDescription: string;
 }): TakbullDocumentRequest {
   const documentType = input.documentKind === "refund"
@@ -115,6 +115,8 @@ export function buildTakbullDocument(input: {
       customerFullName: input.customer.name,
       ...(input.customer.email ? { email: input.customer.email } : {}),
       ...(input.customer.identityNumber ? { identityNumber: input.customer.identityNumber } : {}),
+      ...(input.customer.phone ? { phoneNumber: input.customer.phone } : {}),
+      ...(input.customer.address ? { address: { address1: input.customer.address } } : {}),
     },
     sendToCustomer: false,
     currency: input.currency.toUpperCase(),
@@ -168,6 +170,8 @@ export class TakbullInvoicingProvider implements InvoicingProvider {
         // Takbull may email the document to this address, so one that must not be emailed has none.
         email: input.payer.noReceipts ? undefined : input.payer.email?.trim() || undefined,
         identityNumber: input.buyer?.businessTaxId?.trim() || undefined,
+        phone: input.payer.phone,
+        address: input.payer.address,
       },
       lineDescription: input.description?.trim() ||
         (input.documentKind === "refund"
