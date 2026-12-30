@@ -121,10 +121,12 @@ Status: **Works** = complete and tested with fakes; **Partly** = built with a re
 
 Rule from the owner: VAT and tax-document rules are the invoicing provider's job. Our app should not compute or show VAT differently by status, should pass amounts as entered, and should work the same if the status changes later.
 
+One exception: status picks the document type a studio **starts** on (receipt for an exempt dealer or a studio not yet registered, tax invoice-receipt for a licensed dealer or company), with Green Invoice, Takbull and, since 31 Dec 2026, YPay. After that only the owner changes the type, in Settings; a later change of status never does.
+
 **Already right [C]:**
 - Prices are **gross**; the app stores no VAT split (`payments.vat_*` are 0 for jobs and recorded payments: `create-request-charge.ts`, `record-job-payment/index.ts`, `record-payment/index.ts`). Quotes show a gross total with the note "the tax document shows the VAT" (`QuoteTotalsSummary.tsx`).
 - YPay gets the amount as entered with `vatIncluded: true` (`providers/ypay.ts`). The providers issue the document.
-- Settings → Legal's "business status" only changes the printed text of the legal documents (`apps/web/src/legal/render.ts`). That is fine.
+- Settings → Legal documents: "business status" changes the printed text of the legal documents (`apps/web/src/legal/render.ts`) and the document type a studio starts on (above).
 
 **Places where business status (via `tenants.vat_type`) changes app behaviour: each is a fix:**
 

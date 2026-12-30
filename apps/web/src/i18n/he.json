@@ -5318,6 +5318,7 @@
       "document_108": "קבלה (Receipt)",
       "document_109": "חשבונית מס-קבלה (Tax invoice-receipt)",
       "document_hint": "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay.",
+      "document_load_failed": "לא הצלחנו לטעון את סוג המסמך השמור.",
       "document_saved": "נשמר."
     },
     "features": {

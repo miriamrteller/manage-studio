@@ -88,7 +88,8 @@ export const LEGAL_FIELDS: LegalFieldDef[] = [
     key: 'business_status',
     section: 'identity',
     kind: 'select',
-    // Optional (owner decision): it never changes the documents' wording, it only prints as an identity fact.
+    // Optional (owner decision): it never changes the legal documents' wording, it only prints as an identity fact.
+    // It also picks the tax document a studio starts on (receipt or tax invoice-receipt), never a later one.
     label: { en: 'Business status', he: 'מעמד העסק' },
     options: [
       { value: 'not_registered', label: { en: 'Not yet registered', he: 'טרם נרשם כעסק' } },

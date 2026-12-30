@@ -8205,6 +8205,7 @@ export type Database = {
           waiver_require_otp: boolean
           yesh_config: Json | null
           ypay_document_type: number
+          ypay_document_type_settled: boolean
         }
         Insert: {
           accent_color?: string
@@ -8324,6 +8325,7 @@ export type Database = {
           waiver_require_otp?: boolean
           yesh_config?: Json | null
           ypay_document_type?: number
+          ypay_document_type_settled?: boolean
         }
         Update: {
           accent_color?: string
@@ -8443,6 +8445,7 @@ export type Database = {
           waiver_require_otp?: boolean
           yesh_config?: Json | null
           ypay_document_type?: number
+          ypay_document_type_settled?: boolean
         }
         Relationships: [
           {

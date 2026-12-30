@@ -173,27 +173,40 @@ export function YpaySettingsForm() {
         <h2 id="ypay-doc-title" className="text-lg font-semibold text-foreground">
           {t('settings.ypay.document_title')}
         </h2>
-        <label className="block text-sm font-medium" htmlFor="ypay-document-type">
-          {t('settings.ypay.document_label')}
-        </label>
-        <select
-          id="ypay-document-type"
-          className="form-input w-full"
-          aria-describedby="ypay-document-hint"
-          value={docQuery.data?.saved ?? 109}
-          disabled={docQuery.isLoading || docMutation.isPending}
-          onChange={(e) => docMutation.mutate(Number(e.target.value) === 108 ? 108 : 109)}
-        >
-          <option value={108}>{t('settings.ypay.document_108')}</option>
-          <option value={109}>{t('settings.ypay.document_109')}</option>
-        </select>
-        <p id="ypay-document-hint" className="text-xs text-muted-foreground">
-          {t('settings.ypay.document_hint')}
-        </p>
-        {docQuery.data && docQuery.data.saved !== docQuery.data.suggested && (
-          <p className="text-sm text-muted-foreground" role="note">
-            {t(docQuery.data.suggested === 108 ? 'settings.invoicing_toggle.gi_document_differs_400' : 'settings.invoicing_toggle.gi_document_differs_320')}
-          </p>
+        {docQuery.isError ? (
+          // Never show a guess here: the wrong document would look like the saved one.
+          <div className="space-y-2" role="alert">
+            <p className="text-sm text-destructive">{t('settings.ypay.document_load_failed')}</p>
+            <Button type="button" variant="outline" onClick={() => void docQuery.refetch()}>
+              {t('common.try_again')}
+            </Button>
+          </div>
+        ) : (
+          <>
+            <label className="block text-sm font-medium" htmlFor="ypay-document-type">
+              {t('settings.ypay.document_label')}
+            </label>
+            <select
+              id="ypay-document-type"
+              className="form-input w-full"
+              aria-describedby="ypay-document-hint"
+              value={docQuery.data?.saved ?? ''}
+              disabled={!docQuery.data || docMutation.isPending}
+              onChange={(e) => docMutation.mutate(Number(e.target.value) === 108 ? 108 : 109)}
+            >
+              {!docQuery.data && <option value="">{t('common.loading')}</option>}
+              <option value={108}>{t('settings.ypay.document_108')}</option>
+              <option value={109}>{t('settings.ypay.document_109')}</option>
+            </select>
+            <p id="ypay-document-hint" className="text-xs text-muted-foreground">
+              {t('settings.ypay.document_hint')}
+            </p>
+            {docQuery.data && docQuery.data.saved !== docQuery.data.suggested && (
+              <p className="text-sm text-muted-foreground" role="note">
+                {t(docQuery.data.suggested === 108 ? 'settings.invoicing_toggle.gi_document_differs_400' : 'settings.invoicing_toggle.gi_document_differs_320')}
+              </p>
+            )}
+          </>
         )}
         {docMessage && (
           <p

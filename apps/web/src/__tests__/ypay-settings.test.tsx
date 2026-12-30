@@ -16,7 +16,8 @@ const h = vi.hoisted(() => ({
   invoke: vi.fn(),
   update: vi.fn(),
   docType: 109,
-  status: 'osek_morshe',
+  status: 'osek_murshe',
+  readFails: false,
 }));
 
 vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: { user: { id: 'user-1' } }, isLoading: false }) }));
@@ -26,7 +27,7 @@ vi.mock('@/lib/supabase', () => ({
     rpc: h.rpc,
     functions: { invoke: h.invoke },
     from: () => ({
-      select: () => ({ eq: () => ({ single: async () => ({ data: { ypay_document_type: h.docType, legal_profile: { business_status: h.status } }, error: null }) }) }),
+      select: () => ({ eq: () => ({ single: async () => h.readFails ? { data: null, error: new Error('down') } : ({ data: { ypay_document_type: h.docType, legal_profile: { business_status: h.status } }, error: null }) }) }),
       update: (values: unknown) => ({
         eq: async () => {
           h.update(values);
@@ -56,7 +57,8 @@ function renderIt() {
 beforeEach(() => {
   h.tenant = { id: 't1', payment_provider: 'ypay', invoicing_provider: 'ypay', payment_provider_secret_configured: true };
   h.docType = 109;
-  h.status = 'osek_morshe';
+  h.status = 'osek_murshe';
+  h.readFails = false;
   h.rpc.mockResolvedValue({ error: null });
 });
 
@@ -134,7 +136,7 @@ describe('YPay settings', () => {
   it.each([
     ['osek_patur', 109, usuallyReceipt],
     ['not_registered', 109, usuallyReceipt],
-    ['osek_morshe', 108, usuallyInvoice],
+    ['osek_murshe', 108, usuallyInvoice],
     ['company', 108, usuallyInvoice],
     ['osek_patur', 108, null],
     ['company', 109, null],
@@ -148,6 +150,17 @@ describe('YPay settings', () => {
     if (says) expect(note).toHaveTextContent(says);
     else expect(note).toBeNull();
     expect(h.update).not.toHaveBeenCalled();
+  });
+
+  it('a failed read shows no document, only a way to try again', async () => {
+    h.readFails = true;
+    renderIt();
+    expect(await screen.findByText("We couldn't load your saved document type.")).toBeInTheDocument();
+    expect(screen.queryByLabelText('Document type')).toBeNull();
+    h.readFails = false;
+    h.docType = 108;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen.getByLabelText('Document type')).toHaveValue('108'));
   });
 
   it('says it in Hebrew too', async () => {

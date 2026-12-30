@@ -14,3 +14,8 @@ trap 'dropdb --if-exists "$DB" >/dev/null 2>&1 || true' EXIT
 bash "$ROOT/supabase/tests/migrated-db.sh" "$DB"
 "${PSQL[@]}" -f "$PORTAL/10_seed.sql"
 "${PSQL[@]}" -f "$HERE/20_ypay_document_type_test.sql"
+
+# Studios that were there before: put the old state back, run the migration on it, look again.
+"${PSQL[@]}" -f "$HERE/30_existing_studios_before.sql"
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261230223000_ypay_document_type_from_business_status.sql"
+"${PSQL[@]}" -f "$HERE/40_existing_studios_after.sql"

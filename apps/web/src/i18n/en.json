@@ -5202,6 +5202,7 @@
       "document_108": "Receipt (קבלה)",
       "document_109": "Tax invoice-receipt (חשבונית מס-קבלה)",
       "document_hint": "Choose what your YPay account issues. Ask YPay if unsure.",
+      "document_load_failed": "We couldn't load your saved document type.",
       "document_saved": "Saved."
     },
     "features": {
