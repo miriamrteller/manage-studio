@@ -84,7 +84,7 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'legal.consents.photo_hint': { checked: '0cd55130', true_because: ['own_consents'] },
   'legal.consents.portal_hint': { checked: '17256fc4', true_because: ['own_consents', 'stop_our_emails'] },
   'legal.security.access_help': { checked: 'bcbb0d85', true_because: [{ database: 'platform_access_log_protect' }, { database: 'log_platform_change', has: /auth\.uid\(\)/ }] },
-  'skins.id_hint': { checked: '454b1b91', true_because: [{ file: 'apps/web/src/features/skins/SkinsPage.tsx', has: /\{isNew && \(\s*<div className=\"space-y-1\">\s*<label htmlFor=\{field\('id'\)\}/ }] },
+  'skins.id_hint': { checked: '454b1b91', true_because: [{ file: 'apps/web/src/features/skins/SkinsPage.tsx', has: /\{isNew && \(\s*<div className="space-y-1">\s*<label htmlFor=\{field\('id'\)\}/ }] },
   'help.topics.card_payments.notes.3': { checked: 'b13e7021', true_because: ['connect_payments'] },
   'assistant.studio.turn_on_note': { checked: 'c70434ca', true_because: ['studio_data_answers'] },
   'whats_new.items.ai_assistant_link.body': { checked: '839a23e4', true_because: ['ai_link'] },
