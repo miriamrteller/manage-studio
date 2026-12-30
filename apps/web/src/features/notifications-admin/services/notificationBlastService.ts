@@ -4,6 +4,7 @@ import {
   parseFunctionInvokeBody,
 } from '@/lib/parseFunctionInvokeError';
 import type { Tenant } from '@shared/schemas';
+import { fetchAllPages } from '@/features/finance-admin/lib/pagedFetch';
 import { pickAccountExclusion, type AccountExclusion } from '../lib/accountExclusion';
 import type {
   BlastAccountSearchResult,
@@ -40,11 +41,30 @@ function blastRpcParams(
   };
 }
 
+/**
+ * Of these leads, the ones who agreed to news and offers, so the list on screen is who an
+ * advertisement goes to. send-notification checks each one's latest answer again as it sends.
+ */
+export async function onlyLeadsWhoAgreed(rows: BlastRecipientPreview[]): Promise<BlastRecipientPreview[]> {
+  if (rows.length === 0) return rows;
+  const leads = await fetchAllPages(async (page, size) => {
+    const { data, error, count } = await supabase
+      .from('leads')
+      .select('email', { count: 'exact' })
+      .eq('marketing_consent', true)
+      .not('email', 'is', null)
+      .order('id')
+      .range((page - 1) * size, page * size - 1);
+    if (error) throw new Error(error.message);
+    return { rows: data ?? [], totalCount: count ?? 0 };
+  });
+  const agreed = new Set(leads.map((l) => (l.email ?? '').trim().toLowerCase()));
+  return rows.filter((row) => agreed.has(row.recipient_email.trim().toLowerCase()));
+}
+
 export async function previewRecipients(
-  values: Pick<
-    NotificationBlastFormValues,
-    'scope' | 'categoryId' | 'offeringId' | 'accountId'
-  >,
+  values: Pick<NotificationBlastFormValues, 'scope' | 'categoryId' | 'offeringId' | 'accountId'> &
+    Partial<Pick<NotificationBlastFormValues, 'purpose'>>,
 ): Promise<BlastRecipientPreview[]> {
   const { data, error } = await supabase.rpc(
     'preview_notification_blast_recipients',
@@ -55,7 +75,8 @@ export async function previewRecipients(
     throw new Error(error.message);
   }
 
-  return (data ?? []) as BlastRecipientPreview[];
+  const rows = (data ?? []) as BlastRecipientPreview[];
+  return values.scope === 'leads' && values.purpose === 'marketing' ? onlyLeadsWhoAgreed(rows) : rows;
 }
 
 export async function sendBlast(
@@ -74,8 +95,7 @@ export async function sendBlast(
       selectedRecipientEmails,
       subject: values.subject,
       body: values.body,
-      // Leads get service emails only (no marketing opt-in on record).
-      purpose: values.scope === 'leads' ? 'service' : values.purpose ?? 'service',
+      purpose: values.purpose ?? 'service',
     },
   });
 

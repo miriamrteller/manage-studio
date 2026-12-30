@@ -68,9 +68,9 @@ function wrap(ui: ReactNode) {
 
 /** A query builder that resolves to `rows` however it is chained. */
 function builder(rows: unknown[]) {
-  const result = Promise.resolve({ data: rows, error: null });
+  const result = Promise.resolve({ data: rows, count: rows.length, error: null });
   const b: Record<string, unknown> = {};
-  for (const name of ['select', 'eq', 'in', 'or', 'order', 'delete']) b[name] = () => b;
+  for (const name of ['select', 'eq', 'not', 'in', 'or', 'order', 'range', 'delete']) b[name] = () => b;
   b.upsert = upsert;
   b.then = (ok: (v: unknown) => unknown, bad: (e: unknown) => unknown) => result.then(ok, bad);
   return b;
@@ -127,6 +127,39 @@ describe('Email the ticked clients', () => {
     await waitFor(() => expect(screen.getByTestId('email-recipients').textContent).toContain('a@example.test'));
     expect(screen.getByTestId('email-recipients').textContent).not.toContain('b@example.test');
     expect(screen.getByText('client_actions.email.leads_left_out:1')).toBeTruthy();
+  });
+
+  it('an advertisement to leads lists and sends only to those who agreed to news', async () => {
+    rpc.mockResolvedValue({
+      data: [
+        { recipient_email: 'yes@example.test', recipient_name: 'Yes', person_id: null },
+        { recipient_email: 'no@example.test', recipient_name: 'No', person_id: null },
+      ],
+      error: null,
+    });
+    from.mockImplementation(() => builder([{ email: 'Yes@example.test' }]));
+    invoke.mockResolvedValue({ data: { sent: 1, failed: 0, total: 1 }, error: null });
+    wrap(<EmailClientsDialog target={{ kind: 'leads', emails: ['yes@example.test', 'no@example.test'] }} onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId('email-recipients').textContent).toContain('no@example.test'));
+    fireEvent.click(screen.getByRole('radio', { name: 'client_actions.email.purpose_marketing' }));
+    await waitFor(() => expect(screen.getByText('client_actions.email.leads_left_out_news:1')).toBeTruthy());
+    expect(screen.getByTestId('email-recipients').textContent).not.toContain('no@example.test');
+
+    fireEvent.change(screen.getByLabelText('pages.notifications.subject_label'), { target: { value: 'January offer' } });
+    const body = screen.getByLabelText('pages.notifications.body_label') as HTMLTextAreaElement;
+    fireEvent.change(body, { target: { value: `${body.value} An offer.` } });
+    fireEvent.click(screen.getByRole('button', { name: 'client_actions.email.send:1' }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledOnce());
+    expect(invoke.mock.calls[0][1].body).toMatchObject({ scope: 'leads', purpose: 'marketing', selectedRecipientEmails: ['yes@example.test'] });
+  });
+
+  it('when none of the leads agreed, it says so and cannot be sent', async () => {
+    rpc.mockResolvedValue({ data: [{ recipient_email: 'no@example.test', recipient_name: 'No', person_id: null }], error: null });
+    from.mockImplementation(() => builder([]));
+    wrap(<EmailClientsDialog target={{ kind: 'leads', emails: ['no@example.test'] }} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'client_actions.email.purpose_marketing' }));
+    expect(await screen.findByText('client_actions.email.nobody_agreed')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'client_actions.email.send:0' })).toBeDisabled();
   });
 });
 

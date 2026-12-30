@@ -23,8 +23,13 @@ installStaleBuildReload()
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element not found')
 
-// The page being opened downloads at the same time as the wording and the sign-in check.
-preloadPageAt(window.location.pathname, localStore.keys().some((key) => /^sb-.+-auth-token$/.test(key)))
+// The page being opened downloads at the same time as the wording and the sign-in check. The first
+// draw waits for it a moment, so the page comes up at once and not after a loading circle.
+const PAGE_WAIT_MS = 600
+const pageHere = Promise.race([
+  preloadPageAt(window.location.pathname, localStore.keys().some((key) => /^sb-.+-auth-token$/.test(key))),
+  new Promise((resolve) => window.setTimeout(resolve, PAGE_WAIT_MS)),
+])
 
 // A browser reopened after a long break still holds a valid saved session. Sign it out BEFORE
 // anything is drawn, so no signed-in page flashes up. Normally this returns at once.
@@ -58,7 +63,7 @@ const safetyTimer = window.setTimeout(renderOnce, 8000)
 // A sign-in by someone new (an emailed link, a sign-in email) starts the inactivity clock again.
 startFreshSignInClock(supabase.auth)
 
-Promise.all([enforceInactivityOnLoad(), i18nReady.catch(() => undefined)])
+Promise.all([enforceInactivityOnLoad(), i18nReady.catch(() => undefined), pageHere])
   .then(([signedOut]) => {
     // After a sign-out the page is reloading onto the sign-in address; drawing now would flash the old page.
     if (signedOut) return

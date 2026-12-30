@@ -12,7 +12,7 @@ import { LeadSourceCounts } from '@/features/client-sources/LeadSourceCounts';
 import { cameFromFromKey, cameFromKey, leadCameFrom } from '@shared/clientSources';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useNamedForms } from '../hooks/useNamedForms';
-import { answerText, FEATURES, leadInterestText } from '@shared/index';
+import { answerText, campaignText, FEATURES, leadInterestText } from '@shared/index';
 import { answerFilterOptions, filterByAnswer } from '../lib/leadAnswers';
 import { ContactButtons } from '@/features/client-actions/ContactButtons';
 import { personPagePath } from '@/features/people/lib/personPagePath';
@@ -98,9 +98,11 @@ function leadTarget(lead: Lead, lang: Language): ClientTarget {
  * the sibling Get leads tab. Leads are a separate entity from students/families.
  */
 
-/** Stage name; "Won" says "enrolled" only where there are classes. */
+/** Stage name; "Won" says "enrolled", and a trial is a trial class, only where there are classes. */
 function stageKey(stage: string, classes: boolean): string {
-  return stage === 'won' && !classes ? 'pages.crm.leads.stage_won_general' : `pages.crm.leads.stage_${stage}`;
+  if (!classes && stage === 'won') return 'pages.crm.leads.stage_won_general';
+  if (!classes && stage === 'trial_booked') return 'pages.crm.leads.stage_trial_booked_general';
+  return `pages.crm.leads.stage_${stage}`;
 }
 
 function formatDate(value: string | null, locale: string): string {
@@ -864,6 +866,11 @@ export function LeadsList() {
                   <td className="px-3 py-2">
                     <div className="space-y-0.5">
                       {lead.email && <div dir="ltr">{lead.email}</div>}
+                      {lead.email && (
+                        <div className={`text-xs ${lead.marketing_consent ? 'font-medium text-green-800' : 'text-muted-foreground'}`}>
+                          {t(lead.marketing_consent ? 'pages.crm.leads.news_yes' : 'pages.crm.leads.news_no')}
+                        </div>
+                      )}
                       {lead.phone && <div dir="ltr">{lead.phone}</div>}
                       {!lead.email && !lead.phone && '—'}
                     </div>
@@ -878,7 +885,7 @@ export function LeadsList() {
                     )}
                     {lead.campaign && (
                       <span className="block text-xs text-muted-foreground" dir="auto">
-                        {lead.campaign}
+                        {campaignText(lead.campaign, lang)}
                       </span>
                     )}
                   </td>
