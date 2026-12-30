@@ -5,6 +5,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 import { EarlyFeaturesSetting } from '@/features/whats-new/EarlyFeaturesSetting';
 import { AskAboutStudioSetting } from '@/features/assistant/AskAboutStudioSetting';
+import { StudioTipsSetting } from './StudioTipsSetting';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { EXISTING_STUDIO_PROFILE, FEATURES, type FeatureKey } from '@shared/index';
@@ -138,6 +139,7 @@ export function StudioFeatureSettings() {
       </header>
 
       <EarlyFeaturesSetting />
+      <StudioTipsSetting />
       <AskAboutStudioSetting />
 
       {features.isLoading && <p role="status">{t('common.loading')}</p>}

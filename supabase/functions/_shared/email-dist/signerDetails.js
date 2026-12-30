@@ -33,6 +33,11 @@ export function normalisePassport(raw) {
 function phoneDigits(raw) {
     return (raw ?? '').replace(/\D/g, '').length;
 }
+/** A phone number a person could be called on: digits, spaces and + - ( ) . only, 7 to 15 digits. */
+export function isPhoneNumber(raw) {
+    const phone = (raw ?? '').trim();
+    return PHONE_CHARS.test(phone) && phoneDigits(phone) >= 7 && phoneDigits(phone) <= 15;
+}
 /** A real calendar date in YYYY-MM-DD, not in the future and not before 1900. */
 export function isValidBirthDate(value, today = new Date()) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? ''))
@@ -105,7 +110,7 @@ export function validateSignerDetails(input, options) {
             passportCountry = country;
     }
     const phone = str(signerIn.phone);
-    if (!PHONE_CHARS.test(phone) || phoneDigits(phone) < 7 || phoneDigits(phone) > 15) {
+    if (!isPhoneNumber(phone)) {
         errors['signer.phone'] = 'phone_invalid';
     }
     const address = str(signerIn.address);
