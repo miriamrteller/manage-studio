@@ -77,5 +77,6 @@ export const scheduleRpcs: Record<string, RpcHandler> = {
   // No OpalSwift plan in the example: plans are not part of what a studio tries.
   my_studio_subscription: () => [],
   my_card_account_open: () => false,
+  my_invoicing_locked_to: () => null,
   tenant_takbull_connected: () => false,
 };

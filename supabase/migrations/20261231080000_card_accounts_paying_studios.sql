@@ -19,6 +19,8 @@
 --   something else", and YPay can be connected for receipts only.
 -- * A studio that gives its business number starts with Takbull as its choice for cards and receipts
 --   (owner, 30 Dec 2026), unless it chose otherwise. Only the wish: no account is opened by it.
+-- * Once a studio's receipts software (YPay or Takbull) is connected, the studio can't change it to
+--   another (owner, 30 Dec 2026). It can switch receipts off and on. OpalSwift still can change it.
 -- No data is changed. To undo: card_onboarding_live() answering false closes it for every studio.
 -- =============================================================================
 SET lock_timeout = '10s';
@@ -48,7 +50,10 @@ ALTER TABLE tenants
   ADD COLUMN IF NOT EXISTS card_account_unpaid_since DATE,
   ADD COLUMN IF NOT EXISTS takbull_account_opening_at TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS card_account_notice TEXT CHECK (card_account_notice IN ('stop', 'resume')),
-  ADD COLUMN IF NOT EXISTS card_payments_declined_at TIMESTAMPTZ;
+  ADD COLUMN IF NOT EXISTS card_payments_declined_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS invoicing_locked_to TEXT;
+COMMENT ON COLUMN tenants.invoicing_locked_to IS
+  'The connected receipts software of a studio that switched receipts off: it can only switch back to this one. Set by guard_invoicing_software.';
 COMMENT ON COLUMN tenants.card_payments_declined_at IS
   'When the studio said no to card payments (unticked at sign-up, or "Not now"): its business number then never asks for them by itself.';
 COMMENT ON COLUMN tenants.invoicing_elsewhere IS
@@ -59,7 +64,7 @@ COMMENT ON COLUMN tenants.takbull_account_opening_at IS
   'When the request to open this studio''s Takbull account was sent, until Takbull refuses it. Kept when the answer is unknown, so OpalSwift never pays twice. Set by begin_takbull_account.';
 COMMENT ON COLUMN tenants.card_account_notice IS
   'What OpalSwift still has to be emailed about paying for this studio''s Takbull account; cleared once the email went. Set by settle_card_accounts.';
-GRANT SELECT (invoicing_elsewhere, card_account_unpaid_since, takbull_account_opening_at, card_account_notice, card_payments_declined_at) ON TABLE public.tenants TO authenticated;
+GRANT SELECT (invoicing_elsewhere, card_account_unpaid_since, takbull_account_opening_at, card_account_notice, card_payments_declined_at, invoicing_locked_to) ON TABLE public.tenants TO authenticated;
 
 UPDATE feature_definitions
    SET description = 'Card account without a paid plan (the platform owner''s tick for one studio); on the dev website also the Takbull test forms'
@@ -307,6 +312,69 @@ DROP TRIGGER IF EXISTS tenants_takbull_for_business_number ON tenants;
 CREATE TRIGGER tenants_takbull_for_business_number
   BEFORE INSERT OR UPDATE OF legal_profile ON tenants
   FOR EACH ROW EXECUTE FUNCTION private.default_takbull_for_business_number();
+
+-- The receipts software a studio is connected to: its keys are saved. NULL: it can still choose.
+CREATE OR REPLACE FUNCTION private.invoicing_locked_to(p_studio tenants)
+RETURNS TEXT
+LANGUAGE sql
+IMMUTABLE
+SET search_path = public
+AS $$
+  SELECT COALESCE(p_studio.invoicing_locked_to, CASE
+    WHEN p_studio.invoicing_provider = 'takbull'
+         AND p_studio.takbull_api_key_enc IS NOT NULL AND p_studio.takbull_api_secret_enc IS NOT NULL THEN 'takbull'
+    WHEN p_studio.invoicing_provider = 'ypay' AND p_studio.payment_provider IN ('offline', 'ypay')
+         AND p_studio.payment_provider_secret_enc IS NOT NULL THEN 'ypay' END);
+$$;
+REVOKE ALL ON FUNCTION private.invoicing_locked_to(tenants) FROM PUBLIC, anon, authenticated;
+
+-- For the studio's own Settings page.
+CREATE OR REPLACE FUNCTION my_invoicing_locked_to()
+RETURNS TEXT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT private.invoicing_locked_to(t) FROM tenants t
+    JOIN user_profiles p ON p.tenant_id = t.id
+   WHERE p.id = auth.uid() AND 'tenant_admin' = ANY(p.role);
+$$;
+REVOKE ALL ON FUNCTION my_invoicing_locked_to() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION my_invoicing_locked_to() TO authenticated;
+
+-- Once connected, a studio keeps its receipts software (owner, 30 Dec 2026). The studio's own
+-- request is refused, straight or through one of our functions; OpalSwift's server and the platform
+-- owner aren't, and neither is opening a card account, which moves the receipts to it as it says.
+CREATE OR REPLACE FUNCTION guard_invoicing_software()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_locked TEXT := private.invoicing_locked_to(OLD);
+BEGIN
+  IF nullif(current_setting('request.jwt.claims', true), '') IS NULL OR is_service_role() OR COALESCE(is_super_admin(), false) THEN
+    IF NEW.invoicing_provider IS DISTINCT FROM OLD.invoicing_provider THEN
+      NEW.invoicing_locked_to := NULL;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF v_locked IS NOT NULL AND NEW.invoicing_provider IS DISTINCT FROM OLD.invoicing_provider
+     AND NEW.invoicing_provider NOT IN ('none', v_locked) THEN
+    RAISE EXCEPTION 'invoicing_software_locked' USING ERRCODE = 'insufficient_privilege',
+      DETAIL = format('%s is connected', v_locked);
+  END IF;
+  NEW.invoicing_locked_to := CASE WHEN NEW.invoicing_provider = 'none' THEN v_locked END;
+  RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION guard_invoicing_software() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS tenants_guard_invoicing_software ON tenants;
+CREATE TRIGGER tenants_guard_invoicing_software
+  BEFORE UPDATE OF invoicing_provider, invoicing_locked_to ON tenants
+  FOR EACH ROW EXECUTE FUNCTION guard_invoicing_software();
 
 -- As in 20261223082231_card_onboarding, plus the studio's own connected Takbull account.
 CREATE OR REPLACE FUNCTION guard_tenant_payment_provider_switch()

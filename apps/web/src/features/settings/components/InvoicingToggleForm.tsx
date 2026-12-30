@@ -11,6 +11,7 @@ import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvid
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { friendlyError } from '@/lib/userError';
+import { useInvoicingLockedTo } from '../hooks/useInvoicingLockedTo';
 
 import { queryKeys } from '@/lib/queryKeys';
 /**
@@ -81,10 +82,15 @@ export function InvoicingToggleForm() {
   const current = tenant?.invoicing_provider ?? INVOICING_OFF;
   const paymentProvider = tenant?.payment_provider ?? null;
   const [enabled, setEnabled] = useState(current !== INVOICING_OFF);
-  const choices = invoicingChoicesFor(paymentProvider, current);
+  const lockedTo = useInvoicingLockedTo();
+  const choices = lockedTo ? [lockedTo] : invoicingChoicesFor(paymentProvider, current);
   const [selectedProvider, setSelectedProvider] = useState<string>(
     isOnProvider(current) ? current : choices[0] ?? '',
   );
+  // Receipts switched off after connecting: only the connected software can be switched back on.
+  useEffect(() => {
+    if (lockedTo) setSelectedProvider(lockedTo);
+  }, [lockedTo]);
   const pairingProblem = enabled && !invoicingPairsWithPayment(paymentProvider ?? '', selectedProvider);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -190,7 +196,12 @@ export function InvoicingToggleForm() {
             id="invoicing-toggle-provider"
             className="form-input w-full"
             value={selectedProvider}
-            aria-describedby={providerLimitKeys('invoicing', selectedProvider).length > 0 ? 'invoicing-toggle-limits' : undefined}
+            disabled={lockedTo !== null}
+            aria-describedby={
+              [lockedTo && 'invoicing-toggle-locked', providerLimitKeys('invoicing', selectedProvider).length > 0 && 'invoicing-toggle-limits']
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
             onChange={(e) => setSelectedProvider(e.target.value)}
           >
             {choices.map((slug) => (
@@ -199,7 +210,13 @@ export function InvoicingToggleForm() {
               </option>
             ))}
           </select>
-          <p className="text-xs text-muted-foreground">{t('settings.invoicing_toggle.credentials_hint')}</p>
+          {lockedTo ? (
+            <p id="invoicing-toggle-locked" className="text-sm rounded-lg border border-border bg-muted/40 px-3 py-2">
+              {t('settings.invoicing_toggle.locked', { provider: t(`settings.invoicing_toggle.providers.${lockedTo}`) })}
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground">{t('settings.invoicing_toggle.credentials_hint')}</p>
+          )}
           <ProviderLimits kind="invoicing" slug={selectedProvider} id="invoicing-toggle-limits" />
           {showGiDocument && (
             <div className="space-y-1 pt-2">

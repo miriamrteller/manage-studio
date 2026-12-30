@@ -135,6 +135,7 @@
       "mark_quote_sent",
       "match_payment_screenshot",
       "my_card_account_open",
+      "my_invoicing_locked_to",
       "my_login_has_password",
       "my_setup_offer",
       "my_studio_subscription",

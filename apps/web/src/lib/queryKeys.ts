@@ -33,6 +33,7 @@ export const queryKeys = {
   bookingRefundable: key('booking-refundable'),
   bookingSettings: key('bookingSettings'),
   cardPayments: key('card-payments'),
+  invoicingLockedTo: key('invoicing-locked-to'),
   checkoutBootstrap: key('checkout-bootstrap'),
   checkoutIntent: key('checkout-intent'),
   classCards: key('class-cards'),

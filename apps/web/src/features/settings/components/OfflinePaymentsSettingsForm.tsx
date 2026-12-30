@@ -28,6 +28,7 @@ import {
   type ChoosablePaymentProvider,
 } from './PaymentProviderChoice';
 import { friendlyError } from '@/lib/userError';
+import { useInvoicingLockedTo } from '../hooks/useInvoicingLockedTo';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -151,6 +152,10 @@ export function OfflinePaymentsSettingsForm() {
   const offline = nextPaymentProvider === OFFLINE_PAYMENTS;
   // Changing how customers pay must not leave documents that the invoicing service cannot issue.
   const pairingProblem = !invoicingPairsWithPayment(nextPaymentProvider, invoicingProvider);
+  const receiptsLockedTo = useInvoicingLockedTo();
+  const pairingProblemText = receiptsLockedTo
+    ? t('settings.offline_payments.pairing_locked', { provider: t(`settings.provider_names.${receiptsLockedTo}`) })
+    : t('settings.offline_payments.pairing_problem');
 
   // Depend on saved primitives, not the tenant object, so a refetch with the same values
   // does not reset what the admin is typing.
@@ -180,7 +185,7 @@ export function OfflinePaymentsSettingsForm() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (!tenant?.id) throw new Error('Tenant not loaded');
-      if (pairingProblem) throw new Error(t('settings.offline_payments.pairing_problem'));
+      if (pairingProblem) throw new Error(pairingProblemText);
       const { error } = await supabase
         .from('tenants')
         .update({
@@ -331,7 +336,7 @@ export function OfflinePaymentsSettingsForm() {
 
       {pairingProblem && (
         <p className="text-sm text-destructive" role="alert">
-          {t('settings.offline_payments.pairing_problem')}
+          {pairingProblemText}
         </p>
       )}
 

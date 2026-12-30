@@ -8124,6 +8124,7 @@ export type Database = {
                     invoicing_auth_valid_until: string | null;
                     invoicing_credentials_updated_at: string | null;
                     invoicing_elsewhere: boolean;
+                    invoicing_locked_to: string | null;
                     invoicing_provider: string;
                     invoicing_secret_enc: string | null;
                     labels: Json;
@@ -8248,6 +8249,7 @@ export type Database = {
                     invoicing_auth_valid_until?: string | null;
                     invoicing_credentials_updated_at?: string | null;
                     invoicing_elsewhere?: boolean;
+                    invoicing_locked_to?: string | null;
                     invoicing_provider?: string;
                     invoicing_secret_enc?: string | null;
                     labels?: Json;
@@ -8372,6 +8374,7 @@ export type Database = {
                     invoicing_auth_valid_until?: string | null;
                     invoicing_credentials_updated_at?: string | null;
                     invoicing_elsewhere?: boolean;
+                    invoicing_locked_to?: string | null;
                     invoicing_provider?: string;
                     invoicing_secret_enc?: string | null;
                     labels?: Json;
@@ -10972,6 +10975,10 @@ export type Database = {
             my_card_account_open: {
                 Args: never;
                 Returns: boolean;
+            };
+            my_invoicing_locked_to: {
+                Args: never;
+                Returns: string;
             };
             my_login_has_password: {
                 Args: never;

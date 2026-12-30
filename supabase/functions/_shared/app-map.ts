@@ -15558,6 +15558,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Whether the app issues a receipt or invoice for every payment through your invoicing provider.",
      "Issue tax documents automatically",
      "Off: payments are recorded without any receipt or invoice from the app.",
+     "… is connected, so it can’t be changed here to different software.",
      "Enter the provider's credentials under Invoicing provider.",
      "Which document does Green Invoice issue?",
      "Receipt (קבלה)",
@@ -15577,6 +15578,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "האם האפליקציה מוציאה קבלה או חשבונית על כל תשלום דרך ספק החשבוניות שלכם.",
      "להוציא מסמכי מס אוטומטית",
      "כבוי: התשלומים נרשמים בלי קבלה או חשבונית מהאפליקציה.",
+     "… כבר מחוברת, ולכן אי אפשר להחליף אותה כאן בתוכנה אחרת.",
      "את פרטי הגישה לספק מזינים תחת ספק חשבוניות.",
      "איזה מסמך תפיק חשבונית ירוקה?",
      "קבלה",
@@ -16087,8 +16089,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Offline payments settings form",
     "en": [
-     "Payment settings saved.",
+     "Your receipts come from …, and it can’t make receipts for this way of paying. Choose another way of paying.",
      "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off under Tax documents, save the new payment choi…",
+     "Payment settings saved.",
      "To change your payment provider, contact OpalSwift support.",
      "How parents pay",
      "Choose whether parents pay online or at the studio.",
@@ -16104,8 +16107,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
     "he": [
-     "הגדרות התשלום נשמרו.",
+     "הקבלות שלך יוצאות דרך …, והיא לא מוציאה קבלות על דרך התשלום הזו. צריך לבחור דרך תשלום אחרת.",
      "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס תחת מסמכי מס, שמרו כאן את אמצעי התשלום החדש, ואז בחרו שוב את שירו…",
+     "הגדרות התשלום נשמרו.",
      "כדי להחליף את ספק התשלומים, יש לפנות לתמיכה של OpalSwift.",
      "איך ההורים משלמים",
      "בחרו אם ההורים משלמים באתר או בסטודיו.",
@@ -17364,8 +17368,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Offline payments settings form",
     "en": [
-     "Payment settings saved.",
+     "Your receipts come from …, and it can’t make receipts for this way of paying. Choose another way of paying.",
      "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off under Tax documents, save the new payment choi…",
+     "Payment settings saved.",
      "To change your payment provider, contact OpalSwift support.",
      "How parents pay",
      "Choose whether parents pay online or at the studio.",
@@ -17381,8 +17386,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
     "he": [
-     "הגדרות התשלום נשמרו.",
+     "הקבלות שלך יוצאות דרך …, והיא לא מוציאה קבלות על דרך התשלום הזו. צריך לבחור דרך תשלום אחרת.",
      "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס תחת מסמכי מס, שמרו כאן את אמצעי התשלום החדש, ואז בחרו שוב את שירו…",
+     "הגדרות התשלום נשמרו.",
      "כדי להחליף את ספק התשלומים, יש לפנות לתמיכה של OpalSwift.",
      "איך ההורים משלמים",
      "בחרו אם ההורים משלמים באתר או בסטודיו.",

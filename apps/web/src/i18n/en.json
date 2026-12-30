@@ -322,6 +322,7 @@
       "save_failed": "We couldn't save this. Please try again.",
       "not_found": "We couldn't find this. It may have been deleted."
     },
+    "invoicing_locked": "Your receipts software is connected, so it can’t be changed to a different one.",
     "card_plan_ended": "Card payments need a plan. Choose one in Your OpalSwift plan, then switch cards on."
   },
   "validation": {
@@ -5444,6 +5445,7 @@
       "saved": "Payment settings saved.",
       "job_payments_hint": "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly.",
       "provider_not_finished": "{{provider}} (not finished: card payments may not be confirmed)",
+      "pairing_locked": "Your receipts come from {{provider}}, and it can’t make receipts for this way of paying. Choose another way of paying.",
       "pairing_problem": "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off under Tax documents, save the new payment choice here, then choose the invoicing service again.",
       "providers": {
         "takbull": "Takbull",
@@ -5479,6 +5481,7 @@
         "yesh": "Yesh",
         "green_invoice": "Green Invoice"
       },
+      "locked": "{{provider}} is connected, so it can’t be changed here to different software.",
       "elsewhere_label": "I use other invoicing software",
       "elsewhere_hint": "It doesn't connect to OpalSwift. Keep making receipts there. To copy your payments into it, download the list in Finance, Payments, Export.",
       "elsewhere_link": "Go to Payments"
@@ -8801,7 +8804,7 @@
     "back": "Back",
     "invoicing": {
       "question": "Already using invoicing software?",
-      "hint": "This decides where your receipts come from. Pick the one you want to keep using.",
+      "hint": "This decides where your receipts come from. Once your software is connected, you can’t change it in Settings.",
       "none": "No",
       "none_next": "Once you’re on a paid plan, you can open a Takbull account here and OpalSwift makes your receipts in it. Until then, make them yourself.",
       "ypay": "Yes, YPay",

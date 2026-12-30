@@ -146,7 +146,9 @@ SELECT pg_temp.expect(set_card_payments_state('a0000000-0000-4000-8000-000000000
 
 INSERT INTO private.platform_config (key, value) VALUES ('encryption_key', 'test-key-only') ON CONFLICT (key) DO NOTHING;
 -- YPay for receipts only: how clients pay stays; a studio that takes cards with YPay moves as before.
+SELECT set_config('request.jwt.claims', '', false);
 UPDATE tenants SET payment_provider = 'offline', invoicing_provider = 'ypay' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);
 SELECT save_tenant_ypay_credentials('client-1', 'secret-1');
 SELECT pg_temp.expect((SELECT payment_provider = 'offline' AND invoicing_provider = 'ypay' AND payment_provider_public_key = 'client-1' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'YPay connected for receipts: still paid at the studio');
 UPDATE tenants SET invoicing_provider = 'none' WHERE id = 'a0000000-0000-4000-8000-000000000001';
@@ -231,3 +233,37 @@ UPDATE tenants SET legal_profile = '{}' WHERE id = 'a0000000-0000-4000-8000-0000
 UPDATE tenants SET legal_profile = '{"business_number": "512345679"}' WHERE id = 'a0000000-0000-4000-8000-000000000001';
 SELECT pg_temp.expect((SELECT card_payments_state IS NULL FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), '"Not now" stays, whatever number is typed later');
 RESET ROLE;
+
+-- Receipts software that is connected stays (owner, 30 Dec 2026). Not connected: the studio may still
+-- pick another. Connected: only off and back on, straight or by saving another one's keys.
+SELECT set_config('request.jwt.claims', '', false);
+UPDATE tenants SET payment_provider = 'offline', invoicing_provider = 'ypay', invoicing_elsewhere = false, card_payments_state = NULL,
+       takbull_account_opened_at = NULL, takbull_api_key_enc = NULL, takbull_api_secret_enc = NULL, payment_provider_secret_enc = NULL
+ WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);
+GRANT EXECUTE ON FUNCTION pg_temp.expect_fail(TEXT, TEXT, TEXT) TO authenticated;
+SET ROLE authenticated;
+SELECT pg_temp.expect(my_invoicing_locked_to() IS NULL, 'YPay chosen, not connected: not locked');
+UPDATE tenants SET invoicing_provider = 'takbull' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+UPDATE tenants SET invoicing_provider = 'ypay' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT save_tenant_ypay_credentials('client-1', 'secret-1');
+SELECT save_tenant_ypay_credentials('client-2', 'secret-2');
+SELECT pg_temp.expect(my_invoicing_locked_to() = 'ypay', 'YPay connected: locked to YPay, and its keys can be saved again');
+SELECT pg_temp.expect_fail($q$UPDATE tenants SET invoicing_provider = 'takbull' WHERE id = 'a0000000-0000-4000-8000-000000000001'$q$,
+  'invoicing_software_locked', 'connected: another software is refused');
+UPDATE tenants SET invoicing_provider = 'none' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(my_invoicing_locked_to() = 'ypay', 'receipts off: still locked to YPay');
+SELECT pg_temp.expect_fail($q$UPDATE tenants SET invoicing_provider = 'takbull' WHERE id = 'a0000000-0000-4000-8000-000000000001'$q$,
+  'invoicing_software_locked', 'off, then another software: refused');
+UPDATE tenants SET invoicing_locked_to = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(my_invoicing_locked_to() = 'ypay', 'the studio can''t take the lock off');
+UPDATE tenants SET invoicing_provider = 'ypay' WHERE id = 'a0000000-0000-4000-8000-000000000001';
+RESET ROLE;
+-- OpalSwift's server (support, or opening a card account) can still move it, and the new one then stays.
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', false);
+UPDATE tenants SET invoicing_provider = 'takbull', takbull_api_key_enc = 'x'::bytea, takbull_api_secret_enc = 'x'::bytea
+ WHERE id = 'a0000000-0000-4000-8000-000000000001';
+SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', false);
+SELECT pg_temp.expect(my_invoicing_locked_to() = 'takbull', 'moved by OpalSwift: locked to Takbull');
+SELECT pg_temp.expect_fail($q$SELECT save_tenant_ypay_credentials('client-1', 'secret-1')$q$,
+  'invoicing_software_locked', 'saving another one''s keys can''t change it either');
