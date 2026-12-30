@@ -222,7 +222,7 @@ function StartForm({ linkFailed, fromWebsite }: { linkFailed: boolean; fromWebsi
           <Button variant="primary" disabled={sending} onClick={() => void onResend()}>
             {sending ? t('self_serve.sending') : t('self_serve.resend')}
           </Button>
-          <Button variant="outline" onClick={() => { setSentTo(null); setResent(false); setError(null); }}>
+          <Button variant="outline" disabled={sending} onClick={() => { setSentTo(null); setResent(false); setError(null); }}>
             {t('self_serve.use_other_email')}
           </Button>
         </div>

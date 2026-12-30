@@ -158,6 +158,18 @@ describe('HQ hears about everyone who presses Try it free', () => {
     expect(subjects()).toEqual(['Lead came back: Maya Marlow']);
     expect(db.tables.notification_log.map((r) => r.status)).toEqual(['failed', 'sent']);
   });
+
+  it('when the mail service gives no answer the alert may have gone, so it is not sent twice', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { client, db } = seed([{ ...known }]);
+    const works = globalThis.fetch;
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 503 }));
+    await recordSignupLead(client as never, visitor);
+    vi.stubGlobal('fetch', works);
+    await recordSignupLead(client as never, visitor);
+    expect(alerts).toEqual([]);
+    expect(db.tables.notification_log).toEqual([expect.objectContaining({ status: 'pending', failure_reason: expect.any(String) })]);
+  });
 });
 
 describe('the tick for news', () => {

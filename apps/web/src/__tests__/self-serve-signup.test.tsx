@@ -267,7 +267,9 @@ describe('self-serve signup: wizard', () => {
       fireEvent.click(screen.getByRole('checkbox'));
       fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
       expect(await screen.findByRole('button', { name: 'Creating…' })).toBeDisabled();
+      // What they agreed to can't change while it waits.
       expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+      expect(screen.getByRole('checkbox')).toBeDisabled();
       await waitFor(() => expect(checks).toHaveLength(1));
       expect(h.invoke).not.toHaveBeenCalled();
       act(() => checks[0].callback('tok-1'));

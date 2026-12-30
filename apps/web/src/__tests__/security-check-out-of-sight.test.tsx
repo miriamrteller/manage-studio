@@ -179,6 +179,18 @@ describe('one check, one email', () => {
     expect(screen.getByText(words.en.need_email)).toBeInTheDocument();
   });
 
+  it('a box that went away is no longer waited for', async () => {
+    await open();
+    type('en');
+    await cloudflare('before-interactive-callback');
+    await act(async () => void (await i18n.changeLanguage('he')));
+    type('he');
+    await press(words.he.send_link);
+    expect(screen.queryByText(words.he.captcha_needed)).not.toBeInTheDocument();
+    await wait(CHECK_WAIT_MS);
+    await act(async () => void (await vi.waitFor(() => expect(h.invoke).toHaveBeenCalled())));
+  });
+
   it('Resend has its own fresh check', async () => {
     await open();
     type('en');
@@ -188,6 +200,8 @@ describe('one check, one email', () => {
     fireEvent.click(await screen.findByRole('button', { name: words.en.resend }));
     await wait(1000);
     expect(h.signInWithOtp).toHaveBeenCalledTimes(1);
+    // The address can't change under an email that is on its way.
+    expect(screen.getByRole('button', { name: words.en.use_other_email })).toBeDisabled();
     await cloudflare('callback', 'tok-2');
     expect(await sent(2)).toMatchObject({ token: 'tok-2' });
     expect(await screen.findByText('We sent it again to owner@yoga.test.')).toBeInTheDocument();

@@ -6,6 +6,8 @@
  */
 type Row = Record<string, unknown>;
 type Filter = (row: Row) => boolean;
+/** The statuses idx_notification_log_dunning_key counts: a failed send may be tried again. */
+const KEEPS_KEY = new Set<unknown>(['sent', 'delivered', 'read', 'pending']);
 type Refusal = { message: string; code: string };
 
 export interface FakeDb {
@@ -187,8 +189,8 @@ class Query implements PromiseLike<{ data: unknown; error: Refusal | null }> {
   /** The database's once-only rule for sends (idx_notification_log_dunning_key). */
   private sentBefore(p: Row): boolean {
     const key = jsonPath(p, 'variables->>dunning_key');
-    return key != null && (this.db.tables.notification_log ?? []).some(
-      (r) => r.tenant_id === p.tenant_id && r.template_name === p.template_name && jsonPath(r, 'variables->>dunning_key') === key,
+    return key != null && KEEPS_KEY.has(p.status) && (this.db.tables.notification_log ?? []).some(
+      (r) => r.tenant_id === p.tenant_id && r.template_name === p.template_name && KEEPS_KEY.has(r.status) && jsonPath(r, 'variables->>dunning_key') === key,
     );
   }
 

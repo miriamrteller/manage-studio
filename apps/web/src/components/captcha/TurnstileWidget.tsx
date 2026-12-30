@@ -114,6 +114,8 @@ export function TurnstileWidget({
       cancelled = true;
       window.clearTimeout(timer);
       if (widgetId && window.turnstile) window.turnstile.remove(widgetId);
+      // The box went with it: nobody is asked to tick what isn't there.
+      onNeedsTickRef.current?.(false);
     };
   }, [siteKey, language, appearance]);
 

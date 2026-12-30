@@ -860,6 +860,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   type="checkbox"
                   className="mt-1"
                   checked={termsAccepted}
+                  disabled={isPending}
                   onChange={(e) => setTermsAccepted(e.target.checked)}
                 />
                 <span>

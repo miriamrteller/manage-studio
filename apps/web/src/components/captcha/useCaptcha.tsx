@@ -14,7 +14,8 @@ export function turnstileSiteKey(): string | null {
 
 /**
  * How long a pressed button waits for a check that neither passes, fails nor asks for a tick
- * (a filter can let the script in and hold back the rest). After this it counts as unavailable.
+ * (a filter can let the script in and hold back the rest). After this, that one press counts it as
+ * unavailable; the next press gives the check its chance again.
  */
 export const CHECK_WAIT_MS = 10_000;
 
@@ -85,8 +86,8 @@ export function useCaptcha({
 
   const startTimer = useCallback(() => {
     window.clearTimeout(timer.current);
-    if (waiting.current.length > 0 && !now.current.needsTick) timer.current = window.setTimeout(markUnavailable, CHECK_WAIT_MS);
-  }, [markUnavailable]);
+    if (waiting.current.length > 0 && !now.current.needsTick) timer.current = window.setTimeout(answer, CHECK_WAIT_MS);
+  }, [answer]);
 
   const markNeedsTick = useCallback((needed: boolean) => {
     now.current.needsTick = needed;

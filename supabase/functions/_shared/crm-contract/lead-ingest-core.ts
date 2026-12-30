@@ -335,7 +335,7 @@ export async function notifyTenantOfLead(
    */
   outcome: "created" | "updated" | "studio_opened" | "came_back",
   shootRequest: ShootRequestAlert | null = null,
-  /** One alert ever for this key, however often this runs. Left out: every enquiry is its own alert. */
+  /** At most one alert for this key, however often this runs. Left out: every enquiry is its own alert. */
   once: string | null = null,
 ): Promise<void> {
   try {
@@ -436,12 +436,10 @@ export async function notifyTenantOfLead(
       });
       await saveResult({ status: "sent", sent_at: new Date().toISOString(), external_msg_id: send.id });
     } catch (err) {
-      await saveResult({
-        status: "failed",
-        failure_reason: String(err).slice(0, 500),
-        // It surely didn't go: the next time they come back may alert again.
-        ...(once && !(err instanceof EmailResultUnknownError) ? { variables: null } : {}),
-      });
+      // "failed" frees the once key, so the next visit alerts again. No answer from the mail
+      // service may mean that it went, so that one stays "pending" and keeps the key.
+      const known = !(err instanceof EmailResultUnknownError);
+      await saveResult({ ...(known ? { status: "failed" } : {}), failure_reason: String(err).slice(0, 500) });
       throw err;
     }
   } catch (err) {
