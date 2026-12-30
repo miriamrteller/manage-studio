@@ -1,7 +1,8 @@
 import { payerReferenceFor, type ManualPaymentMethod } from "../email-dist/paymentMethods.js";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { resolveMonthAmount } from "./month-amount.ts";
-import { leftAfter, periodPaid } from "./period-paid.ts";
+import { leftAfter, manualRenewalRef, periodPaid } from "./period-paid.ts";
+export { manualRenewalRef } from "./period-paid.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
 import type { FinalisePaymentParams } from "./types.ts";
 import { currencyOf } from "../email-dist/currency.js";
@@ -64,10 +65,6 @@ const MANUAL_METHOD_TEXT: Record<ManualRenewalInput["method"], string> = {
   paypal: "PayPal",
   other: "other way",
 };
-
-export function manualRenewalRef(scheduleId: string, period: string): string {
-  return `manual_renewal_${scheduleId}_${period}`;
-}
 
 export async function recordManualRenewal(
   service: SupabaseClient,
@@ -198,7 +195,7 @@ export async function recordManualRenewal(
     },
   });
 
-  await deps.finalise(service, {
+  const finalise = () => deps.finalise(service, {
     tenantId: input.tenantId,
     paymentRow: paymentRow as { id: string; engagement_id: string | null; charge_type: string },
     engagementId: input.engagement.id,
@@ -208,6 +205,9 @@ export async function recordManualRenewal(
     paidForPeriod: period,
     monthNotYetPaid: !completesMonth,
   });
+  // The payment is saved, and pressing again only says so: finish it here. If the second try fails
+  // too, the monthly run moves the plan on (finishPaidMonth).
+  await finalise().catch(finalise);
 
   return { ok: true, paymentId: paymentRow.id as string, period, leftMinor };
 }
