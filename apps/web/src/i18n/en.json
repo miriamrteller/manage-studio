@@ -1233,11 +1233,7 @@
         "error": "Something went wrong sending your enquiry. Please try again.",
         "about_package": "About: {{name}}",
         "edit_this_form": "Edit this form",
-        "reach": "How can we reach you?",
-        "reach_hint": "Fill in a phone number, an email, or both.",
-        "reach_hint_phone": "An email is optional.",
-        "contact_required_error": "Please add a phone number or an email address, so the studio can reply to you.",
-        "phone_invalid_error": "Please check the phone number, or add an email address instead."
+        "reach": "How can we reach you?"
       },
       "tabs": {
         "label": "Leads sections",
@@ -5345,8 +5341,7 @@
       "ready_made_untick": "Each one you tick appears in the list below, to reword and move. Untick it to take it off the form; its wording is kept.",
       "exact_date": "Also let them pick an exact date",
       "date_tip": "Tip: an easy choice like \"In the next month\" is quicker to answer than an exact date.",
-      "question_count": "Questions on your form: {{count}}.",
-      "phone_or_email": "Always asked with the phone box: people fill in a phone number, an email, or both."
+      "question_count": "Questions on your form: {{count}}."
     },
     "website_form": {
       "title": "Enquiry form on your website",
@@ -8374,10 +8369,6 @@
       "receipt_language": {
         "title": "Receipts in Hebrew or English",
         "body": "Choose the language in Finance › Receipt settings. For one client, choose it on their page."
-      },
-      "lead_form_phone_or_email": {
-        "title": "Leads can leave just a phone number",
-        "body": "Your enquiry form now takes a phone number, an email or both, so people who don't want to give an email can still reach you."
       },
       "studio_tips": {
         "title": "Tips from OpalSwift by email",

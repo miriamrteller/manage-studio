@@ -753,11 +753,11 @@ export type ConsentTemplate = z.infer<typeof ConsentTemplateSchema>;
 export declare const WaiverSigningConsentTemplateSchema: z.ZodObject<{
     name: z.ZodString;
     id: z.ZodString;
-    version: z.ZodNumber;
     language: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         en: "en";
         he: "he";
     }>>>;
+    version: z.ZodNumber;
     content: z.ZodString;
 }, z.core.$strip>;
 export type WaiverSigningConsentTemplate = z.infer<typeof WaiverSigningConsentTemplateSchema>;
