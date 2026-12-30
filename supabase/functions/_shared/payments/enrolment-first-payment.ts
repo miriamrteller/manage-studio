@@ -6,6 +6,7 @@ import {
 } from "../email-dist/classCharge.js";
 import { parseTermPriceSnapshot } from "../email-dist/termPricing.js";
 import { loadTermPrice } from "./term-price.ts";
+import { mustRead } from "../edge-runtime/must-read.ts";
 
 /** The enrolment's own discount and price columns this reads. */
 export const FIRST_PAYMENT_COLUMNS =
@@ -35,11 +36,10 @@ export async function loadEnrolmentFirstPayment(
 }
 
 async function readFirstPaymentRow(service: SupabaseClient, engagementId: string): Promise<FirstPaymentRow | null> {
-  const { data } = await service
-    .from("engagements")
-    .select(FIRST_PAYMENT_COLUMNS)
-    .eq("id", engagementId)
-    .maybeSingle();
+  const data = mustRead(
+    await service.from("engagements").select(FIRST_PAYMENT_COLUMNS).eq("id", engagementId).maybeSingle(),
+    "the enrolment's price",
+  );
   return data as FirstPaymentRow | null;
 }
 

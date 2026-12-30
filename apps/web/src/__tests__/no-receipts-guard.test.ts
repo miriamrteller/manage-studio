@@ -52,6 +52,7 @@ const RULES = [
       '_shared/payments/providers/tranzila.ts': 'the address is never set on a client charge',
       '_shared/payments/ypay/document.ts': 'YPay needs an address; its own email is always off here (mail: false)',
       '_shared/payments/providers/invoice4u.ts': 'the address comes from invoice4u/customer.ts, which has none for a ticked client',
+      '_shared/payments/providers/takbull.ts': 'the address comes from takbull/payer.ts, which has none for a ticked client',
       '_shared/payments/takbull/platform-billing-charge.ts': 'OpalSwift charging a studio',
       '_shared/payments/takbull/platform-setup-offer.ts': 'OpalSwift charging a studio',
       '_shared/payments/takbull/platform-billing.ts': 'OpalSwift charging a studio',
@@ -85,6 +86,10 @@ describe('no receipts or sign-in: every way to a client minds the tick', () => {
 
   it('Invoice4U gets no address for a ticked client', () => {
     expect(files.find((x) => x.f === '_shared/payments/invoice4u/customer.ts')?.src).toMatch(/no_receipts_or_sign_in === true \? null/);
+  });
+
+  it('Takbull gets no address for a ticked client', () => {
+    expect(files.find((x) => x.f === '_shared/payments/takbull/payer.ts')?.src).toMatch(/no_receipts_or_sign_in === true \? null/);
   });
 
   it('the email that signs a client in minds the tick', () => {
