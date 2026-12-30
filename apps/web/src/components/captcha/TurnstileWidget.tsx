@@ -59,12 +59,15 @@ export function TurnstileWidget({
   language,
   onToken,
   onUnavailable,
+  onNeedsTick,
   appearance = 'interaction-only',
 }: {
   siteKey: string;
   language: Language;
   onToken: (token: string | null) => void;
   onUnavailable?: () => void;
+  /** True while Cloudflare shows its box and waits for a tick. */
+  onNeedsTick?: (needed: boolean) => void;
   appearance?: TurnstileAppearance;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -72,6 +75,8 @@ export function TurnstileWidget({
   onTokenRef.current = onToken;
   const onUnavailableRef = useRef(onUnavailable);
   onUnavailableRef.current = onUnavailable;
+  const onNeedsTickRef = useRef(onNeedsTick);
+  onNeedsTickRef.current = onNeedsTick;
 
   useEffect(() => {
     let widgetId: string | null = null;
@@ -92,6 +97,8 @@ export function TurnstileWidget({
           appearance,
           callback: (token: string) => onTokenRef.current(token),
           'expired-callback': () => onTokenRef.current(null),
+          'before-interactive-callback': () => onNeedsTickRef.current?.(true),
+          'after-interactive-callback': () => onNeedsTickRef.current?.(false),
           'error-callback': () => {
             onTokenRef.current(null);
             unavailable();

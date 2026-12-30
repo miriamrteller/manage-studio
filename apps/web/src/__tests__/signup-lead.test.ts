@@ -71,7 +71,8 @@ describe('one person is one lead', () => {
     await markTrialLeadWon(client as never, STUDIO);
     expect(row.stage).toBe('won');
     expect(db.tables.leads).toHaveLength(1);
-    // HQ hears about a new person, and again when their studio opens (#1219), not at every step.
+    // HQ hears about a new person, and again when their studio opens (#1219), not at every step:
+    // the box and the link are one visit.
     expect(alerts).toEqual([
       { to: 'hello@opalswift.com', subject: 'New lead: maya' },
       { to: 'hello@opalswift.com', subject: 'Studio opened: Maya Marlow' },
@@ -108,6 +109,54 @@ describe('one person is one lead', () => {
     await addTrialLead(client as never, trial);
     await addTrialLead(client as never, { ...trial, studioTenantId: 'other', studioName: 'Maya Yoga' });
     expect(db.tables.leads.map((l) => l.company)).toEqual(['Maya Dance', 'Maya Yoga']);
+  });
+});
+
+describe('HQ hears about everyone who presses Try it free', () => {
+  const known = { id: 'l1', tenant_id: HQ, email: 'maya@example.com', name: 'Maya Marlow', stage: 'contacted', answers: null, created_at: '2026-12-01' };
+  const subjects = () => alerts.map((a) => a.subject);
+  afterEach(() => vi.useRealTimers());
+
+  it('a brand new address: "New lead", to HQ, written in its Notifications', async () => {
+    const { client, db } = seed();
+    await recordSignupLead(client as never, visitor);
+    expect(alerts).toEqual([{ to: 'hello@opalswift.com', subject: 'New lead: maya' }]);
+    expect(db.tables.notification_log).toEqual([expect.objectContaining({ tenant_id: HQ, template_name: 'crm_new_lead', recipient_email: 'hello@opalswift.com', status: 'sent', external_msg_id: 'm' })]);
+  });
+
+  it('known-lead-came-back-no-alert: someone HQ already has, once a day however often they press', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-31T08:00:00Z') });
+    const { client } = seed([{ ...known }]);
+    await recordSignupLead(client as never, visitor);
+    await recordSignupLead(client as never, visitor);
+    await recordSignupLead(client as never, { ...visitor, step: 'link', name: 'Maya Marlow' });
+    expect(subjects()).toEqual(['Lead came back: Maya Marlow']);
+    expect(lastAlert).toContain('Someone already in your leads came back about the free trial (OpalSwift).');
+    // Still 31 December in London, already the next day in Israel.
+    vi.setSystemTime(new Date('2026-12-31T22:30:00Z'));
+    await recordSignupLead(client as never, visitor);
+    expect(subjects()).toEqual(['Lead came back: Maya Marlow', 'Lead came back: Maya Marlow']);
+  });
+
+  it('in Hebrew when HQ works in Hebrew', async () => {
+    const { client, db } = seed([{ ...known }]);
+    db.tables.tenants[0].language_default = 'he';
+    await recordSignupLead(client as never, visitor);
+    expect(subjects()).toEqual(['ליד חזר: Maya Marlow']);
+    expect(lastAlert).toContain('ליד שכבר נמצא ברשימה חזר בעניין הניסיון החינם (OpalSwift).');
+  });
+
+  it('an alert that could not go shows as failed, and the next press tries again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { client, db } = seed([{ ...known }]);
+    const works = globalThis.fetch;
+    vi.stubGlobal('fetch', async () => new Response('{"message":"no such key"}', { status: 401 }));
+    expect(await recordSignupLead(client as never, visitor)).toBe('updated');
+    expect(db.tables.notification_log).toEqual([expect.objectContaining({ status: 'failed', failure_reason: expect.stringContaining('401') })]);
+    vi.stubGlobal('fetch', works);
+    await recordSignupLead(client as never, visitor);
+    expect(subjects()).toEqual(['Lead came back: Maya Marlow']);
+    expect(db.tables.notification_log.map((r) => r.status)).toEqual(['failed', 'sent']);
   });
 });
 

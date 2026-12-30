@@ -192,7 +192,8 @@ export type SignupLeadOutcome = "created" | "updated" | "spam" | "own_email" | "
 
 /**
  * Someone left an email beside "Try it free", or asked for the sign-up link: one lead in HQ,
- * moved on from where it was. HQ gets the usual "New lead" email once, when the lead is new.
+ * moved on from where it was. HQ gets the usual "New lead" email when the lead is new, and "Lead
+ * came back" when it already had them.
  */
 export async function recordSignupLead(service: SupabaseClient, input: SignupLeadInput): Promise<SignupLeadOutcome> {
   const { data: hq, error: hqError } = await service
@@ -211,14 +212,14 @@ export async function recordSignupLead(service: SupabaseClient, input: SignupLea
 
   const { data: found, error: findError } = await service
     .from("leads")
-    .select("id, answers")
+    .select("id, name, answers")
     .eq("tenant_id", tenant.id)
     .ilike("email", escapeLike(email))
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   if (findError) throw findError;
-  const known = found as { id: string; answers: Record<string, unknown> | null } | null;
+  const known = found as { id: string; name: string; answers: Record<string, unknown> | null } | null;
 
   if (!known) {
     const { count, error } = await service
@@ -272,9 +273,18 @@ export async function recordSignupLead(service: SupabaseClient, input: SignupLea
     }
   }
 
-  if (result.outcome === "created") {
+  // HQ hears about a new person, and about someone it knows who comes back, once a day at most: the
+  // box and then the sign-up link are one visit (known-lead-came-back-no-alert, 30 Dec 2026).
+  if (result.leadId && result.outcome !== "duplicate") {
     const lang = languageOf(tenant.language_default);
-    await notifyTenantOfLead(service, tenant, { ...fields, interest: answer.display?.[0]?.[lang] ?? null }, "created");
+    await notifyTenantOfLead(
+      service,
+      tenant,
+      { ...fields, name: known && !typedName ? known.name : fields.name, interest: answer.display?.[0]?.[lang] ?? null },
+      result.outcome === "created" ? "created" : "came_back",
+      null,
+      `signup-lead:${result.leadId}:${studioDate(new Date())}`,
+    );
   }
   return result.outcome === "created" ? "created" : "updated";
 }

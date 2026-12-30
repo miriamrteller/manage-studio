@@ -717,6 +717,10 @@
     }
   },
   "signup_lead": {
+    "came_back": {
+      "subject": "Lead came back: {name}",
+      "intro": "Someone already in your leads came back about the free trial ({studio})."
+    },
     "step": {
       "email": "Free trial: left an email",
       "link": "Free trial: asked for the sign-up link",

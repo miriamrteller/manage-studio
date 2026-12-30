@@ -67,6 +67,8 @@ Turnstile is free, and the project already uses Cloudflare. Every form that call
 
 Code verification needs no token.
 
+On the start page and the wizard's Review step the check runs out of sight and never holds the button (`useCaptcha().pass()`): a press waits for it and then goes by itself. Cloudflare shows its box only when it wants a tick, and the page then says so. If the check can't load, fails, or says nothing for 10 seconds after the press (an internet filter), our server sends the same email instead, within its own hourly limits (`_shared/sign-in-code-without-check.ts`). The email typed in the website's box is saved to HQ's Leads before any of this.
+
 Do the steps in this order. Turning on Supabase CAPTCHA before the site key is live would stop every sign-in.
 
 1. **Cloudflare → Turnstile → Add widget:**
@@ -75,7 +77,7 @@ Do the steps in this order. Turning on Supabase CAPTCHA before the site key is l
 
    Copy the **site key** and the **secret key**.
 2. **GitHub → Settings → Environments → production → Variables:** add `VITE_TURNSTILE_SITE_KEY` = the site key. Run **deploy-prod**, then check that the login page shows the check.
-3. **Supabase → Edge Functions → Secrets:** `TURNSTILE_SECRET_KEY` = the secret key. From then on, creating a self-serve studio needs a passed check, which the wizard shows on the Review step.
+3. **Supabase → Edge Functions → Secrets:** `TURNSTILE_SECRET_KEY` = the secret key. From then on, creating a self-serve studio needs a passed check, which the wizard runs on the Review step.
 4. **Supabase → Authentication → Attack Protection → Enable CAPTCHA protection:**
    - Provider: Turnstile
    - Secret key: the same secret key

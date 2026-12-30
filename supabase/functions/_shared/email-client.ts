@@ -177,6 +177,17 @@ export function withPoweredBy<T extends { html: string; text?: string; language?
   };
 }
 
+/**
+ * An email never comes from the address it goes to. OpalSwift's own studio sends and receives at
+ * one address, and Gmail files a message from yourself under Sent, already read, so its alerts
+ * were easy to miss. Those come from OpalSwift's no-reply address instead.
+ */
+export function notFromItself<T extends { to: string; from: string; replyTo?: string }>(options: T): T {
+  if (parseAddress(options.from).address.toLowerCase() !== parseAddress(options.to).address.toLowerCase()) return options;
+  const platform = getEnv("NOTIFICATION_FROM_EMAIL")?.trim();
+  return platform ? { ...options, from: platform, replyTo: options.replyTo ?? options.from } : options;
+}
+
 /** Which transport sendHtmlEmail() will pick with the current environment. */
 export function resolveEmailTransport(): "cloudflare" | "resend" | "none" {
   const transport = (getEnv("EMAIL_TRANSPORT") ?? "").trim().toLowerCase();
@@ -211,7 +222,7 @@ export async function sendHtmlEmail(options: {
   /** The email's language, for the "Powered by OpalSwift" line. Read from its <html lang/dir> when left out. */
   language?: Language;
 }): Promise<SendEmailResult> {
-  options = withPoweredBy(options);
+  options = notFromItself(withPoweredBy(options));
   // Transport selection. Both pipes stay wired; EMAIL_TRANSPORT flips between
   // them without touching credentials:
   //   resend      — force Resend (launch: free tier, opalswift.com verified

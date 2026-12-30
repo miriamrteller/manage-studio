@@ -17,13 +17,15 @@
  */
 
 import { studioWordsOf, withStudioWords } from "../email-dist/config/studio-words.js";
-import { sendHtmlEmail } from "../email-client.ts";
+import { EmailResultUnknownError, sendHtmlEmail } from "../email-client.ts";
+import { copyIn } from "../email-dist/i18n/copy.js";
 import { resolveTenantSender } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
 import { localeFor, whatsAppNumber } from "../email-dist/format.js";
 import { isPhoneNumber } from "../email-dist/signerDetails.js";
 import type { LeadChannel } from "../email-dist/leadChannels.js";
-import type { Language } from "../email-dist/i18n/languages.js";
+import { type Language, languageOf } from "../email-dist/i18n/languages.js";
+import { reportEdgeError } from "../monitoring.ts";
 
 export interface LeadFields {
   name: string;
@@ -284,7 +286,7 @@ function esc(value: string): string {
  * click-verified destination per studio — a per-tenant onboarding task, which
  * the self-onboard rule bans (docs/plans/crm-lead-capture-channels.md).
  * Reply-To is the lead's own address, so the studio answers the inquirer with
- * one click. Failures are logged and never affect the capture.
+ * one click. A failure shows in the studio's Notifications and never affects the capture.
  */
 export interface ShootRequestAlert {
   leadId: string;
@@ -327,11 +329,17 @@ export async function notifyTenantOfLead(
   service: ServiceClient,
   tenant: LeadTenant,
   fields: LeadFields,
-  /** "studio_opened": OpalSwift's own leads only, someone HQ already knew opened their studio. */
-  outcome: "created" | "updated" | "studio_opened",
+  /**
+   * OpalSwift's own leads only: "studio_opened", someone HQ already knew opened their studio;
+   * "came_back", someone HQ already knew pressed "Try it free" again.
+   */
+  outcome: "created" | "updated" | "studio_opened" | "came_back",
   shootRequest: ShootRequestAlert | null = null,
+  /** One alert ever for this key, however often this runs. Left out: every enquiry is its own alert. */
+  once: string | null = null,
 ): Promise<void> {
   try {
+    const t = copyIn(languageOf(tenant.language_default));
     const he = tenant.language_default === "he";
     const inStudioWords = (text: string) => withStudioWords(text, studioWordsOf(tenant), he ? "he" : "en");
     const requestDay = shootRequest ? formatRequestDay(shootRequest.date, he) : null;
@@ -341,6 +349,8 @@ export async function notifyTenantOfLead(
       ? (he ? `ליד חדש: ${fields.name}` : `New lead: ${fields.name}`)
       : outcome === "studio_opened"
       ? (he ? `סטודיו חדש נפתח: ${fields.name}` : `Studio opened: ${fields.name}`)
+      : outcome === "came_back"
+      ? t("signup_lead.came_back.subject", { name: fields.name })
       : (he ? `הודעה חדשה מליד קיים: ${fields.name}` : `New message from lead: ${fields.name}`);
 
     const rows: Array<[string, string | null]> = [
@@ -364,6 +374,8 @@ export async function notifyTenantOfLead(
       ? (he
         ? `ליד שכבר נמצא ברשימה פתח סטודיו והתחיל ניסיון חינם (${esc(tenant.name)}).`
         : `Someone already in your leads opened their studio and started the free trial (${esc(tenant.name)}).`)
+      : outcome === "came_back"
+      ? esc(t("signup_lead.came_back.intro", { studio: tenant.name }))
       : `${he ? "התקבלה פנייה חדשה במערכת הלידים" : "A new inquiry landed in your leads inbox"} (${esc(tenant.name)}).`;
     // The alert still goes out if the link cannot be built (no root domain set).
     let confirmUrl: string | null = null;
@@ -391,26 +403,49 @@ export async function notifyTenantOfLead(
       howToAnswer(fields, he) +
       `</body></html>`;
 
-    const sender = resolveTenantSender(tenant);
-    const send = await sendHtmlEmail({
-      to: tenant.contact_email,
-      from: sender.from,
-      subject,
-      html,
-      replyTo: fields.email ?? sender.replyTo,
-    });
-
-    await service.from("notification_log").insert({
+    const templateName = shootRequest ? "crm_shoot_request" : "crm_new_lead";
+    // Written down first, so an alert that never left shows as failed in the studio's
+    // Notifications instead of nowhere.
+    const { data: logged, error: logError } = await service.from("notification_log").insert({
       tenant_id: tenant.id,
       recipient_email: tenant.contact_email,
       channel: "email",
-      template_name: shootRequest ? "crm_shoot_request" : "crm_new_lead",
+      template_name: templateName,
       subject,
       body_preview: fields.lastCommunicationNote,
-      external_msg_id: send.id,
-      status: "sent",
-    });
+      status: "pending",
+      ...(once ? { variables: { dunning_key: once } } : {}),
+    }).select("id").single();
+    if (once && (logError as { code?: string } | null)?.code === "23505") return;
+    // The record is a help; the alert matters more.
+    if (logError) console.error("lead-ingest-core: lead alert not written down", logError.message);
+    const saveResult = async (result: Record<string, unknown>) => {
+      if (!logged?.id) return;
+      const { error } = await service.from("notification_log").update(result).eq("id", logged.id).eq("tenant_id", tenant.id);
+      if (error) console.error("lead-ingest-core: lead alert result not saved", error.message);
+    };
+
+    try {
+      const sender = resolveTenantSender(tenant);
+      const send = await sendHtmlEmail({
+        to: tenant.contact_email,
+        from: sender.from,
+        subject,
+        html,
+        replyTo: fields.email ?? sender.replyTo,
+      });
+      await saveResult({ status: "sent", sent_at: new Date().toISOString(), external_msg_id: send.id });
+    } catch (err) {
+      await saveResult({
+        status: "failed",
+        failure_reason: String(err).slice(0, 500),
+        // It surely didn't go: the next time they come back may alert again.
+        ...(once && !(err instanceof EmailResultUnknownError) ? { variables: null } : {}),
+      });
+      throw err;
+    }
   } catch (err) {
     console.error("lead-ingest-core: lead notification failed (capture unaffected)", err);
+    await reportEdgeError(err, "lead-alert", { tenant_id: tenant.id });
   }
 }

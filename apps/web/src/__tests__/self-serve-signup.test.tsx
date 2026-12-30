@@ -5,7 +5,7 @@
  * Run: pnpm -C apps/web test self-serve-signup.test.tsx
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -247,14 +247,6 @@ describe('self-serve signup: start', () => {
     expect(await screen.findByText('We sent it again to owner@yoga.test.')).toBeInTheDocument();
   });
 
-  it('with a Turnstile site key, the link is sent only after the check', async () => {
-    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-key-1');
-    renderPage();
-    fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Dana' } });
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'owner@yoga.test' } });
-    expect(screen.getByRole('button', { name: 'Email me a link' })).toBeDisabled();
-    expect(h.signInWithOtp).not.toHaveBeenCalled();
-  });
 });
 
 describe('self-serve signup: wizard', () => {
@@ -262,6 +254,35 @@ describe('self-serve signup: wizard', () => {
     h.session = confirmedSession;
     // The live website: card onboarding waits for CARD_ONBOARDING_LIVE (owner, 23 Dec 2026).
     h.devSite = false;
+  });
+
+  it('"Create studio" waits for the security check out of sight; a refused check needs a fresh one', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-key-1');
+    const checks: Array<{ callback(token: string): void }> = [];
+    window.turnstile = { render: (_el: unknown, o: unknown) => `w-${checks.push(o as (typeof checks)[number])}`, remove: vi.fn() } as never;
+    h.invoke.mockResolvedValueOnce(functionRefusal('captcha_failed'));
+    try {
+      renderPage();
+      await fillWizard();
+      fireEvent.click(screen.getByRole('checkbox'));
+      fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
+      expect(await screen.findByRole('button', { name: 'Creating…' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+      await waitFor(() => expect(checks).toHaveLength(1));
+      expect(h.invoke).not.toHaveBeenCalled();
+      act(() => checks[0].callback('tok-1'));
+      await screen.findByRole('alert');
+      expect(h.invoke.mock.calls[0][1].body).toMatchObject({ captchaToken: 'tok-1' });
+
+      h.invoke.mockResolvedValue({ data: { tenantId: 't-new', subdomain: 'harbour-yoga' }, error: null });
+      fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
+      await waitFor(() => expect(checks).toHaveLength(2));
+      act(() => checks[1].callback('tok-2'));
+      expect(await screen.findByRole('heading', { name: 'Harbour Yoga is ready' })).toBeInTheDocument();
+      expect(h.invoke.mock.calls[1][1].body).toMatchObject({ captchaToken: 'tok-2' });
+    } finally {
+      delete window.turnstile;
+    }
   });
 
   it('full path: creates the studio, stores the terms version, then signs the owner in on the studio', async () => {
