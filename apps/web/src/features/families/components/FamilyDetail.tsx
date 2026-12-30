@@ -1,3 +1,4 @@
+import { useEntityLabels } from '@/hooks/useEntityLabels';
 import { useState } from 'react';
 import { memberRoleLabel, personStatusLabel } from '@/lib/recordLabels';
 import { ClientMoneyButtons } from '@/features/client-actions/ClientMoneyButtons';
@@ -30,6 +31,7 @@ interface FamilyDetailProps {
  */
 export function FamilyDetail({ id }: FamilyDetailProps) {
   const { t } = useTranslation();
+  const { labels } = useEntityLabels();
   const navigate = useNavigate();
   const tenant = useTenant();
   const queryClient = useQueryClient();
@@ -105,8 +107,8 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold">
-            {family.name ?? <span className="italic text-gray-400">{t('pages.families.unnamed')}</span>}
+          <h1 className="text-2xl font-bold" data-tab-name={labels.account.singular}>
+            {family.name ?? <span className="italic text-gray-500">{t('pages.families.unnamed')}</span>}
           </h1>
           <p className="text-sm text-gray-500">{t('pages.families.detail_subtitle')}</p>
         </div>
@@ -170,7 +172,8 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
             </div>
           </div>
         ) : (
-          <dl className="space-y-2 text-sm">
+          <div className="space-y-2 text-sm">
+            <dl className="space-y-2">
             <div className="flex gap-2">
               <dt className="font-medium text-gray-600 w-40">{t('form.family.contact_person_name')}</dt>
               <dd>{family.contact_person_name ?? '—'}</dd>
@@ -183,13 +186,14 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
               <dt className="font-medium text-gray-600 w-40">{t('form.family.contact_phone')}</dt>
               <dd>{family.contact_phone ?? '—'}</dd>
             </div>
+            </dl>
             <ContactButtons
               name={family.contact_person_name ?? family.name ?? ''}
               phone={family.contact_phone}
               email={family.contact_email}
               personIds={people.map((person) => person.id)}
             />
-          </dl>
+          </div>
         )}
       </section>
 
@@ -204,7 +208,7 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
               <li key={p.id} className="py-2 flex flex-wrap justify-between items-center gap-2">
                 <span className="flex flex-wrap items-center gap-2">
                   <Link to={personPagePath(p.id)} className="font-medium underline underline-offset-2">{p.name}</Link>
-                  <span className="text-xs text-gray-400">{personStatusLabel(t, p.status)}</span>
+                  <span className="text-xs text-gray-500">{personStatusLabel(t, p.status)}</span>
                 </span>
                 <span className="flex flex-wrap gap-2">
                   <ClientMoneyButtons person={{ id: p.id, name: p.name }} />
@@ -226,7 +230,7 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
               <li key={m.id} className="py-2">
                 <div className="flex justify-between">
                   <span className="font-medium">{m.name}</span>
-                  <span className="text-xs text-gray-400">{memberRoleLabel(t, m.role)}</span>
+                  <span className="text-xs text-gray-500">{memberRoleLabel(t, m.role)}</span>
                 </div>
                 {m.email && <div className="text-gray-500">{m.email}</div>}
                 {m.phone && <div className="text-gray-500">{m.phone}</div>}
@@ -248,7 +252,7 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
       )}
 
       {/* Data retention note */}
-      <p className="text-xs text-gray-400">{t('pages.families.data_retention_note')}</p>
+      <p className="text-xs text-gray-500">{t('pages.families.data_retention_note')}</p>
     </div>
   );
 }

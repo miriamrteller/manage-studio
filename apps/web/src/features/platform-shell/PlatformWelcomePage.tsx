@@ -169,7 +169,7 @@ export default function PlatformWelcomePage() {
     body = (
       <>
         <div className="mb-6">
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-3xl font-bold" data-tab-name={t('platform_welcome.welcome_back')}>
             {user?.full_name
               ? t('platform_welcome.welcome_back_name', { name: user.full_name })
               : t('platform_welcome.welcome_back')}

@@ -66,7 +66,7 @@ export function EnrolmentRowActions({
   const showFormMissing = Boolean(engagementId && formMissing && status === 'active');
 
   return (
-    <li className="py-2 flex justify-between items-center gap-3">
+    <div className="py-2 flex justify-between items-center gap-3">
       <span className="font-medium">{className}</span>
       <div className="flex items-center gap-2 flex-shrink-0">
         {ageOverrideAt && (
@@ -114,6 +114,6 @@ export function EnrolmentRowActions({
           </Button>
         )}
       </div>
-    </li>
+    </div>
   );
 }

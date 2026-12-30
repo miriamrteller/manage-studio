@@ -97,7 +97,7 @@ export function ClientSourcesSettings() {
               </form>
             ) : (
               <>
-                <span className={r.hidden ? 'text-gray-400' : undefined}>
+                <span className={r.hidden ? 'text-gray-500' : undefined}>
                   {r.name}
                   {r.hidden && ` (${t('client_sources.hidden')})`}
                 </span>

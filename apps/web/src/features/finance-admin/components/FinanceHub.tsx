@@ -147,7 +147,7 @@ export function FinanceHub() {
 
       {usesSeasons && (
       <section className="space-y-4">
-        <h3 className="text-lg font-semibold">{t('finance.hub.outstanding_title')}</h3>
+        <h2 className="text-lg font-semibold">{t('finance.hub.outstanding_title')}</h2>
         {!hasActiveSeason && (
           <p className="text-sm text-gray-600">{t('finance.hub.no_active_season')}</p>
         )}
@@ -177,7 +177,7 @@ export function FinanceHub() {
                     </td>
                     <td className="px-3 py-2">{row.offering?.name ?? '—'}</td>
                     <td className="px-3 py-2 space-x-2">
-                      <Link to={`/enrol/pay/${row.id}`}>{t('finance.hub.link_pay')}</Link>
+                      <Link to={`/enrol/pay/${row.id}`} className="inline-flex min-h-6 items-center">{t('finance.hub.link_pay')}</Link>
                       {row.person && <ClientMoneyButtons person={row.person} engagementId={row.id} />}
                     </td>
                   </tr>

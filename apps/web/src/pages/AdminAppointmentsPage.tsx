@@ -298,7 +298,7 @@ export default function AdminAppointmentsPage() {
                 <th className="p-2 text-start">{t('scheduling.appointments.service')}</th>
                 <th className="p-2 text-start">{t('scheduling.appointments.client')}</th>
                 <th className="p-2 text-start">{t('scheduling.appointments.status')}</th>
-                <th className="p-2" />
+                <th className="p-2"><span className="sr-only">{t('common.actions')}</span></th>
               </tr>
             </thead>
             <tbody>

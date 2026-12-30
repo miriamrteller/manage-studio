@@ -80,7 +80,9 @@ export function StudentsTable({
                 aria-label={t('client_actions.select_page')}
               />
             </th>
-            <th data-phone="end" className={`px-1 sm:px-3 py-3${phoneHidden('expander')}`} style={{ width: 32 }} />
+            <th data-phone="end" className={`px-1 sm:px-3 py-3${phoneHidden('expander')}`} style={{ width: 32 }}>
+              <span className="sr-only">{t('common.more')}</span>
+            </th>
             <SortableHeader
               label={t('pages.people.name_label')}
               sortKey="name"
@@ -135,7 +137,7 @@ export function StudentsTable({
                 </th>
               );
             })}
-            <th className={`px-2 sm:px-3 py-3${phoneHidden('actions')}`} />
+            <th className={`px-2 sm:px-3 py-3${phoneHidden('actions')}`}><span className="sr-only">{t('common.actions')}</span></th>
           </tr>
         </thead>
         <tbody>

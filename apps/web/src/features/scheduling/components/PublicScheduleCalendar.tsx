@@ -12,7 +12,7 @@ import type { PublicOffering } from '@/schemas';
 import { usePublicScheduleEvents } from '../hooks/usePublicScheduleEvents';
 import { useNextEventDate } from '../hooks/useNextEventDate';
 import { useFitViewportHeight } from '../hooks/useFitViewportHeight';
-import { makeDayCellContent, renderDayHeaderContent, shadedDayClassNames } from './calendarContent';
+import { hideCalendarArrows, makeDayCellContent, renderDayHeaderContent, shadedDayClassNames } from './calendarContent';
 import { createScheduleColorResolver } from '../lib/eventColors';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { languageOf } from '@shared/i18n/languages';
@@ -124,6 +124,7 @@ export function PublicScheduleCalendar({ offerings }: PublicScheduleCalendarProp
   const selectedOffering = selectedOfferingId ? offeringsById.get(selectedOfferingId) ?? null : null;
 
   function handleDatesSet(arg: DatesSetArg) {
+    hideCalendarArrows(arg);
     // Only update when the window actually changed. FullCalendar fires datesSet
     // on every render; setting a new object each time causes an infinite loop.
     setRange((prev) =>

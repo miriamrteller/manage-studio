@@ -120,9 +120,9 @@ export function ClientPortal() {
       label: t('pages.client_portal.gallery_heading'),
       panel: (
         <section aria-labelledby="client-gallery-heading" className="space-y-3">
-          <h3 id="client-gallery-heading" className="text-lg font-semibold text-gray-900">
+          <h2 id="client-gallery-heading" className="text-lg font-semibold text-gray-900">
             {t('pages.client_portal.gallery_heading')}
-          </h3>
+          </h2>
           <ul className="space-y-3">
             {shoots.map((shoot) => (
               <li key={shoot.engagementId} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
@@ -275,9 +275,9 @@ function BookingsSection({ bookings }: { bookings: ClientBooking[] }) {
   return (
     <section aria-labelledby="client-bookings-heading">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id="client-bookings-heading" className="text-lg font-semibold text-gray-900">
+        <h2 id="client-bookings-heading" className="text-lg font-semibold text-gray-900">
           {t('pages.client_portal.bookings_heading')}
-        </h3>
+        </h2>
         <Link to="/book" className="text-sm text-primary underline">
           {t('pages.client_portal.book_again')}
         </Link>
@@ -319,9 +319,9 @@ function ShootsSection({ shoots }: { shoots: ClientShoot[] }) {
 
   return (
     <section aria-labelledby="client-shoots-heading">
-      <h3 id="client-shoots-heading" className="text-lg font-semibold text-gray-900 mb-4">
+      <h2 id="client-shoots-heading" className="text-lg font-semibold text-gray-900 mb-4">
         {t('pages.client_portal.shoots_heading')}
-      </h3>
+      </h2>
       {shoots.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-600">
           {t('pages.client_portal.no_shoots')}
@@ -410,9 +410,9 @@ function ContractSection({ shoots, labelled }: { shoots: ClientShoot[]; labelled
 
   return (
     <section aria-labelledby="client-contract-heading">
-      <h3 id="client-contract-heading" className="text-lg font-semibold text-gray-900 mb-4">
+      <h2 id="client-contract-heading" className="text-lg font-semibold text-gray-900 mb-4">
         {t('pages.client_portal.contract_heading')}
-      </h3>
+      </h2>
       <ul className="space-y-3">
         {shoots.map((shoot) => (
           <li
@@ -488,9 +488,9 @@ function PaymentsSection({
 
   return (
     <section aria-labelledby="client-payments-heading">
-      <h3 id="client-payments-heading" className="text-lg font-semibold text-gray-900 mb-4">
+      <h2 id="client-payments-heading" className="text-lg font-semibold text-gray-900 mb-4">
         {t('pages.client_portal.payments_heading')}
-      </h3>
+      </h2>
       {visible.length === 0 ? (
         <p className="text-sm text-gray-500">{t('pages.client_portal.no_payments')}</p>
       ) : (
@@ -572,9 +572,9 @@ function DetailsSection({
 
   return (
     <section aria-labelledby="client-details-heading">
-      <h3 id="client-details-heading" className="text-lg font-semibold text-gray-900 mb-4">
+      <h2 id="client-details-heading" className="text-lg font-semibold text-gray-900 mb-4">
         {t('pages.client_portal.details_heading')}
-      </h3>
+      </h2>
       {!self ? (
         <p className="text-sm text-amber-700">{t('pages.client_portal.details_missing')}</p>
       ) : (

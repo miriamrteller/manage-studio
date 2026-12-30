@@ -60,7 +60,7 @@ export function NavDrawer() {
     menuButtonRef,
   } = useNavDrawer();
 
-  const panelRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const navItems = sections.flatMap((section) => section.items);
@@ -117,12 +117,12 @@ export function NavDrawer() {
   }
 
   const panel = (
-    <aside
+    <div
       ref={panelRef}
       id="nav-drawer"
-      role={isOverlay ? 'dialog' : 'navigation'}
+      role={isOverlay ? 'dialog' : undefined}
       aria-modal={isOverlay ? true : undefined}
-      aria-label={t('nav.menu')}
+      aria-label={isOverlay ? t('nav.menu') : undefined}
       className={cn(
         tenant?.chrome_style === 'solid' ? 'nav-drawer-solid' : 'nav-drawer-soft',
         'nav-drawer-panel flex flex-col text-[var(--nav-text)] border-e border-[var(--nav-border)]',
@@ -320,7 +320,7 @@ export function NavDrawer() {
           </Button>
         </div>
       )}
-    </aside>
+    </div>
   );
 
   if (isPinned) {

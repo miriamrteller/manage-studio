@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -57,6 +57,17 @@ function SectionBody({ section, lang }: { section: LegalPackSection; lang: Langu
  * browser's print dialog so it can be saved as a PDF (Hebrew needs a real
  * browser engine to lay out right-to-left text).
  */
+/** The page while it has no documents to show: why, under its title. */
+function NotYet({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <main className="space-y-2 p-6">
+      <h1 className="text-xl font-semibold">{t('legal.pack.title')}</h1>
+      {children}
+    </main>
+  );
+}
+
 export default function LegalPackPrintPage() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
@@ -81,10 +92,10 @@ export default function LegalPackPrintPage() {
   }, [pack]);
 
   if (sessionLoading || (session && (legalLoading || (legal && !pack)))) {
-    return <p role="status" className="p-6">{t('common.loading')}</p>;
+    return <NotYet><p role="status">{t('common.loading')}</p></NotYet>;
   }
-  if (!session) return <p className="p-6">{t('legal.pack.sign_in_needed')}</p>;
-  if (!legal || !pack) return <p className="p-6">{t('legal.page.not_found_body')}</p>;
+  if (!session) return <NotYet><p>{t('legal.pack.sign_in_needed')}</p></NotYet>;
+  if (!legal || !pack) return <NotYet><p>{t('legal.page.not_found_body')}</p></NotYet>;
 
   const today = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' }).format(new Date());
 

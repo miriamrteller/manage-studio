@@ -1,3 +1,4 @@
+import { ScrollBox } from '@/components/ui/scroll-box';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -465,9 +466,12 @@ export default function WaiversPage() {
                   </div>
                   <StatusBadge status={template.status} />
                 </div>
-                <pre className="text-xs bg-muted/40 rounded p-2 max-h-32 overflow-y-auto whitespace-pre-wrap font-mono">
+                <ScrollBox
+                  label={`${t('common.view')}: ${template.name}`}
+                  className="text-xs bg-muted/40 rounded p-2 max-h-32 overflow-y-auto whitespace-pre-wrap font-mono"
+                >
                   {template.content.slice(0, 400)}{template.content.length > 400 ? '…' : ''}
-                </pre>
+                </ScrollBox>
                 <TemplateActions template={template} />
               </div>
             ))}

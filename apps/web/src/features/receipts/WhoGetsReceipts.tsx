@@ -10,9 +10,9 @@ export function WhoGetsReceipts() {
   const { t } = useTranslation();
   return (
     <section className="space-y-3 rounded border bg-gray-50 p-3 text-sm" aria-labelledby="who-gets-receipts" data-testid="who-gets-receipts">
-      <h3 id="who-gets-receipts" className="font-semibold">
+      <h2 id="who-gets-receipts" className="font-semibold">
         {t('finance.who_gets.title')}
-      </h3>
+      </h2>
       <EmailMeEveryReceipt />
       <ul className="space-y-1">
         <li>

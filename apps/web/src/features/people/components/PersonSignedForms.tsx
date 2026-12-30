@@ -48,9 +48,9 @@ export function PersonSignedForms({ personId }: { personId: string }) {
     <section className="space-y-2">
       <h3 className="font-semibold text-gray-700">{t('pages.people.signed_forms')}</h3>
       {isLoading ? (
-        <p className="text-sm text-gray-400">{t('common.loading')}</p>
+        <p className="text-sm text-gray-500">{t('common.loading')}</p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-gray-400">{t('pages.people.no_signed_forms')}</p>
+        <p className="text-sm text-gray-500">{t('pages.people.no_signed_forms')}</p>
       ) : (
         <ul className="divide-y text-sm">
           {rows.map((row) => (

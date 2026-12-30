@@ -65,7 +65,7 @@ export function PersonClassCards({ personId }: { personId: string }) {
         )}
       </div>
       {cards.data && cards.data.length === 0 && !selling && (
-        <p className="text-sm text-gray-400">{t('class_cards.person.none')}</p>
+        <p className="text-sm text-gray-500">{t('class_cards.person.none')}</p>
       )}
       {cards.data && cards.data.length > 0 && (
         <ul className="space-y-1">

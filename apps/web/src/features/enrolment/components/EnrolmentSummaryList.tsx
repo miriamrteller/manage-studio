@@ -18,7 +18,7 @@ export function EnrolmentSummaryList({
   linkContext,
 }: EnrolmentSummaryListProps) {
   if (enrolments.length === 0) {
-    return <span className="text-gray-400 text-xs">—</span>;
+    return <span className="text-gray-500 text-xs">—</span>;
   }
 
   return (

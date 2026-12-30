@@ -33,6 +33,7 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
           <Popover.Positioner side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-[var(--z-tooltip)]">
             <Popover.Popup
               dir={direction}
+              aria-label={label}
               className="max-w-[min(20rem,calc(100vw-1rem))] rounded-md border bg-[var(--surface-base)] px-3 py-2 text-start text-sm font-normal leading-snug text-foreground shadow-md outline-none"
             >
               {children}

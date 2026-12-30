@@ -265,14 +265,14 @@ describe('JobsList', () => {
 
   it('row gallery link: only for valid links', () => {
     const first = renderInApp(<JobsList />, { path: '/admin/projects' });
-    const links = screen.getAllByRole('link', { name: 'Open the gallery for Pat Client' });
+    const links = screen.getAllByRole('link', { name: 'Gallery: Pat Client' });
     expect(links.length).toBe(2); // card + table row
     for (const l of links) expect(l).toHaveAttribute('rel', 'noopener noreferrer');
     first.unmount();
 
     state.job = job({ gallery_url: 'javascript:alert(1)' });
     renderInApp(<JobsList />, { path: '/admin/projects' });
-    expect(screen.queryByRole('link', { name: 'Open the gallery for Pat Client' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Gallery: Pat Client' })).toBeNull();
   });
 
   it('Send gallery: tick shoots, one press sends them all and says what was skipped', async () => {

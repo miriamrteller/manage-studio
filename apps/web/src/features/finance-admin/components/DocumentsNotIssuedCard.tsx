@@ -60,9 +60,9 @@ export function DocumentsNotIssuedCard() {
       className="space-y-3 rounded border border-amber-200 bg-amber-50 p-4"
       aria-labelledby="documents-not-issued-title"
     >
-      <h3 id="documents-not-issued-title" className="text-lg font-semibold text-amber-900">
+      <h2 id="documents-not-issued-title" className="text-lg font-semibold text-amber-900">
         {t('finance.documents_not_issued.title')}
-      </h3>
+      </h2>
       <p className="text-sm text-amber-900">{t('finance.documents_not_issued.description')}</p>
       <ul className="space-y-2 text-sm">
         {rows.map((row) => {

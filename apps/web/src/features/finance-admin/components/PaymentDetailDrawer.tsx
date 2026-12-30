@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useDialogBox } from '@/components/ui/dialog-box';
 import { Link } from 'react-router-dom';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
@@ -32,6 +33,8 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
   const { t, i18n } = useTranslation();
   // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
   const { classes } = useWorkModes();
+  const boxRef = useRef<HTMLDivElement>(null);
+  useDialogBox(boxRef, { open: true, onClose });
   const [refunding, setRefunding] = useState(false);
   const payer = getPayerDisplay(row, t('finance.payments.family_payment'));
   const captureSource = getPaymentCaptureSource(row.provider);
@@ -62,9 +65,12 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
       onClick={onClose}
       aria-hidden="true"
     />
-    <aside
+    <div
+      ref={boxRef}
+      tabIndex={-1}
       className="fixed top-0 bottom-0 end-0 w-full max-w-md bg-white shadow-lg z-50 p-6 space-y-4 overflow-y-auto"
       role="dialog"
+      aria-modal="true"
       aria-labelledby="payment-detail-title"
     >
       <div className="flex items-center justify-between gap-4">
@@ -184,7 +190,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
           </div>
         )}
       </dl>
-    </aside>
+    </div>
   </>
   );
 }
