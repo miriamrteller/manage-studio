@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Replays the full migration chain into a scratch DB and checks the Green Invoice document
-# type: prefilled from business status when a studio moves to Green Invoice, never switched after.
+# Replays the full migration chain into a scratch DB and checks that every invoicing service's
+# document type follows business status (receipt for osek patur, tax invoice-receipt for murshe).
 #   PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/green-invoice-document-type/run.sh
 set -euo pipefail
 

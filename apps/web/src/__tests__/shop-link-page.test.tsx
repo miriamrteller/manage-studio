@@ -8,13 +8,26 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import ShopLinkPage from '@/pages/ShopLinkPage';
-import { renderInApp, setLanguage } from './helpers/verticalHarness';
+import { renderInApp, setLanguage, FAKE_TENANT_ID } from './helpers/verticalHarness';
 
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 const invoke = vi.hoisted(() => vi.fn());
 const setSession = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke }, auth: { setSession } } }));
+vi.mock('@/lib/supabase', () => ({
+  supabase: {
+    functions: { invoke },
+    auth: { setSession, getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) },
+  },
+}));
+// The client is signed in once the link's session is set, as in the real app.
+vi.mock('@/hooks/useCurrentUser', () => ({
+  useCurrentUser: () => ({
+    user: setSession.mock.calls.length ? { id: 'u1', email: 'client@example.com', role: ['account_holder'], tenant_id: FAKE_TENANT_ID } : null,
+    isLoading: false,
+    isProfileChecked: true,
+  }),
+}));
 
 function Where() {
   const location = useLocation();

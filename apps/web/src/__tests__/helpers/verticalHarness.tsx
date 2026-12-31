@@ -11,8 +11,9 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import i18n, { loadLanguages } from '@/i18n/i18n';
 import { LabelsProvider } from '@/contexts/LabelsContext';
 import { setLanguageState } from './fakeTenantState';
+import { behindRealGuard } from './realRouteGuards';
 
-export { setTenant, fakeTenant, type FakeTenantKind } from './fakeTenantState';
+export { setTenant, fakeTenant, FAKE_TENANT_ID, type FakeTenantKind } from './fakeTenantState';
 
 // Each language loads on its own; screens under test switch between both.
 await loadLanguages(['en', 'he']);
@@ -43,7 +44,7 @@ export function renderInApp(
             <Routes>
               <Route path={path} element={ui} />
               {Object.entries(options.extraRoutes ?? {}).map(([p, el]) => (
-                <Route key={p} path={p} element={el} />
+                <Route key={p} path={p} element={behindRealGuard(p, el, path)} />
               ))}
               <Route path="*" element={null} />
             </Routes>
