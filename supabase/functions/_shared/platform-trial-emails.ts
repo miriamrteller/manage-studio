@@ -2,32 +2,30 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { directionOf, type Language } from "./email-dist/i18n/languages.js";
 import { copyIn } from "./email-dist/i18n/copy.js";
 import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
-import { addDaysToDay, bookingsCloseAfterTrial, type JoiningPriceStep, launchYearAgorot, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT, type PrivateOffer, founderShownStep } from "./email-dist/platformPlan.js";
+import { addDaysToDay, type JoiningPriceStep, pauseStepStarts, PAUSE_WARN_DAYS_BEFORE, launchYearAgorot, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT, type PrivateOffer, founderShownStep } from "./email-dist/platformPlan.js";
 import { STUDIO_TIME_ZONE, studioDate } from "./email-dist/studioTime.js";
 
 /**
  * Emails to a self-serve studio's admins about the end of its free trial (owner, 23 Dec 2026):
- * - "before": 3 days before it ends: when it ends, the prices, and what happens if no plan.
- * - "ended": on the day: nothing deleted, admin pages wait for a plan, when bookings pause.
- * - "bookings_pause": 2 days before new online bookings pause (TRIAL_GRACE_DAYS after the end).
+ * - "before": 3 days before it ends: when it ends, the prices, and the gentle steps if no plan.
+ * - "ended": on the day: nothing deleted, everything still works, and the steps' dates.
+ * The steps' own emails (3 days before each, and on the day) are platform-pause-emails.ts, the
+ * same for a trial, a cancelled plan and a declined card (owner, 31 Dec 2026).
  * Each is sent once (tenants.trial_emails_sent). A studio with a plan, or with no trial end date
  * (the studios OpalSwift set up), gets none. If a day is missed, only the latest one due is sent.
  */
-export type TrialEmailStage = "before" | "ended" | "bookings_pause";
-/** The "bookings_pause" email goes this many days before new online bookings pause. */
-export const BOOKINGS_PAUSE_EMAIL_DAYS_BEFORE = 2;
-const STAGES: TrialEmailStage[] = ["before", "ended", "bookings_pause"];
+export type TrialEmailStage = "before" | "ended";
+const STAGES: TrialEmailStage[] = ["before", "ended"];
 
 /** Pure: the email due today (Israel days), or null. */
 export function trialEmailStage(trialEndsAt: string, now: Date, sent: readonly string[]): TrialEmailStage | null {
   const today = studioDate(now);
   const endDay = studioDate(new Date(trialEndsAt));
-  const closeDay = studioDate(new Date(bookingsCloseAfterTrial(trialEndsAt)));
+  // "ended" stops being due once the first step's own reminder is.
+  const firstReminderDay = addDaysToDay(studioDate(new Date(pauseStepStarts(Date.parse(trialEndsAt)).newWork)), -PAUSE_WARN_DAYS_BEFORE);
   let due: TrialEmailStage | null = null;
   if (today >= addDaysToDay(endDay, -3) && today < endDay) due = "before";
-  const pauseEmailDay = addDaysToDay(closeDay, -BOOKINGS_PAUSE_EMAIL_DAYS_BEFORE);
-  if (today >= endDay && today < pauseEmailDay) due = "ended";
-  if (today >= pauseEmailDay && today < closeDay) due = "bookings_pause";
+  if (today >= endDay && today < firstReminderDay) due = "ended";
   if (!due || sent.includes(due)) return null;
   // Never send an earlier one after a later one.
   if (STAGES.slice(STAGES.indexOf(due) + 1).some((s) => sent.includes(s))) return null;
@@ -52,7 +50,9 @@ export function trialEmail(input: {
 }): { subject: string; html: string } {
   const t = copyIn(input.language);
   const end = dayInWords(input.trialEndsAt, input.language);
-  const close = dayInWords(bookingsCloseAfterTrial(input.trialEndsAt), input.language);
+  const steps = pauseStepStarts(Date.parse(input.trialEndsAt));
+  const close = dayInWords(steps.bookings, input.language);
+  const newWork = dayInWords(steps.newWork, input.language), admin = dayInWords(steps.admin, input.language);
   const money = (a: number) => formatCurrency(a, "ILS", input.language);
   const yearly = money(PLAN_YEARLY_PER_MONTH_AGOROT), yearTotal = money(PLAN_PRICE_AGOROT.year), monthly = money(PLAN_PRICE_AGOROT.month);
   const joining = input.price?.joining ?? null;
@@ -61,12 +61,12 @@ export function trialEmail(input: {
   // A founder price shows its whole path: the soft step and its months, then the normal price.
   const step = founderShownStep(offer);
   const vars = {
-    name: input.studioName, end, close, yearly, yearTotal, monthly, founding: money(joining ? launchYearAgorot(joining) : 0), price: money(own ?? joining?.monthlyAgorot ?? 0),
+    name: input.studioName, end, close, newWork, admin, yearly, yearTotal, monthly, founding: money(joining ? launchYearAgorot(joining) : 0), price: money(own ?? joining?.monthlyAgorot ?? 0),
     step: money(step.agorot ?? PLAN_PRICE_AGOROT.month), stepMonths: t("platform.founder_next.months", { count: Number(step.months) || 0 }),
   };
   // trial-email-old-price: the studio's own price, never only the normal ones.
   const priceLine = own ? "before_2_own" : input.price?.offer ? "before_2_private_year" : joining ? "before_2_joining" : "before_2";
-  const count = input.stage === "bookings_pause" ? 2 : 3;
+  const count = 3;
   const subject = t(`platform.trial.${input.stage}_subject`, vars);
   const lines = Array.from({ length: count }, (_, i) =>
     t(`platform.trial.${input.stage === "before" && i === 1 ? priceLine : `${input.stage}_${i + 1}`}`, vars));

@@ -3,7 +3,8 @@ import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { declineEmail, type DeclineEmail, runPlatformBilling } from "../_shared/payments/takbull/platform-billing-charge.ts";
+import { runPlatformBilling } from "../_shared/payments/takbull/platform-billing-charge.ts";
+import { sendDeclineEmails } from "../_shared/payments/takbull/platform-decline-send.ts";
 import { tenantBaseUrl, tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 import { retryCardCheckRefunds } from "../_shared/payments/takbull/platform-card-check.ts";
 import { alertCardCheckRefundFailed } from "../_shared/payments/takbull/platform-alerts.ts";
@@ -11,6 +12,7 @@ import { retrySetupRefunds, runSetupOffers } from "../_shared/payments/takbull/p
 import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
 import { renewalReminderEmail, runRenewalReminders, type RenewalDue } from "../_shared/payments/takbull/platform-renewal-reminder.ts";
 import { runTrialEmails, trialEmail, type TrialEmailStage } from "../_shared/platform-trial-emails.ts";
+import { pauseEmail, type PauseEmail, type PauseReason, runPauseEmails } from "../_shared/platform-pause-emails.ts";
 import { runSignupReminders } from "../_shared/signup-reminder.ts";
 import { type FounderDue, founderNextEmail, founderOwnerEmail, type FounderOwnerDue, runFounderPrices } from "../_shared/payments/takbull/platform-founder-price.ts";
 import { studioFirstPlanPrice } from "../_shared/payments/takbull/platform-billing.ts";
@@ -120,6 +122,16 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
     }
   }
 
+  // The gentle pause steps' emails (owner, 31 Dec 2026), for every studio that stopped paying.
+  if (!tenantId) {
+    try {
+      const pause = await runPauseEmails(service, { send: (id, email, reason, stoppedAt) => sendPauseEmails(service, id, email, reason, stoppedAt) });
+      if (pause.sent) console.log(`run-platform-billing: ${pause.sent} pause email(s) sent`);
+    } catch (err) {
+      console.error("run-platform-billing: pause emails failed", err);
+    }
+  }
+
   const result = await runPlatformBilling(
     service,
     tenantId ? { tenantId, force: true } : {},
@@ -156,33 +168,6 @@ async function inviteFounders(service: ReturnType<typeof createServiceClient>, p
   return jsonResponse({ ok: true, results });
 }
 
-/** Emails each admin of the studio, from OpalSwift, in their own language. */
-async function sendDeclineEmails(service: ReturnType<typeof createServiceClient>, email: DeclineEmail): Promise<void> {
-  const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
-  if (!from) {
-    console.error("run-platform-billing: NOTIFICATION_FROM_EMAIL is not set; decline email not sent");
-    return;
-  }
-  const replyTo = Deno.env.get("SUPPORT_EMAIL")?.trim() || "support@opalswift.com";
-  const [{ data: tenant }, { data: admins }] = await Promise.all([
-    service.from("tenants").select("name, language_default").eq("id", email.tenantId).single(),
-    service.from("user_profiles").select("email, language").eq("tenant_id", email.tenantId).contains("role", ["tenant_admin"]).eq("is_platform_support", false),
-  ]);
-  const settingsUrl = `${(await tenantBaseUrlFor(service, email.tenantId)).replace(/\/+$/, "")}/admin/setup/payments`;
-  for (const admin of (admins ?? []) as Array<{ email: string | null; language: string | null }>) {
-    if (!admin.email) continue;
-    const language = languageOf(admin.language ?? tenant?.language_default, "he");
-    const message = declineEmail({
-      language,
-      studioName: (tenant?.name as string | undefined) ?? "",
-      amountAgorot: email.amountAgorot,
-      nextTryOn: email.nextTryOn,
-      settingsUrl,
-    });
-    await sendHtmlEmail({ to: admin.email, from, replyTo, subject: message.subject, html: message.html });
-  }
-}
-
 /** Emails each admin of the studio about the end of its free trial, in their own language. */
 async function sendTrialEmails(
   service: ReturnType<typeof createServiceClient>,
@@ -192,7 +177,8 @@ async function sendTrialEmails(
 ): Promise<void> {
   const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
   if (!from) throw new Error("NOTIFICATION_FROM_EMAIL is not set");
-  const replyTo = Deno.env.get("SUPPORT_EMAIL")?.trim() || "support@opalswift.com";
+  // The email says "just reply": replies go to a person (hello@), not the support box.
+  const replyTo = OPALSWIFT_CONTACT_EMAIL;
   const [{ data: tenant }, { data: admins }] = await Promise.all([
     service.from("tenants").select("name, language_default").eq("id", tenantId).single(),
     service.from("user_profiles").select("email, language").eq("tenant_id", tenantId).contains("role", ["tenant_admin"]).eq("is_platform_support", false),
@@ -210,6 +196,39 @@ async function sendTrialEmails(
       price,
     });
     await sendHtmlEmail({ to: admin.email, from, replyTo, subject: message.subject, html: message.html });
+  }
+}
+
+/** Emails each admin of the studio about the next gentle pause step, in their own language. */
+async function sendPauseEmails(
+  service: ReturnType<typeof createServiceClient>,
+  tenantId: string,
+  email: PauseEmail,
+  reason: PauseReason,
+  stoppedAt: number,
+): Promise<void> {
+  const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
+  if (!from) throw new Error("NOTIFICATION_FROM_EMAIL is not set");
+  const [{ data: tenant, error: tenantError }, { data: admins, error: adminsError }] = await Promise.all([
+    service.from("tenants").select("name, language_default").eq("id", tenantId).single(),
+    // ok(no-limit): a studio's admins, a handful at most (the same read as the other emails here).
+    service.from("user_profiles").select("email, language").eq("tenant_id", tenantId).contains("role", ["tenant_admin"]).eq("is_platform_support", false),
+  ]);
+  if (tenantError) throw new Error(tenantError.message);
+  if (adminsError) throw new Error(adminsError.message);
+  const planUrl = `${(await tenantBaseUrlFor(service, tenantId)).replace(/\/+$/, "")}/admin/settings/payments`;
+  for (const admin of (admins ?? []) as Array<{ email: string | null; language: string | null }>) {
+    if (!admin.email) continue;
+    const message = pauseEmail({
+      email,
+      reason,
+      language: languageOf(admin.language ?? tenant?.language_default, "he"),
+      studioName: (tenant?.name as string | undefined) ?? "",
+      stoppedAt,
+      planUrl,
+    });
+    // "Just reply": replies go to a person (hello@).
+    await sendHtmlEmail({ to: admin.email, from, replyTo: OPALSWIFT_CONTACT_EMAIL, subject: message.subject, html: message.html });
   }
 }
 

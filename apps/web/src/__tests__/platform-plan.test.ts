@@ -78,12 +78,14 @@ describe('trial access', () => {
     expect(trialAccess({ trialEndsAt: null, hasPlan: false }, now)).toBe('open');
     expect(trialAccess({ trialEndsAt: '2027-01-01T00:00:00Z', hasPlan: true }, now)).toBe('open');
   });
-  it('trial, then ended for 5 days (owner, 26 Dec 2026), then bookings closed', () => {
-    expect(TRIAL_GRACE_DAYS).toBe(5);
+  it('trial, then the three pause steps (owner, 31 Dec 2026: 7, 14, 28 days), then bookings closed', () => {
+    expect(TRIAL_GRACE_DAYS).toBe(28);
     expect(trialAccess({ trialEndsAt: '2027-01-11T00:00:00Z', hasPlan: false }, now)).toBe('trial');
-    expect(trialAccess({ trialEndsAt: '2027-01-06T00:00:00Z', hasPlan: false }, now)).toBe('ended');
-    expect(trialAccess({ trialEndsAt: '2027-01-05T00:00:00Z', hasPlan: false }, now)).toBe('bookings_closed');
-    expect(bookingsCloseAfterTrial('2027-01-01T00:00:00.000Z')).toBe('2027-01-06T00:00:00.000Z');
+    expect(trialAccess({ trialEndsAt: '2027-01-06T00:00:00Z', hasPlan: false }, now)).toBe('unpaid');
+    expect(trialAccess({ trialEndsAt: '2027-01-01T00:00:00Z', hasPlan: false }, now)).toBe('limited');
+    expect(trialAccess({ trialEndsAt: '2026-12-20T00:00:00Z', hasPlan: false }, now)).toBe('ended');
+    expect(trialAccess({ trialEndsAt: '2026-12-13T00:00:00Z', hasPlan: false }, now)).toBe('bookings_closed');
+    expect(bookingsCloseAfterTrial('2027-01-01T00:00:00.000Z')).toBe('2027-01-29T00:00:00.000Z');
   });
 });
 

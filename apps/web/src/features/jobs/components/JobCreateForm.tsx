@@ -16,6 +16,7 @@ import { PasteMessage, useFilledFromMessage } from '@/features/paste-message/Pas
 import type { MessageReading } from '@shared/messageReading';
 import { NO_CAME_FROM } from '@/features/client-sources/cameFromValue';
 import { NewClientCameFrom } from '@/features/client-sources/NewClientCameFrom';
+import { NewWorkPausedNote, useNewWorkPaused } from '@/components/billing/planPause';
 
 export type ClientMode = 'existing' | 'new';
 
@@ -43,6 +44,8 @@ interface JobCreateFormProps {
 /** Admin "new shoot": pick/create the client, choose a package and (optionally) a date. */
 export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps) {
   const { t } = useTranslation();
+  // The first pause step (31 Dec 2026): no new work, said kindly, while the studio isn't paying.
+  const newWorkPaused = useNewWorkPaused();
   const navigate = useNavigate();
   const { labels } = useEntityLabels();
   const { createJob, isCreating } = useJobs();
@@ -221,6 +224,8 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
       setError(friendlyError(err, t, 'pages.jobs.error_generic'));
     }
   };
+
+  if (newWorkPaused) return <NewWorkPausedNote />;
 
   return (
     <form onSubmit={handleSubmit} className="card p-4 space-y-4" aria-label={t('pages.jobs.new')}>

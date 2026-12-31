@@ -15,6 +15,7 @@ import { ClientSourceService } from '@/features/client-sources/clientSourceServi
 import { NewClientCameFrom } from '@/features/client-sources/NewClientCameFrom';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { refreshClientLists } from '@/lib/clientLists';
+import { NewWorkPausedNote, useNewWorkPaused } from '@/components/billing/planPause';
 
 /**
  * Add client for studios that work by appointment only (owner yes, 31 Dec 2026): one adult, saved
@@ -23,6 +24,7 @@ import { refreshClientLists } from '@/lib/clientLists';
  */
 export function AddAdultClientDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
+  const newWorkPaused = useNewWorkPaused();
   const id = useId();
   const tenant = useTenant();
   const navigate = useNavigate();
@@ -72,6 +74,14 @@ export function AddAdultClientDialog({ onClose }: { onClose: () => void }) {
       setSaving(false);
     }
   };
+
+  if (newWorkPaused && !result) {
+    return (
+      <Modal isOpen title={t('client_actions.add_adult.title')} onClose={onClose}>
+        <NewWorkPausedNote />
+      </Modal>
+    );
+  }
 
   return (
     <Modal isOpen title={t('client_actions.add_adult.title')} onClose={onClose}>

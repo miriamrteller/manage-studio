@@ -8187,6 +8187,7 @@ export type Database = {
           offline_payment_instructions: string | null
           onboarding_status: string
           osek_patur_emails: boolean
+          pause_emails_sent: string[]
           payment_flow: string
           payment_provider: string
           payment_provider_account_id: string | null
@@ -8308,6 +8309,7 @@ export type Database = {
           offline_payment_instructions?: string | null
           onboarding_status?: string
           osek_patur_emails?: boolean
+          pause_emails_sent?: string[]
           payment_flow?: string
           payment_provider?: string
           payment_provider_account_id?: string | null
@@ -8429,6 +8431,7 @@ export type Database = {
           offline_payment_instructions?: string | null
           onboarding_status?: string
           osek_patur_emails?: boolean
+          pause_emails_sent?: string[]
           payment_flow?: string
           payment_provider?: string
           payment_provider_account_id?: string | null
