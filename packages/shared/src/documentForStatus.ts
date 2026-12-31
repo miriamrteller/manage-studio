@@ -5,7 +5,7 @@
  * Settings > Legal documents, and every invoicing service's document type follows it.
  *
  * Held in the database by private.document_types_follow_business_status (migration
- * 20261231095200), which sets tenants.ypay_document_type, green_invoice_document_type and
+ * 20261231105527), which sets tenants.ypay_document_type, green_invoice_document_type and
  * takbull_document_type on every save. This file is the same rule for the screens;
  * document-for-status.test.ts checks the two agree. Documents already issued never change:
  * they keep payments.issued_document_kind. [[ACCOUNTANT: confirm]] the mapping (item A1 of the lawyer list).
