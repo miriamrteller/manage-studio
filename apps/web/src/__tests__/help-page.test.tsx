@@ -54,10 +54,10 @@ describe('help guides', () => {
     expect(photographer.length).toBeGreaterThan(0);
     expect(dance.map((x) => x.id)).toContain('new_class');
     const shared = photographer.filter((x) => dance.includes(x));
-    expect(shared.map((x) => x.id)).toEqual(['import', 'card_payments', 'receipt_language', 'business_details', 'own_words', 'ai_assistant_link']);
+    expect(shared.map((x) => x.id)).toEqual(['import', 'card_payments', 'receipt_language', 'business_details', 'own_words', 'ai_assistant_link', 'ask_about_studio']);
     expect(photographer.length + dance.length - shared.length).toBe(HELP_TOPICS.length);
-    // Bringing in Excel sheets, taking card payments and the receipt language are for every kind of business.
-    for (const vertical of ['generic', 'beautician']) expect(helpTopicsFor(vertical).map((x) => x.id)).toEqual(['import', 'card_payments', 'receipt_language']);
+    // Bringing in Excel sheets, taking card payments, the receipt language and asking about your records are for every kind of business.
+    for (const vertical of ['generic', 'beautician']) expect(helpTopicsFor(vertical).map((x) => x.id)).toEqual(['import', 'card_payments', 'receipt_language', 'ask_about_studio']);
     expect(helpTopicsFor(null)).toEqual([]);
   });
 

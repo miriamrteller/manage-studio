@@ -1,9 +1,12 @@
 import type { PaymentLogRow } from '@shared/schemas';
 import { studioMonth } from '@shared/studioTime';
+import { importedRowMethod } from '../import/importedReceipts';
 
 /**
  * Pure aggregations for the finance charts and the VAT-period summary.
  * Amounts are gross minor units; refunds are negative rows and count against their month.
+ * Income imported from a spreadsheet counts on its own date, as in the Finance total
+ * (studio_paid_between), until it becomes a payment.
  */
 
 /** The last `count` months ending with the month of `reference`, oldest first (YYYY-MM). */
@@ -27,7 +30,23 @@ export interface MonthTotal {
   netMinor: number;
 }
 
-export function revenueByMonth(rows: PaymentLogRow[], months: string[]): MonthTotal[] {
+/** A row of income imported from a spreadsheet, as the charts need it. */
+export interface ImportedIncomeChartRow {
+  income_date: string;
+  amount_minor: number;
+  studio_method?: string | null;
+  /** The sheet's own words for how it was paid. */
+  payment_method?: string | null;
+  /** Set once a receipt was sent: the row is then that payment, counted with the payments. */
+  payment_id?: string | null;
+}
+
+/** Imported income still counted on its own (not yet a payment), so nothing counts twice. */
+function ownImported(imported: readonly ImportedIncomeChartRow[]): ImportedIncomeChartRow[] {
+  return imported.filter((r) => !r.payment_id);
+}
+
+export function revenueByMonth(rows: PaymentLogRow[], months: string[], imported: readonly ImportedIncomeChartRow[] = []): MonthTotal[] {
   const map = new Map(months.map((month) => [month, { month, paidMinor: 0, refundsMinor: 0, netMinor: 0 }]));
   for (const row of rows) {
     if (!row.paid_at) continue;
@@ -36,6 +55,15 @@ export function revenueByMonth(rows: PaymentLogRow[], months: string[]): MonthTo
     if (row.total_amount_minor < 0) bucket.refundsMinor += row.total_amount_minor;
     else bucket.paidMinor += row.total_amount_minor;
     bucket.netMinor += row.total_amount_minor;
+  }
+  for (const row of ownImported(imported)) {
+    // A date with no time: its month is the studio's month as written.
+    const bucket = map.get(row.income_date.slice(0, 7));
+    if (!bucket) continue;
+    const amount = Number(row.amount_minor);
+    if (amount < 0) bucket.refundsMinor += amount;
+    else bucket.paidMinor += amount;
+    bucket.netMinor += amount;
   }
   return months.map((m) => map.get(m)!);
 }
@@ -47,14 +75,18 @@ export interface MethodTotal {
 }
 
 /** Net received per payment method, largest first. Unknown method → "other". */
-export function revenueByMethod(rows: PaymentLogRow[]): MethodTotal[] {
+export function revenueByMethod(rows: PaymentLogRow[], imported: readonly ImportedIncomeChartRow[] = []): MethodTotal[] {
   const map = new Map<string, MethodTotal>();
-  for (const row of rows) {
-    const method = row.payment_method ?? 'other';
+  const add = (method: string, amount: number) => {
     const entry = map.get(method) ?? { method, totalMinor: 0, count: 0 };
-    entry.totalMinor += row.total_amount_minor;
-    if (row.total_amount_minor > 0) entry.count += 1;
+    entry.totalMinor += amount;
+    if (amount > 0) entry.count += 1;
     map.set(method, entry);
+  };
+  for (const row of rows) add(row.payment_method ?? 'other', row.total_amount_minor);
+  // The receipt flow's rule: the way the studio chose, else what the sheet's words say.
+  for (const row of ownImported(imported)) {
+    add(importedRowMethod({ studio_method: row.studio_method ?? null, payment_method: row.payment_method ?? null }) ?? 'other', Number(row.amount_minor));
   }
   return [...map.values()].sort((a, b) => b.totalMinor - a.totalMinor);
 }

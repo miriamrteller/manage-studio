@@ -357,4 +357,23 @@ describe('null honesty — unsourceable fields are null, never fabricated', () =
     });
     expect(mapContacts(input).contacts[0].dealValue).toBe(180);
   });
+
+  // Refund totals bug (31 Dec 2026): a full refund marks the payment 'refunded'; leaving it out
+  // kept only the minus row, so ₪240 refunded in full counted as -₪240.
+  it('a payment refunded in full adds up to nothing', () => {
+    const input = sternFamily();
+    input.payments[0].status = 'refunded';
+    input.payments.push({
+      account_id: 'acc-1',
+      person_id: 'child-1',
+      offering_id: 'off-1',
+      charge_type: 'refund',
+      status: 'succeeded',
+      total_amount_minor: -24000,
+      paid_at: '2026-09-05T10:00:00Z',
+    });
+    const contact = mapContacts(input).contacts[0];
+    expect(contact.dealValue).toBe(0);
+    expect(contact.lastProductPurchased).toBeNull();
+  });
 });

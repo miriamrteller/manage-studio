@@ -11,6 +11,7 @@ import { renderPhotographerEmail } from "./render.ts";
 import { languageOf, type Language } from "../email-dist/i18n/languages.js";
 import { applyOwnWordsAfterGreeting } from "../own-email-words.ts";
 import { ownWordsFor } from "../email-dist/emailTexts.js";
+import { type HistoryClient, recordSentEmail } from "../sent-email-history.ts";
 
 /**
  * Automatic project emails whose words the studio can change (Notifications > Automatic
@@ -33,8 +34,11 @@ export function savedAutomaticWords(
 /** Automatic emails that are claimed under their own key but drawn with another email's shell. */
 export type ExtraAutomaticEmailKey = "appointment_reminder" | "quote_nudge";
 
-/** Structural client type (see rate-limit.ts for why not SupabaseClient). */
-export interface RpcClient {
+/**
+ * Structural client type (see rate-limit.ts for why not SupabaseClient). `from` writes the
+ * email's row in Notifications › History (#1318).
+ */
+export interface RpcClient extends HistoryClient {
   rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: unknown; error: { message: string } | null }>;
 }
 
@@ -102,6 +106,21 @@ export async function sendAutomaticEmail(
   if (claimError) throw new Error(`claim_automatic_email: ${claimError.message}`);
   if (typeof logId !== "string" && !input.force) return "skipped";
 
+  // The studio's History shows every automatic email once: the claimed send, or a forced one.
+  let subject = input.subject?.trim() || "";
+  const history = (status: "sent" | "failed", extra: { externalId?: string | null; failureReason?: string | null }) =>
+    recordSentEmail(client, {
+      tenantId: input.tenant.id,
+      to: input.to,
+      templateName: input.key,
+      subject,
+      status,
+      ...extra,
+      variables: {
+        ...(input.quoteId ? { quote_id: input.quoteId } : {}),
+        ...(input.engagementId ? { engagement_id: input.engagementId } : {}),
+      },
+    });
   try {
     const sender = resolveTenantSender(input.tenant);
     const template = input.template ?? (input.key as PhotographerEmailKey);
@@ -119,14 +138,16 @@ export async function sendAutomaticEmail(
     // Words passed in win; otherwise the words the studio saved for this email, else our own.
     const words = input.words ?? savedAutomaticWords(input.tenant, input.key, language);
     const html = words ? applyOwnWordsAfterGreeting(rendered.html, words) : rendered.html;
+    subject = subject || rendered.subject;
     const result = await send({
       to: input.to,
       from: sender.from,
       replyTo: sender.replyTo,
-      subject: input.subject?.trim() || rendered.subject,
+      subject,
       html,
       attachments: input.attachments,
     });
+    await history("sent", { externalId: result.id });
     if (typeof logId === "string") {
       await client.rpc("complete_automatic_email", {
         p_log_id: logId, p_status: "sent", p_failure_reason: null, p_external_msg_id: result.id,
@@ -135,6 +156,7 @@ export async function sendAutomaticEmail(
     return "sent";
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Unknown error";
+    await history("failed", { failureReason: reason });
     if (typeof logId === "string") {
       await client.rpc("complete_automatic_email", {
         p_log_id: logId, p_status: "failed", p_failure_reason: reason, p_external_msg_id: null,
