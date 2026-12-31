@@ -8328,7 +8328,6 @@ export type Database = {
                     currency: string;
                     custom_domain: string | null;
                     deleted_at: string | null;
-                    deletion_notice_sent_at: string | null;
                     early_features: boolean;
                     email_every_receipt: boolean;
                     email_texts: Json;
@@ -8451,7 +8450,6 @@ export type Database = {
                     currency?: string;
                     custom_domain?: string | null;
                     deleted_at?: string | null;
-                    deletion_notice_sent_at?: string | null;
                     early_features?: boolean;
                     email_every_receipt?: boolean;
                     email_texts?: Json;
@@ -8574,7 +8572,6 @@ export type Database = {
                     currency?: string;
                     custom_domain?: string | null;
                     deleted_at?: string | null;
-                    deletion_notice_sent_at?: string | null;
                     early_features?: boolean;
                     email_every_receipt?: boolean;
                     email_texts?: Json;
@@ -12497,8 +12494,6 @@ export type Database = {
                     hold: string;
                     language: string;
                     name: string;
-                    needs_notice: boolean;
-                    notice_sent_at: string;
                     paid_before: boolean;
                     reason: string;
                     steps: Json;

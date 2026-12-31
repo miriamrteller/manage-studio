@@ -27,8 +27,6 @@ export declare const RESTORE_HOURS = 48;
 export declare const FILES_LINK_DAYS_AFTER_CLOSING = 30;
 /** Months after deletion that HQ keeps the one encrypted copy. */
 export declare const KEPT_COPY_MONTHS = 13;
-/** Existing studios are told 30 days before any of this applies (terms §11). */
-export declare const DELETION_NOTICE_DAYS = 30;
 /** A ZIP up to this size also goes as an attachment. Cloudflare Email allows 25 MiB in total, base64 adds a third. */
 export declare const FILES_ATTACH_MAX_BYTES: number;
 /** Days from day 0 to closing, for this studio. */
@@ -45,9 +43,7 @@ export interface DeletionSchedule {
 }
 /** When each step happens for a studio that stopped paying at `stoppedAt` (ms). */
 export declare function deletionSchedule(stoppedAt: number, reason: DeletionReason, paidBefore: boolean): DeletionSchedule;
-/** Day 0 for deletion: never before an existing studio's notice has run its 30 days. */
-export declare function deletionDayZero(stoppedAt: number, noticeSentAt: string | null, needsNotice: boolean): number | null;
 /** Why a studio is never deleted on its own (the database decides: private.studio_deletion_hold). */
-export declare const DELETION_HOLDS: readonly ["hq", "kept", "set_up_by_opalswift", "running_plan", "took_money", "no_notice", "not_delivered"];
+export declare const DELETION_HOLDS: readonly ["hq", "kept", "set_up_by_opalswift", "running_plan", "took_money", "existing", "not_delivered"];
 export type DeletionHold = (typeof DELETION_HOLDS)[number];
 //# sourceMappingURL=studioDeletion.d.ts.map

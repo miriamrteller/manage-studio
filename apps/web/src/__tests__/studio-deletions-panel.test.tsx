@@ -17,7 +17,7 @@ import { StudioDeletions } from '@/features/platform/components/StudioDeletions'
 
 const STUDIO = {
   tenant_id: 't1', name: 'Harbour Yoga', stopped_at: '2027-01-01T00:00:00Z', reason: 'trial', paid_before: false,
-  needs_notice: false, notice_sent_at: null, hold: null, closed_at: null,
+  hold: null, closed_at: null,
   sent: { email1: { at: '2027-03-02T00:00:00Z', delivered: true } }, files: [],
 };
 

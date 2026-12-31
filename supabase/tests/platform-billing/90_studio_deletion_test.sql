@@ -1,13 +1,12 @@
 -- Deleting studios that stop paying (owner, 31 Dec 2026). A studio on a running plan, with free
--- time, HQ, a kept studio, a studio OpalSwift set up, one that issued a real receipt, and an
--- existing studio without its notice are never picked, closed or deleted. A studio that is due is
--- deleted completely and only once every step is done: its rows go, another studio's stay, the
--- billing, security log and proof stay, and its web address is free.
+-- time, HQ, a kept studio, a studio OpalSwift set up, one that issued a real receipt, a free beta
+-- studio and a studio that existed before deleting was switched on are never picked, closed or
+-- deleted. A studio that is due is deleted completely and only once every step is done: its rows
+-- go, another studio's stay, the billing, security log and proof stay, and its web address is free.
 \o /dev/null
 SET session_replication_role = replica;
 -- The photographer studio of 10_seed.sql becomes a self-serve trial that ended 200 days ago.
-UPDATE tenants SET signup_source = 'self_serve', trial_ends_at = now() - interval '200 days', created_at = now() - interval '230 days',
-       deletion_notice_sent_at = now() - interval '31 days'
+UPDATE tenants SET signup_source = 'self_serve', trial_ends_at = now() - interval '200 days', created_at = now() - interval '230 days'
  WHERE id = 'a0000000-0000-4000-8000-000000000001';
 INSERT INTO tenants (id, name, subdomain, contact_email, skin, business_preset, signup_source, trial_ends_at, created_at) VALUES
  ('a0000000-0000-4000-8000-0000000009d1','Running','running1','r@x.test','generic','services','self_serve', now() - interval '200 days', now()),
@@ -16,7 +15,12 @@ INSERT INTO tenants (id, name, subdomain, contact_email, skin, business_preset, 
  ('a0000000-0000-4000-8000-0000000009d4','Ours','ours1','o@x.test','generic','services','operator', now() - interval '200 days', now()),
  ('a0000000-0000-4000-8000-0000000009d5','Money','money1','m@x.test','generic','services','self_serve', now() - interval '200 days', now()),
  ('a0000000-0000-4000-8000-0000000009d6','Old','old1','x@x.test','generic','services','self_serve', now() - interval '200 days', now() - interval '300 days'),
- ('a0000000-0000-4000-8000-0000000009d7','Trial','trial1','t@x.test','generic','services','self_serve', now() + interval '5 days', now());
+ ('a0000000-0000-4000-8000-0000000009d7','Trial','trial1','t@x.test','generic','services','self_serve', now() + interval '5 days', now()),
+ -- A free beta studio: no trial end, no plan.
+ ('a0000000-0000-4000-8000-0000000009d8','Beta','beta1','b@x.test','generic','services','self_serve', NULL, now());
+-- Deleting started 260 days ago here: the photographer studio (230 days old) came after it, "Old"
+-- (300 days) was there before, so it is never deleted on its own (no notice is ever sent).
+UPDATE platform_billing_settings SET studio_deletion_from = now() - interval '260 days';
 -- The tests before this one leave their own plans and payments: start these studios clean.
 DELETE FROM studio_subscriptions WHERE tenant_id IN ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002');
 DELETE FROM platform_payments WHERE tenant_id IN ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002');
@@ -36,8 +40,8 @@ DECLARE
   dance UUID := 'a0000000-0000-4000-8000-000000000002';
   holds JSONB := '{"a0000000-0000-4000-8000-0000000009d1":"running_plan","a0000000-0000-4000-8000-0000000009d2":"running_plan",
                    "a0000000-0000-4000-8000-0000000009d3":"kept","a0000000-0000-4000-8000-0000000009d4":"set_up_by_opalswift",
-                   "a0000000-0000-4000-8000-0000000009d5":"took_money","a0000000-0000-4000-8000-0000000009d6":"no_notice",
-                   "a0000000-0000-4000-8000-0000000009d7":"running_plan"}';
+                   "a0000000-0000-4000-8000-0000000009d5":"took_money","a0000000-0000-4000-8000-0000000009d6":"existing",
+                   "a0000000-0000-4000-8000-0000000009d7":"running_plan","a0000000-0000-4000-8000-0000000009d8":"running_plan"}';
   k TEXT;
   v TEXT;
   r JSONB;
@@ -66,7 +70,7 @@ BEGIN
      OR private.studio_deletion_close_days('cancelled', true) <> 90 OR private.studio_deletion_close_days('trial', false) <> 90 THEN
     RAISE EXCEPTION 'FAIL close days';
   END IF;
-  RAISE NOTICE 'ok  running plans, free time, trials, kept, OpalSwift-set-up, receipts and no-notice studios are held';
+  RAISE NOTICE 'ok  running plans, free time, trials, kept, OpalSwift-set-up, receipts, beta and existing studios are held';
 
   -- Even with every step forged as done, a held studio is never closed or deleted.
   FOR k IN SELECT jsonb_object_keys(holds) LOOP

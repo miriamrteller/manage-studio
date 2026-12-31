@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import type { HelpPart, PlanInterval, PrivateOffer, SetupOfferChoice } from '@shared/platformPlan';
-import { deletionDayZero, deletionSchedule, type DeletionReason, RESTORE_HOURS } from '@shared/studioDeletion';
+import { deletionSchedule, type DeletionReason, RESTORE_HOURS } from '@shared/studioDeletion';
 
 /**
  * The studio's own OpalSwift plan (what it pays OpalSwift): screens read it and act on it
@@ -49,8 +49,6 @@ export interface MyStudioDeletion {
   stopped_at: string | null;
   reason: DeletionReason | null;
   paid_before: boolean;
-  needs_notice: boolean;
-  notice_sent_at: string | null;
   closed_at: string | null;
   closing_email_at: string | null;
 }
@@ -67,8 +65,7 @@ export function studioDeletionDay(d: MyStudioDeletion | null): { closed: boolean
   if (d.closed_at) {
     return d.closing_email_at ? { closed: true, at: new Date(Date.parse(d.closing_email_at) + RESTORE_HOURS * 3_600_000).toISOString() } : null;
   }
-  const day0 = deletionDayZero(Date.parse(d.stopped_at), d.notice_sent_at, d.needs_notice);
-  return day0 === null ? null : { closed: false, at: deletionSchedule(day0, d.reason, d.paid_before).closesAt };
+  return { closed: false, at: deletionSchedule(Date.parse(d.stopped_at), d.reason, d.paid_before).closesAt };
 }
 
 /** What this studio paid for its set-up call, still to come off its first plan payment (agorot). */

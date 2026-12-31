@@ -3084,7 +3084,7 @@
     "deletion_hold_set_up_by_opalswift": "מעוכב: הוקם על ידי OpalSwift",
     "deletion_hold_running_plan": "מעוכב: משלם או בזמן חינם",
     "deletion_hold_took_money": "מעוכב: הפיק קבלה אמיתית או קיבל תשלום בכרטיס. ההחלטה שלך",
-    "deletion_hold_no_notice": "מעוכב: הודעת 30 הימים לא נשלחה או שעוד לא עברה",
+    "deletion_hold_existing": "מעוכב: היה כאן לפני שהמחיקה התחילה. ההחלטה שלך",
     "deletion_hold_not_delivered": "מעוכב: מייל הקבצים לא נמסר",
     "deletion_keep": "שמירה",
     "deletion_retry": "ניסיון נוסף",

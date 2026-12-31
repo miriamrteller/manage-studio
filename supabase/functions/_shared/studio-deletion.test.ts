@@ -8,7 +8,7 @@ const at = (days: number) => new Date(stopped + days * DAY);
 function row(over: Partial<DueRow> = {}): DueRow {
   return {
     tenant_id: "t1", name: "Studio", language: "en", stopped_at: new Date(stopped).toISOString(), reason: "trial",
-    paid_before: false, needs_notice: false, notice_sent_at: null, hold: null, switched_on: true, files: [],
+    paid_before: false, hold: null, switched_on: true, files: [],
     steps: { tenant_id: "t1", stopped_at: new Date(stopped).toISOString(), sent: {}, closed_at: null, held: null, held_told_at: null },
     ...over,
   };
@@ -22,7 +22,7 @@ Deno.test("nothing happens while switched off, while paying, or while held", () 
   assertEquals(deletionNextStep(row({ switched_on: false }), at(100)).do, "none");
   assertEquals(deletionNextStep(row({ stopped_at: null, reason: null, steps: null }), at(100)).do, "none");
   assertEquals(deletionNextStep(row({ stopped_at: null, reason: null }), at(100)).do, "reset");
-  for (const hold of ["running_plan", "kept", "took_money", "hq", "set_up_by_opalswift", "no_notice"]) {
+  for (const hold of ["running_plan", "kept", "took_money", "hq", "set_up_by_opalswift", "existing"]) {
     assertEquals(deletionNextStep(row({ hold }), at(100)).do, "none", hold);
   }
 });
@@ -76,12 +76,8 @@ Deno.test("never closed without the files delivered: a bounce or no files holds 
   assertEquals(deletionNextStep(closingBounced, at(95)).do, "hold");
 });
 
-Deno.test("a missed day never sends the first warning late, and an existing studio waits for its notice", () => {
+Deno.test("a missed day never sends the first warning late", () => {
   assertEquals(deletionNextStep(row(), at(84)).do, "want_files");
-  const old = row({ needs_notice: true, notice_sent_at: null, steps: null });
-  assertEquals(deletionNextStep(old, at(100)).do, "none");
-  const told = row({ needs_notice: true, notice_sent_at: at(50).toISOString(), steps: null });
-  assertEquals(deletionNextStep(told, at(100)), { do: "start", stoppedAt: at(80).toISOString() });
 });
 
 Deno.test("the emails say the dates, the extra month and the kept copy, in both languages, without 'failed' or 'debt'", () => {

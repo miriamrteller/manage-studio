@@ -8,8 +8,6 @@ export interface DeletionStudio {
   stopped_at: string | null;
   reason: DeletionReason | null;
   paid_before: boolean;
-  needs_notice: boolean;
-  notice_sent_at: string | null;
   hold: DeletionHold | null;
   closed_at: string | null;
   sent: Record<string, { at?: string; delivered?: boolean } | undefined>;

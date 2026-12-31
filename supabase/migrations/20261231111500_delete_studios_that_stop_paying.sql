@@ -9,8 +9,9 @@
 --
 -- * Never deleted on its own (private.studio_deletion_hold): HQ; a studio on the Keep list; studios
 --   OpalSwift set up (not self-serve sign-up); a running plan or free time; a studio that issued a
---   real receipt or took a real card payment (held for the platform owner); an existing studio
---   until its notice has run 30 days; a studio whose files email wasn't delivered.
+--   real receipt or took a real card payment (held for the platform owner); a studio that existed
+--   before this was switched on (no notice is sent: the owner decides); a studio whose files email
+--   wasn't delivered.
 -- * Kept after deletion: OpalSwift's own billing (studio_subscriptions without the card,
 --   platform_* tables) for the tax years, the security logs (audit_log, platform_access_log, 24
 --   months), the proof of what was sent (studio_files), the deletion log (studio_deletions, no
@@ -26,19 +27,16 @@
 SET lock_timeout = '10s';
 
 -- ---------------------------------------------------------------------------
--- 1. Switch, and the day the rule started (studios older than this need their notice first)
+-- 1. Switch, and the day the rule started (studios older than this are never deleted on their own)
 -- ---------------------------------------------------------------------------
 ALTER TABLE platform_billing_settings
   ADD COLUMN IF NOT EXISTS studio_deletion_on BOOLEAN NOT NULL DEFAULT true,
   ADD COLUMN IF NOT EXISTS studio_deletion_from TIMESTAMPTZ NOT NULL DEFAULT now();
 
 ALTER TABLE tenants
-  ADD COLUMN IF NOT EXISTS deletion_notice_sent_at TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
 -- Readable by signed-in users like every other tenants column (column grants, see the pause migration).
-GRANT SELECT (deletion_notice_sent_at, deleted_at) ON TABLE public.tenants TO authenticated;
-COMMENT ON COLUMN tenants.deletion_notice_sent_at IS
-  'When the one notice email to an existing studio (pause, coming back, deletion) was delivered. Deletion days never count from earlier than 30 days after it.';
+GRANT SELECT (deleted_at) ON TABLE public.tenants TO authenticated;
 COMMENT ON COLUMN tenants.deleted_at IS
   'Set when the studio was deleted for good: the row stays, emptied, for OpalSwift''s billing and the security log.';
 
@@ -222,9 +220,10 @@ BEGIN
             OR (p.provider_transaction_id IS NOT NULL AND NOT coalesce(t.payment_provider_sandbox, false)))
   ) THEN RETURN 'took_money'; END IF;
   SELECT studio_deletion_from INTO v_from FROM platform_billing_settings LIMIT 1;
-  IF t.created_at < coalesce(v_from, now())
-     AND (t.deletion_notice_sent_at IS NULL OR t.deletion_notice_sent_at + interval '30 days' > now()) THEN
-    RETURN 'no_notice';
+  -- A studio that existed before deleting was switched on is never deleted on its own (owner,
+  -- 31 Dec 2026: no notice is sent, so the platform owner decides for each one).
+  IF t.created_at < coalesce(v_from, now()) THEN
+    RETURN 'existing';
   END IF;
   IF EXISTS (SELECT 1 FROM studio_deletion_steps d WHERE d.tenant_id = p_tenant_id AND d.held = 'not_delivered') THEN
     RETURN 'not_delivered';
@@ -403,14 +402,13 @@ REVOKE ALL ON FUNCTION private.studio_files_expired() FROM PUBLIC, anon, authent
 -- Every studio that stopped paying or is on its way: what the job needs to decide the next step.
 CREATE OR REPLACE FUNCTION public.studio_deletion_due()
 RETURNS TABLE (tenant_id UUID, name TEXT, language TEXT, stopped_at TIMESTAMPTZ, reason TEXT, paid_before BOOLEAN,
-               needs_notice BOOLEAN, notice_sent_at TIMESTAMPTZ, hold TEXT, steps JSONB, files JSONB, switched_on BOOLEAN)
+               hold TEXT, steps JSONB, files JSONB, switched_on BOOLEAN)
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = public
 AS $$
   SELECT t.id, t.name, t.language_default, s.stopped_at, s.reason, s.paid_before,
-         t.created_at < coalesce(b.studio_deletion_from, now()), t.deletion_notice_sent_at,
          private.studio_deletion_hold(t.id),
          (SELECT to_jsonb(d) FROM studio_deletion_steps d WHERE d.tenant_id = t.id),
          (SELECT coalesce(jsonb_agg(jsonb_build_object('id', f.id, 'kind', f.kind, 'stopped_at', f.stopped_at,
@@ -604,7 +602,7 @@ BEGIN
       FROM pg_attribute a
      WHERE a.attrelid = 'public.tenants'::regclass AND a.attnum > 0 AND NOT a.attisdropped AND a.attgenerated = ''
        AND a.attname NOT IN ('id', 'created_at', 'signup_source', 'trial_ends_at', 'signup_trial_ends_at', 'name',
-                             'subdomain', 'contact_email', 'deleted_at', 'deletion_notice_sent_at', 'business_preset', 'skin', 'country', 'currency')
+                             'subdomain', 'contact_email', 'deleted_at', 'business_preset', 'skin', 'country', 'currency')
   LOOP
     IF v_col.has_default THEN
       v_set := v_set || format('%I = DEFAULT', v_col.col);
@@ -642,7 +640,7 @@ BEGIN
     'studios', coalesce((
       SELECT jsonb_agg(jsonb_build_object(
                'tenant_id', x.tenant_id, 'name', x.name, 'stopped_at', x.stopped_at, 'reason', x.reason,
-               'paid_before', x.paid_before, 'needs_notice', x.needs_notice, 'notice_sent_at', x.notice_sent_at,
+               'paid_before', x.paid_before,
                'hold', x.hold, 'closed_at', x.steps ->> 'closed_at', 'sent', coalesce(x.steps -> 'sent', '{}'::jsonb),
                'files', x.files) ORDER BY x.stopped_at NULLS LAST)
         FROM public.studio_deletion_due() x), '[]'::jsonb),
@@ -715,8 +713,6 @@ BEGIN
   SELECT * INTO d FROM studio_deletion_steps WHERE tenant_id = v_tenant;
   RETURN jsonb_build_object(
     'stopped_at', s.stopped_at, 'reason', s.reason, 'paid_before', s.paid_before,
-    'needs_notice', (SELECT t.created_at < coalesce(b.studio_deletion_from, now()) FROM tenants t LEFT JOIN platform_billing_settings b ON true WHERE t.id = v_tenant LIMIT 1),
-    'notice_sent_at', (SELECT deletion_notice_sent_at FROM tenants WHERE id = v_tenant),
     'closed_at', d.closed_at,
     'closing_email_at', d.sent -> 'email4' ->> 'at');
 END;

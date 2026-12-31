@@ -14,7 +14,7 @@ import {
   type DeletionStudio,
 } from '@/features/platform/services/studioDeletionService';
 import { formatDate, localeFor } from '@shared/format';
-import { deletionDayZero, deletionSchedule } from '@shared/studioDeletion';
+import { deletionSchedule } from '@shared/studioDeletion';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 /**
@@ -103,8 +103,7 @@ function Row({ studio: s, onChanged, onError }: { studio: DeletionStudio; onChan
   const { t, i18n } = useTranslation();
   const locale = localeFor(i18n.language);
   const day = (iso: string) => formatDate(iso, locale, { timeZone: STUDIO_TIME_ZONE });
-  const day0 = s.stopped_at && s.reason ? deletionDayZero(Date.parse(s.stopped_at), s.notice_sent_at, s.needs_notice) : null;
-  const closes = day0 !== null && s.reason ? deletionSchedule(day0, s.reason, s.paid_before).closesAt : null;
+  const closes = s.stopped_at && s.reason ? deletionSchedule(Date.parse(s.stopped_at), s.reason, s.paid_before).closesAt : null;
   const sent = (['email1', 'email2', 'email3', 'email4'] as const).filter((e) => s.sent[e]);
   const copy = [...s.files].reverse().find((f) => f.copy_checked);
   const keep = useMutation({ mutationFn: () => setStudioDeletionKeep(s.tenant_id, true), onSuccess: onChanged, onError: (e) => onError(friendlyError(e, t)) });

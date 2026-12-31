@@ -4,7 +4,6 @@ import { copyIn } from "./email-dist/i18n/copy.js";
 import { formatDate, localeFor } from "./email-dist/format.js";
 import {
   closeAfterDays,
-  deletionDayZero,
   deletionSchedule,
   type DeletionReason,
   FILES_ATTACH_MAX_BYTES,
@@ -56,8 +55,6 @@ export interface DueRow {
   stopped_at: string | null;
   reason: DeletionReason | null;
   paid_before: boolean;
-  needs_notice: boolean;
-  notice_sent_at: string | null;
   hold: string | null;
   steps: StepsRow | null;
   files: FilesRow[];
@@ -83,8 +80,7 @@ export function deletionNextStep(row: DueRow, now: Date): DeletionStep {
   // Paying again, or free time: forget this stop (its files link still runs out by itself).
   if (!row.stopped_at || !row.reason) return row.steps ? { do: "reset" } : { do: "none" };
   if (row.hold && row.hold !== "not_delivered") return { do: "none" };
-  const day0 = deletionDayZero(Date.parse(row.stopped_at), row.notice_sent_at, row.needs_notice);
-  if (day0 === null) return { do: "none" };
+  const day0 = Date.parse(row.stopped_at);
   const stoppedAt = new Date(day0).toISOString();
   const steps = row.steps;
   if (!steps || Date.parse(steps.stopped_at) !== day0) return { do: "start", stoppedAt };
