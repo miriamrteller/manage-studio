@@ -6,6 +6,7 @@
  * Format:  <base64url-payload>.<base64url-hmac-sig>
  * Payload: { v: 1, tid, pid?, lid?, ch }  (person or lead, channel)
  *          { v: 1, tid, ch: "studio_tips" }  (the studio itself: OpalSwift's how-to emails to it)
+ *          { v: 1, tid, ch: "osek_patur" }   (the studio itself: the email at 70% of the osek patur limit)
  *
  * Signed with the tenant's link secret (get_tenant_waiver_link_secret), with a
  * domain prefix so an unsubscribe token can never be replayed as a waiver
@@ -26,13 +27,14 @@ export interface ClientUnsubscribePayload {
   lid?: string;
   ch: UnsubscribeChannel;
 }
-/** The studio's admin who stops OpalSwift's how-to emails (tenants.studio_tips). */
-export interface StudioTipsUnsubscribePayload {
+/** The studio's admin who stops one kind of OpalSwift's emails (tenants.studio_tips, tenants.osek_patur_emails). */
+interface StudioPayload<Channel> {
   v: 1;
   tid: string;
-  ch: "studio_tips";
+  ch: Channel;
 }
-export type UnsubscribeTokenPayload = ClientUnsubscribePayload | StudioTipsUnsubscribePayload;
+export type StudioUnsubscribePayload = StudioPayload<"studio_tips"> | StudioPayload<"osek_patur">;
+export type UnsubscribeTokenPayload = ClientUnsubscribePayload | StudioUnsubscribePayload;
 
 const DOMAIN = "unsubscribe:v1:";
 
@@ -61,7 +63,7 @@ export function isUnsubscribePayload(value: unknown): value is UnsubscribeTokenP
   const p = value as Record<string, unknown>;
   const uuid = /^[0-9a-f-]{36}$/i;
   if (p.v !== 1 || typeof p.tid !== "string" || !uuid.test(p.tid)) return false;
-  if (p.ch === "studio_tips") return p.pid === undefined && p.lid === undefined;
+  if (p.ch === "studio_tips" || p.ch === "osek_patur") return p.pid === undefined && p.lid === undefined;
   return (
     (p.ch === "email" || p.ch === "sms" || p.ch === "whatsapp") &&
     ((typeof p.pid === "string" && uuid.test(p.pid) && p.lid === undefined) ||

@@ -235,7 +235,9 @@
       "platform_studio_emails",
       "save_platform_studio_email",
       "set_setup_first",
-      "set_setup_step_skipped"
+      "set_setup_step_skipped",
+      "get_osek_patur_year",
+      "set_osek_patur_emails"
     ]
   },
   "service": {
@@ -319,7 +321,8 @@
       "private_offer_for_studio",
       "setup_call_credit_for",
       "marketing_optin_by_email",
-      "studio_email_facts"
+      "studio_email_facts",
+      "osek_patur_email_facts"
     ]
   },
   "internal": {
@@ -403,7 +406,8 @@
       "studio_emails",
       "sync_founder_coupons",
       "studio_email_rows",
-      "studio_setup_facts"
+      "studio_setup_facts",
+      "osek_patur_year"
     ]
   }
 }

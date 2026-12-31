@@ -596,6 +596,59 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Osek patur card",
+    "en": [
+     "…% of the osek patur limit",
+     "received",
+     "Limit …",
+     "Received since 1 January, after refunds and before expenses.",
+     "At this pace, you'll need to be an osek murshe by ….",
+     "At this pace, you'd end the year at about ….",
+     "At this pace, you'd end the year at about …, under the limit.",
+     "You've received …% of the osek patur limit, before expenses. There's … left until the end of December.",
+     "You have … still waiting to be paid.",
+     "Talk to your accountant now. Ask the VAT office for the change before the payment that takes you over.",
+     "Contact your accountant and the VAT office now.",
+     "We don't have the … limit yet, so we're using the one for ….",
+     "Opened your business this year? The limit may be counted as if you'd worked the whole year. Ask your accountant.",
+     "We couldn't load what clients owe you, so it isn't counted here.",
+     "Hide the months",
+     "See month by month",
+     "Before you pass the limit",
+     "Already osek murshe? Update your business status",
+     "Add money from elsewhere",
+     "How this is counted",
+     "Hide for now",
+     "Not an osek patur? Change it",
+     "That wasn't hidden. Please try again."
+    ],
+    "he": [
+     "…% מתקרת עוסק פטור",
+     "התקבלו",
+     "התקרה …",
+     "כל מה שהתקבל מאז 1 בינואר, אחרי החזרים ולפני הוצאות.",
+     "בקצב הזה, תצטרכו לעבור לעוסק מורשה עד ….",
+     "בקצב הזה, השנה תסתיים בערך ב־….",
+     "בקצב הזה, השנה תסתיים בערך ב־…, מתחת לתקרה.",
+     "התקבלו …% מתקרת עוסק פטור, לפני הוצאות. נשארו … עד סוף דצמבר.",
+     "עוד … מחכים לתשלום.",
+     "כדאי לדבר עכשיו עם רואה החשבון, ולבקש ממע״מ את המעבר לפני התשלום שחוצה את התקרה.",
+     "כדאי לפנות עכשיו לרואה החשבון ולמע״מ.",
+     "התקרה ל־… עדיין לא אצלנו, ולכן החישוב לפי התקרה של ….",
+     "פתחתם את העסק השנה? ייתכן שהתקרה מחושבת כאילו עבדתם שנה שלמה. כדאי לשאול את רואה החשבון.",
+     "לא הצלחנו לטעון את מה שהלקוחות חייבים לכם, ולכן זה לא נספר כאן.",
+     "הסתרת החודשים",
+     "לראות חודש אחרי חודש",
+     "לפני שעוברים את התקרה",
+     "כבר עוסק מורשה? לעדכון מעמד העסק",
+     "הוספת הכנסה ממקום אחר",
+     "איך זה מחושב",
+     "הסתרה בינתיים",
+     "העסק לא עוסק פטור? לשינוי",
+     "זה לא הוסתר. נסו שוב."
+    ]
+   },
+   {
     "part": "Record any payment form",
     "shared": true,
     "en": [
@@ -760,6 +813,74 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
+    ]
+   },
+   {
+    "part": "Osek patur months",
+    "en": [
+     "…: about … at this pace",
+     "…: … received",
+     "…: … received, about … by its end at this pace",
+     "Month by month, added up",
+     "Received",
+     "At this pace",
+     "\"At this pace\" uses your average here since ….",
+     "\"At this pace\" uses your average since ….",
+     "The pace shows once there are two full months to go by.",
+     "Money from elsewhere is spread evenly over the year so far.",
+     "Show as a table",
+     "Month",
+     "Received by then"
+    ],
+    "he": [
+     "…: בערך … בקצב הזה",
+     "…: התקבלו …",
+     "…: התקבלו …, ובערך … עד סופו בקצב הזה",
+     "חודש אחרי חודש, במצטבר",
+     "התקבל",
+     "בקצב הזה",
+     "״בקצב הזה״ מחושב לפי הממוצע כאן מאז ….",
+     "״בקצב הזה״ מחושב לפי הממוצע מאז ….",
+     "הקצב יופיע אחרי חודשיים מלאים.",
+     "הכנסות ממקום אחר מחולקות שווה בשווה על פני השנה עד היום.",
+     "הצגה כטבלה",
+     "חודש",
+     "התקבל עד אז"
+    ]
+   },
+   {
+    "part": "Osek patur panels",
+    "en": [
+     "Source:",
+     "Money from elsewhere in …",
+     "Everything your business was paid this year that isn't in OpalSwift. For example, before you joined, or from another business you own. Leave out any salary.",
+     "Amount",
+     "Type an amount, like 18000.",
+     "We couldn't save that. Please try again.",
+     "It's only used for this count. Your other figures stay the same.",
+     "We count payments recorded here since 1 January, income you imported, and money you added from elsewhere. Refunds are taken off.",
+     "The limit covers all your businesses together, before expenses.",
+     "This is a guide. Your accountant has the exact turnover for VAT.",
+     "Limit for …: ….",
+     "Israel Tax Authority",
+     "Checked on ….",
+     "Do you teach groups of 5 or more? Some of these businesses can't be an osek patur at any income. Ask your accountant."
+    ],
+    "he": [
+     "מקור:",
+     "הכנסות ממקום אחר ב־…",
+     "כל מה שהעסק קיבל השנה ולא רשום ב־OpalSwift. למשל, לפני ההצטרפות, או מעסק נוסף שלכם. בלי משכורת.",
+     "סכום",
+     "הקלידו סכום, למשל 18000.",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "הסכום משמש רק לחישוב הזה. שאר הנתונים לא משתנים.",
+     "אנחנו סופרים תשלומים שנרשמו כאן מאז 1 בינואר, הכנסות שייבאתם, ומה שהוספתם ממקום אחר. החזרים יורדים מהסכום.",
+     "התקרה היא לכל העסקים שלכם יחד, לפני הוצאות.",
+     "זה חישוב לעזרה בלבד. המחזור המדויק למע״מ נמצא אצל רואה החשבון.",
+     "התקרה ל־…: ….",
+     "רשות המסים",
+     "נבדק ב־….",
+     "מלמדים קבוצות של 5 ומעלה? חלק מהעסקים האלה לא יכולים להיות עוסק פטור, בכל הכנסה. כדאי לשאול את רואה החשבון."
     ]
    },
    {
@@ -934,8 +1055,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick the apps you are on in Classes > Health fund apps first.",
      "Add a health fund booking",
      "App",
-     "Health fund apps are for members aged … and over.",
-     "We couldn't save that. Please try again."
+     "Health fund apps are for members aged … and over."
     ],
     "he": [
      "הוזמנו דרך אפליקציה של קופת חולים",
@@ -944,8 +1064,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קודם סמנו את האפליקציות שאתם בהן בשיעורים > אפליקציות קופות חולים.",
      "הוספת הזמנה מקופת חולים",
      "אפליקציה",
-     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
-     "לא הצלחנו לשמור. נסו שוב."
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה."
     ]
    },
    {
@@ -4331,6 +4450,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payments received",
      "Outstanding enrolments",
      "Failed payments (7 days)",
+     "We couldn't load how close you are to the osek patur limit.",
      "Outstanding payments",
      "No payments match your filters.",
      "Payer",
@@ -4347,6 +4467,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלומים שהתקבלו",
      "הרשמות ממתינות לתשלום",
      "תשלומים שנכשלו (7 ימים)",
+     "לא הצלחנו לטעון כמה אתם קרובים לתקרת עוסק פטור.",
      "תשלומים ממתינים",
      "אין תשלומים התואמים לסינון.",
      "משלם",
@@ -4464,6 +4585,59 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תקופת המע\"מ הקודמת",
      "תקופת המע\"מ הנוכחית",
      "עזרה לרואה החשבון, לא דוח מע\"מ. מחושב לפי המסמכים שהופקו; המסמכים עצמם הם הקובעים."
+    ]
+   },
+   {
+    "part": "Osek patur card",
+    "en": [
+     "…% of the osek patur limit",
+     "received",
+     "Limit …",
+     "Received since 1 January, after refunds and before expenses.",
+     "At this pace, you'll need to be an osek murshe by ….",
+     "At this pace, you'd end the year at about ….",
+     "At this pace, you'd end the year at about …, under the limit.",
+     "You've received …% of the osek patur limit, before expenses. There's … left until the end of December.",
+     "You have … still waiting to be paid.",
+     "Talk to your accountant now. Ask the VAT office for the change before the payment that takes you over.",
+     "Contact your accountant and the VAT office now.",
+     "We don't have the … limit yet, so we're using the one for ….",
+     "Opened your business this year? The limit may be counted as if you'd worked the whole year. Ask your accountant.",
+     "We couldn't load what clients owe you, so it isn't counted here.",
+     "Hide the months",
+     "See month by month",
+     "Before you pass the limit",
+     "Already osek murshe? Update your business status",
+     "Add money from elsewhere",
+     "How this is counted",
+     "Hide for now",
+     "Not an osek patur? Change it",
+     "That wasn't hidden. Please try again."
+    ],
+    "he": [
+     "…% מתקרת עוסק פטור",
+     "התקבלו",
+     "התקרה …",
+     "כל מה שהתקבל מאז 1 בינואר, אחרי החזרים ולפני הוצאות.",
+     "בקצב הזה, תצטרכו לעבור לעוסק מורשה עד ….",
+     "בקצב הזה, השנה תסתיים בערך ב־….",
+     "בקצב הזה, השנה תסתיים בערך ב־…, מתחת לתקרה.",
+     "התקבלו …% מתקרת עוסק פטור, לפני הוצאות. נשארו … עד סוף דצמבר.",
+     "עוד … מחכים לתשלום.",
+     "כדאי לדבר עכשיו עם רואה החשבון, ולבקש ממע״מ את המעבר לפני התשלום שחוצה את התקרה.",
+     "כדאי לפנות עכשיו לרואה החשבון ולמע״מ.",
+     "התקרה ל־… עדיין לא אצלנו, ולכן החישוב לפי התקרה של ….",
+     "פתחתם את העסק השנה? ייתכן שהתקרה מחושבת כאילו עבדתם שנה שלמה. כדאי לשאול את רואה החשבון.",
+     "לא הצלחנו לטעון את מה שהלקוחות חייבים לכם, ולכן זה לא נספר כאן.",
+     "הסתרת החודשים",
+     "לראות חודש אחרי חודש",
+     "לפני שעוברים את התקרה",
+     "כבר עוסק מורשה? לעדכון מעמד העסק",
+     "הוספת הכנסה ממקום אחר",
+     "איך זה מחושב",
+     "הסתרה בינתיים",
+     "העסק לא עוסק פטור? לשינוי",
+     "זה לא הוסתר. נסו שוב."
     ]
    },
    {
@@ -4591,6 +4765,68 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מזומן שגבה/תה …",
      "משהו השתבש. נסו שוב.",
      "אישור מזומן"
+    ]
+   },
+   {
+    "part": "Osek patur months",
+    "en": [
+     "…: about … at this pace",
+     "…: … received",
+     "…: … received, about … by its end at this pace",
+     "Month by month, added up",
+     "At this pace",
+     "\"At this pace\" uses your average here since ….",
+     "\"At this pace\" uses your average since ….",
+     "The pace shows once there are two full months to go by.",
+     "Money from elsewhere is spread evenly over the year so far.",
+     "Received by then"
+    ],
+    "he": [
+     "…: בערך … בקצב הזה",
+     "…: התקבלו …",
+     "…: התקבלו …, ובערך … עד סופו בקצב הזה",
+     "חודש אחרי חודש, במצטבר",
+     "בקצב הזה",
+     "״בקצב הזה״ מחושב לפי הממוצע כאן מאז ….",
+     "״בקצב הזה״ מחושב לפי הממוצע מאז ….",
+     "הקצב יופיע אחרי חודשיים מלאים.",
+     "הכנסות ממקום אחר מחולקות שווה בשווה על פני השנה עד היום.",
+     "התקבל עד אז"
+    ]
+   },
+   {
+    "part": "Osek patur panels",
+    "en": [
+     "Source:",
+     "Money from elsewhere in …",
+     "Everything your business was paid this year that isn't in OpalSwift. For example, before you joined, or from another business you own. Leave out any salary.",
+     "Amount",
+     "Type an amount, like 18000.",
+     "We couldn't save that. Please try again.",
+     "It's only used for this count. Your other figures stay the same.",
+     "We count payments recorded here since 1 January, income you imported, and money you added from elsewhere. Refunds are taken off.",
+     "The limit covers all your businesses together, before expenses.",
+     "This is a guide. Your accountant has the exact turnover for VAT.",
+     "Limit for …: ….",
+     "Israel Tax Authority",
+     "Checked on ….",
+     "Do you teach groups of 5 or more? Some of these businesses can't be an osek patur at any income. Ask your accountant."
+    ],
+    "he": [
+     "מקור:",
+     "הכנסות ממקום אחר ב־…",
+     "כל מה שהעסק קיבל השנה ולא רשום ב־OpalSwift. למשל, לפני ההצטרפות, או מעסק נוסף שלכם. בלי משכורת.",
+     "סכום",
+     "הקלידו סכום, למשל 18000.",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "הסכום משמש רק לחישוב הזה. שאר הנתונים לא משתנים.",
+     "אנחנו סופרים תשלומים שנרשמו כאן מאז 1 בינואר, הכנסות שייבאתם, ומה שהוספתם ממקום אחר. החזרים יורדים מהסכום.",
+     "התקרה היא לכל העסקים שלכם יחד, לפני הוצאות.",
+     "זה חישוב לעזרה בלבד. המחזור המדויק למע״מ נמצא אצל רואה החשבון.",
+     "התקרה ל־…: ….",
+     "רשות המסים",
+     "נבדק ב־….",
+     "מלמדים קבוצות של 5 ומעלה? חלק מהעסקים האלה לא יכולים להיות עוסק פטור, בכל הכנסה. כדאי לשאול את רואה החשבון."
     ]
    },
    {
@@ -4910,7 +5146,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Email me every receipt",
      "Off. Receipts aren't emailed to you, and you can open them in Finance any time.",
      "As soon as a receipt is made, a copy goes to:",
-     "We couldn't save that. Please try again.",
      "“Email me every receipt” is off, so no copy goes to you.",
      "You get a copy too:"
     ],
@@ -4918,7 +5153,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח אליי כל קבלה במייל",
      "כבוי. הקבלות לא נשלחות אליכם במייל, ואפשר לפתוח אותן בכספים בכל רגע.",
      "ברגע שקבלה מופקת, עותק נשלח אל:",
-     "לא הצלחנו לשמור. נסו שוב.",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
     ]
@@ -15509,6 +15743,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "טיפים מ־OpalSwift באימייל",
      "אימיילים קצרים עם הסברים. גם הקישור שבתחתית האימייל מכבה את זה."
+    ]
+   },
+   {
+    "part": "Osek patur emails setting",
+    "en": [
+     "We couldn't load how close you are to the osek patur limit.",
+     "Emails about the osek patur limit",
+     "One email a year, when you reach 70% of the yearly limit. The link at the bottom of the email switches this off too."
+    ],
+    "he": [
+     "לא הצלחנו לטעון כמה אתם קרובים לתקרת עוסק פטור.",
+     "מיילים על תקרת עוסק פטור",
+     "מייל אחד בשנה, כשמגיעים ל־70% מהתקרה השנתית. גם הקישור שבתחתית המייל מכבה את זה."
     ]
    },
    {
