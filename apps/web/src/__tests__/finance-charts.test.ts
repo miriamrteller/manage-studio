@@ -76,6 +76,30 @@ describe('revenueByMonth / revenueByMethod', () => {
       ['other', 500, 1],
     ]);
   });
+
+  // Chart left out spreadsheet income (bug, 31 Dec 2026): the Finance total counted it, so
+  // "Received in the last 12 months" and the total disagreed.
+  it('spreadsheet income counts on its own date, once, as in the Finance total', () => {
+    const rows = [row({ total_amount_minor: 10000, paid_at: '2026-09-02T10:00:00Z', payment_method: 'card' })];
+    const imported = [
+      { income_date: '2026-09-30', amount_minor: 4000, studio_method: 'cash' }, // last day of the month
+      { income_date: '2026-10-01', amount_minor: 2500, studio_method: null, payment_method: 'something else' },
+      // Already a payment (receipt sent): counted with the payments, never again here.
+      { income_date: '2026-10-05', amount_minor: 9900, studio_method: 'cash', payment_id: 'p1' },
+      { income_date: '2025-01-02', amount_minor: 7000 }, // outside the window
+    ];
+    expect(revenueByMonth(rows, ['2026-09', '2026-10'], imported)).toEqual([
+      { month: '2026-09', paidMinor: 14000, refundsMinor: 0, netMinor: 14000 },
+      { month: '2026-10', paidMinor: 2500, refundsMinor: 0, netMinor: 2500 },
+    ]);
+    expect(revenueByMethod(rows, imported.slice(0, 3)).map((m) => [m.method, m.totalMinor, m.count])).toEqual([
+      ['card', 10000, 1],
+      ['cash', 4000, 1],
+      ['other', 2500, 1],
+    ]);
+    // No way chosen: the sheet's own words, as the receipt flow reads them.
+    expect(revenueByMethod([], [{ income_date: '2026-10-01', amount_minor: 100, studio_method: null, payment_method: 'cash' }])[0].method).toBe('cash');
+  });
 });
 
 describe('summariseVatPeriod', () => {

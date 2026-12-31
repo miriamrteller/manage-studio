@@ -128,6 +128,8 @@ export function ReceiptsList({
         queryKeys.paymentsWithReceipt(),
         queryKeys.paymentReceipt(),
         queryKeys.paymentsLog(),
+        // A row that became a payment leaves the imported list: the charts' payments refresh with it.
+        queryKeys.paidPayments(),
         queryKeys.studentDetailPayments(),
         queryKeys.studentDetailImportedIncome(),
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
