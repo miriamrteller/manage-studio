@@ -494,6 +494,11 @@ jobs:
           export API_URL ANON_KEY SERVICE_ROLE_KEY
           node scripts/ci/real-sign-in-check.mjs
 
+      # The real backup script on this stack's made-up data, put back into an empty second
+      # project: every rule, privilege, trigger and row must be there again. Local only.
+      - name: Backup and restore rehearsal (made-up data)
+        run: pnpm exec bash scripts/restore-rehearsal.sh --made-up-data postgresql://postgres:postgres@127.0.0.1:54322/postgres
+
       # Same check as `pnpm check:push` runs for email-dist (scripts/ci/generated-fresh.sh).
       - name: Generated DB types match the committed ones
         run: |

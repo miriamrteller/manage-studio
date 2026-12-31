@@ -800,7 +800,8 @@
       "code_needs_email": "Type your email above first.",
       "reset_sent": "If there is an account for {{email}}, we've emailed it a link to set a new password. Signing in with an emailed link or code still works.",
       "reset_error": "We could not send the email. Try again in a minute, or sign in with an emailed link.",
-      "sign_in_off": "Sign-in is switched off for this email. Please contact the studio if you need anything."
+      "sign_in_off": "Sign-in is switched off for this email. Please contact the studio if you need anything.",
+      "after_sign_ended": "Your access after signing has ended. Please sign in to see your portal."
     },
     "people": {
       "title": "Students & adults",
@@ -5242,7 +5243,9 @@
         "projects_what": "Shows or hides %Projects% in your menu. It is the same switch as in How you work."
       },
       "studio_tips_label": "Tips from OpalSwift by email",
-      "studio_tips_what": "Short how-to emails. The link at the bottom of the email switches this off too."
+      "studio_tips_what": "Short how-to emails. The link at the bottom of the email switches this off too.",
+      "osek_patur_label": "Emails about the osek patur limit",
+      "osek_patur_what": "One email a year, when you reach 70% of the yearly limit. The link at the bottom of the email switches this off too."
     },
     "business": {
       "title": "Your business",
@@ -6278,7 +6281,9 @@
       "error_title": "This link didn't work",
       "error_body": "The link may be incomplete. Reply to the message or contact the studio and they will remove you.",
       "tips_title": "Tips are switched off",
-      "tips_body": "You won't get tips by email from OpalSwift any more. To get them again, open Settings → Extra features."
+      "tips_body": "You won't get tips by email from OpalSwift any more. To get them again, open Settings → Extra features.",
+      "osek_patur_title": "Emails about the limit are switched off",
+      "osek_patur_body": "You won't get emails about the osek patur limit any more. To get them again, open Settings → Extra features."
     },
     "blast": {
       "purpose_legend": "What kind of message is this?",
@@ -7730,6 +7735,8 @@
     "fill_in": "Fill it in for me",
     "fill_in_done": "The form is filled in. Check it and change anything that's wrong. Nothing is saved until you press Save or Create.",
     "gap_noted": "There's no guide for this yet. We've noted your question so one gets written.",
+    "looking_further": "Not in the guides. Looking further in how OpalSwift works…",
+    "from_code": "Checked in how OpalSwift works, not in a guide.",
     "remaining_one": "{{count}} question left today",
     "remaining_other": "{{count}} questions left today",
     "close": "Close",
@@ -8497,6 +8504,14 @@
       "ask_opalswift_every_studio": {
         "title": "Ask OpalSwift for every studio",
         "body": "Press Ask OpalSwift to ask how to do something. You can also turn on questions about your own records in Settings › Extra features."
+      },
+      "ask_opalswift_looks_further": {
+        "title": "Ask OpalSwift looks further",
+        "body": "When no guide answers your question, Ask OpalSwift now checks how OpalSwift works and answers from that."
+      },
+      "osek_patur_limit": {
+        "title": "How close you are to the osek patur limit",
+        "body": "If you're an osek patur, Finance now shows your year month by month against the limit, and warns you before you pass it. We also email you when you reach 70%."
       }
     }
   },
@@ -9200,5 +9215,90 @@
     "choose_hint": "Your columns to show in this list",
     "export": "Export",
     "exporting": "Getting your list ready…"
+  },
+  "osek_patur": {
+    "title": {
+      "calm": "Osek patur limit, {{year}}",
+      "pace": "At this pace, you'll need to be an osek murshe by {{month}}",
+      "close": "You're getting close to the osek patur limit",
+      "soon": "Your next payments could take you over the osek patur limit",
+      "over": "By what's recorded here, you've passed the osek patur limit"
+    },
+    "received": "received",
+    "limit": "Limit {{amount}}",
+    "bar_label": "{{percent}}% of the osek patur limit",
+    "calm_received": "Received since 1 January, after refunds and before expenses.",
+    "calm_year_end": "At this pace, you'd end the year at about {{amount}}, under the limit.",
+    "calm_year_end_first": "At this pace, you'd end the year at about {{amount}}.",
+    "calm_passes": "At this pace, you'll need to be an osek murshe by {{month}}.",
+    "close_text": "You've received {{percent}}% of the osek patur limit, before expenses. There's {{left}} left until the end of December.",
+    "soon_owed": "You have {{amount}} still waiting to be paid.",
+    "soon_text": "Talk to your accountant now. Ask the VAT office for the change before the payment that takes you over.",
+    "over_text": "Contact your accountant and the VAT office now.",
+    "old_limit": "We don't have the {{year}} limit yet, so we're using the one for {{limitYear}}.",
+    "first_year": "Opened your business this year? The limit may be counted as if you'd worked the whole year. Ask your accountant.",
+    "owed_failed": "We couldn't load what clients owe you, so it isn't counted here.",
+    "load_failed": "We couldn't load how close you are to the osek patur limit.",
+    "months": {
+      "title": "Month by month, added up",
+      "received": "Received",
+      "pace": "At this pace",
+      "limit": "Limit {{amount}}",
+      "average": "\"At this pace\" uses your average since {{month}}.",
+      "average_here": "\"At this pace\" uses your average here since {{month}}.",
+      "elsewhere": "Money from elsewhere is spread evenly over the year so far.",
+      "no_pace": "The pace shows once there are two full months to go by.",
+      "so_far": "{{month}}: {{amount}} received",
+      "so_far_pace": "{{month}}: {{amount}} received, about {{pace}} by its end at this pace",
+      "ahead": "{{month}}: about {{pace}} at this pace",
+      "col_month": "Month",
+      "col_received": "Received by then",
+      "col_pace": "At this pace"
+    },
+    "links": {
+      "see_months": "See month by month",
+      "hide_months": "Hide the months",
+      "table": "Show as a table",
+      "info": "Before you pass the limit",
+      "elsewhere": "Add money from elsewhere",
+      "counted": "How this is counted",
+      "hide": "Hide for now",
+      "hide_failed": "That wasn't hidden. Please try again.",
+      "change_status": "Not an osek patur? Change it",
+      "already_murshe": "Already osek murshe? Update your business status"
+    },
+    "info": {
+      "title": "Before you pass the limit",
+      "source": "Source:",
+      "source_law_1": "VAT Law, section 1",
+      "source_law_59": "VAT Law, section 59(a)",
+      "source_guide": "Israel Tax Authority, guide for new businesses",
+      "income_lead": "All income counts.",
+      "income": "The limit is on what your business is paid before expenses, not on your profit. Keep recording every payment.",
+      "back_lead": "Going back isn't quick.",
+      "back": "To be an osek patur again, your turnover has to stay under the limit for two years in a row.",
+      "unsure_lead": "Not sure you can keep this up?",
+      "unsure": "If this is a one-off good year, talk to your accountant before the payment that takes you over.",
+      "changes_lead": "What changes.",
+      "changes": "An osek patur pays no VAT on sales and sends no regular VAT reports. An osek murshe does both.",
+      "over_lead": "Over the limit?",
+      "over": "You need to go to your regional VAT office to change to osek murshe."
+    },
+    "elsewhere": {
+      "title": "Money from elsewhere in {{year}}",
+      "what": "Everything your business was paid this year that isn't in OpalSwift. For example, before you joined, or from another business you own. Leave out any salary.",
+      "amount": "Amount",
+      "not_amount": "Type an amount, like 18000.",
+      "only_here": "It's only used for this count. Your other figures stay the same."
+    },
+    "counted": {
+      "what": "We count payments recorded here since 1 January, income you imported, and money you added from elsewhere. Refunds are taken off.",
+      "all": "The limit covers all your businesses together, before expenses.",
+      "guide": "This is a guide. Your accountant has the exact turnover for VAT.",
+      "limit": "Limit for {{year}}: {{amount}}.",
+      "source": "Israel Tax Authority",
+      "checked": "Checked on {{date}}.",
+      "groups": "Do you teach groups of 5 or more? Some of these businesses can't be an osek patur at any income. Ask your accountant."
+    }
   }
 }

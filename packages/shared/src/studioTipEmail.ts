@@ -37,7 +37,7 @@ const LINK = /\[([^\]]+)\]\((\w+)\)/g;
 const BOLD = /\*\*([^*]+)\*\*/g;
 
 /** One line of wording as HTML: escaped, then **bold** and [words](page). */
-function lineHtml(line: string, links: Record<string, string>): string {
+export function lineHtml(line: string, links: Record<string, string>): string {
   return escapeHtml(line)
     .replace(LINK, (words: string, label: string, page: string) =>
       links[page] ? `<a href="${escapeHtml(links[page])}" style="color:#4A58E8">${label}</a>` : words)
@@ -45,7 +45,7 @@ function lineHtml(line: string, links: Record<string, string>): string {
 }
 
 /** The same line as plain text, with each address in brackets after its words. */
-function lineText(line: string, links: Record<string, string>): string {
+export function lineText(line: string, links: Record<string, string>): string {
   return line
     .replace(LINK, (words: string, label: string, page: string) => (links[page] ? `${label} (${links[page]})` : words))
     .replace(BOLD, '$1');

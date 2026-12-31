@@ -3,7 +3,7 @@ title: "איך פותחים עוסק פטור: השלבים, המסמכים וכ
 description: "פתיחת תיק עוסק פטור נעשית באינטרנט ובלי תשלום. מי יכול לפתוח, אילו מסמכים מכינים, מה מסמנים בטופס ומה עושים בשבוע הראשון."
 coverAlt: ארבע מדרגות שעולות אל דלת פתוחה
 author: yoni
-publish: 2027-01-03 16:00
+publish: 2026-12-31 12:00
 taxOrLegal: true
 related: osek-patur-or-osek-zair, osek-patur-annual-declaration, freelance-quote-template
 ---

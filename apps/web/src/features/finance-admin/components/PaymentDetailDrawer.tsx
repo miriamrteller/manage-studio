@@ -16,6 +16,7 @@ import {
   getPayerDisplay,
   getPaymentCaptureSource,
 } from '../lib/paymentsLogDisplay';
+import { OWED_QUERY_KEY } from '../hooks/useOwed';
 import { paymentDocumentStatus } from '../lib/paymentDocuments';
 import { vatSplitFromDocument } from '@shared/vat';
 import { getProviderLabelKey, PaymentsLogService } from '../services/paymentsLogService';
@@ -149,6 +150,8 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
                 provider={row.provider}
                 onRefunded={() => {
                   refreshLog();
+                  void queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary(tenant?.id) });
+                  void queryClient.invalidateQueries({ queryKey: [OWED_QUERY_KEY] });
                   setRefunding(false);
                 }}
                 onCancel={() => setRefunding(false)}

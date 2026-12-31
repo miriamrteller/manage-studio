@@ -25,6 +25,9 @@ import {
 } from "../_shared/contract-pdf/job-contract-signing.ts";
 import { AUTOMATIC_EMAIL_TENANT_COLUMNS } from "../_shared/photographer-emails/send.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { clientSignInUrlFor } from "../_shared/client-login.ts";
+import { tenantBaseUrl } from "../_shared/tenant-url.ts";
+import { EMAIL_TEMPLATE_NAMES, getEmailStrings } from "../_shared/email-dist/i18n/email.js";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { thankClientForSignedForm } from "../_shared/client-thanks/send.ts";
 import { isMinor } from "../_shared/email-dist/age.js";
@@ -447,8 +450,19 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
         const clientJob = clientLanguage === contractLanguage
           ? jobContract
           : await loadJobContractContext(service, { tenantId, engagementId: jobContract.engagementId, language: clientLanguage });
+        // The client's own portal button in the signed-copy email, to the address the
+        // contract was sent to (null on any failure: the email goes without it).
+        const portalSignInUrl = signedByEmail
+          ? await clientSignInUrlFor(service, {
+            tenantId,
+            email: signedByEmail,
+            engagementId: jobContract.engagementId,
+            tenantBase: tenantBaseUrl(contractTenant),
+          })
+          : null;
         await notifyJobContractSigned(service, {
           tenant: contractTenant,
+          signIn: portalSignInUrl ? portalSignInWording(clientLanguage, portalSignInUrl) : null,
           language: contractLanguage,
           ...(clientJob ? { client: { language: clientLanguage, job: clientJob } } : {}),
           job: jobContract,
@@ -570,3 +584,11 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
     );
   }
 }));
+
+/** The "Go to my page" wording (the booking confirmation's), above the signed-copy email's closing line. */
+function portalSignInWording(language: Language, url: string) {
+  const text = (strings: Record<string, unknown>, key: string) => (typeof strings[key] === "string" ? strings[key] as string : "");
+  const booking = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.BOOKING_CONFIRMED);
+  const signed = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.CONTRACT_SIGNED_CLIENT);
+  return { url, body: text(booking, "sign_in_body"), cta: text(booking, "sign_in_cta"), before: text(signed, "closing") };
+}
