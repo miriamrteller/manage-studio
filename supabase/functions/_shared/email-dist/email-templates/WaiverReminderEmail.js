@@ -13,7 +13,7 @@ const DEFAULT_STRINGS = {
     body_urgent: "A last reminder about the form for {className}. The studio just needs it signed, and it only takes a minute.",
     waiver_warning: "Please sign the studio's form with the button below.",
     cta: "Sign the form",
-    link_expires: "The button works for 1 hour. After that, open the link and enter your email, and we'll send you a new one.",
+    link_expires: "If the button stops working, open the link and enter your email, and we'll send you a new one.",
     deadline_note: "Please sign it by {deadlineDate}.",
     cancellation_warning: "Already signed? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.",
 };

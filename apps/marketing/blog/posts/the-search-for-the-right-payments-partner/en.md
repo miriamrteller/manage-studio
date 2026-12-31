@@ -21,7 +21,7 @@ So my list got short and strict:
 - **No extra subscription for the studio.**
 - **Onboarding with as few steps, and as few other websites, as possible.**
 - **Cards, payment apps and receipts from one partner**, so nothing gets out of step.
-- **Receipts for cash too.** Cash, a bank transfer, a payment app: you record it, and the receipt goes out from the same place.
+- **Receipts for cash too.** Cash, a bank transfer, a payment app: you record it, then make and send the receipt from the same place.
 - **Each studio's own name on its receipts.**
 
 What's left to pay is the usual: the card clearing company takes a percentage of each card payment, as it would anywhere.

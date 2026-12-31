@@ -804,7 +804,7 @@ Hi,
 
 Thank you, we've got your payment screenshot for Ballet.
 
-We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.
+We'll check it. There's nothing else you need to do.
 
 ===== thanks: proof, name "", total "" [he]
 [subject]
@@ -814,7 +814,7 @@ We'll check it and email you as soon as it's confirmed. There's nothing else you
 
 תודה, קיבלנו את צילום המסך של התשלום עבור ⁨Ballet⁩.
 
-נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.
+נבדוק אותו. אין צורך לעשות שום דבר נוסף.
 
 ===== thanks: proof, name "", total "₪90" [en]
 [subject]
@@ -824,7 +824,7 @@ Hi,
 
 Thank you, we've got your payment screenshot for Ballet (₪90).
 
-We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.
+We'll check it. There's nothing else you need to do.
 
 ===== thanks: proof, name "", total "₪90" [he]
 [subject]
@@ -834,7 +834,7 @@ We'll check it and email you as soon as it's confirmed. There's nothing else you
 
 תודה, קיבלנו את צילום המסך של התשלום עבור ⁨Ballet⁩ (₪90).
 
-נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.
+נבדוק אותו. אין צורך לעשות שום דבר נוסף.
 
 ===== thanks: proof, name "Noa", total "" [en]
 [subject]
@@ -844,7 +844,7 @@ Hi Noa,
 
 Thank you, we've got your payment screenshot for Ballet.
 
-We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.
+We'll check it. There's nothing else you need to do.
 
 ===== thanks: proof, name "Noa", total "" [he]
 [subject]
@@ -854,7 +854,7 @@ We'll check it and email you as soon as it's confirmed. There's nothing else you
 
 תודה, קיבלנו את צילום המסך של התשלום עבור ⁨Ballet⁩.
 
-נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.
+נבדוק אותו. אין צורך לעשות שום דבר נוסף.
 
 ===== thanks: proof, name "Noa", total "₪90" [en]
 [subject]
@@ -864,7 +864,7 @@ Hi Noa,
 
 Thank you, we've got your payment screenshot for Ballet (₪90).
 
-We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.
+We'll check it. There's nothing else you need to do.
 
 ===== thanks: proof, name "Noa", total "₪90" [he]
 [subject]
@@ -874,7 +874,7 @@ We'll check it and email you as soon as it's confirmed. There's nothing else you
 
 תודה, קיבלנו את צילום המסך של התשלום עבור ⁨Ballet⁩ (₪90).
 
-נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.
+נבדוק אותו. אין צורך לעשות שום דבר נוסף.
 
 ===== thanks: enrol, send_proof, student null, details 0 [en]
 [subject]
@@ -3703,7 +3703,7 @@ Studio Ray: Document 1001
       <p>Hi Noa,</p>
       <p>We received your payment of ₪100 in cash. Thank you!</p>
       <p>Document number 1001 is available here:</p>
-      <p>The document is available in your client portal.</p>
+      <p>If you need a copy, just reply to this email.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -3717,7 +3717,7 @@ Studio Ray: מסמך 1001
       <p>שלום Noa,</p>
       <p>קיבלנו את התשלום שלך על סך ₪100 במזומן. תודה!</p>
       <p>מסמך מספר 1001 מצורף בקישור:</p>
-      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>צריכים עותק? פשוט השיבו למייל הזה.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -3759,7 +3759,7 @@ Studio Ray: Document 1001
       <p>Hi Noa,</p>
       <p>We received your payment of ₪100 by Bit / PayBox. Thank you!</p>
       <p>Document number 1001 is available here:</p>
-      <p>The document is available in your client portal.</p>
+      <p>If you need a copy, just reply to this email.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -3773,7 +3773,7 @@ Studio Ray: מסמך 1001
       <p>שלום Noa,</p>
       <p>קיבלנו את התשלום שלך על סך ₪100 בביט / פייבוקס. תודה!</p>
       <p>מסמך מספר 1001 מצורף בקישור:</p>
-      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>צריכים עותק? פשוט השיבו למייל הזה.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -3843,7 +3843,7 @@ Studio Ray: Receipt 1001
       <p>Hi Noa,</p>
       <p>We received your payment of ₪100 in cash. Thank you!</p>
       <p>Receipt number 1001 is available here:</p>
-      <p>The document is available in your client portal.</p>
+      <p>If you need a copy, just reply to this email.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -3857,7 +3857,7 @@ Studio Ray: קבלה 1001
       <p>שלום Noa,</p>
       <p>קיבלנו את התשלום שלך על סך ₪100 במזומן. תודה!</p>
       <p>קבלה מספר 1001 מצורפת בקישור:</p>
-      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>צריכים עותק? פשוט השיבו למייל הזה.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -3899,7 +3899,7 @@ Studio Ray: Receipt 1001
       <p>Hi Noa,</p>
       <p>We received your payment of ₪100 by Bit / PayBox. Thank you!</p>
       <p>Receipt number 1001 is available here:</p>
-      <p>The document is available in your client portal.</p>
+      <p>If you need a copy, just reply to this email.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -3913,7 +3913,7 @@ Studio Ray: קבלה 1001
       <p>שלום Noa,</p>
       <p>קיבלנו את התשלום שלך על סך ₪100 בביט / פייבוקס. תודה!</p>
       <p>קבלה מספר 1001 מצורפת בקישור:</p>
-      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>צריכים עותק? פשוט השיבו למייל הזה.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -3983,7 +3983,7 @@ Studio Ray: Invoice-receipt 1001
       <p>Hi Noa,</p>
       <p>We received your payment of ₪100 in cash. Thank you!</p>
       <p>Invoice-receipt number 1001 is available here:</p>
-      <p>The document is available in your client portal.</p>
+      <p>If you need a copy, just reply to this email.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -3997,7 +3997,7 @@ Studio Ray: חשבונית מס קבלה 1001
       <p>שלום Noa,</p>
       <p>קיבלנו את התשלום שלך על סך ₪100 במזומן. תודה!</p>
       <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
-      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>צריכים עותק? פשוט השיבו למייל הזה.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -4039,7 +4039,7 @@ Studio Ray: Invoice-receipt 1001
       <p>Hi Noa,</p>
       <p>We received your payment of ₪100 by Bit / PayBox. Thank you!</p>
       <p>Invoice-receipt number 1001 is available here:</p>
-      <p>The document is available in your client portal.</p>
+      <p>If you need a copy, just reply to this email.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -4053,7 +4053,7 @@ Studio Ray: חשבונית מס קבלה 1001
       <p>שלום Noa,</p>
       <p>קיבלנו את התשלום שלך על סך ₪100 בביט / פייבוקס. תודה!</p>
       <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
-      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>צריכים עותק? פשוט השיבו למייל הזה.</p>
       <p>Studio Ray</p>
     </div>
   
@@ -4512,8 +4512,8 @@ hello@opalswift.com
 [22]
 {
   "message": {
-    "en": "A quick reminder that your shoot is in two days.",
-    "he": "תזכורת קצרה: המועד שקבענו בעוד יומיים."
+    "en": "A quick reminder that your shoot is coming up.",
+    "he": "תזכורת קצרה: המועד שקבענו מתקרב."
   },
   "signoff": {
     "en": "",
@@ -4866,8 +4866,8 @@ hello@opalswift.com
 [22]
 {
   "message": {
-    "en": "A quick reminder that your shoot is in two days.",
-    "he": "תזכורת קצרה: המועד שקבענו בעוד יומיים."
+    "en": "A quick reminder that your shoot is coming up.",
+    "he": "תזכורת קצרה: המועד שקבענו מתקרב."
   },
   "signoff": {
     "en": "",
@@ -7004,7 +7004,7 @@ Balance
 [subject]
 1 lead to follow up today – Studio Ray
 [html]
-<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>These leads are waiting for you today:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(overdue)</span><br><span style="color:#4B5563;font-size:13px">New · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Open your leads</a></p><p style="font-size:12px;color:#6B7280">You get this email because you manage this studio. You can turn it off in Settings. <a href="https://x.test/settings">Settings</a></p></body></html>
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>These leads are waiting for you today:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(overdue)</span><br><span style="color:#4B5563;font-size:13px">New · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Open your leads</a></p><p style="font-size:12px;color:#6B7280">You get this email because you manage this studio. You can turn it off in Leads → Lead settings. <a href="https://x.test/settings">Lead settings</a></p></body></html>
 [text]
 These leads are waiting for you today:
 
@@ -7012,14 +7012,14 @@ These leads are waiting for you today:
 
 Open your leads: https://x.test/leads
 
-You get this email because you manage this studio. You can turn it off in Settings. https://x.test/settings
+You get this email because you manage this studio. You can turn it off in Leads → Lead settings. https://x.test/settings
 
 
 ===== studio: lead digest, 1 leads [he]
 [subject]
 ליד אחד למעקב היום – Studio Ray
 [html]
-<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>הלידים האלה מחכים לכם היום:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(באיחור)</span><br><span style="color:#4B5563;font-size:13px">חדש · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">פתיחת עמוד הלידים</a></p><p style="font-size:12px;color:#6B7280">קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. <a href="https://x.test/settings">הגדרות</a></p></body></html>
+<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>הלידים האלה מחכים לכם היום:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(באיחור)</span><br><span style="color:#4B5563;font-size:13px">חדש · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">פתיחת עמוד הלידים</a></p><p style="font-size:12px;color:#6B7280">קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בלידים ← הגדרות לידים. <a href="https://x.test/settings">הגדרות לידים</a></p></body></html>
 [text]
 הלידים האלה מחכים לכם היום:
 
@@ -7027,14 +7027,14 @@ You get this email because you manage this studio. You can turn it off in Settin
 
 פתיחת עמוד הלידים: https://x.test/leads
 
-קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. https://x.test/settings
+קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בלידים ← הגדרות לידים. https://x.test/settings
 
 
 ===== studio: lead digest, 2 leads [en]
 [subject]
 2 leads to follow up today – Studio Ray
 [html]
-<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>These leads are waiting for you today:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(overdue)</span><br><span style="color:#4B5563;font-size:13px">New · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">Trial booked</span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Open your leads</a></p><p style="font-size:12px;color:#6B7280">You get this email because you manage this studio. You can turn it off in Settings. <a href="https://x.test/settings">Settings</a></p></body></html>
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>These leads are waiting for you today:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(overdue)</span><br><span style="color:#4B5563;font-size:13px">New · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">Trial booked</span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Open your leads</a></p><p style="font-size:12px;color:#6B7280">You get this email because you manage this studio. You can turn it off in Leads → Lead settings. <a href="https://x.test/settings">Lead settings</a></p></body></html>
 [text]
 These leads are waiting for you today:
 
@@ -7043,14 +7043,14 @@ These leads are waiting for you today:
 
 Open your leads: https://x.test/leads
 
-You get this email because you manage this studio. You can turn it off in Settings. https://x.test/settings
+You get this email because you manage this studio. You can turn it off in Leads → Lead settings. https://x.test/settings
 
 
 ===== studio: lead digest, 2 leads [he]
 [subject]
 2 לידים למעקב היום – Studio Ray
 [html]
-<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>הלידים האלה מחכים לכם היום:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(באיחור)</span><br><span style="color:#4B5563;font-size:13px">חדש · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">נקבע שיעור ניסיון</span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">פתיחת עמוד הלידים</a></p><p style="font-size:12px;color:#6B7280">קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. <a href="https://x.test/settings">הגדרות</a></p></body></html>
+<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>הלידים האלה מחכים לכם היום:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(באיחור)</span><br><span style="color:#4B5563;font-size:13px">חדש · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">נקבע שיעור ניסיון</span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">פתיחת עמוד הלידים</a></p><p style="font-size:12px;color:#6B7280">קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בלידים ← הגדרות לידים. <a href="https://x.test/settings">הגדרות לידים</a></p></body></html>
 [text]
 הלידים האלה מחכים לכם היום:
 
@@ -7059,14 +7059,14 @@ You get this email because you manage this studio. You can turn it off in Settin
 
 פתיחת עמוד הלידים: https://x.test/leads
 
-קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. https://x.test/settings
+קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בלידים ← הגדרות לידים. https://x.test/settings
 
 
 ===== studio: lead digest, 3 leads [en]
 [subject]
 3 leads to follow up today – Studio Ray
 [html]
-<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>These leads are waiting for you today:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(overdue)</span><br><span style="color:#4B5563;font-size:13px">New · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">Trial booked</span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Tal</b><br><span style="color:#4B5563;font-size:13px">odd_stage · <span dir="ltr">tal@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Open your leads</a></p><p style="font-size:12px;color:#6B7280">You get this email because you manage this studio. You can turn it off in Settings. <a href="https://x.test/settings">Settings</a></p></body></html>
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>These leads are waiting for you today:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(overdue)</span><br><span style="color:#4B5563;font-size:13px">New · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">Trial booked</span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Tal</b><br><span style="color:#4B5563;font-size:13px">odd_stage · <span dir="ltr">tal@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Open your leads</a></p><p style="font-size:12px;color:#6B7280">You get this email because you manage this studio. You can turn it off in Leads → Lead settings. <a href="https://x.test/settings">Lead settings</a></p></body></html>
 [text]
 These leads are waiting for you today:
 
@@ -7076,14 +7076,14 @@ These leads are waiting for you today:
 
 Open your leads: https://x.test/leads
 
-You get this email because you manage this studio. You can turn it off in Settings. https://x.test/settings
+You get this email because you manage this studio. You can turn it off in Leads → Lead settings. https://x.test/settings
 
 
 ===== studio: lead digest, 3 leads [he]
 [subject]
 3 לידים למעקב היום – Studio Ray
 [html]
-<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>הלידים האלה מחכים לכם היום:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(באיחור)</span><br><span style="color:#4B5563;font-size:13px">חדש · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">נקבע שיעור ניסיון</span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Tal</b><br><span style="color:#4B5563;font-size:13px">odd_stage · <span dir="ltr">tal@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">פתיחת עמוד הלידים</a></p><p style="font-size:12px;color:#6B7280">קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. <a href="https://x.test/settings">הגדרות</a></p></body></html>
+<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>הלידים האלה מחכים לכם היום:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(באיחור)</span><br><span style="color:#4B5563;font-size:13px">חדש · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">נקבע שיעור ניסיון</span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Tal</b><br><span style="color:#4B5563;font-size:13px">odd_stage · <span dir="ltr">tal@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">פתיחת עמוד הלידים</a></p><p style="font-size:12px;color:#6B7280">קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בלידים ← הגדרות לידים. <a href="https://x.test/settings">הגדרות לידים</a></p></body></html>
 [text]
 הלידים האלה מחכים לכם היום:
 
@@ -7093,7 +7093,7 @@ You get this email because you manage this studio. You can turn it off in Settin
 
 פתיחת עמוד הלידים: https://x.test/leads
 
-קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. https://x.test/settings
+קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בלידים ← הגדרות לידים. https://x.test/settings
 
 
 ===== job payment link: admin_send [en]
@@ -7318,49 +7318,49 @@ New online bookings pause on 11 January 2027
 [subject]
 We couldn't charge your card for your OpalSwift plan
 [html]
-<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, we couldn't charge Studio Ray's saved card ₪229 for your OpalSwift plan.</p><p>We'll try again on 10/01/2027.</p><p>Your site keeps working as usual. You can add a new card in Settings → Payments.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Update your card</a></p></body></html>
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, we couldn't charge Studio Ray's saved card ₪229 for your OpalSwift plan.</p><p>We'll try again on 10/01/2027.</p><p>Your site keeps working as usual. You can add a new card in Settings → Online payments.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Update your card</a></p></body></html>
 
 ===== platform: card declined, next try 2027-01-10 [he]
 [subject]
 לא הצלחנו לחייב את הכרטיס עבור מנוי OpalSwift
 [html]
-<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, לא הצלחנו לחייב את הכרטיס השמור של Studio Ray בסך ₪229 עבור מנוי OpalSwift.</p><p>ננסה שוב ב-10/01/2027.</p><p>האתר שלכם ממשיך לעבוד כרגיל. אפשר להוסיף כרטיס חדש בהגדרות ← תשלומים.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">לעדכון הכרטיס</a></p></body></html>
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, לא הצלחנו לחייב את הכרטיס השמור של Studio Ray בסך ₪229 עבור מנוי OpalSwift.</p><p>ננסה שוב ב-10/01/2027.</p><p>האתר שלכם ממשיך לעבוד כרגיל. אפשר להוסיף כרטיס חדש בהגדרות ← תשלום אונליין.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">לעדכון הכרטיס</a></p></body></html>
 
 ===== platform: card declined, next try null [en]
 [subject]
 We couldn't charge your card for your OpalSwift plan
 [html]
-<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, we couldn't charge Studio Ray's saved card ₪229 for your OpalSwift plan.</p><p>We won't try again until a new card is added.</p><p>Your site keeps working as usual. You can add a new card in Settings → Payments.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Update your card</a></p></body></html>
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, we couldn't charge Studio Ray's saved card ₪229 for your OpalSwift plan.</p><p>We won't try again until a new card is added.</p><p>Your site keeps working as usual. You can add a new card in Settings → Online payments.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Update your card</a></p></body></html>
 
 ===== platform: card declined, next try null [he]
 [subject]
 לא הצלחנו לחייב את הכרטיס עבור מנוי OpalSwift
 [html]
-<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, לא הצלחנו לחייב את הכרטיס השמור של Studio Ray בסך ₪229 עבור מנוי OpalSwift.</p><p>לא ננסה שוב עד שיתווסף כרטיס חדש.</p><p>האתר שלכם ממשיך לעבוד כרגיל. אפשר להוסיף כרטיס חדש בהגדרות ← תשלומים.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">לעדכון הכרטיס</a></p></body></html>
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, לא הצלחנו לחייב את הכרטיס השמור של Studio Ray בסך ₪229 עבור מנוי OpalSwift.</p><p>לא ננסה שוב עד שיתווסף כרטיס חדש.</p><p>האתר שלכם ממשיך לעבוד כרגיל. אפשר להוסיף כרטיס חדש בהגדרות ← תשלום אונליין.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">לעדכון הכרטיס</a></p></body></html>
 
 ===== platform: yearly renewal reminder, card 4242 [en]
 [subject]
 Your OpalSwift yearly plan renews on 20 Jan 2027
 [html]
-<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's OpalSwift yearly plan renews on 20 Jan 2027. We'll charge ₪2,388 to card •••• 4242.</p><p>To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before 20 Jan 2027. Once it renews, the year isn't refunded.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Your plan</a></p></body></html>
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's OpalSwift yearly plan renews on 20 Jan 2027. We'll charge ₪2,388 to card •••• 4242.</p><p>To cancel, go to Settings → Online payments → Your OpalSwift plan and press Cancel plan before 20 Jan 2027. Once it renews, the year isn't refunded.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Your plan</a></p></body></html>
 
 ===== platform: yearly renewal reminder, card 4242 [he]
 [subject]
 המנוי השנתי ב-OpalSwift מתחדש ב-20 בינו׳ 2027
 [html]
-<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, המנוי השנתי של Studio Ray ב-OpalSwift מתחדש ב-20 בינו׳ 2027. נחייב ‏2,388 ‏₪ בכרטיס •••• 4242.</p><p>כדי לבטל, היכנסו להגדרות ← תשלומים ← המנוי שלכם ב-OpalSwift ולחצו על ביטול מנוי לפני 20 בינו׳ 2027. אחרי החידוש אין החזר על השנה.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">המנוי שלכם</a></p></body></html>
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, המנוי השנתי של Studio Ray ב-OpalSwift מתחדש ב-20 בינו׳ 2027. נחייב ‏2,388 ‏₪ בכרטיס •••• 4242.</p><p>כדי לבטל, היכנסו להגדרות ← תשלום אונליין ← המנוי שלך ב-OpalSwift ולחצו על ביטול המנוי לפני 20 בינו׳ 2027. אחרי החידוש אין החזר על השנה.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">המנוי שלכם</a></p></body></html>
 
 ===== platform: yearly renewal reminder, card null [en]
 [subject]
 Your OpalSwift yearly plan renews on 20 Jan 2027
 [html]
-<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's OpalSwift yearly plan renews on 20 Jan 2027. We'll charge ₪2,388.</p><p>To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before 20 Jan 2027. Once it renews, the year isn't refunded.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Your plan</a></p></body></html>
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's OpalSwift yearly plan renews on 20 Jan 2027. We'll charge ₪2,388.</p><p>To cancel, go to Settings → Online payments → Your OpalSwift plan and press Cancel plan before 20 Jan 2027. Once it renews, the year isn't refunded.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Your plan</a></p></body></html>
 
 ===== platform: yearly renewal reminder, card null [he]
 [subject]
 המנוי השנתי ב-OpalSwift מתחדש ב-20 בינו׳ 2027
 [html]
-<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, המנוי השנתי של Studio Ray ב-OpalSwift מתחדש ב-20 בינו׳ 2027. נחייב ‏2,388 ‏₪.</p><p>כדי לבטל, היכנסו להגדרות ← תשלומים ← המנוי שלכם ב-OpalSwift ולחצו על ביטול מנוי לפני 20 בינו׳ 2027. אחרי החידוש אין החזר על השנה.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">המנוי שלכם</a></p></body></html>
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, המנוי השנתי של Studio Ray ב-OpalSwift מתחדש ב-20 בינו׳ 2027. נחייב ‏2,388 ‏₪.</p><p>כדי לבטל, היכנסו להגדרות ← תשלום אונליין ← המנוי שלך ב-OpalSwift ולחצו על ביטול המנוי לפני 20 בינו׳ 2027. אחרי החידוש אין החזר על השנה.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">המנוי שלכם</a></p></body></html>
 
 ===== payment: offline instructions block [en]
 [0]

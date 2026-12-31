@@ -130,10 +130,10 @@
     "platform_owner_body": "Studio admin pages are for the studio's own admins. You can still go in to help them.",
     "platform_owner_back": "Back to app.opalswift.com",
     "platform_owner_sign_out": "Sign out, so the studio's admin can sign in here",
-    "support_access_warning": "Everything is recorded. The studio sees each page you open and each change you make, under Settings → Sign-in & security → OpalSwift access.",
+    "support_access_warning": "This is recorded. The studio sees the pages you open and the changes you make directly to its settings, clients and sign-ups, under Settings → Sign-in & security → OpalSwift access.",
     "support_access_confirm": "Yes, I want to enter {{studio}}'s admin",
     "support_access_enter": "Enter the studio's admin",
-    "support_access_banner": "You're in {{studio}}'s admin as OpalSwift support. Everything you open or change is recorded.",
+    "support_access_banner": "You're in {{studio}}'s admin as OpalSwift support. The pages you open and the changes you make directly to its settings, clients and sign-ups are recorded.",
     "support_access_leave": "Leave",
     "support_access_two_step": "Sign in again with your two-step code on app.opalswift.com, then try again.",
     "support_access_failed": "That didn't work. Please try again.",
@@ -397,7 +397,7 @@
       "status_cancelled": "Cancelled",
       "is_public": "Show on public class list",
       "term_required": "Choose a term",
-      "ongoing_term_note": "Your studio has no terms yet, so this class runs with no end date (in a term called \"Ongoing\"). You can add terms later.",
+      "ongoing_term_note": "Your studio has no seasons yet, so this class runs with no end date (in a season called \"Ongoing\"). You can add seasons later, in Classes › Seasons.",
       "ongoing_term_name": "Ongoing",
       "waiver_required": "Needs a signed form",
       "waiver_required_help": "If yes, each person is asked to sign your form after paying. It never stops anyone paying, and a paid place is never cancelled for a missing form. Off unless you switch it on.",
@@ -821,7 +821,7 @@
       "allergies_label": "Allergies",
       "emergency_contact_name_label": "Emergency contact name",
       "emergency_contact_phone_label": "Emergency contact phone",
-      "emergency_contact_required": "Emergency contact information is always required.",
+      "emergency_contact_required": "Emergency contact",
       "photo_consent_label": "I consent to photography",
       "media_consent_label": "I consent to media use",
       "consent_note": "Explicit consent is required to store or use photos.",
@@ -899,9 +899,9 @@
     "families": {
       "email_family": "Email this family",
       "title": "Families",
-      "description": "Family records are created automatically when a student enrols. Contact details can be edited here.",
+      "description": "Family records are created automatically when a parent enrols a child. Contact details can be edited here.",
       "empty_title": "No families yet",
-      "empty_message": "Families are created automatically when a student enrols through the enrolment flow.",
+      "empty_message": "Families are created automatically when a parent enrols a child online.",
       "enrol_action": "Enrol a student",
       "unnamed": "Unnamed family",
       "detail_subtitle": "Family contact details and linked members",
@@ -910,7 +910,7 @@
       "members_section": "Guardians & members",
       "no_students": "No students linked to this family.",
       "no_members": "No guardian records found.",
-      "data_retention_note": "Family records cannot be deleted. To have a family's details removed, contact support.",
+      "data_retention_note": "A family with payments, orders, class cards or signed forms can't be deleted. Any other can be deleted from the client's page.",
       "search_placeholder": "Search by family name, contact, or email",
       "payment_section": "Who pays"
     },
@@ -1056,7 +1056,7 @@
         "image_too_large": "The image is larger than 2 MB.",
         "questions": "Questions on this form",
         "questions_all": "All the questions on your general form",
-        "questions_none": "You have no extra questions yet. Add them in Settings → Questions on your enquiry form.",
+        "questions_none": "You have no extra questions yet. Add them in Leads → Lead settings.",
         "active": "Form is on",
         "state_open": "Open",
         "state_off": "Off",
@@ -1128,10 +1128,10 @@
         ],
         "form_title": "Your form and links",
         "form_steps": [
-          "Open Leads → Get leads.",
+          "Open Leads → Lead forms.",
           "Copy your form link, or the link for a channel, and share it.",
           "Download the QR poster for flyers and the studio wall.",
-          "Optional: add your own questions in Settings, or make a separate form for a class in Leads → Forms."
+          "Optional: add your own questions in Leads → Lead settings, or make a separate form for a class in Leads → Lead forms."
         ],
         "stages_title": "Following up",
         "stages_steps": [
@@ -1148,7 +1148,7 @@
         "daily_title": "Daily reminder",
         "daily_steps": [
           "Each morning you get one email listing leads to follow up that day, only when there are some.",
-          "Turn it off for yourself in Settings → Daily follow-up email."
+          "Turn it off for yourself in Leads → Lead settings."
         ],
         "privacy_title": "Privacy and consent",
         "privacy_steps": [
@@ -1273,7 +1273,7 @@
       "tab_reminders": "Automatic emails",
       "reminders": {
         "title": "Class reminders",
-        "description": "Sent to enrolled families every morning, to the family's main contact, in their language.",
+        "description": "Sent every morning to the main contact of each enrolled family, in English and Hebrew.",
         "morning_label": "Morning-of reminder",
         "morning_hint": "On each class day: the time, where (the class's location) and what to wear.",
         "wear_en": "What to wear (English)",
@@ -1395,7 +1395,7 @@
       "scope_leads_hint_general": "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
       "groups": {
         "title": "Reminders and confirmations",
-        "description": "Sent for you automatically, in your client's language. You only see the ones that fit how you work. Switch off any you don't want, or change their words.",
+        "description": "Sent for you automatically. You only see the ones that fit how you work. You can switch off the ones that have a switch, and change the words where you see “Edit email text”.",
         "classes": "Classes",
         "appointments": "%Appointments%",
         "projects": "%Projects%",
@@ -1749,13 +1749,13 @@
       "confirmation_desc_pending_waiver": "Your payment has been processed, but your enrolment is NOT yet active.",
       "pending_waiver_heading": "Action required: sign your form",
       "pending_waiver_email_hint": "A link to sign your form has been sent to {{email}}. Click the link to complete your enrolment.",
-      "pending_waiver_legal_notice": "Your spot is reserved but you may NOT attend class until the form is signed. Classes missed while your form is pending are not eligible for refund, credit, or makeup. If the form is not signed within 7 days your enrolment will be automatically cancelled and a full refund issued.",
+      "pending_waiver_legal_notice": "Your spot is reserved but you may NOT attend class until the form is signed. Classes missed while your form is pending are not eligible for refund, credit, or makeup. Please sign within 7 days, using the link in your email. A paid place is not cancelled for a missing form.",
       "guest_waiver_heading": "This class requires a signed form",
       "guest_waiver_intro": "Before completing your payment, please read and acknowledge the following:",
       "guest_waiver_point_inactive": "Your enrolment will NOT be active until the form is signed.",
       "guest_waiver_point_no_attend": "You may not attend class until the form is signed, regardless of payment.",
       "guest_waiver_point_no_refund": "Classes missed while your form is pending are NOT eligible for refund, credit, or makeup.",
-      "guest_waiver_point_auto_cancel": "If the form is not signed within 7 days, your enrolment will be automatically cancelled and a full refund issued.",
+      "guest_waiver_point_auto_cancel": "Please sign the form within 7 days. A paid place is not cancelled for a missing form.",
       "guest_waiver_how_it_works_heading": "How it works",
       "guest_waiver_how_it_works_body": "After payment, a link to sign the form will be emailed to {{email}}. It only takes a minute.",
       "guest_waiver_your_email": "your email address",
@@ -1971,8 +1971,8 @@
       "load_failed": "The forms could not be loaded. Refresh the page to try again.",
       "no_evidence": "No signed forms yet.",
       "no_evidence_filtered": "No forms match the current filters.",
-      "v1_limit_note": "All active classes use the same form for now. Choosing a different form for each class is coming later.",
-      "v1_limit_note_general": "Everything you offer uses this same form for now. Choosing a different form for each is coming later.",
+      "v1_limit_note": "You can't choose a different form for each class. Adults, children and each language can have their own version.",
+      "v1_limit_note_general": "Everything you offer uses the same form. Adults, children and each language can have their own version.",
       "status_draft": "Draft",
       "status_approved": "Approved",
       "status_active": "Active",
@@ -2019,7 +2019,7 @@
       "engagement_not_found": "We could not find your enrolment. Please check the link in your email or contact us.",
       "no_active_template": "No active form template found. Please contact us.",
       "link_expired_heading": "Your link has expired",
-      "link_expired_body": "Magic links expire after 1 hour. Enter your email address to receive a fresh link.",
+      "link_expired_body": "This link no longer works. Enter your email address and we'll send you a new one.",
       "your_email_label": "Your email address",
       "email_placeholder": "you@example.com",
       "resend_btn": "Send new link",
@@ -2028,7 +2028,7 @@
       "already_signed_heading": "Form already signed",
       "already_signed_body": "Your form has been signed and your enrolment is now active.",
       "cancelled_heading": "Enrolment cancelled",
-      "cancelled_body": "This enrolment was cancelled because the form was not signed in time. A refund has been issued. Please re-enrol if you would like to rejoin.",
+      "cancelled_body": "This enrolment has been cancelled, so there is nothing to sign. You're welcome to enrol again.",
       "signed_heading": "Form signed — welcome!",
       "signed_body": "Your form has been signed and your enrolment is now active. See you in class!",
       "go_to_dashboard": "Go to my dashboard",
@@ -2186,7 +2186,6 @@
       "contract_sent": "Contract link sent to {{email}}",
       "contract_recipient": "Send to",
       "contract_no_email": "Add an email to the client before sending a contract.",
-      "contract_no_template": "No active contract template. Activate one under Setup → Contracts.",
       "contract_merge_hint": "Templates can use {{client_name}}, {{shoot_date}}, {{location}}, {{package}} and {{price}}.",
       "contract_download": "Download signed contract",
       "contract_downloading": "Preparing…",
@@ -2422,7 +2421,7 @@
       "jobCancelled": "This booking was cancelled.",
       "notCollectable": "This payment request is no longer open.",
       "installmentsAvailable": "Pay in up to {{count}} card installments.",
-      "invoiceNote": "A receipt or invoice for this payment is issued automatically and emailed to you.",
+      "invoiceNote": "If the studio sends you a receipt or invoice for this payment, it comes separately.",
       "payStudioDirectly": "{{studio}} does not take card payments online for this request. Please pay {{studio}} directly, by bank transfer or as agreed.",
       "pageUnavailable": "The card payment page couldn't open just now. Please try again in a few minutes, or contact {{studio}} to pay another way, for example by bank transfer, or as agreed.",
       "jobDate": "%client_Project% {{date}}",
@@ -2499,7 +2498,7 @@
       },
       "automatic": {
         "title": "Automatic emails",
-        "description": "Emails your clients get automatically, in your studio's language. Switch off any you don't want.",
+        "description": "Emails your clients get automatically, each in the client's own language when we know it. Switch off any you don't want.",
         "quote_sent": "Quote sent",
         "quote_sent_hint": "When you send a quote by email.",
         "booking_confirmed": "Booking confirmed",
@@ -2515,7 +2514,7 @@
         "review_url_label": "Review link",
         "review_url_hint": "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
         "review_url_invalid": "Enter a full link starting with https://",
-        "moved_link": "Automatic emails are now under Notifications › Automatic emails",
+        "moved_link": "Automatic emails are now under Messages › Automatic emails",
         "quote_nudge": "Quote follow-up",
         "quote_nudge_hint": "Once, 7 days after you send a quote, if the client hasn't approved or declined it and it's still valid."
       },
@@ -2544,7 +2543,7 @@
         "intro_pay": "One last step to finish your booking: pay the deposit.",
         "continue_to_sign": "Continue to sign the contract",
         "continue_to_pay": "Continue to pay the deposit",
-        "emailed": "We have also emailed you these links, so you can come back to them later.",
+        "emailed": "You can come back to this page later to finish.",
         "resume": "Continue your booking"
       },
       "title": "Your quote",
@@ -2770,7 +2769,7 @@
     "calendar": "Calendar",
     "booking_settings": "Booking settings",
     "booking_services": "Services",
-    "booking_disabled_hint": "Online booking is turned off. Turn it on under Bookings → Availability.",
+    "booking_disabled_hint": "Online booking is turned off. Turn it on in Diary → Booking settings.",
     "waivers": "Forms to sign",
     "requirements": "Requirements",
     "section": {
@@ -2869,7 +2868,7 @@
     "intro": "OpalSwift's own Takbull account, used to charge studios for their plan.",
     "keys_title": "OpalSwift's Takbull keys",
     "keys_hint": "The API key and secret of OpalSwift's own Takbull account (on dev: the sandbox keys). They are stored encrypted and never shown again.",
-    "keys_hq": "OpalSwift's payments use HQ's own Takbull keys (HQ's Settings > Payments). The keys here are used only if HQ has none. Test connection checks the keys in use.",
+    "keys_hq": "OpalSwift's payments use HQ's own Takbull keys (HQ's Settings > Online payments). The keys here are used only if HQ has none. Test connection checks the keys in use.",
     "saved_on": "Keys saved on {{date}}.",
     "saved": "Keys saved.",
     "not_saved": "No keys saved yet.",
@@ -3062,7 +3061,7 @@
     "title": "Finish setting up your studio",
     "intro": "A few short steps and you are ready for your first customer. Each one ticks itself when you are done.",
     "done_title": "Your studio is set up",
-    "done_body": "Everything on the list is done or skipped. You can change any of it later in Settings.",
+    "done_body": "Everything on the list is done or skipped. You can still open any step below.",
     "next": "Next: {{step}}",
     "skip": "Skip",
     "undo_skip": "Undo skip",
@@ -3072,7 +3071,7 @@
     "status_todo": "to do",
     "help": "Need help?",
     "ready_title": "A checklist is waiting for you",
-    "ready_body": "When you open your studio you will see a short checklist on the home page. It shows how far you are and the next step, as one big button. Open it any time from the menu: “Setup guide”.",
+    "ready_body": "When you open your studio you will see a short checklist on the home page. It shows how far you are and the next step, as one big button.",
     "menu": "Setup guide",
     "rows": {
       "branding": {
@@ -3105,7 +3104,7 @@
       },
       "payments": {
         "title": "Choose how customers pay",
-        "hint": "Say how customers pay: by card online, or at the studio with cash, bank transfer or Bit. You can change this any time in Settings."
+        "hint": "Say how customers pay: by card online, or at the studio with cash, bank transfer or Bit. You can switch each way on or off any time in Settings."
       },
       "connect_payments": {
         "title": "Connect online payments",
@@ -3234,11 +3233,11 @@
     "resend": "Resend the email",
     "resent": "We sent it again to {{email}}.",
     "error_send": "We couldn't send the email. Please try again.",
-    "captcha_needed": "Please complete the check above.",
+    "captcha_needed": "Please tick the box above. We carry on as soon as you do.",
     "signing_in": "Confirming your email…",
     "link_failed": "This link didn't work. It may have expired. Ask for a new one below.",
     "wizard_title": "Set up your studio",
-    "wizard_description": "A few questions about your studio. You can change most of this later in Settings, but not the type of business or the web address.",
+    "wizard_description": "A few questions about your studio. You can change most of this later in Settings, but not the type of business, the web address, the invoicing provider or, after your first payment, the payment provider.",
     "address_available": "This address is available.",
     "terms_prefix": "I accept, on behalf of the studio, the",
     "terms_and": "and",
@@ -3254,7 +3253,6 @@
     "created_title": "{{name}} is ready",
     "created_body": "Your studio's address:",
     "go_to_studio": "Go to your studio",
-    "next_payments": "Connect your payment provider in Settings.",
     "signed_in_as": "Signed in as {{email}}",
     "has_studio_title": "You already have a studio",
     "unavailable_title": "Studio signup isn't open yet",
@@ -3274,7 +3272,7 @@
     "need_invoicing_pairing": "That invoicing service cannot issue documents for this way of paying. Choose another, or no documents.",
     "need_terms": "Tick the box to accept the terms to continue.",
     "title": "Set up a new studio",
-    "description": "Create the studio, choose how it takes payments, and invite its owner. Everything can be changed later in the studio's settings.",
+    "description": "Create the studio, choose how it takes payments, and invite its owner. Most of this can be changed later in the studio's settings, but not the type of business, the web address, the invoicing provider or, after the first payment, the payment provider.",
     "step_counter": "Step {{current}} of {{total}}",
     "step_studio": "Studio",
     "step_type": "Type of business",
@@ -3285,7 +3283,7 @@
     "step_review": "Review",
     "name": "Studio name",
     "address": "Web address",
-    "address_help": "Lowercase letters, numbers and hyphens. This is where the studio's site will live.",
+    "address_help": "Lowercase letters, numbers and hyphens. This is where the studio's site will live. It can't be changed later.",
     "address_example": "For example: {{example}}",
     "address_taken": "This address isn't available. Please try another one.",
     "address_invalid": "Use lowercase letters, numbers and hyphens only.",
@@ -3354,10 +3352,10 @@
     "filled_for_you": "Details we filled in for you",
     "choose_own_colour": "Choose your own colour",
     "logo_label": "Logo (optional)",
-    "logo_optional": "PNG, JPG, SVG or WebP, up to 2 MB. You can skip this and add it later in Settings → Branding.",
+    "logo_optional": "PNG, JPG, SVG or WebP, up to 2 MB. You can skip this and add it later in Settings → Look & logo.",
     "logo_chosen": "{{name}} will be added when your studio is created.",
     "logo_too_large": "That file is over 2 MB. Choose a smaller one, or skip this for now.",
-    "logo_owner_later": "The studio owner can add a logo later in Settings → Branding.",
+    "logo_owner_later": "The studio owner can add a logo later in Settings → Look & logo.",
     "business_email": "Business email",
     "business_email_hint": "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email: {{login}}.",
     "need_business_email": "Enter a valid business email, or put back the login email.",
@@ -3634,7 +3632,7 @@
       "add_to_google_calendar": "Add to Google Calendar",
       "added_to_google_calendar": "In Google Calendar",
       "already_in_google_calendar": "This %appointment% is already on your Google Calendar.",
-      "google_calendar_not_connected": "Connect Google Calendar further down this page to turn this on",
+      "google_calendar_not_connected": "Connect Google Calendar in Diary › Booking settings to turn this on",
       "google_calendar_status_required": "Only paid %appointments% can be synced to Google Calendar",
       "reason_client_cancelled": "Cancelled by the client",
       "reason_unpaid_released": "Not paid in time",
@@ -3649,12 +3647,12 @@
       "not_connected": "Not connected",
       "not_available": "Google Calendar integration is not available on your current plan.",
       "returning": "Taking you back to your studio…",
-      "return_failed": "This Google link has expired. Go back to Bookings → Diary and press Connect Google Calendar again."
+      "return_failed": "This Google link has expired. Go back to Diary → Booking settings and press Connect Google Calendar again."
     },
     "diary": {
       "title": "Diary",
       "subtitle": "Everything with a date: requests to confirm, what’s coming up, and your days off.",
-      "not_used": "Your business doesn’t use this page. You can switch it on in Settings › Business.",
+      "not_used": "Your business doesn’t use this page. You can switch it on in Settings, under How you work or Extra features.",
       "requests_title": "Requests to confirm",
       "confirm": "Confirm",
       "upcoming_title": "Coming up",
@@ -3738,7 +3736,7 @@
   "finance": {
     "import": {
       "google_sheets_hint": "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
-      "notice_history": "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Make receipt next to it in Finance › Payments › Receipts. Rows that already have a receipt number from your old system never get a second one.",
+      "notice_history": "Income from the sheet is kept as payment history and counts in your Finance totals. If you make receipts with OpalSwift, press Make receipt next to a payment in Finance › Payments received › Receipts. Rows that already have a receipt number from your old system never get a second one.",
       "notice_permission": "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
       "choose_file": "Spreadsheet file",
       "error_empty": "This file has no rows to import.",
@@ -3933,7 +3931,7 @@
       "send_label": "Email the payer a payment confirmation",
       "send_hint": "Your studio doesn't issue tax documents, so this confirmation says it is not a receipt or an invoice.",
       "nudge": "To issue receipts, connect your invoicing.",
-      "nudge_link": "Settings → Invoicing",
+      "nudge_link": "Settings → Receipts & invoices",
       "dismiss": "Dismiss"
     },
     "documents_not_issued": {
@@ -4528,7 +4526,7 @@
       "no_email": "no email saved yet",
       "no_receipts": "isn't sent receipts",
       "when_saved": "When it’s saved, the receipt is made. Send it now?",
-      "hint": "Untick it to keep the receipt and send it later. Your choice is remembered for next time.",
+      "hint": "Untick it to keep the receipt and send it later.",
       "copy_failed": "The copy to you didn't go out. Could you try again in a minute?",
       "studio_copy": "You get a copy too:",
       "studio_copy_off": "“Email me every receipt” is off, so no copy goes to you."
@@ -4543,10 +4541,10 @@
     "receipt_later": {
       "legend": "Receipt",
       "later": "Make it later",
-      "later_hint": "It waits for you in Finance › Payments › Receipts.",
+      "later_hint": "It waits for you in Finance › Payments received › Receipts.",
       "now": "Make it now",
       "title": "Payment recorded. No receipt yet.",
-      "waits": "Make it now, or close this and find it later in Finance › Payments › Receipts.",
+      "waits": "Make it now, or close this and find it later in Finance › Payments received › Receipts.",
       "close": "Close",
       "settings": "Where this starts:",
       "settings_link": "Receipt settings"
@@ -4587,7 +4585,7 @@
       "service_link": "Settings › Receipts & invoices",
       "more": "Your invoicing service, receipt type and business details are in",
       "when": "When you record a payment",
-      "later_hint": "You make the receipt when you’re ready, from the payment or from Finance › Payments › Receipts.",
+      "later_hint": "You make the receipt when you’re ready, from the payment or from Finance › Payments received › Receipts.",
       "now_hint": "The receipt is made as soon as the payment is saved.",
       "when_each": "The payment form starts on this. You can pick the other for one payment.",
       "who": "Who gets it by email",
@@ -4596,8 +4594,8 @@
       "own_one": "1 client has their own choice",
       "own_other": "{{count}} clients have their own choice",
       "own_none": "No client has their own choice yet.",
-      "own_always": "always emailed",
-      "own_never": "not emailed by itself",
+      "own_always": "“Email to client” starts ticked",
+      "own_never": "“Email to client” starts unticked",
       "comment": "What the comment says",
       "comment_hint": "Each receipt’s comment starts with these details. A detail a payment doesn’t have is left out.",
       "parts": {
@@ -4613,8 +4611,8 @@
       "comment_never": "Your own notes are never put on a receipt.",
       "client_choice": "Receipt emails for this client",
       "client_settings": "As in Receipt settings",
-      "client_always": "Always email them",
-      "client_never": "Don’t email them by itself",
+      "client_always": "“Email to client” starts ticked",
+      "client_never": "“Email to client” starts unticked",
       "open": "Open Receipt settings",
       "example_details": {
         "title": "Family Session",
@@ -4622,7 +4620,7 @@
         "location": "Tel Aviv",
         "quote_notes": "Includes 30 edited photos"
       },
-      "make_never_sends": "“Make receipt” never emails it by itself. Your client gets it when you press “Send to client”, or straight away with “Make it now”.",
+      "make_never_sends": "“Make receipt” never emails it by itself. Your client gets it when you press “Send to client”, or straight away with “Make it now” when “Email to client” is ticked.",
       "test_button": "Test email with an old receipt",
       "test_hint": "Goes only to you. It uses your latest receipt as it is. No new receipt is made, and nothing goes to your client.",
       "test_sent_old": "Test sent to {{email}}, with receipt {{number}}.",
@@ -5114,7 +5112,7 @@
         "offer_appointments": "Packages and booking hours",
         "offer_appointments_hint": "Your packages with price and length, the hours clients can book in the Diary, and your booking page."
       },
-      "help_cap": "You'll never pay more than {{price}} in total.",
+      "help_cap": "You'll never pay more than {{price}} in total for this help.",
       "help_suggest_full_rest": "Two or more parts? Full set-up covers all three: {{amount}} more.",
       "code_other_email": "This code was given to another email address. Sign in with that one, or write to hello@opalswift.com.",
       "call_credit": "{{amount}} you paid for your set-up call comes off this payment.",
@@ -5152,7 +5150,7 @@
         "logo_2": "Go to הגדרות (Settings), then כללי (General), then העלאת לוגו (Upload logo).",
         "logo_3": "Tap בחר תמונה (Choose image) and pick your logo.",
         "logo_download": "Download your logo",
-        "logo_none": "Add your logo in Settings, Branding first, and it will be ready to download here.",
+        "logo_none": "Add your logo in Settings → Look & logo first, and it will be ready to download here.",
         "note_title": "Note printed on every receipt",
         "note_hint": "Takbull prints this on every receipt you send.",
         "email_title": "The email with the receipt",
@@ -5452,7 +5450,7 @@
         "cash_or_transfer": "Pay in cash at the studio, or by bank transfer to {{name}}.",
         "questions": "Questions: {{phone}}."
       },
-      "receipts_note": "If the studio is a registered business, it must issue its own receipts for every payment.",
+      "receipts_note": "A registered business must give a receipt for every payment. If your invoicing service can make receipts for cash and transfers, press Make receipt after you record one. If not, issue it yourself.",
       "provider_hint": "Enter the provider's keys on its settings page.",
       "saved": "Payment settings saved.",
       "job_payments_hint": "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly.",
@@ -5475,8 +5473,8 @@
       "gi_document_differs_400": "Your business status usually issues a receipt. Check with your accountant if you’re unsure.",
       "gi_document_differs_320": "Your business status usually issues a tax invoice-receipt. Check with your accountant if you’re unsure.",
       "title": "Tax documents",
-      "description": "Whether the app issues a receipt or invoice for every payment through your invoicing provider.",
-      "enabled_label": "Issue tax documents automatically",
+      "description": "Whether OpalSwift makes your receipts and invoices, through your invoicing service. For payments you record yourself, choose when they are made in Finance › Receipt settings.",
+      "enabled_label": "Make receipts and invoices with OpalSwift",
       "enabled_hint": "Off: payments are recorded without any receipt or invoice from the app.",
       "off_note": "Invoicing is off. If the studio is a registered business, it must issue its own receipts for every payment.",
       "credentials_hint": "Enter the provider's credentials under Invoicing provider.",
@@ -5515,7 +5513,7 @@
       "saved": "Payment credentials saved."
     },
     "invoicing": {
-      "none_note": "You are not using an invoicing service, so there is nothing to connect here. If you start using one, choose it under “Tax documents” in Settings.",
+      "none_note": "You are not using an invoicing service, so there is nothing to connect here. If you start using one, choose it in Settings › Receipts & invoices.",
       "title": "Invoicing provider",
       "description": "Tax document credentials",
       "provider": "Provider",
@@ -5623,7 +5621,7 @@
       "profile_description": "Display name shown across the app.",
       "school_name": "Studio name",
       "subdomain": "Subdomain",
-      "subdomain_readonly": "Subdomain cannot be changed after launch. Contact support if you need a change.",
+      "subdomain_readonly": "Your web address can't be changed after sign-up.",
       "custom_domain": "Custom domain",
       "custom_domain_readonly": "Your studio's own web address. Only the OpalSwift team can change it.",
       "name_required": "Studio name is required.",
@@ -5634,7 +5632,7 @@
       "studio_email_legal_yes": "Update legal pages",
       "studio_email_legal_no": "Not now",
       "studio_email_legal_updated": "Legal pages now use the new business email.",
-      "studio_email_legal_error": "Could not update the legal pages. You can change the emails in Settings → Legal.",
+      "studio_email_legal_error": "Could not update the legal pages. You can change the emails in Settings → Legal documents.",
       "branding_title": "Branding",
       "branding_description": "Primary and accent colours applied across the site.",
       "primary_color": "Primary colour",
@@ -6120,8 +6118,8 @@
       "signing_not_ready": "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
       "sign_in_needed": "Please sign in to download the legal pack.",
       "print_hint": "Use your browser's Print and choose \"Save as PDF\".",
-      "admin_banner": "Confirm them in Settings → Legal to publish your legal pages.",
-      "admin_banner_link": "Open Settings → Legal",
+      "admin_banner": "Confirm them in Settings → Legal documents to publish your legal pages.",
+      "admin_banner_link": "Open Settings → Legal documents",
       "blocked_parents": "Your legal documents are still drafts. Parents can still sign up, sign and pay.",
       "blocked_clients": "Your legal documents are still drafts. Clients can still book, sign and pay.",
       "doc": {
@@ -6134,10 +6132,10 @@
       "details_missing_link": "Fill in the missing details",
       "confirm_later_one": "You can confirm these documents once {{count}} more detail is in:",
       "confirm_later_other": "You can confirm these documents once {{count}} more details are in:",
-      "details_missing_later": "Add them in your studio, under Settings → Legal.",
+      "details_missing_later": "Add them in your studio, under Settings → Legal documents.",
       "checkbox_drafts": "I understand that these documents are drafts: {{list}}. My studio will use them until I upload lawyer-reviewed versions.",
       "checkbox_all_reviewed": "All my documents are lawyer-reviewed versions, and I confirm they can be published.",
-      "no_insurance_reminder": "Reminder: your studio has no insurance yet. Your terms and health declaration tell parents so. You can add your insurance in Settings → Legal any time."
+      "no_insurance_reminder": "Reminder: your studio has no insurance yet. Your terms and health declaration tell parents so. You can add your insurance in Settings → Legal documents any time."
     },
     "docs": {
       "platform_terms": "Terms of Service",
@@ -6154,11 +6152,11 @@
       "load_error": "Could not load this page. Please try again.",
       "unpublished_title": "Not published yet",
       "unpublished_body": "The studio hasn't published this page yet. For questions, write to {{email}}.",
-      "admin_preview": "Preview: only admins see this page until you publish it in Settings → Legal.",
+      "admin_preview": "Preview: only admins see this page until you publish it in Settings → Legal documents.",
       "admin_missing": "Some details are still missing on this page.",
       "admin_missing_count_one": "{{count}} detail still to fill in (highlighted).",
       "admin_missing_count_other": "{{count}} details still to fill in (highlighted).",
-      "admin_edit_link": "Fill in Settings → Legal",
+      "admin_edit_link": "Fill in Settings → Legal documents",
       "lawyer_version": "The studio's lawyer-reviewed version, uploaded {{date}}.",
       "lawyer_pdf_open": "Open the document ({{name}})",
       "lawyer_pdf_error": "The document didn't open. Please try again."
@@ -6274,7 +6272,7 @@
       "error_title": "This link didn't work",
       "error_body": "The link may be incomplete. Reply to the message or contact the studio and they will remove you.",
       "tips_title": "Tips are switched off",
-      "tips_body": "You won't get tips by email from OpalSwift any more. To get them again, open Settings, Features."
+      "tips_body": "You won't get tips by email from OpalSwift any more. To get them again, open Settings → Extra features."
     },
     "blast": {
       "purpose_legend": "What kind of message is this?",
@@ -6321,7 +6319,7 @@
       "enrol_required_title": "Set up two-step sign-in",
       "enrol_required_body": "This studio requires two-step sign-in for admins. Set it up to continue.",
       "access_heading": "OpalSwift access",
-      "access_help": "When the OpalSwift platform team opens or changes your studio's data (for example, for support), it is recorded here. Records are kept for 2 years and cannot be edited or deleted.",
+      "access_help": "When the OpalSwift team opens your studio's pages (for example, for support), it is recorded here, with the changes they make directly to your settings, clients and sign-ups. A payment or refund they record isn't listed here. Records are kept for 2 years, and cannot be edited or deleted in that time.",
       "access_empty": "No access by OpalSwift has been recorded.",
       "access_col_date": "Date",
       "access_col_kind": "Type",
@@ -6350,7 +6348,7 @@
       "password_description": "Set a password to sign in without waiting for an email. Emailed links and codes keep working.",
       "password_button": "Set or change your password",
       "login_email_title": "Login email",
-      "login_email_hint": "You sign in with this. Clients never see it.",
+      "login_email_hint": "You sign in with this. Clients see your business email, which can be the same address.",
       "login_email_change": "Change"
     },
     "lawyer": {
@@ -6388,7 +6386,7 @@
       "insert_detail": "Insert a detail",
       "insert_detail_choose": "Choose a detail…",
       "insert_detail_action": "Insert",
-      "live_details_hint": "Highlighted items are your studio details. They come from Settings → Legal and update automatically; you can move or delete them, but not retype them.",
+      "live_details_hint": "Highlighted items are your studio details. They come from Settings → Legal documents and Settings → Name & contact, and update automatically; you can move or delete them, but not retype them.",
       "prefer_editor_hint": "Tip: edit the text here instead of uploading a PDF, so your studio details stay up to date.",
       "details_converted_one": "We turned 1 studio detail into a live field. Check it before saving.",
       "details_converted_other": "We turned {{count}} studio details into live fields. Check them before saving.",
@@ -6406,7 +6404,7 @@
       "action_one": "Add the insurance note to my health declaration",
       "action_other": "Add the insurance note to my health declarations",
       "confirm_title": "Add the insurance note?",
-      "confirm_body": "This makes a new version of the form with one more line: the studio has no insurance covering participants, and personal accident insurance is recommended. The new version is used from now on, and parents who already signed will need to sign it again. You can do this now or later.",
+      "confirm_body": "This makes a new version of the form with one more line: the studio has no insurance covering participants, and personal accident insurance is recommended. The new version is used from now on. Parents who already signed are not asked again now; they sign the new version the next time they sign up. You can do this now or later.",
       "confirm": "Add it and use the new version",
       "later": "Not now",
       "failed": "The form could not be updated. Please try again.",
@@ -6756,7 +6754,7 @@
     "cancel": "Cancel",
     "save_failed": "The skin could not be saved: {{reason}}",
     "section_enquiry": "Enquiry questions",
-    "enquiry_hint": "Ready-made questions a new studio's enquiry form starts with. They are switched on and optional, and the owner changes them in Settings. None ticked: the field's usual set.",
+    "enquiry_hint": "Ready-made questions a new studio's enquiry form starts with. They are switched on and optional, and the owner changes them in Leads › Lead settings. None ticked: the field's usual set.",
     "enquiry_group_classes": "Classes",
     "enquiry_group_photography": "Events and shoots",
     "enquiry_group_general": "General",
@@ -6888,7 +6886,7 @@
       "sell_submit": "Record payment and give the card",
       "retry_give": "Give the card (payment already recorded)",
       "paid_not_given": "The payment was recorded, but the card was not given. Try again: the payment will not be recorded twice.",
-      "no_cards_on_sale": "No cards on sale. Add one in Settings → Class cards.",
+      "no_cards_on_sale": "No cards on sale. Add one in Classes → Class cards.",
       "error": "Could not sell the card. Please try again."
     },
     "register": {
@@ -7152,7 +7150,7 @@
     "done_already_other": "{{count}} were already clients, not added again",
     "preview_galleries_one": "{{found}} of {{count}} gallery name found in SmugMug. Each %project% gets its gallery straight after the import.",
     "preview_galleries_other": "{{found}} of {{count}} gallery names found in SmugMug. Each %project% gets its gallery straight after the import.",
-    "galleries_not_connected": "SmugMug isn't connected, so the galleries can't be linked yet. The clients and %projects% are still imported. Connect SmugMug in Settings, then import the same sheet again to link them.",
+    "galleries_not_connected": "SmugMug isn't connected, so the galleries can't be linked yet. The clients and %projects% are still imported. Connect SmugMug in Photo shop › SmugMug, then import the same sheet again to link them.",
     "galleries_unreadable": "We couldn't read your SmugMug galleries just now. The clients and %projects% are still imported, and you can import the same sheet again later to link the galleries.",
     "galleries_missing_one": "{{count}} gallery name wasn't matched",
     "galleries_missing_other": "{{count}} gallery names weren't matched",
@@ -7241,7 +7239,7 @@
         "title": "Confirm %a_project% request",
         "summary": "Clients can ask for %a_project% on your Book page by choosing a package and a day. Nothing is charged until you confirm.",
         "steps": [
-          "You get an email for each request. It also shows in the Diary under Requests to confirm.",
+          "You get an email for each request. It also shows in the Diary under Needs you.",
           "Press Confirm, in the email or in the Diary.",
           "Check the date, time and location, then press Confirm.",
           "The %project% is booked on that day and the client is emailed a quote at the package price, to accept and pay the deposit."
@@ -7315,7 +7313,7 @@
         "steps": [
           "Open the %project% and press Send gallery. To send several at once, select %projects% on the %Projects% page and press Send gallery to selected.",
           "The gallery must pass Check gallery first, and the client needs an email address.",
-          "On the client's page the gallery stays locked until every payment is made. To open it sooner, press Release anyway on the %project%'s payments."
+          "Sending opens the gallery on the client's page, even if they still owe money. If you don't send it, it opens once every payment is made, or when you press Release anyway on the %project%'s payments."
         ]
       },
       "photo_prices": {
@@ -7385,13 +7383,13 @@
       },
       "automatic_emails": {
         "title": "Automatic emails to clients",
-        "summary": "Clients get some emails by themselves, in your studio's language. You can switch off any you don't want.",
+        "summary": "Clients get some emails by themselves, in their own language when we know it. You can switch off any you don't want.",
         "steps": [
-          "Open Quotes and scroll to the automatic emails.",
+          "Open Clients, then the Messages tab, then Automatic emails.",
           "They cover: quote sent, booking confirmed, a reminder two days before the %project%, gallery ready, and a review request five days after the gallery.",
           "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent.",
           "Press Send a test email to me beside Edit email text to see any email in your own inbox first. It goes only to you, with an example link.",
-          "Your own automatic emails are under Clients › Notifications › Automatic emails. A thank-you after a client's first booking and a one-year anniversary email are ready there, switched off: press Edit to change the words, then switch them on. Add an automatic email adds others, such as Happy birthday.",
+          "Your own automatic emails are under Clients › Messages › Automatic emails. A thank-you after a client's first booking and a one-year anniversary email are ready there, switched off: press Edit to change the words, then switch them on. Add an automatic email adds others, such as Happy birthday.",
           "In a news and offers email (such as Happy birthday) you can add a gift under the message: a discount, where each client gets their own one-use code, or an offer in your own words."
         ]
       },
@@ -7473,7 +7471,7 @@
         "steps": [
           "Open Finance, then Discounts.",
           "Switch on the ones you give: Give a sibling discount, Give a discount on each extra class, Give an early bird discount. Set each amount, then press Save.",
-          "For one family only, press Add client discount and type the parent's email.",
+          "For one family only, open the client's page and press Special price.",
           "For a code parents type when they pay, add it under Coupon codes."
         ]
       },
@@ -7501,7 +7499,7 @@
         "title": "Take attendance",
         "summary": "Mark who came to each class.",
         "steps": [
-          "Open Classes and press Register on the class.",
+          "Open Classes and press Attendance on the class.",
           "Check the class date.",
           "Press Here or Not here for each student, or Mark the rest as here. Each press is saved straight away."
         ]
@@ -7510,17 +7508,17 @@
         "title": "Email a class",
         "summary": "Send one email to everyone in a class.",
         "steps": [
-          "Open Classes and press Email participants on the class.",
+          "Open Classes, press More on the class, then Email participants.",
           "Type the subject and the message.",
-          "Press See who will receive this, and untick anyone to skip.",
+          "Under Who will get this email?, untick anyone to skip.",
           "Press Send email."
         ]
       },
       "notifications": {
         "title": "Email parents, and see what was sent",
-        "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Students › Notifications.",
+        "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Students › Messages.",
         "steps": [
-          "Open Students, then the Notifications tab.",
+          "Open Students, then the Messages tab.",
           "To email a class, a level, everyone or your leads, stay on Compose, choose the Recipients, write the email and press Send email.",
           "Open History to see each email sent, who it went to and whether it arrived. Press View for the full email."
         ]
@@ -7529,7 +7527,7 @@
         "title": "Automatic class emails",
         "summary": "A reminder on the morning of each class, and a notice when there is no class.",
         "steps": [
-          "Open Students, then the Notifications tab, then the Automatic emails tab.",
+          "Open Students, then the Messages tab, then the Automatic emails tab.",
           "Tick Morning-of reminder and write what to wear, in English and Hebrew.",
           "Holidays are skipped by themselves. For another day off, choose the date under Add a date and press Add.",
           "Press Save.",
@@ -7539,9 +7537,9 @@
       },
       "client_notifications": {
         "title": "Email clients, and see what was sent",
-        "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Clients › Notifications.",
+        "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Clients › Messages.",
         "steps": [
-          "Open Clients, then the Notifications tab.",
+          "Open Clients, then the Messages tab.",
           "To email clients or leads, stay on Compose, choose the Recipients, write the email and press Send email.",
           "Open History to see each email sent, who it went to and whether it arrived. Press View for the full email."
         ]
@@ -7553,17 +7551,17 @@
           "When you send an email yourself, for example a form link, a trial class or Ask for a payment, press Edit email text before you send.",
           "Write your own words. The greeting, the details, the button and the link are added for you.",
           "Your words are saved when you press Send, and used every time you send that email. Use our standard text goes back to ours.",
-          "For the emails sent by themselves, open Students, then the Notifications tab, then Automatic emails, and press Edit email text under the email."
+          "For the emails sent by themselves, open Students, then the Messages tab, then Automatic emails, and press Edit email text under the email."
         ]
       },
       "business_details": {
         "title": "What clients see of your business details",
-        "summary": "Your business phone, address and email are public once your legal pages are published.",
+        "summary": "Your business email is always on your home page. Your phone and address show once your legal pages are published.",
         "steps": [
-          "Your business name, phone, address and email are in Settings, Legal documents.",
-          "Once your legal pages are published, the phone, address and email show in the contact details on your studio's home page, and in your privacy policy and terms.",
+          "Your legal business name, phone and address are in Settings, Legal documents. Your studio name and email are in Settings, Name & contact.",
+          "Once your legal pages are published, your phone and address also show on your studio's home page, and all your details are in your privacy policy and terms.",
           "If your business isn't registered yet, your legal pages show your name and your ID number (or passport number) in place of a business number.",
-          "To change a detail, change it in Settings, Legal documents. Your pages update by themselves."
+          "To change a detail, change it in the same place. Your pages update by themselves, but a PDF you uploaded doesn't."
         ]
       },
       "ai_assistant_link": {
@@ -7731,7 +7729,7 @@
     "studio": {
       "turn_on_title": "Ask about your studio's records too?",
       "turn_on_body": "Turn this on to ask things like “Did Maya pay yet?”. OpalSwift looks it up in your own records and shows the answer with a link. What you type is sent to the AI so it understands the question, with the names we recognise taken out first. Your records are never sent.",
-      "turn_on_note": "Only this studio's admins can turn it on. You can turn it off any time in Settings › Features.",
+      "turn_on_note": "Only this studio's admins can turn it on. You can turn it off any time in Settings › Extra features.",
       "turn_on": "Turn on",
       "not_now": "Not now",
       "notice_on": "You can also ask about your studio's records. What you type is sent to the AI with the names we recognise taken out first. Your records are never sent.",
@@ -8000,8 +7998,8 @@
     "already_in_other": "{{count}} students were already in that class and stayed as they were.",
     "some_failed_one": "{{count}} student could not be moved. Please try again.",
     "some_failed_other": "{{count}} students could not be moved. Please try again.",
-    "email_failed_one": "{{count}} email could not be sent. See Notifications for who did not get it.",
-    "email_failed_other": "{{count}} emails could not be sent. See Notifications for who did not get them.",
+    "email_failed_one": "{{count}} email could not be sent. See Messages for who did not get it.",
+    "email_failed_other": "{{count}} emails could not be sent. See Messages for who did not get them.",
     "dismiss": "Hide this note"
   },
   "email_texts": {
@@ -8096,18 +8094,18 @@
     },
     "setting": {
       "label": "Get new features early",
-      "off": "Off: new features arrive together on the 1st of each month, with a short \"What's new\".",
+      "off": "Off: most new features arrive together on the 1st of each month, with a short \"What's new\".",
       "on": "On: you get each new feature the day it's ready.",
       "fixes": "Fixes always arrive straight away, whichever you choose."
     },
     "items": {
       "lead_news": {
         "title": "News and offers to leads who agreed",
-        "body": "The Leads list now says who agreed to get news. Send them an offer from Leads or Notifications: it goes only to those who agreed, with a link to stop."
+        "body": "The Leads list now says who agreed to get news. Send them an offer from Leads or Messages: it goes only to those who agreed, with a link to stop."
       },
       "early_features": {
         "title": "Choose when new features arrive",
-        "body": "New features now arrive on the 1st of each month. To get them the day they're ready, go to Settings › Features."
+        "body": "Most new features now arrive on the 1st of each month. To get them the day they're ready, go to Settings › Extra features."
       },
       "owed_to_you": {
         "title": "See what each client owes",
@@ -8173,8 +8171,8 @@
       },
       "automatic_emails_one_place": {
         "title": "All automatic emails in one place",
-        "body": "The emails OpalSwift sends by itself, for quotes and for classes, are now switched on and off in one place.",
-        "action": "The quote emails have moved from the bottom of Quotes to Notifications › Automatic emails."
+        "body": "The emails OpalSwift sends by itself, for quotes and for classes, are now in one place.",
+        "action": "The quote emails have moved from the bottom of Quotes to Messages › Automatic emails."
       },
       "tidier_parent_account": {
         "title": "A simpler account page for parents",
@@ -8207,19 +8205,19 @@
       },
       "most_paid_line": {
         "title": "\"Most families have already paid\" in payment reminders",
-        "body": "Reminders for an unpaid class place now say so when most of the class has paid. You can switch it off or change the words in Notifications."
+        "body": "Reminders for an unpaid class place now say so when most of the class has paid. You can switch it off or change the words in Messages."
       },
       "appointment_reminder": {
         "title": "A reminder the day before an appointment",
-        "body": "Clients who book online get a reminder the day before, with a button to change or cancel. You can switch it off or change the words in Notifications."
+        "body": "Clients who book online get a reminder the day before, with a button to their page. You can switch it off or change the words in Messages."
       },
       "quote_nudge": {
         "title": "A gentle follow-up on unanswered quotes",
-        "body": "If a client hasn't answered a quote after 7 days, they get one polite follow-up. You can switch it off or change the words in Notifications."
+        "body": "If a client hasn't answered a quote after 7 days, they get one polite follow-up. You can switch it off or change the words in Messages."
       },
       "edit_automatic_emails": {
         "title": "Change the words of your automatic emails",
-        "body": "Reminders, confirmations and project emails now have Edit words in Notifications. Names, dates, amounts and buttons stay as they are."
+        "body": "Reminders, confirmations and project emails now have Edit email text in Messages. Names, dates, amounts and buttons stay as they are."
       },
       "ask_for_payment": {
         "title": "Ask any client for a payment",
@@ -8240,11 +8238,11 @@
       },
       "card_switch": {
         "title": "One card switch for your whole studio",
-        "body": "Turn card off in Settings › Online payments if it doesn't work for you yet. Clients then pay you by Bit, bank transfer, cash or cheque, everywhere."
+        "body": "If you take cards, you can turn card off in Settings › Online payments. Clients then see your other ways to pay, everywhere."
       },
       "notifications_every_business": {
         "title": "Write to the clients of one package",
-        "body": "In Notifications › Compose, choose By package or service to email everyone booked on it."
+        "body": "In Messages › Compose, choose By package or service to email everyone booked on it."
       },
       "ask_about_your_studio": {
         "title": "Ask OpalSwift about your studio",
@@ -8264,7 +8262,7 @@
       },
       "receipt_send_later": {
         "title": "Send a receipt by email or WhatsApp",
-        "body": "Every payment has a Make receipt button. Once it's made, open it or send it by email or WhatsApp when you're ready. A payment never gets two receipts."
+        "body": "Once your invoicing service is connected, press Make receipt on a payment, then open it or send it by email or WhatsApp. No payment gets two."
       },
       "calendar_unpaid_bookings": {
         "title": "Every booking in your Google Calendar",
@@ -8304,7 +8302,7 @@
       },
       "calmer_look": {
         "title": "A calmer, clearer look",
-        "body": "Lists fit your phone, each page has one main button, and Home starts with Ask for a payment for every studio."
+        "body": "Lists fit your phone, each page has one main button, and Home has Ask for a payment once your setup guide is closed."
       },
       "bug_emails": {
         "title": "We tell you about problems, and when they're fixed",
@@ -8328,7 +8326,7 @@
       },
       "payments_todo": {
         "title": "See who needs a receipt or a payment recorded",
-        "body": "Finance › Payments has two new tabs, Receipts and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
+        "body": "Finance › Payments received has two new tabs, Receipts and Needs recording, to deal with everyone in one place. One button makes every ready receipt."
       },
       "ai_assistant_link": {
         "title": "Use your own AI assistant with your Finance",
@@ -8345,7 +8343,7 @@
       },
       "receipt_email_boxes": {
         "title": "Choose who gets each receipt",
-        "body": "Tick “Email to client” when you record a payment or send a receipt. You always get your own copy. In Finance, the Receipts search finds any payment by name."
+        "body": "Tick “Email to client” when you record or send. You get your own copy too, unless you switched it off. The Receipts search in Finance finds any payment by name."
       },
       "typing_kept": {
         "title": "What you type is kept until you save it",
@@ -8366,7 +8364,7 @@
       },
       "birthday_every_studio": {
         "title": "Birthday emails for every studio",
-        "body": "Add a “Happy birthday” email in Notifications › Automatic emails. Birthdays show on the client's page and come in with an import."
+        "body": "Add a “Happy birthday” email in Messages › Automatic emails. Birthdays show on the client's page and come in with an import."
       },
       "actions_everywhere": {
         "title": "Every action where you'd look for it",
@@ -8374,7 +8372,7 @@
       },
       "receipt_later": {
         "title": "Record a payment now, make its receipt when you’re ready",
-        "body": "Recording money no longer makes the receipt by itself. Press Make receipt straight after, or later from Finance › Payments › Receipts.",
+        "body": "Recording money no longer makes the receipt by itself. Press Make receipt straight after, or later from Finance › Payments received › Receipts.",
         "action": "Want receipts made straight away, as before? Choose “Make it now” in Finance › Receipt settings."
       },
       "import_folds": {
@@ -8383,7 +8381,7 @@
       },
       "receipts_tab": {
         "title": "Receipts in one tab, with a comment you can change",
-        "body": "Finance › Payments › Receipts has every payment, imported ones too. Check or change the comment before you make a receipt, and choose if you get copies."
+        "body": "Finance › Payments received › Receipts has every payment, imported ones too. Change the comment before making a receipt, and choose if you get copies."
       },
       "search_by_name": {
         "title": "Search by name in every list",
@@ -8391,7 +8389,7 @@
       },
       "receipt_settings": {
         "title": "Receipt settings, in Finance",
-        "body": "Choose when receipts are made, who is emailed them and what their comment says. Make receipt makes it in one press and never sends it.",
+        "body": "Choose when receipts are made, who is emailed them and what their comment says. Make receipt makes it in one press and never sends it to your client.",
         "action": "Open Finance › Receipt settings"
       },
       "old_payments_tab": {
@@ -8407,12 +8405,12 @@
         "body": "Finance › Receipts lists every receipt you made. Search by name, choose dates or sent and not sent, then download just those in one file."
       },
       "email_test_button": {
-        "title": "A test email for every email",
+        "title": "A test email for every email you can edit",
         "body": "“Send a test email to me” beside “Edit email text”: see your words in your own inbox first. It goes only to you."
       },
       "ready_made_auto_emails": {
         "title": "Ready-made thank-you and one-year emails",
-        "body": "In Notifications › Automatic emails: a thank-you after a client's first booking, and a one-year email. Both start off. Edit and switch on."
+        "body": "In Messages › Automatic emails: a thank-you after a client's first booking, and a one-year email. Both start off. Edit and switch on."
       },
       "email_gifts": {
         "title": "Add a gift to news and offers emails",
@@ -8433,7 +8431,7 @@
       },
       "studio_tips": {
         "title": "Tips from OpalSwift by email",
-        "body": "Short how-to emails, a few days after a studio joins. Switch them off in Settings › Features."
+        "body": "Up to three short how-to emails, on different days. Switch them off in Settings › Extra features."
       },
       "setup_first": {
         "title": "Start your setup where it helps most",

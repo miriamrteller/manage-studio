@@ -169,7 +169,7 @@ describe('Settings → Sign-in & security', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
     expect(screen.getByRole('dialog', { name: 'change login email' })).toBeInTheDocument();
     expect(screen.getByText('owner@lumen.test')).toBeInTheDocument();
-    expect(screen.getByText('You sign in with this. Clients never see it.')).toBeInTheDocument();
+    expect(screen.getByText('You sign in with this. Clients see your business email, which can be the same address.')).toBeInTheDocument();
   });
 
   it('admins can set or change their login password there', () => {

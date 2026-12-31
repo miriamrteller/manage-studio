@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TurnstileWidget, type TurnstileAppearance } from './TurnstileWidget';
 import { languageOf } from '@shared/i18n/languages';
@@ -11,6 +11,16 @@ export function turnstileSiteKey(): string | null {
   const key = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
   return key ? key : null;
 }
+
+/**
+ * How long a pressed button waits for a check that neither passes, fails nor asks for a tick
+ * (a filter can let the script in and hold back the rest). After this, that one press counts it as
+ * unavailable; the next press gives the check its chance again.
+ */
+export const CHECK_WAIT_MS = 10_000;
+
+/** What a request sends about the check; empty when the check is off here. */
+export type CheckResult = { captchaToken?: string; checkUnavailable?: true };
 
 export interface Captcha {
   /** The check to render near the submit button; null when CAPTCHA is off. */
@@ -27,6 +37,14 @@ export interface Captcha {
   authOptions(): { captchaToken?: string };
   /** The raw token (for our own Edge Functions), or null. */
   token: string | null;
+  /** True while Cloudflare shows its box and waits for a tick. */
+  needsTick: boolean;
+  /**
+   * For a button that can be pressed before the check is done: waits for the check and answers
+   * what to send, its token or that it can't run on this network. While the box waits for a tick
+   * it keeps waiting, so say so on the page when `needsTick`.
+   */
+  pass(): Promise<CheckResult>;
   /** A token works once: call after each auth request to get a fresh check. */
   reset(): void;
 }
@@ -43,10 +61,58 @@ export function useCaptcha({
   const [token, setToken] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   const [unavailable, setUnavailable] = useState(false);
-  const markUnavailable = useCallback(() => setUnavailable(true), []);
+  const [needsTick, setNeedsTick] = useState(false);
+  // The same facts for pass(), which outlives the render it was called in.
+  const now = useRef({ token: null as string | null, unavailable: false, needsTick: false });
+  const waiting = useRef<Array<() => void>>([]);
+  const timer = useRef<number | undefined>(undefined);
+
+  const answer = useCallback(() => {
+    window.clearTimeout(timer.current);
+    for (const go of waiting.current.splice(0)) go();
+  }, []);
+
+  const takeToken = useCallback((value: string | null) => {
+    now.current.token = value;
+    setToken(value);
+    if (value) answer();
+  }, [answer]);
+
+  const markUnavailable = useCallback(() => {
+    now.current.unavailable = true;
+    setUnavailable(true);
+    answer();
+  }, [answer]);
+
+  const startTimer = useCallback(() => {
+    window.clearTimeout(timer.current);
+    if (waiting.current.length > 0 && !now.current.needsTick) timer.current = window.setTimeout(answer, CHECK_WAIT_MS);
+  }, [answer]);
+
+  const markNeedsTick = useCallback((needed: boolean) => {
+    now.current.needsTick = needed;
+    setNeedsTick(needed);
+    startTimer();
+  }, [startTimer]);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const pass = useCallback(async (): Promise<CheckResult> => {
+    if (!siteKey) return {};
+    if (!now.current.token && !now.current.unavailable) {
+      await new Promise<void>((resolve) => {
+        waiting.current.push(resolve);
+        startTimer();
+      });
+    }
+    return now.current.token ? { captchaToken: now.current.token } : { checkUnavailable: true };
+  }, [siteKey, startTimer]);
 
   const reset = useCallback(() => {
+    now.current.token = null;
+    now.current.needsTick = false;
     setToken(null);
+    setNeedsTick(false);
     setRound((r) => r + 1);
   }, []);
 
@@ -55,8 +121,9 @@ export function useCaptcha({
       key={round}
       siteKey={siteKey}
       language={languageOf(i18n.language)}
-      onToken={setToken}
+      onToken={takeToken}
       onUnavailable={markUnavailable}
+      onNeedsTick={markNeedsTick}
       appearance={appearance}
     />
   ) : null;
@@ -65,6 +132,8 @@ export function useCaptcha({
     widget,
     ready: !siteKey || Boolean(token),
     unavailable: Boolean(siteKey) && unavailable && !token,
+    needsTick: Boolean(siteKey) && needsTick && !token,
+    pass,
     token,
     authOptions: () => (token ? { captchaToken: token } : {}),
     reset,

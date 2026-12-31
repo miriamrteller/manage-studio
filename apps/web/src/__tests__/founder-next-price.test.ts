@@ -177,7 +177,7 @@ describe('the emails', () => {
     const he = founderNextEmail({ ...input, language: 'he', next: { agorot: null, months: null, ask: false } });
     expect(he.html).toContain('dir="rtl"');
     expect(he.html).toContain('למחיר הרגיל');
-    expect(he.html).toContain('ביטול מנוי');
+    expect(he.html).toContain('הגדרות ← תשלום אונליין ← המנוי שלך ב-OpalSwift ולחצו על ביטול המנוי');
   });
 
   it('"ask me again" tells the founder another email will come before it ends', () => {

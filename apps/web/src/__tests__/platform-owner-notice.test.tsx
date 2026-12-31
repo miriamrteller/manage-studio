@@ -91,7 +91,7 @@ describe('the platform owner on a studio address', () => {
   it('admin pages show the confirm page, with a way back to app.opalswift.com (not the sign-in page)', () => {
     renderAt('/admin');
     expect(screen.getByRole('heading', { name: "You're signed in as the OpalSwift platform owner" })).toBeInTheDocument();
-    expect(screen.getByTestId('support-access-warning')).toHaveTextContent('Everything is recorded');
+    expect(screen.getByTestId('support-access-warning')).toHaveTextContent('This is recorded. The studio sees the pages you open');
     expect(screen.getByRole('link', { name: 'Back to app.opalswift.com' })).toHaveAttribute('href', 'https://app.opalswift.com');
     expect(screen.queryByText('studio admin')).toBeNull();
     expect(screen.queryByText('login page')).toBeNull();

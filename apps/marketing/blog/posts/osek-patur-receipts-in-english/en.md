@@ -68,10 +68,10 @@ A made-up example: a client in New York pays $500, and that day it's worth ₪1,
 ## Where OpalSwift comes in
 
 - You work in English, and each client gets emails in their own language, Hebrew or English.
-- Record cash, a transfer or a card payment, and the receipt goes out through the invoicing provider you connect. Some providers don't cover cash and transfers, so check first.
-- The type of document is set up once with your provider, so you don't choose it again for every payment. Check that it fits an osek patur.
+- Record cash or a transfer and press Make receipt. A card payment gets its receipt by itself. Both come through the invoicing provider you connect. Some providers don't cover cash and transfers, so check first.
+- The type of document is set up once in Settings, so you don't choose it again for every payment. Check that it fits an osek patur.
 
-What the receipt itself looks like, and in which language, depends on your invoicing provider. Ask them before you choose.
+What the receipt itself looks like depends on your invoicing provider. You choose the language, Hebrew or English, in Finance.
 
 [Why OpalSwift was built for this](/en/blog/why-i-built-opalswift).
 

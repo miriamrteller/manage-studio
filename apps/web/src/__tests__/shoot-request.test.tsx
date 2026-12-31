@@ -56,6 +56,7 @@ import {
   shootRequestConfirmUrl,
 } from '../../../../supabase/functions/_shared/crm-contract/lead-ingest-core.ts';
 import { studioDate } from '@shared/studioTime';
+import { makeFakeSupabase } from '../test/fakeSupabase';
 
 function renderAt(ui: ReactElement, path = '/book') {
   return render(
@@ -166,7 +167,7 @@ describe('shoot request alert to the studio', () => {
     skin: 'photographer',
   };
   const fields = { name: 'Dana', email: 'dana@example.test', phone: null, interest: 'Family shoot', lastCommunicationNote: null };
-  const service = { from: () => ({ insert: async () => ({ error: null }) }) } as never;
+  const service = makeFakeSupabase({ notification_log: [] }).client as never;
 
   it('carries the package, the day and a Confirm link to the lead', async () => {
     vi.stubEnv('APP_ROOT_DOMAIN', 'opalswift.com');

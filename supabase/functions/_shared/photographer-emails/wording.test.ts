@@ -14,16 +14,16 @@ const reminder = (language: "en" | "he", vertical: string | null) =>
 
 Deno.test("project studios' clients read 'booking'; photographers keep 'shoot'", () => {
   const other = reminder("en", "generic");
-  assertStringIncludes(other.html, "your booking is in two days");
+  assertStringIncludes(other.html, "your booking is coming up.");
   assertStringIncludes(other.subject, "your booking with Studio");
   assert(!/shoot/i.test(other.subject));
 
   const photographer = reminder("en", "photographer");
-  assertStringIncludes(photographer.html, "your shoot is coming up in two days");
+  assertStringIncludes(photographer.html, "your shoot is coming up.");
   assertStringIncludes(photographer.subject, "your shoot with Studio");
 
-  assertStringIncludes(reminder("he", null).html, "המועד שקבענו בעוד יומיים");
-  assertStringIncludes(reminder("he", "photographer").html, "הצילום שלך בעוד יומיים");
+  assertStringIncludes(reminder("he", null).html, "המועד שקבענו מתקרב.");
+  assertStringIncludes(reminder("he", "photographer").html, "הצילום שלך מתקרב.");
 });
 
 Deno.test("photographers' booking confirmed steps keep their wording", () => {

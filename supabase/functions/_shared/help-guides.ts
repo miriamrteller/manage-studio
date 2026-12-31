@@ -27,7 +27,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "Confirm %a_project% request",
       "summary": "Clients can ask for %a_project% on your Book page by choosing a package and a day. Nothing is charged until you confirm.",
       "steps": [
-        "You get an email for each request. It also shows in the Diary under Requests to confirm.",
+        "You get an email for each request. It also shows in the Diary under Needs you.",
         "Press Confirm, in the email or in the Diary.",
         "Check the date, time and location, then press Confirm.",
         "The %project% is booked on that day and the client is emailed a quote at the package price, to accept and pay the deposit."
@@ -101,7 +101,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "steps": [
         "Open the %project% and press Send gallery. To send several at once, select %projects% on the %Projects% page and press Send gallery to selected.",
         "The gallery must pass Check gallery first, and the client needs an email address.",
-        "On the client's page the gallery stays locked until every payment is made. To open it sooner, press Release anyway on the %project%'s payments."
+        "Sending opens the gallery on the client's page, even if they still owe money. If you don't send it, it opens once every payment is made, or when you press Release anyway on the %project%'s payments."
       ]
     },
     "photo_prices": {
@@ -171,13 +171,13 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
     },
     "automatic_emails": {
       "title": "Automatic emails to clients",
-      "summary": "Clients get some emails by themselves, in your studio's language. You can switch off any you don't want.",
+      "summary": "Clients get some emails by themselves, in their own language when we know it. You can switch off any you don't want.",
       "steps": [
-        "Open Quotes and scroll to the automatic emails.",
+        "Open Clients, then the Messages tab, then Automatic emails.",
         "They cover: quote sent, booking confirmed, a reminder two days before the %project%, gallery ready, and a review request five days after the gallery.",
         "For the review request, add your review link (for example your Google reviews). Without a link, that email isn't sent.",
         "Press Send a test email to me beside Edit email text to see any email in your own inbox first. It goes only to you, with an example link.",
-        "Your own automatic emails are under Clients › Notifications › Automatic emails. A thank-you after a client's first booking and a one-year anniversary email are ready there, switched off: press Edit to change the words, then switch them on. Add an automatic email adds others, such as Happy birthday.",
+        "Your own automatic emails are under Clients › Messages › Automatic emails. A thank-you after a client's first booking and a one-year anniversary email are ready there, switched off: press Edit to change the words, then switch them on. Add an automatic email adds others, such as Happy birthday.",
         "In a news and offers email (such as Happy birthday) you can add a gift under the message: a discount, where each client gets their own one-use code, or an offer in your own words."
       ]
     },
@@ -259,7 +259,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "steps": [
         "Open Finance, then Discounts.",
         "Switch on the ones you give: Give a sibling discount, Give a discount on each extra class, Give an early bird discount. Set each amount, then press Save.",
-        "For one family only, press Add client discount and type the parent's email.",
+        "For one family only, open the client's page and press Special price.",
         "For a code parents type when they pay, add it under Coupon codes."
       ]
     },
@@ -287,7 +287,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "Take attendance",
       "summary": "Mark who came to each class.",
       "steps": [
-        "Open Classes and press Register on the class.",
+        "Open Classes and press Attendance on the class.",
         "Check the class date.",
         "Press Here or Not here for each student, or Mark the rest as here. Each press is saved straight away."
       ]
@@ -296,17 +296,17 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "Email a class",
       "summary": "Send one email to everyone in a class.",
       "steps": [
-        "Open Classes and press Email participants on the class.",
+        "Open Classes, press More on the class, then Email participants.",
         "Type the subject and the message.",
-        "Press See who will receive this, and untick anyone to skip.",
+        "Under Who will get this email?, untick anyone to skip.",
         "Press Send email."
       ]
     },
     "notifications": {
       "title": "Email parents, and see what was sent",
-      "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Students › Notifications.",
+      "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Students › Messages.",
       "steps": [
-        "Open Students, then the Notifications tab.",
+        "Open Students, then the Messages tab.",
         "To email a class, a level, everyone or your leads, stay on Compose, choose the Recipients, write the email and press Send email.",
         "Open History to see each email sent, who it went to and whether it arrived. Press View for the full email."
       ]
@@ -315,7 +315,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "Automatic class emails",
       "summary": "A reminder on the morning of each class, and a notice when there is no class.",
       "steps": [
-        "Open Students, then the Notifications tab, then the Automatic emails tab.",
+        "Open Students, then the Messages tab, then the Automatic emails tab.",
         "Tick Morning-of reminder and write what to wear, in English and Hebrew.",
         "Holidays are skipped by themselves. For another day off, choose the date under Add a date and press Add.",
         "Press Save.",
@@ -325,9 +325,9 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
     },
     "client_notifications": {
       "title": "Email clients, and see what was sent",
-      "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Clients › Notifications.",
+      "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Clients › Messages.",
       "steps": [
-        "Open Clients, then the Notifications tab.",
+        "Open Clients, then the Messages tab.",
         "To email clients or leads, stay on Compose, choose the Recipients, write the email and press Send email.",
         "Open History to see each email sent, who it went to and whether it arrived. Press View for the full email."
       ]
@@ -339,17 +339,17 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "When you send an email yourself, for example a form link, a trial class or Ask for a payment, press Edit email text before you send.",
         "Write your own words. The greeting, the details, the button and the link are added for you.",
         "Your words are saved when you press Send, and used every time you send that email. Use our standard text goes back to ours.",
-        "For the emails sent by themselves, open Students, then the Notifications tab, then Automatic emails, and press Edit email text under the email."
+        "For the emails sent by themselves, open Students, then the Messages tab, then Automatic emails, and press Edit email text under the email."
       ]
     },
     "business_details": {
       "title": "What clients see of your business details",
-      "summary": "Your business phone, address and email are public once your legal pages are published.",
+      "summary": "Your business email is always on your home page. Your phone and address show once your legal pages are published.",
       "steps": [
-        "Your business name, phone, address and email are in Settings, Legal documents.",
-        "Once your legal pages are published, the phone, address and email show in the contact details on your studio's home page, and in your privacy policy and terms.",
+        "Your legal business name, phone and address are in Settings, Legal documents. Your studio name and email are in Settings, Name & contact.",
+        "Once your legal pages are published, your phone and address also show on your studio's home page, and all your details are in your privacy policy and terms.",
         "If your business isn't registered yet, your legal pages show your name and your ID number (or passport number) in place of a business number.",
-        "To change a detail, change it in Settings, Legal documents. Your pages update by themselves."
+        "To change a detail, change it in the same place. Your pages update by themselves, but a PDF you uploaded doesn't."
       ]
     },
     "ai_assistant_link": {
@@ -415,7 +415,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "אישור בקשה ל%project%",
       "summary": "לקוחות יכולים לבקש %project% בדף ההזמנה: בוחרים חבילה ויום. שום דבר לא נגבה עד שאתם מאשרים.",
       "steps": [
-        "על כל בקשה מגיע אליכם מייל. היא מופיעה גם ביומן, תחת בקשות לאישור.",
+        "על כל בקשה מגיע אליכם מייל. היא מופיעה גם ביומן, תחת מחכה לך.",
         "לוחצים על לאשר, במייל או ביומן.",
         "בודקים תאריך, שעה ומיקום, ולוחצים על אישור.",
         "%the_project% %project:נקבע|נקבעה% ליום הזה, והלקוח מקבל במייל הצעת מחיר לפי מחיר החבילה, לאישור ולתשלום המקדמה."
@@ -489,7 +489,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "steps": [
         "פותחים את %the_project% ולוחצים על שליחת הגלריה. כדי לשלוח לכמה לקוחות יחד, מסמנים %projects% בדף %the_projects% ושולחים למסומנים.",
         "הגלריה צריכה לעבור קודם בדיקת גלריה, וללקוח צריכה להיות כתובת מייל.",
-        "בדף של הלקוח הגלריה נשארת נעולה עד שכל התשלומים שולמו. כדי לפתוח אותה קודם, לוחצים על שחרור בכל זאת בתשלומים של %the_project%."
+        "השליחה פותחת את הגלריה בדף של הלקוח, גם אם עוד נשאר לו לשלם. אם לא שולחים, היא נפתחת כשכל התשלומים שולמו, או כשלוחצים על שחרור בכל זאת בתשלומים של %the_project%."
       ]
     },
     "photo_prices": {
@@ -559,13 +559,13 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
     },
     "automatic_emails": {
       "title": "מיילים אוטומטיים ללקוחות",
-      "summary": "חלק מהמיילים יוצאים ללקוחות לבד, בשפה של העסק שלכם. אפשר לכבות כל מייל שלא רוצים.",
+      "summary": "חלק מהמיילים יוצאים ללקוחות לבד, בשפה שלהם כשהיא ידועה לנו. אפשר לכבות כל מייל שלא רוצים.",
       "steps": [
-        "פותחים את הצעות המחיר וגוללים עד המיילים האוטומטיים.",
+        "פותחים את הלקוחות, אחר כך את הלשונית הודעות, ואז מיילים אוטומטיים.",
         "יש מייל על שליחת הצעת מחיר, אישור הזמנה, תזכורת יומיים לפני %the_project%, גלריה מוכנה, ובקשה לביקורת חמישה ימים אחרי הגלריה.",
         "לבקשת הביקורת מוסיפים קישור לביקורות (למשל הביקורות שלכם בגוגל). בלי קישור, המייל הזה לא נשלח.",
-        "כדי לראות מייל בתיבת הדואר שלך קודם, לוחצים על שליחת מייל ניסיון אליי ליד עריכת נוסח המייל. הוא נשלח רק אליך, עם קישור לדוגמה.",
-        "המיילים האוטומטיים שלכם נמצאים בלקוחות › התראות › מיילים אוטומטיים. מחכים שם מייל תודה אחרי ההזמנה הראשונה של לקוח ומייל שנה אחרי, כבויים: לוחצים על עריכה כדי לשנות את הנוסח, ואז מפעילים. בהוספת מייל אוטומטי מוסיפים עוד, למשל יום הולדת שמח.",
+        "כדי לראות מייל בתיבת הדואר שלך קודם, לוחצים על שליחת מייל ניסיון אליי ליד עריכת טקסט האימייל. הוא נשלח רק אליך, עם קישור לדוגמה.",
+        "המיילים האוטומטיים שלכם נמצאים בלקוחות › הודעות › מיילים אוטומטיים. מחכים שם מייל תודה אחרי ההזמנה הראשונה של לקוח ומייל שנה אחרי, כבויים: לוחצים על עריכה כדי לשנות את הנוסח, ואז מפעילים. בהוספת מייל אוטומטי מוסיפים עוד, למשל יום הולדת שמח.",
         "במייל של חדשות והצעות (כמו יום הולדת שמח) אפשר להוסיף מתנה מתחת להודעה: הנחה, שבה כל לקוח מקבל קוד משלו לשימוש אחד, או הטבה במילים שלכם."
       ]
     },
@@ -647,7 +647,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "steps": [
         "פתחו את כספים ואז את הנחות.",
         "הפעילו את ההנחות שאתם נותנים: לתת הנחת אחים, לתת הנחה על כל חוג נוסף, לתת הנחת הרשמה מוקדמת. קבעו את הסכום של כל אחת ולחצו על שמירה.",
-        "למשפחה אחת בלבד, לחצו על הוספת הנחה ללקוח וכתבו את האימייל של ההורה.",
+        "למשפחה אחת בלבד, פתחו את הדף של הלקוח ולחצו על מחיר מיוחד.",
         "לקוד שההורים מקלידים בתשלום, הוסיפו אותו תחת קודי קופון."
       ]
     },
@@ -684,17 +684,17 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "שליחת מייל לשיעור",
       "summary": "שלחו אימייל אחד לכל המשתתפים בשיעור.",
       "steps": [
-        "פתחו את שיעורים ולחצו על מייל למשתתפים בשיעור.",
+        "פתחו את שיעורים, לחצו על „עוד” ליד השיעור, ואז על „מייל למשתתפים”.",
         "כתבו את הנושא ואת ההודעה.",
-        "לחצו על ראה מי יקבל את זה, והורידו את הסימון ממי שלא צריך לקבל.",
+        "תחת למי נשלח האימייל?, הורידו את הסימון ממי שלא צריך לקבל.",
         "לחצו על שליחת האימייל."
       ]
     },
     "notifications": {
       "title": "מיילים להורים, ומה כבר נשלח",
-      "summary": "כל מייל ש-OpalSwift שולחת בשבילכם, ואם הוא הגיע, נמצא בתלמידים › התראות.",
+      "summary": "כל מייל ש-OpalSwift שולחת בשבילכם, ואם הוא הגיע, נמצא בתלמידים › הודעות.",
       "steps": [
-        "פתחו את תלמידים, ואז את הלשונית התראות.",
+        "פתחו את תלמידים, ואז את הלשונית הודעות.",
         "כדי לשלוח מייל לשיעור, לרמה, לכולם או ללידים, הישארו בכתיבה, בחרו נמענים, כתבו את המייל ולחצו על שליחת האימייל.",
         "בהיסטוריה רואים כל מייל שנשלח, למי ואם הגיע. לחצו על צפייה כדי לראות את המייל המלא."
       ]
@@ -703,7 +703,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "מיילים אוטומטיים לשיעורים",
       "summary": "תזכורת בבוקר של כל שיעור, והודעה כשאין שיעור.",
       "steps": [
-        "פתחו את תלמידים, אחר כך את הלשונית התראות, ואז את הלשונית מיילים אוטומטיים.",
+        "פתחו את תלמידים, אחר כך את הלשונית הודעות, ואז את הלשונית מיילים אוטומטיים.",
         "סמנו את תזכורת בבוקר יום השיעור וכתבו מה ללבוש, באנגלית ובעברית.",
         "חגים מדולגים לבד. ליום חופשי אחר, בחרו את התאריך תחת הוספת תאריך ולחצו על הוספה.",
         "לחצו על שמירה.",
@@ -713,9 +713,9 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
     },
     "client_notifications": {
       "title": "מיילים ללקוחות, ומה כבר נשלח",
-      "summary": "כל מייל ש-OpalSwift שולחת בשבילכם, ואם הוא הגיע, נמצא בלקוחות › התראות.",
+      "summary": "כל מייל ש-OpalSwift שולחת בשבילכם, ואם הוא הגיע, נמצא בלקוחות › הודעות.",
       "steps": [
-        "פותחים את הלקוחות, ואז את הלשונית התראות.",
+        "פותחים את הלקוחות, ואז את הלשונית הודעות.",
         "כדי לשלוח מייל ללקוחות או ללידים, נשארים בכתיבה, בוחרים נמענים, כותבים את המייל ולוחצים על שליחת האימייל.",
         "בהיסטוריה רואים כל מייל שנשלח, למי ואם הגיע. לחיצה על צפייה מציגה את המייל המלא."
       ]
@@ -727,17 +727,17 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "כששולחים מייל בעצמכם, למשל קישור לטופס, שיעור ניסיון או בקשת תשלום, לחצו על עריכת טקסט האימייל לפני השליחה.",
         "כתבו את המילים שלכם. הפתיחה, הפרטים, הכפתור והקישור מתווספים לבד.",
         "המילים נשמרות כשלוחצים על שליחה, ומשמשות בכל פעם ששולחים את המייל הזה. חזרה לטקסט הרגיל שלנו מחזירה את הנוסח שלנו.",
-        "במיילים שנשלחים לבד, פתחו את תלמידים, אחר כך את הלשונית התראות, ואז מיילים אוטומטיים, ולחצו על עריכת טקסט האימייל מתחת למייל."
+        "במיילים שנשלחים לבד, פתחו את תלמידים, אחר כך את הלשונית הודעות, ואז מיילים אוטומטיים, ולחצו על עריכת טקסט האימייל מתחת למייל."
       ]
     },
     "business_details": {
       "title": "מה הלקוחות רואים מפרטי העסק",
-      "summary": "הטלפון, הכתובת והאימייל של העסק גלויים לכולם אחרי שהעמודים המשפטיים מתפרסמים.",
+      "summary": "האימייל של העסק תמיד מופיע בעמוד הבית. הטלפון והכתובת מופיעים אחרי שהעמודים המשפטיים מתפרסמים.",
       "steps": [
-        "שם העסק, הטלפון, הכתובת והאימייל נמצאים בהגדרות, מסמכים משפטיים.",
-        "אחרי שהעמודים המשפטיים מתפרסמים, הטלפון, הכתובת והאימייל מופיעים בפרטי הקשר בעמוד הבית של הסטודיו, וגם במדיניות הפרטיות ובתנאים.",
+        "השם המשפטי של העסק, הטלפון והכתובת נמצאים בהגדרות, מסמכים משפטיים. שם הסטודיו והאימייל נמצאים בהגדרות, שם ופרטי קשר.",
+        "אחרי שהעמודים המשפטיים מתפרסמים, גם הטלפון והכתובת מופיעים בעמוד הבית של הסטודיו, וכל הפרטים נמצאים במדיניות הפרטיות ובתנאים.",
         "אם העסק עוד לא רשום, העמודים המשפטיים מציגים את השם שלכם ואת מספר תעודת הזהות (או הדרכון) במקום מספר עסק.",
-        "כדי לשנות פרט, שנו אותו בהגדרות, מסמכים משפטיים. העמודים מתעדכנים לבד."
+        "כדי לשנות פרט, שנו אותו באותו מקום. העמודים מתעדכנים לבד, אבל קובץ PDF שהעליתם לא."
       ]
     },
     "ai_assistant_link": {

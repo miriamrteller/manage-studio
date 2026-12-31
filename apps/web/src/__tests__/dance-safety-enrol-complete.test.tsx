@@ -107,7 +107,7 @@ describe.each(DANCE_LIKE)('EnrolCompletePage — %s tenant keeps the enrolment f
     expect(await screen.findByText('Enrolment cancelled')).toBeInTheDocument();
     expect(
       screen.getByText(
-        `This enrolment was cancelled because the ${doc.name} was not signed in time. A refund has been issued. Please re-enrol if you would like to rejoin.`,
+        "This enrolment has been cancelled, so there is nothing to sign. You're welcome to enrol again.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Browse classes' })).toBeInTheDocument();
