@@ -37,6 +37,25 @@ for (const [name, html] of pages) {
   });
 }
 
+const linear = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+const light = (hex) => [1, 3, 5].map((i) => linear(parseInt(hex.slice(i, i + 2), 16))).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+
+test("words on the brand's colours, and large words made of them, are dark enough to read", () => {
+  const base = readFileSync(join(dir, "base.css"), "utf8");
+  const colours = (name) => base.match(new RegExp(`${name}:linear-gradient\\(([^)]*)\\)`))[1].match(/#[0-9A-F]{6}/gi);
+  for (const c of colours("--opal-fill")) assert.ok(contrast(c, "#FFFFFF") >= 4.5, `white words on ${c}`);
+  for (const c of colours("--opal-words")) assert.ok(contrast(c, "#F7F8FC") >= 3, `large words in ${c}`);
+
+  // Every rule that puts words on or in the lighter --opal has its darker one in /base.css.
+  const darker = [...base.matchAll(/^([^{}\n]+)\{background-image:var\(--opal-(?:fill|words)\)\}/gm)].flatMap((m) => m[1].split(","));
+  const noWords = [".logo", ".card .ic"]; // the logo, and an icon on its own
+  const sheets = [...pages, ...readdirSync(dir).filter((f) => f.endsWith(".css") && f !== "base.css").map((f) => [f, readFileSync(join(dir, f), "utf8")])];
+  for (const [name, css] of sheets)
+    for (const [, selector] of css.matchAll(/(?:^|[}\n;>])\s*([.\w][^{}<;]*)\{[^}]*(?:var\(--opal\)|linear-gradient\([^)]*var\(--teal\))[^}]*(?:[;{]color:(?:#fff|transparent)|text-fill-color)[^}]*\}/g))
+      for (const one of selector.split(",").map((s) => s.trim())) assert.ok([...darker, ...noWords].includes(one), `${name}: add ${one} to --opal-fill or --opal-words in /base.css`);
+});
+
 test("the language button says what it is and which language is on", () => {
   for (const file of ["index.html", "topbar.js"]) {
     const s = readFileSync(join(dir, file), "utf8");
@@ -61,4 +80,18 @@ test("a wide table in the blog can be scrolled with the keyboard, and an empty c
     assert.ok(html.includes(`<div class="tw" role="group" tabindex="0" aria-label="${name}"><table>`), html);
     assert.ok(html.includes('<tr><td></td><th scope="col">A</th></tr>'), html);
   }
+});
+
+test("field pages: words with quote marks are the founder's own, never an unnamed customer's (31 Dec 2026)", () => {
+  const dir = new URL("../public/", import.meta.url);
+  let seen = 0;
+  for (const f of readdirSync(dir).filter((name) => name.endsWith(".html"))) {
+    const html = readFileSync(new URL(f, dir), "utf8");
+    assert.doesNotMatch(html, /What freelancers tell us|In their words|מה עצמאים מספרים לנו|במילים שלהם/, f);
+    if (html.includes('data-en="Sound familiar?"')) seen += 1;
+    for (const [quote] of html.matchAll(/<blockquote[\s\S]*?<\/blockquote>\s*(?:<div class="attr">[\s\S]*?<\/div>)?/g)) {
+      assert.ok(quote.includes("OpalSwift founder"), `${f}: a quote needs the name of who said it`);
+    }
+  }
+  assert.equal(seen, 16);
 });

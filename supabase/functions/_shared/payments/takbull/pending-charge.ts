@@ -30,10 +30,12 @@ export interface TakbullPaymentRow {
   person_id: string | null;
   offering_id: string | null;
   job_payment_request_id: string | null;
+  /** The document asked for with this charge, fixed when it was made (payments.sale_document_kind). */
+  sale_document_kind?: string | null;
 }
 
 const ROW_COLUMNS =
-  "id, tenant_id, engagement_id, billing_account_id, charge_type, status, provider_payment_ref, total_amount_minor, pretax_amount_minor, vat_amount_minor, vat_rate, currency, person_id, offering_id, job_payment_request_id";
+  "id, tenant_id, engagement_id, billing_account_id, charge_type, status, provider_payment_ref, total_amount_minor, pretax_amount_minor, vat_amount_minor, vat_rate, currency, person_id, offering_id, job_payment_request_id, sale_document_kind";
 
 export async function insertPendingTakbullPayment(
   service: SupabaseClient,
@@ -50,6 +52,8 @@ export async function insertPendingTakbullPayment(
     chargeKey?: string | null;
     /** The month (YYYY-MM) a renewal or card-link payment pays. */
     paidForPeriod?: string | null;
+    /** The document Takbull is asked to issue with this charge. */
+    saleDocumentKind?: "receipt" | "tax_invoice_receipt" | null;
   },
 ): Promise<{ paymentId: string; ref: string }> {
   const { metadata, amountMinor, currency } = params;
@@ -89,6 +93,7 @@ export async function insertPendingTakbullPayment(
       currency: currency.toUpperCase(),
       status: "pending",
       description: `${metadata.charge_type} payment ${metadata.engagement_id} (pending Takbull)`,
+      sale_document_kind: params.saleDocumentKind ?? null,
     })
     .select("id")
     .single();
