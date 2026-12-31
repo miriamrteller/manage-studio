@@ -100,3 +100,28 @@ Deno.test("the emails say the dates, the extra month and the kept copy, in both 
   assertEquals(extra.html.includes("extra month"), true);
   assertEquals(extra.html.includes("Update my card"), true);
 });
+
+Deno.test("a late files email moves the closing day: always 7 days after it, and a last day after the 1-day email", () => {
+  const r = row();
+  r.files = [files("warning")];
+  r.steps!.sent = { files_wanted: { kind: "warning", link_ends_at: "" }, email2: { at: at(88).toISOString(), delivered: true } };
+  assertEquals(deletionNextStep(r, at(90)).do, "none", "not closed 2 days after the files");
+  assertEquals(deletionNextStep(r, at(94)), { do: "send", email: "email3" });
+  r.steps!.sent.email3 = { at: at(94).toISOString(), delivered: true };
+  assertEquals(deletionNextStep(r, at(94.9)).do, "none");
+  assertEquals(deletionNextStep(r, at(95)).do, "close");
+  const missed = row();
+  missed.steps!.sent = { files_wanted: { kind: "warning", link_ends_at: "" }, email2: { at: at(83).toISOString(), delivered: true } };
+  assertEquals(deletionNextStep(missed, at(90)), { do: "send", email: "email3" }, "a missed 1-day email goes before closing");
+  missed.steps!.sent.email3 = { at: at(90).toISOString(), delivered: true };
+  assertEquals(deletionNextStep(missed, at(90.5)).do, "none");
+  assertEquals(deletionNextStep(missed, at(91)).do, "close");
+});
+
+Deno.test("a closed studio whose closing files never come is held, not left waiting", () => {
+  const r = row();
+  r.steps!.closed_at = at(90).toISOString();
+  r.steps!.sent = { files_wanted: { kind: "closing", link_ends_at: "", at: at(90).toISOString() } };
+  assertEquals(deletionNextStep(r, at(91)).do, "none");
+  assertEquals(deletionNextStep(r, at(92)).do, "hold");
+});

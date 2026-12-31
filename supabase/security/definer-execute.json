@@ -328,7 +328,8 @@
       "studio_deletion_due",
       "studio_files_password",
       "studio_deletion_close",
-      "studio_deletion_purge"
+      "studio_deletion_purge",
+      "studio_deletion_files_left"
     ]
   },
   "internal": {

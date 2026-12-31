@@ -64,6 +64,8 @@ make_files() {
   local count=0
   while IFS=$'\t' read -r bucket name; do
     [ -n "$bucket" ] || continue
+    # Names the studio chose: never a way out of this studio's folder.
+    case "/$name/" in */../*|*/./*) echo "::warning::A file with an unsafe name was not included."; return 1 ;; esac
     mkdir -p "$(dirname "$dir/out/files/$bucket/$name")"
     curl_s -o "$dir/out/files/$bucket/$name" "$SUPABASE_URL/storage/v1/object/$(uri_path "$bucket")/$(uri_path "$name")"
     count=$((count + 1))
@@ -93,10 +95,20 @@ make_files() {
     "$SUPABASE_URL/storage/v1/object/studio-files/$tenant/$id.zip" >/dev/null
   curl_s -X POST -H "Content-Type: application/octet-stream" -H "x-upsert: true" --data-binary "@$dir/copy.zip.gpg" \
     "$SUPABASE_URL/storage/v1/object/studio-copies/$tenant/$id.zip.gpg" >/dev/null
+  # Both are read back and must match byte for byte before anything is saved.
+  curl_s -o "$dir/back-studio.zip" "$SUPABASE_URL/storage/v1/object/studio-files/$tenant/$id.zip"
+  curl_s -o "$dir/back-copy.gpg" "$SUPABASE_URL/storage/v1/object/studio-copies/$tenant/$id.zip.gpg"
+  cmp -s "$dir/studio.zip" "$dir/back-studio.zip"
+  cmp -s "$dir/copy.zip.gpg" "$dir/back-copy.gpg"
+  printf '%s' "$password" > "$dir/pw"
 
+  # The manifest and the password are read from files inside psql: no length limit, and never
+  # on a command line.
   psql_q -v tenant="$tenant" -v kind="$kind" -v stopped="$stopped" -v ends="$ends" -v id="$id" \
     -v bytes="$bytes" -v zsha="$(sha256sum "$dir/studio.zip" | cut -d' ' -f1)" -v csha="$(sha256sum "$dir/copy.zip.gpg" | cut -d' ' -f1)" \
-    -v manifest="$(cat "$dir/manifest.json")" -v pw="$password" -v checked="$checked" >/dev/null <<'SQL'
+    -v checked="$checked" >/dev/null <<SQL
+\\set manifest \`cat '$dir/manifest.json'\`
+\\set pw \`cat '$dir/pw'\`
 SELECT private.studio_files_save(:'tenant'::uuid, :'kind', :'stopped'::timestamptz, :'tenant' || '/' || :'id' || '.zip',
   :'bytes'::bigint, :'zsha', :'manifest'::jsonb, :'pw', :'tenant' || '/' || :'id' || '.zip.gpg', :'csha', :'checked'::boolean,
   :'ends'::timestamptz);
@@ -108,7 +120,13 @@ SQL
 made=0; failed=0
 while IFS=$'\t' read -r tenant kind stopped ends; do
   [ -n "$tenant" ] || continue
-  if make_files "$tenant" "$kind" "$stopped" "$ends"; then made=$((made + 1)); else failed=$((failed + 1)); fi
+  # Its own shell with set -e, outside any "if": any failed step stops this studio before its
+  # files are saved as made (bash ignores set -e inside a condition).
+  set +e
+  ( set -e; make_files "$tenant" "$kind" "$stopped" "$ends" )
+  rc=$?
+  set -e
+  if [ "$rc" -eq 0 ]; then made=$((made + 1)); else failed=$((failed + 1)); rm -rf "${WORK:?}/$tenant"; fi
 done < <(psql_q -F $'\t' -c "SELECT tenant_id, kind, stopped_at, link_ends_at FROM private.studio_files_wanted()")
 
 removed=0

@@ -43,7 +43,7 @@ export interface SentStep { at: string; delivered?: boolean }
 export interface StepsRow {
   tenant_id: string;
   stopped_at: string;
-  sent: Partial<Record<DeletionEmail, SentStep>> & { files_wanted?: { kind: string; link_ends_at: string } };
+  sent: Partial<Record<DeletionEmail, SentStep>> & { files_wanted?: { kind: string; link_ends_at: string; at?: string } };
   closed_at: string | null;
   held: string | null;
   held_told_at: string | null;
@@ -101,6 +101,9 @@ export function deletionNextStep(row: DueRow, now: Date): DeletionStep {
     if (!sent.email4) {
       if (closing) return { do: "send_files", email: "email4", files: closing };
       if (sent.files_wanted?.kind !== "closing") return { do: "want_files", kind: "closing", linkEndsAt: plan.linkEndsAt };
+      // The daily file builder runs once a day: two days without the closing files means it couldn't make them.
+      const askedAt = Date.parse(sent.files_wanted.at ?? "");
+      if (!Number.isNaN(askedAt) && t >= askedAt + 2 * DAY) return { do: "hold" };
       return { do: "none" };
     }
     if (sent.email4.delivered === false) return { do: "hold" };
@@ -110,19 +113,22 @@ export function deletionNextStep(row: DueRow, now: Date): DeletionStep {
 
   // Files are asked for two days before the email that carries them.
   if (t >= e2 - 2 * DAY && !sent.files_wanted) return { do: "want_files", kind: "warning", linkEndsAt: plan.linkEndsAt };
-  if (t >= close) {
-    if (sent.email2?.delivered) return { do: "close" };
-    // The files never went, or weren't delivered: never closed without them.
-    if (sent.email2 || t >= close + DAY) return { do: "hold" };
+  if (!sent.email2) {
+    // The files never came: never closed without them.
+    if (t >= close + DAY) return { do: "hold" };
+    if (t >= e2) {
+      const warning = files("warning");
+      return warning ? { do: "send_files", email: "email2", files: warning } : { do: "none" };
+    }
+    // The first warning only while it is still a month ahead's news (a missed run never sends it late).
+    if (t >= e1 && !sent.email1) return { do: "send", email: "email1" };
+    return { do: "none" };
   }
-  if (t >= e2 && !sent.email2) {
-    const warning = files("warning");
-    return warning ? { do: "send_files", email: "email2", files: warning } : { do: "none" };
-  }
-  if (sent.email2?.delivered === false) return { do: "hold" };
-  if (t >= e3 && sent.email2 && !sent.email3) return { do: "send", email: "email3" };
-  // The first warning only while it is still a month ahead's news (a missed run never sends it late).
-  if (t >= e1 && t < e2 && !sent.email1) return { do: "send", email: "email1" };
+  if (!sent.email2.delivered) return { do: "hold" };
+  // A files email that went late moves the closing day, so the studio always has its 7 days and its last day.
+  const closeAt = Math.max(close, Date.parse(sent.email2.at) + 7 * DAY);
+  if (!sent.email3) return t >= Math.max(e3, closeAt - DAY) ? { do: "send", email: "email3" } : { do: "none" };
+  if (t >= Math.max(closeAt, Date.parse(sent.email3.at) + DAY)) return { do: "close" };
   return { do: "none" };
 }
 
@@ -238,6 +244,7 @@ export interface DeletionDeps {
 /** Daily: every studio on its way, one step after another. */
 export async function runStudioDeletion(service: SupabaseClient, deps: DeletionDeps): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
+  await removeFilesLeft(service, counts);
   const { data, error } = await service.rpc("studio_deletion_due");
   if (error) throw new Error(error.message);
   for (const first of (data ?? []) as DueRow[]) {
@@ -258,6 +265,24 @@ export async function runStudioDeletion(service: SupabaseClient, deps: DeletionD
     }
   }
   return counts;
+}
+
+/** Deleted studios whose uploaded files are still there: try again (one failure doesn't stop the rest). */
+async function removeFilesLeft(service: SupabaseClient, counts: Record<string, number>): Promise<void> {
+  const { data, error } = await service.rpc("studio_deletion_files_left");
+  if (error) throw new Error(error.message);
+  for (const left of (data ?? []) as Array<{ tenant_id: string; files: Array<[string, string]> }>) {
+    try {
+      await removeStorageFiles(service, left.files);
+      const { error: logError } = await service.from("studio_deletions")
+        .update({ files_deleted_at: new Date().toISOString() }).eq("tenant_id", left.tenant_id).is("files_deleted_at", null);
+      if (logError) throw new Error(logError.message);
+      counts.files_removed = (counts.files_removed ?? 0) + 1;
+    } catch (err) {
+      counts.failed = (counts.failed ?? 0) + 1;
+      console.error("studio deletion: files still left", left.tenant_id, err instanceof Error ? err.message : err);
+    }
+  }
 }
 
 async function saveSteps(service: SupabaseClient, tenantId: string, patch: Partial<StepsRow>): Promise<void> {
@@ -285,7 +310,7 @@ async function doStep(service: SupabaseClient, deps: DeletionDeps, row: DueRow, 
       return { ...row, steps: fresh };
     }
     case "want_files": {
-      const sent = { ...steps.sent, files_wanted: { kind: step.kind, link_ends_at: step.linkEndsAt } };
+      const sent = { ...steps.sent, files_wanted: { kind: step.kind, link_ends_at: step.linkEndsAt, at: now } };
       await saveSteps(service, id, { sent });
       return { ...row, steps: { ...steps, sent } };
     }
@@ -357,8 +382,9 @@ async function doStep(service: SupabaseClient, deps: DeletionDeps, row: DueRow, 
           attached: !!attachment,
           restoreBy: step.email === "email4" ? new Date(Date.parse(now) + RESTORE_HOURS * 3_600_000).toISOString() : undefined,
         });
-        const ok = await deps.send({ to: admin.email, ...message, attachment });
-        if (ok && password) await deps.send({ to: admin.email, ...passwordEmail(language, row.name, password) });
+        let ok = await deps.send({ to: admin.email, ...message, attachment });
+        // The ZIP is no use without its password: both have to arrive.
+        if (ok && password) ok = await deps.send({ to: admin.email, ...passwordEmail(language, row.name, password) });
         delivered = delivered && ok;
       }
       const done = { ...sent, [step.email]: { at: now, delivered } };

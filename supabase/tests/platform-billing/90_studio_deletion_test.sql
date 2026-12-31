@@ -86,7 +86,14 @@ BEGIN
   -- The due studio: not closed before its files email was delivered, nor before its day.
   INSERT INTO studio_deletion_steps (tenant_id, stopped_at, sent) VALUES (photo, now() - interval '200 days', '{}');
   IF public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL closed without the files email'; END IF;
-  UPDATE studio_deletion_steps SET sent = '{"email2":{"delivered":true}}', stopped_at = now() - interval '89 days' WHERE tenant_id = photo;
+  UPDATE studio_deletion_steps SET sent = jsonb_build_object('email2', jsonb_build_object('delivered', true, 'at', now() - interval '10 days')),
+         stopped_at = now() - interval '200 days' WHERE tenant_id = photo;
+  IF public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL closed without the 1-day email'; END IF;
+  UPDATE studio_deletion_steps SET sent = jsonb_build_object('email2', jsonb_build_object('delivered', true, 'at', now() - interval '3 days'),
+         'email3', jsonb_build_object('delivered', true, 'at', now() - interval '2 days')) WHERE tenant_id = photo;
+  IF public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL closed less than 7 days after a late files email'; END IF;
+  UPDATE studio_deletion_steps SET sent = jsonb_build_object('email2', jsonb_build_object('delivered', true, 'at', now() - interval '10 days'),
+         'email3', jsonb_build_object('delivered', true, 'at', now() - interval '2 days')), stopped_at = now() - interval '89 days' WHERE tenant_id = photo;
   IF public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL closed before day 90'; END IF;
   UPDATE platform_billing_settings SET studio_deletion_on = false;
   UPDATE studio_deletion_steps SET stopped_at = now() - interval '200 days' WHERE tenant_id = photo;
@@ -112,6 +119,10 @@ BEGIN
   INSERT INTO expenses (id, tenant_id, category_id, description, pretax_amount_minor, total_amount_minor, expense_date, created_by)
   VALUES (gen_random_uuid(), photo, v_cat, 'Rent', 100, 100, current_date, 'b0000000-0000-4000-8000-00000000000e');
   INSERT INTO audit_log (tenant_id, action, entity_type, entity_id) VALUES (photo, 'test', 'tenant', photo);
+  -- The security log names who did it: that login goes, the row stays.
+  INSERT INTO audit_log (tenant_id, actor_id, action, entity_type, entity_id) VALUES (photo, 'b0000000-0000-4000-8000-00000000000e', 'test_actor', 'tenant', photo);
+  -- A login this studio shares with another studio stays.
+  INSERT INTO people (id, tenant_id, name, user_profile_id) VALUES (gen_random_uuid(), dance, 'Shared', 'b0000000-0000-4000-8000-00000000000b');
   BEGIN
     DELETE FROM expenses WHERE tenant_id = photo;
     RAISE EXCEPTION 'FAIL an expense was deleted outside a studio deletion';
@@ -127,12 +138,14 @@ BEGIN
   IF (r ->> 'rows')::int < 10 THEN RAISE EXCEPTION 'FAIL too few rows deleted: %', r; END IF;
   SELECT array_agg(t) INTO v_photo_tables FROM private.studio_tables() t
    WHERE (SELECT count(*) FROM (SELECT 1) x) > 0
-     AND EXISTS (SELECT 1 WHERE (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I WHERE tenant_id = %L', t, photo), false, true, '')))[1]::text::int > 0);
+     AND EXISTS (SELECT 1 WHERE (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I WHERE tenant_id = %L%s', t, photo, CASE WHEN t = 'user_profiles' THEN ' AND id <> ''b0000000-0000-4000-8000-00000000000b''' ELSE '' END), false, true, '')))[1]::text::int > 0);
   IF v_photo_tables IS NOT NULL THEN RAISE EXCEPTION 'FAIL rows left in %', v_photo_tables; END IF;
   IF EXISTS (SELECT 1 FROM auth.users WHERE id IN ('b0000000-0000-4000-8000-00000000000a','b0000000-0000-4000-8000-00000000000e')) THEN
     RAISE EXCEPTION 'FAIL the studio''s logins are left';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM auth.users WHERE id = 'b0000000-0000-4000-8000-00000000000d') THEN RAISE EXCEPTION 'FAIL another studio''s login went'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM user_profiles WHERE id = 'b0000000-0000-4000-8000-00000000000b') THEN RAISE EXCEPTION 'FAIL a shared login went'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM audit_log WHERE tenant_id = photo AND action = 'test_actor' AND actor_id IS NULL) THEN RAISE EXCEPTION 'FAIL the security log row with a login went'; END IF;
   FOR v_table IN SELECT private.studio_tables() LOOP
     EXECUTE format('SELECT count(*) FROM %I WHERE tenant_id = $1', v_table) INTO v_n USING dance;
     v_dance_after := v_dance_after || jsonb_build_object(v_table, v_n);

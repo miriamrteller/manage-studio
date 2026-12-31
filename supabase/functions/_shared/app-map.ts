@@ -16176,7 +16176,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… you paid for your set-up call comes off this payment.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
-     "Cancelled. Your plan runs until … and won't renew.",
+     "Cancelled. Your plan runs until … and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your da…",
      "Next payment: … on ….",
      "Founding annual until …. Then … a year. We email you before it renews.",
      "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
@@ -16189,6 +16189,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
+     "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full c…",
      "Keep my plan",
      "Cancel plan"
     ],
@@ -16220,7 +16221,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… ששילמתם על שיחת ההקמה יורדים מהתשלום הזה.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
-     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "התשלום הבא: … ב-….",
      "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
      "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
@@ -16233,6 +16234,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
+     "אם תבטלו, המנוי יימשך עד סוף התקופה ששילמתם עליה. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "השארת המנוי",
      "ביטול המנוי"
     ]
@@ -16447,7 +16449,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… you paid for your set-up call comes off this payment.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
-     "Cancelled. Your plan runs until … and won't renew.",
+     "Cancelled. Your plan runs until … and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your da…",
      "Next payment: … on ….",
      "Founding annual until …. Then … a year. We email you before it renews.",
      "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
@@ -16460,6 +16462,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
+     "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full c…",
      "Keep my plan",
      "Cancel plan"
     ],
@@ -16491,7 +16494,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… ששילמתם על שיחת ההקמה יורדים מהתשלום הזה.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
-     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "התשלום הבא: … ב-….",
      "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
      "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
@@ -16504,6 +16507,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
+     "אם תבטלו, המנוי יימשך עד סוף התקופה ששילמתם עליה. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "השארת המנוי",
      "ביטול המנוי"
     ]
@@ -17365,7 +17369,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… you paid for your set-up call comes off this payment.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
-     "Cancelled. Your plan runs until … and won't renew.",
+     "Cancelled. Your plan runs until … and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your da…",
      "Next payment: … on ….",
      "Founding annual until …. Then … a year. We email you before it renews.",
      "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
@@ -17378,6 +17382,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
+     "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full c…",
      "Keep my plan",
      "Cancel plan"
     ],
@@ -17409,7 +17414,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… ששילמתם על שיחת ההקמה יורדים מהתשלום הזה.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
-     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "התשלום הבא: … ב-….",
      "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
      "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
@@ -17422,6 +17427,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
+     "אם תבטלו, המנוי יימשך עד סוף התקופה ששילמתם עליה. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "השארת המנוי",
      "ביטול המנוי"
     ]
@@ -17694,7 +17700,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… you paid for your set-up call comes off this payment.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
-     "Cancelled. Your plan runs until … and won't renew.",
+     "Cancelled. Your plan runs until … and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your da…",
      "Next payment: … on ….",
      "Founding annual until …. Then … a year. We email you before it renews.",
      "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
@@ -17707,6 +17713,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
+     "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full c…",
      "Keep my plan",
      "Cancel plan"
     ],
@@ -17738,7 +17745,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… ששילמתם על שיחת ההקמה יורדים מהתשלום הזה.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
-     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "התשלום הבא: … ב-….",
      "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
      "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
@@ -17751,6 +17758,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
+     "אם תבטלו, המנוי יימשך עד סוף התקופה ששילמתם עליה. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "השארת המנוי",
      "ביטול המנוי"
     ]
@@ -22736,6 +22744,44 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין לי תעודת זהות ישראלית",
      "המדינה שהנפיקה את הדרכון",
      "תאריך לידה של הילד/ה"
+    ]
+   }
+  ]
+ },
+ "/files": {
+  "kind": "client",
+  "parts": [
+   {
+    "part": "Studio files page",
+    "en": [
+     "Too many tries for now. Please try again in an hour.",
+     "That didn't go through. Please try again.",
+     "That code isn't right. Could you check it, or ask for a new one?",
+     "This link has ended or isn't complete. Please open it again from the email.",
+     "Your studio's files",
+     "To keep your files private, we'll email a code to the studio's address.",
+     "Email me a code",
+     "Your download is starting.",
+     "We've emailed you a code. It works for 10 minutes.",
+     "Code",
+     "Download",
+     "Send a new code",
+     "The ZIP file's password is in the separate email we sent with it."
+    ],
+    "he": [
+     "היו יותר מדי ניסיונות. אפשר לנסות שוב בעוד שעה.",
+     "זה לא עבר. אפשר לנסות שוב.",
+     "הקוד לא נכון. אפשר לבדוק אותו, או לבקש קוד חדש?",
+     "הקישור הסתיים או שהוא לא שלם. אפשר לפתוח אותו שוב מהמייל.",
+     "הקבצים של הסטודיו שלכם",
+     "כדי לשמור על הקבצים פרטיים, נשלח קוד לכתובת המייל של הסטודיו.",
+     "שלחו לי קוד במייל",
+     "ההורדה מתחילה.",
+     "שלחנו לכם קוד במייל. הוא עובד 10 דקות.",
+     "קוד",
+     "הורדה",
+     "שליחת קוד חדש",
+     "הסיסמה לקובץ ה-ZIP נמצאת במייל הנפרד ששלחנו יחד איתו."
     ]
    }
   ]

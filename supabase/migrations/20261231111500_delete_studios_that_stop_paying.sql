@@ -377,6 +377,13 @@ AS $$
     JOIN studio_deletions d ON d.tenant_id = f.tenant_id
    WHERE f.copy_deleted_at IS NULL AND d.deleted_at + interval '13 months' < now()
   UNION ALL
+  -- One copy only: once the studio is deleted, the 7-day copy goes and the closing copy stays.
+  SELECT f.id, 'copy', f.copy_path FROM studio_files f
+    JOIN studio_deletions d ON d.tenant_id = f.tenant_id
+   WHERE f.copy_deleted_at IS NULL AND f.kind = 'warning'
+     AND EXISTS (SELECT 1 FROM studio_files c WHERE c.tenant_id = f.tenant_id AND c.kind = 'closing'
+                   AND c.copy_checked AND c.copy_deleted_at IS NULL)
+  UNION ALL
   -- A studio that paid and came back: its copy isn't needed once its files link has ended.
   SELECT f.id, 'copy', f.copy_path FROM studio_files f
     JOIN tenants t ON t.id = f.tenant_id AND t.deleted_at IS NULL
@@ -447,7 +454,11 @@ BEGIN
   s := private.studio_stopped(p_tenant_id);
   IF s.stopped_at IS NULL OR d.stopped_at < s.stopped_at THEN RETURN false; END IF;
   IF coalesce((d.sent -> 'email2' ->> 'delivered')::boolean, false) IS NOT TRUE THEN RETURN false; END IF;
+  IF d.sent -> 'email3' IS NULL THEN RETURN false; END IF;
   IF now() < d.stopped_at + make_interval(days => private.studio_deletion_close_days(s.reason, s.paid_before)) THEN RETURN false; END IF;
+  -- Always the full 7 days after the files email, and the last day after the 1-day email.
+  IF now() < (d.sent -> 'email2' ->> 'at')::timestamptz + interval '7 days'
+     OR now() < (d.sent -> 'email3' ->> 'at')::timestamptz + interval '1 day' THEN RETURN false; END IF;
   UPDATE studio_deletion_steps SET closed_at = now(), updated_at = now() WHERE tenant_id = p_tenant_id;
   RETURN true;
 END;
@@ -477,15 +488,20 @@ DECLARE
   v_sub    TEXT;
   v_col    RECORD;
   v_set    TEXT[] := ARRAY[]::TEXT[];
+  v_shared UUID[];
 BEGIN
   IF NOT coalesce((SELECT studio_deletion_on FROM platform_billing_settings LIMIT 1), false) THEN
     RAISE EXCEPTION 'studio deletion is switched off';
   END IF;
+  -- A payment saved at the same moment waits for this, then finds the studio deleted, or this
+  -- waits for the payment and then finds the studio paying.
+  PERFORM 1 FROM tenants WHERE id = p_tenant_id FOR UPDATE;
+  PERFORM 1 FROM studio_subscriptions WHERE tenant_id = p_tenant_id FOR UPDATE;
+  SELECT * INTO d FROM studio_deletion_steps WHERE tenant_id = p_tenant_id FOR UPDATE;
+  IF NOT FOUND OR d.closed_at IS NULL THEN RAISE EXCEPTION 'this studio is not closed'; END IF;
   IF private.studio_deletion_hold(p_tenant_id) IS NOT NULL THEN
     RAISE EXCEPTION 'this studio is held: %', private.studio_deletion_hold(p_tenant_id);
   END IF;
-  SELECT * INTO d FROM studio_deletion_steps WHERE tenant_id = p_tenant_id FOR UPDATE;
-  IF NOT FOUND OR d.closed_at IS NULL THEN RAISE EXCEPTION 'this studio is not closed'; END IF;
   s := private.studio_stopped(p_tenant_id);
   IF s.stopped_at IS NULL OR d.stopped_at < s.stopped_at THEN RAISE EXCEPTION 'this studio is paying again'; END IF;
   IF coalesce((d.sent -> 'email4' ->> 'delivered')::boolean, false) IS NOT TRUE
@@ -504,8 +520,28 @@ BEGIN
   SELECT array_agg(up.id) INTO v_users FROM user_profiles up
    WHERE up.tenant_id = p_tenant_id
      AND NOT EXISTS (SELECT 1 FROM people p WHERE p.user_profile_id = up.id AND p.tenant_id <> p_tenant_id);
+  SELECT coalesce(array_agg(up.id), ARRAY[]::UUID[]) INTO v_shared FROM user_profiles up
+   WHERE up.tenant_id = p_tenant_id AND NOT (up.id = ANY (coalesce(v_users, ARRAY[]::UUID[])));
 
   INSERT INTO private.studio_purge_marks (tenant_id, txid) VALUES (p_tenant_id, txid_current());
+
+  -- OpalSwift's kept records that point at this studio's rows (the security log's "who", a bug
+  -- notice's feedback) keep the record and lose the pointer, as a deleted login does.
+  FOR v_col IN
+    SELECT c.conrelid::regclass::text AS tbl, a.attname::text AS col, c.confrelid::regclass::text AS ref, b.attname::text AS refcol
+      FROM pg_constraint c
+      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+      JOIN pg_attribute b ON b.attrelid = c.confrelid AND b.attnum = c.confkey[1]
+     WHERE c.contype = 'f' AND cardinality(c.conkey) = 1 AND NOT a.attnotnull AND c.confdeltype IN ('a', 'r')
+       AND c.connamespace = 'public'::regnamespace
+       AND private.studio_kept_table(c.conrelid::regclass::text)
+       AND c.confrelid::regclass::text IN (SELECT private.studio_tables())
+  LOOP
+    EXECUTE format('UPDATE %I SET %I = NULL WHERE %I IN (SELECT %I FROM %I WHERE tenant_id = $1)%s',
+                   v_col.tbl, v_col.col, v_col.col, v_col.refcol, v_col.ref,
+                   CASE WHEN v_col.ref = 'user_profiles' THEN ' AND NOT (' || quote_ident(v_col.col) || ' = ANY ($2))' ELSE '' END)
+      USING p_tenant_id, v_shared;
+  END LOOP;
 
   -- Children first: a table that is still referenced waits for the next pass.
   LOOP
@@ -513,7 +549,10 @@ BEGIN
     v_left := ARRAY[]::TEXT[];
     FOR v_table IN SELECT private.studio_tables() LOOP
       BEGIN
-        EXECUTE format('DELETE FROM %I WHERE tenant_id = $1', v_table) USING p_tenant_id;
+        -- A login this studio shares with another stays (it belongs to the other studio too).
+        EXECUTE format('DELETE FROM %I WHERE tenant_id = $1%s', v_table,
+                       CASE WHEN v_table = 'user_profiles' THEN ' AND NOT (id = ANY ($2))' ELSE '' END)
+          USING p_tenant_id, v_shared;
         GET DIAGNOSTICS v_count = ROW_COUNT;
         v_total := v_total + v_count;
       EXCEPTION WHEN foreign_key_violation THEN
@@ -822,3 +861,44 @@ BEGIN
   RETURN OLD;
 END;
 $function$;
+
+-- The security log stays when a studio is deleted. Its "who" points at a login, which the
+-- database empties when that login is deleted (ON DELETE SET NULL); that one change is let
+-- through during this studio's purge only. Everything else about the log is as before.
+CREATE OR REPLACE FUNCTION protect_audit_log()
+RETURNS TRIGGER LANGUAGE plpgsql
+SET search_path = public AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.actor_id IS NULL AND OLD.actor_id IS NOT NULL
+       AND (to_jsonb(NEW) - 'actor_id') = (to_jsonb(OLD) - 'actor_id')
+       AND public.studio_purge_running(OLD.tenant_id) THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'audit_log rows cannot be changed';
+  END IF;
+  -- DELETE
+  IF OLD.created_at > now() - interval '24 months'
+     AND coalesce(current_setting('app.allow_audit_purge', true), '') <> 'on' THEN
+    RAISE EXCEPTION 'audit_log rows are kept for 24 months (set app.allow_audit_purge for a deliberate studio purge)';
+  END IF;
+  RETURN OLD;
+END;
+$$;
+
+-- Uploaded files of deleted studios that are still there (a failed removal is tried again daily).
+CREATE OR REPLACE FUNCTION public.studio_deletion_files_left()
+RETURNS JSONB
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT coalesce(jsonb_agg(jsonb_build_object('tenant_id', d.tenant_id, 'files',
+           (SELECT coalesce(jsonb_agg(jsonb_build_array(o.bucket_id, o.name)), '[]'::jsonb)
+              FROM private.studio_storage_objects(d.tenant_id) o))), '[]'::jsonb)
+    FROM studio_deletions d
+   WHERE d.files_deleted_at IS NULL;
+$$;
+REVOKE ALL ON FUNCTION public.studio_deletion_files_left() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.studio_deletion_files_left() TO service_role;
