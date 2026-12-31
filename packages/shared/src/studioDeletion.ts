@@ -73,6 +73,7 @@ export const DELETION_HOLDS = [
   'must_keep',
   'took_money',
   'existing',
+  'copy_not_opened',
   'not_delivered',
 ] as const;
 export type DeletionHold = (typeof DELETION_HOLDS)[number];

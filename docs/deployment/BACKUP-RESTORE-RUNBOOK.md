@@ -278,10 +278,10 @@ kept, encrypted to the same backup key, in the private bucket `studio-copies` (k
 Each run opens only a **test** copy made with a throwaway key: it can't prove that the real private
 key opens a real copy. So this proof is done by hand, once, **before any studio can be deleted**.
 
-**Do it by 1 April 2027.** Studios that existed on release day are never deleted on their own, and
-a new one is deleted at the earliest 14 + 90 + 2 days after it signs up, so none before mid-April
-2027. If the proof isn't done by then, or fails: Platform → Billing → Due to be deleted →
-**Switch off**. Nothing is closed or deleted until it is switched on again.
+The app enforces it: until it is recorded (step 5), every studio that stopped paying is held, and
+nothing is emailed, closed or deleted. **Best done by 1 March 2027**: the first warning email of a
+new studio would go at the earliest 14 + 60 days after it signs up, so mid-March 2027. Done later,
+nothing breaks: each studio then gets its first email a full 30 days before it closes.
 
 1. **Dev, SQL editor:** put a throwaway self-serve studio at the closing step (its web address in
    place of `<subdomain>`; never on live):
@@ -315,8 +315,8 @@ a new one is deleted at the earliest 14 + 90 + 2 days after it signs up, so none
 
    Open `data.json` inside and check it names the studio from step 1. Then delete the key file, the
    ZIP and the download, and remove the key again: `gpg --delete-secret-keys 78851A6D0ECC930F318E33E69199DE35E6163A41`.
-5. **Write it down here:** date, "opened with the real key", and the workflow run number.
+5. **Live website, signed in as the platform owner:** Platform → Billing → Due to be deleted →
+   **I opened a real copy**. Press it only when step 4 worked: from then on the emails, closing and
+   deleting run by themselves. The page shows the day it was recorded.
 
-| Date | Result | Run |
-|---|---|---|
-| _not done yet_ | | |
+If the backup key is ever replaced, do steps 1 to 4 again with the new key.

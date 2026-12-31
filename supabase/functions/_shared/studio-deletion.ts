@@ -83,14 +83,16 @@ export function deletionNextStep(row: DueRow, now: Date): DeletionStep {
   const day0 = Date.parse(row.stopped_at);
   const stoppedAt = new Date(day0).toISOString();
   const steps = row.steps;
-  if (!steps || Date.parse(steps.stopped_at) !== day0) return { do: "start", stoppedAt };
+  // Its timetable can start later than the stop (below), never earlier.
+  const from = steps ? Date.parse(steps.stopped_at) : NaN;
+  if (!steps || !(from >= day0)) return { do: "start", stoppedAt };
   if (steps.held) return { do: "none" };
   const t = now.getTime();
-  const plan = deletionSchedule(day0, row.reason, row.paid_before);
+  const plan = deletionSchedule(from, row.reason, row.paid_before);
   const [e1, e2, e3] = plan.emails.map(Date.parse) as [number, number, number];
   const close = Date.parse(plan.closesAt);
   const sent = steps.sent ?? {};
-  const files = (kind: string) => row.files.find((f) => f.kind === kind && Date.parse(f.stopped_at) === day0);
+  const files = (kind: string) => row.files.find((f) => f.kind === kind && Date.parse(f.stopped_at) === from);
 
   if (steps.closed_at) {
     const closing = files("closing");
@@ -107,6 +109,10 @@ export function deletionNextStep(row: DueRow, now: Date): DeletionStep {
     return { do: "none" };
   }
 
+  // The first email is late (deleting was off or held, or runs were missed): the whole timetable
+  // moves, so every studio has its full 30 days.
+  if (!sent.email1 && !sent.files_wanted && !sent.email2 && t >= e1 + DAY) return { do: "start", stoppedAt: new Date(from + (t - e1)).toISOString() };
+
   // Files are asked for two days before the email that carries them.
   if (t >= e2 - 2 * DAY && !sent.files_wanted) return { do: "want_files", kind: "warning", linkEndsAt: plan.linkEndsAt };
   if (!sent.email2) {
@@ -116,7 +122,6 @@ export function deletionNextStep(row: DueRow, now: Date): DeletionStep {
       const warning = files("warning");
       return warning ? { do: "send_files", email: "email2", files: warning } : { do: "none" };
     }
-    // The first warning only while it is still a month ahead's news (a missed run never sends it late).
     if (t >= e1 && !sent.email1) return { do: "send", email: "email1" };
     return { do: "none" };
   }
@@ -146,6 +151,8 @@ export function deletionEmail(input: {
   const day = (iso: string) => formatDate(iso, localeFor(input.language), { timeZone: STUDIO_TIME_ZONE });
   const plan = deletionSchedule(input.stoppedAt, input.reason, input.paidBefore);
   const card = input.reason === "unpaid";
+  // A later timetable: the email says only its date, not the usual number of days.
+  const moved = input.stoppedAt >= input.originalStoppedAt + DAY;
   const vars = {
     name: input.studioName,
     stopped: day(new Date(input.reason === "trial" ? input.originalStoppedAt : input.originalStoppedAt - DAY).toISOString()),
@@ -159,7 +166,7 @@ export function deletionEmail(input: {
   let button: { href: string; label: string } = { href: input.planUrl, label: k(card ? "button_card" : "button_plan") };
   switch (input.email) {
     case "email1":
-      lines.push(k(`intro_${input.reason}`), k(card && input.paidBefore ? "email1_body_extra" : "email1_body"), k("email1_copy"), k(card ? "keep_card" : "keep_plan"));
+      lines.push(k(`intro_${input.reason}`), k(moved ? "email1_body_later" : card && input.paidBefore ? "email1_body_extra" : "email1_body"), k("email1_copy"), k(card ? "keep_card" : "keep_plan"));
       break;
     case "email2":
       lines.push(k("email2_body"), k(input.attached ? "email2_attached" : "email2_link_only"), k("files_how"), k(card ? "keep_card" : "keep_plan"));
