@@ -14,6 +14,8 @@ export async function insertPendingYpayPayment(
     amountMinor: number;
     currency: string;
     metadata: ChargeMetadata;
+    /** The document YPay is asked to issue with this charge. */
+    saleDocumentKind?: "receipt" | "tax_invoice_receipt" | null;
   },
 ): Promise<{ paymentId: string }> {
   const { metadata, chargeIdentifier, amountMinor, currency } = params;
@@ -58,6 +60,7 @@ export async function insertPendingYpayPayment(
       currency: currency.toUpperCase(),
       status: "pending",
       description: `${metadata.charge_type} payment ${metadata.engagement_id} (pending YPay chargeIdentifier=${chargeIdentifier})`,
+      sale_document_kind: params.saleDocumentKind ?? null,
     })
     .select("id")
     .single();
@@ -97,6 +100,8 @@ export interface YpayPendingPaymentRow {
   currency: string;
   /** Set when the charge was created for a photographer deposit/balance request. */
   job_payment_request_id: string | null;
+  /** The document asked for with this charge, fixed when it was made. */
+  sale_document_kind?: string | null;
 }
 
 /** Load a payment by provider_payment_ref (chargeIdentifier or transactionId). */
@@ -107,7 +112,7 @@ export async function loadYpayPaymentByRef(
   const { data, error } = await service
     .from("payments")
     .select(
-      "id, tenant_id, engagement_id, charge_type, status, total_amount_minor, billing_account_id, person_id, offering_id, pretax_amount_minor, vat_amount_minor, vat_rate, currency, job_payment_request_id",
+      "id, tenant_id, engagement_id, charge_type, status, total_amount_minor, billing_account_id, person_id, offering_id, pretax_amount_minor, vat_amount_minor, vat_rate, currency, job_payment_request_id, sale_document_kind",
     )
     .eq("provider_payment_ref", providerPaymentRef)
     .maybeSingle();

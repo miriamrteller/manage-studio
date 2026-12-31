@@ -24,22 +24,31 @@ describe('the document fixed when queued', () => {
     expect(fixedDocumentKind({ documentKind: 'refund', tenant: patur, originalIssuedKind: 'tax_invoice_receipt' })).toBe('tax_invoice_receipt');
   });
 
-  it("an original whose document type isn't known, and a sale, take the studio's current type", () => {
-    expect(fixedDocumentKind({ documentKind: 'refund', tenant: murshe, originalIssuedKind: null })).toBe('tax_invoice_receipt');
-    expect(fixedDocumentKind({ documentKind: 'refund', tenant: patur, originalIssuedKind: 'credit_note' })).toBe('receipt');
-    expect(fixedDocumentKind({ documentKind: 'sale', tenant: murshe, originalIssuedKind: 'receipt' })).toBe('tax_invoice_receipt');
+  it('an original with no recorded kind: its own queue row, then what its card charge asked for', () => {
+    expect(fixedDocumentKind({ documentKind: 'refund', tenant: murshe, originalIssuedKind: null, originalQueuedKind: 'receipt' })).toBe('receipt');
+    expect(fixedDocumentKind({ documentKind: 'refund', tenant: murshe, originalIssuedKind: 'credit_note', originalAskedKind: 'receipt' })).toBe('receipt');
+  });
+
+  it('nothing known about the original: no guess (the refund is not issued from OpalSwift)', () => {
+    expect(fixedDocumentKind({ documentKind: 'refund', tenant: murshe, originalIssuedKind: null })).toBeNull();
+  });
+
+  it('a sale reuses an earlier queue row, then the charge-time kind, then the current type', () => {
+    expect(fixedDocumentKind({ documentKind: 'sale', tenant: murshe, earlierQueuedKind: 'receipt' })).toBe('receipt');
+    expect(fixedDocumentKind({ documentKind: 'sale', tenant: murshe, askedKind: 'receipt' })).toBe('receipt');
+    expect(fixedDocumentKind({ documentKind: 'sale', tenant: murshe })).toBe('tax_invoice_receipt');
     expect(fixedDocumentKind({ documentKind: 'sale', tenant: { invoicing_provider: 'grow' } })).toBeNull();
   });
 });
 
-function seed(tenant: Record<string, unknown>, originalKind: string | null) {
+function seed(tenant: Record<string, unknown>, originalKind: string | null, queue: Record<string, unknown>[] = []) {
   return makeFakeSupabase({
     tenants: [{ id: TENANT, ...tenant }],
     payments: [
-      { id: SALE, tenant_id: TENANT, provider: 'manual', receipt_later: false, refunds_payment_id: null, issued_document_kind: originalKind },
-      { id: REFUND, tenant_id: TENANT, provider: 'manual', receipt_later: false, refunds_payment_id: SALE, issued_document_kind: null },
+      { id: SALE, tenant_id: TENANT, provider: 'manual', receipt_later: false, refunds_payment_id: null, issued_document_kind: originalKind, sale_document_kind: null },
+      { id: REFUND, tenant_id: TENANT, provider: 'manual', receipt_later: false, refunds_payment_id: SALE, issued_document_kind: null, sale_document_kind: null },
     ],
-    document_queue: [],
+    document_queue: queue,
   });
 }
 
@@ -69,6 +78,39 @@ describe('queueing a document', () => {
     expect(await enqueueDocument(client as never, { tenantId: TENANT, paymentId: REFUND, documentKind: 'refund' }))
       .toMatchObject({ queued: true });
     expect(db.tables.document_queue[0]).toMatchObject({ status: 'pending', sale_document_kind: 'tax_invoice_receipt' });
+  });
+
+  it("a refund of a payment whose kind wasn't recorded uses the original's queue row", async () => {
+    const { db, client } = seed({ invoicing_provider: 'takbull', takbull_document_type: 320 }, null, [
+      { id: 'q-old', tenant_id: TENANT, payment_id: SALE, document_kind: 'sale', status: 'succeeded', sale_document_kind: 'receipt' },
+    ]);
+    await enqueueDocument(client as never, { tenantId: TENANT, paymentId: REFUND, documentKind: 'refund' });
+    expect(db.tables.document_queue.find((q) => q.payment_id === REFUND)).toMatchObject({ status: 'pending', sale_document_kind: 'receipt' });
+  });
+
+  it('a refund with nothing known about the original is not issued, never guessed', async () => {
+    const { db, client } = seed({ invoicing_provider: 'takbull', takbull_document_type: 320 }, null);
+    expect(await enqueueDocument(client as never, { tenantId: TENANT, paymentId: REFUND, documentKind: 'refund' }))
+      .toMatchObject({ queued: false, notIssued: true });
+    expect(db.tables.document_queue[0]).toMatchObject({ status: 'not_issued' });
+  });
+
+  it('Make receipt again after a dead row keeps the first kind, though the status changed', async () => {
+    const { db, client } = seed({ invoicing_provider: 'takbull', takbull_document_type: 320 }, null, [
+      { id: 'q-dead', tenant_id: TENANT, payment_id: SALE, document_kind: 'sale', status: 'dead', sale_document_kind: 'receipt' },
+    ]);
+    db.tables.document_queue[0].status = 'dead';
+    await enqueueDocument(client as never, { tenantId: TENANT, paymentId: SALE, documentKind: 'sale' });
+    const fresh = db.tables.document_queue.filter((q) => q.id !== 'q-dead');
+    expect(fresh).toHaveLength(1);
+    expect(fresh[0]).toMatchObject({ status: 'pending', sale_document_kind: 'receipt' });
+  });
+
+  it('a card payment queued later uses what its charge asked for', async () => {
+    const { db, client } = seed({ invoicing_provider: 'green_invoice', green_invoice_document_type: 320 }, null);
+    db.tables.payments[0].sale_document_kind = 'receipt';
+    await enqueueDocument(client as never, { tenantId: TENANT, paymentId: SALE, documentKind: 'sale' });
+    expect(db.tables.document_queue[0]).toMatchObject({ sale_document_kind: 'receipt' });
   });
 
   it('queueing the same document twice makes one row', async () => {

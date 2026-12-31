@@ -145,7 +145,7 @@ export async function processYpayPaymentCallback(
         providerPaymentRef: transactionId,
         externalDocumentId: parsed.document.externalDocumentId,
         documentUrl: parsed.document.documentUrl,
-        documentKind: await ypayCardDocumentKind(service, pending.tenant_id, parsed.document.documentType),
+        documentKind: await ypayCardDocumentKind(service, pending.tenant_id, parsed.document.documentType, pending.sale_document_kind),
       });
     }
     return {
@@ -219,7 +219,7 @@ export async function processYpayPaymentCallback(
       providerPaymentRef: transactionId,
       externalDocumentId: parsed.document.externalDocumentId,
       documentUrl: parsed.document.documentUrl,
-      documentKind: await ypayCardDocumentKind(service, pending.tenant_id, parsed.document.documentType),
+      documentKind: await ypayCardDocumentKind(service, pending.tenant_id, parsed.document.documentType, pending.sale_document_kind),
     });
   }
 
@@ -240,9 +240,12 @@ async function ypayCardDocumentKind(
   service: SupabaseClient,
   tenantId: string,
   reportedType: string | undefined,
+  /** payments.sale_document_kind: what was asked for when the charge was made. */
+  asked?: string | null,
 ): Promise<IssuedDocumentKind | null> {
   const reported = documentKindFromYpayDocType(reportedType);
   if (reported) return reported;
+  if (asked === "receipt" || asked === "tax_invoice_receipt") return asked;
   try {
     const { data } = await service
       .from("tenants")

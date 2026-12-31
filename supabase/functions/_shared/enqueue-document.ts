@@ -83,23 +83,50 @@ export {
   NO_DOCUMENTS_YET_INVOICING,
 } from "./email-dist/documentRoute.js";
 
+const asKind = (v: string | null | undefined): SaleDocumentKind | null =>
+  v === "receipt" || v === "tax_invoice_receipt" ? v : null;
+
 /**
  * The document this queue row will be, fixed now so a later change of business status (or a retry)
- * never changes it. A refund credits the document that was actually issued for the payment it
- * refunds; when that isn't known, and for a sale, the studio's current type.
+ * never changes it.
+ *  - A refund credits the document of the payment it refunds: the kind issued, else the kind its
+ *    own queue row was given, else the kind asked for with its card charge. When none is known it
+ *    is null, and the refund is not issued from OpalSwift (a guess could credit the wrong document).
+ *  - A sale reuses the kind of an earlier queue row for the same payment (a receipt made again after
+ *    a dead row), else the kind asked for with its card charge, else the studio's current type.
  */
 export function fixedDocumentKind(input: {
   documentKind: DocumentKind;
   tenant: Parameters<typeof clientDocumentKind>[0];
+  /** Refund: the original payment's issued_document_kind, queue row kind and charge-time kind. */
   originalIssuedKind?: string | null;
+  originalQueuedKind?: string | null;
+  originalAskedKind?: string | null;
+  /** Sale: an earlier queue row's kind for this payment, and the kind asked for with its charge. */
+  earlierQueuedKind?: string | null;
+  askedKind?: string | null;
 }): SaleDocumentKind | null {
   if (input.documentKind === "refund") {
-    if (input.originalIssuedKind === "receipt" || input.originalIssuedKind === "tax_invoice_receipt") {
-      return input.originalIssuedKind;
-    }
+    return asKind(input.originalIssuedKind) ?? asKind(input.originalQueuedKind) ?? asKind(input.originalAskedKind);
   }
+  const earlier = asKind(input.earlierQueuedKind) ?? asKind(input.askedKind);
+  if (earlier) return earlier;
   const current = clientDocumentKind(input.tenant);
   return current === "receipt" ? "receipt" : current === "invoice_receipt" ? "tax_invoice_receipt" : null;
+}
+
+/** The kind given to a queue row for this payment (sale), if one was queued before. */
+async function queuedKindOf(service: SupabaseClient, paymentId: string): Promise<string | null> {
+  const { data, error } = await service
+    .from("document_queue")
+    .select("sale_document_kind")
+    .eq("payment_id", paymentId)
+    .eq("document_kind", "sale")
+    .not("sale_document_kind", "is", null)
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return (data?.sale_document_kind as string | null) ?? null;
 }
 
 export async function enqueueDocument(
@@ -108,7 +135,8 @@ export async function enqueueDocument(
 ): Promise<{ queued: boolean; queueId?: string; notIssued?: boolean; later?: boolean }> {
   const [{ data: tenant, error: tenantError }, { data: payment, error: paymentError }] = await Promise.all([
     service.from("tenants").select(DOCUMENT_SETTING_COLUMNS).eq("id", params.tenantId).maybeSingle(),
-    service.from("payments").select("provider, receipt_later, refunds_payment_id").eq("id", params.paymentId).maybeSingle(),
+    service.from("payments").select("provider, receipt_later, refunds_payment_id, sale_document_kind").eq("id", params.paymentId)
+      .maybeSingle(),
   ]);
   if (tenantError) throw tenantError;
   if (paymentError) throw paymentError;
@@ -117,18 +145,34 @@ export async function enqueueDocument(
   if (params.documentKind === "sale" && payment?.receipt_later === true) {
     return { queued: false, later: true };
   }
-  let originalIssuedKind: string | null = null;
+  let original: { issued: string | null; queued: string | null; asked: string | null } = { issued: null, queued: null, asked: null };
   if (params.documentKind === "refund" && payment?.refunds_payment_id) {
-    const { data: original, error: originalError } = await service
+    const originalId = payment.refunds_payment_id as string;
+    const { data: row, error: originalError } = await service
       .from("payments")
-      .select("issued_document_kind")
-      .eq("id", payment.refunds_payment_id as string)
+      .select("issued_document_kind, sale_document_kind")
+      .eq("id", originalId)
       .maybeSingle();
     if (originalError) throw originalError;
-    originalIssuedKind = (original?.issued_document_kind as string | null) ?? null;
+    original = {
+      issued: (row?.issued_document_kind as string | null) ?? null,
+      queued: asKind(row?.issued_document_kind as string | null) ? null : await queuedKindOf(service, originalId),
+      asked: (row?.sale_document_kind as string | null) ?? null,
+    };
   }
-  const fixedKind = fixedDocumentKind({ documentKind: params.documentKind, tenant, originalIssuedKind });
-  const decision = documentRouteFor({
+  const kindNow = (earlierQueuedKind: string | null) =>
+    fixedDocumentKind({
+      documentKind: params.documentKind,
+      tenant,
+      originalIssuedKind: original.issued,
+      originalQueuedKind: original.queued,
+      originalAskedKind: original.asked,
+      earlierQueuedKind,
+      askedKind: (payment?.sale_document_kind as string | null) ?? null,
+    });
+  // A refund's kind decides its route (Green Invoice); a sale's is only needed once it is queued.
+  let fixedKind = params.documentKind === "refund" ? kindNow(null) : null;
+  let decision = documentRouteFor({
     invoicingProvider: tenant?.invoicing_provider as string | null | undefined,
     paymentProvider: payment?.provider as string | null | undefined,
     documentKind: params.documentKind,
@@ -142,6 +186,16 @@ export async function enqueueDocument(
   // documents at all: nothing is queued, so nothing retries or alerts admins.
   if (decision.route === "skip_no_documents" || decision.route === "skip_issued_with_charge") {
     return { queued: false };
+  }
+  if (params.documentKind === "sale" && decision.route === "queue") {
+    fixedKind = kindNow(await queuedKindOf(service, params.paymentId));
+  }
+  // A refund whose original document isn't known: never guess which one it credits.
+  if (decision.route === "queue" && params.documentKind === "refund" && !fixedKind) {
+    decision = {
+      route: "not_issued",
+      reason: "The document this refund credits isn't recorded; issue the credit document in your invoicing service",
+    };
   }
 
   if (decision.route === "not_issued") {

@@ -249,6 +249,8 @@ export class TakbullPaymentProvider implements PaymentProvider {
     const payer = await loadPayer(this.service, metadata.billing_account_id);
     const saveCard = metadata.charge_type === "initial" || params.saveCard === true || metadata.save_card === "1";
     const { paymentId } = await insertPendingTakbullPayment(this.service, {
+      // The document asked for now: a status change before Takbull's notice never relabels it.
+      saleDocumentKind: Number(tenant?.takbull_document_type) === 400 ? "receipt" : "tax_invoice_receipt",
       amountMinor: params.amountMinor,
       currency: params.currency,
       metadata,
@@ -336,6 +338,8 @@ export class TakbullPaymentProvider implements PaymentProvider {
     const payer = await loadPayer(this.service, metadata.billing_account_id);
     const period = takbullChargePeriod(params.idempotencyKey);
     const { paymentId, ref } = await insertPendingTakbullPayment(this.service, {
+      // The document asked for now: a status change before Takbull's notice never relabels it.
+      saleDocumentKind: Number(tenant?.takbull_document_type) === 400 ? "receipt" : "tax_invoice_receipt",
       amountMinor: params.amountMinor,
       currency: params.currency,
       metadata,

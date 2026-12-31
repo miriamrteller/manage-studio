@@ -68,6 +68,15 @@ ALTER TABLE document_queue
   ADD COLUMN IF NOT EXISTS sale_document_kind TEXT
   CONSTRAINT document_queue_sale_document_kind_check CHECK (sale_document_kind IN ('receipt', 'tax_invoice_receipt'));
 
+-- A card charge keeps the document it asked the provider for, so the provider's notice (which may
+-- come after a status change) records what was asked, and a refund of it credits that.
+ALTER TABLE payments
+  ADD COLUMN IF NOT EXISTS sale_document_kind TEXT
+  CONSTRAINT payments_sale_document_kind_check CHECK (sale_document_kind IN ('receipt', 'tax_invoice_receipt'));
+
+COMMENT ON COLUMN payments.sale_document_kind IS
+  'The document asked for with a card charge (Takbull, YPay), fixed when the charge was made. NULL: not a card charge, or made before this.';
+
 COMMENT ON COLUMN document_queue.sale_document_kind IS
   'Fixed when queued: the sale document (receipt / tax_invoice_receipt) for a sale, or the kind of the original document a refund credits. NULL: the studio''s current type.';
 

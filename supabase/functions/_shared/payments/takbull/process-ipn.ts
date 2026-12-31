@@ -173,17 +173,20 @@ async function finishPaid(
 ): Promise<void> {
   await settle(service, row, order, tx, finalise);
   if (!tx.isDocumentCreated || !tx.invoiceUniqId) return;
-  const { data: tenant } = await service
-    .from("tenants")
-    .select("takbull_document_type")
-    .eq("id", row.tenant_id)
-    .maybeSingle();
+  // The document asked for with the charge; only a charge made before that was kept reads the setting.
+  const asked = row.sale_document_kind === "receipt" || row.sale_document_kind === "tax_invoice_receipt"
+    ? row.sale_document_kind
+    : null;
+  const { data: tenant, error: tenantError } = asked
+    ? { data: null, error: null }
+    : await service.from("tenants").select("takbull_document_type").eq("id", row.tenant_id).maybeSingle();
+  if (tenantError) throw new DatabaseFailedError("the studio's document type", tenantError.message);
   await applyBundledDocumentNotify(service, {
     tenantId: row.tenant_id,
     providerPaymentRef: txNumber,
     externalDocumentId: tx.invoiceUniqId,
     externalDocumentNumber: tx.documentNumber != null ? String(tx.documentNumber) : undefined,
-    documentKind: documentKindFromTakbullType(tenant?.takbull_document_type),
+    documentKind: asked ?? documentKindFromTakbullType(tenant?.takbull_document_type),
   });
 }
 

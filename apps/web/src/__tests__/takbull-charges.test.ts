@@ -126,6 +126,8 @@ describe('createCharge', () => {
 
     const payment = db.tables.payments[0];
     expect(payment).toMatchObject({ provider: 'takbull', status: 'pending', total_amount_minor: 35000, person_id: PERSON });
+    // The document asked for is kept on the payment, so a later status change never relabels it (PR 1313).
+    expect(payment.sale_document_kind).toBe('receipt');
     const order = spy.mock.calls[0][0];
     expect(order).toMatchObject({
       order_reference: payment.id, DocumentType: 400, IPNAddress: 'https://proj.supabase.co/functions/v1/takbull-ipn',
@@ -214,6 +216,14 @@ function takbull(tx: Partial<TakbullTransaction> = {}, validation = { internalCo
 const notice = parseTakbullIpn(`https://fn/takbull-ipn?uniqId=${UNIQ}&order_reference=${PAYMENT}&statusCode=0&transactionInternalNumber=${TX}`);
 
 describe('the notice settles a payment once, and only when Takbull confirms it', () => {
+  it('records the document asked for with the charge, not the setting when the notice arrives (PR 1313)', async () => {
+    const { db, client } = seedForIpn({ sale_document_kind: 'receipt' });
+    const api = takbull();
+    await processTakbullIpn(client as never, notice, { apiFor: async () => api, finalise: vi.fn(async () => undefined), now: () => new Date('2026-11-04T10:00:00Z') });
+    expect(db.tables.tenants[0].takbull_document_type).toBe(320);
+    expect(db.tables.payments[0]).toMatchObject({ issued_document_kind: 'receipt' });
+  });
+
   it('confirmed: paid, settled without a second document, the receipt recorded, the card kept', async () => {
     const { db, client } = seedForIpn();
     const finalise = vi.fn(async () => undefined);
