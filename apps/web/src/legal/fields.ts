@@ -88,8 +88,14 @@ export const LEGAL_FIELDS: LegalFieldDef[] = [
     key: 'business_status',
     section: 'identity',
     kind: 'select',
-    // Optional (owner decision): it never changes the documents' wording, it only prints as an identity fact.
+    // Optional (owner decision): it never changes the legal documents' wording, it only prints as an
+    // identity fact. It does decide which tax document is issued with each payment (owner, 31 Dec 2026):
+    // packages/shared/src/documentForStatus.ts and the trigger tenants_document_types_follow_business_status.
     label: { en: 'Business status', he: 'מעמד העסק' },
+    hint: {
+      en: 'Your payment documents follow this: a receipt for an exempt dealer or a business not yet registered, a tax invoice-receipt for a licensed dealer or a company. Documents already issued stay as they are.',
+      he: 'המסמך שמופק עם כל תשלום נקבע לפי זה: קבלה לעוסק פטור או לעסק שטרם נרשם, חשבונית מס קבלה לעוסק מורשה או לחברה. מסמכים שכבר הופקו נשארים כמו שהם.',
+    },
     options: [
       { value: 'not_registered', label: { en: 'Not yet registered', he: 'טרם נרשם כעסק' } },
       { value: 'osek_patur', label: { en: 'Exempt dealer (עוסק פטור)', he: 'עוסק פטור' } },

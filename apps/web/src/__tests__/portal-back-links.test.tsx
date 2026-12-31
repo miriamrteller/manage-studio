@@ -21,13 +21,13 @@ import {
   type NavItem,
 } from '@/components/Navigation/navigationConfig';
 import type { VerticalId } from '@shared/index';
-import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
+import { renderInApp, setLanguage, setTenant, FAKE_TENANT_ID } from './helpers/verticalHarness';
 import { profileForSkin } from './helpers/skinProfiles';
 
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 
-const auth = vi.hoisted(() => ({ user: null as null | { id: string; email: string; role: string[] } }));
+const auth = vi.hoisted(() => ({ user: null as null | { id: string; email: string; role: string[]; tenant_id?: string } }));
 vi.mock('@/hooks/useCurrentUser', () => ({
   useCurrentUser: () => ({ user: auth.user, isLoading: false, isProfileChecked: true }),
 }));
@@ -37,7 +37,9 @@ const rpc = vi.fn();
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     functions: { invoke: (...args: unknown[]) => invoke(...args) },
-    auth: { getSession: vi.fn(async () => ({ data: { session: null } })), signInWithOtp: vi.fn() },
+    auth: { getSession: vi.fn(async () => ({ data: { session: null } })), signInWithOtp: vi.fn(),
+      onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
+    },
     rpc: (...args: unknown[]) => rpc(...args),
     from: vi.fn(),
   },
@@ -57,8 +59,8 @@ vi.mock('@/features/jobs/services/jobPaymentService', () => ({
   },
 }));
 
-const CLIENT = { id: 'u1', email: 'client@example.com', role: ['account_holder'] };
-const ADMIN = { id: 'u2', email: 'studio@example.com', role: ['tenant_admin'] };
+const CLIENT = { id: 'u1', email: 'client@example.com', role: ['account_holder'], tenant_id: FAKE_TENANT_ID };
+const ADMIN = { id: 'u2', email: 'studio@example.com', role: ['tenant_admin'], tenant_id: FAKE_TENANT_ID };
 const QUOTE_TOKEN = 'a'.repeat(64);
 const ENG = '11111111-1111-4111-8111-111111111111';
 

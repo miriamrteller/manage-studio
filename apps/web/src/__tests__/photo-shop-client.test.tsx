@@ -175,7 +175,7 @@ describe('ClientPhotoShop', () => {
 
   it('included photos first, then the price; Pay opens the pay page', async () => {
     renderInApp(<ClientPhotoShop engagementId="e1" />, {
-      path: '/portal',
+      path: '/dashboard/portal',
       extraRoutes: { '/pay/:token': <p>pay page</p> },
     });
     expect(await screen.findByText(/2 photos included in your package · ₪30(\.00)? per photo/)).toBeTruthy();
@@ -315,7 +315,7 @@ describe('ClientPhotoShop', () => {
     state.order.mockResolvedValue({
       orderId: 'o4', status: 'awaiting_payment', totalMinor: 3000, currency: 'ILS', payToken: 'tok8', payByCash: true,
     });
-    renderInApp(<ClientPhotoShop engagementId="e1" />, { path: '/portal', extraRoutes: { '/pay/:token': <p>pay page</p> } });
+    renderInApp(<ClientPhotoShop engagementId="e1" />, { path: '/dashboard/portal', extraRoutes: { '/pay/:token': <p>pay page</p> } });
     await screen.findByText(/per photo/);
     for (let i = 0; i < 3; i++) fireEvent.click(addButtons()[0]);
     expect(screen.queryByLabelText('By card now')).toBeNull();
@@ -335,7 +335,7 @@ describe('ClientPhotoShop', () => {
       orderId: 'o5', status: 'awaiting_payment', totalMinor: 3000, currency: 'ILS', payToken: 'tok5', payByCash: true, paymentPage: true,
     });
     renderInApp(<ClientPhotoShop engagementId="e1" />, {
-      path: '/portal',
+      path: '/dashboard/portal',
       extraRoutes: { '/pay/:token': <p>pay page</p>, '/dashboard/portal/photo-order/:e/:o': <p>payment step</p> },
     });
     await screen.findByText(/per photo/);
@@ -381,7 +381,7 @@ describe('ClientPhotoShop', () => {
     state.order.mockResolvedValue({
       orderId: 'o3', status: 'awaiting_payment', totalMinor: 3000, currency: 'ILS', payToken: 'tok9', payByCash: true,
     });
-    renderInApp(<ClientPhotoShop engagementId="e1" />, { path: '/portal', extraRoutes: { '/pay/:token': <p>pay page</p> } });
+    renderInApp(<ClientPhotoShop engagementId="e1" />, { path: '/dashboard/portal', extraRoutes: { '/pay/:token': <p>pay page</p> } });
     await screen.findByText(/per photo/);
     for (let i = 0; i < 3; i++) fireEvent.click(addButtons()[0]);
     // Paying the studio directly is chosen first.

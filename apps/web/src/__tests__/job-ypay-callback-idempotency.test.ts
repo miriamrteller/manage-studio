@@ -112,6 +112,14 @@ describe('processYpayPaymentCallback — job payment request', () => {
     expect(actions.filter((a) => a === 'job_payment_request.paid')).toHaveLength(1);
   });
 
+  it('a callback without the type records what the charge asked for, not the setting now (PR 1313)', async () => {
+    const { db, client } = seed({ sale_document_kind: 'receipt' });
+    db.tables.tenants = [{ id: TENANT, ypay_document_type: 109 }];
+    const body = JSON.stringify({ ...JSON.parse(successBody), document_type: undefined });
+    await processYpayPaymentCallback(client as never, body, headers, { mock: true });
+    expect(db.tables.payments[0].issued_document_kind).toBe('receipt');
+  });
+
   it('replaying the same callback is a no-op (by transactionId after the upgrade)', async () => {
     const { db, client } = seed();
     await processYpayPaymentCallback(client as never, successBody, headers, { mock: true });
