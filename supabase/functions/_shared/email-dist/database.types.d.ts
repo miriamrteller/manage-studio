@@ -4627,6 +4627,35 @@ export type Database = {
                     }
                 ];
             };
+            osek_patur_years: {
+                Row: {
+                    elsewhere_minor: number;
+                    hidden_step: string | null;
+                    tenant_id: string;
+                    year: number;
+                };
+                Insert: {
+                    elsewhere_minor?: number;
+                    hidden_step?: string | null;
+                    tenant_id: string;
+                    year: number;
+                };
+                Update: {
+                    elsewhere_minor?: number;
+                    hidden_step?: string | null;
+                    tenant_id?: string;
+                    year?: number;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "osek_patur_years_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             otp_codes: {
                 Row: {
                     code: string;
@@ -8147,6 +8176,7 @@ export type Database = {
                     offline_instructions_choice: string | null;
                     offline_payment_instructions: string | null;
                     onboarding_status: string;
+                    osek_patur_emails: boolean;
                     payment_flow: string;
                     payment_provider: string;
                     payment_provider_account_id: string | null;
@@ -8267,6 +8297,7 @@ export type Database = {
                     offline_instructions_choice?: string | null;
                     offline_payment_instructions?: string | null;
                     onboarding_status?: string;
+                    osek_patur_emails?: boolean;
                     payment_flow?: string;
                     payment_provider?: string;
                     payment_provider_account_id?: string | null;
@@ -8387,6 +8418,7 @@ export type Database = {
                     offline_instructions_choice?: string | null;
                     offline_payment_instructions?: string | null;
                     onboarding_status?: string;
+                    osek_patur_emails?: boolean;
                     payment_flow?: string;
                     payment_provider?: string;
                     payment_provider_account_id?: string | null;
@@ -10136,6 +10168,12 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            get_osek_patur_year: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: Json;
+            };
             get_pending_waiver_engagement: {
                 Args: {
                     p_engagement_id: string;
@@ -11055,6 +11093,13 @@ export type Database = {
                     p_sheet_name: string;
                 };
                 Returns: number;
+            };
+            osek_patur_email_facts: {
+                Args: never;
+                Returns: {
+                    facts: Json;
+                    tenant_id: string;
+                }[];
             };
             own_column_key: {
                 Args: {
@@ -12089,6 +12134,13 @@ export type Database = {
             set_my_plan_interval: {
                 Args: {
                     p_interval: string;
+                };
+                Returns: undefined;
+            };
+            set_osek_patur_emails: {
+                Args: {
+                    p_on: boolean;
+                    p_tenant_id: string;
                 };
                 Returns: undefined;
             };
