@@ -178,6 +178,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
           const lang = await holdEmailLanguage(hold, tenant);
           await sendHtmlEmail({
             to: hold.client_email,
+            history: { client: service, tenantId: hold.tenant_id, loggedAs: "booking_hold_expiring" },
             from: sender.from,
             replyTo: sender.replyTo,
             subject: reminderSubject(lang, tenant?.name ?? "", studioWordsOf(tenant)),
@@ -275,6 +276,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
           const lang = await holdEmailLanguage(hold, tenant);
           await sendHtmlEmail({
             to: hold.client_email,
+            history: { client: service, tenantId: hold.tenant_id, loggedAs: "booking_pay_later", variables: { engagement_id: hold.engagement_id } },
             from: sender.from,
             replyTo: sender.replyTo,
             subject: payLaterSubject(lang),
@@ -297,6 +299,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
           const lang = await holdEmailLanguage(hold, tenant);
           await sendHtmlEmail({
             to: hold.client_email,
+            history: { client: service, tenantId: hold.tenant_id, loggedAs: "booking_hold_released" },
             from: releasedSender.from,
             replyTo: releasedSender.replyTo,
             subject: releasedSubject(lang, tenant.name ?? "", studioWordsOf(tenant)),
