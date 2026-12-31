@@ -3,7 +3,7 @@ title: "Osek patur or osek zair: what's the difference, and which is for you?"
 description: "Osek patur is about VAT. Osek zair is about income tax. You can be both. A clear table, two worked examples, and who can't use the short track."
 coverAlt: Two overlapping circles, one purple and one turquoise, with a tick where they meet
 author: yoni
-publish: 2027-01-03 12:00
+publish: 2026-12-31 12:00
 taxOrLegal: true
 related: osek-patur-annual-declaration, from-osek-patur-to-osek-murshe, osek-patur-automation
 ---

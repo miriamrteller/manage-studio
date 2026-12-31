@@ -3,7 +3,7 @@ title: "Osek patur annual declaration for 2026: who files, by when and how"
 description: "Every osek patur declares last year's turnover to VAT by 31 January. What to add up, how to file it online, and why it isn't your income tax report."
 coverAlt: A calendar page with the 31st marked, beside a short form with a tick
 author: yoni
-publish: 2027-01-03 08:00
+publish: 2026-12-31 08:00
 taxOrLegal: true
 related: from-osek-patur-to-osek-murshe, osek-patur-automation, client-management-for-freelancers
 ---
@@ -24,7 +24,7 @@ It has nothing to pay in it. You don't charge VAT, so there's no VAT to hand ove
 
 ## When is it due?
 
-[By 31 January each year, for the year before](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). Last year the date was moved: [the declaration for 2025 could be filed until 30 April 2026](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). Don't plan on that happening again. If it does, you'll simply be early.
+[By 31 January each year, for the year before](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). This year the date was moved: [the declaration for 2025 could be filed until 30 April 2026](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). Don't plan on that happening again. If it does, you'll simply be early.
 
 ## What do you add up?
 
