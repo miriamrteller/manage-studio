@@ -29,7 +29,7 @@ In December 2026 we checked the website's pages and the app's main screens with 
 Tell us, and we'll also help you finish another way.
 
 - Accessibility coordinator: Miriam Teller
-- Phone: 058-442-1987 · Email: hello@opalswift.com
+- Phone: 058-442-1987 · Email: admin@opalswift.com
 
 We answer within 5 business days. OpalSwift works online only and has no place that receives visitors.
 
