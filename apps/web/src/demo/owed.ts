@@ -77,6 +77,7 @@ function openMonthRows(ctx: DemoContext, engagements: Row[], tenant: Row | undef
       {
         next_billing_date: schedule.next_billing_date as string,
         last_period: (schedule.last_period as string | null) ?? null,
+        last_attempt_at: (schedule.last_attempt_at as string | null) ?? null,
         season_start: (season?.start_date as string | null) ?? null,
         season_end: (season?.end_date as string | null) ?? null,
       },
@@ -158,7 +159,7 @@ const owed: FunctionHandler = (body, ctx) => {
     photoOrderRequests: new Set(rows(ctx, 'job_photo_orders').map((o) => o.job_payment_request_id as string)),
     proofs: new Set(proofRows.flatMap((p) => [p.payment_request_id, p.engagement_id].filter(Boolean) as string[])),
     defaultCurrency: currencyOf(byId(ctx, 'tenants', tenantId)?.currency),
-    openMonths: openMonthRows(ctx, rows(ctx, 'engagements').filter((e) => e.tenant_id === tenantId && forClient(e)), byId(ctx, 'tenants', tenantId)),
+    openMonths: mine ? [] : openMonthRows(ctx, rows(ctx, 'engagements').filter((e) => e.tenant_id === tenantId && forClient(e)), byId(ctx, 'tenants', tenantId)),
   });
   return { items };
 };

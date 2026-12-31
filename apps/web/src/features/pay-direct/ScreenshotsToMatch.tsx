@@ -120,13 +120,14 @@ function ToMatchRow({ row, items }: { row: ScreenshotToMatch; items: OwedItem[] 
           prefill={{
             person: { id: recording.personId, name: recording.personName },
             itemKey: recording.key,
-            amountMinor: recording.amountMinor,
+            amountMinor: recording.oldestMinor ?? recording.amountMinor,
           }}
           onRecorded={() => {
             void invalidateAfterOfflinePayment(queryClient, tenant?.id, recording.personId);
             refresh();
           }}
         />
+        {(recording.periods?.length ?? 0) > 1 && <p className="text-muted-foreground">{t('pay_direct.to_match.several_months')}</p>}
         <Button size="sm" variant="ghost" onClick={refresh}>
           {t('pay_direct.to_match.later')}
         </Button>

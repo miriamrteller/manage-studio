@@ -10,6 +10,9 @@ import {
   runMonthlyFeeReminders,
   type MonthlyFeeDeps,
 } from '../../../../supabase/functions/_shared/collections/monthly-fee-reminders.ts';
+import { EmailBouncedError, EmailResultUnknownError } from '../../../../supabase/functions/_shared/email-client.ts';
+import { monthlyFeeRecipients } from '../../../../supabase/functions/_shared/collections/monthly-fees.ts';
+import { resolveEnrolmentNotificationRecipient } from '../../../../supabase/functions/_shared/enrolment-recipient.ts';
 import { loadOwedItems } from '../../../../supabase/functions/_shared/owed/load-owed.ts';
 import { renderPaymentReminderHtml } from '../../../../supabase/functions/_shared/render-payment-email.ts';
 import { ownDunningWords } from '../../../../supabase/functions/_shared/collections/build-dunning-email-context.ts';
@@ -175,6 +178,7 @@ describe('a month nobody recorded', () => {
 describe('who is never reminded', () => {
   const cases: Array<[string, Parameters<typeof studio>]> = [
     ['a pupil who left', [[family(1, { place: { status: 'cancelled' } })]]],
+    ['a family that turned email off in one of two saved choices', [[family(1)], { tables: { contact_preferences: [{ tenant_id: T, person_id: 'parent-1', email_opted_in: true }, { tenant_id: T, person_id: 'parent-1', email_opted_in: false }] } }]],
     ['a paused plan', [[family(1, { plan: { status: 'paused' } })]]],
     ['a pupil who is not active', [[family(1, { person: { status: 'inactive' } })]]],
     ['a family that turned email off', [[family(1)], { tables: { contact_preferences: [{ tenant_id: T, person_id: 'parent-1', email_opted_in: false }] } }]],
@@ -189,6 +193,49 @@ describe('who is never reminded', () => {
     const { mail, deps } = inbox();
     await live(service, deps, '2027-02-01', '2027-02-28');
     expect(mail.map((m) => m.subject)).toEqual([]);
+  });
+});
+
+describe('money that already came in', () => {
+  const season = (start_date: string) => ({ start_date, end_date: '2027-06-30' });
+  const month = async (service: never, from: string, to: string) => {
+    const { mail, deps } = inbox();
+    await live(service, deps, from, to);
+    return mail.map((m) => m.subject);
+  };
+  const paidIn = (period: string, paid: number, due = 18000) => ({
+    tenant_id: T, engagement_id: 'place-1', period, due_minor: due, paid_minor: paid, left_minor: Math.max(0, due - paid), first_paid_at: `${period}-02`,
+    engagement: { id: 'place-1', person_id: 'child-1', status: 'active', person: { name: 'Child1 Levi' }, offering: { name: 'Ballet 6 to 8', currency: 'ILS' } },
+  });
+
+  it('paid before the classes start: their first month is never asked for, the second one is', async () => {
+    // Paid in December for a class that starts in January; the plan was made for January.
+    const f = () => family(1, { plan: { next_billing_date: '2027-01-01', last_attempt_at: null }, offering: { season: season('2027-01-05') } });
+    expect(await month(studio([f()]).service, '2027-01-01', '2027-01-31')).toEqual([]);
+    expect(await month(studio([f()]).service, '2027-02-01', '2027-02-28')).toHaveLength(3);
+  });
+
+  it('several months paid at once: nobody is reminded for the ones it covers', async () => {
+    const f = () => family(1, { plan: { last_attempt_at: '2027-01-02T08:00:00Z' } });
+    const paid = { tables: { enrolment_month_balances: [paidIn('2027-01', 3 * 18000)] } };
+    expect(await month(studio([f()], paid).service, '2027-02-01', '2027-02-28')).toEqual([]);
+    expect(await month(studio([f()], paid).service, '2027-03-01', '2027-03-31')).toEqual([]);
+    expect((await month(studio([f()], paid).service, '2027-04-01', '2027-04-30'))[0]).toBe('April class fees: 1 reminder goes out on April 5');
+  });
+
+  it('a month half covered by what was paid above another says what is left of it', async () => {
+    const { service } = studio([family(1)], { tables: { enrolment_month_balances: [paidIn('2027-01', 27000)] } });
+    const { mail, deps } = inbox();
+    await live(service, deps, '2027-02-01', '2027-02-05');
+    expect(mail[1].body).toContain('The rest of February');
+    expect(mail[1].body).toContain('₪90');
+  });
+
+  it('a one-off price for the month is what is asked for', async () => {
+    const { service } = studio([family(1)], { tables: { billing_month_adjustments: [{ id: 'x', billing_schedule_id: 'plan-1', period: '2027-02', kind: 'one_off', amount_minor: 5000, note: 'two lessons' }] } });
+    const { mail, deps } = inbox();
+    await live(service, deps, '2027-02-01', '2027-02-05');
+    expect(mail[1].body).toContain('₪50');
   });
 });
 
@@ -221,13 +268,68 @@ describe('when something goes wrong', () => {
     const { mail, deps, problems } = inbox();
     const send = deps.sendRendered;
     deps.sendRendered = (async (m: { to: string }) => {
-      if (m.to.startsWith('parent1')) throw new Error('mail server said no');
+      if (m.to.startsWith('parent1')) throw new EmailResultUnknownError('mail server said nothing');
       return send(m as never);
     }) as unknown as MonthlyFeeDeps['sendRendered'];
     await live(service, deps, '2027-02-01', '2027-02-06');
     expect(mail.map((m) => m.to)).toEqual(['owner@example.test', 'parent2@example.test']);
     expect(problems).toHaveLength(1);
     expect(tables.notification_log.filter((r) => r.status === 'failed')).toHaveLength(1);
+  });
+
+  it('an email the mail service refused goes the next time, one that may have gone never does, a dead address is left', async () => {
+    const { service } = studio([family(1), family(2), family(3)]);
+    const { mail, deps } = inbox();
+    const send = deps.sendRendered;
+    const tries: string[] = [];
+    deps.sendRendered = (async (m: { to: string }) => {
+      const first = !tries.includes(m.to);
+      tries.push(m.to);
+      if (m.to.startsWith('parent1') && first) throw new Error('too many at once');
+      if (m.to.startsWith('parent2')) throw new EmailResultUnknownError('no answer');
+      if (m.to.startsWith('parent3')) throw new EmailBouncedError('no such address');
+      return send(m as never);
+    }) as unknown as MonthlyFeeDeps['sendRendered'];
+    await live(service, deps, '2027-02-01', '2027-02-10');
+    expect(mail.map((m) => m.to)).toEqual(['owner@example.test', 'parent1@example.test']);
+    expect(tries.filter((t) => t !== 'parent1@example.test')).toEqual(['parent2@example.test', 'parent3@example.test']);
+  });
+
+  it('the studio’s email is tried again, and its families still hear a day after it at the earliest', async () => {
+    const { service } = studio([family(1)]);
+    const { mail, deps } = inbox();
+    const send = deps.sendHtml;
+    let day = '';
+    const told: string[] = [];
+    deps.sendHtml = (async (m: never) => {
+      if (day < '2027-02-05') throw new EmailResultUnknownError('no answer');
+      told.push(day);
+      return send(m);
+    }) as unknown as MonthlyFeeDeps['sendHtml'];
+    const heard: string[] = [];
+    let seen = 0;
+    await live(service, deps, '2027-02-01', '2027-02-14', (d) => {
+      if (mail.length > seen) heard.push(...mail.slice(seen).map((m) => `${day} ${m.to}`));
+      seen = mail.length;
+      day = d;
+    });
+    expect(told).toEqual(['2027-02-05']);
+    expect(heard).toEqual(['2027-02-05 owner@example.test', '2027-02-07 parent1@example.test']);
+  });
+
+  it('a run that takes long leaves the rest for the next one', async () => {
+    const { service } = studio([family(1), family(2)]);
+    const { mail, deps } = inbox();
+    await live(service, deps, '2027-02-01', '2027-02-04');
+    const send = deps.sendRendered;
+    deps.sendRendered = (async (m: never) => {
+      vi.setSystemTime(Date.now() + 61_000);
+      return send(m);
+    }) as unknown as MonthlyFeeDeps['sendRendered'];
+    vi.setSystemTime(Date.parse('2027-02-05T06:20:00Z'));
+    expect(await runMonthlyFeeReminders(service, '2027-02-05', deps)).toMatchObject({ reminders: 1, later: 1 });
+    expect(await runMonthlyFeeReminders(service, '2027-02-05', deps)).toMatchObject({ reminders: 1, later: 0 });
+    expect(mail.map((m) => m.to)).toEqual(['owner@example.test', 'parent1@example.test', 'parent2@example.test']);
   });
 
   it('families wait when the studio could not be told', async () => {
@@ -303,5 +405,31 @@ describe('Owed to you', () => {
   it('says no date when the reminders are off', async () => {
     const { service } = studio([family(1)], { tables: { tenant_automatic_emails: [{ tenant_id: T, email_key: 'monthly_reminder', enabled: false, month_days: null }] } });
     expect(await owed(service, '2027-02-01')).toMatchObject([{ remindOn: null }]);
+  });
+});
+
+describe('who the reminder goes to', () => {
+  it('is the same person every other enrolment email goes to', async () => {
+    const people = [
+      { id: 'grown-up', tenant_id: T, name: 'Dana', email: ' Dana@Example.test ', account_id: null, user_profile_id: null },
+      { id: 'signed-in', tenant_id: T, name: 'Ori', email: null, account_id: 'h1', user_profile_id: 'u1' },
+      { id: 'child', tenant_id: T, name: 'Noa', email: null, account_id: 'h1', user_profile_id: null },
+      { id: 'mum', tenant_id: T, name: 'Tal', email: 'tal@example.test', account_id: 'h1', user_profile_id: null },
+      { id: 'child-2', tenant_id: T, name: 'Adi', email: null, account_id: 'h2', user_profile_id: null },
+      { id: 'dad', tenant_id: T, name: 'Gil', email: '', account_id: 'h2', user_profile_id: 'u2' },
+      { id: 'nobody', tenant_id: T, name: 'Lee', email: null, account_id: 'h3', user_profile_id: null },
+      { id: 'other-studio', tenant_id: 'else', name: 'X', email: 'x@example.test', account_id: null, user_profile_id: null },
+    ];
+    const { service } = makeGrowFakeService({
+      tables: {
+        people,
+        user_profiles: [{ id: 'u1', email: 'ori@example.test' }, { id: 'u2', email: 'gil@example.test' }],
+        account_members: [{ id: 'm1', tenant_id: T, account_id: 'h1', person_id: 'mum', role: 'account_holder' }, { id: 'm2', tenant_id: T, account_id: 'h2', person_id: 'dad', role: 'account_holder' }],
+        contact_preferences: [],
+      },
+    });
+    const found = await monthlyFeeRecipients(service, T, people.map((p) => p.id));
+    for (const p of people) expect(found.get(p.id) ?? null, p.id).toEqual(await resolveEnrolmentNotificationRecipient(service, T, p.id));
+    expect([...found.keys()]).toHaveLength(6);
   });
 });

@@ -4467,6 +4467,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Got a screenshot on WhatsApp or from another email?",
      "Forward it to your payments address and it appears here:",
+     "This records the oldest month they owe. If they paid for more, record the next month from Owed to you.",
      "Confirm later",
      "Screenshot to match",
      "Whose payment?",
@@ -4478,6 +4479,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "קיבלתם צילום מסך בוואטסאפ או ממייל אחר?",
      "מעבירים אותו לכתובת התשלומים שלכם, והוא יופיע כאן:",
+     "כאן נרשם החודש הישן ביותר שעוד פתוח. אם שילמו על יותר, רושמים את החודש הבא מחובות לקוחות.",
      "אישור אחר כך",
      "צילום מסך לשיוך",
      "של מי התשלום?",
@@ -6404,6 +6406,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Got a screenshot on WhatsApp or from another email?",
      "Forward it to your payments address and it appears here:",
      "Record a payment from …",
+     "This records the oldest month they owe. If they paid for more, record the next month from Owed to you.",
      "Confirm later",
      "Screenshot to match",
      "Whose payment?",
@@ -6416,6 +6419,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קיבלתם צילום מסך בוואטסאפ או ממייל אחר?",
      "מעבירים אותו לכתובת התשלומים שלכם, והוא יופיע כאן:",
      "רישום תשלום מ…",
+     "כאן נרשם החודש הישן ביותר שעוד פתוח. אם שילמו על יותר, רושמים את החודש הבא מחובות לקוחות.",
      "אישור אחר כך",
      "צילום מסך לשיוך",
      "של מי התשלום?",
@@ -13227,14 +13231,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Remind on the",
      "and the",
      "of the month",
-     "Two days before the first one, you get an email with who will be reminded. Families whose card is charged every month aren't reminded. Nothing goes on Shabbat …",
+     "About 2 days before the first one, you get an email with who will be reminded. Families whose card is charged every month aren't reminded. Nothing goes on Shab…",
      "We couldn't save the days. Please try again."
     ],
     "he": [
      "תזכורת ב-",
      "וב-",
      "בחודש",
-     "יומיים לפני הראשונה תקבלו מייל עם רשימת מי שיקבלו תזכורת. למשפחות שהכרטיס שלהן מחויב כל חודש לא נשלחת תזכורת. בשבת ובחג לא נשלח כלום: התזכורת מחכה לסופם.",
+     "בערך יומיים לפני הראשונה תקבלו מייל עם רשימת מי שיקבלו תזכורת. למשפחות שהכרטיס שלהן מחויב כל חודש לא נשלחת תזכורת. בשבת ובחג לא נשלח כלום: התזכורת מחכה לסופם.",
      "לא הצלחנו לשמור את הימים. נסו שוב."
     ]
    },

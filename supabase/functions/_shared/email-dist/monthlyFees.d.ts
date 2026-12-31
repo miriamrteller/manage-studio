@@ -26,17 +26,37 @@ export declare function secondDayChoices(first: number): number[];
 export declare function firstDayChoices(): number[];
 /** The month after a month: 2026-12 → 2027-01. */
 export declare function nextMonthOf(period: string): string;
-export interface MonthlyPlanDates {
+export interface FirstMonthDates {
     /** billing_schedules.next_billing_date: the first month not paid yet. */
     next_billing_date: string;
+    /** billing_schedules.last_attempt_at: null until the plan has moved on (or been charged) once. */
+    last_attempt_at?: string | null;
+    /** The class's term: when its classes start. */
+    season_start?: string | null;
+}
+/**
+ * Pure: the month a plan is waiting for. A first payment made before the classes start pays their
+ * first month, so a plan that hasn't moved yet waits for the month after it at the earliest. New
+ * plans are made that way (ensureMonthlyPlan); one made before 31 Dec 2026 can still stand on the
+ * classes' first month, or on a month before there are any.
+ */
+export declare function firstMonthToPay(plan: FirstMonthDates): string;
+export interface MonthlyPlanDates extends FirstMonthDates {
     /** billing_schedules.last_period: the term's last month, when it has one. */
     last_period?: string | null;
-    /** The class's term. A month with no class in it (before it starts, after it ends) isn't open. */
-    season_start?: string | null;
+    /** When the term's classes end. A month with no class in it isn't open. */
     season_end?: string | null;
 }
 /** Pure: the months still open on `today` (YYYY-MM-DD), oldest first. */
 export declare function openMonths(plan: MonthlyPlanDates, today: string): string[];
+/**
+ * Pure: what is left of each open month once money paid above another month's cost is taken off,
+ * oldest month first (300 paid at once for a class of 100 a month pays three months).
+ */
+export declare function leftAfterPaidAhead(months: readonly string[], amounts: readonly number[], paidAheadMinor: number): Array<{
+    month: string;
+    left: number;
+}>;
 /**
  * True when the studio collects this family's months itself, so nobody is charged by themselves:
  * the studio takes no cards (or has them switched off), or the first payment was recorded by hand

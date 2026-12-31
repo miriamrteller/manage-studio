@@ -2,7 +2,7 @@ import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { resolveOfferingPrice } from "../_shared/email-dist/pricing.js";
-import { dueMonth, enrolmentFirstPayment, firstPaymentPeriod } from "../_shared/email-dist/classCharge.js";
+import { enrolmentFirstPayment, firstPaymentPeriod } from "../_shared/email-dist/classCharge.js";
 import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../_shared/email-dist/paymentMethods.js";
 import { OWN_WAY_ID, recordedMethodName } from "../_shared/payments/own-way-name.ts";
 import { finalisePayment } from "../_shared/payments/finalise-payment.ts";
@@ -14,6 +14,7 @@ import { recordStandalonePayment, StandalonePaymentSchema } from "../_shared/pay
 import { enqueueDocument } from "../_shared/enqueue-document.ts";
 import { loadTermPrice, saveTermPlan, savedTermPrice } from "../_shared/payments/term-price.ts";
 import { leftAfter, PERIOD_PATTERN, periodPaid } from "../_shared/payments/period-paid.ts";
+import { planMonth } from "../_shared/payments/plan-month.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { currencyOf } from "../_shared/email-dist/currency.js";
 import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns } from "../_shared/payments/receipt-emails.ts";
@@ -139,10 +140,12 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
     const soFar = await periodPaid(service, engagement.id as string, body.period);
     const { data: schedule } = await service
       .from("billing_schedules")
-      .select("id, next_billing_date, status")
+      .select("id, next_billing_date, last_attempt_at, status")
       .eq("engagement_id", engagement.id)
       .maybeSingle();
-    const scheduleMonth = schedule?.next_billing_date ? dueMonth(schedule.next_billing_date as string) : null;
+    const scheduleMonth = schedule?.next_billing_date
+      ? await planMonth(service, schedule as { next_billing_date: string; last_attempt_at: string | null }, engagement.offering_id as string)
+      : null;
     // The month an active monthly plan is on is recorded the usual way below (it moves the plan
     // on). An enrolment waiting for a form (pending_waiver) or paused takes the part here.
     const planMonth = engagement.status === "active" && schedule && scheduleMonth === body.period;

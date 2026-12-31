@@ -8,7 +8,7 @@ import { isEarlyTenant } from "../ideas/flow.ts";
 import { mustRead } from "../edge-runtime/must-read.ts";
 import {
   loadOpenMonthlyFees,
-  monthlyFeeRecipient,
+  monthlyFeeRecipients,
   monthlyFeesSent,
   monthlyReminderSetting,
   type OpenMonthlyFee,
@@ -30,7 +30,7 @@ export async function loadOpenMonthRows(
     // month's is charged tonight, or has its own line when it failed.
     .filter((f) => f.byHand || f.months[0] < month)
     // What is left of a month paid in part has its own line.
-    .map((f) => (f.firstPartPaid ? { ...f, months: f.months.slice(1), amounts: f.amounts.slice(1) } : f))
+    .map((f) => (f.firstHasOwnLine ? { ...f, months: f.months.slice(1), amounts: f.amounts.slice(1) } : f))
     .filter((f) => f.months.length > 0);
   if (fees.length === 0) return [];
   const dates = await reminderDates(service, input.tenantId, fees, today).catch((err) => {
@@ -62,19 +62,15 @@ async function reminderDates(
     monthlyReminderSetting(service, tenantId),
     monthlyFeesSent(service, tenantId, month),
     service.from("tenants").select("subdomain, early_features").eq("id", tenantId).maybeSingle(),
-    Promise.all(fees.map(async (f) =>
-      f.byHand && f.months.includes(month) && personGetsReminders(f.personStatus) && (await monthlyFeeRecipient(service, tenantId, f.personId))
-        ? f.engagementId
-        : null
-    )),
+    monthlyFeeRecipients(service, tenantId, fees.filter((f) => f.byHand && f.months.includes(month) && personGetsReminders(f.personStatus)).map((f) => f.personId)),
   ]);
   const studio = mustRead(tenant, "the studio") as { subdomain?: string | null; early_features?: boolean | null } | null;
   const on = setting.on && !!studio && isReleaseIdFor(MONTHLY_REMINDER_KEY, today, isEarlyTenant(studio));
-  const willHear = new Set(reached);
+  const willHear = (f: OpenMonthlyFee) => f.byHand && f.months.includes(month) && reached.has(f.personId);
   return (fee) => {
     const first = sentOn(fee.engagementId, "first");
     const second = sentOn(fee.engagementId, "second");
-    const next = on && willHear.has(fee.engagementId)
+    const next = on && willHear(fee)
       ? nextMonthlyReminder(today, setting.days, { notice: sentOn("studio", "notice"), first, second })
       : null;
     return { reminded_on: second ?? first, remind_on: next?.on ?? null };

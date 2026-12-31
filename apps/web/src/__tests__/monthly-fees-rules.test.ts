@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import {
   collectsByHand,
   firstDayChoices,
+  firstMonthToPay,
+  leftAfterPaidAhead,
   monthlyReminderDays,
   monthlyReminderDaysOk,
   monthNames,
@@ -33,9 +35,25 @@ describe('the months still open', () => {
   });
   it('never asks for a month without the class: before the term, after it, or past the last payment', () => {
     const plan = { next_billing_date: '2027-01-01' };
-    expect(openMonths({ ...plan, season_start: '2027-02-07' }, '2027-03-01')).toEqual(['2027-02', '2027-03']);
+    expect(openMonths({ ...plan, last_attempt_at: '2026-06-01T00:00:00Z', season_start: '2027-02-07' }, '2027-03-01')).toEqual(['2027-02', '2027-03']);
     expect(openMonths({ ...plan, season_end: '2027-02-20' }, '2027-06-01')).toEqual(['2027-01', '2027-02']);
     expect(openMonths({ ...plan, last_period: '2027-01' }, '2027-06-01')).toEqual(['2027-01']);
+  });
+  it('a first payment made before the classes start pays their first month', () => {
+    const starts = { season_start: '2027-02-07' };
+    expect(firstMonthToPay({ next_billing_date: '2027-01-01', ...starts })).toBe('2027-03');
+    expect(firstMonthToPay({ next_billing_date: '2027-02-01', ...starts })).toBe('2027-03');
+    // Joined after the classes started, or the plan has moved on since: the plan is right.
+    expect(firstMonthToPay({ next_billing_date: '2027-05-01', ...starts })).toBe('2027-05');
+    expect(firstMonthToPay({ next_billing_date: '2027-02-01', last_attempt_at: '2027-01-02T00:00:00Z', ...starts })).toBe('2027-02');
+    expect(firstMonthToPay({ next_billing_date: '2027-01-01' })).toBe('2027-01');
+    expect(openMonths({ next_billing_date: '2027-01-01', ...starts }, '2027-03-01')).toEqual(['2027-03']);
+  });
+  it('money paid above one month pays the next, oldest first', () => {
+    expect(leftAfterPaidAhead(['2027-02', '2027-03'], [100, 100], 150)).toEqual([{ month: '2027-03', left: 50 }]);
+    expect(leftAfterPaidAhead(['2027-02'], [100], 0)).toEqual([{ month: '2027-02', left: 100 }]);
+    expect(leftAfterPaidAhead(['2027-02'], [100], -5)).toEqual([{ month: '2027-02', left: 100 }]);
+    expect(leftAfterPaidAhead(['2027-02'], [100], 900)).toEqual([]);
   });
 });
 

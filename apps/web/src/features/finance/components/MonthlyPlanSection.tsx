@@ -9,6 +9,7 @@ import { RecordPaymentModal, formatPeriod } from './RecordPaymentModal';
 import { friendlyError } from '@/lib/userError';
 import { dueMonth, pickMonthAmount } from '@shared/classCharge';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { firstMonthToPay } from '@shared/monthlyFees';
 import type { OwedItem } from '@shared/owed';
 import { OwedItemRow } from '@/features/finance-admin/components/OwedItemRow';
 import { MONTHLY_PLAN_QUERY } from '../lib/monthlyPlanQuery';
@@ -29,13 +30,18 @@ export interface MonthlyPlan {
 export { MONTHLY_PLAN_QUERY };
 
 export async function fetchMonthlyPlan(engagementId: string): Promise<MonthlyPlan> {
-  const { data: schedule, error } = await supabase
+  const { data: row, error } = await supabase
     .from('billing_schedules')
-    .select('id, amount_minor, amount_note, next_billing_date, status')
+    .select('id, amount_minor, amount_note, next_billing_date, last_attempt_at, status, engagement:engagements(offering:offerings(season:seasons(start_date)))')
     .eq('engagement_id', engagementId)
     .maybeSingle();
   if (error) throw error;
-  if (!schedule) return { schedule: null, oneOffs: [] };
+  if (!row) return { schedule: null, oneOffs: [] };
+  // The month a payment recorded now pays, by the server's own rule.
+  const { engagement, last_attempt_at, ...plan } = row;
+  const season_start = (engagement as unknown as { offering: { season: { start_date: string } | null } | null } | null)?.offering?.season?.start_date ?? null;
+  const month = firstMonthToPay({ next_billing_date: String(plan.next_billing_date), last_attempt_at, season_start });
+  const schedule = { ...plan, next_billing_date: `${month}-01` };
   const { data: oneOffs, error: adjError } = await supabase
     .from('billing_month_adjustments')
     .select('period, amount_minor, note')

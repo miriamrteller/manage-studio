@@ -19,7 +19,7 @@
 import { autoEmailSendDays } from './autoEmails.js';
 import { dueMonth } from './classCharge.js';
 import { localeFor } from './format.js';
-import { joinChildNames } from './leadShare.js';
+import { copyIn } from './i18n/copy.js';
 import { addStudioDays } from './studioTime.js';
 /** The switch in tenant_automatic_emails (missing row = on), the words key and the release id. */
 export const MONTHLY_REMINDER_KEY = 'monthly_reminder';
@@ -66,14 +66,28 @@ export function nextMonthOf(period) {
     const [y, m] = period.split('-').map(Number);
     return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
 }
+/**
+ * Pure: the month a plan is waiting for. A first payment made before the classes start pays their
+ * first month, so a plan that hasn't moved yet waits for the month after it at the earliest. New
+ * plans are made that way (ensureMonthlyPlan); one made before 31 Dec 2026 can still stand on the
+ * classes' first month, or on a month before there are any.
+ */
+export function firstMonthToPay(plan) {
+    const due = dueMonth(plan.next_billing_date);
+    if (plan.last_attempt_at || !plan.season_start)
+        return due;
+    const afterFirst = nextMonthOf(plan.season_start.slice(0, 7));
+    return afterFirst > due ? afterFirst : due;
+}
 /** Pure: the months still open on `today` (YYYY-MM-DD), oldest first. */
 export function openMonths(plan, today) {
-    const first = dueMonth(plan.next_billing_date);
-    if (first < MONTHLY_FEES_FROM)
+    if (dueMonth(plan.next_billing_date) < MONTHLY_FEES_FROM)
         return [];
+    const first = firstMonthToPay(plan);
     const last = [today.slice(0, 7), plan.last_period || null, plan.season_end?.slice(0, 7) || null]
         .filter((m) => !!m)
         .sort()[0];
+    // A plan that has moved on can still stand before the classes start again.
     const startsIn = plan.season_start?.slice(0, 7) ?? '';
     const months = [];
     for (let month = first; month <= last && months.length < 24; month = nextMonthOf(month)) {
@@ -81,6 +95,18 @@ export function openMonths(plan, today) {
             months.push(month);
     }
     return months;
+}
+/**
+ * Pure: what is left of each open month once money paid above another month's cost is taken off,
+ * oldest month first (300 paid at once for a class of 100 a month pays three months).
+ */
+export function leftAfterPaidAhead(months, amounts, paidAheadMinor) {
+    let ahead = Math.max(0, paidAheadMinor);
+    return months.flatMap((month, i) => {
+        const used = Math.min(ahead, amounts[i]);
+        ahead -= used;
+        return amounts[i] - used > 0 ? [{ month, left: amounts[i] - used }] : [];
+    });
 }
 /**
  * True when the studio collects this family's months itself, so nobody is charged by themselves:
@@ -144,7 +170,10 @@ export const MONTHLY_NOTICE_TEMPLATE = 'monthly_fee_notice';
 /** "February", "January and February"; with the year when the months are not all in this one. */
 export function monthNames(months, language, today) {
     const withYear = months.some((m) => m.slice(0, 4) !== today.slice(0, 4));
-    return joinChildNames(months.map((m) => formatCalendarMonth(m, language, withYear)), language === 'he');
+    const names = months.map((m) => formatCalendarMonth(m, language, withYear));
+    if (names.length <= 1)
+        return names[0] ?? '';
+    return copyIn(language)('lead_share.and_join', { rest: names.slice(0, -1).join(', '), last: names[names.length - 1] });
 }
 function formatCalendarMonth(month, language, withYear) {
     return new Date(`${month}-15T12:00:00Z`).toLocaleDateString(localeFor(language), {

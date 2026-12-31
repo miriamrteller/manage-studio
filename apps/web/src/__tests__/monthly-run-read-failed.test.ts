@@ -271,6 +271,20 @@ describe('the plan made after a first payment', () => {
     await makeMonthlyPlan(client as never, params, new Date('2026-12-31T22:30:00Z')); // 00:30 on 1 January in Israel
     expect(db.tables.billing_schedules[0].next_billing_date).toBe('2027-02-01');
   });
+
+  it('paid before the classes start: it pays their first month, so the plan starts the month after', async () => {
+    const starts = async (start_date: string) => {
+      const { db, client } = paid();
+      db.tables.offerings[0].season = { start_date };
+      await makeMonthlyPlan(client as never, params, day);
+      return db.tables.billing_schedules[0].next_billing_date;
+    };
+    expect(await starts('2027-01-05')).toBe('2027-02-01');
+    expect(await starts('2027-03-01')).toBe('2027-04-01');
+    // Joined while the classes run: the month after the one they paid in, as before.
+    expect(await starts('2026-12-16')).toBe('2027-01-01');
+    expect(await starts('2026-10-01')).toBe('2027-01-01');
+  });
 });
 
 describe('a paid family', () => {

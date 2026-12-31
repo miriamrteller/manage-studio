@@ -18,7 +18,7 @@
 import { autoEmailSendDays } from './autoEmails.js';
 import { dueMonth } from './classCharge.js';
 import { localeFor } from './format.js';
-import { joinChildNames } from './leadShare.js';
+import { copyIn } from './i18n/copy.js';
 import { addStudioDays } from './studioTime.js';
 import type { Language } from './i18n/languages.js';
 
@@ -79,29 +79,62 @@ export function nextMonthOf(period: string): string {
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
 }
 
-export interface MonthlyPlanDates {
+export interface FirstMonthDates {
   /** billing_schedules.next_billing_date: the first month not paid yet. */
   next_billing_date: string;
+  /** billing_schedules.last_attempt_at: null until the plan has moved on (or been charged) once. */
+  last_attempt_at?: string | null;
+  /** The class's term: when its classes start. */
+  season_start?: string | null;
+}
+
+/**
+ * Pure: the month a plan is waiting for. A first payment made before the classes start pays their
+ * first month, so a plan that hasn't moved yet waits for the month after it at the earliest. New
+ * plans are made that way (ensureMonthlyPlan); one made before 31 Dec 2026 can still stand on the
+ * classes' first month, or on a month before there are any.
+ */
+export function firstMonthToPay(plan: FirstMonthDates): string {
+  const due = dueMonth(plan.next_billing_date);
+  if (plan.last_attempt_at || !plan.season_start) return due;
+  const afterFirst = nextMonthOf(plan.season_start.slice(0, 7));
+  return afterFirst > due ? afterFirst : due;
+}
+
+export interface MonthlyPlanDates extends FirstMonthDates {
   /** billing_schedules.last_period: the term's last month, when it has one. */
   last_period?: string | null;
-  /** The class's term. A month with no class in it (before it starts, after it ends) isn't open. */
-  season_start?: string | null;
+  /** When the term's classes end. A month with no class in it isn't open. */
   season_end?: string | null;
 }
 
 /** Pure: the months still open on `today` (YYYY-MM-DD), oldest first. */
 export function openMonths(plan: MonthlyPlanDates, today: string): string[] {
-  const first = dueMonth(plan.next_billing_date);
-  if (first < MONTHLY_FEES_FROM) return [];
+  if (dueMonth(plan.next_billing_date) < MONTHLY_FEES_FROM) return [];
+  const first = firstMonthToPay(plan);
   const last = [today.slice(0, 7), plan.last_period || null, plan.season_end?.slice(0, 7) || null]
     .filter((m): m is string => !!m)
     .sort()[0];
+  // A plan that has moved on can still stand before the classes start again.
   const startsIn = plan.season_start?.slice(0, 7) ?? '';
   const months: string[] = [];
   for (let month = first; month <= last && months.length < 24; month = nextMonthOf(month)) {
     if (month >= startsIn) months.push(month);
   }
   return months;
+}
+
+/**
+ * Pure: what is left of each open month once money paid above another month's cost is taken off,
+ * oldest month first (300 paid at once for a class of 100 a month pays three months).
+ */
+export function leftAfterPaidAhead(months: readonly string[], amounts: readonly number[], paidAheadMinor: number): Array<{ month: string; left: number }> {
+  let ahead = Math.max(0, paidAheadMinor);
+  return months.flatMap((month, i) => {
+    const used = Math.min(ahead, amounts[i]);
+    ahead -= used;
+    return amounts[i] - used > 0 ? [{ month, left: amounts[i] - used }] : [];
+  });
 }
 
 /**
@@ -187,10 +220,9 @@ export const MONTHLY_NOTICE_TEMPLATE = 'monthly_fee_notice';
 /** "February", "January and February"; with the year when the months are not all in this one. */
 export function monthNames(months: readonly string[], language: Language, today: string): string {
   const withYear = months.some((m) => m.slice(0, 4) !== today.slice(0, 4));
-  return joinChildNames(
-    months.map((m) => formatCalendarMonth(m, language, withYear)),
-    language === 'he',
-  );
+  const names = months.map((m) => formatCalendarMonth(m, language, withYear));
+  if (names.length <= 1) return names[0] ?? '';
+  return copyIn(language)('lead_share.and_join', { rest: names.slice(0, -1).join(', '), last: names[names.length - 1] });
 }
 
 function formatCalendarMonth(month: string, language: Language, withYear: boolean): string {

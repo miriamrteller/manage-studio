@@ -10,14 +10,15 @@
  *
  * Not reminded: a family whose card is charged each month (a failed charge has its own emails), a
  * pupil who isn't active, a family with no email or that turned email off. Each email is claimed
- * first in notification_log (unique dunning_key), so it goes once. One that fails is reported and
- * never stops the rest.
+ * first in notification_log (unique dunning_key), so it goes once. One that fails is reported,
+ * tried again by the next run where that is right (retryable) and never stops the rest. A run that takes
+ * long stops between two families; the second run of the morning, or the next day's, goes on.
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { reportEdgeError } from "../monitoring.ts";
 import { mustRead } from "../edge-runtime/must-read.ts";
 import { readAll } from "../read-all.ts";
-import { sendHtmlEmail } from "../email-client.ts";
+import { EmailBouncedError, EmailResultUnknownError, sendHtmlEmail } from "../email-client.ts";
 import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../email-send.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSender, type TenantSenderInput } from "../notification-from.ts";
 import { tenantBaseUrl, TENANT_URL_COLUMNS } from "../tenant-url.ts";
@@ -28,7 +29,7 @@ import { getPaymentProviderForTenant } from "../payments/index.ts";
 import { STUDIO_CARD_COLUMNS, studioCardFacts } from "../payments/card-offered.ts";
 import { isEarlyTenant } from "../ideas/flow.ts";
 import { classForChild, ownDunningWords } from "./build-dunning-email-context.ts";
-import { loadOpenMonthlyFees, monthlyFeeRecipient, monthlyFeesSent, monthlyReminderSetting, type OpenMonthlyFee } from "./monthly-fees.ts";
+import { loadOpenMonthlyFees, monthlyFeeRecipients, monthlyFeesSent, monthlyReminderSetting, type OpenMonthlyFee, type Recipient } from "./monthly-fees.ts";
 import { cardLinkShown, cardPaymentOffered } from "../email-dist/providerPairing.js";
 import { currencyOf } from "../email-dist/currency.js";
 import { formatCalendarDay, formatCurrency } from "../email-dist/format.js";
@@ -59,6 +60,8 @@ export interface MonthlyFeeCounts {
   reminders: number;
   skipped: number;
   failed: number;
+  /** Left for the next run: this one was taking long. */
+  later: number;
 }
 
 export interface MonthlyFeeTenant {
@@ -80,7 +83,6 @@ const TENANT_COLUMNS = [...new Set(
     .split(",").map((c) => c.trim()),
 )].join(", ");
 
-type Recipient = { email: string; name: string; personId: string };
 interface Due {
   fee: OpenMonthlyFee;
   to: Recipient;
@@ -171,7 +173,23 @@ async function payPageFor(service: Service, tenant: MonthlyFeeTenant, fee: OpenM
 
 const DEPS: MonthlyFeeDeps = { sendHtml: sendHtmlEmail, sendRendered: sendRenderedEmail, payPage: payPageFor, report: reportEdgeError };
 
-/** Takes an email's place in the log, once ever; null when it has gone (or is going) already. */
+/** The start of failure_reason when sending again would be wrong (retryable, below). */
+const NOT_AGAIN = "Not tried again: ";
+
+/**
+ * False when the address takes no email, or when a family's email may have gone already (the mail
+ * service gave no answer). The studio's own email is tried again then: hearing twice does no harm,
+ * and its families wait until it has heard.
+ */
+function retryable(err: unknown, toStudio: boolean): boolean {
+  if (err instanceof EmailBouncedError) return false;
+  return toStudio || !(err instanceof EmailResultUnknownError);
+}
+
+/**
+ * Takes an email's place in the log, once ever; null when it has gone (or is going) already. One the
+ * mail service clearly refused is tried again by the next run.
+ */
 async function claim(service: Service, row: {
   tenantId: string;
   personId: string | null;
@@ -197,13 +215,31 @@ async function claim(service: Service, row: {
     })
     .select("id")
     .single();
-  if (error?.code === "23505") return null;
+  if (error?.code === "23505") {
+    const { data: again, error: againError } = await service
+      .from("notification_log")
+      .update({ status: "pending", failure_reason: null })
+      .eq("tenant_id", row.tenantId)
+      .eq("template_name", row.template)
+      .eq("status", "failed")
+      .contains("variables", { dunning_key: row.key })
+      .not("failure_reason", "like", `${NOT_AGAIN}%`)
+      .select("id");
+    if (againError) throw new Error(`could not try the email again: ${againError.message}`);
+    return (again?.[0] as { id: string } | undefined)?.id ?? null;
+  }
   if (error || !data) throw new Error(`could not log the email: ${error?.message ?? "no answer"}`);
   return (data as { id: string }).id;
 }
 
 /** Sends a claimed email and writes down how it went. False when it failed. */
-async function sendClaimed(service: Service, id: string, send: () => Promise<{ id: string | null }>, deps: MonthlyFeeDeps): Promise<boolean> {
+async function sendClaimed(
+  service: Service,
+  id: string,
+  toStudio: boolean,
+  send: () => Promise<{ id: string | null }>,
+  deps: MonthlyFeeDeps,
+): Promise<boolean> {
   try {
     const sent = await send();
     const { error } = await service.from("notification_log")
@@ -215,7 +251,7 @@ async function sendClaimed(service: Service, id: string, send: () => Promise<{ i
     console.error("[monthly-fees] not sent:", id, err instanceof Error ? err.message : err);
     await deps.report(err, "monthly-fee-reminders", { notification_id: id });
     const { error } = await service.from("notification_log")
-      .update({ status: "failed", failure_reason: (err instanceof Error ? err.message : "Email delivery failed").slice(0, 500) })
+      .update({ status: "failed", failure_reason: `${retryable(err, toStudio) ? "" : NOT_AGAIN}${err instanceof Error ? err.message : "Email delivery failed"}`.slice(0, 500) })
       .eq("id", id);
     if (error) console.error("[monthly-fees] failure not marked:", id, error.message);
     return false;
@@ -274,7 +310,7 @@ async function tellStudio(
       counts.skipped += 1;
       continue;
     }
-    const ok = await sendClaimed(service, id, () => deps.sendHtml({ to: email, from: sender.from, replyTo: sender.replyTo, ...built }), deps);
+    const ok = await sendClaimed(service, id, true, () => deps.sendHtml({ to: email, from: sender.from, replyTo: sender.replyTo, ...built }), deps);
     counts[ok ? "notices" : "failed"] += 1;
   }
 }
@@ -343,7 +379,7 @@ async function remindFamily(
     counts.skipped += 1;
     return;
   }
-  const ok = await sendClaimed(service, id, () =>
+  const ok = await sendClaimed(service, id, false, () =>
     deps.sendRendered({
       to: to.email,
       from: sender.from,
@@ -360,6 +396,9 @@ async function remindFamily(
   counts[ok ? "reminders" : "failed"] += 1;
 }
 
+/** A run stops starting new emails after this long, well inside an Edge Function's limit. */
+const RUN_FOR_MS = 60_000;
+
 /** One studio's turn. Exported for tests. */
 export async function runStudioMonthlyFees(
   service: Service,
@@ -367,6 +406,7 @@ export async function runStudioMonthlyFees(
   today: string,
   counts: MonthlyFeeCounts,
   deps: MonthlyFeeDeps = DEPS,
+  stopAt = Number.POSITIVE_INFINITY,
 ): Promise<void> {
   if (!isReleaseIdFor(MONTHLY_REMINDER_KEY, today, isEarlyTenant(tenant))) return;
   const setting = await monthlyReminderSetting(service, tenant.id);
@@ -395,8 +435,9 @@ export async function runStudioMonthlyFees(
 
   const sender = resolveTenantSender(tenant as unknown as TenantSenderInput);
   const due: Array<Due & { step: MonthlyReminderStep }> = [];
+  const recipients = await monthlyFeeRecipients(service, tenant.id, toRemind.map(({ fee }) => fee.personId));
   for (const { fee, step } of toRemind) {
-    const to = await monthlyFeeRecipient(service, tenant.id, fee.personId);
+    const to = recipients.get(fee.personId);
     if (to) due.push({ fee, to, step });
     else counts.skipped += 1;
   }
@@ -406,6 +447,10 @@ export async function runStudioMonthlyFees(
     return;
   }
   for (const one of due) {
+    if (Date.now() > stopAt) {
+      counts.later += 1;
+      continue;
+    }
     try {
       await remindFamily(service, tenant, sender, one, { today, month, step: one.step }, counts, deps);
     } catch (err) {
@@ -422,7 +467,8 @@ export async function runMonthlyFeeReminders(
   today: string = studioDate(),
   deps: MonthlyFeeDeps = DEPS,
 ): Promise<MonthlyFeeCounts> {
-  const counts: MonthlyFeeCounts = { studios: 0, notices: 0, reminders: 0, skipped: 0, failed: 0 };
+  const counts: MonthlyFeeCounts = { studios: 0, notices: 0, reminders: 0, skipped: 0, failed: 0, later: 0 };
+  const stopAt = Date.now() + RUN_FOR_MS;
   const plans = await readAll<{ tenant_id: string }>((from, to) =>
     service
       .from("billing_schedules")
@@ -442,7 +488,7 @@ export async function runMonthlyFeeReminders(
       ) as unknown as MonthlyFeeTenant | null;
       if (!tenant) continue;
       counts.studios += 1;
-      await runStudioMonthlyFees(service, tenant, today, counts, deps);
+      await runStudioMonthlyFees(service, tenant, today, counts, deps, stopAt);
     } catch (err) {
       counts.failed += 1;
       console.error("[monthly-fees] studio:", tenantId, err instanceof Error ? err.message : err);

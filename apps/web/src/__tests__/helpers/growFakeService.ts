@@ -138,7 +138,11 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
         filters.push((row) => (row[col] ?? null) === val);
         return builder;
       },
-      not: (col: string, operator: 'is', val: unknown) => {
+      not: (col: string, operator: 'is' | 'like', val: unknown) => {
+        if (operator === 'like') {
+          filters.push((row) => typeof row[col] === 'string' && !String(row[col]).startsWith(String(val).replace(/%$/, '')));
+          return builder;
+        }
         if (operator !== 'is') throw new Error(`fake service: not.${operator} is not supported`);
         filters.push((row) => (row[col] ?? null) !== val);
         return builder;

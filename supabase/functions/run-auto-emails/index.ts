@@ -27,19 +27,26 @@ Deno.serve(withMonitoring("run-auto-emails", async (req) => {
 
   const service = createServiceClient();
   const today = studioDate();
+  const own = await sendStudiosOwnEmails(service, today);
 
-  // On its own, whatever happens to the studios' own emails below.
+  // After the studios' own emails and on its own, whatever happened to them.
   const monthlyFees = await runMonthlyFeeReminders(service, today).catch(async (err) => {
     console.error("[run-auto-emails] monthly fees:", err);
     await reportEdgeError(err, "run-auto-emails", { step: "monthly_fees" });
     return { error: true };
   });
+  if ("error" in own) return internalError("run-auto-emails", own.error);
+  return jsonResponse({ ...own, monthlyFees });
+}));
 
+type OwnEmails = ({ studios: number } & Counts) | { error: unknown };
+
+async function sendStudiosOwnEmails(service: ReturnType<typeof createServiceClient>, today: string): Promise<OwnEmails> {
   const { data: ruleRows, error: ruleError } = await service
     .from("auto_emails")
     .select("id, tenant_id, name, event, direction, days, offering_id, kind, words, enabled, enabled_since, starter, gift")
     .eq("enabled", true);
-  if (ruleError) return internalError("run-auto-emails", ruleError);
+  if (ruleError) return { error: ruleError };
 
   const rulesOf = new Map<string, AutoEmailRule[]>();
   for (const row of (ruleRows ?? []) as Array<Record<string, unknown>>) {
@@ -49,13 +56,13 @@ Deno.serve(withMonitoring("run-auto-emails", async (req) => {
     rulesOf.set(tenantId, [...(rulesOf.get(tenantId) ?? []), rule]);
   }
   const counts: Counts = { sent: 0, skipped: 0, failed: 0 };
-  if (rulesOf.size === 0) return jsonResponse({ studios: 0, ...counts, monthlyFees });
+  if (rulesOf.size === 0) return { studios: 0, ...counts };
 
   const { data: tenantRows, error: tenantError } = await service
     .from("tenants")
     .select(`id, name, primary_color, class_reminders, teaches_classes, currency, ${TENANT_URL_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
     .in("id", [...rulesOf.keys()]);
-  if (tenantError) return internalError("run-auto-emails", tenantError);
+  if (tenantError) return { error: tenantError };
 
   for (const tenant of (tenantRows ?? []) as AutoEmailTenant[]) {
     try {
@@ -65,5 +72,5 @@ Deno.serve(withMonitoring("run-auto-emails", async (req) => {
       counts.failed += 1;
     }
   }
-  return jsonResponse({ studios: (tenantRows ?? []).length, ...counts, monthlyFees });
-}));
+  return { studios: (tenantRows ?? []).length, ...counts };
+}

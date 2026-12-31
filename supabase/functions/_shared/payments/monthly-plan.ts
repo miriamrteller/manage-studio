@@ -2,8 +2,10 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { DatabaseFailedError, mustRead } from "../edge-runtime/must-read.ts";
 import { reportEdgeError } from "../monitoring.ts";
 import { termMonthlyPayment } from "../email-dist/classCharge.js";
+import { firstMonthToPay } from "../email-dist/monthlyFees.js";
 import { studioMonth } from "../email-dist/studioTime.js";
 import { loadEngagementDiscount } from "./class-discount.ts";
+import { seasonStartOf } from "./plan-month.ts";
 import { monthAfter, savedTermPrice, termAmountNote } from "./term-price.ts";
 
 type PlanFor = { tenantId: string; engagementId: string };
@@ -32,7 +34,7 @@ async function ensureMonthlyPlan(service: SupabaseClient, params: PlanFor, now: 
   if (enrolment.status === "cancelled" || enrolment.status === "withdrawn") return;
 
   const offeringRow = mustRead(
-    await service.from("offerings").select("billing_mode").eq("id", enrolment.offering_id).maybeSingle(),
+    await service.from("offerings").select("billing_mode, season:seasons(start_date)").eq("id", enrolment.offering_id).maybeSingle(),
     "the class",
   );
   if (offeringRow?.billing_mode !== "recurring") return;
@@ -58,8 +60,9 @@ async function ensureMonthlyPlan(service: SupabaseClient, params: PlanFor, now: 
   }
 
   // The month after the one it was paid in, by the studio's clock: just after midnight on the 1st
-  // is still last month in UTC.
-  const nextBillingDate = monthAfter(studioMonth(now));
+  // is still last month in UTC. Paid before the classes start, it pays their first month (as term
+  // prices do), so nobody is charged or reminded for a month they have paid.
+  const nextBillingDate = `${firstMonthToPay({ next_billing_date: monthAfter(studioMonth(now)), season_start: seasonStartOf(offeringRow) })}-01`;
 
   const { error } = await service.from("billing_schedules").insert({
     tenant_id: tenantId,
