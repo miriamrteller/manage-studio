@@ -72,6 +72,7 @@ export async function sendEnrolmentPayLink(
   try {
     await sendRenderedEmail({
       to: input.recipientEmail,
+      history: { client: service, tenantId, loggedAs: "enrolment_link", personId: engagement.person_id, variables: { engagement_id: engagement.id } },
       from: sender.from,
       // A reply with a payment screenshot is saved on the place (owner, 24 Dec 2026).
       replyTo: await paymentReplyTo(service, tenantId, { engagement_id: engagement.id }, sender.replyTo),

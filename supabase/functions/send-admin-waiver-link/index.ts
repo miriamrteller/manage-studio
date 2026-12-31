@@ -180,6 +180,7 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
       try {
         await sendRenderedEmail({
           to: recipientEmail,
+          history: { client: service, tenantId, loggedAs: "waiver_link", personId: engagement.person_id as string, variables: { engagement_id: engagement.id } },
           from: sender.from,
           replyTo: sender.replyTo,
           renderInput: {

@@ -35,7 +35,7 @@ import { findPages, gatesFor } from "../_shared/app-pages.ts";
  * guided tour the app runs, and values the app fills into a form, which the
  * admin then checks and submits themselves.
  *
- * Only a signed-in studio admin of a studio with the beta feature
+ * Only a signed-in studio admin of a studio with the feature
  * 'platform:assistant.help' switched on can call it. The studio comes from the
  * caller's own profile. 20 questions per person per day. Answers are not stored;
  * one audit_log row per question holds token counts only. A real question the

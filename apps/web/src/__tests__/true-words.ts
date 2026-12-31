@@ -91,6 +91,9 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'help.topics.card_payments.notes.3': { checked: 'b13e7021', true_because: ['connect_payments'] },
   'assistant.studio.turn_on_note': { checked: 'c70434ca', true_because: ['studio_data_answers'] },
   'whats_new.items.ai_assistant_link.body': { checked: '839a23e4', true_because: ['ai_link'] },
+  // The records switch is read by the server on every question, so off stops it at once.
+  'help.topics.ask_about_studio.steps.4': { checked: '1a99afd4', true_because: [{ file: 'apps/web/src/features/assistant/AskAboutStudioSetting.tsx', has: /onCheckedChange=\{\(on\) => studio\.save\.mutate\(on\)\}/ }, { file: 'supabase/functions/assistant-chat/index.ts', has: /assistant_studio_data/ }] },
+  'whats_new.items.ask_opalswift_every_studio.body': { checked: 'f068f7f7', true_because: [{ file: 'apps/web/src/features/settings/components/StudioFeatureSettings.tsx', has: /<AskAboutStudioSetting \/>/ }] },
   'errors.in_use': { checked: 'b52bd043', true_because: [{ file: 'apps/web/src/lib/userError.ts', has: /foreign key/ }] },
   'pages.families.data_retention_note': { checked: '271ea97b', true_because: [{ database: 'delete_client', has: /class_card/ }] },
   'pages.crm.leads.delete_blocked_converted': { checked: '4571669e', true_because: [{ file: 'apps/web/src/features/crm/services/leadService.ts', has: /LeadDeleteBlock = 'converted'/ }] },
