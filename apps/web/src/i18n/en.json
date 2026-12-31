@@ -8469,7 +8469,7 @@
       },
       "messages_reach_booked": {
         "title": "Messages now reach every client who is booked",
-        "body": "In Messages › Compose, “Everyone with a booking now”, a level or a class now also reaches clients booked on it who have no family on file. Before, they were left out. The number beside each choice shows who it reaches."
+        "body": "In Messages › Compose, “Everyone with a booking now”, a level or a class now also reaches booked clients with no family on file."
       }
     }
   },
