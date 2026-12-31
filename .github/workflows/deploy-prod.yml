@@ -79,6 +79,9 @@ on:
   push:
     tags:
       - "prod-*"
+      # Web-only rollback tags belong to deploy-web (DEV-PROD-PIPELINE.md, Rollback),
+      # and are usually on an older commit, which this workflow refuses.
+      - "!prod-web-*"
   # Automatic release: every CI run on main that finished.
   workflow_run:
     workflows: [CI]
@@ -441,19 +444,21 @@ jobs:
       DEPLOY_FUNCTIONS: ${{ github.event_name != 'workflow_dispatch' || inputs.deploy_functions }}
       DEPLOY_WEB: ${{ github.event_name != 'workflow_dispatch' || inputs.deploy_web }}
     steps:
-      # Prod never goes backwards: a release already contained in what is live
-      # (a newer release went first) is skipped. Manual runs deploy what they name.
+      # Prod never goes backwards: an automatic release already contained in what is
+      # live (a newer release went first) is skipped. A release started by hand or by
+      # a prod-* tag that is older than what is live is refused, with the reason (it
+      # wasn't checked before 31 Dec 2026). The commit that is live itself may always
+      # be released again, to redeploy it when part of a release failed.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        if: github.event_name == 'workflow_run'
         with:
           ref: ${{ env.RELEASE_SHA }}
           fetch-depth: 0
       - name: Not already live
         id: order
-        if: github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
           DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
+          EVENT: ${{ github.event_name }}
         run: |
           git fetch -q origin main
           live=$(node scripts/ci/release-queue.mjs live)
@@ -469,6 +474,19 @@ jobs:
               fi
             else
               echo "::warning::Could not read prod's migrations to confirm the skip; going by GitHub's records."
+            fi
+          fi
+          if [ "$decision" = included ] && [ "$EVENT" != workflow_run ]; then
+            if [ "$RELEASE_SHA" = "$live" ]; then
+              echo "::notice::${RELEASE_SHA::7} is the release that is live. Releasing it again, as asked."
+              decision=deploy
+            elif [ "$DRY_RUN" = true ]; then
+              echo "::warning::Dry run only, so it carries on: a real release of ${RELEASE_SHA::7} would be refused, because it is older than what is live (${live::7})."
+              decision=deploy
+            else
+              echo "::error::${RELEASE_SHA::7} is older than what is live (${live::7}), and prod never goes backwards. To undo a change, revert it on main and release that. To redeploy what is live, run this on ${live::7}."
+              echo "### Refused: \`${RELEASE_SHA::7}\` is older than what is live (\`${live::7}\`)" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
             fi
           fi
           if [ "$decision" = included ]; then
