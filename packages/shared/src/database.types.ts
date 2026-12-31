@@ -9576,7 +9576,11 @@ export type Database = {
         Returns: Json
       }
       delete_client: {
-        Args: { p_confirm?: boolean; p_person_id: string; p_with_parent?: boolean }
+        Args: {
+          p_confirm?: boolean
+          p_person_id: string
+          p_with_parent?: boolean
+        }
         Returns: Json
       }
       delete_import_sheet: { Args: { p_id: string }; Returns: string }
