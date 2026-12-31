@@ -11,7 +11,8 @@
 -- * Asking for card payments at sign-up stays open to every studio: it only remembers the wish.
 -- * A studio that already has its own Takbull account connects it and turns cards on itself.
 -- * settle_card_accounts(): the daily billing run asks which accounts OpalSwift should stop (or
---   start again) paying for. When a studio's plan is over, its card payments switch off.
+--   start again) paying for. When a studio that stopped paying takes no new bookings any more
+--   (28 days, the last gentle pause step), its card payments switch off too.
 -- * card_provider_connected(studio): whether its card provider's keys are saved, wherever that
 --   provider keeps them. The setup guide's "Connect payments" step and OpalSwift's "What's left"
 --   email ask it; they looked in one place only, so the step never ticked on Takbull.
@@ -59,7 +60,7 @@ COMMENT ON COLUMN tenants.card_payments_declined_at IS
 COMMENT ON COLUMN tenants.invoicing_elsewhere IS
   'The studio makes its receipts in software that does not connect to OpalSwift ("Already using invoicing software?").';
 COMMENT ON COLUMN tenants.card_account_unpaid_since IS
-  'The day OpalSwift stopped paying for this studio''s Takbull account (its plan ended). NULL while OpalSwift pays. Set by settle_card_accounts.';
+  'The day OpalSwift stopped paying for this studio''s Takbull account (28 days after its plan ended). NULL while OpalSwift pays. Set by settle_card_accounts.';
 COMMENT ON COLUMN tenants.takbull_account_opening_at IS
   'When the request to open this studio''s Takbull account was sent, until Takbull refuses it. Kept when the answer is unknown, so OpalSwift never pays twice. Set by begin_takbull_account.';
 COMMENT ON COLUMN tenants.card_account_notice IS
@@ -107,6 +108,30 @@ AS $$
   );
 $$;
 REVOKE ALL ON FUNCTION private.card_account_paid_for(UUID) FROM PUBLIC, anon, authenticated;
+
+-- How long card payments stay on after a studio stops paying: as long as its client pages take new
+-- bookings (owner, 31 Dec 2026: one gentle pause for every studio that stops paying; 28 days,
+-- TRIAL_GRACE_DAYS). OpalSwift keeps paying for the account until then. A new account is not opened.
+CREATE OR REPLACE FUNCTION private.card_account_kept(p_tenant_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT private.card_account_paid_for(p_tenant_id)
+      OR (card_onboarding_live() AND (
+        private.studio_plan_ended_on(p_tenant_id) + 28 >= (now() AT TIME ZONE 'Asia/Jerusalem')::date
+        OR EXISTS (
+          SELECT 1 FROM tenant_feature_overrides o
+            JOIN tenants t ON t.id = o.tenant_id
+           WHERE o.tenant_id = p_tenant_id
+             AND o.feature_key = 'billing:takbull_testing'
+             AND o.is_enabled
+             AND t.trial_ends_at + interval '28 days' > now())
+      ) IS TRUE);
+$$;
+REVOKE ALL ON FUNCTION private.card_account_kept(UUID) FROM PUBLIC, anon, authenticated;
 
 -- A new account also needs a plan whose card works: after 3 declined tries (RETRY_DAYS) the plan
 -- isn't being paid. Cards already on stay on, so a family's payment is never stopped by it.
@@ -436,10 +461,10 @@ BEGIN
     RAISE EXCEPTION 'settle_card_accounts: service_role only' USING ERRCODE = 'insufficient_privilege';
   END IF;
   WITH changed AS (
-    SELECT t.id, private.card_account_paid_for(t.id) AS pays
+    SELECT t.id, private.card_account_kept(t.id) AS pays
       FROM tenants t
      WHERE t.takbull_account_opened_at IS NOT NULL
-       AND private.card_account_paid_for(t.id) = (t.card_account_unpaid_since IS NOT NULL)
+       AND private.card_account_kept(t.id) = (t.card_account_unpaid_since IS NOT NULL)
        FOR UPDATE OF t
   )
   UPDATE tenants t

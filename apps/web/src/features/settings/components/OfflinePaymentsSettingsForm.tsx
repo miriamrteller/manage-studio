@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLanguagesLoaded } from '@/i18n/useLanguagesLoaded';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { providerLimitKeys } from '@/lib/providerLimits';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { monthlyFeesForFlow } from '@/features/platform/lib/studioSetupForm';

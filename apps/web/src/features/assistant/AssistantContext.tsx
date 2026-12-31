@@ -21,6 +21,8 @@ export interface AssistantExchange {
   /** "Ask about your studio": who each "[person N]" can be. Stays in the browser. */
   refs?: PersonRef[];
   result: AskResult | null;
+  /** The guides didn't answer it: looking further, in how OpalSwift works. */
+  looking?: boolean;
 }
 
 export interface ActiveTour {

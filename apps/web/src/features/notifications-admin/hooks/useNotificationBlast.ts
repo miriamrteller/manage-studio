@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { useTenant } from '@/hooks/useTenant';
 import type { NotificationBlastFormValues } from '../lib/notificationBlastSchema';
 import { explainAccountExclusion, previewRecipients, sendBlast } from '../services/notificationBlastService';

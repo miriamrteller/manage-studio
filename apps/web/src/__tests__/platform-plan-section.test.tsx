@@ -153,7 +153,7 @@ describe('after paying', () => {
   it('a cancelled plan says when it ends, and can be kept', async () => {
     h.sub = { ...EMPTY, card_last4: '4242', next_charge_on: '2027-01-23', billing_interval: 'month', cancel_at_period_end: true, has_subscription: true };
     renderIt();
-    expect(await screen.findByText(/^Cancelled\. Your plan runs until .* and won't renew\.$/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Cancelled\. Your plan runs until .* and won't renew\. 90 days after that, we close the studio and delete it/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Keep my plan' }));
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_my_plan_cancelled', { p_cancel: false }));
   });

@@ -86,27 +86,23 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't charge your card for your OpalSwift plan.",
      "We'll try again on ….",
      "Add a new card so we can try again.",
-     "Your site keeps working as usual.",
-     "Update your card"
+     "Your site keeps working as usual."
     ],
     "he": [
      "לא הצלחנו לחייב את הכרטיס שלך עבור מנוי OpalSwift.",
      "ננסה שוב ב-….",
      "כדי שננסה שוב, צריך להוסיף כרטיס חדש.",
-     "האתר שלך ממשיך לעבוד כרגיל.",
-     "לעדכון הכרטיס"
+     "האתר שלך ממשיך לעבוד כרגיל."
     ]
    },
    {
     "part": "Trial banner",
     "gate": "platform_plan",
     "en": [
-     "Your free trial ends on ….",
-     "Choose a plan"
+     "Your free trial ends on …."
     ],
     "he": [
-     "תקופת הניסיון החינם שלכם נגמרת ב-….",
-     "בחירת מנוי"
+     "תקופת הניסיון החינם שלכם נגמרת ב-…."
     ]
    },
    {
@@ -618,6 +614,59 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Osek patur card",
+    "en": [
+     "…% of the osek patur limit",
+     "received",
+     "Limit …",
+     "Received since 1 January, after refunds and before expenses.",
+     "At this pace, you'll need to be an osek murshe by ….",
+     "At this pace, you'd end the year at about ….",
+     "At this pace, you'd end the year at about …, under the limit.",
+     "You've received …% of the osek patur limit, before expenses. There's … left until the end of December.",
+     "You have … still waiting to be paid.",
+     "Talk to your accountant now. Ask the VAT office for the change before the payment that takes you over.",
+     "Contact your accountant and the VAT office now.",
+     "We don't have the … limit yet, so we're using the one for ….",
+     "Opened your business this year? The limit may be counted as if you'd worked the whole year. Ask your accountant.",
+     "We couldn't load what clients owe you, so it isn't counted here.",
+     "Hide the months",
+     "See month by month",
+     "Before you pass the limit",
+     "Already osek murshe? Update your business status",
+     "Add money from elsewhere",
+     "How this is counted",
+     "Hide for now",
+     "Not an osek patur? Change it",
+     "That wasn't hidden. Please try again."
+    ],
+    "he": [
+     "…% מתקרת עוסק פטור",
+     "התקבלו",
+     "התקרה …",
+     "כל מה שהתקבל מאז 1 בינואר, אחרי החזרים ולפני הוצאות.",
+     "בקצב הזה, תצטרכו לעבור לעוסק מורשה עד ….",
+     "בקצב הזה, השנה תסתיים בערך ב־….",
+     "בקצב הזה, השנה תסתיים בערך ב־…, מתחת לתקרה.",
+     "התקבלו …% מתקרת עוסק פטור, לפני הוצאות. נשארו … עד סוף דצמבר.",
+     "עוד … מחכים לתשלום.",
+     "כדאי לדבר עכשיו עם רואה החשבון, ולבקש ממע״מ את המעבר לפני התשלום שחוצה את התקרה.",
+     "כדאי לפנות עכשיו לרואה החשבון ולמע״מ.",
+     "התקרה ל־… עדיין לא אצלנו, ולכן החישוב לפי התקרה של ….",
+     "פתחתם את העסק השנה? ייתכן שהתקרה מחושבת כאילו עבדתם שנה שלמה. כדאי לשאול את רואה החשבון.",
+     "לא הצלחנו לטעון את מה שהלקוחות חייבים לכם, ולכן זה לא נספר כאן.",
+     "הסתרת החודשים",
+     "לראות חודש אחרי חודש",
+     "לפני שעוברים את התקרה",
+     "כבר עוסק מורשה? לעדכון מעמד העסק",
+     "הוספת הכנסה ממקום אחר",
+     "איך זה מחושב",
+     "הסתרה בינתיים",
+     "העסק לא עוסק פטור? לשינוי",
+     "זה לא הוסתר. נסו שוב."
+    ]
+   },
+   {
     "part": "Record any payment form",
     "shared": true,
     "en": [
@@ -709,7 +758,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… you paid for your set-up call comes off this payment.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
-     "Cancelled. Your plan runs until … and won't renew.",
+     "Cancelled. Your plan runs until … and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your da…",
      "Next payment: … on ….",
      "Founding annual until …. Then … a year. We email you before it renews.",
      "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
@@ -718,9 +767,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Keep monthly",
      "Switch to yearly",
      "Card: •••• … …",
+     "This card didn't go through. Change it and we'll charge the new one straight away.",
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
+     "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full c…",
      "Keep my plan",
      "Cancel plan"
     ],
@@ -752,7 +803,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… ששילמתם על שיחת ההקמה יורדים מהתשלום הזה.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
-     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "התשלום הבא: … ב-….",
      "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
      "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
@@ -761,9 +812,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להישאר במנוי חודשי",
      "מעבר למנוי שנתי",
      "כרטיס: •••• … …",
+     "החיוב של הכרטיס הזה לא עבר. החליפו אותו ונחייב את החדש מיד.",
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
+     "אם תבטלו, המנוי יימשך עד סוף התקופה ששילמתם עליה. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "השארת המנוי",
      "ביטול המנוי"
     ]
@@ -919,6 +972,74 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Osek patur months",
+    "en": [
+     "…: about … at this pace",
+     "…: … received",
+     "…: … received, about … by its end at this pace",
+     "Month by month, added up",
+     "Received",
+     "At this pace",
+     "\"At this pace\" uses your average here since ….",
+     "\"At this pace\" uses your average since ….",
+     "The pace shows once there are two full months to go by.",
+     "Money from elsewhere is spread evenly over the year so far.",
+     "Show as a table",
+     "Month",
+     "Received by then"
+    ],
+    "he": [
+     "…: בערך … בקצב הזה",
+     "…: התקבלו …",
+     "…: התקבלו …, ובערך … עד סופו בקצב הזה",
+     "חודש אחרי חודש, במצטבר",
+     "התקבל",
+     "בקצב הזה",
+     "״בקצב הזה״ מחושב לפי הממוצע כאן מאז ….",
+     "״בקצב הזה״ מחושב לפי הממוצע מאז ….",
+     "הקצב יופיע אחרי חודשיים מלאים.",
+     "הכנסות ממקום אחר מחולקות שווה בשווה על פני השנה עד היום.",
+     "הצגה כטבלה",
+     "חודש",
+     "התקבל עד אז"
+    ]
+   },
+   {
+    "part": "Osek patur panels",
+    "en": [
+     "Source:",
+     "Money from elsewhere in …",
+     "Everything your business was paid this year that isn't in OpalSwift. For example, before you joined, or from another business you own. Leave out any salary.",
+     "Amount",
+     "Type an amount, like 18000.",
+     "We couldn't save that. Please try again.",
+     "It's only used for this count. Your other figures stay the same.",
+     "We count payments recorded here since 1 January, income you imported, and money you added from elsewhere. Refunds are taken off.",
+     "The limit covers all your businesses together, before expenses.",
+     "This is a guide. Your accountant has the exact turnover for VAT.",
+     "Limit for …: ….",
+     "Israel Tax Authority",
+     "Checked on ….",
+     "Do you teach groups of 5 or more? Some of these businesses can't be an osek patur at any income. Ask your accountant."
+    ],
+    "he": [
+     "מקור:",
+     "הכנסות ממקום אחר ב־…",
+     "כל מה שהעסק קיבל השנה ולא רשום ב־OpalSwift. למשל, לפני ההצטרפות, או מעסק נוסף שלכם. בלי משכורת.",
+     "סכום",
+     "הקלידו סכום, למשל 18000.",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "הסכום משמש רק לחישוב הזה. שאר הנתונים לא משתנים.",
+     "אנחנו סופרים תשלומים שנרשמו כאן מאז 1 בינואר, הכנסות שייבאתם, ומה שהוספתם ממקום אחר. החזרים יורדים מהסכום.",
+     "התקרה היא לכל העסקים שלכם יחד, לפני הוצאות.",
+     "זה חישוב לעזרה בלבד. המחזור המדויק למע״מ נמצא אצל רואה החשבון.",
+     "התקרה ל־…: ….",
+     "רשות המסים",
+     "נבדק ב־….",
+     "מלמדים קבוצות של 5 ומעלה? חלק מהעסקים האלה לא יכולים להיות עוסק פטור, בכל הכנסה. כדאי לשאול את רואה החשבון."
+    ]
+   },
+   {
     "part": "Pay pal reference field",
     "shared": true,
     "en": [
@@ -1030,9 +1151,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Cancel your plan?",
      "Your plan runs until … and won’t renew.",
      "Your card account",
-     "Card payments in OpalSwift stop on ….",
+     "Clients can pay by card in OpalSwift until …. New online bookings pause after that day too.",
      "The account is yours, and so are its receipts and any money UPay still owes you.",
-     "OpalSwift stops paying for it on that day. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+     "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
      "Download your receipts first, in Finance.",
      "Download my receipts"
     ],
@@ -1040,9 +1161,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לבטל את המנוי?",
      "המנוי פעיל עד … ולא יתחדש.",
      "חשבון הסליקה שלך",
-     "התשלום באשראי ב־OpalSwift נפסק ב־….",
+     "לקוחות יכולים לשלם באשראי ב־OpalSwift עד …. אחרי היום הזה מושהות גם הזמנות חדשות אונליין.",
      "החשבון שלך, וגם הקבלות וכל סכום ש־UPay עוד חייבים לך.",
-     "OpalSwift מפסיקה לשלם עליו באותו יום. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
+     "אחרי היום הזה OpalSwift מפסיקה לשלם עליו. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
      "כדאי להוריד קודם את הקבלות, בכספים.",
      "הורדת הקבלות שלי"
     ]
@@ -1159,8 +1280,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick the apps you are on in Classes > Health fund apps first.",
      "Add a health fund booking",
      "App",
-     "Health fund apps are for members aged … and over.",
-     "We couldn't save that. Please try again."
+     "Health fund apps are for members aged … and over."
     ],
     "he": [
      "הוזמנו דרך אפליקציה של קופת חולים",
@@ -1169,8 +1289,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קודם סמנו את האפליקציות שאתם בהן בשיעורים > אפליקציות קופות חולים.",
      "הוספת הזמנה מקופת חולים",
      "אפליקציה",
-     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
-     "לא הצלחנו לשמור. נסו שוב."
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה."
     ]
    },
    {
@@ -1479,6 +1598,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "חיפוש לפי שם משפחה, איש קשר או אימייל"
+    ]
+   },
+   {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    }
   ]
@@ -2961,6 +3096,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
+    ]
+   },
+   {
     "part": "After part",
     "shared": true,
     "en": [
@@ -3543,6 +3694,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "עוד לא נשמר. שמרנו כאן את מה שהקלדתם בפעם הקודמת."
+    ]
+   },
+   {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -4508,6 +4675,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payments received",
      "Outstanding enrolments",
      "Failed payments (7 days)",
+     "We couldn't load how close you are to the osek patur limit.",
      "Outstanding payments",
      "No payments match your filters.",
      "Payer",
@@ -4524,6 +4692,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלומים שהתקבלו",
      "הרשמות ממתינות לתשלום",
      "תשלומים שנכשלו (7 ימים)",
+     "לא הצלחנו לטעון כמה אתם קרובים לתקרת עוסק פטור.",
      "תשלומים ממתינים",
      "אין תשלומים התואמים לסינון.",
      "משלם",
@@ -4557,6 +4726,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payments without a tax document",
      "These payments have no receipt or invoice from your invoicing service, and will not get one by themselves. Issue the document yourself for each one.",
      "Refund",
+     "We couldn’t tell which document this refund credits, so could you issue the credit in … yourself?",
      "Not issued: … cannot issue a refund document from OpalSwift. Issue the credit document in ….",
      "Not issued: … only issues documents with its own card payments. Issue this receipt yourself.",
      "Details"
@@ -4565,6 +4735,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלומים ללא מסמך מס",
      "לתשלומים האלה אין קבלה או חשבונית משירות החשבוניות שלכם, והם לא יקבלו אותה מעצמם. הפיקו את המסמך בעצמכם לכל אחד מהם.",
      "החזר",
+     "לא הצלחנו לזהות איזה מסמך ההחזר הזה מזכה, אז נשמח אם תפיקו את מסמך הזיכוי ב‑… בעצמכם.",
      "לא הופק: … לא יכול להפיק מסמך החזר מ‑OpalSwift. הפיקו את מסמך הזיכוי ב‑….",
      "לא הופק: … מפיק מסמכים רק עם תשלומי הכרטיס שלו. הפיקו את הקבלה הזו בעצמכם.",
      "פרטים"
@@ -4642,6 +4813,59 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Osek patur card",
+    "en": [
+     "…% of the osek patur limit",
+     "received",
+     "Limit …",
+     "Received since 1 January, after refunds and before expenses.",
+     "At this pace, you'll need to be an osek murshe by ….",
+     "At this pace, you'd end the year at about ….",
+     "At this pace, you'd end the year at about …, under the limit.",
+     "You've received …% of the osek patur limit, before expenses. There's … left until the end of December.",
+     "You have … still waiting to be paid.",
+     "Talk to your accountant now. Ask the VAT office for the change before the payment that takes you over.",
+     "Contact your accountant and the VAT office now.",
+     "We don't have the … limit yet, so we're using the one for ….",
+     "Opened your business this year? The limit may be counted as if you'd worked the whole year. Ask your accountant.",
+     "We couldn't load what clients owe you, so it isn't counted here.",
+     "Hide the months",
+     "See month by month",
+     "Before you pass the limit",
+     "Already osek murshe? Update your business status",
+     "Add money from elsewhere",
+     "How this is counted",
+     "Hide for now",
+     "Not an osek patur? Change it",
+     "That wasn't hidden. Please try again."
+    ],
+    "he": [
+     "…% מתקרת עוסק פטור",
+     "התקבלו",
+     "התקרה …",
+     "כל מה שהתקבל מאז 1 בינואר, אחרי החזרים ולפני הוצאות.",
+     "בקצב הזה, תצטרכו לעבור לעוסק מורשה עד ….",
+     "בקצב הזה, השנה תסתיים בערך ב־….",
+     "בקצב הזה, השנה תסתיים בערך ב־…, מתחת לתקרה.",
+     "התקבלו …% מתקרת עוסק פטור, לפני הוצאות. נשארו … עד סוף דצמבר.",
+     "עוד … מחכים לתשלום.",
+     "כדאי לדבר עכשיו עם רואה החשבון, ולבקש ממע״מ את המעבר לפני התשלום שחוצה את התקרה.",
+     "כדאי לפנות עכשיו לרואה החשבון ולמע״מ.",
+     "התקרה ל־… עדיין לא אצלנו, ולכן החישוב לפי התקרה של ….",
+     "פתחתם את העסק השנה? ייתכן שהתקרה מחושבת כאילו עבדתם שנה שלמה. כדאי לשאול את רואה החשבון.",
+     "לא הצלחנו לטעון את מה שהלקוחות חייבים לכם, ולכן זה לא נספר כאן.",
+     "הסתרת החודשים",
+     "לראות חודש אחרי חודש",
+     "לפני שעוברים את התקרה",
+     "כבר עוסק מורשה? לעדכון מעמד העסק",
+     "הוספת הכנסה ממקום אחר",
+     "איך זה מחושב",
+     "הסתרה בינתיים",
+     "העסק לא עוסק פטור? לשינוי",
+     "זה לא הוסתר. נסו שוב."
+    ]
+   },
+   {
     "part": "Ask for payment dialog",
     "shared": true,
     "en": [
@@ -4692,6 +4916,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Got a screenshot on WhatsApp or from another email?",
      "Forward it to your payments address and it appears here:",
+     "This records the oldest month they owe. If they paid for more, record the next month from Owed to you.",
      "Confirm later",
      "Screenshot to match",
      "Whose payment?",
@@ -4703,6 +4928,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "קיבלתם צילום מסך בוואטסאפ או ממייל אחר?",
      "מעבירים אותו לכתובת התשלומים שלכם, והוא יופיע כאן:",
+     "כאן נרשם החודש הישן ביותר שעוד פתוח. אם שילמו על יותר, רושמים את החודש הבא מחובות לקוחות.",
      "אישור אחר כך",
      "צילום מסך לשיוך",
      "של מי התשלום?",
@@ -4723,6 +4949,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Monthly payment didn't go through",
      "due …",
      "since …",
+     "Reminded on …",
+     "Next reminder on …",
+     "A payment is recorded for the oldest month first.",
      "Sent a payment screenshot. It's waiting for you to confirm.",
      "See screenshot",
      "Send reminder",
@@ -4736,6 +4965,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "החיוב החודשי לא עבר",
      "לתשלום עד …",
      "מאז …",
+     "נשלחה תזכורת ב-…",
+     "התזכורת הבאה ב-…",
+     "תשלום נרשם קודם על החודש הישן ביותר.",
      "נשלח צילום של התשלום. מחכה לאישור שלכם.",
      "לצילום",
      "שליחת תזכורת",
@@ -4766,6 +4998,68 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מזומן שגבה/תה …",
      "משהו השתבש. נסו שוב.",
      "אישור מזומן"
+    ]
+   },
+   {
+    "part": "Osek patur months",
+    "en": [
+     "…: about … at this pace",
+     "…: … received",
+     "…: … received, about … by its end at this pace",
+     "Month by month, added up",
+     "At this pace",
+     "\"At this pace\" uses your average here since ….",
+     "\"At this pace\" uses your average since ….",
+     "The pace shows once there are two full months to go by.",
+     "Money from elsewhere is spread evenly over the year so far.",
+     "Received by then"
+    ],
+    "he": [
+     "…: בערך … בקצב הזה",
+     "…: התקבלו …",
+     "…: התקבלו …, ובערך … עד סופו בקצב הזה",
+     "חודש אחרי חודש, במצטבר",
+     "בקצב הזה",
+     "״בקצב הזה״ מחושב לפי הממוצע כאן מאז ….",
+     "״בקצב הזה״ מחושב לפי הממוצע מאז ….",
+     "הקצב יופיע אחרי חודשיים מלאים.",
+     "הכנסות ממקום אחר מחולקות שווה בשווה על פני השנה עד היום.",
+     "התקבל עד אז"
+    ]
+   },
+   {
+    "part": "Osek patur panels",
+    "en": [
+     "Source:",
+     "Money from elsewhere in …",
+     "Everything your business was paid this year that isn't in OpalSwift. For example, before you joined, or from another business you own. Leave out any salary.",
+     "Amount",
+     "Type an amount, like 18000.",
+     "We couldn't save that. Please try again.",
+     "It's only used for this count. Your other figures stay the same.",
+     "We count payments recorded here since 1 January, income you imported, and money you added from elsewhere. Refunds are taken off.",
+     "The limit covers all your businesses together, before expenses.",
+     "This is a guide. Your accountant has the exact turnover for VAT.",
+     "Limit for …: ….",
+     "Israel Tax Authority",
+     "Checked on ….",
+     "Do you teach groups of 5 or more? Some of these businesses can't be an osek patur at any income. Ask your accountant."
+    ],
+    "he": [
+     "מקור:",
+     "הכנסות ממקום אחר ב־…",
+     "כל מה שהעסק קיבל השנה ולא רשום ב־OpalSwift. למשל, לפני ההצטרפות, או מעסק נוסף שלכם. בלי משכורת.",
+     "סכום",
+     "הקלידו סכום, למשל 18000.",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "הסכום משמש רק לחישוב הזה. שאר הנתונים לא משתנים.",
+     "אנחנו סופרים תשלומים שנרשמו כאן מאז 1 בינואר, הכנסות שייבאתם, ומה שהוספתם ממקום אחר. החזרים יורדים מהסכום.",
+     "התקרה היא לכל העסקים שלכם יחד, לפני הוצאות.",
+     "זה חישוב לעזרה בלבד. המחזור המדויק למע״מ נמצא אצל רואה החשבון.",
+     "התקרה ל־…: ….",
+     "רשות המסים",
+     "נבדק ב־….",
+     "מלמדים קבוצות של 5 ומעלה? חלק מהעסקים האלה לא יכולים להיות עוסק פטור, בכל הכנסה. כדאי לשאול את רואה החשבון."
     ]
    },
    {
@@ -5085,7 +5379,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Email me every receipt",
      "Off. Receipts aren't emailed to you, and you can open them in Finance any time.",
      "As soon as a receipt is made, a copy goes to:",
-     "We couldn't save that. Please try again.",
      "“Email me every receipt” is off, so no copy goes to you.",
      "You get a copy too:"
     ],
@@ -5093,7 +5386,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח אליי כל קבלה במייל",
      "כבוי. הקבלות לא נשלחות אליכם במייל, ואפשר לפתוח אותן בכספים בכל רגע.",
      "ברגע שקבלה מופקת, עותק נשלח אל:",
-     "לא הצלחנו לשמור. נסו שוב.",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
     ]
@@ -6013,6 +6305,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Place in class, waiting for payment",
      "Monthly payment didn't go through",
      "due …",
+     "Reminded on …",
+     "Next reminder on …",
+     "A payment is recorded for the oldest month first.",
      "See screenshot",
      "Send reminder",
      "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you.",
@@ -6028,6 +6323,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מקום בחוג, ממתין לתשלום",
      "החיוב החודשי לא עבר",
      "לתשלום עד …",
+     "נשלחה תזכורת ב-…",
+     "התזכורת הבאה ב-…",
+     "תשלום נרשם קודם על החודש הישן ביותר.",
      "לצילום",
      "שליחת תזכורת",
      "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד.",
@@ -6617,6 +6915,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Got a screenshot on WhatsApp or from another email?",
      "Forward it to your payments address and it appears here:",
      "Record a payment from …",
+     "This records the oldest month they owe. If they paid for more, record the next month from Owed to you.",
      "Confirm later",
      "Screenshot to match",
      "Whose payment?",
@@ -6629,6 +6928,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קיבלתם צילום מסך בוואטסאפ או ממייל אחר?",
      "מעבירים אותו לכתובת התשלומים שלכם, והוא יופיע כאן:",
      "רישום תשלום מ…",
+     "כאן נרשם החודש הישן ביותר שעוד פתוח. אם שילמו על יותר, רושמים את החודש הבא מחובות לקוחות.",
      "אישור אחר כך",
      "צילום מסך לשיוך",
      "של מי התשלום?",
@@ -6731,6 +7031,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Refund recorded.",
      "Refund processed.",
+     "We couldn’t tell which document it credits, so could you issue the credit in … yourself?",
      "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
      "Refund payment",
      "… refunds cannot be made from OpalSwift. First refund the payment in your … dashboard, then press \"Record refund\" so OpalSwift shows it as refunded. No money i…",
@@ -6745,6 +7046,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "ההחזר נרשם.",
      "ההחזר בוצע.",
+     "לא הצלחנו לזהות איזה מסמך הוא מזכה, אז נשמח אם תפיקו את מסמך הזיכוי ב‑… בעצמכם.",
      "ייתכן שההחזר כבר בוצע. כדאי לבדוק קודם אצל ספק התשלומים. כדי להחזיר סכום נוסף, סגרו את החלון ופתחו החזר חדש.",
      "החזר תשלום",
      "לא ניתן לבצע החזרים של … מתוך OpalSwift. קודם בצעו את ההחזר בלוח הבקרה של …, ואז לחצו על \"רישום החזר\" כדי ש‑OpalSwift יציג את התשלום כמוחזר. הכפתור הזה לא מעבי…",
@@ -6971,6 +7273,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Monthly payment didn't go through",
      "due …",
      "since …",
+     "Reminded on …",
+     "Next reminder on …",
+     "A payment is recorded for the oldest month first.",
      "Sent a payment screenshot. It's waiting for you to confirm.",
      "See screenshot",
      "Send reminder",
@@ -6987,6 +7292,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "החיוב החודשי לא עבר",
      "לתשלום עד …",
      "מאז …",
+     "נשלחה תזכורת ב-…",
+     "התזכורת הבאה ב-…",
+     "תשלום נרשם קודם על החודש הישן ביותר.",
      "נשלח צילום של התשלום. מחכה לאישור שלכם.",
      "לצילום",
      "שליחת תזכורת",
@@ -7704,6 +8012,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "יש להעלות רק פרטים שמותר לך להשתמש בהם. כל מה שמייבאים מהגיליון, כולל העמודות שבחרת לשמור, נשמר ב-OpalSwift עבור הסטודיו שלך בלבד."
+    ]
+   },
+   {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -9089,6 +9413,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "חיפוש לפי שם משפחה, איש קשר או אימייל"
+    ]
+   },
+   {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -11013,6 +11353,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Monthly payment didn't go through",
      "due …",
      "since …",
+     "Reminded on …",
+     "Next reminder on …",
+     "A payment is recorded for the oldest month first.",
      "Sent a payment screenshot. It's waiting for you to confirm.",
      "See screenshot",
      "Send reminder",
@@ -11029,6 +11372,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "החיוב החודשי לא עבר",
      "לתשלום עד …",
      "מאז …",
+     "נשלחה תזכורת ב-…",
+     "התזכורת הבאה ב-…",
+     "תשלום נרשם קודם על החודש הישן ביותר.",
      "נשלח צילום של התשלום. מחכה לאישור שלכם.",
      "לצילום",
      "שליחת תזכורת",
@@ -11459,6 +11805,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
+    ]
+   },
+   {
     "part": "Send trial dialog",
     "en": [
      "Trial …",
@@ -11740,6 +12102,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Refund recorded.",
      "Refund processed.",
+     "We couldn’t tell which document it credits, so could you issue the credit in … yourself?",
      "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
      "Refund payment",
      "… refunds cannot be made from OpalSwift. First refund the payment in your … dashboard, then press \"Record refund\" so OpalSwift shows it as refunded. No money i…",
@@ -11754,6 +12117,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "ההחזר נרשם.",
      "ההחזר בוצע.",
+     "לא הצלחנו לזהות איזה מסמך הוא מזכה, אז נשמח אם תפיקו את מסמך הזיכוי ב‑… בעצמכם.",
      "ייתכן שההחזר כבר בוצע. כדאי לבדוק קודם אצל ספק התשלומים. כדי להחזיר סכום נוסף, סגרו את החלון ופתחו החזר חדש.",
      "החזר תשלום",
      "לא ניתן לבצע החזרים של … מתוך OpalSwift. קודם בצעו את ההחזר בלוח הבקרה של …, ואז לחצו על \"רישום החזר\" כדי ש‑OpalSwift יציג את התשלום כמוחזר. הכפתור הזה לא מעבי…",
@@ -12871,6 +13235,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
+    ]
+   },
+   {
     "part": "Email test button",
     "shared": true,
     "en": [
@@ -13432,6 +13812,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
+    ]
+   },
+   {
     "part": "Automatic email settings",
     "en": [
      "Emails your clients get automatically, each in the client's own language when we know it. Switch off any you don't want.",
@@ -13457,6 +13853,23 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "נשמר כשלוחצים על שמירה, ומשמש בכל פעם שהמייל נשלח אוטומטית.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
+    ]
+   },
+   {
+    "part": "Monthly reminder days field",
+    "en": [
+     "Remind on the",
+     "and the",
+     "of the month",
+     "About 2 days before the first one, you get an email with who will be reminded. Families whose card is charged every month aren't reminded. Nothing goes on Shab…",
+     "We couldn't save the days. Please try again."
+    ],
+    "he": [
+     "תזכורת ב-",
+     "וב-",
+     "בחודש",
+     "בערך יומיים לפני הראשונה תקבלו מייל עם רשימת מי שיקבלו תזכורת. למשפחות שהכרטיס שלהן מחויב כל חודש לא נשלחת תזכורת. בשבת ובחג לא נשלח כלום: התזכורת מחכה לסופם.",
+     "לא הצלחנו לשמור את הימים. נסו שוב."
     ]
    },
    {
@@ -14226,6 +14639,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "… כבר אצלך עם האימייל הזה.",
      "לשינוי בדף הלקוח"
+    ]
+   },
+   {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -15336,6 +15765,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
+    ]
+   },
+   {
     "part": "Offering image storage",
     "shared": true,
     "en": [
@@ -15571,6 +16016,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Osek patur emails setting",
+    "en": [
+     "We couldn't load how close you are to the osek patur limit.",
+     "Emails about the osek patur limit",
+     "One email a year, when you reach 70% of the yearly limit. The link at the bottom of the email switches this off too."
+    ],
+    "he": [
+     "לא הצלחנו לטעון כמה אתם קרובים לתקרת עוסק פטור.",
+     "מיילים על תקרת עוסק פטור",
+     "מייל אחד בשנה, כשמגיעים ל־70% מהתקרה השנתית. גם הקישור שבתחתית המייל מכבה את זה."
+    ]
+   },
+   {
     "part": "Payments log service",
     "shared": true,
     "en": [
@@ -15631,12 +16089,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Off: payments are recorded without any receipt or invoice from the app.",
      "… is connected, so it can’t be changed here to different software.",
      "Enter the provider's credentials under Invoicing provider.",
-     "Which document does Green Invoice issue?",
-     "Receipt (קבלה)",
-     "Tax invoice-receipt (חשבונית מס קבלה)",
-     "We filled this in from your business status. Change it if your accountant advises otherwise; changing your business status later won’t change it.",
-     "Your business status usually issues a receipt. Check with your accountant if you’re unsure.",
-     "Your business status usually issues a tax invoice-receipt. Check with your accountant if you’re unsure.",
      "Invoicing is off. If the studio is a registered business, it must issue its own receipts for every payment.",
      "I use other invoicing software",
      "It doesn't connect to OpalSwift. Keep making receipts there. To copy your payments into it, download the list in Finance, Payments, Export.",
@@ -15651,12 +16103,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כבוי: התשלומים נרשמים בלי קבלה או חשבונית מהאפליקציה.",
      "… כבר מחוברת, ולכן אי אפשר להחליף אותה כאן בתוכנה אחרת.",
      "את פרטי הגישה לספק מזינים תחת ספק חשבוניות.",
-     "איזה מסמך תפיק חשבונית ירוקה?",
-     "קבלה",
-     "חשבונית מס קבלה",
-     "מילאנו את זה לפי מעמד העסק שלכם. אפשר לשנות לפי המלצת רואה החשבון; שינוי מעמד העסק בהמשך לא ישנה את הבחירה.",
-     "לפי מעמד העסק שלכם מפיקים בדרך כלל קבלה. אם לא בטוחים, בדקו עם רואה החשבון.",
-     "לפי מעמד העסק שלכם מפיקים בדרך כלל חשבונית מס קבלה. אם לא בטוחים, בדקו עם רואה החשבון.",
      "הוצאת מסמכי מס כבויה. אם הסטודיו הוא עסק רשום, עליו להוציא קבלות בעצמו על כל תשלום.",
      "יש לי תוכנה אחרת לחשבוניות",
      "היא לא מתחברת ל־OpalSwift, אז ממשיכים להוציא בה את הקבלות. כדי להעתיק אליה את התשלומים, מורידים את הרשימה בכספים, תשלומים, ייצוא.",
@@ -15680,6 +16126,25 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לשמור. נסו שוב.",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
+    ]
+   },
+   {
+    "part": "Sale document line",
+    "en": [
+     "We couldn’t load your business status. Please refresh the page.",
+     "Which document we issue",
+     "With each payment: ….",
+     "This follows your business status: …. If your status changes, change it in Settings → Legal documents, and your documents change with it. Documents already iss…",
+     "Choose your business status in Settings → Legal documents, and we’ll issue the right document for it.",
+     "Business status"
+    ],
+    "he": [
+     "לא הצלחנו לטעון את מעמד העסק. אפשר לרענן את הדף.",
+     "איזה מסמך מופק",
+     "עם כל תשלום: ….",
+     "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
+     "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
+     "מעמד העסק"
     ]
    }
   ]
@@ -16212,11 +16677,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "YPay client secret",
      "Save YPay details",
      "Enter both the client ID and the client secret to save.",
-     "Which document does YPay issue?",
-     "Document type",
-     "Receipt (קבלה)",
-     "Tax invoice-receipt (חשבונית מס-קבלה)",
-     "Choose what your YPay account issues. Ask YPay if unsure."
+     "Which document we issue"
     ],
     "he": [
      "אי אפשר לשמור עדיין תשלום אונליין: מפתח ההצפנה של הפלטפורמה לא הוגדר. אנא פנו ל-OpalSwift.",
@@ -16232,11 +16693,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סוד לקוח ב-YPay",
      "שמירת פרטי YPay",
      "הזינו גם את מזהה הלקוח וגם את הסוד כדי לשמור.",
-     "איזה מסמך YPay מפיקה?",
-     "סוג מסמך",
-     "קבלה (Receipt)",
-     "חשבונית מס-קבלה (Tax invoice-receipt)",
-     "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay."
+     "איזה מסמך מופק"
     ]
    },
    {
@@ -16306,7 +16763,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… you paid for your set-up call comes off this payment.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
-     "Cancelled. Your plan runs until … and won't renew.",
+     "Cancelled. Your plan runs until … and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your da…",
      "Next payment: … on ….",
      "Founding annual until …. Then … a year. We email you before it renews.",
      "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
@@ -16315,9 +16772,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Keep monthly",
      "Switch to yearly",
      "Card: •••• … …",
+     "This card didn't go through. Change it and we'll charge the new one straight away.",
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
+     "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full c…",
      "Keep my plan",
      "Cancel plan"
     ],
@@ -16349,7 +16808,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… ששילמתם על שיחת ההקמה יורדים מהתשלום הזה.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
-     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "התשלום הבא: … ב-….",
      "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
      "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
@@ -16358,9 +16817,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להישאר במנוי חודשי",
      "מעבר למנוי שנתי",
      "כרטיס: •••• … …",
+     "החיוב של הכרטיס הזה לא עבר. החליפו אותו ונחייב את החדש מיד.",
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
+     "אם תבטלו, המנוי יימשך עד סוף התקופה ששילמתם עליה. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "השארת המנוי",
      "ביטול המנוי"
     ]
@@ -16390,7 +16851,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Card payments settings card",
     "gate": "card_onboarding",
     "en": [
-     "Choose a plan",
      "Receipts come from your own Takbull account. If UPay has approved that account for cards, clients can pay by card too.",
      "This adds card payment to your clients' payment pages, through your own Takbull account.",
      "First save your Takbull keys, further down this page.",
@@ -16414,7 +16874,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Your card account is open, but clients aren't offered card payment. To turn it on, use \"Card (online)\" at the top of this page."
     ],
     "he": [
-     "בחירת מנוי",
      "הקבלות יוצאות מחשבון התקבול שלך. אם UPay אישרו את החשבון הזה לאשראי, הלקוחות יכולים לשלם גם בכרטיס.",
      "מוסיף תשלום באשראי לדפי התשלום של הלקוחות, דרך חשבון התקבול שלך.",
      "קודם שומרים את מפתחות תקבול, בהמשך הדף.",
@@ -16464,6 +16923,23 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Sale document line",
+    "en": [
+     "We couldn’t load your business status. Please refresh the page.",
+     "With each payment: ….",
+     "This follows your business status: …. If your status changes, change it in Settings → Legal documents, and your documents change with it. Documents already iss…",
+     "Choose your business status in Settings → Legal documents, and we’ll issue the right document for it.",
+     "Business status"
+    ],
+    "he": [
+     "לא הצלחנו לטעון את מעמד העסק. אפשר לרענן את הדף.",
+     "עם כל תשלום: ….",
+     "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
+     "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
+     "מעמד העסק"
+    ]
+   },
+   {
     "part": "Card account plan end",
     "shared": true,
     "gate": "card_onboarding",
@@ -16471,9 +16947,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Cancel your plan?",
      "Your plan runs until … and won’t renew.",
      "Your card account",
-     "Card payments in OpalSwift stop on ….",
+     "Clients can pay by card in OpalSwift until …. New online bookings pause after that day too.",
      "The account is yours, and so are its receipts and any money UPay still owes you.",
-     "OpalSwift stops paying for it on that day. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+     "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
      "Download your receipts first, in Finance.",
      "Download my receipts"
     ],
@@ -16481,9 +16957,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לבטל את המנוי?",
      "המנוי פעיל עד … ולא יתחדש.",
      "חשבון הסליקה שלך",
-     "התשלום באשראי ב־OpalSwift נפסק ב־….",
+     "לקוחות יכולים לשלם באשראי ב־OpalSwift עד …. אחרי היום הזה מושהות גם הזמנות חדשות אונליין.",
      "החשבון שלך, וגם הקבלות וכל סכום ש־UPay עוד חייבים לך.",
-     "OpalSwift מפסיקה לשלם עליו באותו יום. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
+     "אחרי היום הזה OpalSwift מפסיקה לשלם עליו. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
      "כדאי להוריד קודם את הקבלות, בכספים.",
      "הורדת הקבלות שלי"
     ]
@@ -16636,7 +17112,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… you paid for your set-up call comes off this payment.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
-     "Cancelled. Your plan runs until … and won't renew.",
+     "Cancelled. Your plan runs until … and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your da…",
      "Next payment: … on ….",
      "Founding annual until …. Then … a year. We email you before it renews.",
      "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
@@ -16645,9 +17121,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Keep monthly",
      "Switch to yearly",
      "Card: •••• … …",
+     "This card didn't go through. Change it and we'll charge the new one straight away.",
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
+     "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full c…",
      "Keep my plan",
      "Cancel plan"
     ],
@@ -16679,7 +17157,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… ששילמתם על שיחת ההקמה יורדים מהתשלום הזה.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
-     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "התשלום הבא: … ב-….",
      "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
      "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
@@ -16688,9 +17166,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להישאר במנוי חודשי",
      "מעבר למנוי שנתי",
      "כרטיס: •••• … …",
+     "החיוב של הכרטיס הזה לא עבר. החליפו אותו ונחייב את החדש מיד.",
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
+     "אם תבטלו, המנוי יימשך עד סוף התקופה ששילמתם עליה. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "השארת המנוי",
      "ביטול המנוי"
     ]
@@ -16723,9 +17203,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Cancel your plan?",
      "Your plan runs until … and won’t renew.",
      "Your card account",
-     "Card payments in OpalSwift stop on ….",
+     "Clients can pay by card in OpalSwift until …. New online bookings pause after that day too.",
      "The account is yours, and so are its receipts and any money UPay still owes you.",
-     "OpalSwift stops paying for it on that day. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+     "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
      "Download your receipts first, in Finance.",
      "Download my receipts"
     ],
@@ -16733,9 +17213,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לבטל את המנוי?",
      "המנוי פעיל עד … ולא יתחדש.",
      "חשבון הסליקה שלך",
-     "התשלום באשראי ב־OpalSwift נפסק ב־….",
+     "לקוחות יכולים לשלם באשראי ב־OpalSwift עד …. אחרי היום הזה מושהות גם הזמנות חדשות אונליין.",
      "החשבון שלך, וגם הקבלות וכל סכום ש־UPay עוד חייבים לך.",
-     "OpalSwift מפסיקה לשלם עליו באותו יום. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
+     "אחרי היום הזה OpalSwift מפסיקה לשלם עליו. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
      "כדאי להוריד קודם את הקבלות, בכספים.",
      "הורדת הקבלות שלי"
     ]
@@ -17491,11 +17971,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "YPay client secret",
      "Save YPay details",
      "Enter both the client ID and the client secret to save.",
-     "Which document does YPay issue?",
-     "Document type",
-     "Receipt (קבלה)",
-     "Tax invoice-receipt (חשבונית מס-קבלה)",
-     "Choose what your YPay account issues. Ask YPay if unsure."
+     "Which document we issue"
     ],
     "he": [
      "אי אפשר לשמור עדיין תשלום אונליין: מפתח ההצפנה של הפלטפורמה לא הוגדר. אנא פנו ל-OpalSwift.",
@@ -17511,11 +17987,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סוד לקוח ב-YPay",
      "שמירת פרטי YPay",
      "הזינו גם את מזהה הלקוח וגם את הסוד כדי לשמור.",
-     "איזה מסמך YPay מפיקה?",
-     "סוג מסמך",
-     "קבלה (Receipt)",
-     "חשבונית מס-קבלה (Tax invoice-receipt)",
-     "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay."
+     "איזה מסמך מופק"
     ]
    },
    {
@@ -17585,7 +18057,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… you paid for your set-up call comes off this payment.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
-     "Cancelled. Your plan runs until … and won't renew.",
+     "Cancelled. Your plan runs until … and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your da…",
      "Next payment: … on ….",
      "Founding annual until …. Then … a year. We email you before it renews.",
      "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
@@ -17594,9 +18066,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Keep monthly",
      "Switch to yearly",
      "Card: •••• … …",
+     "This card didn't go through. Change it and we'll charge the new one straight away.",
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
+     "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full c…",
      "Keep my plan",
      "Cancel plan"
     ],
@@ -17628,7 +18102,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… ששילמתם על שיחת ההקמה יורדים מהתשלום הזה.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
-     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "התשלום הבא: … ב-….",
      "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
      "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
@@ -17637,9 +18111,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להישאר במנוי חודשי",
      "מעבר למנוי שנתי",
      "כרטיס: •••• … …",
+     "החיוב של הכרטיס הזה לא עבר. החליפו אותו ונחייב את החדש מיד.",
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
+     "אם תבטלו, המנוי יימשך עד סוף התקופה ששילמתם עליה. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "השארת המנוי",
      "ביטול המנוי"
     ]
@@ -17669,7 +18145,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Card payments settings card",
     "gate": "card_onboarding",
     "en": [
-     "Choose a plan",
      "Receipts come from your own Takbull account. If UPay has approved that account for cards, clients can pay by card too.",
      "This adds card payment to your clients' payment pages, through your own Takbull account.",
      "First save your Takbull keys, further down this page.",
@@ -17693,7 +18168,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Your card account is open, but clients aren't offered card payment. To turn it on, use \"Card (online)\" at the top of this page."
     ],
     "he": [
-     "בחירת מנוי",
      "הקבלות יוצאות מחשבון התקבול שלך. אם UPay אישרו את החשבון הזה לאשראי, הלקוחות יכולים לשלם גם בכרטיס.",
      "מוסיף תשלום באשראי לדפי התשלום של הלקוחות, דרך חשבון התקבול שלך.",
      "קודם שומרים את מפתחות תקבול, בהמשך הדף.",
@@ -17743,6 +18217,23 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Sale document line",
+    "en": [
+     "We couldn’t load your business status. Please refresh the page.",
+     "With each payment: ….",
+     "This follows your business status: …. If your status changes, change it in Settings → Legal documents, and your documents change with it. Documents already iss…",
+     "Choose your business status in Settings → Legal documents, and we’ll issue the right document for it.",
+     "Business status"
+    ],
+    "he": [
+     "לא הצלחנו לטעון את מעמד העסק. אפשר לרענן את הדף.",
+     "עם כל תשלום: ….",
+     "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
+     "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
+     "מעמד העסק"
+    ]
+   },
+   {
     "part": "Card account plan end",
     "shared": true,
     "gate": "card_onboarding",
@@ -17750,9 +18241,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Cancel your plan?",
      "Your plan runs until … and won’t renew.",
      "Your card account",
-     "Card payments in OpalSwift stop on ….",
+     "Clients can pay by card in OpalSwift until …. New online bookings pause after that day too.",
      "The account is yours, and so are its receipts and any money UPay still owes you.",
-     "OpalSwift stops paying for it on that day. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+     "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
      "Download your receipts first, in Finance.",
      "Download my receipts"
     ],
@@ -17760,9 +18251,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לבטל את המנוי?",
      "המנוי פעיל עד … ולא יתחדש.",
      "חשבון הסליקה שלך",
-     "התשלום באשראי ב־OpalSwift נפסק ב־….",
+     "לקוחות יכולים לשלם באשראי ב־OpalSwift עד …. אחרי היום הזה מושהות גם הזמנות חדשות אונליין.",
      "החשבון שלך, וגם הקבלות וכל סכום ש־UPay עוד חייבים לך.",
-     "OpalSwift מפסיקה לשלם עליו באותו יום. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
+     "אחרי היום הזה OpalSwift מפסיקה לשלם עליו. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
      "כדאי להוריד קודם את הקבלות, בכספים.",
      "הורדת הקבלות שלי"
     ]
@@ -17973,7 +18464,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… you paid for your set-up call comes off this payment.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
-     "Cancelled. Your plan runs until … and won't renew.",
+     "Cancelled. Your plan runs until … and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your da…",
      "Next payment: … on ….",
      "Founding annual until …. Then … a year. We email you before it renews.",
      "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
@@ -17982,9 +18473,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Keep monthly",
      "Switch to yearly",
      "Card: •••• … …",
+     "This card didn't go through. Change it and we'll charge the new one straight away.",
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
+     "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full c…",
      "Keep my plan",
      "Cancel plan"
     ],
@@ -18016,7 +18509,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… ששילמתם על שיחת ההקמה יורדים מהתשלום הזה.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
-     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "התשלום הבא: … ב-….",
      "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
      "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
@@ -18025,9 +18518,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להישאר במנוי חודשי",
      "מעבר למנוי שנתי",
      "כרטיס: •••• … …",
+     "החיוב של הכרטיס הזה לא עבר. החליפו אותו ונחייב את החדש מיד.",
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
+     "אם תבטלו, המנוי יימשך עד סוף התקופה ששילמתם עליה. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
      "השארת המנוי",
      "ביטול המנוי"
     ]
@@ -18086,9 +18581,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Cancel your plan?",
      "Your plan runs until … and won’t renew.",
      "Your card account",
-     "Card payments in OpalSwift stop on ….",
+     "Clients can pay by card in OpalSwift until …. New online bookings pause after that day too.",
      "The account is yours, and so are its receipts and any money UPay still owes you.",
-     "OpalSwift stops paying for it on that day. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+     "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
      "Download your receipts first, in Finance.",
      "Download my receipts"
     ],
@@ -18096,9 +18591,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לבטל את המנוי?",
      "המנוי פעיל עד … ולא יתחדש.",
      "חשבון הסליקה שלך",
-     "התשלום באשראי ב־OpalSwift נפסק ב־….",
+     "לקוחות יכולים לשלם באשראי ב־OpalSwift עד …. אחרי היום הזה מושהות גם הזמנות חדשות אונליין.",
      "החשבון שלך, וגם הקבלות וכל סכום ש־UPay עוד חייבים לך.",
-     "OpalSwift מפסיקה לשלם עליו באותו יום. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
+     "אחרי היום הזה OpalSwift מפסיקה לשלם עליו. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
      "כדאי להוריד קודם את הקבלות, בכספים.",
      "הורדת הקבלות שלי"
     ]
@@ -23044,6 +23539,44 @@ export const APP_PAGES: Record<string, AppPage> = {
    }
   ]
  },
+ "/files": {
+  "kind": "client",
+  "parts": [
+   {
+    "part": "Studio files page",
+    "en": [
+     "Too many tries for now. Please try again in an hour.",
+     "That didn't go through. Please try again.",
+     "That code isn't right. Could you check it, or ask for a new one?",
+     "This link has ended or isn't complete. Please open it again from the email.",
+     "Your studio's files",
+     "To keep your files private, we'll email a code to the studio's address.",
+     "Email me a code",
+     "Your download is starting.",
+     "We've emailed you a code. It works for 10 minutes.",
+     "Code",
+     "Download",
+     "Send a new code",
+     "The ZIP file's password is in the separate email we sent with it."
+    ],
+    "he": [
+     "היו יותר מדי ניסיונות. אפשר לנסות שוב בעוד שעה.",
+     "זה לא עבר. אפשר לנסות שוב.",
+     "הקוד לא נכון. אפשר לבדוק אותו, או לבקש קוד חדש?",
+     "הקישור הסתיים או שהוא לא שלם. אפשר לפתוח אותו שוב מהמייל.",
+     "הקבצים של הסטודיו שלכם",
+     "כדי לשמור על הקבצים פרטיים, נשלח קוד לכתובת המייל של הסטודיו.",
+     "שלחו לי קוד במייל",
+     "ההורדה מתחילה.",
+     "שלחנו לכם קוד במייל. הוא עובד 10 דקות.",
+     "קוד",
+     "הורדה",
+     "שליחת קוד חדש",
+     "הסיסמה לקובץ ה-ZIP נמצאת במייל הנפרד ששלחנו יחד איתו."
+    ]
+   }
+  ]
+ },
  "/inquire": {
   "kind": "client",
   "parts": [
@@ -23271,6 +23804,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Login",
      "Enter your login details",
      "You were signed out after … without activity, to keep your account safe.",
+     "Your access after signing has ended. Please sign in to see your portal.",
      "Sign-in is switched off for this email. Please contact the studio if you need anything.",
      "A client of a studio? Type your email anyway and we'll send you a link to your studio.",
      "Don't have an account?",
@@ -23283,6 +23817,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התחברות",
      "הזינו את פרטי ההתחברות שלכם",
      "התנתקת לאחר … ללא פעילות, כדי לשמור על החשבון שלך.",
+     "הגישה שנפתחה אחרי החתימה הסתיימה. כדי לראות את הפורטל, נא להיכנס לחשבון.",
      "הכניסה עם המייל הזה כבויה. אם צריך משהו, אפשר לפנות לעסק.",
      "לקוחות של סטודיו? הקלידו את האימייל, ונשלח לכם קישור לסטודיו שלכם.",
      "אין לך חשבון?",
@@ -24860,6 +25395,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "חיפוש לפי שם משפחה, איש קשר או אימייל"
+    ]
+   },
+   {
+    "part": "Plan pause",
+    "shared": true,
+    "en": [
+     "Adding new things is paused for now",
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
+    ],
+    "he": [
+     "הוספה של דברים חדשים מושהית בינתיים",
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {

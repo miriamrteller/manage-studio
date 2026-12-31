@@ -170,7 +170,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "In Settings, open Online payments. Choose By card online, through my own YPay account and press Save.",
         "Under Connect YPay, enter your YPay client ID and client secret. They're in your YPay account, under the API details.",
         "Press Save YPay details, then Test connection.",
-        "Under Which document does YPay issue?, choose what your YPay account issues."
+        "Under Which document we issue, check the document. It follows your business status in Settings → Legal documents."
       ],
       "notes": [
         "Each client needs an email address to pay by card.",
@@ -585,7 +585,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "בהגדרות פתחו את תשלום אונליין. בחרו בכרטיס אשראי באתר, דרך חשבון ה־YPay שלי ולחצו על שמירה.",
         "תחת חיבור YPay הזינו את מזהה הלקוח ואת הסוד. הם נמצאים בחשבון ה־YPay שלכם, בפרטי ה־API.",
         "לחצו על שמירת פרטי YPay ואז על בדיקת חיבור.",
-        "תחת איזה מסמך YPay מפיקה? בחרו מה החשבון שלכם מפיק."
+        "תחת איזה מסמך מופק, בדקו את המסמך. הוא נקבע לפי מעמד העסק בהגדרות → מסמכים משפטיים."
       ],
       "notes": [
         "כדי לשלם בכרטיס, לכל לקוח צריכה להיות כתובת מייל.",

@@ -29,8 +29,8 @@ export const CAN_CHANGE = {
   own_consents: { file: 'apps/web/src/components/legal/PersonConsentPanel.tsx', has: /await recordConsents\(/ },
   message_choices: { file: 'apps/web/src/components/shared/ContactPreferencesEditor.tsx', has: /await updatePreferencesAsync\(/ },
   stop_our_emails: { file: 'supabase/functions/marketing-unsubscribe/index.ts', has: /studio_tips: false[\s\S]*granted: false/ },
-  receipt_type: { file: `${SETTINGS}/InvoicingToggleForm.tsx`, has: /green_invoice_document_type: giTypeShown/ },
-  receipt_type_ypay: { file: `${SETTINGS}/YpaySettingsForm.tsx`, has: /ypay_document_type: value/ },
+  // The document follows business status on every save (owner, 31 Dec 2026).
+  receipt_type: { database: 'document_types_follow_business_status', has: /osek_murshe/ },
   receipts_on: { file: `${SETTINGS}/InvoicingToggleForm.tsx`, has: /invoicing_provider: provider/ },
   receipt_comment: { file: 'apps/web/src/features/receipts/PaymentReceiptBox.tsx', has: /setComment/ },
   cards_on_or_off: { file: 'apps/web/src/features/pay-direct/useStudioCardSwitch.ts', has: /update\(\{ takes_cards: on \}\)/ },
@@ -39,6 +39,9 @@ export const CAN_CHANGE = {
   connect_own_ypay: { file: `${SETTINGS}/PaymentSettingsForm.tsx`, has: /invoicing_provider === 'ypay' \?/ },
   connect_own_takbull: { file: `${SETTINGS}/TakbullTestingForm.tsx`, has: /rpc\('save_tenant_takbull_credentials'/ },
   ai_link: { file: 'apps/web/src/features/finance-admin/agent/AgentLinkCard.tsx', has: /switchOff/ },
+  // The gentle pause steps (owner, 31 Dec 2026): what pauses when, and that the rest keeps working.
+  pause_steps: { file: 'packages/shared/src/platformPlan.ts', has: /PAUSE_STEP_DAYS = \{ newWork: 7, admin: 14, bookings: 28 \}[\s\S]*if \(t < Date\.parse\(steps\.newWork\)\) return 'unpaid'/ },
+  pause_new_work: { file: 'apps/web/src/components/billing/planPause.tsx', has: /return newWorkPaused\(usePlanPause\(\)\.access\)/ },
 } satisfies Record<string, Proof>;
 
 /**
@@ -78,7 +81,8 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'scheduling.move.problem_not_changeable': { checked: '703cc3b0', true_because: [{ file: 'supabase/functions/change-booking/index.ts', has: /not_changeable/ }] },
   'settings.features.intro': { checked: 'a1bcd808', true_because: ['extra_features'] },
   'settings.business.field_fixed': { checked: '15e4efd3', true_because: [{ database: 'tenants_field_fixed' }] },
-  'settings.invoicing_toggle.gi_document_hint': { checked: '36f4bfba', true_because: ['receipt_type'] },
+  'settings.sale_document.follows': { checked: 'b1cde132', true_because: ['legal_details', 'receipt_type'] },
+  'settings.sale_document.no_status': { checked: 'd6b2eb6c', true_because: ['legal_details', 'receipt_type'] },
   'settings.payments.not_connected_note': { checked: 'd94b43ee', true_because: ['connect_payments'] },
   'settings.hub.subdomain_readonly': { checked: 'ec0e18dc', true_because: [{ file: `${SETTINGS}/SchoolProfileForm.tsx`, has: /value=\{tenant\.subdomain\}\s+readOnly/ }] },
   'settings.hub.studio_email_legal_error': { checked: '391da6df', true_because: ['legal_details'] },
@@ -109,14 +113,15 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'whats_new.items.card_switch.body': { checked: 'a21b4127', true_because: ['cards_on_or_off'] },
   'whats_new.items.own_words.body': { checked: 'd2695df5', true_because: ['how_you_work'] },
   'whats_new.items.studio_tips.body': { checked: '0d47bb62', true_because: ['studio_tips'] },
-  'shared:platform.declined.site_works': { checked: 'f1b8a63c', true_because: ['plan_card'] },
-  'website:index.html: With the Tax Authority, you add VAT and ': { checked: '2105249e', true_because: ['legal_details', 'receipt_type_ypay'] },
   'errors.invoicing_locked': { checked: 'd4b0041a', true_because: [{ database: 'guard_invoicing_software', has: /invoicing_software_locked/ }] },
   'settings.invoicing_toggle.locked': { checked: '3546d95b', true_because: [{ database: 'guard_invoicing_software', has: /invoicing_software_locked/ }] },
   'card_payments.invoicing.hint': { checked: 'f3e29f82', true_because: [{ database: 'guard_invoicing_software', has: /invoicing_software_locked/ }] },
   'card_payments.invoicing.ypay_next': { checked: '66b6a315', true_because: ['connect_own_ypay'] },
   'card_payments.invoicing.takbull_next': { checked: '1461f671', true_because: ['connect_own_takbull'] },
   'card_payments.form.not_registered': { checked: '6929343a', true_because: ['legal_details'] },
+  'shared:platform.trial.ended_2': { checked: '1a578a64', true_because: ['pause_steps', 'pause_new_work'] },
+  'shared:platform.pause.stopped_body': { checked: 'f0a8592a', true_because: ['pause_steps', 'pause_new_work'] },
+  'website:index.html: With the Tax Authority, you add VAT and ': { checked: '60fb4c02', true_because: ['legal_details', 'receipt_type'] },
   'shared:signup_lead.news_consent': { checked: '2fb36049', true_because: ['stop_our_emails'] },
 };
 

@@ -118,11 +118,11 @@
   .proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:900px;margin:0 auto}
   .proof-card{background:#fff;border:1px solid rgba(11,20,55,.07);border-radius:var(--radius);padding:32px;box-shadow:0 8px 30px -20px rgba(11,20,55,.2)}
   .proof-card .ava{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--accent),#5b21b6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;margin-bottom:18px}
-  .proof-card blockquote{font-family:'Rubik';font-size:18px;font-weight:500;line-height:1.5;color:var(--ink);margin-bottom:16px}
+  .proof-card blockquote,.proof-card .pain{font-family:'Rubik';font-size:18px;font-weight:500;line-height:1.5;color:var(--ink);margin-bottom:16px}
   .proof-card .attr{font-size:14px;color:var(--slate)}
   .proof-card .attr b{color:var(--ink);font-weight:700}
   .proof-card.wa{background:linear-gradient(135deg,#faf5ff,#ede9fe)}
-  .proof-card.wa blockquote{font-size:16px;color:#1a0030}
+  .proof-card.wa blockquote,.proof-card.wa .pain{font-size:16px;color:#1a0030}
   .wa-badge{display:inline-flex;align-items:center;gap:6px;background:#2563EB;color:#fff;font-family:'Rubik';font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:14px}
 
   /* ── PRICING ── */
@@ -300,15 +300,15 @@
 <section class="block">
   <div class="wrap">
     <div class="sec-head">
-      <div class="kicker" data-he="במילים שלהם" data-en="In their words">במילים שלהם</div>
-      <h2 data-he="מה עצמאים מספרים לנו" data-en="What freelancers tell us">מה עצמאים מספרים לנו</h2>
+      <div class="kicker" data-he="היום־יום" data-en="Everyday hassles">היום־יום</div>
+      <h2 data-he="מוכר לכם?" data-en="Sound familiar?">מוכר לכם?</h2>
     </div>
     <div class="proof-grid">
       <div class="proof-card">
-        <blockquote data-he="״חישובי המע״מ לוקחים לי זמן שהייתי צריכה להקדיש לעיצוב.״" data-en="“VAT calculations take up time I should be spending on design.”">״חישובי המע״מ לוקחים לי זמן שהייתי צריכה להקדיש לעיצוב.״</blockquote>
+        <p class="pain" data-he="חישובי המע״מ לוקחים זמן שנועד לעיצוב." data-en="VAT calculations take up time meant for design.">חישובי המע״מ לוקחים זמן שנועד לעיצוב.</p>
       </div>
       <div class="proof-card wa">
-        <blockquote data-he="״אני מנהל 15 לקוחות וכמה פרויקטים במקביל, ולשמור על סדר בכספים דורש ממני תשומת לב כל הזמן.״" data-en="“I juggle 15 clients and several projects at once, and keeping the money side in order takes constant attention.”">״אני מנהל 15 לקוחות וכמה פרויקטים במקביל, ולשמור על סדר בכספים דורש ממני תשומת לב כל הזמן.״</blockquote>
+        <p class="pain" data-he="כשיש כמה לקוחות ופרויקטים במקביל, לשמור על סדר בכספים דורש תשומת לב כל הזמן." data-en="With several clients and projects at once, keeping the money side in order takes constant attention.">כשיש כמה לקוחות ופרויקטים במקביל, לשמור על סדר בכספים דורש תשומת לב כל הזמן.</p>
       </div>
     </div>
   </div>

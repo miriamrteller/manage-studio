@@ -16,7 +16,7 @@ restore once after setup, and again before the first real tenant.**
   `predeploy/<time>_<sha>…` taken by deploy-prod right before every prod
   deploy (no lifecycle rule — add `predeploy/` 400 days in the dashboard if
   wanted). Both made by `scripts/ci/backup-prod-to-r2.sh`. Since 2026-11-01
-  the tarball also holds `migrations.csv` (see §Migration history)
+  the tarball also holds `migrations.csv`
   (the manifest is plaintext: date, main SHA, migration count, checksums —
   it ties every dump to the exact app version that produced it)
 - Encryption: gpg to the `OpalSwift DB Backups v2` key
@@ -76,64 +76,81 @@ restore once after setup, and again before the first real tenant.**
 6. **Test**: Actions → backup-prod → Run workflow. Green run + an object in
    the bucket, then rehearse §Full restore below.
 
-Until secrets exist the job exits early with a notice (never a red X), so
-merging this before R2 is enabled is safe.
+If a secret is missing, the job fails.
 
 ## Full restore
 
-1. Download the newest `nightly/...tar.gz.gpg` (+ manifest) from R2.
+Everything unpacked here is personal data. Work in a folder **outside any checkout**, on a
+trusted computer, and do the last step.
+
+1. Download the newest `predeploy/…` or `nightly/…tar.gz.gpg` and its manifest from R2.
+   Prefer one whose manifest says `"complete": true`.
 2. Decrypt and unpack (import the private key from the password manager first):
    ```bash
    gpg --import backup-private-key.asc
-   gpg -d backup.tar.gz.gpg | tar xz   # → schema.sql, data.sql, manifest.json
+   mkdir -m 700 ~/opalswift-restore
+   gpg -d backup.tar.gz.gpg | tar xz -C ~/opalswift-restore
    ```
-3. Create a fresh Supabase project (or use the damaged one after a reset).
-4. Check out the repo at `main_sha` from the manifest — that guarantees the
-   Edge Functions and app match the schema you are restoring.
-5. Apply, via the session pooler URL of the target project:
+3. Create a fresh Supabase project. The restore refuses one that is in use or has timers.
+4. Restore, from a checkout of `main`, via the session pooler URL of the target project:
    ```bash
-   psql "$TARGET_DB_URL" -v ON_ERROR_STOP=1 -f schema.sql
-   psql "$TARGET_DB_URL" -v ON_ERROR_STOP=1 -f data.sql
+   scripts/restore/restore.sh ~/opalswift-restore "$TARGET_DB_URL"
    ```
-5b. Restore the migration history (§Migration history) — otherwise the next
-   `supabase db push` tries to re-run every migration.
-6. Re-point/redeploy: `supabase link` to the target ref, deploy functions,
-   re-run Phase C secrets if the ref changed, update DNS-facing config
-   (`VITE_SUPABASE_URL` needs a frontend rebuild if the ref changed).
-7. `pnpm verify:prod` against the restored project.
+   It puts everything back in one go (all or nothing), then compares the rows of every
+   table and the structure with the backup, and names whatever differs. "Same as when the
+   backup was made" is the line to wait for.
+5. Check out the version to run: `main_sha` from the manifest, then
+   `supabase migration list`. A `predeploy/` backup is taken before that release's own
+   migrations, so the list can show newer ones here: run `supabase db push` to add them.
+6. If the project ref changed: set `supabase_functions_url` in `private.platform_config`
+   to the new project (**before step 9**), re-run Phase C secrets, and rebuild the
+   frontend with the new `VITE_SUPABASE_URL`.
+7. `supabase link` to the target ref, deploy the functions, and set what lives in the
+   dashboard and not in the database: Auth hooks, redirect addresses, sign-in providers.
+8. Put the stored files back (§Restore files), then `pnpm verify:prod` against the project.
+9. **Start the timers last.** They send reminders and take monthly payments from the
+   moment they exist. Only on the project that takes over, only after step 6, and only
+   once the old project is off:
+   ```bash
+   psql "$TARGET_DB_URL" -v ON_ERROR_STOP=1 -f ~/opalswift-restore/cron.sql
+   ```
+10. Delete the unpacked copy and the key file:
+    ```bash
+    rm -rf ~/opalswift-restore backup.tar.gz.gpg backup-private-key.asc
+    ```
 
-## Migration history
+What is in a backup: `schema.sql`, `data.sql` (sign-in accounts and the list of stored
+files included), `migrations.csv`, `custom.sql` (our policies, triggers and event triggers
+around Supabase's own tables), `cron.sql` (timers), `structure.txt` (what step 4 compares
+with) and `manifest.json`. Edge Function secrets and dashboard settings are kept elsewhere:
+`docs/deployment/SHARED-SECRETS.md`.
 
-`supabase db dump` does **not** include `supabase_migrations.schema_migrations`
-(found 2026-11-01). Without it a restored project looks unmigrated, and the
-next `db push` (by hand or by deploy-prod) re-runs every migration over the
-existing tables. After step 5:
+### Older backups (without `structure.txt`)
 
-```bash
-psql "$TARGET_DB_URL" -c "CREATE SCHEMA IF NOT EXISTS supabase_migrations" \
-  -c "CREATE TABLE IF NOT EXISTS supabase_migrations.schema_migrations (version text PRIMARY KEY, statements text[], name text)" \
-  -c "\copy supabase_migrations.schema_migrations (version, name) FROM 'migrations.csv' CSV HEADER"
-```
-
-Backups from before 2026-11-01 have no `migrations.csv`: the history is the
-first `manifest.migrations` files in `supabase/migrations` at `manifest.main_sha`.
-Mark them with `supabase migration repair --status applied <version> …` against
-the target, then `supabase migration list` must show local = remote.
+Make the three extra files first. Check out `main_sha` in a folder of its own and run
+`supabase start` there; then, in an empty folder, run `scripts/ci/backup-dump.sh` from a
+checkout of `main` with `DB_URL` set to that local database. Copy `custom.sql`, `cron.sql`
+and `structure.txt` from its output beside the backup's own files. In the backup's
+`data.sql`, delete the `COPY "storage"."buckets_vectors"` and
+`COPY "storage"."vector_indexes"` blocks. Then restore as above; when `main_sha` had
+migrations the backup didn't, the comparison lists them. Without a `migrations.csv`, make
+one from the first `manifest.migrations` files in `supabase/migrations` at `main_sha`.
 
 ## Restore rehearsal (local, no hosted project)
 
 ```bash
 gpg --import backup-private-key.asc          # from the password manager
-scripts/restore-rehearsal.sh <backup.tar.gz.gpg>
+pnpm exec bash scripts/restore-rehearsal.sh <backup.tar.gz.gpg>
 ```
 
-Decrypts, checks the manifest checksums, restores schema + data + migration
-history into a throwaway local Supabase Postgres container, compares the
-migration count with the manifest and prints row counts. Deletes everything on
-exit. **2026-11-01:** run end-to-end on a backup made by the pipeline script
-(real `supabase db dump`, throwaway gpg key, from a local replay of all
-migrations): passed. This is what surfaced the missing migration history.
-Repeat with a real R2 backup and the real key before the first paying tenant.
+Decrypts, checks the manifest checksums, restores into a throwaway local Supabase project
+that only this computer can reach, and compares rows and structure. It deletes everything
+on exit, and says so if it can't. Keep the backup file outside any checkout.
+
+CI runs the same rehearsal on made-up data for every database, backup or restore change
+(`local-stack` job). A real backup needs the real key, so only the owner can rehearse one:
+do it before the first paying studio and every six months, and note the date in the
+security procedure's private record.
 
 ## Per-tenant restore (one client's data damaged, others fine)
 
@@ -154,9 +171,11 @@ Never restore a full dump over a live multi-tenant database. Instead:
 
 ## Monitoring
 
-A failed nightly run emails the repo owner (GitHub default for scheduled
-workflows). Treat two consecutive failures as an incident — that is a 2-day
-backup gap on a database with no other recovery path.
+A failed nightly run emails the repo owner (GitHub default for scheduled workflows).
+This repository is public, so a failure opens no issue: open the run from the email and
+sort it out privately. "Not finished" on the database job means the dump was uploaded and
+one of the smaller files (`custom.sql`, `cron.sql`, `structure.txt`) was not made. Treat
+two failures in a row as an incident.
 
 ## Files (Supabase Storage)
 
@@ -186,9 +205,6 @@ unreadable: keep both in the password manager next to the GPG key.
 Safety stops: the job refuses to sync when Storage lists no objects but the
 backup has some (wrong key or outage), and stops after 200 deletions in one
 night. Anything it would have deleted is in `files/history/` for 30 days.
-
-If the database or files backup fails, the `report` job opens (or comments on)
-one issue labelled `backup-failed`. Close it once a night runs green.
 
 ### Setup (owner, one-time)
 
@@ -221,7 +237,7 @@ one issue labelled `backup-failed`. Close it once a night runs green.
 5. **Test**: Actions → backup-prod → Run workflow. The `files` job summary shows
    the object count. Then restore one file (below) to prove the password works.
 
-Until the secrets exist the job skips with a notice (never a red X).
+If one is missing, the job fails.
 
 ### Restore files
 
@@ -254,3 +270,40 @@ export RCLONE_CONFIG_VAULT_TYPE=crypt RCLONE_CONFIG_VAULT_REMOTE=r2:manage-studi
   For a past month use `vault:monthly/<YYYY-MM>` instead.
 - Paths are the same as in Storage, so the database rows that point at files
   (`storage_path` columns) stay valid.
+
+## Studio copies (studios deleted for not paying)
+
+Before a studio that stopped paying is deleted, `studio-files.yml` makes one copy of everything it
+kept, encrypted to the same backup key, in the private bucket `studio-copies` (kept 13 months).
+Each run opens only a **test** copy made with a throwaway key: it can't prove that the real private
+key opens a real copy. So this proof is done by hand, once, **before any studio can be deleted**.
+
+The app enforces it: until it is recorded (step 5), every studio that stopped paying is held, and
+nothing is emailed, closed or deleted. **Best done by 1 March 2027**: the first warning email of a
+new studio would go at the earliest 14 + 60 days after it signs up, so mid-March 2027. Done later,
+nothing breaks: each studio then gets its first email a full 30 days before it closes.
+
+1. **GitHub:** Actions → dev-task → Run workflow → `20261231165447_dev_studio_for_copy_test.sql`. It adds one
+   made-up studio, "Copy Test Studio", already closed, to the dev database. (Doing the test again
+   needs a new file with another web address.)
+2. **GitHub:** Actions → studio-files → Run workflow → `dev`. It must end with `1 made` and
+   `copy checked: true`.
+3. **Dev website, signed in as the platform owner:** Platform → Billing → Due to be deleted →
+   **Encrypted copy**. The file downloads (`….zip.gpg`).
+4. **On the computer with the password manager:** save the `OpalSwift DB Backups v2` private key to
+   a file, then:
+
+   ```bash
+   gpg --import backup-private-key.asc
+   gpg --output studio-copy.zip --decrypt <downloaded file>.zip.gpg
+   unzip -t studio-copy.zip      # every line says OK
+   ```
+
+   Open `data.json` inside and check it is Copy Test Studio, with its two made-up clients. Then delete the key file, the
+   ZIP and the download, and remove the key again: `gpg --delete-secret-keys 78851A6D0ECC930F318E33E69199DE35E6163A41`.
+5. **Live website, signed in as the platform owner:** Platform → Billing → Due to be deleted →
+   **I opened a real copy**. Press it only when step 4 worked: from then on the emails, closing and
+   deleting run by themselves. The page shows the day it was recorded.
+
+If the backup key is ever replaced: on the same page press **The backup key changed: test again**
+(every studio is held again), then do steps 1 to 5 with the new key.

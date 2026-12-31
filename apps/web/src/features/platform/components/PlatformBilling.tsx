@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PhoneList } from '@/components/shared/table';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import queryClient from '@/lib/query-client';
@@ -11,6 +12,7 @@ import { friendlyError } from '@/lib/userError';
 import { FounderPlaces } from '@/features/platform/components/FounderPlaces';
 import { SetupCallSettings } from '@/features/platform/components/SetupCallSettings';
 import { FounderPrices } from '@/features/platform/components/FounderPrices';
+import { StudioDeletions } from '@/features/platform/components/StudioDeletions';
 import { PLATFORM_PRICES_LIVE } from '@shared/platformPlan';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -36,6 +38,7 @@ export function PlatformBilling() {
       <FounderPlaces />
       <FounderPrices />
       <StudiosBilling />
+      <StudioDeletions />
     </div>
   );
 }

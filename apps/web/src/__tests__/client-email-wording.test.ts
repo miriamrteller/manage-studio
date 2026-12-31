@@ -56,6 +56,7 @@ import {
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { trialEmail } from '../../../../supabase/functions/_shared/trial-reminders.ts';
 import { trialEmail as platformTrialEmail } from '../../../../supabase/functions/_shared/platform-trial-emails.ts';
+import { pauseEmail } from '../../../../supabase/functions/_shared/platform-pause-emails.ts';
 import { buildPlatformCardOrder, helpPartLine } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing.ts';
 import { buildPlatformTokenCharge, declineEmail } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing-charge.ts';
 import { renewalReminderEmail } from '../../../../supabase/functions/_shared/payments/takbull/platform-renewal-reminder.ts';
@@ -509,7 +510,7 @@ const CASES: Case[] = [
     },
   },
   // OpalSwift's own plan emails and receipt lines (to studios)
-  ...(['before', 'ended', 'bookings_pause'] as const).map((stage) => ({
+  ...(['before', 'ended'] as const).map((stage) => ({
     name: `platform: trial email ${stage}`,
     render: (language: Language) =>
       platformTrialEmail({ stage, language, studioName: 'Studio Ray', trialEndsAt: '2027-01-06T10:00:00Z', planUrl: 'https://x.test/plan' } as Parameters<typeof platformTrialEmail>[0]),
@@ -533,8 +534,21 @@ const CASES: Case[] = [
   },
   ...['2027-01-10', null].map((nextTryOn) => ({
     name: `platform: card declined, next try ${nextTryOn}`,
-    render: (language: Language) => declineEmail({ language, studioName: 'Studio Ray', amountAgorot: 22900, nextTryOn, settingsUrl: 'https://x.test/settings' }),
+    render: (language: Language) => declineEmail({ language, studioName: 'Studio Ray', amountAgorot: 22900, nextTryOn, dueOn: '2027-01-03', settingsUrl: 'https://x.test/settings' }),
   })),
+  {
+    name: 'platform: card declined, last try, no due day',
+    render: (language: Language) => declineEmail({ language, studioName: 'Studio Ray', amountAgorot: 22900, nextTryOn: null, settingsUrl: 'https://x.test/settings' }),
+  },
+  // The gentle pause steps (owner, 31 Dec 2026): every email, for each reason.
+  ...(['trial', 'cancelled', 'unpaid'] as const).flatMap((reason) =>
+    (['stopped', 'check_in', 'newWork_soon', 'newWork', 'admin_soon', 'admin', 'bookings_soon', 'bookings'] as const)
+      .filter((email) => email !== 'stopped' || reason === 'cancelled')
+      .map((email) => ({
+        name: `platform: pause email ${email}, ${reason}`,
+        render: (language: Language) =>
+          pauseEmail({ email, reason, language, studioName: 'Studio Ray', stoppedAt: Date.parse('2027-01-06T10:00:00Z'), planUrl: 'https://x.test/plan' }),
+      }))),
   ...['4242', null].map((last4) => ({
     name: `platform: yearly renewal reminder, card ${last4}`,
     render: (language: Language) =>

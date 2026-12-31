@@ -11,12 +11,15 @@ export const RECEIPTS_PATH = '/admin/finance';
  */
 export function CardAccountPlanEnd({
   day,
+  cardsUntil,
   busy,
   onCancelPlan,
   onKeep,
 }: {
   /** The plan's last day, in the admin's language. */
   day: string;
+  /** The last day clients can pay by card: the last day of new online bookings (TRIAL_GRACE_DAYS). */
+  cardsUntil: string;
   busy: boolean;
   onCancelPlan: () => void;
   onKeep: () => void;
@@ -28,7 +31,7 @@ export function CardAccountPlanEnd({
       <p className="text-sm text-muted-foreground">{t('card_payments.plan_end.until', { date: day })}</p>
       <div className="space-y-2 rounded-xl border border-border p-4 text-sm">
         <h4 className="font-semibold">{t('card_payments.plan_end.account')}</h4>
-        <p>{t('card_payments.plan_end.stops', { date: day })}</p>
+        <p>{t('card_payments.plan_end.stops', { date: cardsUntil })}</p>
         <p>{t('card_payments.plan_end.yours')}</p>
         <p>{t('card_payments.plan_end.keep_or_close')}</p>
         <p className="text-muted-foreground">{t('card_payments.plan_end.receipts_first')}</p>

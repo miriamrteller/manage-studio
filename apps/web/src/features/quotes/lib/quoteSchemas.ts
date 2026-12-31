@@ -18,7 +18,7 @@ export const AUTOMATIC_EMAIL_KEYS = [
   'review_request',
 ] as const;
 /** The other studios' automatic emails with a switch here (owner, 23 Dec 2026, automaticNudges.ts). */
-export const REMINDER_EMAIL_KEYS = ['appointment_reminder', 'most_paid_line'] as const;
+export const REMINDER_EMAIL_KEYS = ['appointment_reminder', 'most_paid_line', 'monthly_reminder'] as const;
 /** Automatic payment reminders with no switch: Notifications shows only Edit words for them (owner, 23 Dec 2026). */
 export const WORDS_ONLY_EMAIL_KEYS = [
   'unpaid_reminder',

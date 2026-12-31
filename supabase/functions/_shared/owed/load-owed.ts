@@ -13,6 +13,7 @@ import {
 } from "../payments/enrolment-first-payment.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
 import { resolveMonthAmount } from "../payments/month-amount.ts";
+import { loadOpenMonthRows } from "./load-open-months.ts";
 import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../email-dist/jobPaymentRequestState.js";
 
 const REQUEST_COLUMNS =
@@ -141,6 +142,7 @@ export async function loadOwedItems(
     failedQuery = failedQuery.eq("person_id", input.personId);
   }
 
+  const openMonthsAsked = loadOpenMonthRows(service, input);
   const [requestsResult, waitingResult, failedResult, balancesResult] = await Promise.all([
     requestQuery,
     waitingQuery,
@@ -158,12 +160,13 @@ export async function loadOwedItems(
   const pendingIds = engagementRows.filter((e) => e.status === "pending_payment").map((e) => e.id);
   // Everything that needs the lists is asked at once: each wait for the database is a full trip there
   // and back, and one after another they were most of the time this took (29 Dec 2026).
-  const [engagementsWithRequests, photoOrderRequests, requestProofs, engagementProofs, owedMinor] = await Promise.all([
+  const [engagementsWithRequests, photoOrderRequests, requestProofs, engagementProofs, owedMinor, openMonths] = await Promise.all([
     idsIn(service, "job_payment_requests", "engagement_id", pendingIds),
     idsIn(service, "job_photo_orders", "job_payment_request_id", requestIds),
     idsIn(service, "client_payment_proofs", "payment_request_id", requestIds, true),
     idsIn(service, "client_payment_proofs", "engagement_id", pendingIds, true),
     Promise.all(engagementRows.map((row) => owedByEngagement(service, row))),
+    openMonthsAsked,
   ]);
 
   const engagements: OwedEngagementRow[] = engagementRows.map((row, i) => ({
@@ -180,6 +183,10 @@ export async function loadOwedItems(
     photoOrderRequests,
     proofs: new Set([...requestProofs, ...engagementProofs]),
     defaultCurrency: input.currency,
-    balances,
+    balances: balances.map((b) => {
+      const part = openMonths.parts.find((p) => p.engagementId === b.engagement_id && p.period === b.period);
+      return part ? { ...b, left_minor: part.leftMinor } : b;
+    }),
+    openMonths: openMonths.rows,
   });
 }

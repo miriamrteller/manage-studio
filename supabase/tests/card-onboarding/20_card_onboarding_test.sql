@@ -98,15 +98,23 @@ UPDATE tenants SET takbull_account_opened_at = now(), takbull_merchant_id = 'm-1
 SELECT pg_temp.expect(set_card_payments_state('a0000000-0000-4000-8000-000000000001', 'on') = 'on', 'account open, plan running: cards on');
 SELECT pg_temp.expect((SELECT payment_provider = 'takbull' AND takes_cards FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'clients pay through Takbull');
 
--- The plan ends: OpalSwift stops paying, once, and cards switch off.
+-- The plan ends: cards stay on while client pages take bookings (28 days), then OpalSwift stops paying, once.
 SELECT pg_temp.expect_fail('SELECT * FROM settle_card_accounts()', 'service_role only', 'a studio can''t run the daily check');
 SELECT set_config('request.jwt.claims', '{"role":"service_role"}', false);
 SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'plan running: nothing to stop');
 UPDATE studio_subscriptions SET next_charge_on = (now() AT TIME ZONE 'Asia/Jerusalem')::date WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
 SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'the plan''s last day: still paying');
 UPDATE studio_subscriptions SET next_charge_on = (now() AT TIME ZONE 'Asia/Jerusalem')::date - 1 WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
-SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'stop' AND merchant_id = 'm-1') FROM settle_card_accounts()), 'plan over: stop paying for its account');
-SELECT pg_temp.expect((SELECT NOT takes_cards AND card_account_unpaid_since IS NOT NULL AND payment_provider = 'takbull' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'plan over: card payments off, nothing else changed');
+SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'plan over yesterday: cards stay on, nothing to stop');
+SELECT pg_temp.expect(NOT card_account_open_for('a0000000-0000-4000-8000-000000000001'), 'plan over yesterday: no new account');
+UPDATE studio_subscriptions SET next_charge_on = (now() AT TIME ZONE 'Asia/Jerusalem')::date - 28 WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()) AND studio_taking_new_bookings('a0000000-0000-4000-8000-000000000001'), 'the last day of online bookings: cards still on');
+UPDATE studio_subscriptions SET cancel_at_period_end = false, failed_attempts = 3, next_charge_on = (now() AT TIME ZONE 'Asia/Jerusalem')::date - 35 WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()) AND studio_taking_new_bookings('a0000000-0000-4000-8000-000000000001'), 'a card declined at every try: the same 28 days, from the last try');
+UPDATE studio_subscriptions SET cancel_at_period_end = true, failed_attempts = 0, next_charge_on = (now() AT TIME ZONE 'Asia/Jerusalem')::date - 29 WHERE tenant_id = 'a0000000-0000-4000-8000-000000000001';
+SELECT pg_temp.expect(NOT studio_taking_new_bookings('a0000000-0000-4000-8000-000000000001'), 'online bookings paused');
+SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'stop' AND merchant_id = 'm-1') FROM settle_card_accounts()), 'bookings paused: stop paying for its account');
+SELECT pg_temp.expect((SELECT NOT takes_cards AND card_account_unpaid_since IS NOT NULL AND payment_provider = 'takbull' FROM tenants WHERE id = 'a0000000-0000-4000-8000-000000000001'), 'bookings paused: card payments off, nothing else changed');
 SELECT pg_temp.expect((SELECT count(*) = 1 AND bool_and(change = 'stop') FROM settle_card_accounts()), 'the email didn''t go: told again the next day');
 UPDATE tenants SET card_account_notice = NULL WHERE id = 'a0000000-0000-4000-8000-000000000001';
 SELECT pg_temp.expect((SELECT count(*) = 0 FROM settle_card_accounts()), 'once the email went: not told again');

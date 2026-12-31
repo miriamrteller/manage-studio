@@ -61,6 +61,7 @@ vi.mock('@/features/quotes/hooks/useQuotes', () => ({
     error: null,
     toggle: { isPending: false, mutate: vi.fn() },
   }),
+  useMonthlyReminderDays: () => ({ days: [5, 15], isLoading: false, error: null, save: { isPending: false, isSuccess: false, isError: false, mutate: vi.fn() } }),
   useReviewUrl: () => ({ reviewUrl: null, isLoading: true, save: { mutate: vi.fn() } }),
 }));
 // Their own words and the class reminders box are tested elsewhere; here only who sees them.
@@ -183,6 +184,7 @@ describe('no place where something can be done today disappears (owner, 24 Dec 2
       'class_emails',
       'enrolment_confirmation',
       'unpaid_reminder',
+      'monthly_reminder',
       'most_paid_line',
     ]);
   });

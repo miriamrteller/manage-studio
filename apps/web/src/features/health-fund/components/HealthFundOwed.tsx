@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { HEALTH_FUND_APP_INFO, healthFundOwed, type HealthFundApp } from '@shared/healthFundApps';
 import { formatCurrency, localeFor } from '@shared/format';
 import { currencyOf } from '@shared/currency';

@@ -42,8 +42,10 @@ export function cloudflareSaas(opts: { token: string; zoneId: string; fetchFn?: 
   const f = opts.fetchFn ?? fetch;
   const base = `https://api.cloudflare.com/client/v4/zones/${opts.zoneId}/custom_hostnames`;
   const call = async (url: string, init: RequestInit = {}) => {
+    // No answer in 20 seconds: an error, which callers treat as Cloudflare not available.
     const res = await f(url, {
       ...init,
+      signal: AbortSignal.timeout(20_000),
       headers: { Authorization: `Bearer ${opts.token}`, "Content-Type": "application/json" },
     });
     const body = await res.json().catch(() => ({})) as {

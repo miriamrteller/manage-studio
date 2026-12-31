@@ -8,14 +8,16 @@
  *   class cards): status pending or sent;
  * - a class place waiting for its first payment (pending_payment, with no payment request);
  * - a monthly payment that failed (its billing schedule has a failed attempt);
- * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
+ * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026);
+ * - a month's class fee the studio collects itself, from the 1st until it is recorded (owner yes,
+ *   31 Dec 2026; monthlyFees.ts). One line for each class place, with every month still open.
  */
 
 import { studioDate } from './studioTime.js';
 import { isCollectable } from './jobPaymentRequestState.js';
 import { matchesSearch } from './nameSearch.js';
 
-export type OwedKind = 'request' | 'class_place' | 'monthly_failed' | 'month_part';
+export type OwedKind = 'request' | 'class_place' | 'monthly_failed' | 'month_part' | 'month_open';
 
 /** What a payment request is for, so the line says so in the studio's own words. */
 export type OwedFor = 'class_card' | 'shop_order' | 'photo_order' | 'other';
@@ -49,6 +51,25 @@ export interface OwedItem {
   period?: string | null;
   dueMinor?: number | null;
   paidMinor?: number | null;
+  /** Months still open: each of them (YYYY-MM), and what the oldest costs (a payment pays it first). */
+  periods?: string[];
+  oldestMinor?: number;
+  /** Months still open: the day the family was last reminded this month, and the day the next reminder goes. */
+  remindedOn?: string | null;
+  remindOn?: string | null;
+}
+
+/** One class place with months still open (load-owed, from collections/monthly-fees.ts). */
+export interface OwedMonthsRow {
+  engagement_id: string;
+  person_id: string;
+  person_name: string;
+  class_name: string;
+  currency: string | null;
+  months: string[];
+  amounts: number[];
+  reminded_on: string | null;
+  remind_on: string | null;
 }
 
 export interface OwedClient {
@@ -133,6 +154,8 @@ export interface OwedInputs {
   defaultCurrency: string;
   /** Months paid in parts (optional: older callers and tests). */
   balances?: OwedBalanceRow[];
+  /** Class fees of months still open (optional: older callers and tests). */
+  openMonths?: OwedMonthsRow[];
 }
 
 /** Enrolments whose months still count (a cancelled one is settled on its own page). */
@@ -236,6 +259,32 @@ export function owedItemsFrom(input: OwedInputs): OwedItem[] {
       period: b.period,
       dueMinor: b.due_minor,
       paidMinor: b.paid_minor,
+    });
+  }
+  for (const m of input.openMonths ?? []) {
+    const amountMinor = m.amounts.reduce((sum, a) => sum + a, 0);
+    if (m.months.length === 0 || amountMinor <= 0) continue;
+    items.push({
+      key: `monthly:${m.engagement_id}`,
+      kind: 'month_open',
+      personId: m.person_id,
+      personName: m.person_name,
+      name: m.class_name,
+      forWhat: null,
+      context: null,
+      amountMinor,
+      currency: m.currency ?? input.defaultCurrency,
+      since: `${m.months[0]}-01`,
+      dueDate: null,
+      requestId: null,
+      engagementId: m.engagement_id,
+      publicToken: null,
+      proofSent: false,
+      period: m.months[0],
+      periods: m.months,
+      oldestMinor: m.amounts[0],
+      remindedOn: m.reminded_on,
+      remindOn: m.remind_on,
     });
   }
   return items;

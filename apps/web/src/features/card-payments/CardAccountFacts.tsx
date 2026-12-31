@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CARD_ACCOUNT_COSTS } from '@shared/cardOnboarding';
+import { TRIAL_GRACE_DAYS } from '@shared/platformPlan';
 
 function Fact({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -37,7 +38,7 @@ export function CardAccountFacts() {
   return (
     <dl className="text-sm">
       {(['whose', 'opalswift_pays', 'you_pay', 'receipts', 'approval', 'leaving'] as const).map((k) => (
-        <Fact key={k} title={t(`card_payments.before.${k}`)}>{t(`card_payments.before.${k}_text`, FEE)}</Fact>
+        <Fact key={k} title={t(`card_payments.before.${k}`)}>{t(`card_payments.before.${k}_text`, { ...FEE, days: TRIAL_GRACE_DAYS })}</Fact>
       ))}
     </dl>
   );

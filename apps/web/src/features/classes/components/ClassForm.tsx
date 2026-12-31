@@ -16,6 +16,7 @@ import { useDefaultClassLocation } from '../hooks/useDefaultClassLocation';
 import { friendlyError } from '@/lib/userError';
 import { majorToMinor, minorToMajor } from '@shared/money';
 import { currencyOf } from '@shared/currency';
+import { NewWorkPausedNote, useNewWorkPaused } from '@/components/billing/planPause';
 
 const optionalUuidField = z.preprocess(
   (val) => (val === '' ? null : val),
@@ -176,6 +177,8 @@ export function ClassForm({
   isLoading,
 }: ClassFormProps) {
   const { t } = useTranslation();
+  // The first pause step (31 Dec 2026): no new work, said kindly, while the studio isn't paying.
+  const newWorkPaused = useNewWorkPaused();
   const tenant = useTenant();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -339,6 +342,9 @@ export function ClassForm({
       label: t(`form.class.day_${day}`),
     })),
   ];
+
+  // Editing a class the studio already has keeps working; only a new class waits.
+  if (newWorkPaused && !classItem) return <NewWorkPausedNote />;
 
   return (
     <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 p-4">

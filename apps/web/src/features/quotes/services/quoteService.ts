@@ -1,6 +1,7 @@
 import { BaseService } from '@/services/base.service';
 import { supabase } from '@/lib/supabase';
 import type { AcceptedQuoteSnapshot } from '@/features/jobs/lib/bookingProgress';
+import { MONTHLY_REMINDER_KEY, monthlyReminderDays, monthlyReminderDaysOk, type MonthlyReminderDays } from '@shared/monthlyFees';
 import { reviewUrlSchema, type AutomaticEmailKey, type QuoteDraft, type QuoteStatus } from '../lib/quoteSchemas';
 
 /**
@@ -162,12 +163,35 @@ export class QuoteService extends BaseService {
     fail(error);
     const settings: Record<AutomaticEmailKey, boolean> = {
       quote_sent: true, booking_confirmed: true, shoot_reminder: true, shoot_thank_you: true, gallery_ready: true,
-      review_request: true, quote_nudge: true, appointment_reminder: true, most_paid_line: true,
+      review_request: true, quote_nudge: true, appointment_reminder: true, most_paid_line: true, monthly_reminder: true,
     };
     for (const row of (data ?? []) as { email_key: AutomaticEmailKey; enabled: boolean }[]) {
       settings[row.email_key] = row.enabled;
     }
     return settings;
+  }
+
+  /** The two days of the month the monthly payment reminders go (the usual ones when none are saved). */
+  static async monthlyReminderDays(tenantId: string): Promise<MonthlyReminderDays> {
+    const { data, error } = await supabase
+      .from('tenant_automatic_emails')
+      .select('month_days')
+      .eq('tenant_id', tenantId)
+      .eq('email_key', MONTHLY_REMINDER_KEY)
+      .maybeSingle();
+    fail(error);
+    return monthlyReminderDays((data as { month_days: unknown } | null)?.month_days);
+  }
+
+  static async setMonthlyReminderDays(tenantId: string, days: MonthlyReminderDays): Promise<void> {
+    if (!monthlyReminderDaysOk(days[0], days[1])) throw new Error('monthly reminder days out of range');
+    const { data: auth } = await supabase.auth.getUser();
+    // The days show only while the reminders are on, so saving them keeps them on.
+    const { error } = await supabase.from('tenant_automatic_emails').upsert({
+      tenant_id: tenantId, email_key: MONTHLY_REMINDER_KEY, enabled: true, month_days: [...days],
+      updated_by: auth.user?.id ?? null, updated_at: new Date().toISOString(),
+    });
+    fail(error);
   }
 
   /** The link the review request email opens; null = none set. */

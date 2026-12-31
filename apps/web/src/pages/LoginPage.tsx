@@ -10,6 +10,7 @@ import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
 import { goToPlatformSignup } from '@/lib/platformSignup';
 import { sessionStore } from '@/lib/browserStorage';
 import { clearSignInOffNotice, signInOffNoticeWaiting } from '@/lib/signInOff';
+import { takeAfterSignEndedNote } from '@/features/auth/lib/afterSignSession';
 
 /**
  * LoginPage: Light composition page
@@ -32,6 +33,8 @@ export default function LoginPage() {
   // Signed out because the studio switched this client's sign-in off: said once.
   const [signInOff] = useState(signInOffNoticeWaiting);
   useEffect(() => clearSignInOffNotice(), []);
+  // Signed out because the sign-in made after signing a contract ran out: said once.
+  const [afterSignEnded] = useState(takeAfterSignEndedNote);
   // Sent here by the automatic sign-out after a period without activity.
   const signedOutForInactivity = query.get('reason') === INACTIVITY_LOGIN_REASON;
   const inactivityDuration =
@@ -123,6 +126,12 @@ export default function LoginPage() {
             className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
           >
             {t('pages.login.inactivity_notice', { duration: inactivityDuration })}
+          </p>
+        )}
+
+        {afterSignEnded && !signInOff && !message && (
+          <p role="status" className="mb-6 rounded-md border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-800">
+            {t('pages.login.after_sign_ended')}
           </p>
         )}
 

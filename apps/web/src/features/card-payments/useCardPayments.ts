@@ -1,4 +1,5 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { cardOnboardingShown, parseCardPaymentsState, type CardPaymentsState } from '@shared/cardOnboarding';
 import {
   fetchCardAccountOpen,

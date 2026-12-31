@@ -100,7 +100,7 @@ describe('InvoicingToggleForm', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'settings.invoicing_toggle.enabled_label' }));
     expect(screen.getByRole('note')).toHaveTextContent('settings.invoicing_toggle.off_note');
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-    await waitFor(() => expect(update).toHaveBeenCalledWith({ invoicing_provider: 'none', invoicing_elsewhere: false }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith({ invoicing_provider: 'none' }));
   });
 });
 

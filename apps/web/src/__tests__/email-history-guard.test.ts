@@ -22,6 +22,7 @@ const NOT_TO_CLIENTS: Record<string, string> = {
   'supabase/functions/send-auth-email/index.ts': 'sign-in and password emails from the sign-in service',
   'supabase/functions/send-otp-email/index.ts': 'one-time sign-in codes',
   'supabase/functions/run-platform-billing/index.ts': "OpalSwift's own billing emails to studios",
+  'supabase/functions/_shared/payments/takbull/platform-decline-send.ts': "OpalSwift's own declined-card email to the studio's admins",
   'supabase/functions/send-auto-email-test/index.ts': 'a test email to the studio itself',
   'supabase/functions/notify-problem-report/index.ts': 'problem reports to OpalSwift',
   'supabase/functions/_shared/bugs/notices.ts': 'bug notices from OpalSwift to studios',

@@ -30,7 +30,7 @@ paths:
 - Worked out by fixed rules in `packages/shared`, never by AI. A person decides a refund, and `created_by` or `approved_by` and `audit_log` keep who.
 - A read that fails is not a zero, an empty list or "no discount". Stop, charge nothing, tell nobody it failed on their side, and try again later.
 - A payment notice is believed only after its signature or secret is checked, or the provider is asked. The amount, the studio and the payment must be the ones we started. The same notice twice changes nothing.
-- The studio's invoicing service makes tax documents and their numbers. Keep no second numbering, and write no tax limits or rates into code.
+- The studio's invoicing service makes tax documents and their numbers. Keep no second numbering, and write no tax rates into code. The one tax limit in code is the yearly osek patur limit (owner yes, 31 Dec 2026): `packages/shared/src/osekPatur.ts`, a line for each year, copied only from the Tax Authority's page named there, with the day it was read. Until a new year's number is published, the last one is used and the screen says so.
 
 **AI**
 
