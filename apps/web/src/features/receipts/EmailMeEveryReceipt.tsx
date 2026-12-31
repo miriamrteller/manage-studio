@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Switch } from '@/components/ui/switch';
 import { useSavedUndo } from '@/components/ui/saved-undo';
 import { useTenant } from '@/hooks/useTenant';

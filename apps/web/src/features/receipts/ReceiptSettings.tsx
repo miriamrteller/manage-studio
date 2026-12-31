@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { RECEIPT_COMMENT_PARTS, receiptComment, type ReceiptCommentPart } from '@shared/receiptComment';
 import { LIVE_LANGUAGES, type Language } from '@shared/i18n/languages';
 import { receiptLanguage } from '@shared/receiptLanguage';

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { HEALTH_FUND_APP_INFO, HEALTH_FUND_MIN_AGE, type HealthFundApp } from '@shared/healthFundApps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

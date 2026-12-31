@@ -1,4 +1,5 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { cardAccountOpeningAllowed, cardOnboardingShown, parseCardPaymentsState, type CardPaymentsState } from '@shared/cardOnboarding';
 import { FEATURES } from '@shared/index';
 import { useFeatureGate } from '@/hooks/useFeatureGate';

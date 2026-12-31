@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { useTenant } from '@/hooks/useTenant';
 import { payDirectFromSettings, type PayDirectWay } from '@shared/paymentMethods';
 import { PayDirectService, type StudioPayWays } from './payDirectService';
