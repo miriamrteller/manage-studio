@@ -330,6 +330,9 @@ export const RELEASES: readonly Release[] = [
   // When the guides don't answer, Ask OpalSwift looks further, in how OpalSwift works (owner yes,
   // 31 Dec 2026). Held to the 1st like any new feature.
   { id: 'ask_opalswift_looks_further', liveOn: '2026-12-31' },
+  // How close an osek patur studio is to the yearly limit, in Finance and on Home, and an email at 70%
+  // (owner yes, 31 Dec 2026: "Build it"). Not held to the 1st: a warning only helps in time.
+  { id: 'osek_patur_limit', liveOn: '2026-12-31', gated: false },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

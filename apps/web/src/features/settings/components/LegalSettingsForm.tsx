@@ -192,6 +192,8 @@ export function LegalSettingsForm() {
             : t('legal.settings.saved'),
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfile() });
+      // The osek patur limit box follows the business status.
+      await queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfileById() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.legalDoc() });
     },

@@ -3,12 +3,16 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 
-type State = { kind: 'working' } | { kind: 'done'; studio: string; tips: boolean } | { kind: 'error' };
+/** OpalSwift's own emails to a studio: the start of their wording's keys. */
+const STUDIO_EMAILS: Record<string, string> = { studio_tips: 'tips', osek_patur: 'osek_patur' };
+
+type State = { kind: 'working' } | { kind: 'done'; studio: string; own: string | null } | { kind: 'error' };
 
 /**
  * /unsubscribe/:token — the one-click link in every marketing email.
  * Opens, records the opt-out, and confirms. No sign-in needed. The "Stop tips like this" link in
- * OpalSwift's own emails to a studio opens here too, and switches those off for the studio.
+ * OpalSwift's own emails to a studio opens here too, and switches those off for the studio, and so
+ * does the one in the osek patur limit email.
  */
 export default function UnsubscribePage() {
   const { token } = useParams<{ token: string }>();
@@ -26,7 +30,7 @@ export default function UnsubscribePage() {
     void (async () => {
       const { data, error } = await supabase.functions.invoke('marketing-unsubscribe', { body: { token } });
       if (error || !data?.ok) setState({ kind: 'error' });
-      else setState({ kind: 'done', studio: typeof data.studio === 'string' ? data.studio : '', tips: data.channel === 'studio_tips' });
+      else setState({ kind: 'done', studio: typeof data.studio === 'string' ? data.studio : '', own: STUDIO_EMAILS[data.channel] ?? null });
     })();
   }, [token]);
 
@@ -35,8 +39,8 @@ export default function UnsubscribePage() {
       {state.kind === 'working' && <p role="status">{t('legal.unsubscribe.working')}</p>}
       {state.kind === 'done' && (
         <>
-          <h1 className="text-2xl font-bold">{t(state.tips ? 'legal.unsubscribe.tips_title' : 'legal.unsubscribe.done_title')}</h1>
-          <p role="status">{state.tips ? t('legal.unsubscribe.tips_body') : t('legal.unsubscribe.done_body', { studio: state.studio })}</p>
+          <h1 className="text-2xl font-bold">{t(state.own ? `legal.unsubscribe.${state.own}_title` : 'legal.unsubscribe.done_title')}</h1>
+          <p role="status">{state.own ? t(`legal.unsubscribe.${state.own}_body`) : t('legal.unsubscribe.done_body', { studio: state.studio })}</p>
         </>
       )}
       {state.kind === 'error' && (
