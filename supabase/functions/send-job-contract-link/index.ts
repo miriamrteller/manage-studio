@@ -26,6 +26,7 @@ import {
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
+import { recordSentEmail } from "../_shared/sent-email-history.ts";
 
 interface SendJobContractLinkBody {
   engagementId: string;
@@ -155,6 +156,18 @@ Deno.serve(withMonitoring("send-job-contract-link", async (req) => {
       } catch (mailErr) {
         emailError = mailErr instanceof Error ? mailErr.message : "Email delivery failed";
       }
+    }
+
+    // The studio's Notifications › History shows it, sent or failed (#1318).
+    if (sender) {
+      await recordSentEmail(service, {
+        tenantId,
+        to: recipientEmail,
+        templateName: "contract_link",
+        status: emailSent ? "sent" : "failed",
+        failureReason: emailError,
+        variables: { engagement_id: job.engagementId },
+      });
     }
 
     // Audit: the recipient is also what get-waiver-engagement's token-email
