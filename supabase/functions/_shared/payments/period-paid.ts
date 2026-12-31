@@ -1,4 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import { mustRead } from "../edge-runtime/must-read.ts";
+import { ACCOUNTANT_EXPORT_STATUSES } from "../email-dist/vatPeriodSummary.js";
 
 /**
  * Paying a month (or the whole term) in parts (owner, 17 Dec 2026). Each class payment says
@@ -24,12 +26,19 @@ export async function periodPaid(
   engagementId: string,
   period: string,
 ): Promise<PeriodPaid> {
-  const { data } = await service
-    .from("payments")
-    .select("total_amount_minor, refund_amount_minor, period_due_minor, charge_type, created_at")
-    .eq("engagement_id", engagementId)
-    .eq("paid_for_period", period)
-    .eq("status", "succeeded");
+  // Every payment where money moved, refunded or not (bug, 31 Dec 2026): reading only 'succeeded'
+  // dropped a month payment once part of it was given back, so the month looked unpaid and the
+  // whole price was asked again. A refund row carries no month; it is the payment's
+  // refund_amount_minor that comes off. A failed read stops: "nothing paid" would ask for it all.
+  const data = mustRead(
+    await service
+      .from("payments")
+      .select("total_amount_minor, refund_amount_minor, period_due_minor, charge_type, created_at")
+      .eq("engagement_id", engagementId)
+      .eq("paid_for_period", period)
+      .in("status", ACCOUNTANT_EXPORT_STATUSES),
+    "what is already paid for the month",
+  );
   const rows = ((data ?? []) as Array<{
     total_amount_minor: number;
     refund_amount_minor: number | null;
