@@ -63,10 +63,10 @@ Deno.test("the words the studio picked arrive with its request; a wrong shape is
   }
 });
 
-Deno.test("a new self-serve studio starts on a 14-day free trial; bookings pause 5 days after it ends", async () => {
+Deno.test("a new self-serve studio starts on a 14-day free trial; bookings pause 28 days after it ends (owner, 31 Dec 2026)", async () => {
   const d = deps();
   await selfServeStudio(d, confirmed, input);
-  assertEquals(d.trials, ["2027-01-06T08:00:00.000Z", "2027-01-11T08:00:00.000Z"]);
+  assertEquals(d.trials, ["2027-01-06T08:00:00.000Z", "2027-02-03T08:00:00.000Z"]);
 });
 
 Deno.test("refused while the project has not switched it on", async () => {
