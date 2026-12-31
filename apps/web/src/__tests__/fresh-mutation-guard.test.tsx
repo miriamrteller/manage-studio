@@ -39,7 +39,8 @@ function files(dir: string, out: string[] = []): string[] {
 }
 
 function Saver({ value, saved }: { value: string; saved: string[] }) {
-  const save = useMutation({ mutationFn: async () => { saved.push(value); }, onSuccess: () => saved.push(`done ${value}`) });
+  // The first render has no onSuccess: the newest one's must still run.
+  const save = useMutation({ mutationFn: async () => { saved.push(value); }, ...(value === 'before' ? {} : { onSuccess: () => saved.push(`done ${value}`) }) });
   return <button onClick={() => save.mutate()}>Save</button>;
 }
 
@@ -47,7 +48,14 @@ describe('a press runs the newest mutation (guard, prevention for #1341)', () =>
   it('nothing imports useMutation from @tanstack/react-query but @/lib/useMutation', () => {
     const bad = files(src)
       .filter((f) => !f.endsWith(join('lib', 'useMutation.ts')))
-      .filter((f) => /import\s*\{[^}]*\buseMutation\b[^}]*\}\s*from\s*['"]@tanstack\/react-query['"]/.test(readFileSync(f, 'utf8')))
+      .filter((f) => {
+        const text = readFileSync(f, 'utf8');
+        return (
+          /(?:import|export)\s*\{[^}]*\buseMutation\b[^}]*\}\s*from\s*['"]@tanstack\/react-query['"]/.test(text) ||
+          (/import\s*\*\s*as\s+\w+\s+from\s*['"]@tanstack\/react-query['"]/.test(text) && /\.useMutation\(/.test(text)) ||
+          /import\(\s*['"]@tanstack\/react-query['"]\s*\)[\s\S]{0,80}useMutation/.test(text)
+        );
+      })
       .map((f) => relative(src, f));
     expect(bad, 'Import useMutation from @/lib/useMutation').toEqual([]);
   });

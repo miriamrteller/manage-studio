@@ -28,11 +28,14 @@ export function useMutation<TData = unknown, TError = DefaultError, TVariables =
   useLayoutEffect(() => {
     latest.current = options;
   });
+  // Every callback is always set, so a press uses the newest render's even where an older one had none.
   const fresh = { ...options } as Record<string, unknown>;
   for (const name of CALLBACKS) {
-    if (typeof options[name] === 'function') {
-      fresh[name] = (...args: unknown[]) => (latest.current[name] as (...a: unknown[]) => unknown)?.(...args);
-    }
+    fresh[name] = (...args: unknown[]) => {
+      const call = latest.current[name] as ((...a: unknown[]) => unknown) | undefined;
+      if (!call && name === 'mutationFn') throw new Error('No mutationFn found');
+      return call?.(...args);
+    };
   }
   return useQueryMutation(fresh as UseMutationOptions<TData, TError, TVariables, TOnMutateResult>, queryClient);
 }
