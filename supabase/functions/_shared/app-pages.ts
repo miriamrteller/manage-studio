@@ -56,7 +56,6 @@ const SHORT_LINE = 40;
 /** Characters of each matching part sent first, before any part gets more. */
 const PART_GLANCE_CHARS = 200;
 const HEBREW_PREFIXES = "והבלמשכ";
-const FINAL_LETTERS: Record<string, string> = { "כ": "ך", "מ": "ם", "נ": "ן", "פ": "ף", "צ": "ץ" };
 
 /** Hebrew final letters as the same letter anywhere else in a word ("כסף" in "כספים"). */
 const NOT_FINAL: Record<string, string> = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
