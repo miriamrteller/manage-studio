@@ -5,6 +5,8 @@
 -- ADDITIVE: one nullable column. Existing studios stay null. A missing or bad tag never
 -- blocks sign-up.
 
+SET lock_timeout = '10s';
+
 ALTER TABLE public.tenants
   ADD COLUMN IF NOT EXISTS signup_from TEXT
   CHECK (signup_from IS NULL OR signup_from ~ '^[a-z0-9-]{1,40}$');
