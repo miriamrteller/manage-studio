@@ -275,6 +275,10 @@ export const RELEASES = [
     // a level, a class) now also reach clients booked on it who have no family, who were left out.
     // Studios rely on these choices, so it is said plainly; nothing for them to do.
     { id: 'messages_reach_booked', liveOn: '2026-12-31', gated: false },
+    // Ask OpalSwift for every studio, new sign-ups included (owner, 31 Dec 2026), with a help guide on
+    // asking about your own records (that switch stays off until the studio turns it on). Not held to
+    // the 1st: the 1st is tomorrow, and the studios that already have it must keep it.
+    { id: 'ask_opalswift_every_studio', liveOn: '2026-12-31', gated: false, tour: 'ask_about_studio' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

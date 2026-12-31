@@ -7600,6 +7600,23 @@
           "The receipt, the comment it starts with and your own copy are in this language. A comment you typed stays as you typed it.",
           "Receipts you already made don’t change."
         ]
+      },
+      "ask_about_studio": {
+        "title": "Ask OpalSwift about your own records",
+        "summary": "Turn on Ask about your studio's records to ask things like “Did Maya pay yet?”. OpalSwift looks it up in your own records and shows the answer with a link. It stays off until you turn it on.",
+        "steps": [
+          "Open Settings › Extra features and turn on Ask about your studio's records. Or press Ask OpalSwift and press Turn on on the card there.",
+          "Only your studio's admins can turn it on, and only admins can ask about your records.",
+          "Press Ask OpalSwift and ask, for example “Who owes me money?” or “How much came in this month?”",
+          "The answer comes from your own records, with a link to the page it's on. Open the link to check it or to do something about it.",
+          "To stop, turn the switch off in Settings › Extra features. It stops at once."
+        ],
+        "notes": [
+          "What is sent: what you type goes to the AI so it understands the question, with the names we recognise taken out first. A name we don't recognise, such as a nickname, can still go, so it's best to use the name in your records.",
+          "What is never sent: your records. The AI only works out which look-up you mean. OpalSwift then looks it up with your own sign-in and shows the answer on your screen.",
+          "Questions about your records count towards the same 20 questions a day.",
+          "Nothing is changed for you. To do something, open the link and press the button yourself."
+        ]
       }
     }
   },
@@ -8470,6 +8487,10 @@
       "messages_reach_booked": {
         "title": "Messages now reach every client who is booked",
         "body": "In Messages › Compose, “Everyone with a booking now”, a level or a class now also reaches booked clients with no family on file."
+      },
+      "ask_opalswift_every_studio": {
+        "title": "Ask OpalSwift for every studio",
+        "body": "Press Ask OpalSwift to ask how to do something. You can also turn on questions about your own records in Settings › Extra features."
       }
     }
   },
