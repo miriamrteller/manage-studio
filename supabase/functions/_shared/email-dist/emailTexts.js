@@ -24,6 +24,8 @@ export const EMAIL_TEXT_KEYS = [
     // whatever they want"): the studio's words replace our opening; what happens to the place or
     // the money, the amount, the dates and the buttons stay locked.
     'unpaid_reminder',
+    // A month's class fee still open (owner yes, 31 Dec 2026, monthlyFees.ts).
+    'monthly_reminder',
     'card_renewal',
     'payment_due_reminder',
     'payment_proof_reminder',

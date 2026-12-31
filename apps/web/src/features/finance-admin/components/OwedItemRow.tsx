@@ -13,6 +13,9 @@ import { useTenant } from '@/hooks/useTenant';
 import { friendlyError } from '@/lib/userError';
 import { OWED_QUERY_KEY } from '../hooks/useOwed';
 import type { OwedItem } from '@shared/owed';
+import { monthNames } from '@shared/monthlyFees';
+import { studioDate } from '@shared/studioTime';
+import { languageOf } from '@shared/i18n/languages';
 import { sendOwedReminder } from '../services/owedService';
 import { payLinkFor } from '../lib/payLink';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
@@ -70,7 +73,9 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
   };
 
   const what =
-    item.kind === 'month_part'
+    item.kind === 'month_open'
+      ? t('owed.kind.month_open', { months: monthNames(item.periods ?? [], languageOf(i18n.language), studioDate()) })
+      : item.kind === 'month_part'
       ? t('owed.kind.month_part', {
           what: item.period === 'term' || !item.period ? t('finance.record_payment.the_term') : formatPeriod(item.period, i18n.language),
           paid: formatCurrency(item.paidMinor ?? 0, item.currency, locale),
@@ -96,6 +101,17 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
               .filter(Boolean)
               .join(' · ')}
           </p>
+          {item.kind === 'month_open' && (item.remindedOn || item.remindOn) && (
+            <p className="text-muted-foreground">
+              {[
+                item.remindedOn ? t('owed.reminded_on', { date: owedDate(item.remindedOn, i18n.language) }) : null,
+                item.remindOn ? t('owed.remind_on', { date: owedDate(item.remindOn, i18n.language) }) : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          )}
+          {(item.periods?.length ?? 0) > 1 && <p className="text-muted-foreground">{t('owed.oldest_first')}</p>}
           {item.proofSent && (
             <p className="mt-1">
               <Badge variant="default">{t('owed.proof_sent')}</Badge>{' '}
@@ -113,7 +129,7 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
           <Button size="sm" variant="primary" onClick={() => setRecording(true)}>
             {t('owed.record')}
           </Button>
-          {item.kind !== 'monthly_failed' && item.kind !== 'month_part' && (
+          {item.kind !== 'monthly_failed' && item.kind !== 'month_part' && item.kind !== 'month_open' && (
             <Button size="sm" variant="outline" isLoading={remind.isPending} disabled={remind.isPending} onClick={() => remind.mutate()}>
               {t('owed.remind')}
             </Button>
@@ -126,7 +142,7 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
         </div>
       )}
 
-      {!recording && item.kind !== 'monthly_failed' && (
+      {!recording && item.kind !== 'monthly_failed' && item.kind !== 'month_open' && (
         <EditEmailSection ed={words} disabled={remind.isPending} hint={t(item.kind === 'request' ? 'email_texts.hint_payment_link' : 'email_texts.hint_enrolment_link')} />
       )}
 
@@ -137,7 +153,8 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
             prefill={{
               person: { id: item.personId, name: item.personName },
               itemKey: item.key,
-              amountMinor: item.amountMinor,
+              // Several months open: a payment pays the oldest one first.
+              amountMinor: item.oldestMinor ?? item.amountMinor,
             }}
             onRecorded={() => {
               setRecording(false);

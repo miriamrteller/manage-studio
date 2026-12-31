@@ -278,7 +278,7 @@ export class GrowPaymentProvider implements PaymentProvider {
     const creds = await this.getCredentials(tenantId);
 
     // Pending row first (D5): the notify is checked against it (tenant, engagement, amount).
-    const { paymentId } = await insertPendingGrowPayment(this.service, {
+    const { paymentId, alreadyWaiting } = await insertPendingGrowPayment(this.service, {
       transactionUniqueIdentifier: params.idempotencyKey,
       amountMinor: params.amountMinor,
       currency: params.currency,
@@ -294,7 +294,9 @@ export class GrowPaymentProvider implements PaymentProvider {
       }
       return await this.createHostedCharge(params, creds);
     } catch (err) {
-      await markPendingGrowPaymentFailed(this.service, paymentId);
+      // A page made before (a link in an earlier email) can still be paid: its payment keeps waiting,
+      // or that money would come in with nothing to match it.
+      if (params.savedToken || !alreadyWaiting) await markPendingGrowPaymentFailed(this.service, paymentId);
       throw err;
     }
   }
