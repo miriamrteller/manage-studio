@@ -109,6 +109,7 @@ const AdminQuoteEditorPage = lazy(() => import("./pages/AdminQuoteEditorPage"));
 const QuotePage = lazy(() => import("./pages/QuotePage"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
+const StudioFilesPage = lazy(() => import("./pages/StudioFilesPage"));
 
 function Page({ children }: { children: ReactNode }) {
   return <Suspense fallback={<RouteLoading />}>{children}</Suspense>;
@@ -254,6 +255,8 @@ const routes: RouteObject[] = [
           { path: 'quote/:token', element: <QuotePage /> },
           { path: 'legal/:doc', element: <LegalPage /> },
           { path: 'unsubscribe/:token', element: <UnsubscribePage /> },
+          // The private link to a studio's files before it is deleted (token in the fragment, code by email).
+          { path: 'files', element: <StudioFilesPage /> },
           { path: 'dashboard', element: <DashboardRedirectPage /> },
 
           // ADMIN ROUTES

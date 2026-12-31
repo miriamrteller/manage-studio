@@ -8,7 +8,7 @@ import { FEATURES } from '@shared/index';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
-import { fetchMyStudioSubscription } from '@/services/platformPlan';
+import { fetchMyStudioDeletion, fetchMyStudioSubscription, studioDeletionDay } from '@/services/platformPlan';
 import { formatCalendarDay, formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
 import { bookingsCloseAfterTrial, lastBookingDayAfterPlan, pauseStepStarts, planEndedOn, planEndReason, stoppedPayingAt, trialAccess } from '@shared/platformPlan';
@@ -124,12 +124,18 @@ function TrialEndedPage({ trialEndsAt, planEnd, closed, unpaidPlan }: { trialEnd
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const closeDate = bookingsUntil(trialEndsAt, planEnd, localeFor(i18n.language));
+  // When the studio is closed and deleted (owner, 31 Dec 2026). Nothing is shown if it can't be read.
+  const deletion = useQuery({ queryKey: queryKeys.myStudioDeletion(tenant?.id), enabled: !!tenant?.id, queryFn: fetchMyStudioDeletion, retry: false });
+  const deletionDay = studioDeletionDay(deletion.data ?? null);
 
   return (
     <section className="mx-auto max-w-2xl space-y-6 p-6" aria-labelledby="trial-ended-title">
       <div className="space-y-2">
         <h1 id="trial-ended-title" className="text-2xl font-semibold text-foreground">{t(unpaidPlan ? 'trial_ended.unpaid_title' : planEnd ? 'trial_ended.plan_title' : 'trial_ended.title')}</h1>
-        <p>{t(unpaidPlan ? 'trial_ended.unpaid_body' : 'trial_ended.body')}</p>
+        <p>{deletionDay?.closed ? t('trial_ended.closed', { date: formatDate(deletionDay.at, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE }) }) : t(unpaidPlan ? 'trial_ended.unpaid_body' : 'trial_ended.body')}</p>
+        {deletionDay && !deletionDay.closed && (
+          <p>{t('trial_ended.deleted_on', { date: formatDate(deletionDay.at, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE }) })}</p>
+        )}
         <p className="text-sm text-muted-foreground">
           {closed ? t('trial_ended.bookings_closed') : t('trial_ended.bookings_open', { date: closeDate })}
         </p>
