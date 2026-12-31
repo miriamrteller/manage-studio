@@ -10,6 +10,9 @@ on:
       - "apps/marketing/**"
       - "docs/legal/**"
       - "packages/shared/src/markdownEmailLinks.ts"
+      - "packages/shared/src/legal/legal-shown-text.ts"
+      - "packages/shared/src/legal/last-changed.json"
+      - "scripts/legal-last-changed.mjs"
       - "pnpm-lock.yaml"
       - "scripts/ci/check-marketing-links.mjs"
       - "scripts/ci/website-first-screen.mjs"
@@ -50,6 +53,8 @@ jobs:
           node-version: "22"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile --filter @opalswift/marketing
+      - name: Each legal document's "Last updated" is the day its text last changed
+        run: node scripts/legal-last-changed.mjs --check
       - name: Legal pages match docs/legal
         working-directory: apps/marketing
         run: node scripts/build-legal.mjs --check

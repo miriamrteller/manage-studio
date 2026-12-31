@@ -5,7 +5,9 @@ import { hasHealthDeclarations, insuranceStatus, stripDraftingFrame } from '@sha
 import { personalIdentity, personalIdentityText } from '@shared/legal/personalIdentity';
 import { localeFor } from '@shared/format';
 import { markdownEmailLinks } from '@shared/markdownEmailLinks';
-import { STUDIO_TIME_ZONE } from '@shared/studioTime';
+import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
+import { legalTemplateLastChanged } from '@shared/legal/last-changed';
+import { legalDateWords } from '@shared/legal/legal-shown-text';
 import type { Language } from '@shared/i18n/languages';
 
 export interface LegalRenderContext {
@@ -156,6 +158,18 @@ function formatDate(iso: string | null, lang: Language): string {
   }).format(d);
 }
 
+/**
+ * "Last updated": the later of the day the document's own text last changed and the day the
+ * studio last changed the details filled into it (31 Dec 2026; it was the studio's day, or
+ * today when there was none, so OpalSwift's own documents always showed today).
+ */
+function lastUpdatedWords(ctx: LegalRenderContext): string {
+  const template = legalTemplateLastChanged(LEGAL_DOC_FILES[ctx.doc]);
+  const details = ctx.updatedAt && !Number.isNaN(new Date(ctx.updatedAt).getTime()) ? studioDate(new Date(ctx.updatedAt)) : null;
+  const day = [template, details].filter((d): d is string => !!d).sort().pop();
+  return day ? legalDateWords(day, ctx.lang) : formatDate(null, ctx.lang);
+}
+
 function businessLine(
   status: BusinessStatus | undefined,
   num: string,
@@ -202,7 +216,7 @@ function derivedValues(ctx: LegalRenderContext): Record<string, string | null> {
   const vat = he
     ? '(המחיר כפי שמוצג; מע"מ ומסמכי מס, ככל שנדרשים, מונפקים דרך ספק החשבוניות כנדרש בחוק)'
     : '(prices as shown; any VAT and tax documents are issued through the invoicing provider, as the law requires)';
-  const date = formatDate(ctx.updatedAt, ctx.lang);
+  const date = lastUpdatedWords(ctx);
   return {
     '[[STUDIO NAME]]': ctx.tenantName,
     '[[שם הסטודיו]]': ctx.tenantName,

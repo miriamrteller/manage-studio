@@ -3,7 +3,7 @@
 
 # Accessibility Statement
 
-Last updated: 2 November 2026 · Statement applies to: opalswift.com and the OpalSwift platform
+Last updated: [[DATE]] · Statement applies to: opalswift.com and the OpalSwift platform
 
 OpalSwift wants everyone, including people with disabilities, to be able to enrol, book, sign and pay online independently. We aim to meet Israeli Standard **IS 5568** at level **AA** (based on WCAG 2.0 AA), and we design against **WCAG 2.1 AA**.
 

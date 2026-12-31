@@ -3,7 +3,7 @@
 
 # OpalSwift Platform Terms of Service (for studios)
 
-Last updated: 21 December 2026 · Version 1.1
+Last updated: [[DATE]] · Version 1.1
 
 These terms are an agreement between **OpalSwift** (a registered business), Jerusalem, Israel, hello@opalswift.com ("**OpalSwift**", "we") and the business or person that opens a studio account ("**Studio**", "you"). They apply to the OpalSwift web app at `*.opalswift.com` and any related service (the "**Platform**").
 
