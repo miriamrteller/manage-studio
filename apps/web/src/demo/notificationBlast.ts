@@ -60,7 +60,7 @@ interface Scope {
 }
 
 function scopeRecipients(ctx: DemoContext, { scope, categoryId, offeringId, accountId }: Scope): Recipient[] {
-  if (!['all', 'level', 'class', 'account', 'leads'].includes(scope)) throw new DemoRpcError(`Invalid scope: ${scope}`);
+  if (!['all', 'level', 'class', 'account', 'leads', 'everyone'].includes(scope)) throw new DemoRpcError(`Invalid scope: ${scope}`);
   if (scope === 'level' && !categoryId) throw new DemoRpcError('category_id required for level scope');
   if (scope === 'class' && !offeringId) throw new DemoRpcError('offering_id required for class scope');
   if (scope === 'account' && !accountId) throw new DemoRpcError('account_id required for account scope');
@@ -78,16 +78,26 @@ function scopeRecipients(ctx: DemoContext, { scope, categoryId, offeringId, acco
   }
 
   const fits = (o: Row) => (scope === 'level' ? o.category_id === categoryId : scope === 'class' ? o.id === offeringId : true);
-  return onePerAddress(
-    rows(ctx, 'accounts').map((account) => {
-      if (scope === 'account' && account.id !== accountId) return null;
-      const family = rows(ctx, 'people').filter((p) => p.account_id === account.id).map((p) => p.id);
-      const classes = classNames(ctx, family, fits);
-      // A hand-picked family needs no place in a class; every other choice does.
-      if (scope !== 'account' && !classes) return null;
-      return recipient(ctx, rows(ctx, 'people').find((p) => p.id === account.person_id), account, classes);
-    }),
-  );
+  // A hand-picked family, or everyone, needs no place in a class; every other choice does.
+  const anyone = scope === 'account' || scope === 'everyone';
+  const families = rows(ctx, 'accounts').map((account) => {
+    if (scope === 'account' && account.id !== accountId) return null;
+    const family = rows(ctx, 'people').filter((p) => p.account_id === account.id || p.id === account.person_id).map((p) => p.id);
+    const classes = classNames(ctx, family, fits);
+    if (!anyone && !classes) return null;
+    return recipient(ctx, rows(ctx, 'people').find((p) => p.id === account.person_id), account, classes);
+  });
+  // Clients with no family are reached themselves (not for a hand-picked family).
+  const onTheirOwn =
+    scope === 'account'
+      ? []
+      : rows(ctx, 'people')
+          .filter((p) => !rows(ctx, 'accounts').some((a) => a.id === p.account_id && a.person_id) && !rows(ctx, 'accounts').some((a) => a.person_id === p.id))
+          .map((person) => {
+            const classes = classNames(ctx, [person.id], fits);
+            return anyone || classes ? recipient(ctx, person, undefined, classes) : null;
+          });
+  return onePerAddress([...families, ...onTheirOwn]);
 }
 
 /** Ticked clients: the family's contact person, or the client themself. */

@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PersonService, type DeleteClientResult } from '../service';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -35,19 +36,33 @@ export function DeleteClientDialog({ open, onOpenChange, personId, personName, o
   const [check, setCheck] = useState<DeleteClientResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // "Also delete their parent" (owner yes, 31 Dec 2026): offered only when the parent would be
+  // left with nothing and could go too; never ticked for them.
+  const parentTooOn = useIsReleased()('delete_parent_too');
+  const [parentCanGo, setParentCanGo] = useState(false);
+  const [withParent, setWithParent] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     let live = true;
     setCheck(null);
     setFailed(false);
+    setParentCanGo(false);
+    setWithParent(false);
     PersonService.deleteClient(personId, false)
-      .then((result) => live && setCheck(result))
+      .then(async (result) => {
+        if (!live) return;
+        setCheck(result);
+        if (parentTooOn && result.can_delete && result.parent_name) {
+          const both = await PersonService.deleteClient(personId, false, true);
+          if (live) setParentCanGo(both.can_delete);
+        }
+      })
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
-  }, [open, personId]);
+  }, [open, personId, parentTooOn]);
 
   const refreshLists = async () => {
     if (!tenant) return;
@@ -66,7 +81,10 @@ export function DeleteClientDialog({ open, onOpenChange, personId, personName, o
     setBusy(true);
     setFailed(false);
     try {
-      const result = await PersonService.deleteClient(personId, true);
+      const result =
+        parentCanGo && withParent
+          ? await PersonService.deleteClient(personId, true, true)
+          : await PersonService.deleteClient(personId, true);
       if (!result.deleted) {
         setCheck(result);
         return;
@@ -119,6 +137,18 @@ export function DeleteClientDialog({ open, onOpenChange, personId, personName, o
         <div className="space-y-3">
           {check?.can_delete && check.people > 1 && (
             <p className="text-sm">{t('pages.people.delete_client.family_too')}</p>
+          )}
+          {check?.can_delete && parentCanGo && check.parent_name && (
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={withParent}
+                disabled={busy}
+                onChange={(e) => setWithParent(e.target.checked)}
+              />
+              <span>{t('pages.people.delete_client.parent_too', { parent: check.parent_name })}</span>
+            </label>
           )}
           {check?.can_delete && check.shoots > 0 && (
             <p className="text-sm">{t('pages.people.delete_client.shoots_too')}</p>

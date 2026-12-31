@@ -14,4 +14,4 @@ PSQL=(psql -X -q -v ON_ERROR_STOP=1 -d "$DB")
 
 trap 'dropdb --if-exists "$DB" >/dev/null 2>&1 || true' EXIT
 bash "$ROOT/supabase/tests/migrated-db.sh" "$DB"
-cat "$HERE/10_client_import_test.sql" "$HERE/20_name_batch_test.sql" "$HERE/30_own_columns_test.sql" "$HERE/40_undo_and_separate_test.sql" | "${PSQL[@]}"
+cat "$HERE/10_client_import_test.sql" "$HERE/20_name_batch_test.sql" "$HERE/30_own_columns_test.sql" "$HERE/40_undo_and_separate_test.sql" "$HERE/50_delete_with_parent_test.sql" | "${PSQL[@]}"

@@ -9734,6 +9734,7 @@ export type Database = {
                 Args: {
                     p_confirm?: boolean;
                     p_person_id: string;
+                    p_with_parent?: boolean;
                 };
                 Returns: Json;
             };

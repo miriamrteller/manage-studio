@@ -17,3 +17,4 @@ trap 'dropdb --if-exists "$DB" >/dev/null 2>&1 || true' EXIT
 bash "$ROOT/supabase/tests/migrated-db.sh" "$DB"
 "${PSQL[@]}" -f "$PORTAL/10_seed.sql"
 "${PSQL[@]}" -f "$HERE/20_notification_blast_test.sql"
+"${PSQL[@]}" -f "$HERE/30_everyone_test.sql"

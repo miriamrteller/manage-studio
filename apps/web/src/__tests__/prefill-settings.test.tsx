@@ -267,7 +267,7 @@ describe('Email announcement: presets and greeting', () => {
       path: '/admin/notifications',
       initialEntry: '/admin/notifications?offering=33333333-3333-4333-8333-333333333333',
     });
-    expect(screen.getByRole('radio', { name: 'All families' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Everyone with a class or booking now' })).toBeChecked();
   });
 
   it('no "one family" here any more (owner, 2 Dec 2026): ?account= is ignored, no account radio', () => {
@@ -275,6 +275,6 @@ describe('Email announcement: presets and greeting', () => {
     renderInApp(<NotificationBlastForm />, { path: '/admin/notifications', initialEntry: `/admin/notifications?account=${ACCOUNT_ID}` });
     expect(h.fetchBlastAccount).not.toHaveBeenCalled();
     expect(screen.queryByRole('radio', { name: 'By account' })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'All families' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Everyone with a class or booking now' })).toBeChecked();
   });
 });

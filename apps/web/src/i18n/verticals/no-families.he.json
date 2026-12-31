@@ -74,7 +74,7 @@
       "confirmation_portal_hint": "נשלח קישור לחשבון שלכם לכתובת {{email}}."
     },
     "notifications": {
-      "scope_all": "כל הלקוחות",
+      "scope_all": "כל מי שיש לו הזמנה עכשיו",
       "account_search_placeholder": "חיפוש לפי שם, איש קשר או אימייל",
       "family_column": "לקוח"
     },

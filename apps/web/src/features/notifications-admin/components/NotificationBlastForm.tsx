@@ -30,6 +30,7 @@ import {
   type NotificationBlastFormValues,
 } from '../lib/notificationBlastSchema';
 import { useNotificationBlast } from '../hooks/useNotificationBlast';
+import { useBlastAudienceCount } from '../hooks/useBlastAudienceCount';
 import { RecipientPreviewTable } from './RecipientPreviewTable';
 import { AccountBlastPicker, formatAccountLabel } from './AccountBlastPicker';
 import type { BlastAccountSearchResult } from '../lib/notificationBlastSchema';
@@ -78,7 +79,13 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
   // their own page or by ticking them in Clients. This screen is for groups.
   const modes = useWorkModes();
   const byOffering = useIsReleased()('notifications_every_business');
-  const scopeOptions = blastAudiencesFor(modes, { byOffering });
+  // Everyone, past and imported clients too (owner yes, 31 Dec 2026), each with how many it reaches.
+  const everyoneOn = useIsReleased()('message_everyone');
+  const scopeOptions = blastAudiencesFor(modes, { byOffering, everyone: everyoneOn });
+  const audienceCount = {
+    all: useBlastAudienceCount('all', everyoneOn),
+    everyone: useBlastAudienceCount('everyone', everyoneOn),
+  };
   const modesKey = workModesKey(modes);
   const { explainAccountExclusion, previewRecipients, isPreviewing, sendBlast, isSending } = useNotificationBlast();
   const { levels, isLoading: levelsLoading } = useLevels({ page: 1 });
@@ -365,7 +372,13 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
                       },
                     })}
                   />
-                  {t(value === 'leads' && !modes.classes ? 'pages.notifications.scope_leads_general' : `pages.notifications.scope_${value}`)}
+                  {(() => {
+                    const label = t(
+                      value === 'leads' && !modes.classes ? 'pages.notifications.scope_leads_general' : `pages.notifications.scope_${value}`,
+                    );
+                    const count = value === 'all' || value === 'everyone' ? audienceCount[value] : undefined;
+                    return count === undefined ? label : t('pages.notifications.scope_with_count', { label, count });
+                  })()}
                 </label>
               ))}
             </div>

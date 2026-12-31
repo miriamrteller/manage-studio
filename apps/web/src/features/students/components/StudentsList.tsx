@@ -43,6 +43,7 @@ import { ClientActions, SelectionBar } from '@/features/client-actions/ClientAct
 import type { ClientTarget } from '@/features/client-actions/clientActionsService';
 import { AddClientDialog } from '@/features/client-actions/AddClientDialog';
 import { TrialForNewClient } from '@/features/client-actions/TrialForNewClient';
+import { AddAdultClientDialog } from '@/features/client-actions/AddAdultClientDialog';
 import { friendlyError } from '@/lib/userError';
 import { MoveStudentsDialog } from '@/features/classes/components/MoveStudentsDialog';
 import { fetchClassCounts } from '@/features/classes/moveStudents';
@@ -69,6 +70,9 @@ export function StudentsList() {
   // Something to add a client to: a class, or a project. Appointments-only clients come from
   // their bookings (or Import).
   const canAdd = teachesClasses || projects;
+  // Appointments only (owner yes, 31 Dec 2026): Add client saves one adult, ready to book.
+  const addAdultOn = useIsReleased()('add_client_appointments') && !canAdd;
+  const [addAdultOpen, setAddAdultOpen] = useState(false);
   const addLabel = withoutClasses ? t('pages.people.add_client') : t('pages.students.enrol_new_button');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -449,9 +453,16 @@ export function StudentsList() {
                 {addLabel}
               </Button>
             )}
+            {addAdultOn && (
+              <Button variant="primary" onClick={() => setAddAdultOpen(true)}>
+                {t('pages.people.add_client')}
+              </Button>
+            )}
           </div>
         }
       />
+
+      {addAdultOpen && <AddAdultClientDialog onClose={() => setAddAdultOpen(false)} />}
 
       {addOpen && (
         <AddClientDialog
@@ -486,8 +497,8 @@ export function StudentsList() {
         <EmptyState
           title={t('pages.students.empty_title')}
           message={t('pages.students.empty_message')}
-          actionLabel={canAdd ? addLabel : undefined}
-          onAction={canAdd ? openAddAction : undefined}
+          actionLabel={canAdd ? addLabel : addAdultOn ? t('pages.people.add_client') : undefined}
+          onAction={canAdd ? openAddAction : addAdultOn ? () => setAddAdultOpen(true) : undefined}
         />
       )}
 

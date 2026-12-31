@@ -82,7 +82,7 @@
     "notifications": {
       "account_search_placeholder": "Search by client name, contact name, or email",
       "class_label": "Package",
-      "scope_all": "All clients",
+      "scope_all": "Everyone with a shoot now",
       "family_column": "Client"
     },
     "people": {

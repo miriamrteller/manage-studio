@@ -24,6 +24,8 @@ const DeleteClientResultSchema = z.object({
   blockers: z.array(z.string()),
   people: z.number(),
   shoots: z.number(),
+  /** A student's parent who would be left with nothing (offered as "Also delete their parent"). */
+  parent_name: z.string().nullable().optional(),
 });
 export type DeleteClientResult = z.infer<typeof DeleteClientResultSchema>;
 
@@ -272,10 +274,11 @@ export class PersonService extends BaseService {
    * whether payments, orders or signed forms keep the record. Money and signed records
    * are never deleted; when any exist nothing is deleted.
    */
-  static async deleteClient(personId: string, confirm: boolean): Promise<DeleteClientResult> {
+  static async deleteClient(personId: string, confirm: boolean, withParent = false): Promise<DeleteClientResult> {
     const { data, error } = await supabase.rpc('delete_client', {
       p_person_id: personId,
       p_confirm: confirm,
+      ...(withParent ? { p_with_parent: true } : {}),
     });
     if (error) throw error;
     return DeleteClientResultSchema.parse(data);
