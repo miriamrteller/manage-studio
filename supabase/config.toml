@@ -417,6 +417,7 @@ entrypoint = "./functions/platform-billing-ipn/index.ts"
 [functions.run-platform-billing]
 enabled = true
 # Scheduled job: CRON_SECRET checked in-function (rejectUnlessCron); a signed-in caller must be super_admin.
+# ?files=code|get (a studio's files link): the secret link token plus a code emailed to the studio, rate-limited.
 verify_jwt = false
 entrypoint = "./functions/run-platform-billing/index.ts"
 
