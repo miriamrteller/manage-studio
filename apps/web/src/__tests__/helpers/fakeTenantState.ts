@@ -7,6 +7,9 @@
  */
 export type FakeTenantKind = 'dance' | 'generic' | 'none' | 'photographer' | 'beautician';
 
+/** The fake studio's id; a signed-in test user carries it as tenant_id, as real logins do. */
+export const FAKE_TENANT_ID = '00000000-0000-4000-8000-000000000001';
+
 const state: { tenant: Record<string, unknown> | null; language: 'en' | 'he' } = {
   tenant: null,
   language: 'en',
@@ -14,7 +17,7 @@ const state: { tenant: Record<string, unknown> | null; language: 'en' | 'he' } =
 
 export function fakeTenant(kind: FakeTenantKind): Record<string, unknown> | null {
   const base = {
-    id: '00000000-0000-4000-8000-000000000001',
+    id: FAKE_TENANT_ID,
     name: 'Test Studio',
     subdomain: 'test',
     language: 'en',

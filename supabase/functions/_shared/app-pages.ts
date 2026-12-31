@@ -19,8 +19,9 @@ import { studioDate } from "./email-dist/studioTime.js";
 
 /** Pages passed with one question. */
 export const MAX_PAGES = 4;
-/** Characters of page wording per page, so a question costs at most ~1,500 more tokens. */
+/** Characters of page wording per page: the best page gets more, as it is the most likely place. */
 const PAGE_CHARS = 1500;
+const BEST_PAGE_CHARS = 3000;
 
 /** The pages in this admin's menu, with the names they see (the app sends them). */
 export const menuSchema = z
@@ -50,6 +51,8 @@ const STOP_WORDS = new Set([
 ]);
 /** A heading, field name or button, not a long hint. */
 const SHORT_LINE = 40;
+/** Characters of each matching part sent first, before any part gets more. */
+const PART_GLANCE_CHARS = 200;
 const HEBREW_PREFIXES = "והבלמשכ";
 const FINAL_LETTERS: Record<string, string> = { "כ": "ך", "מ": "ם", "נ": "ן", "פ": "ף", "צ": "ץ" };
 
@@ -276,17 +279,47 @@ export function findPages(
   const here = currentPage(scored, route);
   if (here && !best.includes(here)) best.splice(MAX_PAGES - 1, 1, here);
 
-  return best.map(({ p }) => {
-    // The words that match the question first, then the page's other words in order, to the budget.
-    const isHit = (l: { text: string }) => words.some((forms) => matches(l.text, forms));
-    const ordered = [...p.lines.filter(isHit), ...p.lines.filter((l) => !isHit(l))];
+  return best.map(({ p }, rank) => {
+    const budget = rank === 0 ? BEST_PAGE_CHARS : PAGE_CHARS;
+    // Which words to send: the parts of the page that match the question best first, and in each
+    // part its best-matching lines first, to the budget. Taking matching lines in page order
+    // filled the budget with the page's first parts and left out the part the question was
+    // about (31 Dec 2026: "What other payment integrations can I connect to?" found the payments
+    // page but never sent its provider choice, which names YPay and Takbull).
+    const lineIdf = words.map((forms) => {
+      const df = p.lines.filter((l) => matches(l.text, forms)).length;
+      return df === 0 ? 0 : Math.log(1 + p.lines.length / df);
+    });
+    const lineScore = (l: { text: string }) => words.reduce((sum, forms, i) => sum + (matches(l.text, forms) ? lineIdf[i] : 0), 0);
+    const partScore = p.parts.map((part, partIndex) => {
+      // Each question word counts once per part, found in its lines or in the part's own name.
+      const text = [part.part.toLowerCase(), ...p.lines.filter((l) => l.partIndex === partIndex).map((l) => l.text)];
+      const covered = words.reduce((sum, forms, i) => sum + (text.some((t) => matches(t, forms)) ? lineIdf[i] || 1 : 0), 0);
+      return covered * (part.shared ? SHARED_PART_WEIGHT : 1);
+    });
+    const ranked = p.lines
+      .map((l, index) => ({ l, index, score: lineScore(l) }))
+      .sort((a, b) => partScore[b.l.partIndex] - partScore[a.l.partIndex] || a.l.partIndex - b.l.partIndex || b.score - a.score || a.index - b.index);
     const chosen = new Set<(typeof p.lines)[number]>();
     let used = 0;
-    for (const l of ordered) {
-      if (used + l.word.length > PAGE_CHARS) continue;
+    const take = (l: (typeof p.lines)[number]) => {
+      if (chosen.has(l) || used + l.word.length > budget) return;
       chosen.add(l);
       used += l.word.length + 3;
+    };
+    // First a short look at every part that matches: its best line and its short lines (the
+    // options, fields and buttons that say what the part offers), so one long part can't
+    // crowd out the others. Then the rest, best first, to the budget.
+    const glance = new Map<number, number>();
+    for (const { l, score } of ranked) {
+      if (partScore[l.partIndex] === 0) continue;
+      const spent = glance.get(l.partIndex) ?? 0;
+      const first = spent === 0 && score > 0;
+      if (!first && (l.text.length > SHORT_LINE || spent + l.word.length > PART_GLANCE_CHARS)) continue;
+      glance.set(l.partIndex, spent + l.word.length);
+      take(l);
     }
+    for (const { l } of ranked) take(l);
     // Back in the page's own order, under the part each word is in.
     const parts: FoundPart[] = [];
     p.parts.forEach((part, partIndex) => {
