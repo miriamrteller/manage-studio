@@ -121,6 +121,7 @@ BEGIN
   IF public.studio_files_password((SELECT id FROM studio_files WHERE tenant_id = photo)) <> 'pw' THEN RAISE EXCEPTION 'FAIL password'; END IF;
   RAISE NOTICE 'ok  not deleted within 48 hours of the closing email, nor without a checked copy';
 
+  INSERT INTO tenant_custom_domains (tenant_id, hostname, cf_hostname_id) VALUES (photo, 'www.photo.example', 'cf-photo');
   -- Rows the delete guards would refuse go with the studio.
   INSERT INTO expense_categories (tenant_id, name) VALUES (photo, 'Rent') RETURNING id INTO v_cat;
   INSERT INTO expenses (id, tenant_id, category_id, description, pretax_amount_minor, total_amount_minor, expense_date, created_by)
@@ -168,6 +169,10 @@ BEGIN
   IF (SELECT subdomain FROM studio_deletions WHERE tenant_id = photo) <> 'photo' THEN RAISE EXCEPTION 'FAIL deletion log'; END IF;
   IF EXISTS (SELECT 1 FROM private.studio_purge_marks) THEN RAISE EXCEPTION 'FAIL purge mark left'; END IF;
   -- Twice: nothing more happens.
+  -- Its own web address is removed at the provider after this; kept on the log so it can be tried again.
+  IF r -> 'domains' <> '["cf-photo"]'::jsonb OR (SELECT custom_domain_ids FROM studio_deletions WHERE tenant_id = photo) <> ARRAY['cf-photo'] THEN
+    RAISE EXCEPTION 'FAIL the web address to remove was not kept: %', r;
+  END IF;
   BEGIN PERFORM public.studio_deletion_purge(photo); RAISE EXCEPTION 'FAIL deleted twice'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF; END;
   IF EXISTS (SELECT 1 FROM public.studio_deletion_due() WHERE tenant_id = photo) THEN RAISE EXCEPTION 'FAIL a deleted studio is still listed'; END IF;
   RAISE NOTICE 'ok  a due studio is deleted completely, once; another studio, the billing, the security log and the proof stay';
@@ -204,13 +209,13 @@ BEGIN
   IF private.studio_deletion_hold(st) IS NOT NULL THEN RAISE EXCEPTION 'FAIL held: %', private.studio_deletion_hold(st); END IF;
 
   -- Just started, then no answer, days later: held, never deleted. A clear "no" lets it go on.
-  FOREACH v_state IN ARRAY ARRAY['started', 'no_answer', 'unclear_status', 'card_check'] LOOP
+  FOREACH v_state IN ARRAY ARRAY['started', 'crashed', 'no_answer', 'unclear_status', 'card_check'] LOOP
     IF v_state = 'card_check' THEN
       INSERT INTO platform_card_checks (tenant_id, amount_agorot, status) VALUES (st, 100, 'succeeded');
     ELSE
       INSERT INTO platform_payments (tenant_id, period_month, period_start, attempt, amount_agorot, billing_interval, status, error_code, created_at)
       VALUES (st, date_trunc('month', current_date - 130)::date, current_date - 130, 9, 22900, 'month', 'pending',
-              nullif(v_state, 'started'), CASE WHEN v_state = 'started' THEN now() ELSE now() - interval '5 days' END);
+              CASE WHEN v_state NOT IN ('started', 'crashed') THEN v_state END, CASE WHEN v_state = 'started' THEN now() ELSE now() - interval '5 days' END);
     END IF;
     IF private.studio_deletion_hold(st) IS DISTINCT FROM 'payment_waiting' THEN RAISE EXCEPTION 'FAIL % does not hold the studio', v_state; END IF;
     BEGIN
@@ -219,10 +224,56 @@ BEGIN
     EXCEPTION WHEN raise_exception THEN
       IF SQLERRM NOT LIKE 'this studio is held: payment_waiting%' THEN RAISE; END IF;
     END;
+    -- The owner says nothing was paid: goes on, but never for a payment from the last 2 hours.
+    PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', false);
+    UPDATE studio_deletion_steps SET payment_checked_at = now() WHERE tenant_id = st;
+    IF private.studio_deletion_hold(st) IS DISTINCT FROM (CASE WHEN v_state IN ('started', 'card_check') THEN 'payment_waiting' END) THEN
+      RAISE EXCEPTION 'FAIL after "nothing was paid" (%): %', v_state, private.studio_deletion_hold(st);
+    END IF;
+    UPDATE studio_deletion_steps SET payment_checked_at = NULL WHERE tenant_id = st;
     DELETE FROM platform_payments WHERE tenant_id = st;
     DELETE FROM platform_card_checks WHERE tenant_id = st;
   END LOOP;
   IF private.studio_deletion_hold(st) IS NOT NULL THEN RAISE EXCEPTION 'FAIL still held with no payment waiting'; END IF;
+
+  -- "Nothing was paid" is the platform owner's alone.
+  UPDATE studio_deletion_steps SET payment_checked_at = NULL WHERE tenant_id = st;
+  BEGIN
+    PERFORM public.platform_studio_nothing_paid(st);
+    RAISE EXCEPTION 'FAIL anyone can say nothing was paid';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    CREATE OR REPLACE FUNCTION private.platform_owner_only() RETURNS VOID LANGUAGE sql AS 'SELECT NULL::void';
+    PERFORM public.platform_studio_nothing_paid(st);
+    IF (SELECT payment_checked_at FROM studio_deletion_steps WHERE tenant_id = st) IS NULL
+       OR NOT EXISTS (SELECT 1 FROM audit_log WHERE tenant_id = st AND action = 'studio_deletion_nothing_paid') THEN
+      RAISE EXCEPTION 'FAIL "nothing was paid" was not saved and logged';
+    END IF;
+    RAISE EXCEPTION 'undo';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'undo' THEN RAISE; END IF;
+  END;
+
+  -- A payment that must be kept holds the studio, and even a forced deletion can't take it.
+  INSERT INTO people (id, tenant_id, name) VALUES ('c0000000-0000-4000-8000-0000000009d9', st, 'Payer');
+  INSERT INTO payments (tenant_id, person_id, pretax_amount_minor, total_amount_minor, legal_hold) VALUES (st, 'c0000000-0000-4000-8000-0000000009d9', 1000, 1000, true);
+  IF private.studio_deletion_hold(st) IS DISTINCT FROM 'must_keep' THEN RAISE EXCEPTION 'FAIL a legal hold does not hold the studio'; END IF;
+  INSERT INTO private.studio_purge_marks (tenant_id, txid) VALUES (st, txid_current());
+  BEGIN
+    DELETE FROM payments WHERE tenant_id = st;
+    RAISE EXCEPTION 'FAIL a payment under a legal hold was deleted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  UPDATE payments SET legal_hold = false, retention_expires_at = now() + interval '1 year' WHERE tenant_id = st;
+  IF private.studio_deletion_hold(st) IS DISTINCT FROM 'must_keep' THEN RAISE EXCEPTION 'FAIL a keeping time does not hold the studio'; END IF;
+  BEGIN
+    DELETE FROM payments WHERE tenant_id = st;
+    RAISE EXCEPTION 'FAIL a payment inside its keeping time was deleted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  UPDATE payments SET retention_expires_at = now() - interval '1 day' WHERE tenant_id = st;
+  DELETE FROM payments WHERE tenant_id = st;
+  DELETE FROM private.studio_purge_marks;
 
   -- The payment went through (settleSavedPlanCharge): back, and never deleted.
   UPDATE studio_subscriptions SET failed_attempts = 0, next_charge_on = current_date + 30, paid_through = current_date + 30 WHERE tenant_id = st;
@@ -230,4 +281,31 @@ BEGIN
     RAISE EXCEPTION 'FAIL paying did not bring the studio back';
   END IF;
   RAISE NOTICE 'ok  only a payment brings a closed studio back, and a payment waiting for an answer holds it';
+END $$;
+
+-- A deleted studio can't be charged, save a card or open a card check, whatever arrives late.
+DO $$
+DECLARE
+  gone UUID := 'a0000000-0000-4000-8000-000000000001';
+  q TEXT;
+BEGIN
+  PERFORM set_config('app.encryption_key', 'test-key-for-this-database', false);
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', false);
+  IF (SELECT deleted_at FROM tenants WHERE id = gone) IS NULL THEN RAISE EXCEPTION 'FAIL the test studio is not deleted'; END IF;
+  FOREACH q IN ARRAY ARRAY[
+    'SELECT save_studio_card_token($1, ''tok'', ''1111'', ''12/30'', NULL, NULL, NULL)',
+    'SELECT save_studio_card_token($1, ''tok'', ''1111'', ''12/30'', current_date + 30, ''month'', false)',
+    'INSERT INTO platform_payments (tenant_id, period_month, attempt, amount_agorot, status) VALUES ($1, date_trunc(''month'', current_date)::date, 1, 22900, ''pending'')',
+    'INSERT INTO platform_card_checks (tenant_id, amount_agorot, status) VALUES ($1, 100, ''pending'')',
+    'INSERT INTO platform_setup_purchases (tenant_id, amount_agorot) VALUES ($1, 39000)'
+  ] LOOP
+    BEGIN
+      EXECUTE q USING gone;
+      RAISE EXCEPTION 'FAIL allowed for a deleted studio: %', q;
+    EXCEPTION WHEN raise_exception THEN
+      IF SQLERRM <> 'studio_deleted' THEN RAISE; END IF;
+    END;
+  END LOOP;
+  IF (SELECT card_token_enc FROM studio_subscriptions WHERE tenant_id = gone) IS NOT NULL THEN RAISE EXCEPTION 'FAIL a card was saved'; END IF;
+  RAISE NOTICE 'ok  a deleted studio can not be charged or save a card';
 END $$;

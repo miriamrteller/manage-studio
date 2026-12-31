@@ -60,6 +60,17 @@ describe('Due to be deleted', () => {
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('platform_retry_studio_deletion', { p_tenant_id: 't1' }));
   });
 
+  it('a studio held for a payment with no answer: "nothing was paid" is saved once', async () => {
+    h.overview = { switched_on: true, studios: [{ ...STUDIO, hold: 'payment_waiting' }], kept: [], deleted: [] };
+    renderIt();
+    const button = await screen.findByRole('button', { name: 'I checked: nothing was paid' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('platform_studio_nothing_paid', { p_tenant_id: 't1' }));
+    expect(h.rpc.mock.calls.filter(([n]) => n === 'platform_studio_nothing_paid')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
   it('a list that cannot be read says so, never an empty list', async () => {
     h.fail = true;
     renderIt();

@@ -46,6 +46,12 @@ export async function retryStudioDeletion(tenantId: string): Promise<void> {
   if (error) throw error;
 }
 
+/** The platform owner checked in Takbull that nothing was paid: a payment with no answer stops holding the studio. */
+export async function studioNothingPaid(tenantId: string): Promise<void> {
+  const { error } = await supabase.rpc('platform_studio_nothing_paid', { p_tenant_id: tenantId });
+  if (error) throw error;
+}
+
 /** A 5-minute link to a studio's encrypted copy (HQ opens it with the backup key). Logged. */
 export async function studioCopyLink(filesId: string): Promise<string> {
   const { data, error } = await supabase.functions.invoke('run-platform-billing', { body: { action: 'studio_copy_link', files_id: filesId } });

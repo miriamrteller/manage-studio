@@ -44,6 +44,6 @@ export interface DeletionSchedule {
 /** When each step happens for a studio that stopped paying at `stoppedAt` (ms). */
 export declare function deletionSchedule(stoppedAt: number, reason: DeletionReason, paidBefore: boolean): DeletionSchedule;
 /** Why a studio is never deleted on its own (the database decides: private.studio_deletion_hold). */
-export declare const DELETION_HOLDS: readonly ["hq", "kept", "set_up_by_opalswift", "running_plan", "payment_waiting", "took_money", "existing", "not_delivered"];
+export declare const DELETION_HOLDS: readonly ["hq", "kept", "set_up_by_opalswift", "running_plan", "payment_waiting", "must_keep", "took_money", "existing", "not_delivered"];
 export type DeletionHold = (typeof DELETION_HOLDS)[number];
 //# sourceMappingURL=studioDeletion.d.ts.map

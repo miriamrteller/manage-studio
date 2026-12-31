@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { deletionEmail, deletionNextStep, type DueRow, type FilesRow } from "./studio-deletion.ts";
+import { deletionEmail, deletionNextStep, runStudioDeletion, type DueRow, type FilesRow } from "./studio-deletion.ts";
 
 const DAY = 86_400_000;
 const stopped = Date.parse("2027-01-01T00:00:00Z");
@@ -120,4 +120,39 @@ Deno.test("a closed studio whose closing files never come is held, not left wait
   r.steps!.sent = { files_wanted: { kind: "closing", link_ends_at: "", at: at(90).toISOString() } };
   assertEquals(deletionNextStep(r, at(91)).do, "none");
   assertEquals(deletionNextStep(r, at(92)).do, "hold");
+});
+
+/** One day's run for a studio due to be deleted: what was done, in order. */
+async function purgeDay(over: { purgeError?: string; domainError?: boolean; left?: unknown[] }) {
+  const did: string[] = [];
+  const due = row({ files: [files("warning"), files("closing")] });
+  due.steps!.closed_at = at(90).toISOString();
+  due.steps!.sent = { files_wanted: { kind: "closing", link_ends_at: "" }, email4: { at: at(91).toISOString(), delivered: true } };
+  const saved = { eq: () => Object.assign(Promise.resolve({ error: null }), { is: () => Promise.resolve({ error: null }) }) };
+  const service = {
+    rpc: (name: string) => {
+      if (name === "studio_deletion_files_left") return Promise.resolve({ data: over.left ?? [], error: null });
+      if (name === "studio_deletion_due") return Promise.resolve({ data: over.left ? [] : [due], error: null });
+      did.push("purge");
+      return Promise.resolve(over.purgeError ? { data: null, error: { message: over.purgeError } } : { data: { files: [["photos", "t1/a.jpg"]], domains: ["cf1"] }, error: null });
+    },
+    storage: { from: () => ({ remove: (paths: string[]) => { did.push(`files ${paths}`); return Promise.resolve({ data: [], error: null }); } }) },
+    from: () => ({ update: () => { did.push("done"); return saved; } }),
+  };
+  const never = () => { throw new Error("not expected"); };
+  const counts = await runStudioDeletion(service as never, {
+    now: () => at(93), admins: never, planUrl: never, filesUrl: never, send: never, tellOwner: never,
+    removeCustomDomains: (ids) => { did.push(`domains ${ids}`); return over.domainError ? Promise.reject(new Error("no answer")) : Promise.resolve(); },
+  });
+  return { did, failed: counts.failed ?? 0 };
+}
+
+Deno.test("a refused deletion leaves the studio's own web address and files alone", async () => {
+  assertEquals(await purgeDay({ purgeError: "this studio is held: payment_waiting" }), { did: ["purge"], failed: 1 });
+});
+
+Deno.test("the web address goes only after the deletion; if that fails it is not marked done, and is tried again the next day", async () => {
+  assertEquals(await purgeDay({}), { did: ["purge", "files t1/a.jpg", "domains cf1", "done"], failed: 0 });
+  assertEquals(await purgeDay({ domainError: true }), { did: ["purge", "files t1/a.jpg", "domains cf1"], failed: 1 });
+  assertEquals(await purgeDay({ left: [{ tenant_id: "t1", domains: ["cf1"], files: [] }] }), { did: ["domains cf1", "done"], failed: 0 });
 });

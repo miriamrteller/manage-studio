@@ -7162,6 +7162,7 @@ export type Database = {
                     closed_at: string | null;
                     held: string | null;
                     held_told_at: string | null;
+                    payment_checked_at: string | null;
                     sent: Json;
                     stopped_at: string;
                     tenant_id: string;
@@ -7171,6 +7172,7 @@ export type Database = {
                     closed_at?: string | null;
                     held?: string | null;
                     held_told_at?: string | null;
+                    payment_checked_at?: string | null;
                     sent?: Json;
                     stopped_at: string;
                     tenant_id: string;
@@ -7180,6 +7182,7 @@ export type Database = {
                     closed_at?: string | null;
                     held?: string | null;
                     held_told_at?: string | null;
+                    payment_checked_at?: string | null;
                     sent?: Json;
                     stopped_at?: string;
                     tenant_id?: string;
@@ -7197,6 +7200,7 @@ export type Database = {
             };
             studio_deletions: {
                 Row: {
+                    custom_domain_ids: string[];
                     deleted_at: string;
                     files_deleted_at: string | null;
                     files_to_delete: number;
@@ -7207,6 +7211,7 @@ export type Database = {
                     tenant_id: string;
                 };
                 Insert: {
+                    custom_domain_ids?: string[];
                     deleted_at?: string;
                     files_deleted_at?: string | null;
                     files_to_delete: number;
@@ -7217,6 +7222,7 @@ export type Database = {
                     tenant_id: string;
                 };
                 Update: {
+                    custom_domain_ids?: string[];
                     deleted_at?: string;
                     files_deleted_at?: string | null;
                     files_to_delete?: number;
@@ -11581,6 +11587,12 @@ export type Database = {
             platform_studio_emails: {
                 Args: never;
                 Returns: Json;
+            };
+            platform_studio_nothing_paid: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
             };
             platform_support_auth_user_id: {
                 Args: {

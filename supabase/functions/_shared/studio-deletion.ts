@@ -233,14 +233,14 @@ export interface DeletionDeps {
   send(message: { to: string; subject: string; html: string; attachment?: { filename: string; content: Uint8Array } }): Promise<boolean>;
   /** Tells the platform owner that a studio is held. */
   tellOwner(tenantId: string, studioName: string, why: string): Promise<void>;
-  /** Removes a custom domain at the provider before its row goes. */
-  removeCustomDomain(tenantId: string): Promise<void>;
+  /** Removes a deleted studio's own web addresses at the provider (safe to run again). */
+  removeCustomDomains(hostnameIds: string[]): Promise<void>;
 }
 
 /** Daily: every studio on its way, one step after another. */
 export async function runStudioDeletion(service: SupabaseClient, deps: DeletionDeps): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
-  await removeFilesLeft(service, counts);
+  await removeFilesLeft(service, deps, counts);
   const { data, error } = await service.rpc("studio_deletion_due");
   if (error) throw new Error(error.message);
   for (const first of (data ?? []) as DueRow[]) {
@@ -263,13 +263,14 @@ export async function runStudioDeletion(service: SupabaseClient, deps: DeletionD
   return counts;
 }
 
-/** Deleted studios whose uploaded files are still there: try again (one failure doesn't stop the rest). */
-async function removeFilesLeft(service: SupabaseClient, counts: Record<string, number>): Promise<void> {
+/** Deleted studios whose uploaded files or own web address are still there: try again (one failure doesn't stop the rest). */
+async function removeFilesLeft(service: SupabaseClient, deps: DeletionDeps, counts: Record<string, number>): Promise<void> {
   const { data, error } = await service.rpc("studio_deletion_files_left");
   if (error) throw new Error(error.message);
-  for (const left of (data ?? []) as Array<{ tenant_id: string; files: Array<[string, string]> }>) {
+  for (const left of (data ?? []) as Array<{ tenant_id: string; domains: string[] | null; files: Array<[string, string]> }>) {
     try {
       await removeStorageFiles(service, left.files);
+      await deps.removeCustomDomains(left.domains ?? []);
       const { error: logError } = await service.from("studio_deletions")
         .update({ files_deleted_at: new Date().toISOString() }).eq("tenant_id", left.tenant_id).is("files_deleted_at", null);
       if (logError) throw new Error(logError.message);
@@ -326,11 +327,12 @@ async function doStep(service: SupabaseClient, deps: DeletionDeps, row: DueRow, 
       return null;
     }
     case "purge": {
-      await deps.removeCustomDomain(id);
       const { data, error } = await service.rpc("studio_deletion_purge", { p_tenant_id: id });
       if (error) throw new Error(error.message);
-      const files = ((data as { files?: Array<[string, string]> })?.files ?? []);
-      await removeStorageFiles(service, files);
+      // Only once the studio is deleted. Whatever fails here is tried again daily (removeFilesLeft).
+      const gone = data as { files?: Array<[string, string]>; domains?: string[] } | null;
+      await removeStorageFiles(service, gone?.files ?? []);
+      await deps.removeCustomDomains(gone?.domains ?? []);
       const { error: logError } = await service.from("studio_deletions").update({ files_deleted_at: new Date().toISOString() }).eq("tenant_id", id);
       if (logError) throw new Error(logError.message);
       return null;

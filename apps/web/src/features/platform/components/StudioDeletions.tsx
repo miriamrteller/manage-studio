@@ -12,6 +12,7 @@ import {
   setStudioDeletionKeep,
   setStudioDeletionOn,
   studioCopyLink,
+  studioNothingPaid,
   type DeletionStudio,
 } from '@/features/platform/services/studioDeletionService';
 import { formatDate, localeFor } from '@shared/format';
@@ -21,7 +22,7 @@ import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 /**
  * Platform → Billing, "Due to be deleted" (owner, 31 Dec 2026): every studio that stopped paying,
  * the day it closes, what has been sent, and why one is held; Keep (never delete), Try again for a
- * held studio, the encrypted copy for HQ, the off switch, and the studios deleted (no names).
+ * held studio, "I checked: nothing was paid" for one held for a payment, the encrypted copy for HQ, the off switch, and the studios deleted (no names).
  */
 /** One save at a time: a second press while the first is saving does nothing. */
 function useOnePress() {
@@ -109,6 +110,7 @@ function Row({ studio: s, onChanged, onError }: { studio: DeletionStudio; onChan
   const copy = [...s.files].reverse().find((f) => f.copy_checked);
   const keep = useMutation({ mutationFn: () => setStudioDeletionKeep(s.tenant_id, true), onSuccess: onChanged, onError: (e) => onError(friendlyError(e, t)) });
   const retry = useMutation({ mutationFn: () => retryStudioDeletion(s.tenant_id), onSuccess: onChanged, onError: (e) => onError(friendlyError(e, t)) });
+  const nothingPaid = useMutation({ mutationFn: () => studioNothingPaid(s.tenant_id), onSuccess: onChanged, onError: (e) => onError(friendlyError(e, t)) });
   const openCopy = useMutation({
     mutationFn: () => studioCopyLink(copy?.id ?? ''),
     onSuccess: (url) => window.location.assign(url),
@@ -132,6 +134,11 @@ function Row({ studio: s, onChanged, onError }: { studio: DeletionStudio; onChan
           {s.hold === 'not_delivered' && !s.closed_at && (
             <Button type="button" size="sm" variant="outline" isLoading={retry.isPending} disabled={retry.isPending} onClick={() => press((done) => retry.mutate(undefined, { onSettled: done }))}>
               {t('platform_billing.deletion_retry')}
+            </Button>
+          )}
+          {s.hold === 'payment_waiting' && (
+            <Button type="button" size="sm" variant="outline" isLoading={nothingPaid.isPending} disabled={nothingPaid.isPending} onClick={() => press((done) => nothingPaid.mutate(undefined, { onSettled: done }))}>
+              {t('platform_billing.deletion_nothing_paid')}
             </Button>
           )}
           {copy && (

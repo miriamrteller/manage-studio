@@ -52,6 +52,9 @@ CREATE TABLE IF NOT EXISTS studio_deletion_steps (
   closed_at     TIMESTAMPTZ,
   held          TEXT CHECK (held IS NULL OR held IN ('not_delivered')),
   held_told_at  TIMESTAMPTZ,
+  -- The platform owner checked in Takbull that nothing was paid: payments and cards from before
+  -- this no longer hold the studio (platform_studio_nothing_paid).
+  payment_checked_at TIMESTAMPTZ,
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -110,7 +113,9 @@ CREATE TABLE IF NOT EXISTS studio_deletions (
   deleted_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   rows_deleted INTEGER NOT NULL,
   files_to_delete INTEGER NOT NULL,
-  files_deleted_at TIMESTAMPTZ
+  files_deleted_at TIMESTAMPTZ,
+  -- Its own web address at Cloudflare (hostname ids), taken off after the deletion.
+  custom_domain_ids TEXT[] NOT NULL DEFAULT '{}'
 );
 CREATE INDEX IF NOT EXISTS studio_deletions_subdomain ON studio_deletions (subdomain);
 
@@ -204,6 +209,7 @@ DECLARE
   t   tenants%ROWTYPE;
   s   RECORD;
   v_from TIMESTAMPTZ;
+  v_checked TIMESTAMPTZ;
 BEGIN
   SELECT * INTO t FROM tenants WHERE id = p_tenant_id;
   IF NOT FOUND OR t.deleted_at IS NOT NULL THEN RETURN 'hq'; END IF;
@@ -212,20 +218,36 @@ BEGIN
   IF t.signup_source IS DISTINCT FROM 'self_serve' THEN RETURN 'set_up_by_opalswift'; END IF;
   s := private.studio_stopped(p_tenant_id);
   IF s.stopped_at IS NULL THEN RETURN 'running_plan'; END IF;
-  -- A payment to OpalSwift with no clear answer yet, or one just started: it may have gone through,
-  -- so nothing is closed or deleted until it is known.
+  -- A payment to OpalSwift with no final answer, however old, or a new card not tried yet: it may
+  -- have gone through, so nothing is closed or deleted until it is known, or until the platform
+  -- owner says nothing was paid (never for one from the last 2 hours).
+  SELECT CASE WHEN d.payment_checked_at IS NULL THEN NULL
+              ELSE LEAST(d.payment_checked_at, now() - interval '2 hours') END INTO v_checked
+    FROM studio_deletion_steps d WHERE d.tenant_id = p_tenant_id;
+  v_checked := coalesce(v_checked, '-infinity');
   IF EXISTS (
     SELECT 1 FROM platform_payments p
-     WHERE p.tenant_id = p_tenant_id AND p.status = 'pending'
-       AND (p.error_code IN ('no_answer', 'unclear_status') OR p.created_at > now() - interval '2 hours')
+     WHERE p.tenant_id = p_tenant_id AND p.status = 'pending' AND p.created_at > v_checked
+  ) OR EXISTS (
+    SELECT 1 FROM platform_setup_purchases q
+     WHERE q.tenant_id = p_tenant_id AND q.status = 'pending' AND q.created_at > v_checked
+  ) OR EXISTS (
+    SELECT 1 FROM platform_setup_offers o
+     WHERE o.tenant_id = p_tenant_id AND o.charge_status = 'pending' AND o.updated_at > v_checked
   ) OR EXISTS (
     SELECT 1 FROM platform_card_checks c
-     WHERE c.tenant_id = p_tenant_id AND c.status IN ('pending', 'succeeded') AND c.created_at > now() - interval '2 hours'
+     WHERE c.tenant_id = p_tenant_id
+       AND ((c.status = 'pending' AND c.created_at > v_checked)
+            OR (c.status = 'succeeded' AND c.updated_at > now() - interval '2 hours'))
   ) OR EXISTS (
-    -- A new card that hasn't been tried yet (newCardSinceLastTry in platform-billing-charge.ts).
     SELECT 1 FROM studio_subscriptions u
-     WHERE u.tenant_id = p_tenant_id AND s.reason = 'unpaid' AND u.card_saved_at > u.last_failed_at
+     WHERE u.tenant_id = p_tenant_id AND u.card_token_enc IS NOT NULL
+       AND u.card_saved_at > GREATEST(coalesce(u.last_failed_at, s.stopped_at), v_checked)
   ) THEN RETURN 'payment_waiting'; END IF;
+  -- A payment that must be kept (a legal hold, or its keeping time isn't over).
+  IF EXISTS (
+    SELECT 1 FROM payments p WHERE p.tenant_id = p_tenant_id AND (p.legal_hold OR p.retention_expires_at > now())
+  ) THEN RETURN 'must_keep'; END IF;
   -- A real receipt or a real card payment: the platform owner decides.
   IF EXISTS (
     SELECT 1 FROM payments p
@@ -233,7 +255,7 @@ BEGIN
        AND (p.external_document_id IS NOT NULL OR p.invoice_issued_at IS NOT NULL OR p.document_pdf_path IS NOT NULL
             OR (p.provider_transaction_id IS NOT NULL AND NOT coalesce(t.payment_provider_sandbox, false)))
   ) THEN RETURN 'took_money'; END IF;
-  SELECT studio_deletion_from INTO v_from FROM platform_billing_settings LIMIT 1;
+  SELECT studio_deletion_from INTO v_from FROM platform_billing_settings WHERE id;  -- one row, by its key
   -- A studio that existed before deleting was switched on is never deleted on its own (owner,
   -- 31 Dec 2026: no notice is sent, so the platform owner decides for each one).
   IF t.created_at < coalesce(v_from, now()) THEN
@@ -506,6 +528,7 @@ DECLARE
   v_col    RECORD;
   v_set    TEXT[] := ARRAY[]::TEXT[];
   v_shared UUID[];
+  v_domains TEXT[];
 BEGIN
   IF NOT coalesce((SELECT studio_deletion_on FROM platform_billing_settings LIMIT 1), false) THEN
     RAISE EXCEPTION 'studio deletion is switched off';
@@ -539,6 +562,9 @@ BEGIN
      AND NOT EXISTS (SELECT 1 FROM people p WHERE p.user_profile_id = up.id AND p.tenant_id <> p_tenant_id);
   SELECT coalesce(array_agg(up.id), ARRAY[]::UUID[]) INTO v_shared FROM user_profiles up
    WHERE up.tenant_id = p_tenant_id AND NOT (up.id = ANY (coalesce(v_users, ARRAY[]::UUID[])));
+
+  SELECT coalesce(array_agg(c.cf_hostname_id), '{}') INTO v_domains
+    FROM tenant_custom_domains c WHERE c.tenant_id = p_tenant_id AND c.cf_hostname_id IS NOT NULL;
 
   INSERT INTO private.studio_purge_marks (tenant_id, txid) VALUES (p_tenant_id, txid_current());
 
@@ -627,11 +653,11 @@ BEGIN
   EXECUTE format('UPDATE tenants SET %s, name = $2, subdomain = $3, contact_email = $4, deleted_at = now() WHERE id = $1', array_to_string(v_set, ', '))
     USING p_tenant_id, 'Deleted studio', 'deleted-' || replace(p_tenant_id::text, '-', ''), 'deleted@deleted.invalid';
 
-  INSERT INTO studio_deletions (tenant_id, subdomain, reason, stopped_at, rows_deleted, files_to_delete)
-  VALUES (p_tenant_id, v_sub, s.reason, d.stopped_at, v_total, jsonb_array_length(v_files));
+  INSERT INTO studio_deletions (tenant_id, subdomain, reason, stopped_at, rows_deleted, files_to_delete, custom_domain_ids)
+  VALUES (p_tenant_id, v_sub, s.reason, d.stopped_at, v_total, jsonb_array_length(v_files), v_domains);
 
   DELETE FROM private.studio_purge_marks WHERE tenant_id = p_tenant_id;
-  RETURN jsonb_build_object('rows', v_total, 'files', v_files);
+  RETURN jsonb_build_object('rows', v_total, 'files', v_files, 'domains', to_jsonb(v_domains));
 END;
 $$;
 REVOKE ALL ON FUNCTION public.studio_deletion_purge(UUID) FROM PUBLIC, anon, authenticated;
@@ -749,8 +775,63 @@ $$;
 REVOKE ALL ON FUNCTION public.platform_retry_studio_deletion(UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.platform_retry_studio_deletion(UUID) TO authenticated;
 
+-- Platform page: the platform owner checked in Takbull that a studio held for a payment paid
+-- nothing. No payment is changed: one that is paid after all still counts (studio_stopped).
+CREATE OR REPLACE FUNCTION public.platform_studio_nothing_paid(p_tenant_id UUID)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  s RECORD;
+BEGIN
+  PERFORM private.platform_owner_only();
+  s := private.studio_stopped(p_tenant_id);
+  IF s.stopped_at IS NULL THEN RAISE EXCEPTION 'this studio is paying'; END IF;
+  INSERT INTO studio_deletion_steps AS d (tenant_id, stopped_at, payment_checked_at) VALUES (p_tenant_id, s.stopped_at, now())
+  ON CONFLICT (tenant_id) DO UPDATE SET payment_checked_at = now(), updated_at = now();
+  INSERT INTO audit_log (tenant_id, actor_id, action, entity_type, entity_id)
+  VALUES (p_tenant_id, auth.uid(), 'studio_deletion_nothing_paid', 'tenant', p_tenant_id);
+END;
+$$;
+REVOKE ALL ON FUNCTION public.platform_studio_nothing_paid(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.platform_studio_nothing_paid(UUID) TO authenticated;
+
+-- A deleted studio can't be charged or save a card. A charge is always recorded before it is made
+-- (platform_payments, platform_card_checks, platform_setup_purchases, platform_setup_offers), so refusing the record refuses the charge. The row
+-- lock waits for a deletion that is running, then sees it.
+CREATE OR REPLACE FUNCTION private.refuse_deleted_studio()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_deleted TIMESTAMPTZ;
+BEGIN
+  SELECT deleted_at INTO v_deleted FROM tenants WHERE id = NEW.tenant_id FOR KEY SHARE;
+  IF v_deleted IS NOT NULL THEN RAISE EXCEPTION 'studio_deleted' USING ERRCODE = 'P0001'; END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION private.refuse_deleted_studio() FROM PUBLIC, anon, authenticated;
+CREATE OR REPLACE TRIGGER refuse_deleted_studio BEFORE INSERT ON platform_payments
+  FOR EACH ROW EXECUTE FUNCTION private.refuse_deleted_studio();
+CREATE OR REPLACE TRIGGER refuse_deleted_studio BEFORE INSERT ON platform_card_checks
+  FOR EACH ROW EXECUTE FUNCTION private.refuse_deleted_studio();
+CREATE OR REPLACE TRIGGER refuse_deleted_studio BEFORE INSERT ON platform_setup_purchases
+  FOR EACH ROW EXECUTE FUNCTION private.refuse_deleted_studio();
+CREATE OR REPLACE TRIGGER refuse_deleted_studio BEFORE UPDATE OF charge_status ON platform_setup_offers
+  FOR EACH ROW WHEN (NEW.charge_status = 'pending') EXECUTE FUNCTION private.refuse_deleted_studio();
+CREATE OR REPLACE TRIGGER refuse_deleted_studio BEFORE INSERT OR UPDATE OF card_token_enc ON studio_subscriptions
+  FOR EACH ROW WHEN (NEW.card_token_enc IS NOT NULL) EXECUTE FUNCTION private.refuse_deleted_studio();
+
 -- ---------------------------------------------------------------------------
 -- 6. The delete guards let a studio's own deletion through (and nothing else)
+--    Its expenses and accepted quotes go too: the studio is emailed them all first, and one copy
+--    is kept 13 months. The question of its 7-year duty is A1 (7) in
+--    docs/legal/AWAITING-LAWYER-REVIEW.md.
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.protect_payments_append_only()
  RETURNS trigger
@@ -761,7 +842,14 @@ DECLARE
   v_jwt_role TEXT := coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb ->> 'role';
 BEGIN
   -- A studio deleted for good (private.purge_studio) takes these rows with it.
-  IF TG_OP = 'DELETE' AND public.studio_purge_running(OLD.tenant_id) THEN RETURN OLD; END IF;
+  -- Never one that must be kept: that stops the whole deletion (studio_deletion_hold: 'must_keep').
+  IF TG_OP = 'DELETE' AND public.studio_purge_running(OLD.tenant_id) THEN
+    IF OLD.legal_hold OR OLD.retention_expires_at > now() THEN
+      RAISE EXCEPTION 'payments are append-only: a payment that must be kept cannot be deleted'
+        USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    RETURN OLD;
+  END IF;
   IF TG_OP = 'TRUNCATE' THEN
     RAISE EXCEPTION 'payments are append-only: TRUNCATE is not allowed'
       USING ERRCODE = 'insufficient_privilege';
@@ -909,7 +997,7 @@ STABLE
 SECURITY DEFINER
 SET search_path = public
 AS $$
-  SELECT coalesce(jsonb_agg(jsonb_build_object('tenant_id', d.tenant_id, 'files',
+  SELECT coalesce(jsonb_agg(jsonb_build_object('tenant_id', d.tenant_id, 'domains', to_jsonb(d.custom_domain_ids), 'files',
            (SELECT coalesce(jsonb_agg(jsonb_build_array(o.bucket_id, o.name)), '[]'::jsonb)
               FROM private.studio_storage_objects(d.tenant_id) o))), '[]'::jsonb)
     FROM studio_deletions d

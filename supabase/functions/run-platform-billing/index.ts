@@ -377,11 +377,7 @@ function studioDeletionDeps(service: ReturnType<typeof createServiceClient>) {
           + `<p>See Platform → Billing → Due to be deleted.</p>`,
       });
     },
-    async removeCustomDomain(tenantId: string) {
-      // ok(no-limit): one studio has at most a few custom web addresses, and every one must go
-      const { data, error } = await service.from("tenant_custom_domains").select("cf_hostname_id").eq("tenant_id", tenantId);
-      if (error) throw new Error(error.message);
-      const ids = ((data ?? []) as Array<{ cf_hostname_id: string | null }>).map((d) => d.cf_hostname_id).filter((x): x is string => !!x);
+    async removeCustomDomains(ids: string[]) {
       if (!ids.length) return;
       const token = Deno.env.get("CLOUDFLARE_SAAS_API_TOKEN") ?? "";
       const zoneId = Deno.env.get("CLOUDFLARE_SAAS_ZONE_ID") ?? "";

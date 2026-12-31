@@ -64,7 +64,8 @@
       "platform_studio_deletions",
       "platform_set_studio_deletion_keep",
       "platform_set_studio_deletion",
-      "platform_retry_studio_deletion"
+      "platform_retry_studio_deletion",
+      "platform_studio_nothing_paid"
     ],
     "to_add": [
       "add_health_fund_visit",

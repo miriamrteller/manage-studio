@@ -242,6 +242,7 @@
       "platform_set_studio_deletion",
       "my_studio_deletion",
       "platform_retry_studio_deletion",
+      "platform_studio_nothing_paid",
       "get_osek_patur_year",
       "set_osek_patur_emails"
     ]
