@@ -91,16 +91,6 @@ describe('recording a monthly fee paid at the studio', () => {
     expect(tables.billing_schedules[0].next_billing_date).toBe('2027-01-01');
   });
 
-  it('a plan made before the classes start: the payment is kept for the month Owed to you asks for', async () => {
-    const { service, tables } = studio({ schedule: { next_billing_date: '2027-01-01', last_attempt_at: null } });
-    tables.offerings[0].season = { start_date: '2027-03-07' };
-    // The first payment paid March, so this one is April's, and May is next.
-    expect(await recordManualRenewal(service, { ...input, amountMinor: 20000 }, deps)).toMatchObject({ ok: true, period: '2027-04', leftMinor: 15000 });
-    expect(await recordManualRenewal(service, input, deps)).toMatchObject({ ok: true, period: '2027-04', leftMinor: 0 });
-    expect(tables.billing_schedules[0].next_billing_date).toBe('2027-05-01');
-    expect(await recordManualRenewal(service, input, deps)).toMatchObject({ ok: true, period: '2027-05', leftMinor: 0 });
-  });
-
   it('recording again pays the next month (paying ahead), and a month is never recorded twice', async () => {
     const { service, tables } = studio();
     await recordManualRenewal(service, input, deps);

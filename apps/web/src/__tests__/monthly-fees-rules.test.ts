@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import {
   collectsByHand,
   firstDayChoices,
-  firstMonthToPay,
+  firstClassMonth,
+  firstMonthPaidBefore,
   leftAfterPaidAhead,
   monthlyReminderDays,
   monthlyReminderDaysOk,
@@ -33,21 +34,27 @@ describe('the months still open', () => {
   it('leaves alone a plan standing on a month from before OpalSwift followed monthly fees', () => {
     expect(openMonths({ next_billing_date: '2026-11-01' }, '2027-02-10')).toEqual([]);
   });
-  it('never asks for a month without the class: before the term, after it, or past the last payment', () => {
+  it('never asks for a month without the class: before the term, after it, between two, or past the last payment', () => {
     const plan = { next_billing_date: '2027-01-01' };
-    expect(openMonths({ ...plan, last_attempt_at: '2026-06-01T00:00:00Z', season_start: '2027-02-07' }, '2027-03-01')).toEqual(['2027-02', '2027-03']);
-    expect(openMonths({ ...plan, season_end: '2027-02-20' }, '2027-06-01')).toEqual(['2027-01', '2027-02']);
+    expect(openMonths({ ...plan, terms: [{ from: '2027-02', to: null }] }, '2027-03-01')).toEqual(['2027-02', '2027-03']);
+    expect(openMonths({ ...plan, terms: [{ from: '2026-09', to: '2027-02' }] }, '2027-06-01')).toEqual(['2027-01', '2027-02']);
     expect(openMonths({ ...plan, last_period: '2027-01' }, '2027-06-01')).toEqual(['2027-01']);
+    // The class moved to its next term: what is open from the old one still is, the summer never was.
+    const terms = [{ from: '2027-09', to: '2028-06' }, { from: '2026-10', to: '2027-06' }];
+    expect(openMonths({ next_billing_date: '2027-05-01', terms }, '2027-09-02')).toEqual(['2027-05', '2027-06', '2027-09']);
   });
-  it('a first payment made before the classes start pays their first month', () => {
-    const starts = { season_start: '2027-02-07' };
-    expect(firstMonthToPay({ next_billing_date: '2027-01-01', ...starts })).toBe('2027-03');
-    expect(firstMonthToPay({ next_billing_date: '2027-02-01', ...starts })).toBe('2027-03');
-    // Joined after the classes started, or the plan has moved on since: the plan is right.
-    expect(firstMonthToPay({ next_billing_date: '2027-05-01', ...starts })).toBe('2027-05');
-    expect(firstMonthToPay({ next_billing_date: '2027-02-01', last_attempt_at: '2027-01-02T00:00:00Z', ...starts })).toBe('2027-02');
-    expect(firstMonthToPay({ next_billing_date: '2027-01-01' })).toBe('2027-01');
-    expect(openMonths({ next_billing_date: '2027-01-01', ...starts }, '2027-03-01')).toEqual(['2027-03']);
+  it('knows the first month with a class in it', () => {
+    expect(firstClassMonth('2027-01-31', 3)).toBe('2027-02');
+    expect(firstClassMonth('2027-01-31', 0)).toBe('2027-01');
+    expect(firstClassMonth('2027-01-31')).toBe('2027-01');
+  });
+  it('counts the first month as paid only for an older plan, paid before there was a class', () => {
+    const early = { planCreatedAt: '2026-12-20T08:00:00Z', firstPaidMonth: '2026-12', firstClassMonth: '2027-01' };
+    expect(firstMonthPaidBefore(early)).toBe(true);
+    expect(firstMonthPaidBefore({ ...early, planCreatedAt: '2027-01-02T08:00:00Z' })).toBe(false);
+    expect(firstMonthPaidBefore({ ...early, firstPaidMonth: '2027-01' })).toBe(false);
+    expect(firstMonthPaidBefore({ ...early, firstClassMonth: null })).toBe(false);
+    expect(firstMonthPaidBefore({ ...early, firstPaidMonth: null })).toBe(false);
   });
   it('money paid above one month pays the next, oldest first', () => {
     expect(leftAfterPaidAhead(['2027-02', '2027-03'], [100, 100], 150)).toEqual([{ month: '2027-03', left: 50 }]);

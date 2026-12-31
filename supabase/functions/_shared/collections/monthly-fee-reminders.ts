@@ -38,7 +38,6 @@ import { type Language, languageOf } from "../email-dist/i18n/languages.js";
 import { emailButtonHtml, emailColour, emailPageShell, escapeHtml, standardEmailWords } from "../email-dist/leadShare.js";
 
 import {
-  MONTHLY_FEES_FROM,
   MONTHLY_NOTICE_TEMPLATE,
   MONTHLY_REMINDER_KEY,
   monthlyFeeKey,
@@ -162,7 +161,8 @@ export interface MonthlyFeeDeps {
 /** The card page for the one month that is open, when this studio can take it; else null (its ways to pay). */
 async function payPageFor(service: Service, tenant: MonthlyFeeTenant, fee: OpenMonthlyFee): Promise<string | null> {
   const studio = studioCardFacts(tenant);
-  if (fee.months.length !== 1 || fee.firstPartPaid) return null;
+  // (An older plan can stand on an earlier month than the one that is open.)
+  if (fee.months.length !== 1 || fee.firstPartPaid || fee.planMonth !== fee.months[0]) return null;
   if (!cardLinkShown(studio.paymentProvider, false) || !cardPaymentOffered(studio, { kind: "checkout" })) return null;
   const result = await createCardLinkCharge(service, { tenantId: tenant.id, engagementId: fee.engagementId }, {
     createCharge: async (params) => (await getPaymentProviderForTenant(service, tenant.id)).createCharge(params),
@@ -475,7 +475,6 @@ export async function runMonthlyFeeReminders(
       .select("id, tenant_id")
       .eq("status", "active")
       .eq("attempt_count", 0)
-      .gte("next_billing_date", `${MONTHLY_FEES_FROM}-01`)
       .lte("next_billing_date", today)
       .order("id")
       .range(from, to)

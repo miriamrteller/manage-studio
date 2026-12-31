@@ -8475,8 +8475,8 @@
       },
       "monthly_reminder": {
         "title": "Monthly class fees: who still owes, and polite reminders",
-        "body": "A month that isn't recorded as paid now shows in Owed to you. The family gets a reminder on the 5th and the 15th, and you get an email about 2 days before the first. Months before January 2027 aren't shown. If someone has one of those not recorded, their later months show once you record it.",
-        "action": "When someone pays a month in cash or by transfer, record it, so they aren't reminded. To change the days or switch the reminders off: Messages › Automatic emails."
+        "body": "From January 2027, a month not recorded as paid shows in Owed to you. The family is reminded on the 5th and the 15th; you hear about 2 days before the first.",
+        "action": "When someone pays a month in cash or by transfer, record it, so they aren't reminded. To change the days or switch the reminders off: Messages › Automatic emails. If an older month was never recorded for someone, record it first and the later ones show."
       }
     }
   },

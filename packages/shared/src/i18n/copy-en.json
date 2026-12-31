@@ -820,6 +820,7 @@
     "note": "This is a test email. It went only to you. In the real email, the client's name, the details, dates, amounts and their own link are added for them. The button and link here are examples. Nothing real was sent, paid or made.",
     "button": "Example button (opens your studio's page)",
     "name": {
+      "monthly_reminder": "Monthly payment reminder",
       "form_link": "Your enquiry form",
       "class_link": "Our classes",
       "booking_link": "Book with us",

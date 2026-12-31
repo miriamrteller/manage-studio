@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import {
+  dueMonth,
   savedEnrolmentFirstPayment,
   savedEnrolmentMonthlyPayment,
   type EngagementDiscountRow,
 } from '@shared/classCharge';
-import { firstMonthToPay } from '@shared/monthlyFees';
 import type { RecordMethod } from '@shared/paymentMethods';
 import { COLLECTABLE_JOB_PAYMENT_STATUSES, isCollectable } from '@shared/jobPaymentRequestState';
 
@@ -30,20 +30,14 @@ export type PayableItem =
     }
   | { kind: 'offering'; key: string; offeringId: string; name: string; amountMinor: number | null };
 
-interface PlanRow {
-  amount_minor: number | null;
-  next_billing_date: string | null;
-  last_attempt_at?: string | null;
-}
-
 interface EngagementRow extends EngagementDiscountRow {
   id: string;
   status: string;
   term_price?: unknown;
   own_monthly_minor?: number | null;
-  offering: { id: string; name: string; price_minor: number | null; billing_mode: string | null; season?: { start_date: string | null } | null } | null;
+  offering: { id: string; name: string; price_minor: number | null; billing_mode: string | null } | null;
   /** The monthly plan: its own amount and the month it is on. */
-  billing_schedule?: PlanRow | PlanRow[] | null;
+  billing_schedule?: { amount_minor: number | null; next_billing_date: string | null } | Array<{ amount_minor: number | null; next_billing_date: string | null }> | null;
 }
 
 /** A month paid in parts, with what is left (enrolment_month_balances). */
@@ -99,9 +93,7 @@ export function openItemsFrom(
         dueMinor: b.due_minor,
       });
     }
-    const monthDue = schedule?.next_billing_date
-      ? firstMonthToPay({ next_billing_date: schedule.next_billing_date, last_attempt_at: schedule.last_attempt_at, season_start: e.offering?.season?.start_date })
-      : null;
+    const monthDue = schedule?.next_billing_date ? dueMonth(schedule.next_billing_date) : null;
     if (e.status === 'pending_payment') {
       const amountMinor = price === null ? null : savedEnrolmentFirstPayment(e, price).amountMinor;
       items.push({ kind: 'first', key: `first:${e.id}`, engagementId: e.id, offeringId, name, amountMinor });
@@ -143,7 +135,7 @@ export function useOpenItems(personId: string | null) {
         .from('engagements')
         .select(
           'id, status, discount_minor, first_discount_minor, discount_lines, term_price, own_monthly_minor, ' +
-            'offering:offerings(id, name, price_minor, billing_mode, season:seasons(start_date)), billing_schedule:billing_schedules(amount_minor, next_billing_date, last_attempt_at)',
+            'offering:offerings(id, name, price_minor, billing_mode), billing_schedule:billing_schedules(amount_minor, next_billing_date)',
         )
         .eq('tenant_id', tenant!.id)
         .eq('person_id', personId!)

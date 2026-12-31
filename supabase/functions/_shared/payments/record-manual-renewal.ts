@@ -3,7 +3,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { resolveMonthAmount } from "./month-amount.ts";
 import { leftAfter, manualRenewalRef, periodPaid } from "./period-paid.ts";
 export { manualRenewalRef } from "./period-paid.ts";
-import { planMonth } from "./plan-month.ts";
+import { dueMonth } from "../email-dist/classCharge.js";
 import type { FinalisePaymentParams } from "./types.ts";
 import { currencyOf } from "../email-dist/currency.js";
 import { receiptEmailColumns, type ReceiptEmailsInput } from "./receipt-emails.ts";
@@ -11,7 +11,8 @@ import { isRequestKeyClash, requestKeyColumn } from "./record-request-key.ts";
 
 /**
  * A monthly fee paid at the studio (cash or bank transfer) for an ACTIVE enrolment, recorded
- * by an admin. It pays the month the enrolment's monthly plan is due for (plan-month.ts), as a renewal payment linked to that schedule, and moves the
+ * by an admin. It pays the month the enrolment's monthly plan is due for (its billing
+ * schedule's next_billing_date), as a renewal payment linked to that schedule, and moves the
  * schedule on one month once the month is paid in full. Paying part of a month (owner, 17 Dec
  * 2026) keeps the payment and leaves the schedule on that month, so what is left stays owed;
  * the payment that completes the month moves it on. Recording again after that pays the next
@@ -72,7 +73,7 @@ export async function recordManualRenewal(
 ): Promise<ManualRenewalResult> {
   const { data: schedule } = await service
     .from("billing_schedules")
-    .select("id, tenant_id, billing_account_id, next_billing_date, last_attempt_at, status")
+    .select("id, tenant_id, billing_account_id, next_billing_date, status")
     .eq("engagement_id", input.engagement.id)
     .maybeSingle();
 
@@ -101,7 +102,7 @@ export async function recordManualRenewal(
     return { ok: false, status: 404, code: "not_found", error: "Offering or tenant not found" };
   }
 
-  const period = await planMonth(service, schedule as { next_billing_date: string; last_attempt_at?: string | null }, input.engagement.offering_id);
+  const period = dueMonth(schedule.next_billing_date as string);
   const classPriceMinor = deps.priceMinor(offering.price_minor as number);
   // The month's amount (one-off, else the student's own, else the class price); the admin may
   // still type what was actually paid.

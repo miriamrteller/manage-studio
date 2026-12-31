@@ -4,7 +4,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 /**
  * Advance billing schedule after successful renewal payment (Jerusalem month anchor).
  * With `paidForPeriod` (a month recorded by hand, YYYY-MM) it moves on one month only while
- * it isn't past that month yet, whatever today's date is.
+ * that month is still the one due, whatever today's date is.
  */
 export async function advanceBillingSchedule(
   service: SupabaseClient,
@@ -25,8 +25,7 @@ export async function advanceBillingSchedule(
 
   const nextBillingDate = schedule.next_billing_date as string;
   if (options.paidForPeriod) {
-    // Already past it. (Paid later than where the plan stands: planMonth, a plan made before the classes start.)
-    if (nextBillingDate.slice(0, 7) > options.paidForPeriod) return;
+    if (nextBillingDate.slice(0, 7) !== options.paidForPeriod) return;
   } else {
     const paidMonth = paidAt.toISOString().slice(0, 7);
     if (nextBillingDate > `${paidMonth}-01`) {
@@ -34,10 +33,7 @@ export async function advanceBillingSchedule(
     }
   }
 
-  const paidMonthStart = options.paidForPeriod && options.paidForPeriod > nextBillingDate.slice(0, 7)
-    ? `${options.paidForPeriod}-01`
-    : nextBillingDate;
-  const current = new Date(`${paidMonthStart}T12:00:00+03:00`);
+  const current = new Date(`${nextBillingDate}T12:00:00+03:00`);
   current.setMonth(current.getMonth() + 1);
   const nextDate = current.toISOString().slice(0, 10);
 

@@ -275,7 +275,7 @@ describe('the plan made after a first payment', () => {
   it('paid before the classes start: it pays their first month, so the plan starts the month after', async () => {
     const starts = async (start_date: string) => {
       const { db, client } = paid();
-      db.tables.offerings[0].season = { start_date };
+      db.tables.engagements[0].season = { start_date };
       await makeMonthlyPlan(client as never, params, day);
       return db.tables.billing_schedules[0].next_billing_date;
     };

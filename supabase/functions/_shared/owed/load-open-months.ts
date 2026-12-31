@@ -18,26 +18,29 @@ import {
  * Months of class fees still open, for Owed to you, with when the family was reminded and when the
  * next reminder goes (only when one really will: the same rules as the reminders themselves). The
  * reminder's dates are for the studio: they are left out when they can't be read, the money never is.
+ * `parts`: what is left of a month paid in part, once money paid ahead is taken off.
  */
 export async function loadOpenMonthRows(
   service: SupabaseClient,
   input: { tenantId: string; personId: string | null; today?: string },
-): Promise<OwedMonthsRow[]> {
+): Promise<{ rows: OwedMonthsRow[]; parts: Array<{ engagementId: string; period: string; leftMinor: number }> }> {
   const today = input.today ?? studioDate();
   const month = today.slice(0, 7);
-  const fees = (await loadOpenMonthlyFees(service, { ...input, today }))
+  const open = await loadOpenMonthlyFees(service, { ...input, today });
+  const parts = open.flatMap((f) => (f.part ? [{ engagementId: f.engagementId, ...f.part }] : []));
+  const fees = open
     // A family whose card is charged each month: only the months the charge has passed by. This
     // month's is charged tonight, or has its own line when it failed.
     .filter((f) => f.byHand || f.months[0] < month)
     // What is left of a month paid in part has its own line.
-    .map((f) => (f.firstHasOwnLine ? { ...f, months: f.months.slice(1), amounts: f.amounts.slice(1) } : f))
+    .map((f) => (f.part && f.months[0] === f.part.period ? { ...f, months: f.months.slice(1), amounts: f.amounts.slice(1) } : f))
     .filter((f) => f.months.length > 0);
-  if (fees.length === 0) return [];
+  if (fees.length === 0) return { rows: [], parts };
   const dates = await reminderDates(service, input.tenantId, fees, today).catch((err) => {
     console.error("[owed] reminder dates:", err instanceof Error ? err.message : err);
     return () => ({ reminded_on: null, remind_on: null });
   });
-  return fees.map((f) => ({
+  const rows = fees.map((f) => ({
     engagement_id: f.engagementId,
     person_id: f.personId,
     person_name: f.personName,
@@ -47,6 +50,7 @@ export async function loadOpenMonthRows(
     amounts: f.amounts,
     ...dates(f),
   }));
+  return { rows, parts };
 }
 
 type Dates = Pick<OwedMonthsRow, "reminded_on" | "remind_on">;

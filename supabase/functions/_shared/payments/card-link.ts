@@ -2,7 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import type { ChargeParams, ChargeResult } from "./types.ts";
 import { buildChargeMetadata } from "./providers/mock.ts";
 import { resolveMonthAmount } from "./month-amount.ts";
-import { planMonth } from "./plan-month.ts";
+import { dueMonth } from "../email-dist/classCharge.js";
 import { cardLinkSupported, cardPaymentOffered } from "../email-dist/providerPairing.js";
 import { STUDIO_CARD_COLUMNS, studioCardFacts } from "./card-offered.ts";
 import { localeFor } from "../email-dist/format.js";
@@ -91,7 +91,7 @@ export async function createCardLinkCharge(
 
   const { data: schedule } = await service
     .from("billing_schedules")
-    .select("id, tenant_id, billing_account_id, next_billing_date, last_attempt_at, status")
+    .select("id, tenant_id, billing_account_id, next_billing_date, status")
     .eq("engagement_id", input.engagementId)
     .maybeSingle();
   if (!schedule || schedule.tenant_id !== input.tenantId ||
@@ -124,7 +124,7 @@ export async function createCardLinkCharge(
     .single();
   if (!offering) return { ok: false, status: 404, code: "not_found", error: "Offering not found" };
 
-  const period = await planMonth(service, schedule as { next_billing_date: string; last_attempt_at?: string | null }, engagement.offering_id as string);
+  const period = dueMonth(schedule.next_billing_date as string);
   const { amountMinor } = await resolveMonthAmount(service, {
     scheduleId: schedule.id as string,
     period,

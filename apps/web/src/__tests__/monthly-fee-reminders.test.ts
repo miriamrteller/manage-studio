@@ -24,10 +24,10 @@ type Row = Record<string, unknown>;
 function family(n: number, over: { plan?: Row; place?: Row; person?: Row; offering?: Row } = {}) {
   const plan = {
     id: `plan-${n}`, tenant_id: T, engagement_id: `place-${n}`, billing_account_id: `pays-${n}`, status: 'active', attempt_count: 0,
-    next_billing_date: '2027-02-01', last_period: null, amount_minor: null, amount_note: null, ...over.plan,
+    next_billing_date: '2027-02-01', last_period: null, amount_minor: null, amount_note: null, created_at: '2027-01-02T08:00:00Z', ...over.plan,
   };
   const child = { id: `child-${n}`, tenant_id: T, name: `Child${n} Levi`, email: null, account_id: `home-${n}`, status: 'active', ...over.person };
-  const offering = { name: 'Ballet 6 to 8', price_minor: 18000, currency: 'ILS', billing_mode: 'recurring', season: null, ...over.offering };
+  const offering = { name: 'Ballet 6 to 8', price_minor: 18000, currency: 'ILS', billing_mode: 'recurring', day_of_week: null, season: null, ...over.offering };
   return {
     plan,
     place: {
@@ -208,11 +208,34 @@ describe('money that already came in', () => {
     engagement: { id: 'place-1', person_id: 'child-1', status: 'active', person: { name: 'Child1 Levi' }, offering: { name: 'Ballet 6 to 8', currency: 'ILS' } },
   });
 
-  it('paid before the classes start: their first month is never asked for, the second one is', async () => {
-    // Paid in December for a class that starts in January; the plan was made for January.
-    const f = () => family(1, { plan: { next_billing_date: '2027-01-01', last_attempt_at: null }, offering: { season: season('2027-01-05') } });
-    expect(await month(studio([f()]).service, '2027-01-01', '2027-01-31')).toEqual([]);
-    expect(await month(studio([f()]).service, '2027-02-01', '2027-02-28')).toHaveLength(3);
+  describe('paid before the classes start, on a plan made before 2027', () => {
+    // Paid in one month for a class that starts in a later one; the plan was made for the month after paying.
+    const early = (paid: string, plan: string, starts: string, more: Row[] = []) => {
+      const f = family(1, {
+        plan: { next_billing_date: `${plan}-01`, created_at: `${paid}-20T08:00:00Z` },
+        place: { season: season(`${starts}-05`) },
+        offering: { season: season(`${starts}-05`) },
+      });
+      Object.assign(f.first, { paid_for_period: paid, created_at: `${paid}-20T08:00:00Z` });
+      return studio([f], { tables: { enrolment_month_balances: [paidIn(paid, 18000), ...more] } }).service;
+    };
+    it('their first month is never asked for, the second one is', async () => {
+      expect(await month(early('2026-12', '2027-01', '2027-01'), '2027-01-01', '2027-01-31')).toEqual([]);
+      expect((await month(early('2026-12', '2027-01', '2027-01'), '2027-02-01', '2027-02-28'))[1]).toBe("Child1's Ballet 6 to 8: February is still open");
+      expect(await month(early('2026-11', '2026-12', '2027-01'), '2027-01-01', '2027-01-31')).toEqual([]);
+      expect(await month(early('2026-11', '2026-12', '2027-01'), '2027-02-01', '2027-02-28')).toHaveLength(3);
+    });
+    it('and once the second is recorded (kept on the plan’s earlier month), nobody is reminded', async () => {
+      expect(await month(early('2026-12', '2027-02', '2027-01', [paidIn('2027-01', 18000)]), '2027-02-01', '2027-02-28')).toEqual([]);
+      expect(await month(early('2026-11', '2027-01', '2027-01', [paidIn('2026-12', 18000)]), '2027-02-01', '2027-02-28')).toEqual([]);
+      expect(await month(early('2026-12', '2027-02', '2027-03', [paidIn('2027-01', 18000)]), '2027-04-01', '2027-04-30')).toEqual([]);
+      expect(await month(early('2026-12', '2027-02', '2027-03', [paidIn('2027-01', 18000)]), '2027-05-01', '2027-05-31')).toHaveLength(3);
+    });
+    it('a plan made since then already starts after it, so its next month is asked for', async () => {
+      const f = family(1, { plan: { next_billing_date: '2027-03-01', created_at: '2027-01-20T08:00:00Z' }, place: { season: season('2027-02-05') }, offering: { season: season('2027-02-05') } });
+      Object.assign(f.first, { paid_for_period: '2027-01' });
+      expect(await month(studio([f], { tables: { enrolment_month_balances: [paidIn('2027-01', 18000)] } }).service, '2027-03-01', '2027-03-31')).toHaveLength(3);
+    });
   });
 
   it('several months paid at once: nobody is reminded for the ones it covers', async () => {
@@ -221,6 +244,12 @@ describe('money that already came in', () => {
     expect(await month(studio([f()], paid).service, '2027-02-01', '2027-02-28')).toEqual([]);
     expect(await month(studio([f()], paid).service, '2027-03-01', '2027-03-31')).toEqual([]);
     expect((await month(studio([f()], paid).service, '2027-04-01', '2027-04-30'))[0]).toBe('April class fees: 1 reminder goes out on April 5');
+  });
+
+  it('money given back is not paid ahead', async () => {
+    const back = family(1);
+    Object.assign(back.first, { paid_for_period: '2027-01', refund_amount_minor: 36000, status: 'partially_refunded' });
+    expect(await month(studio([back], { tables: { enrolment_month_balances: [paidIn('2027-01', 54000)] } }).service, '2027-02-01', '2027-02-28')).toHaveLength(3);
   });
 
   it('a month half covered by what was paid above another says what is left of it', async () => {
@@ -396,6 +425,13 @@ describe('Owed to you', () => {
     await live(service, deps, '2027-02-01', '2027-02-05');
     expect(mail[1].body).toContain('The rest of February');
     expect(mail[1].body).toContain('₪80');
+  });
+  it('a month paid in part and money paid above another month show one amount', async () => {
+    const row = (period: string, paid: number) => ({ tenant_id: T, engagement_id: 'place-1', period, due_minor: 18000, paid_minor: paid, left_minor: Math.max(0, 18000 - paid), first_paid_at: '2027-02-02', engagement: { id: 'place-1', person_id: 'child-1', status: 'active', person: { name: 'Child1 Levi' }, offering: { name: 'Ballet 6 to 8', currency: 'ILS' } } });
+    const { service } = studio([family(1)], { tables: { enrolment_month_balances: [row('2027-01', 21000), row('2027-02', 12000)] } });
+    expect(await owed(service, '2027-02-03')).toMatchObject([{ kind: 'month_part', amountMinor: 3000 }]);
+    const all = studio([family(1)], { tables: { enrolment_month_balances: [row('2027-01', 27000), row('2027-02', 12000)] } });
+    expect(await owed(all.service, '2027-02-03')).toEqual([]);
   });
   it('a family charged by card shows only once the charge has passed the month by', async () => {
     const card = { tenant: { payment_provider: 'grow' }, tables: { payment_method_tokens: [{ id: 'c', billing_account_id: 'pays-1', provider: 'grow', revoked_at: null }] } };

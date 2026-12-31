@@ -26,26 +26,33 @@ export declare function secondDayChoices(first: number): number[];
 export declare function firstDayChoices(): number[];
 /** The month after a month: 2026-12 → 2027-01. */
 export declare function nextMonthOf(period: string): string;
-export interface FirstMonthDates {
+/** The first month (YYYY-MM) with a class in it: a term starting on Sunday 31 January has its first Wednesday class in February. */
+export declare function firstClassMonth(termStart: string, dayOfWeek?: number | null): string;
+/**
+ * Pure: the first payment came in before there was a class to pay for, so it pays the classes' first
+ * month (as term prices do). A plan made since then already starts the month after it
+ * (ensureMonthlyPlan); an older one doesn't know, so that month is counted as paid when we look.
+ */
+export declare function firstMonthPaidBefore(input: {
+    planCreatedAt: string;
+    firstPaidMonth: string | null;
+    firstClassMonth: string | null;
+}): boolean;
+/** A term's months: its first with a class, and its last. */
+export interface TermMonths {
+    from: string;
+    to: string | null;
+}
+export interface MonthlyPlanDates {
     /** billing_schedules.next_billing_date: the first month not paid yet. */
     next_billing_date: string;
-    /** billing_schedules.last_attempt_at: null until the plan has moved on (or been charged) once. */
-    last_attempt_at?: string | null;
-    /** The class's term: when its classes start. */
-    season_start?: string | null;
-}
-/**
- * Pure: the month a plan is waiting for. A first payment made before the classes start pays their
- * first month, so a plan that hasn't moved yet waits for the month after it at the earliest. New
- * plans are made that way (ensureMonthlyPlan); one made before 31 Dec 2026 can still stand on the
- * classes' first month, or on a month before there are any.
- */
-export declare function firstMonthToPay(plan: FirstMonthDates): string;
-export interface MonthlyPlanDates extends FirstMonthDates {
     /** billing_schedules.last_period: the term's last month, when it has one. */
     last_period?: string | null;
-    /** When the term's classes end. A month with no class in it isn't open. */
-    season_end?: string | null;
+    /**
+     * The class's term now and the one the pupil joined. A month in neither (the summer between two
+     * terms) has no class, so it isn't open. None: a class without terms, open every month.
+     */
+    terms?: readonly TermMonths[];
 }
 /** Pure: the months still open on `today` (YYYY-MM-DD), oldest first. */
 export declare function openMonths(plan: MonthlyPlanDates, today: string): string[];

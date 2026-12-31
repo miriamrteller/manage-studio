@@ -7,7 +7,7 @@ import { dueMonth, engagementDiscountFromRow, pickMonthAmount, savedEnrolmentFir
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row } from './fakeSupabase';
 import { currencyOf } from '@shared/currency';
 import { cardPaymentOffered } from '@shared/providerPairing';
-import { collectsByHand, openMonths } from '@shared/monthlyFees';
+import { collectsByHand, firstClassMonth, openMonths } from '@shared/monthlyFees';
 import { studioDate } from '@shared/studioTime';
 
 function rows(ctx: DemoContext, table: string): Row[] {
@@ -77,9 +77,9 @@ function openMonthRows(ctx: DemoContext, engagements: Row[], tenant: Row | undef
       {
         next_billing_date: schedule.next_billing_date as string,
         last_period: (schedule.last_period as string | null) ?? null,
-        last_attempt_at: (schedule.last_attempt_at as string | null) ?? null,
-        season_start: (season?.start_date as string | null) ?? null,
-        season_end: (season?.end_date as string | null) ?? null,
+        terms: season
+          ? [{ from: firstClassMonth(season.start_date as string, offering.day_of_week as number | null), to: (season.end_date as string | null)?.slice(0, 7) ?? null }]
+          : [],
       },
       today,
     );

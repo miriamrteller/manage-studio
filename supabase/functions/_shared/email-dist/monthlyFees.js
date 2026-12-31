@@ -66,32 +66,38 @@ export function nextMonthOf(period) {
     const [y, m] = period.split('-').map(Number);
     return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
 }
+/** The first month (YYYY-MM) with a class in it: a term starting on Sunday 31 January has its first Wednesday class in February. */
+export function firstClassMonth(termStart, dayOfWeek) {
+    const start = termStart.slice(0, 10);
+    if (dayOfWeek == null)
+        return start.slice(0, 7);
+    const wait = (dayOfWeek - new Date(`${start}T12:00:00Z`).getUTCDay() + 7) % 7;
+    return addStudioDays(start, wait).slice(0, 7);
+}
+/** Plans made before this were dated from the month of the first payment, even one before the classes start. */
+const PLANS_COUNT_FIRST_CLASS_MONTH_FROM = '2027-01-01';
 /**
- * Pure: the month a plan is waiting for. A first payment made before the classes start pays their
- * first month, so a plan that hasn't moved yet waits for the month after it at the earliest. New
- * plans are made that way (ensureMonthlyPlan); one made before 31 Dec 2026 can still stand on the
- * classes' first month, or on a month before there are any.
+ * Pure: the first payment came in before there was a class to pay for, so it pays the classes' first
+ * month (as term prices do). A plan made since then already starts the month after it
+ * (ensureMonthlyPlan); an older one doesn't know, so that month is counted as paid when we look.
  */
-export function firstMonthToPay(plan) {
-    const due = dueMonth(plan.next_billing_date);
-    if (plan.last_attempt_at || !plan.season_start)
-        return due;
-    const afterFirst = nextMonthOf(plan.season_start.slice(0, 7));
-    return afterFirst > due ? afterFirst : due;
+export function firstMonthPaidBefore(input) {
+    return (input.planCreatedAt < PLANS_COUNT_FIRST_CLASS_MONTH_FROM &&
+        !!input.firstPaidMonth &&
+        !!input.firstClassMonth &&
+        input.firstPaidMonth < input.firstClassMonth);
 }
 /** Pure: the months still open on `today` (YYYY-MM-DD), oldest first. */
 export function openMonths(plan, today) {
-    if (dueMonth(plan.next_billing_date) < MONTHLY_FEES_FROM)
+    const first = dueMonth(plan.next_billing_date);
+    if (first < MONTHLY_FEES_FROM)
         return [];
-    const first = firstMonthToPay(plan);
-    const last = [today.slice(0, 7), plan.last_period || null, plan.season_end?.slice(0, 7) || null]
-        .filter((m) => !!m)
-        .sort()[0];
-    // A plan that has moved on can still stand before the classes start again.
-    const startsIn = plan.season_start?.slice(0, 7) ?? '';
+    const last = [today.slice(0, 7), plan.last_period || null].filter((m) => !!m).sort()[0];
+    const terms = plan.terms ?? [];
+    const hasClasses = (month) => terms.length === 0 || terms.some((term) => month >= term.from && (!term.to || month <= term.to));
     const months = [];
     for (let month = first; month <= last && months.length < 24; month = nextMonthOf(month)) {
-        if (month >= startsIn)
+        if (hasClasses(month))
             months.push(month);
     }
     return months;

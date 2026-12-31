@@ -183,7 +183,10 @@ export async function loadOwedItems(
     photoOrderRequests,
     proofs: new Set([...requestProofs, ...engagementProofs]),
     defaultCurrency: input.currency,
-    balances,
-    openMonths,
+    balances: balances.map((b) => {
+      const part = openMonths.parts.find((p) => p.engagementId === b.engagement_id && p.period === b.period);
+      return part ? { ...b, left_minor: part.leftMinor } : b;
+    }),
+    openMonths: openMonths.rows,
   });
 }

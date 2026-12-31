@@ -10,10 +10,12 @@ import { mustRead } from "../edge-runtime/must-read.ts";
 import { readAll, readAllFor } from "../read-all.ts";
 import { STUDIO_CARD_COLUMNS, studioCardFacts } from "../payments/card-offered.ts";
 import { cardPaymentOffered } from "../email-dist/providerPairing.js";
-import { engagementDiscountFromRow, type EngagementDiscountRow, pickMonthAmount } from "../email-dist/classCharge.js";
+import { dueMonth, engagementDiscountFromRow, type EngagementDiscountRow, pickMonthAmount } from "../email-dist/classCharge.js";
 import {
   collectsByHand,
   leftAfterPaidAhead,
+  firstClassMonth,
+  firstMonthPaidBefore,
   MONTHLY_FEES_FROM,
   MONTHLY_NOTICE_TEMPLATE,
   MONTHLY_REMINDER_KEY,
@@ -29,9 +31,9 @@ type Service = SupabaseClient;
 
 const PLAN_COLUMNS =
   "id, person_id, offering_id, billing_account_id, discount_minor, first_discount_minor, discount_lines, " +
-  "person:people(name, status), " +
-  "offering:offerings!inner(name, price_minor, currency, billing_mode, season:seasons(start_date, end_date)), " +
-  "billing_schedule:billing_schedules!inner(id, status, next_billing_date, last_period, last_attempt_at, attempt_count, amount_minor, billing_account_id)";
+  "person:people(name, status), season:seasons(start_date, end_date), " +
+  "offering:offerings!inner(name, price_minor, currency, billing_mode, day_of_week, season:seasons(start_date, end_date)), " +
+  "billing_schedule:billing_schedules!inner(id, status, next_billing_date, last_period, attempt_count, amount_minor, billing_account_id, created_at)";
 
 interface PlanRow extends EngagementDiscountRow {
   id: string;
@@ -39,24 +41,28 @@ interface PlanRow extends EngagementDiscountRow {
   offering_id: string;
   billing_account_id: string | null;
   person: { name: string | null; status: string | null } | null;
+  /** The term they joined (the class can be in another one by now). */
+  season: One<Season>;
   offering: One<{
     name: string | null;
     price_minor: number | null;
     currency: string | null;
     billing_mode: string | null;
-    season: One<{ start_date: string | null; end_date: string | null }>;
+    day_of_week: number | null;
+    season: One<Season>;
   }>;
   billing_schedule: One<{
     id: string;
     status: string;
     next_billing_date: string;
     last_period: string | null;
-    last_attempt_at: string | null;
     attempt_count: number;
     amount_minor: number | null;
     billing_account_id: string | null;
+    created_at: string;
   }>;
 }
+type Season = { start_date: string | null; end_date: string | null };
 /** The API gives a linked row by itself or in a list, by how the link is made. */
 type One<T> = T | T[] | null;
 const one = <T>(value: One<T>): T | null => (Array.isArray(value) ? value[0] : value) ?? null;
@@ -84,13 +90,26 @@ export interface OpenMonthlyFee {
   amounts: number[];
   /** The first of them is partly paid: its amount is what is left of it. */
   firstPartPaid: boolean;
-  /** What is left of the first has a line of its own in Owed to you (a month paid in part). */
-  firstHasOwnLine: boolean;
+  /** The month the plan stands on, when it is paid in part: its own line in Owed to you, with what is left. */
+  part: { period: string; leftMinor: number } | null;
+  /** The month the plan stands on: the one a card page made now would charge. */
+  planMonth: string;
   /** Nobody is charged by themselves: the studio collects these months, so the family is reminded. */
   byHand: boolean;
 }
 
-/** Every open month of a studio's (or one client's) monthly classes on `today`. */
+interface FirstPayment {
+  engagement_id: string;
+  provider: string;
+  created_at: string;
+  paid_at: string | null;
+  paid_for_period: string | null;
+}
+
+/**
+ * Every open month of a studio's (or one client's) monthly classes on `today`. Money that came in is
+ * counted whatever month it is written under, so nobody is asked for what they have paid.
+ */
 export async function loadOpenMonthlyFees(
   service: Service,
   input: { tenantId: string; personId?: string | null; today?: string },
@@ -109,7 +128,6 @@ export async function loadOpenMonthlyFees(
         .eq("billing_schedule.status", "active")
         // A failed card payment has its own line and its own emails.
         .eq("billing_schedule.attempt_count", 0)
-        .gte("billing_schedule.next_billing_date", `${MONTHLY_FEES_FROM}-01`)
         .lte("billing_schedule.next_billing_date", today);
       if (input.personId) query = query.eq("person_id", input.personId);
       return query.order("id").range(from, to);
@@ -118,29 +136,29 @@ export async function loadOpenMonthlyFees(
   const studio = studioCardFacts(mustRead(tenant, "the studio"));
   const studioTakesCards = cardPaymentOffered(studio, { kind: "checkout" });
 
-  const open = plans.flatMap((row) => {
+  const active = plans.flatMap((row) => {
     const schedule = one(row.billing_schedule);
     const offering = one(row.offering);
     if (!schedule || !offering || offering.price_minor == null) return [];
-    const season = one(offering.season);
-    const months = openMonths(
-      {
-        next_billing_date: schedule.next_billing_date,
-        last_period: schedule.last_period,
-        last_attempt_at: schedule.last_attempt_at,
-        season_start: season?.start_date ?? null,
-        season_end: season?.end_date ?? null,
-      },
-      today,
-    );
-    return months.length === 0 ? [] : [{ row, schedule, offering, months, classPriceMinor: offering.price_minor }];
+    const joined = one(row.season);
+    const joinedFrom = joined?.start_date ? firstClassMonth(joined.start_date, offering.day_of_week) : null;
+    // Nothing of it can be open: it stands on an older month, and its classes began before that too.
+    if (dueMonth(schedule.next_billing_date) < MONTHLY_FEES_FROM && (joinedFrom ?? "") < MONTHLY_FEES_FROM) return [];
+    const now = one(offering.season);
+    const terms = now?.start_date
+      ? [
+        { from: firstClassMonth(now.start_date, offering.day_of_week), to: now.end_date?.slice(0, 7) ?? null },
+        ...(joinedFrom ? [{ from: joinedFrom, to: joined?.end_date?.slice(0, 7) ?? null }] : []),
+      ]
+      : [];
+    return [{ row, schedule, offering, joinedFrom, terms, classPriceMinor: offering.price_minor }];
   });
-  if (open.length === 0) return [];
+  if (active.length === 0) return [];
 
-  const ids = open.map((p) => p.row.id);
-  const accountOf = (p: (typeof open)[number]) => p.schedule.billing_account_id ?? p.row.billing_account_id;
-  const accounts = [...new Set(open.map(accountOf).filter((id): id is string => !!id))];
-  const [cards, firsts, balances, oneOffs] = await Promise.all([
+  const ids = active.map((p) => p.row.id);
+  const accountOf = (p: (typeof active)[number]) => p.schedule.billing_account_id ?? p.row.billing_account_id;
+  const accounts = [...new Set(active.map(accountOf).filter((id): id is string => !!id))];
+  const [cards, firsts, balances, oneOffs, refunds] = await Promise.all([
     readAllFor<{ billing_account_id: string }>(studioTakesCards ? accounts : [], (some, from, to) =>
       service
         .from("payment_method_tokens")
@@ -150,10 +168,10 @@ export async function loadOpenMonthlyFees(
         .in("billing_account_id", some)
         .order("id")
         .range(from, to)),
-    readAllFor<{ engagement_id: string; provider: string; created_at: string }>(studioTakesCards ? ids : [], (some, from, to) =>
+    readAllFor<FirstPayment>(ids, (some, from, to) =>
       service
         .from("payments")
-        .select("id, engagement_id, provider, created_at")
+        .select("id, engagement_id, provider, created_at, paid_at, paid_for_period")
         .eq("tenant_id", tenantId)
         .eq("charge_type", "initial")
         .in("status", ["succeeded", "partially_refunded", "refunded"])
@@ -169,7 +187,7 @@ export async function loadOpenMonthlyFees(
         .order("engagement_id")
         .order("period")
         .range(from, to)),
-    readAllFor<{ billing_schedule_id: string; period: string; amount_minor: number; note: string | null }>(open.map((p) => p.schedule.id), (some, from, to) =>
+    readAllFor<{ billing_schedule_id: string; period: string; amount_minor: number; note: string | null }>(active.map((p) => p.schedule.id), (some, from, to) =>
       service
         .from("billing_month_adjustments")
         .select("id, billing_schedule_id, period, amount_minor, note")
@@ -177,30 +195,70 @@ export async function loadOpenMonthlyFees(
         .in("billing_schedule_id", some)
         .order("id")
         .range(from, to)),
+    readAllFor<{ engagement_id: string; paid_for_period: string | null; refund_amount_minor: number | null }>(ids, (some, from, to) =>
+      service
+        .from("payments")
+        .select("id, engagement_id, paid_for_period, refund_amount_minor")
+        .eq("tenant_id", tenantId)
+        .gt("refund_amount_minor", 0)
+        .in("engagement_id", some)
+        .order("id")
+        .range(from, to)),
   ]);
   const accountsWithCard = new Set(cards.map((c) => c.billing_account_id));
-  const firstProvider = new Map<string, string>();
+  const firstPayment = new Map<string, FirstPayment>();
   for (const p of [...firsts].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))) {
-    if (!firstProvider.has(p.engagement_id)) firstProvider.set(p.engagement_id, p.provider);
+    if (!firstPayment.has(p.engagement_id)) firstPayment.set(p.engagement_id, p);
   }
+  // The month's balance counts a refunded payment as paid (the month isn't asked for again), so
+  // money given back is taken off before anything counts as paid ahead.
+  const kept = (b: BalanceRow) =>
+    b.paid_minor -
+    refunds.filter((r) => r.engagement_id === b.engagement_id && r.paid_for_period === b.period)
+      .reduce((sum, r) => sum + Number(r.refund_amount_minor ?? 0), 0);
 
-  return open.flatMap((p) => {
+  return active.flatMap((p) => {
     const paidIn = balances.filter((b) => b.engagement_id === p.row.id);
-    const part = paidIn.find((b) => b.period === p.months[0]);
+    const first = firstPayment.get(p.row.id);
+    // An older plan of someone who paid before the classes started: their first month is paid, and
+    // what was recorded since is kept on the months before it.
+    const early = firstMonthPaidBefore({
+      planCreatedAt: p.schedule.created_at,
+      firstPaidMonth: first ? first.paid_for_period ?? studioDate(new Date(first.paid_at ?? first.created_at)).slice(0, 7) : null,
+      firstClassMonth: p.joinedFrom,
+    })
+      ? p.joinedFrom
+      : null;
+    const planMonth = dueMonth(p.schedule.next_billing_date);
+    const months = openMonths(
+      {
+        next_billing_date: early && early > planMonth ? `${early}-01` : p.schedule.next_billing_date,
+        last_period: p.schedule.last_period,
+        terms: p.terms,
+      },
+      today,
+    );
+    if (months.length === 0) return [];
     // The same amounts as everywhere else (month-amount.ts), read once for everybody.
-    const costs = p.months.map((period) =>
+    const costOf = (oneOff: { amount_minor: number; note: string | null } | null) =>
       pickMonthAmount({
         classPriceMinor: p.classPriceMinor,
         studentAmountMinor: p.schedule.amount_minor,
-        oneOff: oneOffs.find((o) => o.billing_schedule_id === p.schedule.id && o.period === period) ?? null,
+        oneOff,
         classDiscountMinor: engagementDiscountFromRow(p.row).discountMinor,
-      }).amountMinor
+      }).amountMinor;
+    const costs = months.map((period) =>
+      costOf(oneOffs.find((o) => o.billing_schedule_id === p.schedule.id && o.period === period) ?? null)
     );
+    const part = paidIn.find((b) => b.period === months[0] && b.period === planMonth) ?? null;
     // Several months paid at once are kept on one of them: what is above its cost pays the next.
-    const paidAhead = paidIn.reduce((sum, b) => sum + Math.max(0, b.paid_minor - b.due_minor), 0);
-    const left = leftAfterPaidAhead(p.months, part ? [part.left_minor, ...costs.slice(1)] : costs, paidAhead);
-    if (left.length === 0) return [];
-    const first = p.months.indexOf(left[0].month);
+    const paidAhead = paidIn.reduce(
+      (sum, b) => sum + Math.max(0, early && b.period < early ? (b.period === first?.paid_for_period ? 0 : kept(b)) : kept(b) - b.due_minor),
+      early ? costOf(null) : 0,
+    );
+    const left = leftAfterPaidAhead(months, part ? [part.left_minor, ...costs.slice(1)] : costs, paidAhead);
+    const partLeft = part && part.left_minor > 0 ? { period: part.period, leftMinor: left.find((m) => m.month === part.period)?.left ?? 0 } : null;
+    if (left.length === 0 && !partLeft) return [];
     const account = accountOf(p);
     return [{
       engagementId: p.row.id,
@@ -212,12 +270,13 @@ export async function loadOpenMonthlyFees(
       currency: p.offering.currency,
       months: left.map((m) => m.month),
       amounts: left.map((m) => m.left),
-      firstPartPaid: (first === 0 && !!part) || left[0].left < costs[first],
-      firstHasOwnLine: first === 0 && !!part,
+      planMonth,
+      firstPartPaid: left.length > 0 && ((left[0].month === months[0] && !!part) || left[0].left < costs[months.indexOf(left[0].month)]),
+      part: partLeft,
       byHand: collectsByHand({
         studioTakesCards,
         hasSavedCard: !!account && accountsWithCard.has(account),
-        firstPaymentByHand: firstProvider.get(p.row.id) === "manual",
+        firstPaymentByHand: first?.provider === "manual",
       }),
     }];
   });

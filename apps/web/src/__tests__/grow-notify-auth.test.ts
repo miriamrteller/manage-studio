@@ -323,7 +323,7 @@ describe('insertPendingGrowPayment (checkout retries reuse the row)', () => {
 
   it('reuses a pending row and reopens a failed one', async () => {
     const pending = await insert({});
-    await expect(pending.promise).resolves.toEqual({ paymentId: 'pay-1' });
+    await expect(pending.promise).resolves.toEqual({ paymentId: 'pay-1', alreadyWaiting: true });
     expect(pending.tables.payments).toHaveLength(1);
 
     const failed = await insert({ status: 'failed' });
