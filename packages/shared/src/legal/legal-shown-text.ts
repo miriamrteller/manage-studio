@@ -19,14 +19,14 @@ export function legalHasLastUpdated(markdown: string): boolean {
 
 /**
  * A "Last updated" day (yyyy-mm-dd) in words: "29 December 2026" / "29 בדצמבר 2026". Read as
- * that calendar day, so no time zone moves it. Plain Intl on purpose: the website's build script
- * runs this file directly in Node.
+ * that calendar day, so no time zone moves it. Takes the locale (localeOf in i18n/languages):
+ * the website's build script runs this file directly in Node.
  */
-export function legalDateWords(day: string, lang: string): string {
+export function legalDateWords(day: string, locale: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
   if (!match) return day;
   const [, y, m, d] = match;
-  return new Intl.DateTimeFormat(lang === 'he' ? 'he-IL' : 'en-GB', {
+  return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

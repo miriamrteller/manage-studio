@@ -167,7 +167,7 @@ function lastUpdatedWords(ctx: LegalRenderContext): string {
   const template = legalTemplateLastChanged(LEGAL_DOC_FILES[ctx.doc]);
   const details = ctx.updatedAt && !Number.isNaN(new Date(ctx.updatedAt).getTime()) ? studioDate(new Date(ctx.updatedAt)) : null;
   const day = [template, details].filter((d): d is string => !!d).sort().pop();
-  return day ? legalDateWords(day, ctx.lang) : formatDate(null, ctx.lang);
+  return day ? legalDateWords(day, localeFor(ctx.lang)) : formatDate(null, ctx.lang);
 }
 
 function businessLine(

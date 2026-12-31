@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
 import { markdownEmailLinks } from "../../../packages/shared/src/markdownEmailLinks.ts";
 import { legalDateWords } from "../../../packages/shared/src/legal/legal-shown-text.ts";
+import { localeOf } from "../../../packages/shared/src/i18n/languages.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../../..");
@@ -35,7 +36,7 @@ const LAST_CHANGED = JSON.parse(readFileSync(join(repo, "packages/shared/src/leg
 export function lastUpdated(src, lang) {
   const day = LAST_CHANGED[src]?.date;
   if (!day) throw new Error(`no "Last updated" date for ${src}: run node scripts/legal-last-changed.mjs`);
-  return legalDateWords(day, lang);
+  return legalDateWords(day, localeOf(lang));
 }
 const CONTACT = "hello@opalswift.com";
 

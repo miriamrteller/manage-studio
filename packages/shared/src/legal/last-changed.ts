@@ -1,4 +1,4 @@
-import LAST_CHANGED from './last-changed.json';
+import LAST_CHANGED from './last-changed.json' with { type: 'json' };
 
 /**
  * The day (yyyy-mm-dd) a docs/legal document's text last really changed, by file prefix
