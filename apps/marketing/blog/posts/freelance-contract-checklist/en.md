@@ -4,7 +4,7 @@ description: "What should a freelance contract cover? Ten plain questions to set
 coverAlt: Soft painted table for two with a notebook, two cups and a small vase
 author: ruth
 publish: 2026-12-30 20:00
-related: client-management-for-freelancers, freelance-quote-template, get-paid-on-time-freelancer
+related: get-paid-on-time-freelancer, freelance-quote-template, one-tool-for-all-your-admin
 ---
 
 Two cups on a table by the window. You like each other already. The client is telling you about the shop, the book, the garden, and you can see it, finished, in the light behind them. Somebody says, "So, shall we just start?"

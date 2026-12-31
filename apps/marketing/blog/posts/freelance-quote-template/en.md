@@ -4,7 +4,7 @@ description: "A freelance quote template to copy, the difference between a quote
 coverAlt: Three stacked price cards beside a page with a total line and a tick
 author: yoni
 publish: 2026-12-30 16:00
-related: client-management-for-freelancers, get-paid-on-time-freelancer, freelance-contract-checklist
+related: photography-quote-template, from-osek-patur-to-osek-murshe, one-tool-for-all-your-admin
 ---
 
 **The short answer:** a freelance quote says what you'll do, what you won't do, the price, when you'll be paid, and until when the offer stands. Send it in writing, on one page. A template is below.

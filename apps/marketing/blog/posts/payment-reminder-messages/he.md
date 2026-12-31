@@ -4,7 +4,7 @@ description: "חמש הודעות קצרות להורה ששכח לשלם על �
 coverAlt: מעטפה מצוירת ברכות, ולידה ענף עלים קטן ושעון עגול
 author: ruth
 publish: 2026-12-29 08:00
-related: class-management-software, how-to-start-a-chug, get-paid-on-time-freelancer
+related: how-to-start-a-chug, how-to-fill-a-chug, nothing-should-block-payment
 ---
 
 על המקרר תלוי פתק, מתחת למגנט בצורת לימון. כתוב בו *לשלם על החוג*. הוא שם כבר שבועיים, בין ציור של בית לכרטיס של רופא השיניים, וכבר עשרה ימים אף אחד לא רואה אותו.

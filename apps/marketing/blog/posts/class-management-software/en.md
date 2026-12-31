@@ -4,7 +4,7 @@ description: "Class management software for chugim and studios in Israel: how to
 coverAlt: Soft painted kitchen table with a phone, a cup of tea and a short list with ticks
 author: ruth
 publish: 2026-12-28 12:00
-related: how-to-start-a-chug, how-to-fill-a-chug, payment-reminder-messages
+related: how-to-start-a-chug, running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin
 ---
 
 It's nine in the evening. The mats are rolled up, the last child has been collected, and on the kitchen table there is a notebook, a phone with forty unread messages, and a cup of tea that has gone cold twice.

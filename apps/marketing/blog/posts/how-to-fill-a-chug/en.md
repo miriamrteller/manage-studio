@@ -4,7 +4,7 @@ description: "Half-empty group? Start with the parents you have, make the trial 
 coverAlt: Soft painted row of coat hooks, some with small bags and one still empty, waiting
 author: ruth
 publish: 2026-12-29 20:00
-related: class-management-software, how-to-start-a-chug, payment-reminder-messages
+related: how-to-start-a-chug, payment-reminder-messages, running-a-ballet-studio-on-opalswift
 ---
 
 By the door there is a row of hooks. Twelve of them, at the height of a six-year-old. On seven hang bags and coats and one forgotten hat. Five are empty.

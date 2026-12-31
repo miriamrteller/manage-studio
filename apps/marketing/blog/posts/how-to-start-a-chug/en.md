@@ -5,7 +5,7 @@ coverAlt: Soft painted notebook with ticked lines beside a ball, a paintbrush an
 author: ruth
 publish: 2026-12-28 20:00
 taxOrLegal: true
-related: class-management-software, how-to-fill-a-chug, payment-reminder-messages
+related: running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin, from-osek-patur-to-osek-murshe
 ---
 
 Before a chug begins, there is a room. The chairs are pushed to the side, the floor is swept, and the clock says ten to four. Nobody has arrived yet. Everything that happens next, the noise and the coats and the small shoes by the door, rests on what you prepared while the room was still quiet.

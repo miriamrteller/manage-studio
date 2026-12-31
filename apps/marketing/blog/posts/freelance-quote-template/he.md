@@ -4,7 +4,7 @@ description: "תבנית של הצעת מחיר להעתקה, ההבדל בין 
 coverAlt: שלושה כרטיסי מחיר זה על זה, ליד דף עם שורת סיכום וסימן וי
 author: yoni
 publish: 2026-12-30 16:00
-related: client-management-for-freelancers, get-paid-on-time-freelancer, freelance-contract-checklist
+related: photography-quote-template, from-osek-patur-to-osek-murshe, one-tool-for-all-your-admin
 ---
 
 **התשובה הקצרה:** הצעת מחיר טובה אומרת מה תעשו, מה לא תעשו, כמה זה עולה, מתי משלמים ועד מתי ההצעה בתוקף. שולחים אותה בכתב, בעמוד אחד. התבנית למטה.

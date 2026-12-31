@@ -5,7 +5,7 @@ coverAlt: שתי קבלות עם שורות תואמות, וביניהן חץ ד
 author: yoni
 publish: 2027-01-14 08:00
 taxOrLegal: true
-related: from-osek-patur-to-osek-murshe, client-management-for-freelancers, get-paid-on-time-freelancer
+related: from-osek-patur-to-osek-murshe, the-search-for-the-right-payments-partner, why-i-built-opalswift
 ---
 
 **התשובה הקצרה:** עוסק פטור נותן ללקוח קבלה, לא חשבונית מס, מיד כשהוא מקבל תשלום. הלקוח יכול לקבל אותה גם באנגלית, אבל את הרישומים שלכם שמרו בעברית. קבלה בשתי השפות, זו ליד זו, פותרת את שני הדברים.
