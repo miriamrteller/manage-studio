@@ -43,6 +43,8 @@ export interface TrialLeadInput {
   ownerName: string;
   email: string | null;
   trialEndsAt: string;
+  /** The ?from= tag from the sign-up link, saved as the lead's campaign so HQ can see it. */
+  campaign?: string | null;
 }
 
 async function hqTenant(service: SupabaseClient): Promise<LeadTenant | null> {
@@ -75,6 +77,7 @@ export function trialLeadRow(hqId: string, input: TrialLeadInput) {
     marketing_consent: false,
     note: trialNote(input),
     answers: { [SIGNUP_LEAD_KEY]: studioAnswer(input) },
+    campaign: input.campaign?.trim() || null,
   };
 }
 
@@ -85,6 +88,7 @@ interface KnownLead {
   company: string | null;
   note: string | null;
   answers: Record<string, unknown> | null;
+  campaign: string | null;
 }
 
 /**
@@ -99,6 +103,8 @@ export function trialLeadUpdate(known: KnownLead, input: TrialLeadInput) {
     ...(known.stage === "won" ? {} : { stage: "trial_booked" }),
     note: known.note?.trim() ? `${known.note.trim()}\n${note}` : note,
     answers: { ...(known.answers ?? {}), [SIGNUP_LEAD_KEY]: studioAnswer(input) },
+    // The sign-up link's tag fills an empty campaign; one the lead already had stays.
+    ...(!known.campaign?.trim() && input.campaign?.trim() ? { campaign: input.campaign.trim() } : {}),
   };
 }
 
@@ -107,7 +113,7 @@ async function leadToMoveOn(service: SupabaseClient, hqId: string, email: string
   if (!email?.trim()) return null;
   const { data, error } = await service
     .from("leads")
-    .select("id, name, stage, company, note, answers")
+    .select("id, name, stage, company, note, answers, campaign")
     .eq("tenant_id", hqId)
     .ilike("email", escapeLike(email.trim()))
     .order("created_at", { ascending: false })
@@ -135,13 +141,14 @@ export async function addTrialLead(service: SupabaseClient, input: TrialLeadInpu
 
     const row = trialLeadRow(hqId, input);
     // Never throws: a failed alert is logged and the sign-up stands.
-    const tellHq = (outcome: "created" | "studio_opened") =>
+    const tellHq = (outcome: "created" | "studio_opened", campaign: string | null) =>
       notifyTenantOfLead(service, hq, {
         name: row.name,
         email: row.email,
         phone: null,
         interest: null,
         lastCommunicationNote: trialNote(input),
+        campaign,
       }, outcome);
 
     const known = await leadToMoveOn(service, hqId, input.email);
@@ -150,7 +157,7 @@ export async function addTrialLead(service: SupabaseClient, input: TrialLeadInpu
       if (linkError) throw linkError;
       const { error } = await service.from("leads").update(trialLeadUpdate(known, input)).eq("id", known.id);
       if (error) throw error;
-      await tellHq("studio_opened");
+      await tellHq("studio_opened", row.campaign ?? known.campaign);
       return;
     }
 
@@ -162,7 +169,7 @@ export async function addTrialLead(service: SupabaseClient, input: TrialLeadInpu
       await service.from("leads").delete().eq("id", lead.id);
       return;
     }
-    await tellHq("created");
+    await tellHq("created", row.campaign);
   } catch (err) {
     console.error("HQ leads: trial studio not added", input.studioTenantId, err);
   }
