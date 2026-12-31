@@ -17,6 +17,9 @@ INSERT INTO tenants (id, name, subdomain, contact_email, skin, business_preset, 
  ('a0000000-0000-4000-8000-0000000009d5','Money','money1','m@x.test','generic','services','self_serve', now() - interval '200 days', now()),
  ('a0000000-0000-4000-8000-0000000009d6','Old','old1','x@x.test','generic','services','self_serve', now() - interval '200 days', now() - interval '300 days'),
  ('a0000000-0000-4000-8000-0000000009d7','Trial','trial1','t@x.test','generic','services','self_serve', now() + interval '5 days', now());
+-- The tests before this one leave their own plans and payments: start these studios clean.
+DELETE FROM studio_subscriptions WHERE tenant_id IN ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002');
+DELETE FROM platform_payments WHERE tenant_id IN ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002');
 INSERT INTO studio_subscriptions (tenant_id, card_token_enc, card_last4, next_charge_on, paid_through, billing_interval, free_until) VALUES
  ('a0000000-0000-4000-8000-0000000009d1', '\x01', '4242', current_date + 10, current_date + 10, 'month', NULL),
  ('a0000000-0000-4000-8000-0000000009d2', NULL, NULL, NULL, NULL, 'month', current_date + 5),
