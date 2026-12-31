@@ -45,7 +45,7 @@ interface AdminBlastPayload {
    * 'people' = the clients the admin ticked (personIds), from the clients table
    * or a client's own page; each reaches their family's contact.
    */
-  scope: "all" | "level" | "class" | "account" | "leads" | "people";
+  scope: "all" | "everyone" | "level" | "class" | "account" | "leads" | "people";
   personIds?: string[];
   categoryId?: string;
   offeringId?: string;

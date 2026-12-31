@@ -853,7 +853,8 @@
         "shoots_too": "Their %projects% and bookings are deleted too.",
         "kept": "This client has payments, orders or signed forms, so the record is kept. You can set them to Inactive instead.",
         "set_inactive": "Set to inactive",
-        "delete_for_good": "Delete for good"
+        "delete_for_good": "Delete for good",
+        "parent_too": "Also delete their parent, {{parent}}, and their email. No other student is linked to them."
       },
       "back_to_list": "Back to the list",
       "open_page": "Open full page",
@@ -1327,7 +1328,8 @@
       "log_search_recipient_placeholder": "Name, email, or phone",
       "log_search_empty": "No notifications match this search.",
       "recipient_scope": "Recipients",
-      "scope_all": "All families",
+      "scope_all": "Everyone with a booking now",
+      "scope_all_classes": "Everyone with a class or booking now",
       "scope_level": "By level",
       "scope_class": "By class",
       "scope_account": "By account",
@@ -1406,7 +1408,10 @@
       "family_column": "Family",
       "classes_column": "Classes",
       "recipient_list_search_id_rejected": "Search by name or email.",
-      "classes_column_general": "Booked"
+      "classes_column_general": "Booked",
+      "scope_everyone": "Everyone, including past and imported clients",
+      "scope_with_count": "{{label}} ({{count}})",
+      "scope_over_limit": "That’s {{count}} people, and one message can go to {{max}} at most. Please untick some in the list below, or choose a smaller group."
     },
     "students": {
       "title": "Students",
@@ -7977,6 +7982,16 @@
       "result_sent": "trial link sent",
       "result_waitlisted": "added to the waiting list",
       "result_failed": "couldn't send, please try again"
+    },
+    "add_adult": {
+      "title": "Add a client",
+      "name": "Name",
+      "email": "Email (optional)",
+      "phone": "Phone (optional)",
+      "added": "{{name}} is added.",
+      "already": "{{name}} is already your client, with this email.",
+      "open": "Open their page",
+      "failed": "Could not add. Please try again."
     }
   },
   "move_students": {
@@ -8459,6 +8474,22 @@
       "receipt_client_details": {
         "title": "Your client’s details on the receipt",
         "body": "Add their address, phone and business or ID number where you make a receipt, or on their page. They go under the client’s name."
+      },
+      "add_client_appointments": {
+        "title": "Add a client by hand",
+        "body": "If you work by appointment, Clients now has Add client: a name is enough, and email and phone are optional."
+      },
+      "delete_parent_too": {
+        "title": "Delete a student's parent too",
+        "body": "When you delete a student whose parent has no other student here, you can tick to delete the parent and their email too."
+      },
+      "message_everyone": {
+        "title": "Email every client, past ones too",
+        "body": "In Messages › Compose, choose “Everyone, including past and imported clients” to reach every client, not only those with a booking now."
+      },
+      "messages_reach_booked": {
+        "title": "Messages now reach every client who is booked",
+        "body": "In Messages › Compose, “Everyone with a booking now”, a level or a class now also reaches booked clients with no family on file."
       },
       "ask_opalswift_every_studio": {
         "title": "Ask OpalSwift for every studio",

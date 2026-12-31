@@ -126,6 +126,7 @@ export const queryKeys = {
   nextAvailableSlot: key('nextAvailableSlot'),
   nextEventDate: key('nextEventDate'),
   notificationBlastAccountSearch: key('notificationBlastAccountSearch'),
+  notificationBlastCount: key('notificationBlastCount'),
   notificationLog: key('notificationLog'),
   offeringRequirements: key('offering_requirements'),
   openPaymentRequests: key('open-payment-requests'),
