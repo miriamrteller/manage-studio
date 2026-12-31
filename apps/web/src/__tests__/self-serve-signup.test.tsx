@@ -235,6 +235,18 @@ describe('self-serve signup: start', () => {
     expect(h.invoke).not.toHaveBeenCalled();
   });
 
+  it('keeps the ?from= tag on the account so it survives the email link', async () => {
+    setLocation('app.opalswift.com', '?from=status');
+    renderPage();
+    fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Dana' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'owner@yoga.test' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Email me a link' }));
+    await screen.findByRole('heading', { name: 'Check your email' });
+    expect(h.signInWithOtp.mock.calls[0][0].options.data).toMatchObject({ signup_from: 'status' });
+    localStorage.clear();
+  });
+
+
   it('the check-email screen has a spam hint and a working Resend', async () => {
     renderPage();
     fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Dana' } });
@@ -315,6 +327,7 @@ describe('self-serve signup: wizard', () => {
       termsLanguage: 'en',
     });
     expect(body).not.toHaveProperty('ownerEmail');
+    expect(body.signupFrom ?? null).toBeNull();
     expect(screen.getByText('A checklist is waiting for you')).toBeInTheDocument();
     expect(screen.getByText('harbour-yoga.opalswift.com')).toBeInTheDocument();
 
@@ -340,6 +353,18 @@ describe('self-serve signup: wizard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
     await screen.findByRole('heading', { name: 'Harbour Yoga is ready' });
     expect(h.invoke.mock.calls[0][1].body.contact).toEqual({ email: 'hello@harbouryoga.co.il' });
+  });
+
+  it('sends the remembered ?from= tag when the studio is created', async () => {
+    localStorage.setItem('opalswift.signup_from', 'swap');
+    h.invoke.mockResolvedValue({ data: { tenantId: 't-new', subdomain: 'harbour-yoga' }, error: null });
+    renderPage();
+    await fillWizard();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
+    await screen.findByRole('heading', { name: 'Harbour Yoga is ready' });
+    expect(h.invoke.mock.calls[0][1].body.signupFrom).toBe('swap');
+    localStorage.clear();
   });
 
   it('a taken or reserved address is refused as you type', async () => {

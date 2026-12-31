@@ -43,6 +43,8 @@ export interface AuthEmailWithoutCheck {
   lastName?: string | null;
   /** The Auth email the page chose (lib/studioAuthEmail.ts), when it is a login key. */
   authEmail?: string | null;
+  /** Self-serve sign-up: the ?from= tag, kept on the account through the email link. */
+  signupFrom?: string | null;
 }
 
 /**
@@ -64,6 +66,7 @@ export async function sendAuthEmailWithoutCheck(
       last_name: input.lastName ?? null,
       redirect_to: input.redirectTo,
       auth_email: input.authEmail && input.authEmail !== input.email ? input.authEmail : null,
+      signup_from: input.signupFrom ?? null,
     },
   });
   const body = await parseFunctionInvokeBody(data, error);

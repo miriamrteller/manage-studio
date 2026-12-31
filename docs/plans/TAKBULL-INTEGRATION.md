@@ -148,6 +148,7 @@ What already exists and Takbull plugs into:
    - **Only Takbull can confirm these lines, so check them before release** (owner, 30 Dec 2026: "only ever write correct checked things"): a studio that leaves keeps the account and its receipts; it can pay Takbull itself, or close the account; OpalSwift can stop paying for one account. They are `card_payments.before.leaving_text`, `plan_end.*` and `stopped.text`.
    - **Sign-up** asks "Already using invoicing software?" (No, YPay, Takbull, something else). Every new studio starts with cash, cheque, Bit and bank transfer; a studio with its own Takbull connects it in Settings and turns cards on itself.
    - **A business number makes Takbull the starting choice** (owner, 30 Dec 2026): typed at sign-up it ticks card payments, typed later in Settings › Legal it does the same in the database (`private.default_takbull_for_business_number`). It only sets the wish (`card_payments_state = 'wanted'`): no account is opened, and a trial still waits for a paid plan. YPay, its own Takbull, other software, an untick and "Not now" all win. Studios that already had a number are left as they are.
+   - Before merging: rename the migration `card_accounts_paying_studios` so its date is later than the newest one in main. `supabase db push` refuses a migration dated before one already applied.
 
 ## What changes elsewhere
 

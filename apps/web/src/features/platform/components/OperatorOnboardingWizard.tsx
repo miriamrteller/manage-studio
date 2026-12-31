@@ -31,6 +31,7 @@ import {
   type StudioSetupForm,
 } from '../lib/studioSetupForm';
 import { useLiveSkins } from '@/features/skins/useSkins';
+import { clearSignupFrom, signupFromTag } from '@/features/self-serve/signupFrom';
 import { fieldFromSearch, signupFieldSearch, skinColours, usePageSearch, wizardFieldOptions } from '@/features/skins/wizardFields';
 
 import { platformTermsVersion } from '@/legal/acceptance';
@@ -206,11 +207,13 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         ...(request as Omit<ReturnType<typeof toSetupRequest>, 'ownerEmail'>),
         termsVersion: await platformTermsVersion(),
         termsLanguage: languageOf(i18n.language),
+        signupFrom: signupFromTag(search),
         ...(offerCode ? { offerCode } : {}),
         ...check,
       });
     },
     onSuccess: async (result) => {
+      clearSignupFrom();
       forgetPrivateCode();
       kept.done();
       // Never blocks: if the logo can't be saved now, it can be added in Settings → Branding.

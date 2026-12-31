@@ -29,7 +29,8 @@ test("every address on the built site is served as it is (real articles)", () =>
 });
 
 test("every address on the built site is served as it is (sample articles)", () => {
-  const site = built(readPosts(FIXTURES));
+  // The real articles too: the home and field pages link to them.
+  const site = built([...readPosts(), ...readPosts(FIXTURES)]);
   try { assert.equal(show(addressProblems(site)), ""); } finally { rmSync(site, { recursive: true, force: true }); }
 });
 

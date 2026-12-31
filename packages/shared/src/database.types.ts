@@ -8176,6 +8176,7 @@ export type Database = {
           separate_logins: boolean
           setup_first: string | null
           setup_skipped: string[] | null
+          signup_from: string | null
           signup_source: string
           signup_trial_ends_at: string | null
           skin: string
@@ -8301,6 +8302,7 @@ export type Database = {
           separate_logins?: boolean
           setup_first?: string | null
           setup_skipped?: string[] | null
+          signup_from?: string | null
           signup_source?: string
           signup_trial_ends_at?: string | null
           skin?: string
@@ -8426,6 +8428,7 @@ export type Database = {
           separate_logins?: boolean
           setup_first?: string | null
           setup_skipped?: string[] | null
+          signup_from?: string | null
           signup_source?: string
           signup_trial_ends_at?: string | null
           skin?: string
