@@ -7,7 +7,8 @@
 #   stop it:       open the run → Cancel workflow
 # A GitHub issue assigned to the owner announces each release and its time.
 # Manual start still works (Actions → deploy-prod → Run workflow on main, or a
-# `prod-YYYY-MM-DD[-n]` tag on a commit on main) and releases at once.
+# `prod-YYYY-MM-DD[-n]` tag on a commit on main) and releases at once, but only
+# a commit whose push CI on main passed (scripts/ci/release-ci-gate.mjs).
 #
 #   plan    (no secrets)   what git says will ship since the last successful
 #                          prod deploy: new migrations, functions, commits.
@@ -131,6 +132,24 @@ jobs:
             echo "::error::Prod deploys run only from main or a prod-* tag on a commit already on main (got $GITHUB_REF @ $RELEASE_SHA)."
             exit 1
           fi
+
+      # A manual or tag release ships only a commit whose push CI on main passed,
+      # as the automatic release requires in this job's `if:`. Release #745 went out
+      # by hand while main was red (31 Dec 2026). CI still running = refused.
+      # A dry run writes nothing, so it only warns.
+      - name: CI on main passed for this commit (manual and tag releases)
+        if: github.event_name != 'workflow_run'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run == true }}
+        run: |
+          if node scripts/ci/release-ci-gate.mjs "$RELEASE_SHA"; then exit 0; fi
+          if [ "$DRY_RUN" = true ]; then
+            echo "::warning::Dry run only, so it carries on: a real release of this commit would be refused (above)."
+            exit 0
+          fi
+          echo "### Refused: CI on main hasn't passed for \`${RELEASE_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
       # Automatic release of an older merge: main has moved on, and the newer
       # merge's own CI run will release everything. Skip so prod never steps back.
