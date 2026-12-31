@@ -51,6 +51,9 @@ export interface DueSubscription {
   free_until: string | null;
   next_charge_on: string | null;
   failed_attempts: number | null;
+  /** A card saved after the last failed try earns one more try (bug returning-studio-one-period). */
+  card_saved_at?: string | null;
+  last_failed_at?: string | null;
   billing_interval?: PlanInterval | null;
   /** "Switch to yearly" (or back): applies from this payment on. */
   pending_interval?: PlanInterval | null;
@@ -78,6 +81,16 @@ export function nextAttemptOn(sub: Pick<DueSubscription, "next_charge_on" | "fai
   return nextPlanTryDay(sub.next_charge_on, Number(sub.failed_attempts) || 0);
 }
 
+/**
+ * Pure: a card was saved after the last failed try. A plan that used its tries
+ * gets exactly one more, so a new card is charged even when the straight-away
+ * charge never ran; a decline on it moves last_failed_at past the card again.
+ */
+export function newCardSinceLastTry(sub: Pick<DueSubscription, "card_saved_at" | "last_failed_at">): boolean {
+  if (!sub.card_saved_at || !sub.last_failed_at) return false;
+  return Date.parse(sub.card_saved_at) > Date.parse(sub.last_failed_at);
+}
+
 /** Pure: why this studio is not charged today, or null when it is. */
 export function skipReason(sub: DueSubscription, today: string, force = false): SkipReason | null {
   if (!sub.next_charge_on) return "no_date";
@@ -86,7 +99,7 @@ export function skipReason(sub: DueSubscription, today: string, force = false): 
   if (sub.free_until && today < sub.free_until) return "free";
   if (force) return null;
   const on = nextAttemptOn(sub);
-  if (on === null) return "out_of_retries";
+  if (on === null) return newCardSinceLastTry(sub) ? null : "out_of_retries";
   return on <= today ? null : "not_due";
 }
 
@@ -183,7 +196,7 @@ export async function runPlatformBilling(
   const today = studioDate(now());
   let query = service
     .from("studio_subscriptions")
-    .select(`tenant_id, founder, free_until, next_charge_on, failed_attempts, cancel_at_period_end, ${PLAN_AFTER_CHARGE_COLUMNS}`)
+    .select(`tenant_id, founder, free_until, next_charge_on, failed_attempts, card_saved_at, last_failed_at, cancel_at_period_end, ${PLAN_AFTER_CHARGE_COLUMNS}`)
     .not("card_token_enc", "is", null);
   if (opts.tenantId) query = query.eq("tenant_id", opts.tenantId);
   else query = query.lte("next_charge_on", today);
