@@ -25,6 +25,9 @@ import {
 import { AUTOMATIC_EMAIL_KEYS, REMINDER_EMAIL_KEYS } from '@/features/quotes/lib/quoteSchemas';
 import { RELEASES } from '@shared/releases';
 
+/** Notifications › History rows are checked in sent-email-history-1318.test.ts. */
+const noHistory = () => ({ insert: () => Promise.resolve({ error: null }) });
+
 const shell = { schoolName: 'Studio', primaryColor: '#2563eb', accentColor: '#dc2626' };
 
 describe('mostHavePaid', () => {
@@ -101,7 +104,7 @@ describe('quote nudge email', () => {
     const rpc = vi.fn().mockResolvedValue({ data: 'log-1', error: null });
     const send = vi.fn().mockResolvedValue({ id: 'msg-1' });
     const outcome = await sendAutomaticEmail(
-      { rpc },
+      { rpc, from: noHistory },
       {
         tenant: { id: 't', name: 'Studio', language_default: 'en', primary_color: null, accent_color: null, subdomain: 'studio', contact_email: 'hello@example.test' } as never,
         key: 'quote_nudge',
@@ -127,7 +130,7 @@ describe('quote nudge email', () => {
     const rpc = vi.fn().mockResolvedValue({ data: null, error: null });
     const send = vi.fn();
     const outcome = await sendAutomaticEmail(
-      { rpc },
+      { rpc, from: noHistory },
       {
         tenant: { id: 't', name: 'Studio', language_default: 'en', primary_color: null, accent_color: null } as never,
         key: 'quote_nudge', template: 'quote_sent', quoteId: 'q', to: 'dana@example.test', variables: {},
