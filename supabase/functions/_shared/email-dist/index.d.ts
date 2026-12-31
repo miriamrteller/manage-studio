@@ -47,4 +47,5 @@ export * from './nameSearch.js';
 export * from './studioTips.js';
 export * from './setupChecklist.js';
 export * from './studioTipEmail.js';
+export * from './documentForStatus.js';
 //# sourceMappingURL=index.d.ts.map

@@ -2150,6 +2150,7 @@ export type Database = {
           last_error: string | null
           payment_id: string
           processing_started_at: string | null
+          sale_document_kind: string | null
           scheduled_for: string
           status: string
           succeeded_at: string | null
@@ -2163,6 +2164,7 @@ export type Database = {
           last_error?: string | null
           payment_id: string
           processing_started_at?: string | null
+          sale_document_kind?: string | null
           scheduled_for?: string
           status?: string
           succeeded_at?: string | null
@@ -2176,6 +2178,7 @@ export type Database = {
           last_error?: string | null
           payment_id?: string
           processing_started_at?: string | null
+          sale_document_kind?: string | null
           scheduled_for?: string
           status?: string
           succeeded_at?: string | null
@@ -4926,6 +4929,7 @@ export type Database = {
           refunded_at: string | null
           refunds_payment_id: string | null
           retention_expires_at: string | null
+          sale_document_kind: string | null
           status: string
           tenant_id: string
           total_amount_minor: number
@@ -4987,6 +4991,7 @@ export type Database = {
           refunded_at?: string | null
           refunds_payment_id?: string | null
           retention_expires_at?: string | null
+          sale_document_kind?: string | null
           status?: string
           tenant_id: string
           total_amount_minor: number
@@ -5048,6 +5053,7 @@ export type Database = {
           refunded_at?: string | null
           refunds_payment_id?: string | null
           retention_expires_at?: string | null
+          sale_document_kind?: string | null
           status?: string
           tenant_id?: string
           total_amount_minor?: number
