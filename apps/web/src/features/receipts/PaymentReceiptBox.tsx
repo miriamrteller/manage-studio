@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { receiptBox, receiptNotSentIsKnown, receiptWord, type ReceiptBox } from '@shared/paymentReceipt';
 import { isImportedPayment } from '@shared/importedReceipts';
 import { formatDate, localeFor } from '@shared/format';

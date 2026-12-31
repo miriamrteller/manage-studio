@@ -11,7 +11,7 @@ import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
 import { RecordedPaymentEmailBoxes } from '@/features/receipts/ReceiptEmailBoxes';
 import { afterPaymentRecorded, receiptEmailsBody, useRecordedPaymentEmails } from '@/features/receipts/receiptEmails';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/userError';

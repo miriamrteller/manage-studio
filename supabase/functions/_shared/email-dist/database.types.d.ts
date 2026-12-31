@@ -7392,6 +7392,7 @@ export type Database = {
                 Row: {
                     email_key: string;
                     enabled: boolean;
+                    month_days: number[] | null;
                     tenant_id: string;
                     updated_at: string;
                     updated_by: string | null;
@@ -7399,6 +7400,7 @@ export type Database = {
                 Insert: {
                     email_key: string;
                     enabled: boolean;
+                    month_days?: number[] | null;
                     tenant_id: string;
                     updated_at?: string;
                     updated_by?: string | null;
@@ -7406,6 +7408,7 @@ export type Database = {
                 Update: {
                     email_key?: string;
                     enabled?: boolean;
+                    month_days?: number[] | null;
                     tenant_id?: string;
                     updated_at?: string;
                     updated_by?: string | null;

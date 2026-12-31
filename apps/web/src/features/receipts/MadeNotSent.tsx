@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { receiptBox } from '@shared/paymentReceipt';
 import { Button } from '@/components/ui/button';
 import { useOnePress } from '@/hooks/useOnePress';

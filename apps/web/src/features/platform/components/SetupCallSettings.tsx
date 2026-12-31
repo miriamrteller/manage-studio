@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { SavedMark } from '@/components/ui/saved-mark';
 import { fetchSetupCallChoices, saveSetupCall } from '@/features/platform/services/founderService';
 import { queryKeys } from '@/lib/queryKeys';

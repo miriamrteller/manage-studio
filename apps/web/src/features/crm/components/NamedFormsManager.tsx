@@ -2,7 +2,8 @@ import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import {
   presetKeysFor,
   PRESET_QUESTIONS,

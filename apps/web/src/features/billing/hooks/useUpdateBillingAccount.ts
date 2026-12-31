@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { BillingAccountService } from '../service';
 import { useTenant } from '@/hooks/useTenant';
 import type { BillingAccountUpdate } from '@shared/schemas';

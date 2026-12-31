@@ -22,7 +22,7 @@ export async function insertPendingGrowPayment(
     currency: string;
     metadata: ChargeMetadata;
   },
-): Promise<{ paymentId: string }> {
+): Promise<{ paymentId: string; alreadyWaiting?: boolean }> {
   const { metadata, transactionUniqueIdentifier: ref, amountMinor, currency } = params;
 
   const existing = await loadGrowPaymentByRef(service, ref);
@@ -35,7 +35,7 @@ export async function insertPendingGrowPayment(
     ) {
       throw new Error(`Grow payment reference ${ref} already belongs to a different charge`);
     }
-    if (existing.status === "pending") return { paymentId: existing.id };
+    if (existing.status === "pending") return { paymentId: existing.id, alreadyWaiting: true };
     if (existing.status === "failed") {
       const { error } = await service
         .from("payments")
