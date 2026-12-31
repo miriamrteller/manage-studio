@@ -52,6 +52,9 @@ export declare const AUTOMATIC_EMAILS: readonly [{
     readonly key: "unpaid_reminder";
     readonly group: "classes";
 }, {
+    readonly key: "monthly_reminder";
+    readonly group: "classes";
+}, {
     readonly key: "most_paid_line";
     readonly group: "classes";
 }, {

@@ -31,6 +31,7 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
     let insertError: { code: string; message: string } | null = null;
     let order: { col: string; asc: boolean } | null = null;
     let limitN: number | null = null;
+    let rangeOf: [number, number] | null = null;
 
     const rows = () => (tables[table] ??= []);
     /** Reads a column, or an embedded one written as "embed.column". */
@@ -50,6 +51,7 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
         const { col, asc } = order;
         hit = [...hit].sort((a, b) => (String(a[col]) < String(b[col]) ? -1 : 1) * (asc ? 1 : -1));
       }
+      if (rangeOf) return hit.slice(rangeOf[0], rangeOf[1] + 1);
       return limitN == null ? hit : hit.slice(0, limitN);
     };
 
@@ -62,13 +64,20 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
         op = 'insert';
         inserted = (Array.isArray(values) ? values : [values]).map((v) => ({
           id: `${table}-${rows().length + 1}`,
+          ...(table === 'notification_log' ? { created_at: new Date().toISOString() } : {}),
           ...v,
         }));
         // payments.provider_payment_ref is UNIQUE, as in the database.
         const duplicate = table === 'payments' && inserted.some((v) =>
           v.provider_payment_ref != null &&
           rows().some((r) => r.provider_payment_ref === v.provider_payment_ref));
-        if (duplicate) {
+        // notification_log: one row for each template and dunning_key, as in the database.
+        const logKey = (r: Row) => {
+          const key = (r.variables as Row | null | undefined)?.dunning_key;
+          return key ? `${r.tenant_id}|${r.template_name}|${key}` : null;
+        };
+        const sentBefore = table === 'notification_log' && inserted.some((v) => logKey(v) && rows().some((r) => logKey(r) === logKey(v)));
+        if (duplicate || sentBefore) {
           insertError = { code: '23505', message: 'duplicate key value violates unique constraint' };
           inserted = [];
         } else {
@@ -99,6 +108,26 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
       },
       gt: (col: string, val: number) => {
         filters.push((row) => Number(valueAt(row, col)) > val);
+        return builder;
+      },
+      gte: (col: string, val: string) => {
+        filters.push((row) => String(valueAt(row, col)) >= val);
+        return builder;
+      },
+      lte: (col: string, val: string) => {
+        filters.push((row) => String(valueAt(row, col)) <= val);
+        return builder;
+      },
+      contains: (col: string, val: Row | unknown[]) => {
+        filters.push((row) => {
+          const at = valueAt(row, col);
+          if (Array.isArray(val)) return Array.isArray(at) && val.every((v) => at.includes(v));
+          return Object.entries(val).every(([k, v]) => (at as Row | null | undefined)?.[k] === v);
+        });
+        return builder;
+      },
+      range: (from: number, to: number) => {
+        rangeOf = [from, to];
         return builder;
       },
       in: (col: string, vals: unknown[]) => {

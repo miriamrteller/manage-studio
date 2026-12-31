@@ -4,12 +4,16 @@
  * Nothing goes out on Shabbat or holidays; those emails go the next working day.
  * See _shared/auto-email-send.ts and packages/shared/src/autoEmails.ts.
  *
+ * Also the monthly payment reminders (_shared/collections/monthly-fee-reminders.ts), here because
+ * the project is at its Edge Function limit.
+ *
  * Auth: x-cron-secret / Bearer CRON_SECRET. Fails closed when unset.
  */
 import { internalError, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
-import { withMonitoring } from "../_shared/monitoring.ts";
+import { reportEdgeError, withMonitoring } from "../_shared/monitoring.ts";
+import { runMonthlyFeeReminders } from "../_shared/collections/monthly-fee-reminders.ts";
 import { TENANT_SENDER_COLUMNS } from "../_shared/notification-from.ts";
 import { TENANT_URL_COLUMNS } from "../_shared/tenant-url.ts";
 import { runAutoEmails, type AutoEmailTenant, type Counts } from "../_shared/auto-email-send.ts";
@@ -23,6 +27,13 @@ Deno.serve(withMonitoring("run-auto-emails", async (req) => {
 
   const service = createServiceClient();
   const today = studioDate();
+
+  // On its own, whatever happens to the studios' own emails below.
+  const monthlyFees = await runMonthlyFeeReminders(service, today).catch(async (err) => {
+    console.error("[run-auto-emails] monthly fees:", err);
+    await reportEdgeError(err, "run-auto-emails", { step: "monthly_fees" });
+    return { error: true };
+  });
 
   const { data: ruleRows, error: ruleError } = await service
     .from("auto_emails")
@@ -38,7 +49,7 @@ Deno.serve(withMonitoring("run-auto-emails", async (req) => {
     rulesOf.set(tenantId, [...(rulesOf.get(tenantId) ?? []), rule]);
   }
   const counts: Counts = { sent: 0, skipped: 0, failed: 0 };
-  if (rulesOf.size === 0) return jsonResponse({ studios: 0, ...counts });
+  if (rulesOf.size === 0) return jsonResponse({ studios: 0, ...counts, monthlyFees });
 
   const { data: tenantRows, error: tenantError } = await service
     .from("tenants")
@@ -54,5 +65,5 @@ Deno.serve(withMonitoring("run-auto-emails", async (req) => {
       counts.failed += 1;
     }
   }
-  return jsonResponse({ studios: (tenantRows ?? []).length, ...counts });
+  return jsonResponse({ studios: (tenantRows ?? []).length, ...counts, monthlyFees });
 }));

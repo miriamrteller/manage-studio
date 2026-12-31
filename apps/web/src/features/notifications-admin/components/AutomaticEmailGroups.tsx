@@ -14,6 +14,7 @@ import {
 import { ReviewUrlField } from '@/features/quotes/components/AutomaticEmailSettings';
 import { AutomaticEmailWords } from '@/features/email-texts/AutomaticEmailWords';
 import { friendlyError } from '@/lib/userError';
+import { MonthlyReminderDaysField } from './MonthlyReminderDaysField';
 import { ClassRemindersSetting } from './ClassRemindersSetting';
 import { useHasClassEnrolments } from '@/hooks/useHasClassEnrolments';
 
@@ -39,7 +40,7 @@ export function AutomaticEmailGroups() {
 
   // Emails that reach a studio on their own release day.
   const released = (key: AutomaticEmailId): boolean => {
-    if (key === 'appointment_reminder' || key === 'most_paid_line' || key === 'quote_nudge') {
+    if (key === 'appointment_reminder' || key === 'most_paid_line' || key === 'quote_nudge' || key === 'monthly_reminder') {
       if (!isReleased(key)) return false;
     }
     if (isIn(AUTOMATIC_EMAIL_KEYS, key) && !isReleased('automatic_emails_one_place')) return false;
@@ -107,6 +108,7 @@ export function AutomaticEmailGroups() {
             {t(`${switchLabel(switchKey)}_hint`)}
           </p>
           {switchKey === 'review_request' && settings.review_request && <ReviewUrlField />}
+          {switchKey === 'monthly_reminder' && settings.monthly_reminder && <MonthlyReminderDaysField />}
           {isIn(REMINDER_EMAIL_KEYS, switchKey) && settings[switchKey] && (
             <AutomaticEmailWords emailKey={switchKey} hint={t(`email_texts.hint_${switchKey}`)} />
           )}

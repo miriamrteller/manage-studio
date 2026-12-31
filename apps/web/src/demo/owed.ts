@@ -2,10 +2,13 @@
  * functions/owed in the browser: what clients owe, by the shared rules
  * (packages/shared owed.ts and classCharge.ts) the Edge Function uses.
  */
-import { owedItemsFrom, type OwedEngagementRow, type OwedRequestRow } from '@shared/owed';
+import { owedItemsFrom, type OwedEngagementRow, type OwedMonthsRow, type OwedRequestRow } from '@shared/owed';
 import { dueMonth, engagementDiscountFromRow, pickMonthAmount, savedEnrolmentFirstPayment } from '@shared/classCharge';
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row } from './fakeSupabase';
 import { currencyOf } from '@shared/currency';
+import { cardPaymentOffered } from '@shared/providerPairing';
+import { collectsByHand, openMonths } from '@shared/monthlyFees';
+import { studioDate } from '@shared/studioTime';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -43,7 +46,10 @@ function owedByEngagement(ctx: DemoContext, engagement: Row, hasRequest: boolean
   }
   const schedule = rows(ctx, 'billing_schedules').find((s) => s.engagement_id === engagement.id);
   if (!schedule) return 0;
-  const period = dueMonth(schedule.next_billing_date as string);
+  return monthCost(ctx, engagement, schedule, classPriceMinor, dueMonth(schedule.next_billing_date as string));
+}
+
+function monthCost(ctx: DemoContext, engagement: Row, schedule: Row, classPriceMinor: number, period: string): number {
   const oneOff = rows(ctx, 'billing_month_adjustments').find(
     (a) => a.billing_schedule_id === schedule.id && a.period === period && a.kind === 'one_off',
   );
@@ -54,6 +60,47 @@ function owedByEngagement(ctx: DemoContext, engagement: Row, hasRequest: boolean
     oneOff: oneOff ? { amount_minor: oneOff.amount_minor as number, note: (oneOff.note as string | null) ?? null } : null,
     classDiscountMinor: engagementDiscountFromRow(engagement).discountMinor,
   }).amountMinor;
+}
+
+/** Months of class fees still open, by the shared rules load-open-months.ts uses (no email goes from an example). */
+function openMonthRows(ctx: DemoContext, engagements: Row[], tenant: Row | undefined): OwedMonthsRow[] {
+  const today = studioDate();
+  const provider = (tenant?.payment_provider as string | null) ?? null;
+  const studioTakesCards = cardPaymentOffered({ paymentProvider: provider, takesCards: tenant?.takes_cards !== false }, { kind: 'checkout' });
+  return engagements.flatMap((e) => {
+    const schedule = rows(ctx, 'billing_schedules').find((s) => s.engagement_id === e.id);
+    const offering = byId(ctx, 'offerings', e.offering_id);
+    if (e.status !== 'active' || schedule?.status !== 'active' || Number(schedule.attempt_count ?? 0) > 0) return [];
+    if (offering?.billing_mode !== 'recurring' || offering.price_minor == null) return [];
+    const season = byId(ctx, 'seasons', offering.season_id);
+    const months = openMonths(
+      {
+        next_billing_date: schedule.next_billing_date as string,
+        last_period: (schedule.last_period as string | null) ?? null,
+        season_start: (season?.start_date as string | null) ?? null,
+        season_end: (season?.end_date as string | null) ?? null,
+      },
+      today,
+    );
+    const account = schedule.billing_account_id ?? e.billing_account_id;
+    const byHand = collectsByHand({
+      studioTakesCards,
+      hasSavedCard: rows(ctx, 'payment_method_tokens').some((c) => c.billing_account_id === account && !c.revoked_at),
+      firstPaymentByHand: rows(ctx, 'payments').find((p) => p.engagement_id === e.id && p.charge_type === 'initial')?.provider === 'manual',
+    });
+    if (months.length === 0 || (!byHand && months[0] >= today.slice(0, 7))) return [];
+    return [{
+      engagement_id: e.id as string,
+      person_id: e.person_id as string,
+      person_name: (byId(ctx, 'people', e.person_id)?.name as string | null) ?? '',
+      class_name: (offering.name as string | null) ?? '',
+      currency: (offering.currency as string | null) ?? null,
+      months,
+      amounts: months.map((period) => monthCost(ctx, e, schedule, offering.price_minor as number, period)),
+      reminded_on: null,
+      remind_on: null,
+    }];
+  });
 }
 
 const owed: FunctionHandler = (body, ctx) => {
@@ -111,6 +158,7 @@ const owed: FunctionHandler = (body, ctx) => {
     photoOrderRequests: new Set(rows(ctx, 'job_photo_orders').map((o) => o.job_payment_request_id as string)),
     proofs: new Set(proofRows.flatMap((p) => [p.payment_request_id, p.engagement_id].filter(Boolean) as string[])),
     defaultCurrency: currencyOf(byId(ctx, 'tenants', tenantId)?.currency),
+    openMonths: openMonthRows(ctx, rows(ctx, 'engagements').filter((e) => e.tenant_id === tenantId && forClient(e)), byId(ctx, 'tenants', tenantId)),
   });
   return { items };
 };

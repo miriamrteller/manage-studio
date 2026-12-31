@@ -41,6 +41,7 @@ comes back, and names the file and line.
 | Which payment requests are still to pay, and what is outstanding, paid or requested | `packages/shared/src/jobPaymentRequestState.ts` |
 | Studio shop cart total | `shopCartTotalMinor` in `packages/shared/src/shopCart.ts` |
 | Which providers pair and what each can do (card links, monthly fees, project payment links) | `packages/shared/src/providerPairing.ts` |
+| Which months of a class fee are open, who is reminded and on which days | `packages/shared/src/monthlyFees.ts` (read by `supabase/functions/_shared/collections/monthly-fees.ts`) |
 | Payment screenshot size and image types | `packages/shared/src/paymentMethods.ts` |
 | Receipts sent per request from Finance import | `packages/shared/src/importedReceipts.ts` |
 | Which tax document was issued, and each provider's document codes | `packages/shared/src/documentKind.ts` |

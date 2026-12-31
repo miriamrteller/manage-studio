@@ -86,6 +86,7 @@ export async function sendRenderedEmail(
       offline: variables.offlinePayment === true
         ? { instructions: str(variables.offlineInstructions) || null, ways: payWaysFrom(variables.offlineWays) }
         : undefined,
+      afterText: str(variables.afterText) || undefined,
     });
     // The studio's own words (owner, 17 Dec 2026); the card link keeps its intro under them.
     html = applyOwnWordsToShell(
