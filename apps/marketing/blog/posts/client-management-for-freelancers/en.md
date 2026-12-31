@@ -69,6 +69,10 @@ The third sign is more serious than it looks. A review from 2000 of audits of re
 
 One sign is a bad week. Three signs are a reason to move.
 
+## Does an osek patur need a CRM?
+
+Your kind of file with the Tax Authority doesn't decide it. The number of clients does. An osek patur with 5 regular clients is fine with a sheet. With 30 clients, quotes and deposits, the same five signs apply. What helps most then is payment reminders that go out by themselves.
+
 ## What a CRM should do for a freelancer
 
 A sales team needs forecasts and dashboards. You need five things:
