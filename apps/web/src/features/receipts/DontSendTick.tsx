@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { SavedMark } from '@/components/ui/saved-mark';
 import { queryKeys } from '@/lib/queryKeys';
 import { ImportedReceiptsService } from '@/features/finance-admin/import/importedReceipts';

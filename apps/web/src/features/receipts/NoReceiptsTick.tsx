@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { CARD_SERVICE_MAY_EMAIL_RECEIPT } from '@shared/paymentReceipt';
 import { SavedMark } from '@/components/ui/saved-mark';
 import { useTenant } from '@/hooks/useTenant';

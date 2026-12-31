@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { useTenant } from '@/hooks/useTenant';
 import { useJob } from '@/features/jobs/hooks/useJobs';
 import type { AutomaticEmailKey, QuoteDraft } from '../lib/quoteSchemas';

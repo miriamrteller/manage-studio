@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { PhoneList } from '@/components/shared/table';
 import { Badge } from '@/components/ui/badge';
