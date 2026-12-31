@@ -70,8 +70,10 @@ export class YpayInvoicingProvider implements InvoicingProvider {
       );
     }
 
-    const tenant = await loadTenantDocumentSettings(service, input.tenantId);
-    const docType = ypayDocTypeFor(tenant.documentType);
+    // Fixed when queued; else the studio's current type.
+    const docType = input.saleDocumentKind
+      ? ypayDocTypeFor(input.saleDocumentKind === "receipt" ? 108 : 109)
+      : ypayDocTypeFor((await loadTenantDocumentSettings(service, input.tenantId)).documentType);
 
     if (ypayMock()) {
       return mockDocument(input.paymentId, docType);
