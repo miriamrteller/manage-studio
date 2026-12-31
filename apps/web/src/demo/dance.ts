@@ -3,7 +3,7 @@
  * offline payments). Each mirrors the Edge Function or SQL function it stands
  * in for; the photographer demo never calls them.
  */
-import { DemoRpcError, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
+import { DemoRpcError, insertRow, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
 import queryClient from '@/lib/query-client';
 import { sendToOutbox } from './outbox';
 import { makeRecordedReceipt, paidAtOf, recordStandalonePayment } from './recordedPayment';
@@ -440,6 +440,48 @@ export const danceRpcs: Record<string, RpcHandler> = {
         rows(ctx, 'accounts').find((a) => a.person_id === parent.id)?.id);
     if (!parent || !accountId) return { found: false };
     return { found: true, guardianPersonId: parent.id, accountId, guardianName: parent.name, guardianEmail: parent.email };
+  },
+  /** Like the SQL (20261231055221): parent, family and student saved together, or nothing. */
+  add_child_with_parent: (args, ctx) => {
+    requireAdmin(ctx);
+    const childName = String(args.p_child_name ?? '').trim().slice(0, 200);
+    const parentName = String(args.p_parent_name ?? '').trim().slice(0, 200);
+    if (!childName) throw new DemoRpcError('Names required');
+    let accountId = (args.p_account_id as string | undefined) ?? null;
+    if (accountId) {
+      if (!rows(ctx, 'accounts').some((a) => a.id === accountId)) throw new DemoRpcError('Family not found');
+    } else {
+      if (!parentName) throw new DemoRpcError('Names required');
+      const cameFrom = (args.p_came_from ?? {}) as Row;
+      const parent = insertRow(ctx, 'people', {
+        tenant_id: TENANT_ID,
+        name: parentName,
+        email: String(args.p_parent_email ?? '').trim().toLowerCase() || null,
+        emergency_contact_phone: String(args.p_parent_phone ?? '').trim() || null,
+        status: 'active',
+        came_from_channel: cameFrom.came_from_channel ?? null,
+        came_from_source_id: cameFrom.came_from_source_id ?? null,
+        referred_by_person_id: cameFrom.referred_by_person_id ?? null,
+        referred_by_name: cameFrom.referred_by_name ?? null,
+      });
+      const family = insertRow(ctx, 'accounts', { tenant_id: TENANT_ID, name: `${parentName} family`, person_id: parent.id });
+      insertRow(ctx, 'account_members', {
+        tenant_id: TENANT_ID,
+        account_id: family.id,
+        person_id: parent.id,
+        role: 'account_holder',
+        user_profile_id: null,
+      });
+      accountId = String(family.id);
+    }
+    const child = insertRow(ctx, 'people', {
+      tenant_id: TENANT_ID,
+      name: childName,
+      date_of_birth: (args.p_child_dob as string | undefined) ?? null,
+      account_id: accountId,
+      status: 'active',
+    });
+    return { child: { ...child }, account_id: accountId };
   },
   /** Saved cards on a billing account (payment_method_tokens). Pay-at-the-studio accounts have none. */
   get_billing_account_payment_method: (args, ctx) => {
