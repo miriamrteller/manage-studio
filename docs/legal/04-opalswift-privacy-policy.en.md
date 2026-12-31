@@ -5,7 +5,7 @@
 
 Last updated: 31 December 2026
 
-This policy covers personal information that **OpalSwift** (a registered business; free beta), Jerusalem, Israel ("**OpalSwift**", "we") handles **for itself**: about studio owners, admins and staff who use the platform, people who sign up or contact us, and visitors to `opalswift.com`.
+This policy covers personal information that **OpalSwift** (a registered business), Jerusalem, Israel ("**OpalSwift**", "we") handles **for itself**: about studio owners, admins and staff who use the platform, people who sign up or contact us, and visitors to `opalswift.com`.
 
 It does **not** cover information that studios keep about their own clients (parents, students, photography clients). For that, each studio is responsible and has its own privacy policy; OpalSwift only processes it on the studio's behalf under a [data processing agreement](02-dpa.en.md).
 
