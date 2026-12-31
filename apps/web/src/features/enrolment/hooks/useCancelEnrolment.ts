@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { useTenant } from '@/hooks/useTenant';
 import { EnrolmentCancellationService } from '../lib/cancelEnrolment';
 import type { CancelEnrolmentInputSchema } from '@shared/schemas';

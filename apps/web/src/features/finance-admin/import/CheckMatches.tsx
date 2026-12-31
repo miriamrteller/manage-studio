@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 import { currencyOf } from '@shared/currency';
 import { Button } from '@/components/ui/button';

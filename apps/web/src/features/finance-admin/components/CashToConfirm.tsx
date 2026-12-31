@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import { matchesSearch } from '@shared/nameSearch';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { formatCurrency, localeFor } from '@shared/format';
 import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPaymentForm';
