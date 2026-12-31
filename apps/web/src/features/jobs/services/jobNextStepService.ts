@@ -1,4 +1,4 @@
-import { safePayPath, safePortalPath } from '../lib/bookingFlowPaths';
+import { safePayPath, safePortalPath, safeSignInPath } from '../lib/bookingFlowPaths';
 import type { JobNextStep } from '@shared/jobNextStep';
 
 /**
@@ -26,7 +26,8 @@ export async function fetchJobNextStep(engagementId: string, waiverToken: string
   }
   if (data.next === 'portal') {
     const portalPath = safePortalPath(data.portalPath);
-    if (portalPath) return { next: 'portal', portalPath };
+    const signInPath = safeSignInPath(data.signInPath);
+    if (portalPath) return signInPath ? { next: 'portal', portalPath, signInPath } : { next: 'portal', portalPath };
   }
   throw new Error('Unexpected job-next-step response');
 }
