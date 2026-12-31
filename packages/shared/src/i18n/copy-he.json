@@ -725,6 +725,7 @@
     }
   },
   "signup_lead": {
+    "came_from": "מקור",
     "came_back": {
       "subject": "ליד חזר: {name}",
       "intro": "ליד שכבר נמצא ברשימה חזר בעניין הניסיון החינם ({studio})."
