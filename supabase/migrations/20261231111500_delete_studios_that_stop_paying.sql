@@ -35,6 +35,8 @@ ALTER TABLE platform_billing_settings
 ALTER TABLE tenants
   ADD COLUMN IF NOT EXISTS deletion_notice_sent_at TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+-- Readable by signed-in users like every other tenants column (column grants, see the pause migration).
+GRANT SELECT (deletion_notice_sent_at, deleted_at) ON TABLE public.tenants TO authenticated;
 COMMENT ON COLUMN tenants.deletion_notice_sent_at IS
   'When the one notice email to an existing studio (pause, coming back, deletion) was delivered. Deletion days never count from earlier than 30 days after it.';
 COMMENT ON COLUMN tenants.deleted_at IS
@@ -147,6 +149,7 @@ CREATE OR REPLACE FUNCTION private.studio_deletion_close_days(p_reason TEXT, p_p
 RETURNS INTEGER
 LANGUAGE sql
 IMMUTABLE
+SET search_path = public
 AS $$
   SELECT 90 + CASE WHEN p_reason = 'unpaid' AND p_paid_before THEN 30 ELSE 0 END;
 $$;
@@ -248,6 +251,7 @@ CREATE OR REPLACE FUNCTION private.studio_kept_table(p_table TEXT)
 RETURNS BOOLEAN
 LANGUAGE sql
 IMMUTABLE
+SET search_path = public
 AS $$
   SELECT p_table LIKE 'platform\_%'
       OR p_table IN ('tenants', 'audit_log', 'studio_subscriptions', 'studio_daily_stats',
@@ -260,6 +264,7 @@ CREATE OR REPLACE FUNCTION private.studio_tables()
 RETURNS SETOF TEXT
 LANGUAGE sql
 STABLE
+SET search_path = public
 AS $$
   SELECT c.table_name::text
     FROM information_schema.columns c
