@@ -11,6 +11,7 @@ import { friendlyError } from '@/lib/userError';
 import { FounderPlaces } from '@/features/platform/components/FounderPlaces';
 import { SetupCallSettings } from '@/features/platform/components/SetupCallSettings';
 import { FounderPrices } from '@/features/platform/components/FounderPrices';
+import { StudioDeletions } from '@/features/platform/components/StudioDeletions';
 import { PLATFORM_PRICES_LIVE } from '@shared/platformPlan';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -36,6 +37,7 @@ export function PlatformBilling() {
       <FounderPlaces />
       <FounderPrices />
       <StudiosBilling />
+      <StudioDeletions />
     </div>
   );
 }

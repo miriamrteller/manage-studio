@@ -440,7 +440,8 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
         </Button>
       </div>
 
-      <div className="border-t border-gray-200 pt-3">
+      <div className="space-y-2 border-t border-gray-200 pt-3">
+        {!cancelled && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.cancel_hint')}</p>}
         <Button
           type="button"
           variant={cancelled ? 'primary' : 'outline'}

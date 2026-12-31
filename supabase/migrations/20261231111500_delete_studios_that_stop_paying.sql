@@ -648,6 +648,53 @@ $$;
 REVOKE ALL ON FUNCTION public.platform_set_studio_deletion(BOOLEAN) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.platform_set_studio_deletion(BOOLEAN) TO authenticated;
 
+
+-- The studio's own admin: when it would close (the Trial ended page says the day), or nothing
+-- while it is held or paying. The days are worked out on the page with studioDeletion.ts.
+CREATE OR REPLACE FUNCTION public.my_studio_deletion()
+RETURNS JSONB
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_tenant UUID := private.my_admin_tenant();
+  v_hold   TEXT := private.studio_deletion_hold(v_tenant);
+  s        RECORD;
+  d        studio_deletion_steps%ROWTYPE;
+BEGIN
+  IF v_hold IS NOT NULL OR NOT coalesce((SELECT studio_deletion_on FROM platform_billing_settings LIMIT 1), false) THEN
+    RETURN NULL;
+  END IF;
+  s := private.studio_stopped(v_tenant);
+  SELECT * INTO d FROM studio_deletion_steps WHERE tenant_id = v_tenant;
+  RETURN jsonb_build_object(
+    'stopped_at', s.stopped_at, 'reason', s.reason, 'paid_before', s.paid_before,
+    'needs_notice', (SELECT t.created_at < coalesce(b.studio_deletion_from, now()) FROM tenants t LEFT JOIN platform_billing_settings b ON true WHERE t.id = v_tenant LIMIT 1),
+    'notice_sent_at', (SELECT deletion_notice_sent_at FROM tenants WHERE id = v_tenant),
+    'closed_at', d.closed_at,
+    'closing_email_at', d.sent -> 'email4' ->> 'at');
+END;
+$$;
+REVOKE ALL ON FUNCTION public.my_studio_deletion() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.my_studio_deletion() TO authenticated;
+
+-- Platform page: a held studio starts again (its emails go again, on their days).
+CREATE OR REPLACE FUNCTION public.platform_retry_studio_deletion(p_tenant_id UUID)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  PERFORM private.platform_owner_only();
+  DELETE FROM studio_deletion_steps WHERE tenant_id = p_tenant_id AND closed_at IS NULL;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.platform_retry_studio_deletion(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.platform_retry_studio_deletion(UUID) TO authenticated;
+
 -- ---------------------------------------------------------------------------
 -- 6. The delete guards let a studio's own deletion through (and nothing else)
 -- ---------------------------------------------------------------------------
