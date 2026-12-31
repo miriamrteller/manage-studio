@@ -18,8 +18,14 @@ import {
   AFTER_SIGN_REFRESH_TOKEN,
   isAfterSignSession,
   rememberAfterSignAccess,
+  settleAfterSignNote,
   takeAfterSignEndedNote,
 } from '@/features/auth/lib/afterSignSession';
+
+/** A token whose payload ends at `exp` (seconds), as the browser reads it. */
+const tokenEnding = (exp: number) => `h.${btoa(JSON.stringify({ exp })).replace(/=+$/, '')}.s`;
+const NOW = 1_800_000_000;
+const LATER = NOW + 3600;
 
 await loadLanguages(['en', 'he']);
 
@@ -56,18 +62,21 @@ describe('server: what an opened sign-in link hands the browser', () => {
 
 describe('browser: opening the link', () => {
   it('after-sign: held with the marker, which can never be renewed, and remembered', async () => {
-    invoke.mockResolvedValue({ data: { ok: true, access_token: 'access-1', refresh_token: null, after_sign: true }, error: null });
+    const access = tokenEnding(LATER);
+    invoke.mockResolvedValue({ data: { ok: true, access_token: access, refresh_token: null, after_sign: true }, error: null });
     await openSignInLink('t'.repeat(43));
-    expect(setSession).toHaveBeenCalledWith({ access_token: 'access-1', refresh_token: AFTER_SIGN_REFRESH_TOKEN });
-    expect(takeAfterSignEndedNote()).toBe(true);
+    expect(setSession).toHaveBeenCalledWith({ access_token: access, refresh_token: AFTER_SIGN_REFRESH_TOKEN });
+    expect(takeAfterSignEndedNote(NOW)).toBe(false); // still going: no note
+    expect(takeAfterSignEndedNote(LATER)).toBe(true); // ended: said once
+    expect(takeAfterSignEndedNote(LATER)).toBe(false);
   });
 
   it('a normal link (booking email, 3 days) keeps its own renewal key and forgets any old note', async () => {
-    rememberAfterSignAccess();
+    rememberAfterSignAccess(tokenEnding(NOW));
     invoke.mockResolvedValue({ data: { ok: true, ...TOKENS }, error: null });
     await openSignInLink('t'.repeat(43));
     expect(setSession).toHaveBeenCalledWith(TOKENS);
-    expect(takeAfterSignEndedNote()).toBe(false);
+    expect(takeAfterSignEndedNote(LATER)).toBe(false);
   });
 
   it('refuses an answer that mixes the two', async () => {
@@ -82,14 +91,39 @@ describe('browser: opening the link', () => {
     invoke.mockResolvedValue({ data: null, error: new Error('offline') });
     await expect(openSignInLink('t'.repeat(43))).rejects.toThrow('sign_in_link_failed');
     expect(setSession).not.toHaveBeenCalled();
-    expect(takeAfterSignEndedNote()).toBe(false);
+    expect(takeAfterSignEndedNote(LATER)).toBe(false);
   });
 
   it('opened twice: the note is said once', async () => {
-    rememberAfterSignAccess();
-    rememberAfterSignAccess();
-    expect(takeAfterSignEndedNote()).toBe(true);
-    expect(takeAfterSignEndedNote()).toBe(false);
+    rememberAfterSignAccess(tokenEnding(LATER));
+    rememberAfterSignAccess(tokenEnding(LATER));
+    expect(takeAfterSignEndedNote(LATER)).toBe(true);
+    expect(takeAfterSignEndedNote(LATER)).toBe(false);
+  });
+});
+
+describe('the note stays true', () => {
+  it('signed out by hand before the end: no note for the next person', () => {
+    rememberAfterSignAccess(tokenEnding(LATER));
+    settleAfterSignNote('SIGNED_OUT', null, NOW);
+    expect(takeAfterSignEndedNote(LATER)).toBe(false);
+  });
+
+  it('ended on its own: the note is kept for the sign-in page', () => {
+    rememberAfterSignAccess(tokenEnding(LATER));
+    settleAfterSignNote('SIGNED_OUT', null, LATER);
+    expect(takeAfterSignEndedNote(LATER)).toBe(true);
+  });
+
+  it('a normal sign-in in the meantime forgets it', () => {
+    rememberAfterSignAccess(tokenEnding(LATER));
+    settleAfterSignNote('SIGNED_IN', { refresh_token: 'renew-1' }, NOW);
+    expect(takeAfterSignEndedNote(LATER)).toBe(false);
+  });
+
+  it('an unreadable token leaves no note', () => {
+    rememberAfterSignAccess('not-a-token');
+    expect(takeAfterSignEndedNote(LATER)).toBe(false);
   });
 });
 

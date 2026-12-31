@@ -35,7 +35,7 @@ export async function openSignInLink(token: string): Promise<void> {
     refresh_token: afterSign ? AFTER_SIGN_REFRESH_TOKEN : (body.refresh_token as string),
   });
   if (sessionError) throw new Error('sign_in_link_failed');
-  if (afterSign) rememberAfterSignAccess();
+  if (afterSign) rememberAfterSignAccess(body.access_token);
   else forgetAfterSignAccess();
 }
 
