@@ -28,12 +28,12 @@ const field = (en, he, kind) => ({
 export const PAGES = {
   "index.html": {
     title: {
-      en: "OpalSwift: quotes, payments and reminders for Israeli businesses",
-      he: "OpalSwift: הצעות מחיר, תשלומים ותזכורות לעסקים בישראל",
+      en: "OpalSwift: CRM for osek patur and small business in Israel",
+      he: "OpalSwift: CRM ומערכת ניהול לעוסק פטור ולעסק קטן",
     },
     description: {
-      en: "Quotes, deposits, pay links, payment reminders and online enrolment for self-employed businesses and studios in Israel, in Hebrew and English.",
-      he: "הצעות מחיר, מקדמות, קישורי תשלום, תזכורות והרשמה אונליין לעצמאים ולסטודיואים בישראל, בעברית ובאנגלית.",
+      en: "Clients, quotes, deposits, pay links and automatic payment reminders in one place, for freelancers and studios in Israel. In Hebrew and English.",
+      he: "לקוחות, הצעות מחיר, מקדמות, קישורי תשלום ותזכורות תשלום אוטומטיות במקום אחד, לעצמאים ולסטודיואים בישראל. בעברית ובאנגלית.",
     },
   },
   "about.html": {
