@@ -343,6 +343,16 @@ describe('document queue — offline receipt end to end', () => {
     expect(mail.subject).not.toContain('חשבונית');
   });
 
+  it('a retry keeps the document fixed when it was queued, whatever the setting is now (PR 1313 review)', async () => {
+    process.env.YPAY_MOCK = 'true';
+    const { db, client } = seed({ documentType: 109 });
+    const row = queueRow(db);
+    db.tables.document_queue[0].sale_document_kind = 'receipt';
+    expect(await processQueueRow(client as never, row)).toBe('succeeded');
+    expect(db.tables.payments[0].external_document_number).toMatch(/^YPAY-MOCK-108-/);
+    expect(db.tables.payments[0].issued_document_kind).toBe('receipt');
+  });
+
   it('never calls the provider when the payment already carries a document', async () => {
     const { db, client } = seed();
     db.tables.payments[0].external_document_id = 'DOC-EXISTING';
