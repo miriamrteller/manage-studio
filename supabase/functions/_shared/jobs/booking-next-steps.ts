@@ -109,9 +109,26 @@ export async function resolveQuoteNextSteps(
  */
 export const AFTER_SIGN_SIGN_INS_PER_DAY = 5;
 
+/**
+ * A sign-in is made only this soon after the signature was saved (#1317 second look): the
+ * signing link lasts 14 days and can be forwarded, so it must not stay a way to sign in.
+ */
+export const AFTER_SIGN_WINDOW_MINUTES = 15;
+
+/** The sign-in link made after signing lasts this long and opens once (client-login.ts). */
+export const AFTER_SIGN_LINK_TTL_SECONDS = 10 * 60;
+
+/** True only for a signature saved within AFTER_SIGN_WINDOW_MINUTES before `now`. */
+export function justSigned(signedAt: string | null, now: number): boolean {
+  if (!signedAt) return false;
+  const at = Date.parse(signedAt);
+  if (Number.isNaN(at) || at > now + 60_000) return false;
+  return now - at <= AFTER_SIGN_WINDOW_MINUTES * 60_000;
+}
+
 export interface JobNextStepDeps {
-  /** signed: the job's contract is signed (engagements.waiver_evidence_id). */
-  loadJob(engagementId: string): Promise<{ personId: string; signed: boolean } | null>;
+  /** signedAt: when the job's signed contract was saved (waiver_evidence.created_at), or null. */
+  loadJob(engagementId: string): Promise<{ personId: string; signedAt: string | null } | null>;
   allowedEmails(engagementId: string, personId: string): Promise<Set<string>>;
   /** accepted_result of the job's accepted quote, if any. */
   loadAcceptedQuoteResult(engagementId: string): Promise<{ deposit_minor?: number | null; payment_request_ids?: unknown } | null>;
@@ -138,7 +155,7 @@ export type JobNextStepResult =
  */
 export async function resolveJobNextStep(
   deps: JobNextStepDeps,
-  input: { token: { eid: string; em: string }; requestedEngagementId: string },
+  input: { token: { eid: string; em: string }; requestedEngagementId: string; now?: number },
 ): Promise<JobNextStepResult> {
   const engagementId = input.token.eid;
   if (input.requestedEngagementId !== engagementId) return { ok: false, status: 403, code: "token_mismatch" };
@@ -171,8 +188,10 @@ export async function resolveJobNextStep(
   );
   const reason = paid ? "deposit_paid" as const : "no_deposit" as const;
   // The client came in on the signing link, with no session: open the portal signed in, the
-  // same as "Go to my page" in the booking email. Only once the contract is signed.
-  const signInPath = job.signed ? await deps.mintSignInPath(engagementId, email).catch(() => null) : null;
+  // same as "Go to my page" in the booking email. Only just after the contract was signed.
+  const signInPath = justSigned(job.signedAt, input.now ?? Date.now())
+    ? await deps.mintSignInPath(engagementId, email).catch(() => null)
+    : null;
   return signInPath
     ? { ok: true, next: "portal", portalPath: CLIENT_PORTAL_PATH, signInPath, reason }
     : { ok: true, next: "portal", portalPath: CLIENT_PORTAL_PATH, reason };

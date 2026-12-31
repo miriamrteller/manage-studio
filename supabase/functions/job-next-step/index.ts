@@ -13,7 +13,8 @@
  * Responses:
  *   200 { next: "pay_deposit", payPath, amountMinor, currency }
  *   200 { next: "portal", portalPath, signInPath?, reason: "deposit_paid" | "no_deposit" }
- *       signInPath ("/signin#t=…", #1317): once the contract is signed, a 3-day sign-in link for
+ *       signInPath ("/signin#t=…", #1317): within AFTER_SIGN_WINDOW_MINUTES of the signature, a
+ *       10-minute, one-time sign-in link for
  *       the token's email's own CLIENT login at this studio (never staff, an owner or another
  *       studio's login: ensureClientLogin refuses those), at most AFTER_SIGN_SIGN_INS_PER_DAY
  *       a day per job. Left out when none may be made: the page then offers the sign-in page.
@@ -25,6 +26,7 @@ import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { extractWaiverToken, verifyWaiverToken } from "../_shared/waiver-token.ts";
 import { resolveAllowedTokenRecipientEmails } from "../_shared/token-recipient.ts";
 import {
+  AFTER_SIGN_LINK_TTL_SECONDS,
   AFTER_SIGN_SIGN_INS_PER_DAY,
   type NextStepRequest,
   resolveJobNextStep,
@@ -64,7 +66,18 @@ Deno.serve(withMonitoring("job-next-step", async (req) => {
           .eq("id", engagementId)
           .maybeSingle();
         if (!eng) return null;
-        return { personId: eng.person_id as string, signed: Boolean(eng.waiver_evidence_id) };
+        let signedAt: string | null = null;
+        if (eng.waiver_evidence_id) {
+          const { data: evidence, error: evidenceError } = await service
+            .from("waiver_evidence")
+            .select("created_at")
+            .eq("tenant_id", tenantId)
+            .eq("id", eng.waiver_evidence_id as string)
+            .maybeSingle();
+          // A failed read is "not just signed": no sign-in is made, the page offers the sign-in page.
+          if (!evidenceError) signedAt = (evidence?.created_at as string | null) ?? null;
+        }
+        return { personId: eng.person_id as string, signedAt };
       },
       allowedEmails: (engagementId, personId) =>
         resolveAllowedTokenRecipientEmails(service, { tenantId, engagementId, personId }),
@@ -99,7 +112,12 @@ Deno.serve(withMonitoring("job-next-step", async (req) => {
         if (countError || (count ?? 0) >= AFTER_SIGN_SIGN_INS_PER_DAY) return null;
         const login = await ensureClientLogin(service, { tenantId, email });
         if (!login.ok) return null;
-        const token = await newClientSignInLink(service, { tenantId, userId: login.userId, engagementId });
+        const token = await newClientSignInLink(service, {
+          tenantId,
+          userId: login.userId,
+          engagementId,
+          ttlSeconds: AFTER_SIGN_LINK_TTL_SECONDS,
+        });
         return token ? clientSignInPath(token) : null;
       },
     }, { token: payload, requestedEngagementId });

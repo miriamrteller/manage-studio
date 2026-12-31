@@ -149,7 +149,7 @@ describe('resolveQuoteNextSteps (accept-quote)', () => {
 
 function nextDeps(over: Partial<JobNextStepDeps> = {}): JobNextStepDeps {
   return {
-    loadJob: vi.fn(async () => ({ personId: 'person-1', signed: false })),
+    loadJob: vi.fn(async () => ({ personId: 'person-1', signedAt: null })),
     mintSignInPath: vi.fn(async () => null),
     allowedEmails: vi.fn(async () => new Set(['pat@example.test'])),
     loadAcceptedQuoteResult: vi.fn(async () => acceptResult()),
