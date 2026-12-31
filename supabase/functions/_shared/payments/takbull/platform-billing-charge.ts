@@ -10,7 +10,7 @@ import {
   type StudioPayer,
 } from "./platform-billing.ts";
 import { studioDate } from "../../email-dist/studioTime.js";
-import { isLivePrice, lastPlanTryDay, monthOfDay, nextPlanTryDay, pauseStepStarts, PLAN_RETRY_DAYS, planPaymentAgorot, type PlanInterval, stoppedPayingAt } from "../../email-dist/platformPlan.js";
+import { isLivePrice, lastPlanTryDay, monthOfDay, nextChargeAfterPayment, nextPlanTryDay, pauseStepStarts, PLAN_RETRY_DAYS, planPaymentAgorot, type PlanInterval, stoppedPayingAt } from "../../email-dist/platformPlan.js";
 import { formatDate, localeFor } from "../../email-dist/format.js";
 import { STUDIO_TIME_ZONE } from "../../email-dist/studioTime.js";
 import { directionOf, type Language } from "../../email-dist/i18n/languages.js";
@@ -220,7 +220,8 @@ async function chargeStudio(
   const interval: PlanInterval = plan.interval;
   const switched = plan.switched;
   const period = monthOfDay(sub.next_charge_on as string);
-  const next = plan.next;
+  // Never a second overdue period: back from a pause, the next charge is a period after today.
+  const next = nextChargeAfterPayment(plan.next, studioDate(ctx.now()), interval);
   const stamp = () => ctx.now().toISOString();
 
   const { data: attempts } = await service

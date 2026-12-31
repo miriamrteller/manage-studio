@@ -684,7 +684,7 @@
       "subject": "We couldn't charge your card for your OpalSwift plan",
       "line": "Hello, {studio}'s card didn't go through for the OpalSwift plan ({amount}). Usually this just means the card was renewed or replaced.",
       "retry": "We'll try again on {date}. If the card has changed, update it below. Otherwise there's nothing to do.",
-      "no_retry": "That was our last try. Everything works as usual for now. If it still can't be paid: from {newWork} you can't add new clients or set up anything new, from {admin} the admin pages show only your plan and your data, and from {close} online bookings pause. A new card opens everything again, with the same plan and price.",
+      "no_retry": "That was our last try. Everything works as usual for now. If it still can't be paid: from {newWork} you can't add new clients or set up anything new, from {admin} the admin pages show only your plan and your data, and from {close} online bookings pause. Paying with a new card opens everything again, with the same plan and price. We charge it at once.",
       "no_retry_card": "We'll try again once you add a new card. Your plan and its price stay as they were.",
       "site_works": "Need a hand? Just reply to this email and we'll gladly help.",
       "button": "Update your card"

@@ -82,7 +82,7 @@ describe('TrialEndedGate', () => {
     renderIt();
     expect(await screen.findByRole('heading', { name: "Your card didn't go through" })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Change card' })).toBeInTheDocument();
-    expect(screen.getByText(/we'll try the new one the next morning/)).toBeInTheDocument();
+    expect(screen.getByText(/we'll charge the new one straight away/)).toBeInTheDocument();
   });
 
   it('after the trial: Choose a plan and Download your data, and when bookings pause', async () => {

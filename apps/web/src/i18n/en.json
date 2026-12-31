@@ -5125,7 +5125,7 @@
       "code_other_email": "This code was given to another email address. Sign in with that one, or write to hello@opalswift.com.",
       "call_credit": "{{amount}} you paid for your set-up call comes off this payment.",
       "private_after": "Then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. We email you two weeks before each change, and you can cancel before it starts.",
-      "card_declined_hint": "This card didn't go through. Change it and we'll try the new one the next morning."
+      "card_declined_hint": "This card didn't go through. Change it and we'll charge the new one straight away."
     },
     "takbull": {
       "title": "Takbull (testing)",
