@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useAuthSession } from '@/hooks/useAuth';
+import { isAfterSignSession } from '@/features/auth/lib/afterSignSession';
 import { supabase } from '@/lib/supabase';
 import { createSetPasswordFormSchema } from '@/schemas';
 import { resolveAuthErrorMessage } from '@/lib/authErrors';
@@ -52,7 +53,7 @@ export default function NewPasswordPage() {
 
         {isLoading ? (
           <p role="status">{t('common.loading')}</p>
-        ) : !session ? (
+        ) : !session || isAfterSignSession(session) ? (
           <div className="space-y-3 text-center">
             <p>{t('pages.new_password.no_session')}</p>
             <Link className="underline" to="/login?mode=password">
