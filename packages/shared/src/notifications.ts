@@ -35,12 +35,16 @@ export function workModesKey(m: NotificationModes): WorkModesKey {
   return (k || 'none') as WorkModesKey
 }
 
-/** Who a message from Compose can go to. "offering" is the people booked on one package or service. */
-export const BLAST_AUDIENCES = ['all', 'level', 'class', 'offering', 'leads'] as const
+/**
+ * Who a message from Compose can go to. "all" is everyone with a class or booking now; "everyone"
+ * is every client, past and imported too. "offering" is the people booked on one package or service.
+ */
+export const BLAST_AUDIENCES = ['all', 'everyone', 'level', 'class', 'offering', 'leads'] as const
 export type BlastAudience = (typeof BLAST_AUDIENCES)[number]
 
 const AUDIENCE_SHOWN: Readonly<Record<BlastAudience, (m: NotificationModes) => boolean>> = {
   all: () => true,
+  everyone: () => true,
   level: (m) => m.classes,
   class: (m) => m.classes,
   offering: (m) => m.appointments || m.projects,
@@ -48,8 +52,16 @@ const AUDIENCE_SHOWN: Readonly<Record<BlastAudience, (m: NotificationModes) => b
 }
 
 /** The audiences a studio sees in Compose, in the order shown. */
-export function blastAudiencesFor(m: NotificationModes, options: { byOffering?: boolean } = {}): BlastAudience[] {
-  return BLAST_AUDIENCES.filter((a) => AUDIENCE_SHOWN[a](m) && (a !== 'offering' || options.byOffering !== false))
+export function blastAudiencesFor(
+  m: NotificationModes,
+  options: { byOffering?: boolean; everyone?: boolean } = {},
+): BlastAudience[] {
+  return BLAST_AUDIENCES.filter(
+    (a) =>
+      AUDIENCE_SHOWN[a](m) &&
+      (a !== 'offering' || options.byOffering !== false) &&
+      (a !== 'everyone' || options.everyone === true),
+  )
 }
 
 /** The groups on Automatic emails, in the order shown. */

@@ -60,7 +60,7 @@ interface Scope {
 }
 
 function scopeRecipients(ctx: DemoContext, { scope, categoryId, offeringId, accountId }: Scope): Recipient[] {
-  if (!['all', 'level', 'class', 'account', 'leads'].includes(scope)) throw new DemoRpcError(`Invalid scope: ${scope}`);
+  if (!['all', 'level', 'class', 'account', 'leads', 'everyone'].includes(scope)) throw new DemoRpcError(`Invalid scope: ${scope}`);
   if (scope === 'level' && !categoryId) throw new DemoRpcError('category_id required for level scope');
   if (scope === 'class' && !offeringId) throw new DemoRpcError('offering_id required for class scope');
   if (scope === 'account' && !accountId) throw new DemoRpcError('account_id required for account scope');
@@ -78,16 +78,26 @@ function scopeRecipients(ctx: DemoContext, { scope, categoryId, offeringId, acco
   }
 
   const fits = (o: Row) => (scope === 'level' ? o.category_id === categoryId : scope === 'class' ? o.id === offeringId : true);
-  return onePerAddress(
-    rows(ctx, 'accounts').map((account) => {
-      if (scope === 'account' && account.id !== accountId) return null;
-      const family = rows(ctx, 'people').filter((p) => p.account_id === account.id).map((p) => p.id);
-      const classes = classNames(ctx, family, fits);
-      // A hand-picked family needs no place in a class; every other choice does.
-      if (scope !== 'account' && !classes) return null;
-      return recipient(ctx, rows(ctx, 'people').find((p) => p.id === account.person_id), account, classes);
-    }),
-  );
+  // A hand-picked family, or everyone, needs no place in a class; every other choice does.
+  const anyone = scope === 'account' || scope === 'everyone';
+  const families = rows(ctx, 'accounts').map((account) => {
+    if (scope === 'account' && account.id !== accountId) return null;
+    const family = rows(ctx, 'people').filter((p) => p.account_id === account.id || p.id === account.person_id).map((p) => p.id);
+    const classes = classNames(ctx, family, fits);
+    if (!anyone && !classes) return null;
+    return recipient(ctx, rows(ctx, 'people').find((p) => p.id === account.person_id), account, classes);
+  });
+  // Clients with no family are reached themselves (not for a hand-picked family).
+  const onTheirOwn =
+    scope === 'account'
+      ? []
+      : rows(ctx, 'people')
+          .filter((p) => !rows(ctx, 'accounts').some((a) => a.id === p.account_id && a.person_id) && !rows(ctx, 'accounts').some((a) => a.person_id === p.id))
+          .map((person) => {
+            const classes = classNames(ctx, [person.id], fits);
+            return anyone || classes ? recipient(ctx, person, undefined, classes) : null;
+          });
+  return onePerAddress([...families, ...onTheirOwn]);
 }
 
 /** Ticked clients: the family's contact person, or the client themself. */
@@ -103,11 +113,23 @@ function peopleRecipients(ctx: DemoContext, personIds: unknown): Recipient[] {
   );
 }
 
+/** The person's latest answer to news and offers by email is yes (as marketing_optins). */
+function agreedToNews(ctx: DemoContext, personId: unknown): boolean {
+  return (
+    rows(ctx, 'consent_records')
+      .filter((c) => c.person_id === personId && c.kind === 'marketing_email')
+      .sort((a, b) => text(b.created_at).localeCompare(text(a.created_at)))[0]?.granted === true
+  );
+}
+
 export const blastRpcs: Record<string, RpcHandler> = {
   preview_notification_blast_recipients: (args, ctx) =>
     scopeRecipients(ctx, { scope: text(args.p_scope), categoryId: args.p_category_id, offeringId: args.p_offering_id, accountId: args.p_account_id }),
 
   preview_people_blast_recipients: (args, ctx) => peopleRecipients(ctx, args.p_person_ids),
+
+  preview_marketing_optins: (args, ctx) =>
+    (Array.isArray(args.p_person_ids) ? args.p_person_ids : []).filter((id) => agreedToNews(ctx, id)),
 
   search_notification_blast_accounts: (args, ctx) => {
     const query = text(args.p_query).toLowerCase();
@@ -139,11 +161,7 @@ export function sendBlast(ctx: DemoContext, body: Row): Row {
     list = list.filter((r) => chosen.has(r.recipient_email.toLowerCase()));
   }
   if (marketing && list.length > 0) {
-    const optedIn = (personId: unknown) =>
-      rows(ctx, 'consent_records')
-        .filter((c) => c.person_id === personId && c.kind === 'marketing_email')
-        .sort((a, b) => text(b.created_at).localeCompare(text(a.created_at)))[0]?.granted === true;
-    list = list.filter((r) => optedIn(r.person_id));
+    list = list.filter((r) => agreedToNews(ctx, r.person_id));
     if (list.length === 0) throw new DemoRpcError('No recipients have opted in to marketing email');
   }
   if (list.length === 0) throw new DemoRpcError('No eligible recipients');

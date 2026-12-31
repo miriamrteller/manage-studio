@@ -9740,6 +9740,7 @@ export type Database = {
                 Args: {
                     p_confirm?: boolean;
                     p_person_id: string;
+                    p_with_parent?: boolean;
                 };
                 Returns: Json;
             };
@@ -11296,6 +11297,12 @@ export type Database = {
                     skin_restriction: string;
                     tier_minimum: Database["public"]["Enums"]["tenant_plan"];
                 }[];
+            };
+            preview_marketing_optins: {
+                Args: {
+                    p_person_ids: string[];
+                };
+                Returns: string[];
             };
             preview_notification_blast_recipients: {
                 Args: {

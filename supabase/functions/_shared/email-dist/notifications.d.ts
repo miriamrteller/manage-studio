@@ -27,12 +27,16 @@ export interface NotificationContext extends NotificationModes {
  */
 export type WorkModesKey = 'c' | 'a' | 'p' | 'ca' | 'cp' | 'ap' | 'cap' | 'none';
 export declare function workModesKey(m: NotificationModes): WorkModesKey;
-/** Who a message from Compose can go to. "offering" is the people booked on one package or service. */
-export declare const BLAST_AUDIENCES: readonly ["all", "level", "class", "offering", "leads"];
+/**
+ * Who a message from Compose can go to. "all" is everyone with a class or booking now; "everyone"
+ * is every client, past and imported too. "offering" is the people booked on one package or service.
+ */
+export declare const BLAST_AUDIENCES: readonly ["all", "everyone", "level", "class", "offering", "leads"];
 export type BlastAudience = (typeof BLAST_AUDIENCES)[number];
 /** The audiences a studio sees in Compose, in the order shown. */
 export declare function blastAudiencesFor(m: NotificationModes, options?: {
     byOffering?: boolean;
+    everyone?: boolean;
 }): BlastAudience[];
 /** The groups on Automatic emails, in the order shown. */
 export declare const NOTIFICATION_GROUPS: readonly ["classes", "appointments", "projects", "payments"];
