@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import type { HelpPart, PlanInterval, PrivateOffer, SetupOfferChoice } from '@shared/platformPlan';
+import { deletionSchedule, type DeletionReason, RESTORE_HOURS } from '@shared/studioDeletion';
 
 /**
  * The studio's own OpalSwift plan (what it pays OpalSwift): screens read it and act on it
@@ -41,6 +42,30 @@ export async function fetchMyStudioSubscription(): Promise<MyStudioSubscription 
   const { data, error } = await supabase.rpc('my_studio_subscription');
   if (error) throw error;
   return ((data as MyStudioSubscription[] | null) ?? [])[0] ?? null;
+}
+
+/** When this studio would be closed and deleted (owner, 31 Dec 2026); null while held or paying. */
+export interface MyStudioDeletion {
+  stopped_at: string | null;
+  reason: DeletionReason | null;
+  paid_before: boolean;
+  closed_at: string | null;
+  closing_email_at: string | null;
+}
+
+export async function fetchMyStudioDeletion(): Promise<MyStudioDeletion | null> {
+  const { data, error } = await supabase.rpc('my_studio_deletion');
+  if (error) throw error;
+  return (data as MyStudioDeletion | null) ?? null;
+}
+
+/** The day this studio closes, or, once closed, the last moment paying opens it again (ISO); null when none. */
+export function studioDeletionDay(d: MyStudioDeletion | null): { closed: boolean; at: string } | null {
+  if (!d?.stopped_at || !d.reason) return null;
+  if (d.closed_at) {
+    return d.closing_email_at ? { closed: true, at: new Date(Date.parse(d.closing_email_at) + RESTORE_HOURS * 3_600_000).toISOString() } : null;
+  }
+  return { closed: false, at: deletionSchedule(Date.parse(d.stopped_at), d.reason, d.paid_before).closesAt };
 }
 
 /** What this studio paid for its set-up call, still to come off its first plan payment (agorot). */
@@ -151,4 +176,9 @@ export async function answerSetupOffer(
   });
   const body = await parseFunctionInvokeBody(data, error);
   return { body, error };
+}
+
+/** The private link to a studio's files (_shared/studio-files-link.ts): email a code, or get the download. */
+export async function askStudioFiles(files: 'code' | 'get', body: { token: string; code?: string }) {
+  return supabase.functions.invoke(`run-platform-billing?files=${files}`, { body });
 }

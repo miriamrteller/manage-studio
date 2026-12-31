@@ -40,6 +40,7 @@ import {
   PLATFORM_PRICES_LIVE,
   platformPlanOpen,
   planEndedOn,
+  planEndReason,
   planPaymentAgorot,
   SETUP_FEE_AGOROT,
   SETUP_FOR_SALE,
@@ -103,7 +104,8 @@ export function PlatformPlanSection() {
   return (
     <section className="space-y-4 max-w-lg rounded-lg border border-gray-200 p-4" aria-labelledby="platform-plan-title">
       <PlanTitle />
-      {s?.card_last4 && !planEndedOn(s) ? <CurrentPlan s={s} returned={returned} /> : <ChoosePlan s={s ?? null} returned={returned} />}
+      {/* A declined card keeps its plan and price: updating the card is all it takes (31 Dec 2026). */}
+      {s?.card_last4 && (!planEndedOn(s) || planEndReason(s) === 'unpaid') ? <CurrentPlan s={s} returned={returned} /> : <ChoosePlan s={s ?? null} returned={returned} />}
     </section>
   );
 }
@@ -422,6 +424,7 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
         <p className="text-sm" role="status">
           {t('settings.platform_plan.card_on_file', { last4: s.card_last4 ?? '', expiry: s.card_expiry ?? '' })}
         </p>
+        {(s.failed_attempts ?? 0) > 0 && <p className="text-sm" role="status">{t('settings.platform_plan.card_declined_hint')}</p>}
         {returned === 'changed' && <p className="text-sm text-muted-foreground" role="status">{t('settings.platform_plan.card_changing')}</p>}
         <p className="text-sm text-muted-foreground">{t('settings.platform_plan.change_card_hint')}</p>
         <Button
@@ -438,7 +441,8 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
         </Button>
       </div>
 
-      <div className="border-t border-gray-200 pt-3">
+      <div className="space-y-2 border-t border-gray-200 pt-3">
+        {!cancelled && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.cancel_hint')}</p>}
         <Button
           type="button"
           variant={cancelled ? 'primary' : 'outline'}

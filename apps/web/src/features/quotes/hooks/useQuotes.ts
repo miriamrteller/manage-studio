@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMutation } from '@/lib/useMutation';
 import { useTenant } from '@/hooks/useTenant';
+import type { MonthlyReminderDays } from '@shared/monthlyFees';
 import { useJob } from '@/features/jobs/hooks/useJobs';
 import type { AutomaticEmailKey, QuoteDraft } from '../lib/quoteSchemas';
 import { quotePrefillFromSource, type QuoteDraftPrefill } from '../lib/quoteDraft';
@@ -93,6 +94,26 @@ export function useAutomaticEmails() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
   });
   return { settings: query.data, isLoading: query.isLoading, error: query.error, toggle };
+}
+
+/** The two days of the month the monthly payment reminders go. Saved as they are picked. */
+export function useMonthlyReminderDays() {
+  const tenant = useTenant();
+  const queryClient = useQueryClient();
+  const key = ['automatic-emails', tenant?.id, 'monthly-days'];
+  const query = useQuery({
+    queryKey: key,
+    queryFn: () => (tenant ? QuoteService.monthlyReminderDays(tenant.id) : Promise.reject(new Error('No tenant'))),
+    enabled: !!tenant?.id,
+  });
+  const save = useMutation({
+    mutationFn: (days: MonthlyReminderDays) => {
+      if (!tenant) throw new Error('Tenant not initialized');
+      return QuoteService.setMonthlyReminderDays(tenant.id, days);
+    },
+    onSuccess: (_, days) => queryClient.setQueryData(key, days),
+  });
+  return { days: query.data, isLoading: query.isLoading, error: query.error, refetch: query.refetch, save };
 }
 
 export function useReviewUrl() {

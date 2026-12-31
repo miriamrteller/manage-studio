@@ -59,7 +59,14 @@
       "set_tenant_assistant_studio_data",
       "set_tenant_early_features",
       "switch_off_agent_link",
-      "tenant_smugmug_status"
+      "tenant_smugmug_status",
+      "my_studio_deletion",
+      "platform_studio_deletions",
+      "platform_set_studio_deletion_keep",
+      "platform_set_studio_deletion",
+      "platform_retry_studio_deletion",
+      "platform_studio_nothing_paid",
+      "platform_studio_copy_opened"
     ],
     "to_add": [
       "add_health_fund_visit",

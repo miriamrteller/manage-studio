@@ -270,3 +270,39 @@ export RCLONE_CONFIG_VAULT_TYPE=crypt RCLONE_CONFIG_VAULT_REMOTE=r2:manage-studi
   For a past month use `vault:monthly/<YYYY-MM>` instead.
 - Paths are the same as in Storage, so the database rows that point at files
   (`storage_path` columns) stay valid.
+
+## Studio copies (studios deleted for not paying)
+
+Before a studio that stopped paying is deleted, `studio-files.yml` makes one copy of everything it
+kept, encrypted to the same backup key, in the private bucket `studio-copies` (kept 13 months).
+Each run opens only a **test** copy made with a throwaway key: it can't prove that the real private
+key opens a real copy. So this proof is done by hand, once, **before any studio can be deleted**.
+
+The app enforces it: until it is recorded (step 5), every studio that stopped paying is held, and
+nothing is emailed, closed or deleted. **Best done by 1 March 2027**: the first warning email of a
+new studio would go at the earliest 14 + 60 days after it signs up, so mid-March 2027. Done later,
+nothing breaks: each studio then gets its first email a full 30 days before it closes.
+
+1. **GitHub:** Actions → dev-task → Run workflow → `20261231165447_dev_studio_for_copy_test.sql`. It adds one
+   made-up studio, "Copy Test Studio", already closed, to the dev database. (Doing the test again
+   needs a new file with another web address.)
+2. **GitHub:** Actions → studio-files → Run workflow → `dev`. It must end with `1 made` and
+   `copy checked: true`.
+3. **Dev website, signed in as the platform owner:** Platform → Billing → Due to be deleted →
+   **Encrypted copy**. The file downloads (`….zip.gpg`).
+4. **On the computer with the password manager:** save the `OpalSwift DB Backups v2` private key to
+   a file, then:
+
+   ```bash
+   gpg --import backup-private-key.asc
+   gpg --output studio-copy.zip --decrypt <downloaded file>.zip.gpg
+   unzip -t studio-copy.zip      # every line says OK
+   ```
+
+   Open `data.json` inside and check it is Copy Test Studio, with its two made-up clients. Then delete the key file, the
+   ZIP and the download, and remove the key again: `gpg --delete-secret-keys 78851A6D0ECC930F318E33E69199DE35E6163A41`.
+5. **Live website, signed in as the platform owner:** Platform → Billing → Due to be deleted →
+   **I opened a real copy**. Press it only when step 4 worked: from then on the emails, closing and
+   deleting run by themselves. The page shows the day it was recorded.
+
+If the backup key is ever replaced, do steps 1 to 4 again with the new key.

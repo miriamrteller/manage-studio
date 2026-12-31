@@ -10,7 +10,9 @@ import {
   type StudioPayer,
 } from "./platform-billing.ts";
 import { studioDate } from "../../email-dist/studioTime.js";
-import { isLivePrice, monthOfDay, planPaymentAgorot, type PlanInterval } from "../../email-dist/platformPlan.js";
+import { isLivePrice, lastPlanTryDay, monthOfDay, nextChargeAfterPayment, nextPlanTryDay, pauseStepStarts, PLAN_RETRY_DAYS, planPaymentAgorot, type PlanInterval, stoppedPayingAt } from "../../email-dist/platformPlan.js";
+import { formatDate, localeFor } from "../../email-dist/format.js";
+import { STUDIO_TIME_ZONE } from "../../email-dist/studioTime.js";
 import { directionOf, type Language } from "../../email-dist/i18n/languages.js";
 import { copyIn } from "../../email-dist/i18n/copy.js";
 
@@ -33,8 +35,8 @@ import { copyIn } from "../../email-dist/i18n/copy.js";
  *   Takbull's order number, not a transaction number, so there is nothing for GetTransaction.
  */
 
-/** Days after the due date for attempt 1, 2 and 3. */
-export const RETRY_DAYS = [0, 3, 7] as const;
+/** Days after the due date for attempt 1, 2 and 3 (one rule, in packages/shared). */
+export const RETRY_DAYS = PLAN_RETRY_DAYS;
 /** Founders are free until the end of 2026 (owner decision). */
 export const FOUNDER_FREE_UNTIL = "2027-01-01";
 /** ChargeToken order statuses that mean nothing was charged: Failed, Cancelled, Removed, Abandoned. */
@@ -49,6 +51,9 @@ export interface DueSubscription {
   free_until: string | null;
   next_charge_on: string | null;
   failed_attempts: number | null;
+  /** A card saved after the last failed try earns one more try (bug returning-studio-one-period). */
+  card_saved_at?: string | null;
+  last_failed_at?: string | null;
   billing_interval?: PlanInterval | null;
   /** "Switch to yearly" (or back): applies from this payment on. */
   pending_interval?: PlanInterval | null;
@@ -73,19 +78,31 @@ export function addDays(date: string, n: number): string {
 /** Pure: when this studio's next attempt is due, or null when it has used its three tries. */
 export function nextAttemptOn(sub: Pick<DueSubscription, "next_charge_on" | "failed_attempts">): string | null {
   if (!sub.next_charge_on) return null;
-  const offset = RETRY_DAYS[Math.max(0, Number(sub.failed_attempts) || 0)];
-  return offset === undefined ? null : addDays(sub.next_charge_on, offset);
+  return nextPlanTryDay(sub.next_charge_on, Number(sub.failed_attempts) || 0);
+}
+
+/**
+ * Pure: a card was saved after the last failed try. A plan that used its tries
+ * gets exactly one more, so a new card is charged even when the straight-away
+ * charge never ran; a decline on it moves last_failed_at past the card again.
+ */
+export function newCardSinceLastTry(sub: Pick<DueSubscription, "card_saved_at" | "last_failed_at">): boolean {
+  if (!sub.card_saved_at || !sub.last_failed_at) return false;
+  return Date.parse(sub.card_saved_at) > Date.parse(sub.last_failed_at);
 }
 
 /** Pure: why this studio is not charged today, or null when it is. */
-export function skipReason(sub: DueSubscription, today: string, force = false): SkipReason | null {
+export function skipReason(sub: DueSubscription, today: string, force = false, owedOnly = false): SkipReason | null {
   if (!sub.next_charge_on) return "no_date";
   if (sub.cancel_at_period_end) return "cancelled";
   if (sub.founder && today < FOUNDER_FREE_UNTIL) return "founder";
   if (sub.free_until && today < sub.free_until) return "free";
+  // A new card pays what is owed now, past the retry days, and never a period not yet due: the
+  // date is read here, in the run, so a period paid meanwhile is not followed by the next one.
+  if (owedOnly) return sub.next_charge_on <= today ? null : "not_due";
   if (force) return null;
   const on = nextAttemptOn(sub);
-  if (on === null) return "out_of_retries";
+  if (on === null) return newCardSinceLastTry(sub) ? null : "out_of_retries";
   return on <= today ? null : "not_due";
 }
 
@@ -148,6 +165,8 @@ export interface DeclineEmail {
   tenantId: string;
   amountAgorot: number;
   nextTryOn: string | null;
+  /** The payment's due day: after the last try, the pause steps count from it. */
+  dueOn: string | null;
 }
 
 interface Deps {
@@ -163,7 +182,7 @@ interface Deps {
  */
 export async function runPlatformBilling(
   service: SupabaseClient,
-  opts: { tenantId?: string; force?: boolean } = {},
+  opts: { tenantId?: string; force?: boolean; owedOnly?: boolean } = {},
   deps: Deps = {},
 ): Promise<RunResult> {
   const { data: settings } = await service.from("platform_billing_settings").select("charging_enabled").maybeSingle();
@@ -180,7 +199,7 @@ export async function runPlatformBilling(
   const today = studioDate(now());
   let query = service
     .from("studio_subscriptions")
-    .select(`tenant_id, founder, free_until, next_charge_on, failed_attempts, cancel_at_period_end, ${PLAN_AFTER_CHARGE_COLUMNS}`)
+    .select(`tenant_id, founder, free_until, next_charge_on, failed_attempts, card_saved_at, last_failed_at, cancel_at_period_end, ${PLAN_AFTER_CHARGE_COLUMNS}`)
     .not("card_token_enc", "is", null);
   if (opts.tenantId) query = query.eq("tenant_id", opts.tenantId);
   else query = query.lte("next_charge_on", today);
@@ -190,7 +209,7 @@ export async function runPlatformBilling(
   let documentType: number | undefined | null = null;
   const studios: StudioOutcome[] = [];
   for (const sub of (subs ?? []) as DueSubscription[]) {
-    const reason = skipReason(sub, today, opts.force === true && !!opts.tenantId);
+    const reason = skipReason(sub, today, opts.force === true && !!opts.tenantId, opts.owedOnly === true);
     if (reason) {
       studios.push({ tenantId: sub.tenant_id, result: "skipped", reason });
       continue;
@@ -217,7 +236,8 @@ async function chargeStudio(
   const interval: PlanInterval = plan.interval;
   const switched = plan.switched;
   const period = monthOfDay(sub.next_charge_on as string);
-  const next = plan.next;
+  // Never a second overdue period: back from a pause, the next charge is a period after today.
+  const next = nextChargeAfterPayment(plan.next, studioDate(ctx.now()), interval);
   const stamp = () => ctx.now().toISOString();
 
   const { data: attempts } = await service
@@ -290,6 +310,12 @@ async function chargeStudio(
         .from("platform_payments")
         .update({ status: "failed", error_code: `http_${details.httpStatus}`, error_message: message, updated_at: stamp() })
         .eq("id", paymentId);
+      // Not a card try, but it uses a new card's one extra try, so a refusal isn't repeated every morning.
+      const { error: tryError } = await service
+        .from("studio_subscriptions")
+        .update({ last_failed_at: stamp(), updated_at: stamp() })
+        .eq("tenant_id", tenantId);
+      if (tryError) console.error("platform billing: refused try not recorded", tenantId, tryError.message);
       return { tenantId, result: "error", paymentId, period, message };
     }
     // No answer: the charge may or may not have happened. Keep it pending so it isn't repeated.
@@ -339,13 +365,15 @@ async function chargeStudio(
       .update({ status: "failed", error_code: code.slice(0, 40), error_message: message.slice(0, 300), updated_at: stamp() })
       .eq("id", paymentId);
     const failed = (Number(sub.failed_attempts) || 0) + 1;
-    await service
+    const { error: tryError } = await service
       .from("studio_subscriptions")
       .update({ failed_attempts: failed, last_failed_at: stamp(), updated_at: stamp() })
       .eq("tenant_id", tenantId);
+    // Not recorded means tomorrow tries again: logged for OpalSwift to look (the run carries on).
+    if (tryError) console.error("platform billing: declined try not recorded", tenantId, tryError.message);
     const nextTryOn = nextAttemptOn({ next_charge_on: sub.next_charge_on, failed_attempts: failed });
     if (ctx.notifyDeclined) {
-      await ctx.notifyDeclined({ tenantId, amountAgorot, nextTryOn }).catch((e) => {
+      await ctx.notifyDeclined({ tenantId, amountAgorot, nextTryOn, dueOn: sub.next_charge_on }).catch((e) => {
         console.error("platform billing: decline email not sent", e instanceof Error ? e.message : e);
       });
     }
@@ -353,16 +381,27 @@ async function chargeStudio(
   }
 }
 
-/** Pure: the decline email, in the admin's language. */
-export function declineEmail(input: { language: Language; studioName: string; amountAgorot: number; nextTryOn: string | null; settingsUrl: string }) {
+/**
+ * Pure: the decline email, in the admin's language. Kind, and never a threat (owner, 31 Dec 2026:
+ * "a studio that did pay and then started declining give them a friendly email to reach out if
+ * they need help"). The last one gives the dates of the gentle pause steps (PAUSE_STEP_DAYS).
+ */
+export function declineEmail(input: { language: Language; studioName: string; amountAgorot: number; nextTryOn: string | null; dueOn?: string | null; settingsUrl: string }) {
   const amount = `₪${(input.amountAgorot / 100).toFixed(2).replace(/\.00$/, "")}`;
   const date = input.nextTryOn ? input.nextTryOn.split("-").reverse().join("/") : null;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
   const t = copyIn(input.language);
   const subject = t("platform.declined.subject");
+  const day = (iso: string) => formatDate(iso, localeFor(input.language), { timeZone: STUDIO_TIME_ZONE });
+  const stoppedAt = !date && input.dueOn ? stoppedPayingAt({ trialEndsAt: null, planEndedOn: lastPlanTryDay(input.dueOn) }) : null;
+  const steps = stoppedAt === null ? null : pauseStepStarts(stoppedAt);
   const lines = [
     t("platform.declined.line", { studio: input.studioName, amount }),
-    date ? t("platform.declined.retry", { date }) : t("platform.declined.no_retry"),
+    date
+      ? t("platform.declined.retry", { date })
+      : steps
+        ? t("platform.declined.no_retry", { newWork: day(steps.newWork), admin: day(steps.admin), close: day(steps.bookings) })
+        : t("platform.declined.no_retry_card"),
     t("platform.declined.site_works"),
   ];
   return { subject, html: emailHtml(lines.map(esc), input.settingsUrl, t("platform.declined.button"), directionOf(input.language)) };

@@ -1381,6 +1381,15 @@
         "most_paid_line_hint": "Added to the 1st and 2nd reminder for an unpaid class place, only when at least 5 people are in the class and more than half have paid.",
         "unpaid_reminder": "Unpaid class place reminders",
         "unpaid_reminder_hint": "Sent when a class place is still unpaid. What happens to the place stays in the email as it is.",
+        "monthly_reminder": "Monthly payment reminders",
+        "monthly_reminder_hint": "Sent when a monthly fee isn't paid yet. They stop as soon as you record the payment. Nobody loses their place because of them.",
+        "monthly_days": "Remind on the",
+        "monthly_days_and": "and the",
+        "monthly_days_end": "of the month",
+        "monthly_first_day": "Day of the month for the first reminder",
+        "monthly_second_day": "Day of the month for the second reminder",
+        "monthly_days_hint": "About 2 days before the first one, you get an email with who will be reminded. Families whose card is charged every month aren't reminded. Nothing goes on Shabbat or holidays: it waits until after.",
+        "monthly_days_error": "We couldn't save the days. Please try again.",
         "card_renewal": "Monthly card payment did not go through",
         "card_renewal_hint": "Sent when a monthly card payment fails. The retry date and what happens next stay in the email as they are.",
         "payment_due_reminder": "%Project% payment reminders",
@@ -3014,7 +3023,46 @@
     "founders_save": "Save",
     "founders_soft_title": "Soft step, if you haven't chosen in time",
     "founders_soft_then": "Then the normal price, {{normal}} a month.",
-    "founders_shown_limit": "The founder saw this step before paying, so you can only choose it or something lower."
+    "founders_shown_limit": "The founder saw this step before paying, so you can only choose it or something lower.",
+    "deletion_title": "Due to be deleted",
+    "deletion_intro": "Studios that stopped paying. Each is emailed 30, 7 and 1 days before it closes, with its files in the 7-day email, and is deleted 48 hours after the closing email. A held studio is never deleted.",
+    "deletion_load_failed": "The list couldn't be loaded.",
+    "deletion_on": "Deleting is on.",
+    "deletion_off": "Deleting is off: nothing is sent, closed or deleted.",
+    "deletion_switch_off": "Switch off",
+    "deletion_switch_on": "Switch on",
+    "deletion_none": "No studio is on its way to being deleted.",
+    "deletion_col_studio": "Studio",
+    "deletion_col_closes": "Closes",
+    "deletion_col_sent": "Sent",
+    "deletion_col_state": "State",
+    "deletion_col_actions": "Actions",
+    "deletion_email1": "30 days",
+    "deletion_email2": "7 days, with files",
+    "deletion_email3": "1 day",
+    "deletion_email4": "Closed, with files",
+    "deletion_on_its_way": "On its way",
+    "deletion_closed": "Closed: deleted 48 hours after the closing email",
+    "deletion_hold_hq": "Held: HQ",
+    "deletion_hold_kept": "Held: on the Keep list",
+    "deletion_hold_set_up_by_opalswift": "Held: set up by OpalSwift",
+    "deletion_hold_running_plan": "Held: paying or free time",
+    "deletion_hold_payment_waiting": "Held: a payment to OpalSwift has no final answer. Check it in Takbull",
+    "deletion_hold_must_keep": "Held: has a payment that must be kept. You decide",
+    "deletion_nothing_paid": "I checked: nothing was paid",
+    "deletion_hold_took_money": "Held: made a real receipt or took a card payment. You decide",
+    "deletion_hold_existing": "Held: here before deleting started. You decide",
+    "deletion_hold_copy_not_opened": "Held: waiting for the copy test",
+    "deletion_copy_waiting": "Nothing is emailed, closed or deleted yet. First, one real encrypted copy must be opened with the backup key.",
+    "deletion_copy_opened": "I opened a real copy",
+    "deletion_copy_opened_on": "A real copy was opened on {{date}}.",
+    "deletion_hold_not_delivered": "Held: the files email wasn't delivered",
+    "deletion_keep": "Keep",
+    "deletion_retry": "Try again",
+    "deletion_copy": "Encrypted copy",
+    "deletion_kept": "Never deleted (Keep list): {{names}}",
+    "deletion_deleted_one": "{{count}} studio deleted so far.",
+    "deletion_deleted_other": "{{count}} studios deleted so far."
   },
   "platform_welcome": {
     "platform_billing": "Billing",
@@ -5088,7 +5136,7 @@
       "setup_booked": "Set-up included: we'll email you to book your session.",
       "card_on_file": "Card: •••• {{last4}} {{expiry}}",
       "next_payment": "Next payment: {{amount}} on {{date}}.",
-      "cancelled_until": "Cancelled. Your plan runs until {{date}} and won't renew.",
+      "cancelled_until": "Cancelled. Your plan runs until {{date}} and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your data.",
       "keep": "Keep my plan",
       "cancel": "Cancel plan",
       "add_setup": "Add set-up and pay {{amount}} with card •••• {{last4}}",
@@ -5125,7 +5173,9 @@
       "help_suggest_full_rest": "Two or more parts? Full set-up covers all three: {{amount}} more.",
       "code_other_email": "This code was given to another email address. Sign in with that one, or write to hello@opalswift.com.",
       "call_credit": "{{amount}} you paid for your set-up call comes off this payment.",
-      "private_after": "Then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. We email you two weeks before each change, and you can cancel before it starts."
+      "private_after": "Then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. We email you two weeks before each change, and you can cancel before it starts.",
+      "card_declined_hint": "This card didn't go through. Change it and we'll charge the new one straight away.",
+      "cancel_hint": "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your data."
     },
     "takbull": {
       "title": "Takbull (testing)",
@@ -6814,6 +6864,19 @@
     "update_card": "Update your card",
     "dismiss": "Close"
   },
+  "plan_pause": {
+    "unpaid_title": "Your card didn't go through for your OpalSwift plan.",
+    "stopped_title": "You don't have an OpalSwift plan at the moment.",
+    "week_one": "Everything works as usual for now. From {{date}}, until there's a plan, you can't add new clients or set up anything new.",
+    "week_two": "Adding new clients and setting up anything new is paused for now. Everything else works. From {{date}}, the admin pages will show only your plan and your data.",
+    "new_work_title": "Adding new things is paused for now",
+    "new_work_body": "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+    "next_step": "From {{date}}, the admin pages will show only your plan and your data.",
+    "update_card": "Update your card",
+    "choose_plan": "Choose a plan",
+    "help": "Need a hand? Write to hello@opalswift.com.",
+    "dismiss": "Close"
+  },
   "terms_change_notice": {
     "title": "Our terms change on {{date}}",
     "body": "OpalSwift is now a paid service for new studios. You can keep using OpalSwift free for now. If that changes for your studio, we'll tell you at least 30 days before, and the paid plan will apply to you only if you agree to it. On {{date}} we'll ask you to accept the new terms.",
@@ -6839,7 +6902,11 @@
     "bookings_closed": "New online bookings are paused until you choose a plan. Links to pay money already owed keep working.",
     "download": "Download your data",
     "download_hint": "All your records as spreadsheets, in one .zip file.",
-    "download_failed": "Couldn't prepare the download. Try again."
+    "download_failed": "Couldn't prepare the download. Try again.",
+    "unpaid_title": "Your card didn't go through",
+    "unpaid_body": "Update your card to open your admin pages again. Same plan, same price, and nothing has been deleted.",
+    "deleted_on": "On {{date}} we'll close your studio and then delete it. A week before, we'll email you a full copy of your data.",
+    "closed": "We've closed your studio. To open everything again, just as it was, choose a plan by {{date}}. After that, it is deleted for good."
   },
   "attendance": {
     "register": {
@@ -7685,7 +7752,8 @@
       "nothing_owed": "Nobody owes you anything right now.",
       "save_confirm": "Save and confirm",
       "not_payment": "Not a payment",
-      "later": "Confirm later"
+      "later": "Confirm later",
+      "several_months": "This records the oldest month they owe. If they paid for more, record the next month from Owed to you."
     }
   },
   "class_discounts": {
@@ -8087,6 +8155,7 @@
     "hint_quote_nudge": "Write your own words. The greeting with their name, the quote details, the total and the button are added for you.",
     "hint_appointment_reminder": "Write your own words. The greeting with their name, the date, the time, the place and the Change or cancel button are added for you.",
     "hint_most_paid_line": "This one line is added after our reminder text. It is only added when it is true for that class.",
+    "hint_monthly_reminder": "Write your own words. The greeting with their name, what it's for, the month, the amount and how to pay are added for you.",
     "automatic_note": "Saved when you press Save, and used every time this email is sent automatically.",
     "hint_locked_consequence": "Write your own words. The greeting with their name, the amounts, the dates, the button and what happens to the place or payment are added for you.",
     "hint_booking_confirmed": "Write your own words. The greeting with their name and the booking details are added for you.",
@@ -8500,6 +8569,11 @@
         "title": "Ask OpalSwift for every studio",
         "body": "Press Ask OpalSwift to ask how to do something. You can also turn on questions about your own records in Settings › Extra features."
       },
+      "monthly_reminder": {
+        "title": "Monthly class fees: who still owes, and polite reminders",
+        "body": "From January 2027, a month not recorded as paid shows in Owed to you. The family is reminded on the 5th and the 15th; you hear about 2 days before the first.",
+        "action": "When someone pays a month in cash or by transfer, record it, so they aren't reminded. To change the days or switch the reminders off: Messages › Automatic emails. If an older month was never recorded for someone, record it first and the later ones show."
+      },
       "ask_opalswift_looks_further": {
         "title": "Ask OpalSwift looks further",
         "body": "When no guide answers your question, Ask OpalSwift now checks how OpalSwift works and answers from that."
@@ -8542,10 +8616,14 @@
     "items_one": "1 item",
     "items_other": "{{count}} items",
     "since": "since {{date}}",
+    "reminded_on": "Reminded on {{date}}",
+    "remind_on": "Next reminder on {{date}}",
+    "oldest_first": "A payment is recorded for the oldest month first.",
     "due": "due {{date}}",
     "kind": {
       "class_place": "Place in class, waiting for payment",
       "monthly_failed": "Monthly payment didn't go through",
+      "month_open": "{{months}}",
       "month_part": "{{what}}: {{paid}} paid of {{due}}"
     },
     "for": {
@@ -8908,6 +8986,7 @@
     "form_link": "Form link",
     "booking_link": "Link to book",
     "payment_reminder": "Payment reminder",
+    "monthly_fee_notice": "Who will be reminded this month",
     "payment_proof": "Payment screenshot received",
     "payment_proof_reminder": "Payment screenshot reminder",
     "appointment_confirmation": "%Appointment% confirmation",
@@ -9210,6 +9289,21 @@
     "choose_hint": "Your columns to show in this list",
     "export": "Export",
     "exporting": "Getting your list ready…"
+  },
+  "studio_files": {
+    "title": "Your studio's files",
+    "intro": "To keep your files private, we'll email a code to the studio's address.",
+    "send_code": "Email me a code",
+    "code_sent": "We've emailed you a code. It works for 10 minutes.",
+    "code": "Code",
+    "download": "Download",
+    "send_again": "Send a new code",
+    "downloading": "Your download is starting.",
+    "wrong_code": "That code isn't right. Could you check it, or ask for a new one?",
+    "too_many": "Too many tries for now. Please try again in an hour.",
+    "not_found": "This link has ended or isn't complete. Please open it again from the email.",
+    "failed": "That didn't go through. Please try again.",
+    "password_hint": "The ZIP file's password is in the separate email we sent with it."
   },
   "osek_patur": {
     "title": {

@@ -53,11 +53,16 @@ describe('PlanPaymentBanner', () => {
     expect(screen.getByRole('link', { name: 'Update your card' })).toHaveAttribute('href', '/admin/settings/payments');
   });
 
-  it('asks for a new card after the last try, and can be closed', async () => {
+  it('can be closed, and steps aside after the last try (the kind pause note takes over)', async () => {
+    h.sub = { failed_attempts: 2, next_charge_on: '2026-12-01' };
+    renderIt();
+    expect(await screen.findByText(/We'll try again on/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText(/We'll try again on/)).not.toBeInTheDocument();
+    cleanup();
     h.sub = { failed_attempts: 3, next_charge_on: '2026-12-01' };
     renderIt();
-    expect(await screen.findByText(/Add a new card so we can try again/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(screen.queryByText(/Add a new card/)).not.toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByText("We couldn't charge your card for your OpalSwift plan.")).not.toBeInTheDocument();
   });
 });
