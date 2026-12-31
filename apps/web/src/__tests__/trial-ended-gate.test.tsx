@@ -65,12 +65,12 @@ describe('TrialEndedGate', () => {
     h.sub = { ...BASE, trial_ends_at: new Date(Date.now() - DAY).toISOString() };
     renderIt();
     expect(await screen.findByText('Admin home')).toBeInTheDocument();
-    expect(await screen.findByRole('note')).toHaveTextContent(/Everything keeps working as usual for now\./);
+    expect(await screen.findByRole('note')).toHaveTextContent(/Everything works as usual for now\./);
     cleanup();
     h.sub = { ...BASE, trial_ends_at: new Date(Date.now() - 8 * DAY).toISOString() };
     renderIt();
     expect(await screen.findByText('Admin home')).toBeInTheDocument();
-    expect(await screen.findByRole('note')).toHaveTextContent(/adding new clients and setting up anything new is paused/);
+    expect(await screen.findByRole('note')).toHaveTextContent(/Adding new clients and setting up anything new is paused/);
   });
 
   it('a card declined on every try keeps its plan: Update your card, and the price stays', async () => {
@@ -80,9 +80,9 @@ describe('TrialEndedGate', () => {
       next_charge_on: addStudioDays(studioDate(), -25), last_payment_status: 'failed',
     };
     renderIt();
-    expect(await screen.findByRole('heading', { name: "We couldn't take payment for your plan" })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: "Your card didn't go through" })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Change card' })).toBeInTheDocument();
-    expect(screen.getByText(/we'll try the new card the next morning/)).toBeInTheDocument();
+    expect(screen.getByText(/we'll try the new one the next morning/)).toBeInTheDocument();
   });
 
   it('after the trial: Choose a plan and Download your data, and when bookings pause', async () => {
