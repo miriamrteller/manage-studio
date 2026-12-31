@@ -221,6 +221,10 @@ BEGIN
   ) OR EXISTS (
     SELECT 1 FROM platform_card_checks c
      WHERE c.tenant_id = p_tenant_id AND c.status IN ('pending', 'succeeded') AND c.created_at > now() - interval '2 hours'
+  ) OR EXISTS (
+    -- A new card that hasn't been tried yet (newCardSinceLastTry in platform-billing-charge.ts).
+    SELECT 1 FROM studio_subscriptions u
+     WHERE u.tenant_id = p_tenant_id AND s.reason = 'unpaid' AND u.card_saved_at > u.last_failed_at
   ) THEN RETURN 'payment_waiting'; END IF;
   -- A real receipt or a real card payment: the platform owner decides.
   IF EXISTS (

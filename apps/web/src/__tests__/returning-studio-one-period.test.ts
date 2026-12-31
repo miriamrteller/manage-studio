@@ -107,8 +107,37 @@ describe('returning-studio-one-period: coming back', () => {
     expect(sub.next_charge_on).toBe('2026-12-29');
   });
 
+  it('the straight-away charge never ran: the next morning charges the new card once', async () => {
+    const { db, client, sub } = seed({
+      next_charge_on: '2026-09-01', paid_through: '2026-09-01', failed_attempts: 3,
+      last_failed_at: '2026-09-08T04:41:00Z', card_saved_at: BACK.toISOString(),
+    });
+    // The card check saved the card, then its charge threw (or never ran).
+    const api = new MockTakbullApi();
+    await morningRun(client, api, new Date('2026-12-02T04:41:00Z'));
+    expect(api.tokenCharges).toHaveLength(1);
+    expect(sub).toMatchObject({ next_charge_on: '2027-01-02', failed_attempts: 0 });
+    expect(planEndReason(sub as never)).toBeNull();
+    await morningRun(client, api, new Date('2026-12-03T04:41:00Z'));
+    expect(api.tokenCharges).toHaveLength(1);
+    expect(db.tables.platform_payments.filter((p) => p.status === 'succeeded')).toHaveLength(1);
+  });
+
+  it('an old card with its tries used: the morning run leaves it alone', async () => {
+    const { client } = seed({
+      next_charge_on: '2026-09-01', paid_through: '2026-09-01', failed_attempts: 3,
+      last_failed_at: '2026-09-08T04:41:00Z', card_saved_at: '2026-01-05T10:00:00Z',
+    });
+    const api = new MockTakbullApi();
+    await morningRun(client, api, new Date('2026-12-02T04:41:00Z'));
+    expect(api.tokenCharges).toHaveLength(0);
+  });
+
   it('a new card declined again: still paused, and the morning run does not try it', async () => {
-    const { client, sub } = seed({ next_charge_on: '2026-09-01', paid_through: '2026-09-01', failed_attempts: 3 });
+    const { client, sub } = seed({
+      next_charge_on: '2026-09-01', paid_through: '2026-09-01', failed_attempts: 3,
+      last_failed_at: '2026-09-08T04:41:00Z', card_saved_at: BACK.toISOString(),
+    });
     const api = new MockTakbullApi();
     let tries = 0;
     api.chargeToken = () => { tries += 1; return Promise.reject(new TakbullApiError('Card declined', { endpoint: 'ChargeToken', code: 4, retryable: true })); };

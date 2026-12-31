@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { FEATURES } from '@shared/index';
 import { lookupPeriodRange, lookupsFor, type LookupPeriod, type NamedClass, type NamedPerson } from '@shared/studioLookups';
 import { useCurrentUser } from '@/hooks/useCurrentUser';

@@ -179,8 +179,8 @@ END $$;
 SET session_replication_role = replica;
 INSERT INTO tenants (id, name, subdomain, contact_email, skin, business_preset, signup_source, trial_ends_at, created_at) VALUES
  ('a0000000-0000-4000-8000-0000000009d9','Declined','declined1','c@x.test','generic','services','self_serve', now() - interval '220 days', now() - interval '230 days');
-INSERT INTO studio_subscriptions (tenant_id, card_token_enc, card_last4, next_charge_on, paid_through, billing_interval, failed_attempts) VALUES
- ('a0000000-0000-4000-8000-0000000009d9', '\x01', '4242', current_date - 130, current_date - 130, 'month', 3);
+INSERT INTO studio_subscriptions (tenant_id, card_token_enc, card_last4, next_charge_on, paid_through, billing_interval, failed_attempts, last_failed_at) VALUES
+ ('a0000000-0000-4000-8000-0000000009d9', '\x01', '4242', current_date - 130, current_date - 130, 'month', 3, now() - interval '123 days');
 SET session_replication_role = origin;
 \o
 
@@ -198,6 +198,9 @@ BEGIN
 
   PERFORM save_studio_card_token(st, 'tok', '1111', '12/30', NULL, NULL, NULL);
   IF (SELECT stopped_at FROM private.studio_stopped(st)) IS DISTINCT FROM v_stopped THEN RAISE EXCEPTION 'FAIL a new card alone brought a closed studio back'; END IF;
+  -- Not tried yet: held until it is. Declined too: the 48 hours count as before.
+  IF private.studio_deletion_hold(st) IS DISTINCT FROM 'payment_waiting' THEN RAISE EXCEPTION 'FAIL a new card not tried yet does not hold the studio'; END IF;
+  UPDATE studio_subscriptions SET failed_attempts = 4, last_failed_at = card_saved_at + interval '1 second' WHERE tenant_id = st;
   IF private.studio_deletion_hold(st) IS NOT NULL THEN RAISE EXCEPTION 'FAIL held: %', private.studio_deletion_hold(st); END IF;
 
   -- Just started, then no answer, days later: held, never deleted. A clear "no" lets it go on.

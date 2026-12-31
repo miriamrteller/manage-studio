@@ -1,7 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { matchesSearch } from '@shared/nameSearch';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { formatCurrency, localeFor } from '@shared/format';
 import { guessClientFromText, paymentsAddress } from '@shared/emailReplies';
 import type { OwedItem } from '@shared/owed';

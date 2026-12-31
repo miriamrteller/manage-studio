@@ -200,7 +200,7 @@ export async function processCardCheckIpn(
     .select("next_charge_on")
     .eq("tenant_id", row.tenant_id)
     .maybeSingle();
-  // Not known is not "nothing owed": the card is still saved, and the daily run charges what's due.
+  // Not known is not "nothing owed": the card is saved, and the next daily run charges it once (newCardSinceLastTry).
   if (dueError) console.error("platform card check: could not read what is owed", row.tenant_id, dueError.message);
   const today = studioDate((deps.now ?? (() => new Date()))());
   const owedNow = !dueError && typeof dueSub?.next_charge_on === "string" && dueSub.next_charge_on <= today;
