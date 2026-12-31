@@ -78,7 +78,7 @@ BEGIN
   IF names IS DISTINCT FROM ARRAY['Alice','Bob'] THEN
     RAISE EXCEPTION 'FAIL scope all changed: got %, expected {Alice,Bob}', names;
   END IF;
-  RAISE NOTICE 'ok  scope "all" still means families with an active enrolment';
+  RAISE NOTICE 'ok  scope "all" still reaches the families with an active enrolment';
 
   -- 7. Class scope is unchanged too.
   SELECT array_agg(recipient_name ORDER BY recipient_name) INTO names FROM resolve_notification_blast_recipients(
