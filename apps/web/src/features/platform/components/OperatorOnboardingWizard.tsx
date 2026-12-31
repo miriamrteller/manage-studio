@@ -6,7 +6,7 @@ import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { COLOUR_PRESETS, ColourPresets } from '@/components/colour/ColourPresets';
 import { LOGO_ACCEPT, MAX_LOGO_BYTES, prepareLogoFile, uploadTenantLogo } from '@/lib/tenantLogoUpload';

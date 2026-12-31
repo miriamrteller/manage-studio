@@ -2,7 +2,7 @@ import { ColourPresets } from '@/components/colour/ColourPresets';
 import React, { useState, useRef } from 'react';
 import { useEditedOver } from '@/hooks/useEditedOver';
 import { useTranslation } from 'react-i18next';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';

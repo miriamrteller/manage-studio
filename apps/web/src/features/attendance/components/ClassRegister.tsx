@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ClientMoneyButtons } from '@/features/client-actions/ClientMoneyButtons';
