@@ -3,17 +3,17 @@
 
 # OpalSwift Platform Terms of Service (for studios)
 
-Last updated: 21 December 2026 · Version 1.1
+Last updated: 31 December 2026 · Version 1.1
 
 These terms are an agreement between **OpalSwift** (a registered business), Jerusalem, Israel, hello@opalswift.com ("**OpalSwift**", "we") and the business or person that opens a studio account ("**Studio**", "you"). They apply to the OpalSwift web app at `*.opalswift.com` and any related service (the "**Platform**").
 
 The Platform is a business tool. You use it for your business, not as a consumer. If you are an individual who has not yet registered a business, you still use the Platform for business purposes.
 
-**Beta notice.** OpalSwift is in beta. OpalSwift is a registered business (עוסק). New studios get a 14-day free trial; the price is in section 3. During the beta:
+**Before you start.** OpalSwift is a registered business (עוסק). New studios get a 14-day free trial; the price is in section 3. Please note:
 
 - the Platform is provided **"as is" and "as available"**, without warranties of any kind, to the extent the law allows (section 9);
 - we give **no uptime guarantee** and cannot promise that data will never be lost: **export your data regularly** (section 10) and keep your own copies;
-- features may change, pause or end; we will give at least 14 days' notice where practical, and 30 days before ending the beta service as a whole (section 10);
+- features may change, pause or end; we will give at least 14 days' notice where practical, and 30 days before ending the service as a whole (section 10);
 - you may stop using the Platform at any time; the export and deletion periods in section 10 apply;
 - your dealings with your clients and with payment, invoicing and messaging providers are between you and them (sections 4 and 6).
 
@@ -77,7 +77,7 @@ Payments, tax documents, calendars, SMS/WhatsApp and email domains run through t
 
 ## 7. Availability and support
 
-We aim to keep the Platform available and to back up data nightly, but we do not promise uninterrupted or error-free service, and during the beta we make no uptime commitment. Our backups are for disaster recovery; they are not a substitute for your own exports. Planned maintenance will be announced where practical. Support: email hello@opalswift.com (we reply within one week). Phone: 058-442-1987 (Sundays and Tuesdays, 09:00–10:00 and 20:00–21:00 Israel time).
+We aim to keep the Platform available and to back up data nightly, but we do not promise uninterrupted or error-free service, and we make no uptime commitment. Our backups are for disaster recovery; they are not a substitute for your own exports. Planned maintenance will be announced where practical. Support: email hello@opalswift.com (we reply within one week). Phone: 058-442-1987 (Sundays and Tuesdays, 09:00–10:00 and 20:00–21:00 Israel time).
 
 ## 8. Intellectual property
 
@@ -87,7 +87,7 @@ We own the Platform, its code and design. You get a non-exclusive, non-transfera
 
 - The Platform is provided "as is" and "as available", without warranties of any kind, express or implied, to the extent the law allows. You are responsible for checking that the texts you show your clients (terms, waivers, contracts) suit your business. The templates we provide are a starting point, not legal advice.
 - To the extent the law allows, neither side is liable for indirect or consequential loss (loss of profit, revenue, reputation or data that could have been restored from your own exports).
-- To the extent the law allows, our total liability under these terms is limited to **the greater of ₪1,000 and the fees you paid us in the 12 months before the claim**. During the free beta that means ₪1,000.
+- To the extent the law allows, our total liability under these terms is limited to **the greater of ₪1,000 and the fees you paid us in the 12 months before the claim**. If you have paid us nothing in those 12 months (for example during a free trial, or as a studio that joined in the free beta), that means ₪1,000.
 - These limits do not apply to liability that cannot be limited by law, to fraud or intentional misconduct, or to a breach of our data-protection obligations caused by our gross negligence.
 - You will compensate us for third-party claims that arise from data or content you put into the Platform without the right to do so, or from your breach of section 5.
 
@@ -117,6 +117,7 @@ These terms, the DPA and any order form are the whole agreement. If a clause is 
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
+- [[LAWYER: confirm]] No longer "in beta" (draft, waits for the owner, 31 Dec 2026): the top notice is now "Before you start" with the same points; §7 "we make no uptime commitment" no longer says "during the beta", so it applies always; §9 the ₪1,000 cap is explained for anyone who paid nothing in the 12 months (trial or free-beta studio), not only "during the free beta". L10 (11).
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
 - [[LAWYER: confirm]] Paid plan (owner decision, 21 Dec 2026; price and trial changed 23 Dec 2026): section 3 now sets out the price (₪229 a month billed monthly, or ₪199 a month billed yearly: ₪2,388 a year), the 14-day free trial, the free period for beta studios (30 days' notice and their agreement), automatic renewal, cancelling and failed payments. The beta notice and the parties line no longer say "free". See row 58.
 - [[LAWYER: confirm]] §3 January launch offer and founding annual (owner, approved for launch 31 Dec 2026): trials started by 31 January 2027 pay ₪149 a month for the first 3 monthly payments, then ₪229; or founding annual ₪1,788 for year 1, renewing at ₪2,388. From 1 February 2027 the normal price is ₪229 a month or ₪2,388 a year. Coming back gets the offer of that day. The same dates and prices are in `JOINING_PRICES` and `FOUNDING_ANNUAL_AGOROT` (packages/shared/src/platformPlan.ts). Item L10 (6).
