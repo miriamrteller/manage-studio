@@ -18,6 +18,7 @@ import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../_shared/email-send.t
 import { loadJobContractContext } from "../_shared/job-contract.ts";
 import {
   contractLinkBlocker,
+  contractLinkWords,
   hasActiveContractTemplate,
   JOB_CONTRACT_EMAIL_LINK_TTL_SECONDS,
   mintJobContractSignLink,
@@ -30,7 +31,6 @@ interface SendJobContractLinkBody {
   engagementId: string;
   recipientEmail: string;
 }
-
 
 Deno.serve(withMonitoring("send-job-contract-link", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -121,10 +121,14 @@ Deno.serve(withMonitoring("send-job-contract-link", async (req) => {
       emailError = "Sender email is not configured";
     } else {
       try {
+        const firstWords = contractLinkWords({ language, studio: tenant.name as string, item: job.fields.package, ownMessage: own.message });
+        // The first contract email, never "A reminder" (#1319): the reminder shell with the
+        // studio's words, else the standard words it sees in Edit words, and a first-send subject.
         await sendRenderedEmail({
           to: recipientEmail,
           from: sender.from,
           replyTo: sender.replyTo,
+          subject: firstWords.subject,
           renderInput: {
             templateName: EMAIL_TEMPLATE_NAMES.WAIVER_REMINDER,
             language,
@@ -142,7 +146,7 @@ Deno.serve(withMonitoring("send-job-contract-link", async (req) => {
               deadlineDate: new Date(expireAt * 1000).toISOString(),
               isUrgent: false,
               // The studio's own words, in the client's language (owner, 17 Dec 2026).
-              ownMessage: own.message,
+              ownMessage: firstWords.message,
               ownSignoff: own.signoff,
             },
           },
