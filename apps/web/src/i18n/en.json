@@ -3023,7 +3023,42 @@
     "founders_save": "Save",
     "founders_soft_title": "Soft step, if you haven't chosen in time",
     "founders_soft_then": "Then the normal price, {{normal}} a month.",
-    "founders_shown_limit": "The founder saw this step before paying, so you can only choose it or something lower."
+    "founders_shown_limit": "The founder saw this step before paying, so you can only choose it or something lower.",
+    "deletion_title": "Due to be deleted",
+    "deletion_intro": "Studios that stopped paying. Each is emailed 30, 7 and 1 days before it closes, with its files in the 7-day email, and is deleted 48 hours after the closing email. A held studio is never deleted.",
+    "deletion_load_failed": "The list couldn't be loaded.",
+    "deletion_on": "Deleting is on.",
+    "deletion_off": "Deleting is off: nothing is sent, closed or deleted.",
+    "deletion_switch_off": "Switch off",
+    "deletion_switch_on": "Switch on",
+    "deletion_none": "No studio is on its way to being deleted.",
+    "deletion_col_studio": "Studio",
+    "deletion_col_closes": "Closes",
+    "deletion_col_sent": "Sent",
+    "deletion_col_state": "State",
+    "deletion_col_actions": "Actions",
+    "deletion_email1": "30 days",
+    "deletion_email2": "7 days, with files",
+    "deletion_email3": "1 day",
+    "deletion_email4": "Closed, with files",
+    "deletion_on_its_way": "On its way",
+    "deletion_closed": "Closed: deleted 48 hours after the closing email",
+    "deletion_hold_hq": "Held: HQ",
+    "deletion_hold_kept": "Held: on the Keep list",
+    "deletion_hold_set_up_by_opalswift": "Held: set up by OpalSwift",
+    "deletion_hold_running_plan": "Held: paying or free time",
+    "deletion_hold_payment_waiting": "Held: a payment to OpalSwift has no final answer. Check it in Takbull",
+    "deletion_hold_must_keep": "Held: has a payment that must be kept. You decide",
+    "deletion_nothing_paid": "I checked: nothing was paid",
+    "deletion_hold_took_money": "Held: made a real receipt or took a card payment. You decide",
+    "deletion_hold_existing": "Held: here before deleting started. You decide",
+    "deletion_hold_not_delivered": "Held: the files email wasn't delivered",
+    "deletion_keep": "Keep",
+    "deletion_retry": "Try again",
+    "deletion_copy": "Encrypted copy",
+    "deletion_kept": "Never deleted (Keep list): {{names}}",
+    "deletion_deleted_one": "{{count}} studio deleted so far.",
+    "deletion_deleted_other": "{{count}} studios deleted so far."
   },
   "platform_welcome": {
     "platform_billing": "Billing",
@@ -5097,7 +5132,7 @@
       "setup_booked": "Set-up included: we'll email you to book your session.",
       "card_on_file": "Card: •••• {{last4}} {{expiry}}",
       "next_payment": "Next payment: {{amount}} on {{date}}.",
-      "cancelled_until": "Cancelled. Your plan runs until {{date}} and won't renew.",
+      "cancelled_until": "Cancelled. Your plan runs until {{date}} and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your data.",
       "keep": "Keep my plan",
       "cancel": "Cancel plan",
       "add_setup": "Add set-up and pay {{amount}} with card •••• {{last4}}",
@@ -5135,7 +5170,8 @@
       "code_other_email": "This code was given to another email address. Sign in with that one, or write to hello@opalswift.com.",
       "call_credit": "{{amount}} you paid for your set-up call comes off this payment.",
       "private_after": "Then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. We email you two weeks before each change, and you can cancel before it starts.",
-      "card_declined_hint": "This card didn't go through. Change it and we'll charge the new one straight away."
+      "card_declined_hint": "This card didn't go through. Change it and we'll charge the new one straight away.",
+      "cancel_hint": "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your data."
     },
     "takbull": {
       "title": "Takbull (testing)",
@@ -6864,7 +6900,9 @@
     "download_hint": "All your records as spreadsheets, in one .zip file.",
     "download_failed": "Couldn't prepare the download. Try again.",
     "unpaid_title": "Your card didn't go through",
-    "unpaid_body": "Update your card to open your admin pages again. Same plan, same price, and nothing has been deleted."
+    "unpaid_body": "Update your card to open your admin pages again. Same plan, same price, and nothing has been deleted.",
+    "deleted_on": "On {{date}} we'll close your studio and then delete it. A week before, we'll email you a full copy of your data.",
+    "closed": "We've closed your studio. To open everything again, just as it was, choose a plan by {{date}}. After that, it is deleted for good."
   },
   "attendance": {
     "register": {
@@ -9247,6 +9285,21 @@
     "choose_hint": "Your columns to show in this list",
     "export": "Export",
     "exporting": "Getting your list ready…"
+  },
+  "studio_files": {
+    "title": "Your studio's files",
+    "intro": "To keep your files private, we'll email a code to the studio's address.",
+    "send_code": "Email me a code",
+    "code_sent": "We've emailed you a code. It works for 10 minutes.",
+    "code": "Code",
+    "download": "Download",
+    "send_again": "Send a new code",
+    "downloading": "Your download is starting.",
+    "wrong_code": "That code isn't right. Could you check it, or ask for a new one?",
+    "too_many": "Too many tries for now. Please try again in an hour.",
+    "not_found": "This link has ended or isn't complete. Please open it again from the email.",
+    "failed": "That didn't go through. Please try again.",
+    "password_hint": "The ZIP file's password is in the separate email we sent with it."
   },
   "osek_patur": {
     "title": {

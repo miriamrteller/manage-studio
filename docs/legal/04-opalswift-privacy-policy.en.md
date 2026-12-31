@@ -54,6 +54,7 @@ You can disconnect at any time under **Bookings → Diary → Disconnect**. We t
 - Billing records: as long as tax law requires (7 years).
 - Technical logs: per the hosting provider's retention (short-term); our own audit log for 24 months.
 - Backups: nightly backups 30 days, monthly backups about 13 months.
+- A studio that stops paying: its data and its logins are deleted 48 hours after it closes (90 days after paying stops, or 120 after a declined card); one encrypted copy is kept 13 months after that.
 
 ## 4. Your rights
 
@@ -80,6 +81,7 @@ We will post updates here and email account owners about significant changes.
 - [[LAWYER: confirm]] §2, Resend added as a provider, and the Sentry screenshot sentence (matches the DPA).
 - [[LAWYER: confirm]] §2a, Google Calendar: what Google data is used, kept and deleted, and the Limited Use statement.
 - [[LAWYER: confirm]] §2a, Google Calendar: events are now added for every booking that takes a time, paid or not (marked "not paid yet" until paid), not only paid ones.
+- [[LAWYER: confirm]] §3, a studio that stops paying: deleted 48 hours after it closes, one encrypted copy kept 13 months (owner, 31 Dec 2026; item L9).
 - [[LAWYER: confirm]] §3, the retention period for website enquiries (24 months after the last contact; owner decision).
 
 ### Sources relied on

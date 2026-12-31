@@ -35,7 +35,8 @@ describe('the emails say what happens next', () => {
     expect(m.html).toContain('a month billed yearly');
     expect(m.html).toContain('2,388');
     expect(m.html).toContain('229');
-    expect(m.html).toContain('nothing is deleted');
+    expect(m.html).toContain('After 90 days without a plan, we email you a full copy of your data and then delete your studio.');
+    expect(m.html).not.toContain('nothing is deleted');
     expect(m.html).toContain("from 13 January 2027 you can't add new clients");
     expect(m.html).toContain('from 20 January 2027 the admin pages');
     expect(m.html).toContain('from 3 February 2027 online bookings pause');
