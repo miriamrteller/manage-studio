@@ -421,6 +421,7 @@
       "studio_setup_facts",
       "studio_stopped",
       "studio_deletion_hold",
+      "refuse_deleted_studio",
       "studio_storage_objects",
       "studio_full_export",
       "studio_files_save",
