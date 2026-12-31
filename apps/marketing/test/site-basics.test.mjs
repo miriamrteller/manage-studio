@@ -81,3 +81,17 @@ test("a wide table in the blog can be scrolled with the keyboard, and an empty c
     assert.ok(html.includes('<tr><td></td><th scope="col">A</th></tr>'), html);
   }
 });
+
+test("field pages: words with quote marks are the founder's own, never an unnamed customer's (31 Dec 2026)", () => {
+  const dir = new URL("../public/", import.meta.url);
+  let seen = 0;
+  for (const f of readdirSync(dir).filter((name) => name.endsWith(".html"))) {
+    const html = readFileSync(new URL(f, dir), "utf8");
+    assert.doesNotMatch(html, /What freelancers tell us|In their words|מה עצמאים מספרים לנו|במילים שלהם/, f);
+    if (html.includes('data-en="Sound familiar?"')) seen += 1;
+    for (const [quote] of html.matchAll(/<blockquote[\s\S]*?<\/blockquote>\s*(?:<div class="attr">[\s\S]*?<\/div>)?/g)) {
+      assert.ok(quote.includes("OpalSwift founder"), `${f}: a quote needs the name of who said it`);
+    }
+  }
+  assert.equal(seen, 16);
+});
