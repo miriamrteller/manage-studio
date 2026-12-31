@@ -9101,6 +9101,18 @@ export type Database = {
                 };
                 Returns: string;
             };
+            add_child_with_parent: {
+                Args: {
+                    p_account_id?: string;
+                    p_came_from?: Json;
+                    p_child_dob?: string;
+                    p_child_name: string;
+                    p_parent_email?: string;
+                    p_parent_name?: string;
+                    p_parent_phone?: string;
+                };
+                Returns: Json;
+            };
             add_health_fund_visit: {
                 Args: {
                     p_app: string;
