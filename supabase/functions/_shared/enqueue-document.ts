@@ -117,15 +117,18 @@ export function fixedDocumentKind(input: {
 
 /**
  * The kind given to a sale queue row for this payment, the oldest first. For a refund's original
- * only a row that succeeded counts: a dead or dropped row's document was never issued.
+ * only a row that succeeded or is still on its way counts (the credit then queues behind it):
+ * a dead or dropped row's document was never issued.
  */
+const ORIGINAL_ISSUED_OR_ON_ITS_WAY = ["pending", "processing", "succeeded"];
+
 async function queuedKindOf(service: SupabaseClient, paymentId: string, onlyIssued: boolean): Promise<string | null> {
   let query = service
     .from("document_queue")
     .select("sale_document_kind")
     .eq("payment_id", paymentId)
     .eq("document_kind", "sale");
-  if (onlyIssued) query = query.eq("status", "succeeded");
+  if (onlyIssued) query = query.in("status", ORIGINAL_ISSUED_OR_ON_ITS_WAY);
   const { data, error } = await query
     .not("sale_document_kind", "is", null)
     .order("created_at", { ascending: true })

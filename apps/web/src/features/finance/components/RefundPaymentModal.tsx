@@ -104,9 +104,7 @@ export function RefundPaymentModal({
       setMessage(
         data?.documentNotIssued === 'refund_original_unknown'
           ? `${done} ${t('finance.refund_payment.credit_unknown', {
-            provider: t(`settings.offline_payments.providers.${tenant?.invoicing_provider ?? ''}`, {
-              defaultValue: tenant?.invoicing_provider ?? '',
-            }),
+            provider: t(`settings.provider_names.${tenant?.invoicing_provider ?? 'none'}`),
           })}`
           : done,
       );

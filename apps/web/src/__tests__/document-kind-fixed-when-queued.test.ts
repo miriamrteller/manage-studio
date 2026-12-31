@@ -88,6 +88,15 @@ describe('queueing a document', () => {
     expect(db.tables.document_queue.find((q) => q.payment_id === REFUND)).toMatchObject({ status: 'pending', sale_document_kind: 'receipt' });
   });
 
+  it.each(['pending', 'processing'])("an original whose document is still %s: the credit queues behind it with its kind", async (status) => {
+    const { db, client } = seed({ invoicing_provider: 'takbull', takbull_document_type: 320 }, null, [
+      { id: 'q-sale', tenant_id: TENANT, payment_id: SALE, document_kind: 'sale', status, sale_document_kind: 'receipt', created_at: '2026-12-01T00:00:00Z' },
+    ]);
+    expect(await enqueueDocument(client as never, { tenantId: TENANT, paymentId: REFUND, documentKind: 'refund' }))
+      .toMatchObject({ queued: true });
+    expect(db.tables.document_queue.find((q) => q.payment_id === REFUND)).toMatchObject({ status: 'pending', sale_document_kind: 'receipt' });
+  });
+
   it("an original whose only queue row died was never issued: the refund isn't guessed from it", async () => {
     const { db, client } = seed({ invoicing_provider: 'takbull', takbull_document_type: 320 }, null, [
       { id: 'q-dead', tenant_id: TENANT, payment_id: SALE, document_kind: 'sale', status: 'dead', sale_document_kind: 'receipt', created_at: '2026-12-01T00:00:00Z' },
