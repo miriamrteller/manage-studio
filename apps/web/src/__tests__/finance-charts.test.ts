@@ -83,7 +83,7 @@ describe('revenueByMonth / revenueByMethod', () => {
     const rows = [row({ total_amount_minor: 10000, paid_at: '2026-09-02T10:00:00Z', payment_method: 'card' })];
     const imported = [
       { income_date: '2026-09-30', amount_minor: 4000, studio_method: 'cash' }, // last day of the month
-      { income_date: '2026-10-01', amount_minor: 2500, studio_method: null },
+      { income_date: '2026-10-01', amount_minor: 2500, studio_method: null, payment_method: 'something else' },
       // Already a payment (receipt sent): counted with the payments, never again here.
       { income_date: '2026-10-05', amount_minor: 9900, studio_method: 'cash', payment_id: 'p1' },
       { income_date: '2025-01-02', amount_minor: 7000 }, // outside the window
@@ -97,6 +97,8 @@ describe('revenueByMonth / revenueByMethod', () => {
       ['cash', 4000, 1],
       ['other', 2500, 1],
     ]);
+    // No way chosen: the sheet's own words, as the receipt flow reads them.
+    expect(revenueByMethod([], [{ income_date: '2026-10-01', amount_minor: 100, studio_method: null, payment_method: 'cash' }])[0].method).toBe('cash');
   });
 });
 

@@ -1,5 +1,6 @@
 import type { PaymentLogRow } from '@shared/schemas';
 import { studioMonth } from '@shared/studioTime';
+import { importedRowMethod } from '../import/importedReceipts';
 
 /**
  * Pure aggregations for the finance charts and the VAT-period summary.
@@ -34,6 +35,8 @@ export interface ImportedIncomeChartRow {
   income_date: string;
   amount_minor: number;
   studio_method?: string | null;
+  /** The sheet's own words for how it was paid. */
+  payment_method?: string | null;
   /** Set once a receipt was sent: the row is then that payment, counted with the payments. */
   payment_id?: string | null;
 }
@@ -81,8 +84,10 @@ export function revenueByMethod(rows: PaymentLogRow[], imported: readonly Import
     map.set(method, entry);
   };
   for (const row of rows) add(row.payment_method ?? 'other', row.total_amount_minor);
-  // The sheet's own method column is free text; only the way the studio chose is a known method.
-  for (const row of ownImported(imported)) add(row.studio_method ?? 'other', Number(row.amount_minor));
+  // The receipt flow's rule: the way the studio chose, else what the sheet's words say.
+  for (const row of ownImported(imported)) {
+    add(importedRowMethod({ studio_method: row.studio_method ?? null, payment_method: row.payment_method ?? null }) ?? 'other', Number(row.amount_minor));
+  }
   return [...map.values()].sort((a, b) => b.totalMinor - a.totalMinor);
 }
 

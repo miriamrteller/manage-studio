@@ -77,7 +77,7 @@ export function useImportedIncome(range: { startDate: string; endDate: string } 
       allPages<ImportedIncomeChartRow>((from, to) =>
         supabase
           .from('imported_income')
-          .select('id, income_date, amount_minor, studio_method, payment_id')
+          .select('id, income_date, amount_minor, studio_method, payment_method, payment_id')
           .eq('tenant_id', tenant!.id)
           .is('payment_id', null)
           .gte('income_date', range!.startDate)
