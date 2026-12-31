@@ -147,13 +147,19 @@ export class TakbullInvoicingProvider implements InvoicingProvider {
         { retryable: false },
       );
     }
-    const { data: tenant, error } = await service
-      .from("tenants")
-      .select("takbull_document_type")
-      .eq("id", input.tenantId)
-      .maybeSingle();
-    if (error) throw new InvoicingProviderError(`Tenant lookup failed: ${error.message}`, { retryable: true });
-    const saleDocumentType: 400 | 320 = Number(tenant?.takbull_document_type) === 400 ? 400 : 320;
+    // Fixed when queued (a refund: the document it credits); else the studio's current type.
+    let saleDocumentType: 400 | 320;
+    if (input.saleDocumentKind) {
+      saleDocumentType = input.saleDocumentKind === "receipt" ? 400 : 320;
+    } else {
+      const { data: tenant, error } = await service
+        .from("tenants")
+        .select("takbull_document_type")
+        .eq("id", input.tenantId)
+        .maybeSingle();
+      if (error) throw new InvoicingProviderError(`Tenant lookup failed: ${error.message}`, { retryable: true });
+      saleDocumentType = Number(tenant?.takbull_document_type) === 400 ? 400 : 320;
+    }
 
     const request = buildTakbullDocument({
       documentKind: input.documentKind,

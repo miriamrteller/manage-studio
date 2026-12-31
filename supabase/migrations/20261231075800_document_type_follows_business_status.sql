@@ -59,6 +59,18 @@ CREATE TRIGGER tenants_document_types_follow_business_status
   BEFORE INSERT OR UPDATE ON tenants
   FOR EACH ROW EXECUTE FUNCTION private.document_types_follow_business_status();
 
+-- A document waiting in the queue keeps the type it was given when it was queued, so a status
+-- change before it is issued (or between retries) never changes it. A refund's is the type of the
+-- document it credits (payments.issued_document_kind of the original), so a refund after
+-- patur -> murshe credits the receipt that was issued, not a tax invoice that never was.
+-- NULL (rows queued before this): the studio's current type, as before.
+ALTER TABLE document_queue
+  ADD COLUMN IF NOT EXISTS sale_document_kind TEXT
+  CONSTRAINT document_queue_sale_document_kind_check CHECK (sale_document_kind IN ('receipt', 'tax_invoice_receipt'));
+
+COMMENT ON COLUMN document_queue.sale_document_kind IS
+  'Fixed when queued: the sale document (receipt / tax_invoice_receipt) for a sale, or the kind of the original document a refund credits. NULL: the studio''s current type.';
+
 COMMENT ON COLUMN tenants.ypay_document_type IS
   'YPay document for sales: 108 receipt, 109 invoice-receipt. Follows legal_profile.business_status (trigger tenants_document_types_follow_business_status).';
 COMMENT ON COLUMN tenants.green_invoice_document_type IS

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { getEnv } from "./edge-runtime/env.ts";
-import type { DocumentKind } from "./invoicing/types.ts";
+import type { DocumentKind, SaleDocumentKind } from "./invoicing/types.ts";
+import { clientDocumentKind, DOCUMENT_SETTING_COLUMNS } from "./payments/document-word.ts";
 
 interface EnqueueParams {
   tenantId: string;
@@ -82,25 +83,59 @@ export {
   NO_DOCUMENTS_YET_INVOICING,
 } from "./email-dist/documentRoute.js";
 
+/**
+ * The document this queue row will be, fixed now so a later change of business status (or a retry)
+ * never changes it. A refund credits the document that was actually issued for the payment it
+ * refunds; when that isn't known, and for a sale, the studio's current type.
+ */
+export function fixedDocumentKind(input: {
+  documentKind: DocumentKind;
+  tenant: Parameters<typeof clientDocumentKind>[0];
+  originalIssuedKind?: string | null;
+}): SaleDocumentKind | null {
+  if (input.documentKind === "refund") {
+    if (input.originalIssuedKind === "receipt" || input.originalIssuedKind === "tax_invoice_receipt") {
+      return input.originalIssuedKind;
+    }
+  }
+  const current = clientDocumentKind(input.tenant);
+  return current === "receipt" ? "receipt" : current === "invoice_receipt" ? "tax_invoice_receipt" : null;
+}
+
 export async function enqueueDocument(
   service: SupabaseClient,
   params: EnqueueParams,
 ): Promise<{ queued: boolean; queueId?: string; notIssued?: boolean; later?: boolean }> {
-  const [{ data: tenant }, { data: payment }] = await Promise.all([
-    service.from("tenants").select("invoicing_provider, green_invoice_document_type").eq("id", params.tenantId)
-      .maybeSingle(),
-    service.from("payments").select("provider, receipt_later").eq("id", params.paymentId).maybeSingle(),
+  const [{ data: tenant, error: tenantError }, { data: payment, error: paymentError }] = await Promise.all([
+    service.from("tenants").select(DOCUMENT_SETTING_COLUMNS).eq("id", params.tenantId).maybeSingle(),
+    service.from("payments").select("provider, receipt_later, refunds_payment_id").eq("id", params.paymentId).maybeSingle(),
   ]);
+  if (tenantError) throw tenantError;
+  if (paymentError) throw paymentError;
   // The studio chose "Make it later" when it recorded this payment (owner, 29 Dec 2026): no receipt
   // until it presses Make receipt, whichever path got here. One rule, here, for every caller.
   if (params.documentKind === "sale" && payment?.receipt_later === true) {
     return { queued: false, later: true };
   }
+  let originalIssuedKind: string | null = null;
+  if (params.documentKind === "refund" && payment?.refunds_payment_id) {
+    const { data: original, error: originalError } = await service
+      .from("payments")
+      .select("issued_document_kind")
+      .eq("id", payment.refunds_payment_id as string)
+      .maybeSingle();
+    if (originalError) throw originalError;
+    originalIssuedKind = (original?.issued_document_kind as string | null) ?? null;
+  }
+  const fixedKind = fixedDocumentKind({ documentKind: params.documentKind, tenant, originalIssuedKind });
   const decision = documentRouteFor({
     invoicingProvider: tenant?.invoicing_provider as string | null | undefined,
     paymentProvider: payment?.provider as string | null | undefined,
     documentKind: params.documentKind,
-    greenInvoiceDocumentType: tenant?.green_invoice_document_type as number | null | undefined,
+    // Green Invoice: a refund of a receipt gets no credit invoice; of a tax invoice-receipt, it does.
+    greenInvoiceDocumentType: fixedKind
+      ? (fixedKind === "receipt" ? 400 : 320)
+      : tenant?.green_invoice_document_type as number | null | undefined,
   });
 
   // A studio with invoicing off (e.g. not a registered business) gets no tax
@@ -137,6 +172,7 @@ export async function enqueueDocument(
       payment_id: params.paymentId,
       document_kind: params.documentKind,
       status: "pending",
+      sale_document_kind: fixedKind,
     })
     .select("id")
     .single();

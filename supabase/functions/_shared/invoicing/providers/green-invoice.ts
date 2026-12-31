@@ -58,12 +58,20 @@ export class GreenInvoiceProvider implements InvoicingProvider {
   ): Promise<ExternalDocumentResult> {
     const token = await refreshInvoicingToken(service, input.tenantId, this);
     const base = apiBase();
-    const { data: tenant } = await service
-      .from("tenants")
-      .select("green_invoice_document_type")
-      .eq("id", input.tenantId)
-      .maybeSingle();
-    const type = giDocumentType(input.documentKind, tenant?.green_invoice_document_type as number | null | undefined);
+    // Fixed when queued; else the studio's current type.
+    let saleType: number | null | undefined;
+    if (input.saleDocumentKind) {
+      saleType = input.saleDocumentKind === "receipt" ? 400 : 320;
+    } else {
+      const { data: tenant, error: tenantError } = await service
+        .from("tenants")
+        .select("green_invoice_document_type")
+        .eq("id", input.tenantId)
+        .maybeSingle();
+      if (tenantError) throw new InvoicingProviderError(`Tenant lookup failed: ${tenantError.message}`, { retryable: true });
+      saleType = tenant?.green_invoice_document_type as number | null | undefined;
+    }
+    const type = giDocumentType(input.documentKind, saleType);
 
     const body: Record<string, unknown> = {
       type,

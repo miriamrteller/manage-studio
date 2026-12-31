@@ -57,7 +57,7 @@ export async function processQueueRow(
     .update({ status: "processing", processing_started_at: now })
     .eq("id", row.id)
     .eq("status", "pending")
-    .select("id");
+    .select("id, sale_document_kind");
 
   if (lockError) {
     console.error("[issue-document] lock failed:", lockError.message);
@@ -95,9 +95,12 @@ export async function processQueueRow(
       return "succeeded";
     }
 
+    const fixed = (locked[0] as { sale_document_kind?: string | null }).sale_document_kind;
     const input = await buildCanonicalDocumentInput(service, {
       paymentId: row.payment_id,
       documentKind: row.document_kind,
+      // A retry uses the type chosen when it was queued, whatever the business status is now.
+      saleDocumentKind: fixed === "receipt" || fixed === "tax_invoice_receipt" ? fixed : null,
     });
     const provider = await getInvoicingProviderForTenant(service, row.tenant_id);
     await provider.authenticate(service, row.tenant_id);

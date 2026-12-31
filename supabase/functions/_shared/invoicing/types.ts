@@ -6,6 +6,8 @@ import type { Language } from "../email-dist/i18n/languages.js";
 import type { DocumentKind } from "../email-dist/documentRoute.js";
 import type { PaymentMethod } from "../email-dist/paymentMethods.js";
 export type { DocumentKind };
+/** The two sale documents: a receipt, or a tax invoice-receipt. */
+export type SaleDocumentKind = "receipt" | "tax_invoice_receipt";
 
 export interface CanonicalDocumentInput {
   tenantId: string;
@@ -31,6 +33,11 @@ export interface CanonicalDocumentInput {
   };
   buyer?: { businessTaxId?: string; businessName?: string };
   originalExternalDocumentId?: string;
+  /**
+   * The document fixed when this was queued (document_queue.sale_document_kind): the sale document
+   * for a sale; for a refund, the kind of the document it credits. Unset: the studio's current type.
+   */
+  saleDocumentKind?: SaleDocumentKind | null;
   /**
    * How the money was received (payments.payment_method). Standalone issuers
    * that document offline money (YPay /document) need it; bundled providers

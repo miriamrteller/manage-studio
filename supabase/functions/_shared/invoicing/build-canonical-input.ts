@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import type { CanonicalDocumentInput, DocumentKind } from "./types.ts";
+import type { CanonicalDocumentInput, DocumentKind, SaleDocumentKind } from "./types.ts";
 import { InvoicingProviderError } from "./types.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
 import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../email-dist/receiptLanguage.js";
@@ -12,6 +12,8 @@ import { isPaymentMethod } from "../email-dist/paymentMethods.js";
 interface BuildParams {
   paymentId: string;
   documentKind: DocumentKind;
+  /** document_queue.sale_document_kind: fixed when queued. */
+  saleDocumentKind?: SaleDocumentKind | null;
 }
 
 interface PaymentRow {
@@ -221,6 +223,7 @@ export async function buildCanonicalDocumentInput(
     },
     buyer,
     originalExternalDocumentId,
+    saleDocumentKind: params.saleDocumentKind ?? null,
     paymentMethod: parsePaymentMethod(row.payment_method),
     payerReference: row.payer_reference,
     paymentMethodName: row.payment_method_name,

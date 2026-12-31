@@ -2150,6 +2150,7 @@ export type Database = {
           last_error: string | null
           payment_id: string
           processing_started_at: string | null
+          sale_document_kind: string | null
           scheduled_for: string
           status: string
           succeeded_at: string | null
@@ -2163,6 +2164,7 @@ export type Database = {
           last_error?: string | null
           payment_id: string
           processing_started_at?: string | null
+          sale_document_kind?: string | null
           scheduled_for?: string
           status?: string
           succeeded_at?: string | null
@@ -2176,6 +2178,7 @@ export type Database = {
           last_error?: string | null
           payment_id?: string
           processing_started_at?: string | null
+          sale_document_kind?: string | null
           scheduled_for?: string
           status?: string
           succeeded_at?: string | null
