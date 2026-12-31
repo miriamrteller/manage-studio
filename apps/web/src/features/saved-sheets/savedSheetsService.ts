@@ -7,6 +7,8 @@ export interface SavedTabMapping {
   /** clients, money, shoots, mixed, ... (free text, as the import guessed it). */
   kind?: string;
   columns?: Record<string, unknown>;
+  /** How its dates were read (features/import/sheetDates.ts, TabDates). */
+  dates?: unknown;
   [key: string]: unknown;
 }
 

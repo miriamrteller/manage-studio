@@ -51,7 +51,7 @@ describe('client import: SmugMug gallery column', () => {
     const built = buildClients(rows, 0, {
       columns,
       families: false,
-      dayFirst: true,
+      dateOrder: 'day',
       familyName: (n) => n,
       projects: true,
       defaultShootName: 'Shoot',

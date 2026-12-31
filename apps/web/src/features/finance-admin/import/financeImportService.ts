@@ -1,3 +1,4 @@
+import { onlyDates } from '@/features/import/sheetDates';
 import { supabase } from '@/lib/supabase';
 import type { Json } from '@shared/database.types';
 import type { ImportRow, RowKind, WaitingImportRow, WaitingNeed, WaitingDateReason } from './importRows';
@@ -85,17 +86,22 @@ export const FinanceImportService = {
     if (error) throw error;
     const result = data as unknown as ImportResult;
     if (result?.batch_id) {
-      await supabase
-        .rpc('name_finance_import_batch', {
-          p_batch_id: result.batch_id,
-          p_file_name: args.fileName,
-          p_sheet_name: args.sheetName ?? '',
-          p_mapping: args.mapping as Json,
-        })
-        .then(
-          () => undefined,
-          () => undefined,
-        );
+      const name = (fileName: string, sheetName: string, mapping: Record<string, string>) =>
+        supabase
+          .rpc('name_finance_import_batch', {
+            p_batch_id: result.batch_id,
+            p_file_name: fileName,
+            p_sheet_name: sheetName,
+            p_mapping: mapping as Json,
+          })
+          .then(
+            (res) => !res.error,
+            () => false,
+          );
+      // How the dates were read has to arrive: without it the same money could be added again in
+      // the other order. If the call with the names can't get through, it goes without them.
+      const dates = onlyDates(args.mapping);
+      if (!(await name(args.fileName, args.sheetName ?? '', args.mapping)) && dates) await name('', '', dates);
     }
     return result;
   },

@@ -50,7 +50,8 @@ email box in place of the main button (`.hero-cta`). Without JavaScript the plai
    The email travels after the `#`, so it is never in a server log.
 
 One person is one lead (`supabase/functions/_shared/platform-hq-leads.ts`): "left an email", then
-"asked for the sign-up link", then "studio open until …", then won. HQ gets one "New lead" email.
+"asked for the sign-up link", then "studio open until …", then won. HQ gets a "New lead" email for
+someone new and "Lead came back" for someone it already had, once a day at most for each person.
 
 - **The tick** is optional and starts empty. Its words are
   `signup_lead.news_consent` in `packages/shared/src/i18n/copy-en.json` and `copy-he.json`; change

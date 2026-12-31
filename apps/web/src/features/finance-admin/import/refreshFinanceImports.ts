@@ -11,6 +11,7 @@ export function refreshFinanceImports(queryClient: QueryClient, tenantId: string
       queryKeys.financeSummary(),
       queryKeys.importedIncome(tenantId),
       queryKeys.importWaitingRows(tenantId),
+      queryKeys.importSavedRows(tenantId),
       queryKeys.importMatches(),
       queryKeys.setupGuideFacts(),
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),

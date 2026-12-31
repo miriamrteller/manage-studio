@@ -6,6 +6,9 @@
  */
 type Row = Record<string, unknown>;
 type Filter = (row: Row) => boolean;
+/** The statuses idx_notification_log_dunning_key counts: a failed send may be tried again. */
+const KEEPS_KEY = new Set<unknown>(['sent', 'delivered', 'read', 'pending']);
+type Refusal = { message: string; code: string };
 
 export interface FakeDb {
   tables: Record<string, Row[]>;
@@ -30,7 +33,7 @@ function jsonPath(row: Row, path: string): unknown {
   return null;
 }
 
-class Query implements PromiseLike<{ data: unknown; error: null }> {
+class Query implements PromiseLike<{ data: unknown; error: Refusal | null }> {
   private filters: Filter[] = [];
   private op: 'select' | 'update' | 'insert' | 'delete' = 'select';
   private payload: Row | Row[] | null = null;
@@ -39,6 +42,7 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
   private orders: Array<{ key: string; asc: boolean }> = [];
   private wantSelect = false;
   private wantCount = false;
+  private refused: Refusal | null = null;
 
   constructor(private db: FakeDb, private table: string) {}
 
@@ -169,6 +173,10 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
       return gone;
     }
     const list = Array.isArray(this.payload) ? this.payload : [this.payload as Row];
+    if (this.table === 'notification_log' && list.some((p) => this.sentBefore(p))) {
+      this.refused = { message: 'duplicate key value violates unique constraint "idx_notification_log_dunning_key"', code: '23505' };
+      return [];
+    }
     const inserted = list.map((p) => {
       const row: Row = { id: nextId(this.table), ...p };
       (this.db.tables[this.table] ??= []).push(row);
@@ -178,22 +186,32 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
     return inserted;
   }
 
+  /** The database's once-only rule for sends (idx_notification_log_dunning_key). */
+  private sentBefore(p: Row): boolean {
+    const key = jsonPath(p, 'variables->>dunning_key');
+    return key != null && KEEPS_KEY.has(p.status) && (this.db.tables.notification_log ?? []).some(
+      (r) => r.tenant_id === p.tenant_id && r.template_name === p.template_name && KEEPS_KEY.has(r.status) && jsonPath(r, 'variables->>dunning_key') === key,
+    );
+  }
+
   async maybeSingle() {
     const rows = this.execute();
+    if (this.refused) return { data: null, error: this.refused };
     return { data: rows[0] ?? null, error: null };
   }
   async single() {
     const rows = this.execute();
+    if (this.refused) return { data: null, error: this.refused };
     return rows[0]
       ? { data: rows[0], error: null }
       : { data: null, error: { message: `${this.table}: no row`, code: 'PGRST116' } };
   }
-  then<TResult1 = { data: unknown; error: null }, TResult2 = never>(
-    onfulfilled?: ((value: { data: unknown; error: null; count?: number }) => TResult1 | PromiseLike<TResult1>) | null,
+  then<TResult1 = { data: unknown; error: Refusal | null }, TResult2 = never>(
+    onfulfilled?: ((value: { data: unknown; error: Refusal | null; count?: number }) => TResult1 | PromiseLike<TResult1>) | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
   ): PromiseLike<TResult1 | TResult2> {
     const rows = this.execute();
-    const value = this.wantCount
+    const value = this.refused ? { data: null, error: this.refused } : this.wantCount
       ? { data: null, error: null, count: rows.length }
       : { data: this.wantSelect || this.op === 'select' ? rows : null, error: null };
     return Promise.resolve(value).then(onfulfilled ?? undefined, onrejected ?? undefined);

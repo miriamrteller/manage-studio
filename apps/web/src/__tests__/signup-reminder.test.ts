@@ -32,20 +32,7 @@ function seed(leads: Rows, consent_records: Rows, more: Record<string, Rows> = {
     tenants: [{ id: HQ, subdomain: 'hq', name: 'OpalSwift', language_default: 'en', contact_email: 'hello@opalswift.com', legal_profile: { address: 'Jerusalem' } }],
     leads, consent_records, platform_hq_leads: [], user_profiles: [], platform_private_codes: [], notification_log: [], ...more,
   } as Record<string, Rows>);
-  const client = fake.client as unknown as { rpc: unknown; from: (t: string) => unknown };
-  client.rpc = async () => ({ data: 'secret', error: null });
-  // The database's one-per-key rule (idx_notification_log_dunning_key).
-  const from = client.from;
-  client.from = (table: string) => {
-    const query = from(table) as { insert: (row: { variables: { dunning_key: string } }) => unknown };
-    if (table !== 'notification_log') return query;
-    const insert = query.insert.bind(query);
-    query.insert = (row) =>
-      fake.db.tables.notification_log.some((r) => (r.variables as { dunning_key: string }).dunning_key === row.variables.dunning_key)
-        ? { select: () => ({ single: async () => ({ data: null, error: { code: '23505' } }) }) }
-        : insert(row);
-    return query;
-  };
+  (fake.client as { rpc: unknown }).rpc = async () => ({ data: 'secret', error: null });
   return fake;
 }
 async function run(fake: ReturnType<typeof seed>, now = WED) {

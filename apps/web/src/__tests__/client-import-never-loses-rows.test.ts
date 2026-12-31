@@ -188,7 +188,7 @@ describe('the client import never loses rows', () => {
     const built = buildClients(
       [headers, ['Two', 'a@example.test, b@example.test', ''], ['', 'blank@example.test', '']],
       0,
-      { columns: guessClientColumns(headers, false), families: false, dayFirst: true, familyName: (n) => n },
+      { columns: guessClientColumns(headers, false), families: false, dateOrder: 'day', familyName: (n) => n },
     );
     expect(built.clients.map((c) => [c.name, c.email])).toEqual([
       ['Two', 'a@example.test'],

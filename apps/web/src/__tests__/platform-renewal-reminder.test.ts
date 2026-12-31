@@ -55,7 +55,7 @@ describe('yearly renewal reminder', () => {
     expect(en.html).toContain('press Cancel plan before');
     const he = renewalReminderEmail({ language: 'he', studioName: 'Lens', renewsOn: '2027-03-15', amountAgorot: 238800, last4: null, planUrl: 'https://x.test' });
     expect(he.html).toContain('dir="rtl"');
-    expect(he.html).toContain('ביטול מנוי');
+    expect(he.html).toContain('הגדרות ← תשלום אונליין ← המנוי שלך ב-OpalSwift ולחצו על ביטול המנוי');
   });
 });
 

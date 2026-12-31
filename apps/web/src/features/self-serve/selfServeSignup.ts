@@ -48,7 +48,6 @@ export function isSelfServePageOpen(): boolean {
   return isSelfServeSignupEnabled() || isPrivateSignupLink();
 }
 
-export { turnstileSiteKey } from '@/components/captcha/useCaptcha';
 
 /** user_metadata.signup on these accounts; send-auth-email brands their emails as OpalSwift. */
 
