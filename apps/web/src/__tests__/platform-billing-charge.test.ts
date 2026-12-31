@@ -142,7 +142,7 @@ describe('the charge', () => {
     expect(db.tables.platform_payments[0]).toMatchObject({ status: 'failed', error_code: '4' });
     expect(sub.failed_attempts).toBe(1);
     expect(sub.next_charge_on).toBe('2026-12-01');
-    expect(notifyDeclined).toHaveBeenCalledWith({ tenantId: TENANT, amountAgorot: MONTH, nextTryOn: '2026-12-04' });
+    expect(notifyDeclined).toHaveBeenCalledWith({ tenantId: TENANT, amountAgorot: MONTH, nextTryOn: '2026-12-04', dueOn: '2026-12-01' });
 
     // Day 2: not due. Day 4: the second attempt.
     const day2 = await runPlatformBilling(client as never, {}, { api, now: () => new Date('2026-12-02T05:00:00Z'), notifyDeclined });
@@ -269,7 +269,8 @@ describe('the decline email', () => {
     expect(en.subject).toContain("couldn't charge");
     expect(en.html).toContain('₪99');
     expect(en.html).toContain('A &lt;b&gt;');
-    expect(en.html).toContain("won't try again");
+    expect(en.html).toContain("We'll try again once you add a new card");
+    expect(en.html).toContain('reply to this email');
   });
 });
 

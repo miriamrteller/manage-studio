@@ -5116,7 +5116,8 @@
       "help_suggest_full_rest": "Two or more parts? Full set-up covers all three: {{amount}} more.",
       "code_other_email": "This code was given to another email address. Sign in with that one, or write to hello@opalswift.com.",
       "call_credit": "{{amount}} you paid for your set-up call comes off this payment.",
-      "private_after": "Then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. We email you two weeks before each change, and you can cancel before it starts."
+      "private_after": "Then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. We email you two weeks before each change, and you can cancel before it starts.",
+      "card_declined_hint": "We couldn't charge this card. Once you change it, we'll try the new card the next morning."
     },
     "takbull": {
       "title": "Takbull (testing)",
@@ -6803,6 +6804,19 @@
     "update_card": "Update your card",
     "dismiss": "Close"
   },
+  "plan_pause": {
+    "unpaid_title": "We couldn't take payment for your OpalSwift plan.",
+    "stopped_title": "You don't have an OpalSwift plan at the moment.",
+    "week_one": "Everything keeps working as usual for now. From {{date}}, you won't be able to add new clients or set up anything new until there's a plan.",
+    "week_two": "For now, adding new clients and setting up anything new is paused. Everything else keeps working. From {{date}}, the admin pages will show only your plan and your data download.",
+    "new_work_title": "Adding new things is paused for now",
+    "new_work_body": "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and money keeps working.",
+    "next_step": "From {{date}}, the admin pages will show only your plan and your data download.",
+    "update_card": "Update your card",
+    "choose_plan": "Choose a plan",
+    "help": "Need a hand? Write to hello@opalswift.com and we'll gladly help.",
+    "dismiss": "Close"
+  },
   "terms_change_notice": {
     "title": "Our terms change on {{date}}",
     "body": "OpalSwift is now a paid service for new studios. You can keep using OpalSwift free for now. If that changes for your studio, we'll tell you at least 30 days before, and the paid plan will apply to you only if you agree to it. On {{date}} we'll ask you to accept the new terms.",
@@ -6828,7 +6842,9 @@
     "bookings_closed": "New online bookings are paused until you choose a plan. Links to pay money already owed keep working.",
     "download": "Download your data",
     "download_hint": "All your records as spreadsheets, in one .zip file.",
-    "download_failed": "Couldn't prepare the download. Try again."
+    "download_failed": "Couldn't prepare the download. Try again.",
+    "unpaid_title": "We couldn't take payment for your plan",
+    "unpaid_body": "Update your card to open your admin pages again. Your plan and its price stay as they were, and nothing has been deleted."
   },
   "attendance": {
     "register": {

@@ -37,6 +37,9 @@ export const CAN_CHANGE = {
   studio_tips: { file: 'apps/web/src/features/settings/services/studioTipsService.ts', has: /set_studio_tips/ },
   plan_card: { file: `${SETTINGS}/PlatformPlanSection.tsx`, has: /startCardChange\(/ },
   ai_link: { file: 'apps/web/src/features/finance-admin/agent/AgentLinkCard.tsx', has: /switchOff/ },
+  // The gentle pause steps (owner, 31 Dec 2026): what pauses when, and that the rest keeps working.
+  pause_steps: { file: 'packages/shared/src/platformPlan.ts', has: /PAUSE_STEP_DAYS = \{ newWork: 7, admin: 14, bookings: 28 \}[\s\S]*if \(t < Date\.parse\(steps\.newWork\)\) return 'unpaid'/ },
+  pause_new_work: { file: 'apps/web/src/components/billing/planPause.tsx', has: /return newWorkPaused\(usePlanPause\(\)\.access\)/ },
 } satisfies Record<string, Proof>;
 
 /**
@@ -104,7 +107,8 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'whats_new.items.card_switch.body': { checked: 'a21b4127', true_because: ['cards_on_or_off'] },
   'whats_new.items.own_words.body': { checked: 'd2695df5', true_because: ['how_you_work'] },
   'whats_new.items.studio_tips.body': { checked: '0d47bb62', true_because: ['studio_tips'] },
-  'shared:platform.declined.site_works': { checked: 'f1b8a63c', true_because: ['plan_card'] },
+  'shared:platform.trial.ended_2': { checked: '859e9c69', true_because: ['pause_steps', 'pause_new_work'] },
+  'shared:platform.pause.stopped_body': { checked: 'ef4109e4', true_because: ['pause_steps', 'pause_new_work'] },
   'website:index.html: With the Tax Authority, you add VAT and ': { checked: '2105249e', true_because: ['legal_details', 'receipt_type_ypay'] },
   'shared:signup_lead.news_consent': { checked: '2fb36049', true_because: ['stop_our_emails'] },
 };

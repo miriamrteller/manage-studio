@@ -18,6 +18,7 @@ import { ClientSourceService } from '@/features/client-sources/clientSourceServi
 import { NewClientCameFrom } from '@/features/client-sources/NewClientCameFrom';
 
 import { refreshClientLists } from '@/lib/clientLists';
+import { NewWorkPausedNote, useNewWorkPaused } from '@/components/billing/planPause';
 /** The girl just added, for the step after Save (e.g. the free trial). */
 export interface AddedClient {
   personId: string;
@@ -48,6 +49,8 @@ export function AddClientDialog({
   trial?: (added: AddedClient, done: () => void) => ReactNode;
 }) {
   const { t } = useTranslation();
+  // The first pause step (31 Dec 2026): no new work, said kindly, while the studio isn't paying.
+  const newWorkPaused = useNewWorkPaused();
   const id = useId();
   const tenant = useTenant();
   const queryClient = useQueryClient();
@@ -133,6 +136,14 @@ export function AddClientDialog({
         initialChoice={classes ? 'class_link' : undefined}
         onClose={onClose}
       />
+    );
+  }
+
+  if (newWorkPaused && !added) {
+    return (
+      <Modal isOpen title={t('client_actions.add.title')} onClose={onClose} size="lg">
+        <NewWorkPausedNote />
+      </Modal>
     );
   }
 

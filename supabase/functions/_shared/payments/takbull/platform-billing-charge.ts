@@ -10,7 +10,9 @@ import {
   type StudioPayer,
 } from "./platform-billing.ts";
 import { studioDate } from "../../email-dist/studioTime.js";
-import { isLivePrice, monthOfDay, planPaymentAgorot, type PlanInterval } from "../../email-dist/platformPlan.js";
+import { isLivePrice, lastPlanTryDay, monthOfDay, nextPlanTryDay, pauseStepStarts, PLAN_RETRY_DAYS, planPaymentAgorot, type PlanInterval, stoppedPayingAt } from "../../email-dist/platformPlan.js";
+import { formatDate, localeFor } from "../../email-dist/format.js";
+import { STUDIO_TIME_ZONE } from "../../email-dist/studioTime.js";
 import { directionOf, type Language } from "../../email-dist/i18n/languages.js";
 import { copyIn } from "../../email-dist/i18n/copy.js";
 
@@ -33,8 +35,8 @@ import { copyIn } from "../../email-dist/i18n/copy.js";
  *   Takbull's order number, not a transaction number, so there is nothing for GetTransaction.
  */
 
-/** Days after the due date for attempt 1, 2 and 3. */
-export const RETRY_DAYS = [0, 3, 7] as const;
+/** Days after the due date for attempt 1, 2 and 3 (one rule, in packages/shared). */
+export const RETRY_DAYS = PLAN_RETRY_DAYS;
 /** Founders are free until the end of 2026 (owner decision). */
 export const FOUNDER_FREE_UNTIL = "2027-01-01";
 /** ChargeToken order statuses that mean nothing was charged: Failed, Cancelled, Removed, Abandoned. */
@@ -73,8 +75,7 @@ export function addDays(date: string, n: number): string {
 /** Pure: when this studio's next attempt is due, or null when it has used its three tries. */
 export function nextAttemptOn(sub: Pick<DueSubscription, "next_charge_on" | "failed_attempts">): string | null {
   if (!sub.next_charge_on) return null;
-  const offset = RETRY_DAYS[Math.max(0, Number(sub.failed_attempts) || 0)];
-  return offset === undefined ? null : addDays(sub.next_charge_on, offset);
+  return nextPlanTryDay(sub.next_charge_on, Number(sub.failed_attempts) || 0);
 }
 
 /** Pure: why this studio is not charged today, or null when it is. */
@@ -148,6 +149,8 @@ export interface DeclineEmail {
   tenantId: string;
   amountAgorot: number;
   nextTryOn: string | null;
+  /** The payment's due day: after the last try, the pause steps count from it. */
+  dueOn: string | null;
 }
 
 interface Deps {
@@ -345,7 +348,7 @@ async function chargeStudio(
       .eq("tenant_id", tenantId);
     const nextTryOn = nextAttemptOn({ next_charge_on: sub.next_charge_on, failed_attempts: failed });
     if (ctx.notifyDeclined) {
-      await ctx.notifyDeclined({ tenantId, amountAgorot, nextTryOn }).catch((e) => {
+      await ctx.notifyDeclined({ tenantId, amountAgorot, nextTryOn, dueOn: sub.next_charge_on }).catch((e) => {
         console.error("platform billing: decline email not sent", e instanceof Error ? e.message : e);
       });
     }
@@ -353,16 +356,27 @@ async function chargeStudio(
   }
 }
 
-/** Pure: the decline email, in the admin's language. */
-export function declineEmail(input: { language: Language; studioName: string; amountAgorot: number; nextTryOn: string | null; settingsUrl: string }) {
+/**
+ * Pure: the decline email, in the admin's language. Kind, and never a threat (owner, 31 Dec 2026:
+ * "a studio that did pay and then started declining give them a friendly email to reach out if
+ * they need help"). The last one gives the dates of the gentle pause steps (PAUSE_STEP_DAYS).
+ */
+export function declineEmail(input: { language: Language; studioName: string; amountAgorot: number; nextTryOn: string | null; dueOn?: string | null; settingsUrl: string }) {
   const amount = `₪${(input.amountAgorot / 100).toFixed(2).replace(/\.00$/, "")}`;
   const date = input.nextTryOn ? input.nextTryOn.split("-").reverse().join("/") : null;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
   const t = copyIn(input.language);
   const subject = t("platform.declined.subject");
+  const day = (iso: string) => formatDate(iso, localeFor(input.language), { timeZone: STUDIO_TIME_ZONE });
+  const stoppedAt = !date && input.dueOn ? stoppedPayingAt({ trialEndsAt: null, planEndedOn: lastPlanTryDay(input.dueOn) }) : null;
+  const steps = stoppedAt === null ? null : pauseStepStarts(stoppedAt);
   const lines = [
     t("platform.declined.line", { studio: input.studioName, amount }),
-    date ? t("platform.declined.retry", { date }) : t("platform.declined.no_retry"),
+    date
+      ? t("platform.declined.retry", { date })
+      : steps
+        ? t("platform.declined.no_retry", { newWork: day(steps.newWork), admin: day(steps.admin), close: day(steps.bookings) })
+        : t("platform.declined.no_retry_card"),
     t("platform.declined.site_works"),
   ];
   return { subject, html: emailHtml(lines.map(esc), input.settingsUrl, t("platform.declined.button"), directionOf(input.language)) };
