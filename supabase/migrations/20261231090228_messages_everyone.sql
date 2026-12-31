@@ -258,9 +258,6 @@ BEGIN
   IF p_person_ids IS NULL OR cardinality(p_person_ids) = 0 THEN
     RETURN;
   END IF;
-  IF cardinality(p_person_ids) > 5000 THEN
-    RAISE EXCEPTION 'Too many people (max 5000)';
-  END IF;
   RETURN QUERY SELECT * FROM public.marketing_optins(v_tenant_id, p_person_ids, 'marketing_email');
 END;
 $$;

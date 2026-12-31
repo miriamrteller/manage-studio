@@ -319,6 +319,10 @@ export const RELEASES: readonly Release[] = [
   // Messages › Compose: "Everyone, including past and imported clients" beside "Everyone with a
   // class or booking now" (owner yes, 31 Dec 2026). Nothing studios rely on changes: a new choice.
   { id: 'message_everyone', liveOn: '2026-12-31' },
+  // A fix for every studio at once (coordinator, 31 Dec 2026): the existing Compose choices ("All",
+  // a level, a class) now also reach clients booked on it who have no family, who were left out.
+  // Studios rely on these choices, so it is said plainly; nothing for them to do.
+  { id: 'messages_reach_booked', liveOn: '2026-12-31', gated: false },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

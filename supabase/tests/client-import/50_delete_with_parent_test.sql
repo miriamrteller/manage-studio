@@ -77,6 +77,17 @@ BEGIN
   IF delete_client(v_child, false)->>'parent_name' IS DISTINCT FROM 'Test Parent52' THEN
     RAISE EXCEPTION 'FAIL setup: parent should be offered before the login';
   END IF;
+  UPDATE people SET user_profile_id = v.ballet_admin WHERE id = v_parent;
+  IF delete_client(v_child, false)->>'parent_name' IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL a parent whose record has a login should not be offered';
+  END IF;
+  UPDATE people SET user_profile_id = NULL WHERE id = v_parent;
+  UPDATE account_members SET user_profile_id = v.ballet_admin
+  WHERE person_id = v_parent AND role = 'account_holder';
+  IF delete_client(v_child, false)->>'parent_name' IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL a parent who signs in to their family should not be offered';
+  END IF;
+  UPDATE account_members SET user_profile_id = NULL WHERE person_id = v_parent;
   UPDATE user_profiles SET person_id = v_parent WHERE id = v.ballet_admin;
   IF delete_client(v_child, false)->>'parent_name' IS NOT NULL THEN
     RAISE EXCEPTION 'FAIL a parent with a login should not be offered';

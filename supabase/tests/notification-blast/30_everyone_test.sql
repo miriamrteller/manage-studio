@@ -25,7 +25,12 @@ BEGIN
   IF names IS DISTINCT FROM ARRAY['Alice','Bob','Gail'] THEN
     RAISE EXCEPTION 'FAIL all: got %, expected {Alice,Bob,Gail}', names;
   END IF;
-  RAISE NOTICE 'ok  "with a class or booking now" includes clients with no family';
+  SELECT array_agg(recipient_name ORDER BY recipient_name) INTO names FROM resolve_notification_blast_recipients(
+    tenant1, 'class', NULL, 'e0000000-0000-4000-8000-000000000001', NULL, NULL);
+  IF names IS DISTINCT FROM ARRAY['Alice','Bob','Gail'] THEN
+    RAISE EXCEPTION 'FAIL class: got %, expected {Alice,Bob,Gail}', names;
+  END IF;
+  RAISE NOTICE 'ok  "with a class or booking now" and one class include clients with no family';
 
   -- 2. 'everyone': every client with an email who hasn't opted out, past and imported too.
   SELECT array_agg(recipient_name ORDER BY recipient_name) INTO names FROM resolve_notification_blast_recipients(

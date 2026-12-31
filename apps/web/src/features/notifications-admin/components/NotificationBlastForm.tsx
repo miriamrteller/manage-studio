@@ -389,6 +389,12 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
             </div>
           </fieldset>
 
+          {(scope === 'all' || scope === 'everyone') && (audienceCount[scope] ?? 0) > BLAST_MAX_RECIPIENTS && (
+            <p role="status" className="text-sm text-amber-800">
+              {t('pages.notifications.scope_over_limit', { count: audienceCount[scope], max: BLAST_MAX_RECIPIENTS })}
+            </p>
+          )}
+
           {scope === 'level' && (
             <div className="space-y-1">
               <label htmlFor="blast-level" className="text-sm font-medium">
