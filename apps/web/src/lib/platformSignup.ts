@@ -1,5 +1,6 @@
 import { isSelfServeSignupEnabled, SELF_SERVE_PATH } from '@/features/self-serve/selfServeSignup';
 import { tenantOrigin } from '@/lib/tenantUrl';
+import { normaliseSignupFrom } from '@shared/selfServeSignup';
 
 /**
  * Where "Sign up" goes on app.opalswift.com, which has no studio to join:
@@ -19,8 +20,8 @@ export function platformSignupUrl(search = typeof window === 'undefined' ? '' : 
 function signupFieldQuery(search: string): string {
   const params = new URLSearchParams(search);
   for (const key of ['field', 'from']) {
-    const value = (params.get(key) || '').toLowerCase();
-    if (/^[a-z0-9-]{1,40}$/.test(value)) return `?${key}=${value}`;
+    const value = normaliseSignupFrom(params.get(key));
+    if (value) return `?${key}=${value}`;
   }
   return '';
 }

@@ -58,6 +58,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { id: 'business_details', verticals: ['photographer', 'dance-studio'], path: '/admin/settings' },
   { id: 'own_words', verticals: ['photographer', 'dance-studio'], path: '/admin/settings' },
   { id: 'ai_assistant_link', verticals: ['photographer', 'dance-studio'], path: '/admin/finance' },
+  { id: 'ask_about_studio', verticals: ['photographer', 'dance-studio', 'beautician', 'generic'], path: '/admin/settings' },
 ];
 
 /** The guides for one kind of business, in reading order. */

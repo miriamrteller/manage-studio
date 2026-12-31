@@ -76,4 +76,21 @@ describe('the daily run', () => {
     expect(db.tables.tenants[0].trial_emails_sent).toEqual(['before']);
     expect(await runTrialEmails(client as never, { send, now })).toEqual({ sent: 0 });
   });
+
+  it('trial-email-plan-read-ignored: if the plans can\'t be read, nobody is emailed', async () => {
+    const { db, client } = makeFakeSupabase({
+      tenants: [{ id: 'b', trial_ends_at: END, trial_emails_sent: [] }],
+      studio_subscriptions: [{ tenant_id: 'b', card_last4: '4242' }],
+    } as Record<string, Array<Record<string, unknown>>>);
+    const failing = {
+      ...client,
+      from: (table: string) => table === 'studio_subscriptions'
+        ? { select: () => ({ in: async () => ({ data: null, error: { message: 'timeout' } }) }) }
+        : client.from(table),
+    };
+    const send = vi.fn(async () => undefined);
+    await expect(runTrialEmails(failing as never, { send, now: () => at('2027-01-03T08:00:00Z') })).rejects.toThrow('timeout');
+    expect(send).not.toHaveBeenCalled();
+    expect(db.tables.tenants[0].trial_emails_sent).toEqual([]);
+  });
 });
