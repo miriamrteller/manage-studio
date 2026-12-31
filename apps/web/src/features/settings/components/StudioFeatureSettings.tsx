@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { EarlyFeaturesSetting } from '@/features/whats-new/EarlyFeaturesSetting';
 import { AskAboutStudioSetting } from '@/features/assistant/AskAboutStudioSetting';
 import { StudioTipsSetting } from './StudioTipsSetting';
+import { OsekPaturEmailsSetting } from '@/features/finance-admin/osek-patur/OsekPaturEmailsSetting';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { EXISTING_STUDIO_PROFILE, FEATURES, type FeatureKey } from '@shared/index';
@@ -140,6 +141,7 @@ export function StudioFeatureSettings() {
 
       <EarlyFeaturesSetting />
       <StudioTipsSetting />
+      <OsekPaturEmailsSetting />
       <AskAboutStudioSetting />
 
       {features.isLoading && <p role="status">{t('common.loading')}</p>}
