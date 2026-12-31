@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { buildAuthCallbackRedirect } from '@/lib/authRedirect';
+import { AFTER_SIGN_REFRESH_TOKEN, forgetAfterSignAccess, rememberAfterSignAccess } from './afterSignSession';
 
 /**
  * Booked clients sign in without a password (client-sign-in Edge Function).
@@ -21,14 +22,21 @@ export async function openSignInLink(token: string): Promise<void> {
     body: { action: 'open', token },
   });
   const body = await parseFunctionInvokeBody(data, error);
-  if (error || body?.ok !== true || typeof body.access_token !== 'string' || typeof body.refresh_token !== 'string') {
+  const afterSign = body?.after_sign === true;
+  if (
+    error || body?.ok !== true || typeof body.access_token !== 'string' ||
+    (afterSign ? body.refresh_token !== null : typeof body.refresh_token !== 'string')
+  ) {
     throw new Error('sign_in_link_failed');
   }
+  // The after-sign sign-in has no renewal key: it ends with its access token (afterSignSession.ts).
   const { error: sessionError } = await supabase.auth.setSession({
     access_token: body.access_token,
-    refresh_token: body.refresh_token,
+    refresh_token: afterSign ? AFTER_SIGN_REFRESH_TOKEN : (body.refresh_token as string),
   });
   if (sessionError) throw new Error('sign_in_link_failed');
+  if (afterSign) rememberAfterSignAccess(body.access_token);
+  else forgetAfterSignAccess();
 }
 
 /**
