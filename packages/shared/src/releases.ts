@@ -332,6 +332,9 @@ export const RELEASES: readonly Release[] = [
   // Studios must record months paid in cash or by transfer, so they are told, and hear 2 days before
   // the first reminder every month.
   { id: 'monthly_reminder', liveOn: '2026-12-31', gated: false, needsAction: true },
+  // When the guides don't answer, Ask OpalSwift looks further, in how OpalSwift works (owner yes,
+  // 31 Dec 2026). Held to the 1st like any new feature.
+  { id: 'ask_opalswift_looks_further', liveOn: '2026-12-31' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

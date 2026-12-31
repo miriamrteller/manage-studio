@@ -1,4 +1,6 @@
 import type { StudioLookup } from './studioLookups.js';
+/** The release that lets Ask OpalSwift look further than the guides (owner yes, 31 Dec 2026). */
+export declare const LOOK_FURTHER_RELEASE = "ask_opalswift_looks_further";
 /** Details the assistant filled in for a form it offers to open. */
 export type AssistantPrefill = {
     kind: 'new_shoot';
@@ -36,5 +38,12 @@ export interface AssistantReply {
      * on the website use them to list the questions they can answer.
      */
     suggestions?: string[] | null;
+    /**
+     * The guides didn't answer it: the app may look further, in how OpalSwift works, for this
+     * question (its id, which the second step must name).
+     */
+    lookFurtherId?: string | null;
+    /** "code": answered from how OpalSwift works (the code index), not from a guide. */
+    source?: 'code' | null;
 }
 //# sourceMappingURL=assistantReply.d.ts.map

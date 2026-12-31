@@ -7735,6 +7735,8 @@
     "fill_in": "Fill it in for me",
     "fill_in_done": "The form is filled in. Check it and change anything that's wrong. Nothing is saved until you press Save or Create.",
     "gap_noted": "There's no guide for this yet. We've noted your question so one gets written.",
+    "looking_further": "Not in the guides. Looking further in how OpalSwift works…",
+    "from_code": "Checked in how OpalSwift works, not in a guide.",
     "remaining_one": "{{count}} question left today",
     "remaining_other": "{{count}} questions left today",
     "close": "Close",
@@ -8508,6 +8510,10 @@
         "title": "Monthly class fees: who still owes, and polite reminders",
         "body": "From January 2027, a month not recorded as paid shows in Owed to you. The family is reminded on the 5th and the 15th; you hear about 2 days before the first.",
         "action": "When someone pays a month in cash or by transfer, record it, so they aren't reminded. To change the days or switch the reminders off: Messages › Automatic emails. If an older month was never recorded for someone, record it first and the later ones show."
+      },
+      "ask_opalswift_looks_further": {
+        "title": "Ask OpalSwift looks further",
+        "body": "When no guide answers your question, Ask OpalSwift now checks how OpalSwift works and answers from that."
       }
     }
   },
