@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { makeFakeSupabase } from '../test/fakeSupabase';
 import { pauseEmail, pauseEmailDays, pauseEmailDue, runPauseEmails } from '../../../../supabase/functions/_shared/platform-pause-emails';
 import { declineEmail } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing-charge';
-import { PAUSE_WARN_DAYS_BEFORE, newWorkPaused } from '@shared/platformPlan';
+import { PAUSE_CHECK_IN_DAYS, PAUSE_WARN_DAYS_BEFORE, newWorkPaused } from '@shared/platformPlan';
 
 const STOP = Date.parse('2027-01-06T10:00:00Z'); // a trial that ended at noon in Israel
 const at = (iso: string) => new Date(iso);
@@ -20,15 +20,21 @@ describe('when each email goes', () => {
   it('3 days before each step, and on the day', () => {
     expect(PAUSE_WARN_DAYS_BEFORE).toBe(3);
     expect(pauseEmailDays(STOP, 'trial')).toEqual({
+      check_in: '2027-01-09',
       newWork_soon: '2027-01-10', newWork: '2027-01-13',
       admin_soon: '2027-01-17', admin: '2027-01-20',
       bookings_soon: '2027-01-31', bookings: '2027-02-03',
     });
     expect(pauseEmailDays(STOP, 'cancelled').stopped).toBe('2027-01-06');
     expect(pauseEmailDays(STOP, 'trial').stopped).toBeUndefined();
+    // A caring check-in 3 days after it stopped, for every reason (owner, 31 Dec 2026).
+    expect(PAUSE_CHECK_IN_DAYS).toBe(3);
+    for (const reason of ['trial', 'cancelled', 'unpaid'] as const) expect(pauseEmailDays(STOP, reason).check_in).toBe('2027-01-09');
   });
   it('each once, never an earlier one after a later one, and a missed day sends only the latest', () => {
-    expect(pauseEmailDue(STOP, 'trial', at('2027-01-09T08:00:00Z'), [])).toBeNull();
+    expect(pauseEmailDue(STOP, 'trial', at('2027-01-08T08:00:00Z'), [])).toBeNull();
+    expect(pauseEmailDue(STOP, 'trial', at('2027-01-09T08:00:00Z'), [])).toBe('check_in');
+    expect(pauseEmailDue(STOP, 'trial', at('2027-01-09T08:00:00Z'), ['check_in'])).toBeNull();
     expect(pauseEmailDue(STOP, 'trial', at('2027-01-10T08:00:00Z'), [])).toBe('newWork_soon');
     expect(pauseEmailDue(STOP, 'trial', at('2027-01-11T08:00:00Z'), ['newWork_soon'])).toBeNull();
     expect(pauseEmailDue(STOP, 'trial', at('2027-01-14T08:00:00Z'), [])).toBe('newWork');
@@ -41,7 +47,7 @@ describe('when each email goes', () => {
 describe('every email is kind and says what is true', () => {
   for (const language of ['en', 'he'] as const) {
     it(`${language}: help, nothing deleted, and paying opens everything`, () => {
-      for (const email of ['newWork_soon', 'newWork', 'admin_soon', 'admin', 'bookings_soon', 'bookings'] as const) {
+      for (const email of ['check_in', 'newWork_soon', 'newWork', 'admin_soon', 'admin', 'bookings_soon', 'bookings'] as const) {
         const m = pauseEmail({ email, reason: 'unpaid', language, studioName: 'Studio Ray', stoppedAt: STOP, planUrl: 'https://x/plan' });
         expect(m.subject).not.toBe('');
         expect(m.html).toContain(language === 'en' ? 'reply to this email' : 'השיבו למייל');
@@ -78,12 +84,14 @@ describe('the daily run', () => {
     const { db, client } = makeFakeSupabase({ tenants: tenants(), studio_subscriptions: subs() } as Record<string, Array<Record<string, unknown>>>);
     const send = vi.fn(async (_id: string, _email: string, _reason: string, _stoppedAt: number) => undefined);
     const now = () => at('2027-01-14T08:00:00Z');
-    expect(await runPauseEmails(client as never, { send, now })).toEqual({ sent: 1 });
+    expect(await runPauseEmails(client as never, { send, now })).toEqual({ sent: 2 });
     expect(send).toHaveBeenCalledWith('trial', 'newWork', 'trial', STOP);
+    // Declined on 3, 6 and 10 Jan: stopped at midnight starting 11 Jan, so 14 Jan is its caring check-in.
+    expect(send).toHaveBeenCalledWith('declined', 'check_in', 'unpaid', Date.parse('2027-01-10T22:00:00Z'));
     expect(db.tables.tenants.find((t) => t.id === 'trial')?.pause_emails_sent).toEqual(['2027-01-06:newWork']);
     // A second press the same day sends nothing new.
     expect(await runPauseEmails(client as never, { send, now })).toEqual({ sent: 0 });
-    // Declined on 3, 6 and 10 Jan: stopped at midnight starting 11 Jan; its first reminder is 15 Jan.
+    // Its first step reminder is 15 Jan.
     expect(await runPauseEmails(client as never, { send, now: () => at('2027-01-15T08:00:00Z') })).toEqual({ sent: 1 });
     expect(send).toHaveBeenLastCalledWith('declined', 'newWork_soon', 'unpaid', Date.parse('2027-01-10T22:00:00Z'));
     expect(send.mock.calls.map((c) => c[0])).not.toContain('paying');

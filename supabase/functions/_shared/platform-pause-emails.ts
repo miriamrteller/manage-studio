@@ -5,6 +5,7 @@ import { formatDate, localeFor } from "./email-dist/format.js";
 import {
   addDaysToDay,
   pauseStepStarts,
+  PAUSE_CHECK_IN_DAYS,
   PAUSE_STEPS,
   PAUSE_WARN_DAYS_BEFORE,
   PLATFORM_HQ_SUBDOMAIN,
@@ -21,23 +22,26 @@ import { STUDIO_TIME_ZONE, studioDate } from "./email-dist/studioTime.js";
  * cancelled plan that ran out and a card declined on every try (PAUSE_STEP_DAYS):
  * - "stopped": the day a cancelled plan ends. (A trial has its own "ended" email,
  *   platform-trial-emails.ts, and a declined card's last-try email already gives the steps.)
+ * - "check_in": PAUSE_CHECK_IN_DAYS days after it stopped, a caring "is everything OK?" (every reason).
  * - "<step>_soon": PAUSE_WARN_DAYS_BEFORE days before each step; "<step>": on its day.
  * Each goes once per time the studio stops (tenants.pause_emails_sent, "<day it stopped>:<email>"),
  * marked before it is sent. If days are missed, only the latest one due goes. Studios OpalSwift
  * set up (no trial end, no plan), HQ and running plans get none. Every email says nothing was
  * deleted, that paying opens everything again, and to reply for help.
  */
-export type PauseEmail = "stopped" | PauseStep | `${PauseStep}_soon`;
+export type PauseEmail = "stopped" | "check_in" | PauseStep | `${PauseStep}_soon`;
 export type PauseReason = "trial" | "cancelled" | "unpaid";
 
 /** In the order they go. */
-const ORDER: PauseEmail[] = ["stopped", ...PAUSE_STEPS.flatMap((s) => [`${s}_soon` as const, s])];
+const ORDER: PauseEmail[] = ["stopped", "check_in", ...PAUSE_STEPS.flatMap((s) => [`${s}_soon` as const, s])];
 
 /** Pure: the day each email is due ("YYYY-MM-DD", Israel), for a studio that stopped at `stoppedAt`. */
 export function pauseEmailDays(stoppedAt: number, reason: PauseReason): Partial<Record<PauseEmail, string>> {
   const starts = pauseStepStarts(stoppedAt);
   const days: Partial<Record<PauseEmail, string>> = {};
-  if (reason === "cancelled") days.stopped = studioDate(new Date(stoppedAt));
+  const stopDay = studioDate(new Date(stoppedAt));
+  if (reason === "cancelled") days.stopped = stopDay;
+  days.check_in = addDaysToDay(stopDay, PAUSE_CHECK_IN_DAYS);
   for (const step of PAUSE_STEPS) {
     const day = studioDate(new Date(starts[step]));
     days[`${step}_soon`] = addDaysToDay(day, -PAUSE_WARN_DAYS_BEFORE);
@@ -69,13 +73,13 @@ export function pauseEmail(input: {
   const t = copyIn(input.language);
   const day = (iso: string) => formatDate(iso, localeFor(input.language), { timeZone: STUDIO_TIME_ZONE });
   const starts = pauseStepStarts(input.stoppedAt);
-  const step = input.email.replace(/_soon$/, "") as PauseStep | "stopped";
+  const step = input.email.replace(/_soon$/, "") as PauseStep | "stopped" | "check_in";
   // The day a trial or plan stopped is its last full day: the day before the moment it stopped.
   const stoppedDay = input.reason === "trial" ? new Date(input.stoppedAt).toISOString() : new Date(input.stoppedAt - 86_400_000).toISOString();
   const vars = {
     name: input.studioName,
     stopped: day(stoppedDay),
-    date: step === "stopped" ? "" : day(starts[step]),
+    date: step === "stopped" || step === "check_in" ? "" : day(starts[step]),
     newWork: day(starts.newWork),
     admin: day(starts.admin),
     close: day(starts.bookings),

@@ -693,6 +693,8 @@
       "intro_unpaid": "Hello, we still couldn't take payment for {name}'s OpalSwift plan.",
       "stopped_subject": "Your OpalSwift plan has ended",
       "stopped_body": "Everything keeps working as usual for now. If you'd like to carry on, choose a plan whenever you're ready. If there's no plan, from {newWork} you won't be able to add new clients or set up anything new.",
+      "check_in_subject": "Just checking in: is everything OK?",
+      "check_in_body": "We noticed there's no plan at the moment and wanted to make sure everything is all right. If something isn't working for you, or you'd like a hand choosing what fits, we're here. Everything keeps working as usual until {newWork}.",
       "newWork_soon_subject": "A gentle reminder: adding new things pauses on {date}",
       "newWork_soon_body": "From {date}, you won't be able to add new clients, set up anything new, import, or send group emails until there's a plan. Everything to do with your existing clients and money keeps working.",
       "newWork_subject": "Adding new things is paused for now",
