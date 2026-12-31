@@ -1,4 +1,4 @@
--- The switch and the days of the monthly payment reminders (20261231113000): only days that work can
+-- The switch and the days of the monthly payment reminders: only days that work can
 -- be saved (the limits in packages/shared/src/monthlyFees.ts), only the studio's own admin reads or
 -- changes them, and each reminder has one place in the log. Fixture: client-portal seed; Photo is …01.
 CREATE FUNCTION pg_temp.refused(p_what text, p_sql text) RETURNS void LANGUAGE plpgsql AS $$
