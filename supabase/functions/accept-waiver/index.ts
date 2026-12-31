@@ -25,6 +25,8 @@ import {
 } from "../_shared/contract-pdf/job-contract-signing.ts";
 import { AUTOMATIC_EMAIL_TENANT_COLUMNS } from "../_shared/photographer-emails/send.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { clientSignInUrlFor } from "../_shared/client-login.ts";
+import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { thankClientForSignedForm } from "../_shared/client-thanks/send.ts";
 import { isMinor } from "../_shared/email-dist/age.js";
@@ -447,8 +449,19 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
         const clientJob = clientLanguage === contractLanguage
           ? jobContract
           : await loadJobContractContext(service, { tenantId, engagementId: jobContract.engagementId, language: clientLanguage });
+        // The client's own portal button in the signed-copy email, to the address the
+        // contract was sent to (null on any failure: the email goes without it).
+        const portalSignInUrl = signedByEmail
+          ? await clientSignInUrlFor(service, {
+            tenantId,
+            email: signedByEmail,
+            engagementId: jobContract.engagementId,
+            tenantBase: tenantBaseUrl(contractTenant),
+          })
+          : null;
         await notifyJobContractSigned(service, {
           tenant: contractTenant,
+          signInUrl: portalSignInUrl,
           language: contractLanguage,
           ...(clientJob ? { client: { language: clientLanguage, job: clientJob } } : {}),
           job: jobContract,

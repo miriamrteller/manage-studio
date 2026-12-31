@@ -17,6 +17,7 @@ import { CONTRACT_PDF_BUCKET, CONTRACT_PDF_CONTENT_TYPE, contractPdfFilename, ha
 import { formatSignedAt } from "./render.ts";
 import { CLIENT_PORTAL_PATH } from "../email-dist/appPaths.js";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { EMAIL_TEMPLATE_NAMES, getEmailStrings } from "../email-dist/i18n/email.js";
 
 /** Emailed download links live this long; the admin page and client portal mint fresh ones on demand. */
 export const EMAIL_LINK_TTL_SECONDS = 72 * 3600;
@@ -134,6 +135,12 @@ export interface NotifyJobContractSignedInput {
    * Unset: the client email uses the contract's language.
    */
   client?: { language: Language; job: JobContractContext };
+  /**
+   * The client's own sign-in link to their portal (clientSignInUrlFor), for the "Go to my page"
+   * button: the email goes to the address the contract was sent to, so the client can open
+   * their portal from it whoever signed (#1317 follow-up, owner 31 Dec 2026). Null: no button.
+   */
+  signInUrl?: string | null;
 }
 
 export interface NotifyDeps {
@@ -228,6 +235,7 @@ export async function notifyJobContractSigned(
           signedAt: formatSignedAt(evidence.signedAt, clientLanguage),
           recipientName: clientJob.fields.client_name,
           downloadUrl: signedUrl ?? `${base}${CLIENT_PORTAL_PATH}`,
+          ...portalSignIn(input.signInUrl, clientLanguage),
         },
         attachments,
       }, deps.send);
@@ -252,4 +260,16 @@ export async function notifyJobContractSigned(
     console.error("[job-contract-signing] contract emails failed (signing already recorded):", error);
   }
   return result;
+}
+
+/** The "Go to my page" button, above the email's closing line (photographer-emails/render.ts). */
+function portalSignIn(url: string | null | undefined, language: Language): Record<string, string> {
+  if (!url || !/^https?:\/\//.test(url)) return {};
+  const booking = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.BOOKING_CONFIRMED);
+  const signed = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.CONTRACT_SIGNED_CLIENT);
+  const text = (strings: Record<string, unknown>, key: string) => (typeof strings[key] === "string" ? strings[key] as string : "");
+  const body = text(booking, "sign_in_body");
+  const cta = text(booking, "sign_in_cta");
+  const before = text(signed, "closing");
+  return body && cta && before ? { signInUrl: url, signInBody: body, signInCta: cta, signInBefore: before } : {};
 }
