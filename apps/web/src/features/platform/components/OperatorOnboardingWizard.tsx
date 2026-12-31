@@ -35,7 +35,8 @@ import {
   type StudioSetupForm,
 } from '../lib/studioSetupForm';
 import { useLiveSkins } from '@/features/skins/useSkins';
-import { clearSignupFrom, fieldFromSearch, signupFieldSearch, signupFromTag, skinColours, usePageSearch, wizardFieldOptions } from '@/features/skins/wizardFields';
+import { clearSignupFrom, signupFromTag } from '@/features/self-serve/signupFrom';
+import { fieldFromSearch, signupFieldSearch, skinColours, usePageSearch, wizardFieldOptions } from '@/features/skins/wizardFields';
 import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvider } from '@shared/providerPairing';
 import {
   PaymentProviderChoice,

@@ -16,7 +16,8 @@ import {
   clearAuthCallbackUrl,
   establishSessionFromAuthCallback,
 } from '@/lib/authCallback';
-import { rememberSignupField, rememberSignupFrom } from '@/features/skins/wizardFields';
+import { rememberSignupField } from '@/features/skins/wizardFields';
+import { rememberSignupFrom } from '@/features/self-serve/signupFrom';
 import { rememberAccountPrivateCode, rememberPrivateCode } from '@/features/self-serve/privateOfferCode';
 import { OperatorOnboardingWizard } from '@/features/platform/components/OperatorOnboardingWizard';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';

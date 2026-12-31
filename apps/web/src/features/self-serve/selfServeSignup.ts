@@ -7,7 +7,7 @@ import { chooseDevStudio, isDevPickerActive } from '@/lib/devStudioPicker';
 import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
 import { functionError, type StudioSetupRequest } from '@/features/platform/services/studioSetupService';
 import { SELF_SERVE_PATH, SELF_SERVE_SIGNUP_METADATA, SIGNUP_FROM_METADATA } from '@shared/selfServeSignup';
-import { signupFromTag } from '@/features/skins/wizardFields';
+import { signupFromTag } from '@/features/self-serve/signupFrom';
 import { signupAuthEmail } from '@/lib/studioAuthEmail';
 import { REAL_EMAIL_METADATA_KEY } from '@shared/studioLogin';
 import { PRIVATE_OFFER_METADATA_KEY, SELF_SERVE_SIGNUP_OPEN } from '@shared/platformPlan';

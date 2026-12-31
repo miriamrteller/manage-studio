@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { normaliseSignupFrom } from '@shared/selfServeSignup';
-import { clearSignupFrom, rememberSignupFrom, signupFromTag } from '@/features/skins/wizardFields';
+import { clearSignupFrom, rememberSignupFrom, signupFromTag } from '@/features/self-serve/signupFrom';
 import { platformSignupUrl } from '@/lib/platformSignup';
 
 vi.mock('@shared/platformPlan', async (orig) => ({
