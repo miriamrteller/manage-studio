@@ -92,11 +92,14 @@ export function newCardSinceLastTry(sub: Pick<DueSubscription, "card_saved_at" |
 }
 
 /** Pure: why this studio is not charged today, or null when it is. */
-export function skipReason(sub: DueSubscription, today: string, force = false): SkipReason | null {
+export function skipReason(sub: DueSubscription, today: string, force = false, owedOnly = false): SkipReason | null {
   if (!sub.next_charge_on) return "no_date";
   if (sub.cancel_at_period_end) return "cancelled";
   if (sub.founder && today < FOUNDER_FREE_UNTIL) return "founder";
   if (sub.free_until && today < sub.free_until) return "free";
+  // A new card pays what is owed now, past the retry days, and never a period not yet due: the
+  // date is read here, in the run, so a period paid meanwhile is not followed by the next one.
+  if (owedOnly) return sub.next_charge_on <= today ? null : "not_due";
   if (force) return null;
   const on = nextAttemptOn(sub);
   if (on === null) return newCardSinceLastTry(sub) ? null : "out_of_retries";
@@ -179,7 +182,7 @@ interface Deps {
  */
 export async function runPlatformBilling(
   service: SupabaseClient,
-  opts: { tenantId?: string; force?: boolean } = {},
+  opts: { tenantId?: string; force?: boolean; owedOnly?: boolean } = {},
   deps: Deps = {},
 ): Promise<RunResult> {
   const { data: settings } = await service.from("platform_billing_settings").select("charging_enabled").maybeSingle();
@@ -206,7 +209,7 @@ export async function runPlatformBilling(
   let documentType: number | undefined | null = null;
   const studios: StudioOutcome[] = [];
   for (const sub of (subs ?? []) as DueSubscription[]) {
-    const reason = skipReason(sub, today, opts.force === true && !!opts.tenantId);
+    const reason = skipReason(sub, today, opts.force === true && !!opts.tenantId, opts.owedOnly === true);
     if (reason) {
       studios.push({ tenantId: sub.tenant_id, result: "skipped", reason });
       continue;
@@ -307,6 +310,12 @@ async function chargeStudio(
         .from("platform_payments")
         .update({ status: "failed", error_code: `http_${details.httpStatus}`, error_message: message, updated_at: stamp() })
         .eq("id", paymentId);
+      // Not a card try, but it uses a new card's one extra try, so a refusal isn't repeated every morning.
+      const { error: tryError } = await service
+        .from("studio_subscriptions")
+        .update({ last_failed_at: stamp(), updated_at: stamp() })
+        .eq("tenant_id", tenantId);
+      if (tryError) console.error("platform billing: refused try not recorded", tenantId, tryError.message);
       return { tenantId, result: "error", paymentId, period, message };
     }
     // No answer: the charge may or may not have happened. Keep it pending so it isn't repeated.
@@ -356,10 +365,12 @@ async function chargeStudio(
       .update({ status: "failed", error_code: code.slice(0, 40), error_message: message.slice(0, 300), updated_at: stamp() })
       .eq("id", paymentId);
     const failed = (Number(sub.failed_attempts) || 0) + 1;
-    await service
+    const { error: tryError } = await service
       .from("studio_subscriptions")
       .update({ failed_attempts: failed, last_failed_at: stamp(), updated_at: stamp() })
       .eq("tenant_id", tenantId);
+    // Not recorded means tomorrow tries again: logged for OpalSwift to look (the run carries on).
+    if (tryError) console.error("platform billing: declined try not recorded", tenantId, tryError.message);
     const nextTryOn = nextAttemptOn({ next_charge_on: sub.next_charge_on, failed_attempts: failed });
     if (ctx.notifyDeclined) {
       await ctx.notifyDeclined({ tenantId, amountAgorot, nextTryOn, dueOn: sub.next_charge_on }).catch((e) => {

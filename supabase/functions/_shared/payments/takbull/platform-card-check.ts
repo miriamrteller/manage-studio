@@ -13,7 +13,8 @@ import {
 } from "./platform-billing.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import { recordHqPayment, recordHqRefund } from "./platform-hq-ledger.ts";
-import { runPlatformBilling } from "./platform-billing-charge.ts";
+import { type DeclineEmail, runPlatformBilling } from "./platform-billing-charge.ts";
+import { sendDeclineEmails } from "./platform-decline-send.ts";
 import { studioDate } from "../../email-dist/studioTime.js";
 
 /**
@@ -149,7 +150,7 @@ export async function refundCardCheck(
 export async function processCardCheckIpn(
   service: SupabaseClient,
   ipn: TakbullIpn,
-  deps: { api?: TakbullApi; now?: () => Date; alert?: RefundAlert } = {},
+  deps: { api?: TakbullApi; now?: () => Date; alert?: RefundAlert; notifyDeclined?: (email: DeclineEmail) => Promise<void> } = {},
 ): Promise<PlatformIpnResult> {
   const row = await loadCardCheck(service, ipn);
   if (!row) return { status: "unknown_order" };
@@ -221,10 +222,12 @@ export async function processCardCheckIpn(
   }
   await refundCardCheck(service, api, { ...row, takbull_transaction_id: ipn.transactionInternalNumber ?? null }, deps.alert);
   if (saved && owedNow) {
-    // One period at most (nextChargeAfterPayment). force: a plan that ended unpaid has used its
-    // tries, and the new card is a new try. Safe twice: a period with a payment that went through,
+    // One period at most (nextChargeAfterPayment). owedOnly: past the retry days (a plan that ended
+    // unpaid has used its tries, and the new card is a new try), but only a period due now, read
+    // again in the run. Safe twice: a period with a payment that went through,
     // or one with no answer yet, is never charged again (chargeStudio). Only a payment opens it.
-    await runPlatformBilling(service, { tenantId: row.tenant_id, force: true }, { api, now: deps.now }).catch((e) =>
+    const notifyDeclined = deps.notifyDeclined ?? ((email: DeclineEmail) => sendDeclineEmails(service, email));
+    await runPlatformBilling(service, { tenantId: row.tenant_id, owedOnly: true }, { api, now: deps.now, notifyDeclined }).catch((e) =>
       console.error("platform card check: charge after the new card failed", row.tenant_id, e instanceof Error ? e.message : e)
     );
   }

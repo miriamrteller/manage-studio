@@ -9,8 +9,9 @@
 -- * private.studio_plan_ended_on(studio) now also ends a plan whose card was declined on every
 --   try (the due day, 3 and 7 days later, PLAN_RETRY_DAYS): its last day is the last try. Until
 --   now such a studio kept everything for ever, with a banner only (10 Nov 2026). Free time
---   OpalSwift gave the studio still comes first. Updating the card sets failed_attempts back to 0,
---   so the plan runs again at once, and the next daily run charges it.
+--   OpalSwift gave the studio still comes first. A new card alone doesn't open it: only a payment
+--   does. save_studio_card_token keeps the used tries on such a plan; the card is charged at once,
+--   and if that charge never runs, the next daily run tries the new card once.
 -- * studio_taking_new_bookings: client pages take bookings for 28 days after a plan stops (was 5).
 -- * After a free trial, bookings also stay open 28 days (bookingsCloseAfterTrial, which new
 --   studios store in tenants.bookings_close_at). Studios that signed up before stored 5 days; the
