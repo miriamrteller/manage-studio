@@ -29,7 +29,7 @@ export async function finishPaidMonth(service: SupabaseClient, schedule: DuePlan
   const paid = mustRead(
     await service
       .from("payments")
-      .select("id, engagement_id, charge_type, provider, provider_payment_ref")
+      .select("id, engagement_id, charge_type, provider, provider_payment_ref, status")
       .eq("engagement_id", schedule.engagement_id)
       .eq("charge_type", "renewal")
       // Every payment where money moved (bug, 31 Dec 2026): a month paid and then partly or fully
@@ -49,6 +49,14 @@ export async function finishPaidMonth(service: SupabaseClient, schedule: DuePlan
     payment = paid.find((p) => orders.some((o) => o.payment_id === p.id));
   }
   if (!payment) return false;
+
+  // Already refunded, in part or in full: only move the plan on. A "payment confirmed" email or a
+  // new receipt after the money went back would be wrong.
+  if (payment.status !== "succeeded") {
+    const { advanceBillingSchedule } = await import("./advance-billing-schedule.ts");
+    await advanceBillingSchedule(service, schedule.id, new Date(), { paidForPeriod: month });
+    return true;
+  }
 
   const { finalisePayment } = await import("./finalise-payment.ts");
   await finalisePayment(service, {

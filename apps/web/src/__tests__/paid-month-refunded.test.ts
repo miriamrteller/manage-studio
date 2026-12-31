@@ -11,6 +11,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 const finalisePayment = vi.fn(async () => undefined);
 vi.mock('../../../../supabase/functions/_shared/payments/finalise-payment.ts', () => ({ finalisePayment }));
+const advanceBillingSchedule = vi.fn(async () => undefined);
+vi.mock('../../../../supabase/functions/_shared/payments/advance-billing-schedule.ts', () => ({ advanceBillingSchedule }));
 
 import { finishPaidMonth } from '../../../../supabase/functions/_shared/payments/paid-month';
 import { manualRenewalRef } from '../../../../supabase/functions/_shared/payments/period-paid';
@@ -46,7 +48,10 @@ const paidByHand = (status: string): Row => ({
   status,
 });
 
-beforeEach(() => finalisePayment.mockClear());
+beforeEach(() => {
+  finalisePayment.mockClear();
+  advanceBillingSchedule.mockClear();
+});
 
 describe('a paid month is never charged again', () => {
   it('a paid month is finished, not charged', async () => {
@@ -55,9 +60,10 @@ describe('a paid month is never charged again', () => {
   });
 
   for (const status of ['partially_refunded', 'refunded']) {
-    it(`a month paid and then ${status.replace('_', ' ')} is still paid: not charged again`, async () => {
+    it(`a month paid and then ${status.replace('_', ' ')} is still paid: not charged again, no new email or receipt`, async () => {
       expect(await finishPaidMonth(service({ payments: [paidByHand(status)] }), schedule as never, '2026-12')).toBe(true);
-      expect(finalisePayment).toHaveBeenCalledTimes(1);
+      expect(advanceBillingSchedule).toHaveBeenCalledWith(expect.anything(), 's1', expect.any(Date), { paidForPeriod: '2026-12' });
+      expect(finalisePayment).not.toHaveBeenCalled();
     });
   }
 
@@ -74,5 +80,6 @@ describe('a paid month is never charged again', () => {
       expect(await finishPaidMonth(service({ payments: [paidByHand(status)] }), schedule as never, '2026-12')).toBe(false);
     }
     expect(finalisePayment).not.toHaveBeenCalled();
+    expect(advanceBillingSchedule).not.toHaveBeenCalled();
   });
 });
