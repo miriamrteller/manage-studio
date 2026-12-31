@@ -141,6 +141,17 @@ describe('Finance page: payments without a tax document', () => {
     expect(from).toHaveBeenCalledWith('document_queue');
   });
 
+  it("a refund whose credited document isn't known says so, not that the service can't (PR 1313)", async () => {
+    Object.assign(tenantState, { invoicing_provider: 'green_invoice' });
+    mockRows([
+      { id: 'q3', status: 'not_issued', document_kind: 'refund', last_error: "refund_original_unknown: the document this refund credits isn't recorded",
+        created_at: '2026-12-31T10:00:00Z', payments: { total_amount_minor: -5000, currency: 'ILS', paid_at: null, payment_method: 'cash' } },
+    ]);
+    wrap();
+    expect(await screen.findByText('finance.documents_not_issued.reason_refund_original_unknown[settings.provider_names.green_invoice]')).toBeTruthy();
+    expect(screen.queryByText(/reason_refund\[/)).toBeNull();
+  });
+
   it('shows nothing when every payment has its document', async () => {
     mockRows([]);
     const { container } = wrap();

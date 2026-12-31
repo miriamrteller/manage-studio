@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * YPay in Settings -> Payment: its own labelled fields, Test connection, and the explicit
- * "which document does YPay issue" choice (never inferred from business status).
+ * YPay in Settings -> Payment: its own labelled fields, Test connection, and which document is
+ * issued, which follows the business status (owner, 31 Dec 2026): nothing to choose here.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({
   rpc: vi.fn(),
   invoke: vi.fn(),
   update: vi.fn(),
-  docType: 109,
+  businessStatus: 'osek_murshe' as string | undefined,
 }));
 
 vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: { user: { id: 'user-1' } }, isLoading: false }) }));
@@ -24,7 +24,6 @@ vi.mock('@/lib/supabase', () => ({
     rpc: h.rpc,
     functions: { invoke: h.invoke },
     from: () => ({
-      select: () => ({ eq: () => ({ single: async () => ({ data: { ypay_document_type: h.docType }, error: null }) }) }),
       update: (values: unknown) => ({
         eq: async () => {
           h.update(values);
@@ -53,8 +52,11 @@ function renderIt() {
 
 beforeEach(() => {
   h.tenant = { id: 't1', payment_provider: 'ypay', invoicing_provider: 'ypay', payment_provider_secret_configured: true };
-  h.docType = 109;
-  h.rpc.mockResolvedValue({ error: null });
+  h.businessStatus = 'osek_murshe';
+  h.rpc.mockImplementation(async (name: string) =>
+    name === 'get_tenant_legal_profile'
+      ? { data: [{ tenant_id: 't1', skin: 'generic', legal_profile: { business_status: h.businessStatus } }], error: null }
+      : { error: null });
 });
 
 afterEach(async () => {
@@ -99,7 +101,9 @@ describe('YPay settings', () => {
   });
 
   it('a missing platform encryption key is said plainly, not as a generic error', async () => {
-    h.rpc.mockResolvedValue({ error: new Error('app.encryption_key is not configured') });
+    const legal = h.rpc.getMockImplementation()!;
+    h.rpc.mockImplementation(async (name: string) =>
+      name === 'save_tenant_ypay_credentials' ? { error: new Error('app.encryption_key is not configured') } : legal(name));
     renderIt();
     fireEvent.change(screen.getByLabelText('YPay client ID'), { target: { value: 'cid' } });
     fireEvent.change(screen.getByLabelText('YPay client secret'), { target: { value: 'sec' } });
@@ -117,13 +121,18 @@ describe('YPay settings', () => {
     expect(screen.getByRole('button', { name: 'Test connection' })).toBeDisabled();
   });
 
-  it('the document choice defaults to the invoice-receipt and saves 108 or 109 explicitly', async () => {
+  it('shows the document of the business status, with nothing to choose or save', async () => {
     renderIt();
-    const select = await screen.findByLabelText('Document type');
-    await waitFor(() => expect(select).toHaveValue('109'));
-    expect(screen.getByText('Choose what your YPay account issues. Ask YPay if unsure.')).toBeInTheDocument();
-    fireEvent.change(select, { target: { value: '108' } });
-    await waitFor(() => expect(h.update).toHaveBeenCalledWith({ ypay_document_type: 108 }));
+    expect(await screen.findByText('With each payment: a tax invoice-receipt (חשבונית מס קבלה).')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Document type')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Business status' })).toHaveAttribute('href', '/admin/settings?tab=legal');
+    expect(h.update).not.toHaveBeenCalled();
+  });
+
+  it('an osek patur sees a receipt', async () => {
+    h.businessStatus = 'osek_patur';
+    renderIt();
+    expect(await screen.findByText('With each payment: a receipt (קבלה).')).toBeInTheDocument();
   });
 
   it('is in Hebrew too', async () => {
@@ -131,5 +140,6 @@ describe('YPay settings', () => {
     renderIt();
     expect(screen.getByLabelText('מזהה לקוח ב-YPay')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'בדיקת חיבור' })).toBeInTheDocument();
+    expect(await screen.findByText('עם כל תשלום: חשבונית מס קבלה.')).toBeInTheDocument();
   });
 });

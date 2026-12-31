@@ -86,6 +86,8 @@ export class YpayPaymentProvider implements PaymentProvider {
       amountMinor: params.amountMinor,
       currency: params.currency,
       metadata,
+      // The document asked for now: a status change before YPay's callback never relabels it.
+      saleDocumentKind: docType === 108 ? "receipt" : "tax_invoice_receipt",
     });
 
     const totalMajor = minorToMajor(params.amountMinor);

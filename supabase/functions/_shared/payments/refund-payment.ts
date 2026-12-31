@@ -11,7 +11,14 @@ import { isRequestKeyClash, requestKeyColumn } from "./record-request-key.ts";
  * (change-booking), and a payment that came after its time was let go (finalise-payment).
  */
 export type RefundPaymentResult =
-  | { ok: true; refundPaymentId: string; amountMinor: number; currency: string }
+  | {
+    ok: true;
+    refundPaymentId: string;
+    amountMinor: number;
+    currency: string;
+    /** Its credit document isn't made by OpalSwift because the credited document isn't known. */
+    documentNotIssued?: "refund_original_unknown";
+  }
   | { ok: false; error: "not_refundable" | "invalid_amount" | "already_recorded" }
   | { ok: false; error: "manual_required"; message: string; code: string; provider: string }
   | { ok: false; error: "provider" | "failed"; message: string };
@@ -145,13 +152,21 @@ export async function refundPayment(
 
   // Takbull issues its own credit document with a refund made through it (RefundType 2 / 4):
   // queueing one here would make a second. A refund recorded by hand still gets queued.
+  let documentNotIssued: "refund_original_unknown" | undefined;
   if (!refundDocumentIssuedWithRefund({ provider: original.provider as string, manual: manualRefund })) {
-    await enqueueDocument(service, {
+    const queued = await enqueueDocument(service, {
       tenantId: original.tenant_id as string,
       paymentId: refundRow.id as string,
       documentKind: "refund",
     });
+    documentNotIssued = queued.reason;
   }
 
-  return { ok: true, refundPaymentId: refundRow.id as string, amountMinor: refundAmount, currency: original.currency as string };
+  return {
+    ok: true,
+    refundPaymentId: refundRow.id as string,
+    amountMinor: refundAmount,
+    currency: original.currency as string,
+    ...(documentNotIssued ? { documentNotIssued } : {}),
+  };
 }
