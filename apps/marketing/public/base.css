@@ -8,7 +8,13 @@
   --indigo-text:#3F4BD8;   /* brand indigo for words; --indigo stays for shapes and icons */
   --teal-text:#097B72;     /* the same for teal */
   --field-line:#8A90A5;    /* the edge of a text box */
+  /* The brand's three colours, dark enough for white words on them and for large words made
+     of them. The lighter --opal stays for the logo, icons and lines. */
+  --opal-fill:linear-gradient(120deg,#0B7F78,#4F5BD5,#6A4FE0);
+  --opal-words:linear-gradient(120deg,#0F968C,#5B6CFF,#7B61FF);
 }
+.btn-primary,.price-badge,.price .badge,.urgency .tag,.founder .ava,.cta a,.art .body ol>li::before{background-image:var(--opal-fill)}
+.grad-text,.stat .big,.stat b,.doc h1{background-image:var(--opal-words)}
 html{scroll-padding-top:86px}
 main:focus{outline:none}
 .hero-grid>*{min-width:0} /* the picture beside the first words may shrink on a narrow screen */

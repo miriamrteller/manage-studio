@@ -27,6 +27,8 @@
 import { fileURLToPath } from 'node:url';
 import { repoFunctions } from './edge-function-limit.mjs';
 import { MAX_ATTEMPTS, MIN_WAIT_SECONDS, retryWaitSeconds, runCli, runWithRetry, sleep } from './supabase-retry.mjs';
+import { writeFileSync } from 'node:fs';
+import { CODE_INDEX_FILE, buildCodeIndexSource } from '../build-code-index.mjs';
 
 // The retry rule lives in supabase-retry.mjs; re-exported for the tests and callers.
 export { MAX_ATTEMPTS, MIN_WAIT_SECONDS, retryWaitSeconds };
@@ -54,12 +56,30 @@ export async function deployAll({ ref, functions, run = runCli, wait = sleep, lo
   return { ok: failed.length === 0, failed };
 }
 
+/**
+ * Ask OpalSwift's code index, built from the code this release deploys (owner yes, 31 Dec 2026).
+ * The file in git is empty. If building fails, the release still goes out: Ask OpalSwift then
+ * just doesn't look further than the guides, and the warning says so.
+ */
+export async function buildCodeIndexForRelease({ build = buildCodeIndexSource, write = writeFileSync, log = console.log } = {}) {
+  try {
+    const source = build();
+    write(CODE_INDEX_FILE, source);
+    log(`Ask OpalSwift code index built (${source.length} bytes).`);
+    return true;
+  } catch (err) {
+    log(`::warning::Ask OpalSwift code index not built, so it won't look further than the guides: ${err instanceof Error ? err.message : err}`);
+    return false;
+  }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const ref = process.argv[2];
   if (!ref) {
     console.error('Usage: node scripts/ci/deploy-functions.mjs <project-ref>');
     process.exit(2);
   }
+  await buildCodeIndexForRelease();
   const { ok, failed } = await deployAll({ ref, functions: repoFunctions() });
   if (!ok) {
     console.error(`Functions not deployed: ${failed.join(', ')}`);

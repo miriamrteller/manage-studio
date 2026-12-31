@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { APP_PAGES, SKIN_WORDING } from "./app-map.ts";
-import { findPages, gatesFor, menuSchema, pagesFor, pagesText, questionWords, wordForms } from "./app-pages.ts";
+import { findPages, gatesFor, matches, menuSchema, pagesFor, pagesText, questionWords, searchable, wordForms } from "./app-pages.ts";
 import { studioWordsOf } from "./email-dist/config/studio-words.js";
 import { RELEASES } from "./email-dist/releases.js";
 
@@ -38,9 +38,16 @@ Deno.test("the app map has every kind of page, its parts, in both languages", ()
 
 Deno.test("word forms: plurals and Hebrew prefixes", () => {
   assert(wordForms("classes").includes("class"));
-  assert(wordForms("והשיעורים").includes("שיעורים"));
-  assert(wordForms("העונה").includes("עונ"), "matches עונות");
-  assert(wordForms("תשלומים").includes("תשלום"));
+  assert(wordForms("והשיעורים").includes("שיעורימ"));
+  const finds = (text: string, word: string) => matches(searchable(text), wordForms(word));
+  assert(finds("עונות", "העונה"), "season / seasons");
+  assert(!finds("לטעון את הדף", "העונה"), "a short stem only at a word's start");
+  assert(finds("תשלום", "תשלומים"), "final letters");
+  assert(finds("כספים", "כסף"), "final letters inside a word");
+  assert(finds("חיבור", "חיבורי"), "construct form");
+  assert(finds("כרטיסיות", "כרטיסייה"), "without vowel letters");
+  assert(finds("הנחה", "הנחת"), "construct form");
+  assert(finds("owed to you", "owes"));
   assertEquals(questionWords("How do I add a season?"), [["add"], ["season"]]);
 });
 
@@ -202,4 +209,53 @@ Deno.test("bug 31 Dec: the part of the page the question is about is sent, in En
     const sent = JSON.stringify(payments.parts);
     for (const word of ["YPay", "Takbull", soon]) assert(sent.includes(word), `${language}: ${word} not sent`);
   }
+});
+
+// 31 Dec 2026: Hebrew questions found the right page far less often than English ones (7 of 12
+// against 10 of 12). Real questions, short and vague ones too, in both languages.
+const MENU_BOTH: [string, string, string][] = [
+  ["/admin", "Home", "בית"], ["/admin/people", "Students", "תלמידים"], ["/admin/people/families", "Students › Families", "תלמידים › משפחות"],
+  ["/admin/leads", "Leads", "לידים"], ["/admin/classes", "Classes", "שיעורים"], ["/admin/classes/seasons", "Classes › Seasons", "שיעורים › עונות"],
+  ["/admin/classes/levels", "Classes › Class levels", "שיעורים › רמות שיעורים"], ["/admin/classes/teachers", "Classes › Teachers", "שיעורים › מורים"],
+  ["/admin/classes/cards", "Classes › Class cards", "שיעורים › כרטיסיות"], ["/admin/finance", "Finance", "כספים"],
+  ["/admin/finance/owed", "Finance › Owed to you", "כספים › חייבים לך"], ["/admin/finance/payments", "Finance › Payments", "כספים › תשלומים"],
+  ["/admin/finance/receipts", "Finance › Receipts", "כספים › קבלות"], ["/admin/finance/discounts", "Finance › Discounts", "כספים › הנחות"],
+  ["/admin/finance/expenses", "Finance › Expenses", "כספים › הוצאות"],
+  ["/admin/settings?tab=branding", "Settings › Look & logo", "הגדרות › עיצוב ולוגו"], ["/admin/settings?tab=profile", "Settings › Name & contact", "הגדרות › שם ופרטי קשר"],
+  ["/admin/settings?tab=business", "Settings › How you work", "הגדרות › איך עובדים איתך"], ["/admin/settings?tab=features", "Settings › Extra features", "הגדרות › תכונות נוספות"],
+  ["/admin/settings?tab=locale", "Settings › Language", "הגדרות › שפה"], ["/admin/settings?tab=payment", "Settings › Online payments", "הגדרות › תשלום אונליין"],
+  ["/admin/settings?tab=invoicing", "Settings › Receipts & invoices", "הגדרות › קבלות וחשבוניות"], ["/admin/settings?tab=legal", "Settings › Legal documents", "הגדרות › מסמכים משפטיים"],
+  ["/admin/settings?tab=security", "Settings › Sign-in & security", "הגדרות › התחברות ואבטחה"], ["/admin/settings?tab=plan", "Settings › Your plan", "הגדרות › המנוי שלך"],
+  ["/admin/settings/waivers", "Settings › Forms to sign", "הגדרות › טפסים לחתימה"],
+];
+const PAY = ["/admin/settings?tab=payment", "/admin/settings/payments"];
+export const BOTH_LANGUAGE_QUESTIONS: [string, string, string[]][] = [
+  ["How do I take card payments online?", "איך מקבלים תשלום בכרטיס אשראי?", PAY],
+  ["What other payment integrations can I connect to via OpalSwift?", "אילו חיבורי תשלום אחרים אפשר לחבר דרך OpalSwift?", PAY],
+  ["How do I add a new student?", "איך מוסיפים תלמידה חדשה?", ["/admin/people"]],
+  ["Where do I change my logo?", "איפה משנים את הלוגו?", ["/admin/settings?tab=branding"]],
+  ["Who owes me money?", "מי חייב לי כסף?", ["/admin/finance/owed"]],
+  ["How do I open a new season?", "איך פותחים עונה חדשה?", ["/admin/classes/seasons"]],
+  ["Can parents sign the forms online?", "הורים יכולים לחתום על הטפסים באונליין?", ["/admin/settings/waivers"]],
+  ["sibling discount", "הנחת אחים", ["/admin/finance/discounts"]],
+  ["change the language", "לשנות שפה", ["/admin/settings?tab=locale"]],
+  ["receipts", "קבלות", ["/admin/finance/receipts", "/admin/finance/receipt-settings", "/admin/settings?tab=invoicing"]],
+  ["class cards", "כרטיסייה", ["/admin/classes/cards"]],
+  ["Where do I see expenses?", "איפה רואים הוצאות?", ["/admin/finance/expenses"]],
+  ["Bit", "ביט", PAY],
+  ["Can I export everything for my accountant?", "איך מוציאים את הכל לרואה החשבון?", ["/admin/finance", "/admin/finance/receipts", "/admin/finance/payments"]],
+  ["teachers", "מורות", ["/admin/classes/teachers"]],
+];
+
+Deno.test("bug 31 Dec: Hebrew questions find the right page about as often as English ones", () => {
+  const right = { en: 0, he: 0 };
+  for (const [en, he, want] of BOTH_LANGUAGE_QUESTIONS) {
+    for (const [lang, q] of [["en", en], ["he", he]] as const) {
+      const menu = MENU_BOTH.map(([path, enLabel, heLabel]) => ({ path, label: lang === "en" ? enLabel : heLabel }));
+      if (want.includes(findPages(q, lang, "dance-studio", menu)[0]?.path ?? "")) right[lang]++;
+    }
+  }
+  // 31 Dec: English 15 of 15, Hebrew 12 of 15 (misses: "ביט", "מוציאים … לרואה החשבון", "מורות").
+  assert(right.en >= 14, `English ${right.en} of ${BOTH_LANGUAGE_QUESTIONS.length}`);
+  assert(right.he >= 12, `Hebrew ${right.he} of ${BOTH_LANGUAGE_QUESTIONS.length}`);
 });

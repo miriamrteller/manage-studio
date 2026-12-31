@@ -82,3 +82,8 @@ test("the example studios' feature list runs the database job that checks it", (
   assert.equal(classify(['apps/web/src/demo/tableDefaults.generated.ts']).db, true);
   assert.equal(classify(['scripts/gen-table-defaults.mjs']).db, true);
 });
+
+test('the restore scripts run the database suites, where they are rehearsed', () => {
+  assert.equal(classify(['scripts/restore/structure.sql']).db, true);
+  assert.equal(classify(['scripts/restore-rehearsal.sh']).db, true);
+});
