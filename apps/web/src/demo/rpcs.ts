@@ -8,6 +8,7 @@ import { demoFeatures, type FeatureTenant } from './features';
 import { TENANT_ID } from './seed';
 import { currencyOf } from '@shared/currency';
 import { studioDate } from '@shared/studioTime';
+import { ACCOUNTANT_EXPORT_STATUSES } from '@shared/vatPeriodSummary';
 import { parseSetupFirst } from '@shared/setupChecklist';
 
 function rows(ctx: DemoContext, table: string): Row[] {
@@ -177,7 +178,8 @@ function financeSummary(ctx: DemoContext, start: string, end: string): Row {
   const sum = (list: Row[]) => list.reduce((acc, r) => acc + Number(r.total_amount_minor ?? 0), 0);
   return {
     net_revenue_minor: sum(
-      payments.filter((p) => (p.status === 'succeeded' || p.status === 'partially_refunded') && inRange(p.paid_at)),
+      // Every row where money moved, as studio_paid_between: a full refund and its payment add up to nothing.
+      payments.filter((p) => ACCOUNTANT_EXPORT_STATUSES.includes(String(p.status)) && inRange(p.paid_at)),
     ),
     payment_count: payments.filter(
       (p) => p.status === 'succeeded' && (p.charge_type === 'initial' || p.charge_type === 'renewal') && inRange(p.paid_at),
