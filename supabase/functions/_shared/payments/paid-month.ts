@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { mustRead } from "../edge-runtime/must-read.ts";
 import { manualRenewalRef } from "./period-paid.ts";
+import { ACCOUNTANT_EXPORT_STATUSES } from "../email-dist/vatPeriodSummary.js";
 
 /** The monthly plan as the nightly run loads it. */
 interface DuePlan {
@@ -28,10 +29,12 @@ export async function finishPaidMonth(service: SupabaseClient, schedule: DuePlan
   const paid = mustRead(
     await service
       .from("payments")
-      .select("id, engagement_id, charge_type, provider, provider_payment_ref")
+      .select("id, engagement_id, charge_type, provider, provider_payment_ref, status")
       .eq("engagement_id", schedule.engagement_id)
       .eq("charge_type", "renewal")
-      .eq("status", "succeeded")
+      // Every payment where money moved (bug, 31 Dec 2026): a month paid and then partly or fully
+      // refunded is still paid, since a refund settles its part; reading only 'succeeded' charged it again.
+      .in("status", ACCOUNTANT_EXPORT_STATUSES)
       .order("created_at", { ascending: false })
       .limit(200),
     "months already paid",
@@ -46,6 +49,14 @@ export async function finishPaidMonth(service: SupabaseClient, schedule: DuePlan
     payment = paid.find((p) => orders.some((o) => o.payment_id === p.id));
   }
   if (!payment) return false;
+
+  // Already refunded, in part or in full: only move the plan on. A "payment confirmed" email or a
+  // new receipt after the money went back would be wrong.
+  if (payment.status !== "succeeded") {
+    const { advanceBillingSchedule } = await import("./advance-billing-schedule.ts");
+    await advanceBillingSchedule(service, schedule.id, new Date(), { paidForPeriod: month });
+    return true;
+  }
 
   const { finalisePayment } = await import("./finalise-payment.ts");
   await finalisePayment(service, {
