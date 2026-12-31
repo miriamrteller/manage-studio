@@ -33,7 +33,7 @@ function renderIt() {
 
 beforeEach(async () => {
   h.fail = false;
-  h.overview = { switched_on: true, studios: [STUDIO], kept: [], deleted: [{ subdomain: 'x', reason: 'trial', deleted_at: '2027-01-01' }] };
+  h.overview = { switched_on: true, copy_opened_at: '2027-02-01T00:00:00Z', studios: [STUDIO], kept: [], deleted: [{ subdomain: 'x', reason: 'trial', deleted_at: '2027-01-01' }] };
   h.rpc.mockReset().mockImplementation(async (name: string) => {
     if (name === 'platform_studio_deletions') return h.fail ? { data: null, error: { message: 'boom' } } : { data: h.overview, error: null };
     return { data: null, error: null };
@@ -53,7 +53,7 @@ describe('Due to be deleted', () => {
   });
 
   it('says why a studio is held, and offers Try again only when its files email was not delivered', async () => {
-    h.overview = { switched_on: true, studios: [{ ...STUDIO, hold: 'not_delivered' }], kept: [], deleted: [] };
+    h.overview = { switched_on: true, copy_opened_at: '2027-02-01T00:00:00Z', studios: [{ ...STUDIO, hold: 'not_delivered' }], kept: [], deleted: [] };
     renderIt();
     expect(await screen.findByText("Held: the files email wasn't delivered")).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -61,7 +61,7 @@ describe('Due to be deleted', () => {
   });
 
   it('a studio held for a payment with no answer: "nothing was paid" is saved once', async () => {
-    h.overview = { switched_on: true, studios: [{ ...STUDIO, hold: 'payment_waiting' }], kept: [], deleted: [] };
+    h.overview = { switched_on: true, copy_opened_at: '2027-02-01T00:00:00Z', studios: [{ ...STUDIO, hold: 'payment_waiting' }], kept: [], deleted: [] };
     renderIt();
     const button = await screen.findByRole('button', { name: 'I checked: nothing was paid' });
     fireEvent.click(button);
@@ -69,6 +69,25 @@ describe('Due to be deleted', () => {
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('platform_studio_nothing_paid', { p_tenant_id: 't1' }));
     expect(h.rpc.mock.calls.filter(([n]) => n === 'platform_studio_nothing_paid')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
+  it('until a real copy was opened: says so, shows no closing day, and records it once', async () => {
+    h.overview = { switched_on: true, copy_opened_at: null, studios: [{ ...STUDIO, hold: 'copy_not_opened', sent: {} }], kept: [], deleted: [] };
+    renderIt();
+    expect(await screen.findByText(/must be opened with the backup key/)).toBeInTheDocument();
+    expect(screen.getByText('Held: waiting for the copy test')).toBeInTheDocument();
+    expect(screen.queryByText(/2027/)).not.toBeInTheDocument();
+    const button = screen.getByRole('button', { name: 'I opened a real copy' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('platform_studio_copy_opened'));
+    expect(h.rpc.mock.calls.filter(([n]) => n === 'platform_studio_copy_opened')).toHaveLength(1);
+  });
+
+  it('once a copy was opened, the button is gone', async () => {
+    renderIt();
+    expect(await screen.findByText(/^A real copy was opened on/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'I opened a real copy' })).not.toBeInTheDocument();
   });
 
   it('a list that cannot be read says so, never an empty list', async () => {

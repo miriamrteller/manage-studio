@@ -20,7 +20,7 @@ INSERT INTO tenants (id, name, subdomain, contact_email, skin, business_preset, 
  ('a0000000-0000-4000-8000-0000000009d8','Beta','beta1','b@x.test','generic','services','self_serve', NULL, now());
 -- Deleting started 260 days ago here: the photographer studio (230 days old) came after it, "Old"
 -- (300 days) was there before, so it is never deleted on its own (no notice is ever sent).
-UPDATE platform_billing_settings SET studio_deletion_from = now() - interval '260 days';
+UPDATE platform_billing_settings SET studio_deletion_from = now() - interval '260 days', studio_copy_opened_at = now();
 -- The tests before this one leave their own plans and payments: start these studios clean.
 DELETE FROM studio_subscriptions WHERE tenant_id IN ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002');
 DELETE FROM platform_payments WHERE tenant_id IN ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002');
@@ -108,6 +108,44 @@ BEGIN
   UPDATE platform_billing_settings SET studio_deletion_on = true;
   IF NOT public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL did not close a due studio'; END IF;
   IF public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL closed twice'; END IF;
+  -- Until a real copy was opened with the backup key: held, not closed, not deleted, no closing day.
+  UPDATE platform_billing_settings SET studio_copy_opened_at = NULL;
+  IF (SELECT hold FROM public.studio_deletion_due() WHERE tenant_id = photo) IS DISTINCT FROM 'copy_not_opened' THEN RAISE EXCEPTION 'FAIL not held before a copy was opened'; END IF;
+  BEGIN PERFORM public.studio_deletion_purge(photo); RAISE EXCEPTION 'FAIL deleted before a copy was opened';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'this studio is held: copy_not_opened' THEN RAISE; END IF; END;
+  UPDATE studio_deletion_steps SET closed_at = NULL WHERE tenant_id = photo;
+  IF public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL closed before a copy was opened'; END IF;
+  BEGIN
+    PERFORM public.platform_studio_copy_opened();
+    RAISE EXCEPTION 'FAIL anyone can say a copy was opened';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    CREATE OR REPLACE FUNCTION private.platform_owner_only() RETURNS VOID LANGUAGE sql AS 'SELECT NULL::void';
+    IF public.platform_studio_deletions() ->> 'copy_opened_at' IS NOT NULL THEN RAISE EXCEPTION 'FAIL the page says a copy was opened'; END IF;
+    PERFORM public.platform_studio_copy_opened();
+    IF private.studio_deletion_hold(photo) IS NOT NULL OR public.platform_studio_deletions() ->> 'copy_opened_at' IS NULL THEN RAISE EXCEPTION 'FAIL opening a copy was not recorded'; END IF;
+    UPDATE platform_billing_settings SET studio_copy_opened_at = '2027-01-05';
+    PERFORM public.platform_studio_copy_opened();
+    IF (SELECT studio_copy_opened_at FROM platform_billing_settings WHERE id) <> '2027-01-05' THEN RAISE EXCEPTION 'FAIL a second press changed the day'; END IF;
+    RAISE EXCEPTION 'undo';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'undo' THEN RAISE; END IF;
+  END;
+  -- The studio's own page: no closing day while its first email is late, then the moved day.
+  BEGIN
+    EXECUTE format('CREATE OR REPLACE FUNCTION private.my_admin_tenant() RETURNS UUID LANGUAGE sql AS %L', 'SELECT ' || quote_literal(photo) || '::uuid');
+    IF public.my_studio_deletion() IS NOT NULL THEN RAISE EXCEPTION 'FAIL a closing day is shown before a copy was opened'; END IF;
+    UPDATE platform_billing_settings SET studio_copy_opened_at = now();
+    UPDATE studio_deletion_steps SET sent = '{}' WHERE tenant_id = photo;
+    IF public.my_studio_deletion() IS NOT NULL THEN RAISE EXCEPTION 'FAIL a closing day in the past is shown'; END IF;
+    UPDATE studio_deletion_steps SET sent = '{"email1":{}}', stopped_at = now() - interval '60 days' WHERE tenant_id = photo;
+    IF (public.my_studio_deletion() ->> 'stopped_at')::timestamptz IS DISTINCT FROM now() - interval '60 days' THEN RAISE EXCEPTION 'FAIL the moved closing day is not shown'; END IF;
+    RAISE EXCEPTION 'undo';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'undo' THEN RAISE; END IF;
+  END;
+  UPDATE platform_billing_settings SET studio_copy_opened_at = now();
+  UPDATE studio_deletion_steps SET closed_at = now() WHERE tenant_id = photo;
+  RAISE NOTICE 'ok  nothing closes or is deleted until a real copy was opened, recorded once by the platform owner';
   RAISE NOTICE 'ok  a studio closes only on its day, with its files delivered and the switch on, once';
 
   -- Not deleted within 48 hours of the closing email, nor without a checked copy.
@@ -230,6 +268,12 @@ BEGIN
     IF private.studio_deletion_hold(st) IS DISTINCT FROM (CASE WHEN v_state IN ('started', 'card_check') THEN 'payment_waiting' END) THEN
       RAISE EXCEPTION 'FAIL after "nothing was paid" (%): %', v_state, private.studio_deletion_hold(st);
     END IF;
+    -- A payment started a minute before the owner checked had no result yet: still held hours later.
+    IF v_state = 'crashed' THEN
+      UPDATE platform_payments SET created_at = now() - interval '3 hours 1 minute' WHERE tenant_id = st;
+      UPDATE studio_deletion_steps SET payment_checked_at = now() - interval '3 hours' WHERE tenant_id = st;
+      IF private.studio_deletion_hold(st) IS DISTINCT FROM 'payment_waiting' THEN RAISE EXCEPTION 'FAIL a payment started just before the check was released later'; END IF;
+    END IF;
     UPDATE studio_deletion_steps SET payment_checked_at = NULL WHERE tenant_id = st;
     DELETE FROM platform_payments WHERE tenant_id = st;
     DELETE FROM platform_card_checks WHERE tenant_id = st;
@@ -292,12 +336,16 @@ BEGIN
   PERFORM set_config('app.encryption_key', 'test-key-for-this-database', false);
   PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', false);
   IF (SELECT deleted_at FROM tenants WHERE id = gone) IS NULL THEN RAISE EXCEPTION 'FAIL the test studio is not deleted'; END IF;
+  INSERT INTO platform_setup_offers (tenant_id, kind, status, price_agorot)
+  VALUES (gone, 'offer', 'accepted', 9900) ON CONFLICT DO NOTHING;
+  IF NOT EXISTS (SELECT 1 FROM platform_setup_offers WHERE tenant_id = gone) THEN RAISE EXCEPTION 'FAIL no set-up offer to test with'; END IF;
   FOREACH q IN ARRAY ARRAY[
     'SELECT save_studio_card_token($1, ''tok'', ''1111'', ''12/30'', NULL, NULL, NULL)',
     'SELECT save_studio_card_token($1, ''tok'', ''1111'', ''12/30'', current_date + 30, ''month'', false)',
     'INSERT INTO platform_payments (tenant_id, period_month, attempt, amount_agorot, status) VALUES ($1, date_trunc(''month'', current_date)::date, 1, 22900, ''pending'')',
     'INSERT INTO platform_card_checks (tenant_id, amount_agorot, status) VALUES ($1, 100, ''pending'')',
-    'INSERT INTO platform_setup_purchases (tenant_id, amount_agorot) VALUES ($1, 39000)'
+    'INSERT INTO platform_setup_purchases (tenant_id, amount_agorot) VALUES ($1, 39000)',
+    'UPDATE platform_setup_offers SET charge_status = ''pending'' WHERE tenant_id = $1'
   ] LOOP
     BEGIN
       EXECUTE q USING gone;

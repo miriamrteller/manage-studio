@@ -22,7 +22,7 @@ Deno.test("nothing happens while switched off, while paying, or while held", () 
   assertEquals(deletionNextStep(row({ switched_on: false }), at(100)).do, "none");
   assertEquals(deletionNextStep(row({ stopped_at: null, reason: null, steps: null }), at(100)).do, "none");
   assertEquals(deletionNextStep(row({ stopped_at: null, reason: null }), at(100)).do, "reset");
-  for (const hold of ["running_plan", "kept", "took_money", "hq", "set_up_by_opalswift", "existing"]) {
+  for (const hold of ["running_plan", "kept", "took_money", "hq", "set_up_by_opalswift", "existing", "copy_not_opened"]) {
     assertEquals(deletionNextStep(row({ hold }), at(100)).do, "none", hold);
   }
 });
@@ -76,8 +76,22 @@ Deno.test("never closed without the files delivered: a bounce or no files holds 
   assertEquals(deletionNextStep(closingBounced, at(95)).do, "hold");
 });
 
-Deno.test("a missed day never sends the first warning late", () => {
-  assertEquals(deletionNextStep(row(), at(84)).do, "want_files");
+Deno.test("a late first email moves the whole timetable: always 30 days before closing, and the email says only that date", () => {
+  assertEquals(deletionNextStep(row(), at(60.9)), { do: "send", email: "email1" });
+  assertEquals(deletionNextStep(row({ steps: null }), at(200)), { do: "start", stoppedAt: at(0).toISOString() });
+  const r = row();
+  assertEquals(deletionNextStep(r, at(200)), { do: "start", stoppedAt: at(140).toISOString() });
+  r.steps!.stopped_at = at(140).toISOString();
+  assertEquals(deletionNextStep(r, at(200)), { do: "send", email: "email1" });
+  r.steps!.sent.email1 = { at: at(200).toISOString(), delivered: true };
+  assertEquals(deletionNextStep(r, at(220)).do, "none");
+  assertEquals(deletionNextStep(r, at(221)).do, "want_files");
+  const extra = row({ reason: "unpaid", paid_before: true });
+  assertEquals(deletionNextStep(extra, at(200)), { do: "start", stoppedAt: at(110).toISOString() });
+  for (const language of ["en", "he"] as const) {
+    const m = deletionEmail({ email: "email1", language, studioName: "Studio", reason: "unpaid", paidBefore: true, stoppedAt: stopped + 110 * DAY, originalStoppedAt: stopped, planUrl: "https://x/plan" });
+    assertEquals(/90|120|platform\.deletion/.test(m.html), false, language);
+  }
 });
 
 Deno.test("the emails say the dates, the extra month and the kept copy, in both languages, without 'failed' or 'debt'", () => {

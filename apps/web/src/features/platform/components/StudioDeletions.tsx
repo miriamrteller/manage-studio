@@ -12,6 +12,7 @@ import {
   setStudioDeletionKeep,
   setStudioDeletionOn,
   studioCopyLink,
+  studioCopyOpened,
   studioNothingPaid,
   type DeletionStudio,
 } from '@/features/platform/services/studioDeletionService';
@@ -35,7 +36,7 @@ function useOnePress() {
 }
 
 export function StudioDeletions() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const list = useQuery({ queryKey: queryKeys.platformStudioDeletions(), queryFn: fetchStudioDeletions });
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +47,7 @@ export function StudioDeletions() {
     onSuccess: refresh,
     onError: (e) => setError(friendlyError(e, t)),
   });
+  const copyOpened = useMutation({ mutationFn: studioCopyOpened, onSuccess: refresh, onError: (e) => setError(friendlyError(e, t)) });
 
   return (
     <section className="space-y-4" aria-labelledby="studio-deletions-title">
@@ -67,6 +69,18 @@ export function StudioDeletions() {
               {t(list.data.switched_on ? 'platform_billing.deletion_switch_off' : 'platform_billing.deletion_switch_on')}
             </Button>
           </div>
+          {list.data.copy_opened_at ? (
+            <p className="text-sm text-muted-foreground">
+              {t('platform_billing.deletion_copy_opened_on', { date: formatDate(list.data.copy_opened_at, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE }) })}
+            </p>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm font-medium">{t('platform_billing.deletion_copy_waiting')}</p>
+              <Button type="button" variant="outline" isLoading={copyOpened.isPending} disabled={copyOpened.isPending} onClick={() => press((done) => copyOpened.mutate(undefined, { onSettled: done }))}>
+                {t('platform_billing.deletion_copy_opened')}
+              </Button>
+            </div>
+          )}
           {list.data.studios.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('platform_billing.deletion_none')}</p>
           ) : (
@@ -105,7 +119,8 @@ function Row({ studio: s, onChanged, onError }: { studio: DeletionStudio; onChan
   const { t, i18n } = useTranslation();
   const locale = localeFor(i18n.language);
   const day = (iso: string) => formatDate(iso, locale, { timeZone: STUDIO_TIME_ZONE });
-  const closes = s.stopped_at && s.reason ? deletionSchedule(Date.parse(s.stopped_at), s.reason, s.paid_before).closesAt : null;
+  // No closing day while nothing can close yet.
+  const closes = s.hold !== 'copy_not_opened' && s.stopped_at && s.reason ? deletionSchedule(Date.parse(s.stopped_at), s.reason, s.paid_before).closesAt : null;
   const sent = (['email1', 'email2', 'email3', 'email4'] as const).filter((e) => s.sent[e]);
   const copy = [...s.files].reverse().find((f) => f.copy_checked);
   const keep = useMutation({ mutationFn: () => setStudioDeletionKeep(s.tenant_id, true), onSuccess: onChanged, onError: (e) => onError(friendlyError(e, t)) });

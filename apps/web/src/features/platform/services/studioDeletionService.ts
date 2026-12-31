@@ -16,6 +16,8 @@ export interface DeletionStudio {
 
 export interface DeletionOverview {
   switched_on: boolean;
+  /** When a real copy was opened with the backup key; null: nothing is emailed, closed or deleted yet. */
+  copy_opened_at: string | null;
   studios: DeletionStudio[];
   kept: Array<{ tenant_id: string; name: string }>;
   deleted: Array<{ subdomain: string; reason: DeletionReason; deleted_at: string }>;
@@ -43,6 +45,12 @@ export async function setStudioDeletionOn(on: boolean): Promise<void> {
 
 export async function retryStudioDeletion(tenantId: string): Promise<void> {
   const { error } = await supabase.rpc('platform_retry_studio_deletion', { p_tenant_id: tenantId });
+  if (error) throw error;
+}
+
+/** The platform owner opened a real encrypted copy with the backup key: deleting can start. */
+export async function studioCopyOpened(): Promise<void> {
+  const { error } = await supabase.rpc('platform_studio_copy_opened');
   if (error) throw error;
 }
 

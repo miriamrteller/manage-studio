@@ -56,5 +56,6 @@ export const DELETION_HOLDS = [
     'must_keep',
     'took_money',
     'existing',
+    'copy_not_opened',
     'not_delivered',
 ];

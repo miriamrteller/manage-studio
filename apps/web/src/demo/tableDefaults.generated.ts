@@ -70,7 +70,7 @@ export const TABLE_DEFAULTS: Readonly<Record<string, Readonly<Record<string, unk
   people: {"account_id":null,"allergies":null,"came_from_channel":null,"came_from_source_id":null,"date_of_birth":null,"email":null,"emergency_contact_name":null,"emergency_contact_phone":null,"language":null,"media_consent":false,"medical_notes":null,"no_receipts_or_sign_in":false,"photo_consent":false,"receipt_email_client":null,"receipt_language":null,"referred_by_name":null,"referred_by_person_id":null,"status":"active","user_profile_id":null,"waiver_accepted_at":null,"waiver_version":null},
   photo_shop_links: {"created_by":null,"last_used_at":null},
   platform_access_log: {"detail":null,"record_id":null},
-  platform_billing_settings: {"charging_enabled":false,"id":true,"studio_deletion_on":true,"takbull_child_package_id":null,"takbull_credentials_updated_at":null,"takbull_credentials_updated_by":null,"takbull_launched":false},
+  platform_billing_settings: {"charging_enabled":false,"id":true,"studio_copy_opened_at":null,"studio_deletion_on":true,"takbull_child_package_id":null,"takbull_credentials_updated_at":null,"takbull_credentials_updated_by":null,"takbull_launched":false},
   platform_bug_notices: {"confirmed_sent_at":null,"feedback_id":null,"fix_seen_at":null,"fixed_sent_at":null},
   platform_card_checks: {"refund_attempts":0,"refund_error":null,"refund_status":"none","refunded_at":null,"status":"pending","takbull_order_ref":null,"takbull_transaction_id":null},
   platform_help_purchases: {"error_message":null,"live_price":false,"status":"pending","takbull_order_ref":null},

@@ -278,28 +278,14 @@ kept, encrypted to the same backup key, in the private bucket `studio-copies` (k
 Each run opens only a **test** copy made with a throwaway key: it can't prove that the real private
 key opens a real copy. So this proof is done by hand, once, **before any studio can be deleted**.
 
-**Do it by 1 April 2027.** Studios that existed on release day are never deleted on their own, and
-a new one is deleted at the earliest 14 + 90 + 2 days after it signs up, so none before mid-April
-2027. If the proof isn't done by then, or fails: Platform → Billing → Due to be deleted →
-**Switch off**. Nothing is closed or deleted until it is switched on again.
+The app enforces it: until it is recorded (step 5), every studio that stopped paying is held, and
+nothing is emailed, closed or deleted. **Best done by 1 March 2027**: the first warning email of a
+new studio would go at the earliest 14 + 60 days after it signs up, so mid-March 2027. Done later,
+nothing breaks: each studio then gets its first email a full 30 days before it closes.
 
-1. **Dev, SQL editor:** put a throwaway self-serve studio at the closing step (its web address in
-   place of `<subdomain>`; never on live):
-
-   ```sql
-   WITH t AS (
-     UPDATE tenants SET signup_source = 'self_serve', trial_ends_at = now() - interval '91 days',
-            created_at = (SELECT studio_deletion_from FROM platform_billing_settings) + interval '1 second'
-      WHERE subdomain = '<subdomain>' RETURNING id, trial_ends_at)
-   INSERT INTO studio_deletion_steps (tenant_id, stopped_at, closed_at, sent)
-   SELECT id, trial_ends_at, now(), jsonb_build_object(
-            'email1', jsonb_build_object('at', now(), 'delivered', true),
-            'email2', jsonb_build_object('at', now(), 'delivered', true),
-            'email3', jsonb_build_object('at', now(), 'delivered', true),
-            'files_wanted', jsonb_build_object('kind', 'closing', 'at', now(), 'link_ends_at', now() + interval '30 days'))
-     FROM t;
-   ```
-
+1. **GitHub:** Actions → dev-task → Run workflow → `20261231165447_dev_studio_for_copy_test.sql`. It adds one
+   made-up studio, "Copy Test Studio", already closed, to the dev database. (Doing the test again
+   needs a new file with another web address.)
 2. **GitHub:** Actions → studio-files → Run workflow → `dev`. It must end with `1 made` and
    `copy checked: true`.
 3. **Dev website, signed in as the platform owner:** Platform → Billing → Due to be deleted →
@@ -313,10 +299,10 @@ a new one is deleted at the earliest 14 + 90 + 2 days after it signs up, so none
    unzip -t studio-copy.zip      # every line says OK
    ```
 
-   Open `data.json` inside and check it names the studio from step 1. Then delete the key file, the
+   Open `data.json` inside and check it is Copy Test Studio, with its two made-up clients. Then delete the key file, the
    ZIP and the download, and remove the key again: `gpg --delete-secret-keys 78851A6D0ECC930F318E33E69199DE35E6163A41`.
-5. **Write it down here:** date, "opened with the real key", and the workflow run number.
+5. **Live website, signed in as the platform owner:** Platform → Billing → Due to be deleted →
+   **I opened a real copy**. Press it only when step 4 worked: from then on the emails, closing and
+   deleting run by themselves. The page shows the day it was recorded.
 
-| Date | Result | Run |
-|---|---|---|
-| _not done yet_ | | |
+If the backup key is ever replaced, do steps 1 to 4 again with the new key.
