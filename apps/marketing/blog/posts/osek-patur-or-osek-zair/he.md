@@ -3,7 +3,7 @@ title: "עוסק פטור או עוסק זעיר: מה ההבדל ומה מתא�
 description: "עוסק פטור זה מע״מ. עוסק זעיר זה מס הכנסה. אפשר להיות שניהם. טבלה ברורה, שתי דוגמאות עם מספרים, ומי לא יכול להיות עוסק זעיר."
 coverAlt: שני עיגולים חופפים, סגול וטורקיז, עם סימן וי במקום שבו הם נפגשים
 author: yoni
-publish: 2027-01-03 12:00
+publish: 2026-12-31 12:00
 taxOrLegal: true
 related: osek-patur-annual-declaration, from-osek-patur-to-osek-murshe, osek-patur-automation
 ---
