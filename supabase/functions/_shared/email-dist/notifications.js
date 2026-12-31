@@ -4,10 +4,14 @@ export function workModesKey(m) {
     const k = `${m.classes ? 'c' : ''}${m.appointments ? 'a' : ''}${m.projects ? 'p' : ''}`;
     return (k || 'none');
 }
-/** Who a message from Compose can go to. "offering" is the people booked on one package or service. */
-export const BLAST_AUDIENCES = ['all', 'level', 'class', 'offering', 'leads'];
+/**
+ * Who a message from Compose can go to. "all" is everyone with a class or booking now; "everyone"
+ * is every client, past and imported too. "offering" is the people booked on one package or service.
+ */
+export const BLAST_AUDIENCES = ['all', 'everyone', 'level', 'class', 'offering', 'leads'];
 const AUDIENCE_SHOWN = {
     all: () => true,
+    everyone: () => true,
     level: (m) => m.classes,
     class: (m) => m.classes,
     offering: (m) => m.appointments || m.projects,
@@ -15,7 +19,9 @@ const AUDIENCE_SHOWN = {
 };
 /** The audiences a studio sees in Compose, in the order shown. */
 export function blastAudiencesFor(m, options = {}) {
-    return BLAST_AUDIENCES.filter((a) => AUDIENCE_SHOWN[a](m) && (a !== 'offering' || options.byOffering !== false));
+    return BLAST_AUDIENCES.filter((a) => AUDIENCE_SHOWN[a](m) &&
+        (a !== 'offering' || options.byOffering !== false) &&
+        (a !== 'everyone' || options.everyone === true));
 }
 /** The groups on Automatic emails, in the order shown. */
 export const NOTIFICATION_GROUPS = ['classes', 'appointments', 'projects', 'payments'];

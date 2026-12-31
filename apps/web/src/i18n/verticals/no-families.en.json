@@ -74,7 +74,6 @@
       "confirmation_portal_hint": "We will email {{email}} a link to your account."
     },
     "notifications": {
-      "scope_all": "All clients",
       "account_search_placeholder": "Search by name, contact or email",
       "family_column": "Client"
     },
