@@ -41,8 +41,8 @@ restore once after setup, and again before the first real tenant.**
 - The dump includes `private.platform_config` (cron secret, and the
   encryption key once set) and all tenant PII — which is *why* it is
   encrypted before upload.
-- **Storage files** (signed form and contract PDFs, legal documents, logos,
-  attachments: every bucket) are backed up by the same workflow's `files` job,
+- **Storage files** (signed form and contract PDFs, legal documents,
+  payment screenshots, expense receipts: the buckets listed in the script) are backed up by the same workflow's `files` job,
   encrypted, under `files/` in the same R2 bucket. See §Files.
 
 ## Setup (owner, one-time)
@@ -162,7 +162,11 @@ backup gap on a database with no other recovery path.
 
 The `files` job in backup-prod runs `scripts/ci/backup-files-to-r2.sh` every night.
 It copies only new or changed objects (rclone sync, compared by size and time),
-from **every** prod bucket, so a bucket added later is covered without changes.
+from the prod buckets listed in `BUCKETS` in that script: signed waivers and forms,
+receipt and tax document copies, studios' legal PDFs, payment screenshots and
+expense receipts. Logos and other pictures a studio can upload again are left out
+on purpose (owner, 31 Dec 2026: as small as possible, nothing important missed).
+**A new bucket is not backed up until it is added to `BUCKETS`.**
 
 | R2 prefix (bucket `manage-studio-db-backups`) | What | Kept |
 | --- | --- | --- |

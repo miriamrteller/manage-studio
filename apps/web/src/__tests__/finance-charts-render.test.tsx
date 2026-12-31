@@ -44,6 +44,7 @@ const paid = [
 vi.mock('@/features/finance-admin/hooks/useAccountantData', () => ({
   useVatReportPeriod: () => ({ vatPeriod: 'bi_monthly', setVatPeriod: vi.fn() }),
   usePaidPayments: () => ({ data: paid, isLoading: false, error: null }),
+  useImportedIncome: () => ({ data: [], isLoading: false, error: null }),
 }));
 
 import { VatPeriodSummaryCard } from '@/features/finance-admin/components/VatPeriodSummaryCard';
