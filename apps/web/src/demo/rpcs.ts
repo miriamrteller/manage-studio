@@ -241,6 +241,34 @@ export const baseRpcs: Record<string, RpcHandler> = {
     return null;
   },
 
+  /** Finance's osek patur limit: this year's money by month, as private.osek_patur_year. */
+  get_osek_patur_year: (_args, ctx) => {
+    requireAdmin(ctx);
+    const today = studioDate();
+    const year = Number(today.slice(0, 4));
+    const tenant = rows(ctx, 'tenants')[0];
+    const legal = (tenant.legal_profile ?? {}) as { business_status?: string };
+    const saved = rows(ctx, 'osek_patur_years').find((y) => y.tenant_id === TENANT_ID && y.year === year);
+    const months = Array.from({ length: Number(today.slice(5, 7)) }, (_, i) => {
+      const month = `${year}-${String(i + 1).padStart(2, '0')}`;
+      const last = `${month}-31`;
+      return Number(financeSummary(ctx, `${month}-01`, last < today ? last : today).net_revenue_minor);
+    });
+    return {
+      today,
+      status: legal.business_status ?? null,
+      currency: currencyOf(tenant.currency),
+      months,
+      elsewhere_minor: saved?.elsewhere_minor ?? 0,
+      hidden_step: saved?.hidden_step ?? null,
+    };
+  },
+  set_osek_patur_emails: (args, ctx) => {
+    requireAdmin(ctx);
+    rows(ctx, 'tenants')[0].osek_patur_emails = args.p_on === true;
+    return null;
+  },
+
   /** The setup guide's question and skipped steps. */
   set_setup_first: (args, ctx) => {
     requireAdmin(ctx);

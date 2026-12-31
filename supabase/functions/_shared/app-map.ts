@@ -600,6 +600,59 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Osek patur card",
+    "en": [
+     "…% of the osek patur limit",
+     "received",
+     "Limit …",
+     "Received since 1 January, after refunds and before expenses.",
+     "At this pace, you'll need to be an osek murshe by ….",
+     "At this pace, you'd end the year at about ….",
+     "At this pace, you'd end the year at about …, under the limit.",
+     "You've received …% of the osek patur limit, before expenses. There's … left until the end of December.",
+     "You have … still waiting to be paid.",
+     "Talk to your accountant now. Ask the VAT office for the change before the payment that takes you over.",
+     "Contact your accountant and the VAT office now.",
+     "We don't have the … limit yet, so we're using the one for ….",
+     "Opened your business this year? The limit may be counted as if you'd worked the whole year. Ask your accountant.",
+     "We couldn't load what clients owe you, so it isn't counted here.",
+     "Hide the months",
+     "See month by month",
+     "Before you pass the limit",
+     "Already osek murshe? Update your business status",
+     "Add money from elsewhere",
+     "How this is counted",
+     "Hide for now",
+     "Not an osek patur? Change it",
+     "That wasn't hidden. Please try again."
+    ],
+    "he": [
+     "…% מתקרת עוסק פטור",
+     "התקבלו",
+     "התקרה …",
+     "כל מה שהתקבל מאז 1 בינואר, אחרי החזרים ולפני הוצאות.",
+     "בקצב הזה, תצטרכו לעבור לעוסק מורשה עד ….",
+     "בקצב הזה, השנה תסתיים בערך ב־….",
+     "בקצב הזה, השנה תסתיים בערך ב־…, מתחת לתקרה.",
+     "התקבלו …% מתקרת עוסק פטור, לפני הוצאות. נשארו … עד סוף דצמבר.",
+     "עוד … מחכים לתשלום.",
+     "כדאי לדבר עכשיו עם רואה החשבון, ולבקש ממע״מ את המעבר לפני התשלום שחוצה את התקרה.",
+     "כדאי לפנות עכשיו לרואה החשבון ולמע״מ.",
+     "התקרה ל־… עדיין לא אצלנו, ולכן החישוב לפי התקרה של ….",
+     "פתחתם את העסק השנה? ייתכן שהתקרה מחושבת כאילו עבדתם שנה שלמה. כדאי לשאול את רואה החשבון.",
+     "לא הצלחנו לטעון את מה שהלקוחות חייבים לכם, ולכן זה לא נספר כאן.",
+     "הסתרת החודשים",
+     "לראות חודש אחרי חודש",
+     "לפני שעוברים את התקרה",
+     "כבר עוסק מורשה? לעדכון מעמד העסק",
+     "הוספת הכנסה ממקום אחר",
+     "איך זה מחושב",
+     "הסתרה בינתיים",
+     "העסק לא עוסק פטור? לשינוי",
+     "זה לא הוסתר. נסו שוב."
+    ]
+   },
+   {
     "part": "Record any payment form",
     "shared": true,
     "en": [
@@ -764,6 +817,74 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
+    ]
+   },
+   {
+    "part": "Osek patur months",
+    "en": [
+     "…: about … at this pace",
+     "…: … received",
+     "…: … received, about … by its end at this pace",
+     "Month by month, added up",
+     "Received",
+     "At this pace",
+     "\"At this pace\" uses your average here since ….",
+     "\"At this pace\" uses your average since ….",
+     "The pace shows once there are two full months to go by.",
+     "Money from elsewhere is spread evenly over the year so far.",
+     "Show as a table",
+     "Month",
+     "Received by then"
+    ],
+    "he": [
+     "…: בערך … בקצב הזה",
+     "…: התקבלו …",
+     "…: התקבלו …, ובערך … עד סופו בקצב הזה",
+     "חודש אחרי חודש, במצטבר",
+     "התקבל",
+     "בקצב הזה",
+     "״בקצב הזה״ מחושב לפי הממוצע כאן מאז ….",
+     "״בקצב הזה״ מחושב לפי הממוצע מאז ….",
+     "הקצב יופיע אחרי חודשיים מלאים.",
+     "הכנסות ממקום אחר מחולקות שווה בשווה על פני השנה עד היום.",
+     "הצגה כטבלה",
+     "חודש",
+     "התקבל עד אז"
+    ]
+   },
+   {
+    "part": "Osek patur panels",
+    "en": [
+     "Source:",
+     "Money from elsewhere in …",
+     "Everything your business was paid this year that isn't in OpalSwift. For example, before you joined, or from another business you own. Leave out any salary.",
+     "Amount",
+     "Type an amount, like 18000.",
+     "We couldn't save that. Please try again.",
+     "It's only used for this count. Your other figures stay the same.",
+     "We count payments recorded here since 1 January, income you imported, and money you added from elsewhere. Refunds are taken off.",
+     "The limit covers all your businesses together, before expenses.",
+     "This is a guide. Your accountant has the exact turnover for VAT.",
+     "Limit for …: ….",
+     "Israel Tax Authority",
+     "Checked on ….",
+     "Do you teach groups of 5 or more? Some of these businesses can't be an osek patur at any income. Ask your accountant."
+    ],
+    "he": [
+     "מקור:",
+     "הכנסות ממקום אחר ב־…",
+     "כל מה שהעסק קיבל השנה ולא רשום ב־OpalSwift. למשל, לפני ההצטרפות, או מעסק נוסף שלכם. בלי משכורת.",
+     "סכום",
+     "הקלידו סכום, למשל 18000.",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "הסכום משמש רק לחישוב הזה. שאר הנתונים לא משתנים.",
+     "אנחנו סופרים תשלומים שנרשמו כאן מאז 1 בינואר, הכנסות שייבאתם, ומה שהוספתם ממקום אחר. החזרים יורדים מהסכום.",
+     "התקרה היא לכל העסקים שלכם יחד, לפני הוצאות.",
+     "זה חישוב לעזרה בלבד. המחזור המדויק למע״מ נמצא אצל רואה החשבון.",
+     "התקרה ל־…: ….",
+     "רשות המסים",
+     "נבדק ב־….",
+     "מלמדים קבוצות של 5 ומעלה? חלק מהעסקים האלה לא יכולים להיות עוסק פטור, בכל הכנסה. כדאי לשאול את רואה החשבון."
     ]
    },
    {
@@ -938,8 +1059,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick the apps you are on in Classes > Health fund apps first.",
      "Add a health fund booking",
      "App",
-     "Health fund apps are for members aged … and over.",
-     "We couldn't save that. Please try again."
+     "Health fund apps are for members aged … and over."
     ],
     "he": [
      "הוזמנו דרך אפליקציה של קופת חולים",
@@ -948,8 +1068,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קודם סמנו את האפליקציות שאתם בהן בשיעורים > אפליקציות קופות חולים.",
      "הוספת הזמנה מקופת חולים",
      "אפליקציה",
-     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
-     "לא הצלחנו לשמור. נסו שוב."
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה."
     ]
    },
    {
@@ -4287,6 +4406,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payments received",
      "Outstanding enrolments",
      "Failed payments (7 days)",
+     "We couldn't load how close you are to the osek patur limit.",
      "Outstanding payments",
      "No payments match your filters.",
      "Payer",
@@ -4303,6 +4423,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלומים שהתקבלו",
      "הרשמות ממתינות לתשלום",
      "תשלומים שנכשלו (7 ימים)",
+     "לא הצלחנו לטעון כמה אתם קרובים לתקרת עוסק פטור.",
      "תשלומים ממתינים",
      "אין תשלומים התואמים לסינון.",
      "משלם",
@@ -4336,6 +4457,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payments without a tax document",
      "These payments have no receipt or invoice from your invoicing service, and will not get one by themselves. Issue the document yourself for each one.",
      "Refund",
+     "We couldn’t tell which document this refund credits, so could you issue the credit in … yourself?",
      "Not issued: … cannot issue a refund document from OpalSwift. Issue the credit document in ….",
      "Not issued: … only issues documents with its own card payments. Issue this receipt yourself. For cash receipts in future, use Green Invoice or YPay for documen…",
      "Details"
@@ -4344,6 +4466,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלומים ללא מסמך מס",
      "לתשלומים האלה אין קבלה או חשבונית משירות החשבוניות שלכם, והם לא יקבלו אותה מעצמם. הפיקו את המסמך בעצמכם לכל אחד מהם.",
      "החזר",
+     "לא הצלחנו לזהות איזה מסמך ההחזר הזה מזכה, אז נשמח אם תפיקו את מסמך הזיכוי ב‑… בעצמכם.",
      "לא הופק: … לא יכול להפיק מסמך החזר מ‑OpalSwift. הפיקו את מסמך הזיכוי ב‑….",
      "לא הופק: … מפיק מסמכים רק עם תשלומי הכרטיס שלו. הפיקו את הקבלה הזו בעצמכם. לקבלות על מזומן בעתיד, השתמשו בחשבונית ירוקה או ב‑YPay למסמכים.",
      "פרטים"
@@ -4418,6 +4541,59 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תקופת המע\"מ הקודמת",
      "תקופת המע\"מ הנוכחית",
      "עזרה לרואה החשבון, לא דוח מע\"מ. מחושב לפי המסמכים שהופקו; המסמכים עצמם הם הקובעים."
+    ]
+   },
+   {
+    "part": "Osek patur card",
+    "en": [
+     "…% of the osek patur limit",
+     "received",
+     "Limit …",
+     "Received since 1 January, after refunds and before expenses.",
+     "At this pace, you'll need to be an osek murshe by ….",
+     "At this pace, you'd end the year at about ….",
+     "At this pace, you'd end the year at about …, under the limit.",
+     "You've received …% of the osek patur limit, before expenses. There's … left until the end of December.",
+     "You have … still waiting to be paid.",
+     "Talk to your accountant now. Ask the VAT office for the change before the payment that takes you over.",
+     "Contact your accountant and the VAT office now.",
+     "We don't have the … limit yet, so we're using the one for ….",
+     "Opened your business this year? The limit may be counted as if you'd worked the whole year. Ask your accountant.",
+     "We couldn't load what clients owe you, so it isn't counted here.",
+     "Hide the months",
+     "See month by month",
+     "Before you pass the limit",
+     "Already osek murshe? Update your business status",
+     "Add money from elsewhere",
+     "How this is counted",
+     "Hide for now",
+     "Not an osek patur? Change it",
+     "That wasn't hidden. Please try again."
+    ],
+    "he": [
+     "…% מתקרת עוסק פטור",
+     "התקבלו",
+     "התקרה …",
+     "כל מה שהתקבל מאז 1 בינואר, אחרי החזרים ולפני הוצאות.",
+     "בקצב הזה, תצטרכו לעבור לעוסק מורשה עד ….",
+     "בקצב הזה, השנה תסתיים בערך ב־….",
+     "בקצב הזה, השנה תסתיים בערך ב־…, מתחת לתקרה.",
+     "התקבלו …% מתקרת עוסק פטור, לפני הוצאות. נשארו … עד סוף דצמבר.",
+     "עוד … מחכים לתשלום.",
+     "כדאי לדבר עכשיו עם רואה החשבון, ולבקש ממע״מ את המעבר לפני התשלום שחוצה את התקרה.",
+     "כדאי לפנות עכשיו לרואה החשבון ולמע״מ.",
+     "התקרה ל־… עדיין לא אצלנו, ולכן החישוב לפי התקרה של ….",
+     "פתחתם את העסק השנה? ייתכן שהתקרה מחושבת כאילו עבדתם שנה שלמה. כדאי לשאול את רואה החשבון.",
+     "לא הצלחנו לטעון את מה שהלקוחות חייבים לכם, ולכן זה לא נספר כאן.",
+     "הסתרת החודשים",
+     "לראות חודש אחרי חודש",
+     "לפני שעוברים את התקרה",
+     "כבר עוסק מורשה? לעדכון מעמד העסק",
+     "הוספת הכנסה ממקום אחר",
+     "איך זה מחושב",
+     "הסתרה בינתיים",
+     "העסק לא עוסק פטור? לשינוי",
+     "זה לא הוסתר. נסו שוב."
     ]
    },
    {
@@ -4545,6 +4721,68 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מזומן שגבה/תה …",
      "משהו השתבש. נסו שוב.",
      "אישור מזומן"
+    ]
+   },
+   {
+    "part": "Osek patur months",
+    "en": [
+     "…: about … at this pace",
+     "…: … received",
+     "…: … received, about … by its end at this pace",
+     "Month by month, added up",
+     "At this pace",
+     "\"At this pace\" uses your average here since ….",
+     "\"At this pace\" uses your average since ….",
+     "The pace shows once there are two full months to go by.",
+     "Money from elsewhere is spread evenly over the year so far.",
+     "Received by then"
+    ],
+    "he": [
+     "…: בערך … בקצב הזה",
+     "…: התקבלו …",
+     "…: התקבלו …, ובערך … עד סופו בקצב הזה",
+     "חודש אחרי חודש, במצטבר",
+     "בקצב הזה",
+     "״בקצב הזה״ מחושב לפי הממוצע כאן מאז ….",
+     "״בקצב הזה״ מחושב לפי הממוצע מאז ….",
+     "הקצב יופיע אחרי חודשיים מלאים.",
+     "הכנסות ממקום אחר מחולקות שווה בשווה על פני השנה עד היום.",
+     "התקבל עד אז"
+    ]
+   },
+   {
+    "part": "Osek patur panels",
+    "en": [
+     "Source:",
+     "Money from elsewhere in …",
+     "Everything your business was paid this year that isn't in OpalSwift. For example, before you joined, or from another business you own. Leave out any salary.",
+     "Amount",
+     "Type an amount, like 18000.",
+     "We couldn't save that. Please try again.",
+     "It's only used for this count. Your other figures stay the same.",
+     "We count payments recorded here since 1 January, income you imported, and money you added from elsewhere. Refunds are taken off.",
+     "The limit covers all your businesses together, before expenses.",
+     "This is a guide. Your accountant has the exact turnover for VAT.",
+     "Limit for …: ….",
+     "Israel Tax Authority",
+     "Checked on ….",
+     "Do you teach groups of 5 or more? Some of these businesses can't be an osek patur at any income. Ask your accountant."
+    ],
+    "he": [
+     "מקור:",
+     "הכנסות ממקום אחר ב־…",
+     "כל מה שהעסק קיבל השנה ולא רשום ב־OpalSwift. למשל, לפני ההצטרפות, או מעסק נוסף שלכם. בלי משכורת.",
+     "סכום",
+     "הקלידו סכום, למשל 18000.",
+     "לא הצלחנו לשמור. נסו שוב.",
+     "הסכום משמש רק לחישוב הזה. שאר הנתונים לא משתנים.",
+     "אנחנו סופרים תשלומים שנרשמו כאן מאז 1 בינואר, הכנסות שייבאתם, ומה שהוספתם ממקום אחר. החזרים יורדים מהסכום.",
+     "התקרה היא לכל העסקים שלכם יחד, לפני הוצאות.",
+     "זה חישוב לעזרה בלבד. המחזור המדויק למע״מ נמצא אצל רואה החשבון.",
+     "התקרה ל־…: ….",
+     "רשות המסים",
+     "נבדק ב־….",
+     "מלמדים קבוצות של 5 ומעלה? חלק מהעסקים האלה לא יכולים להיות עוסק פטור, בכל הכנסה. כדאי לשאול את רואה החשבון."
     ]
    },
    {
@@ -4864,7 +5102,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Email me every receipt",
      "Off. Receipts aren't emailed to you, and you can open them in Finance any time.",
      "As soon as a receipt is made, a copy goes to:",
-     "We couldn't save that. Please try again.",
      "“Email me every receipt” is off, so no copy goes to you.",
      "You get a copy too:"
     ],
@@ -4872,7 +5109,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח אליי כל קבלה במייל",
      "כבוי. הקבלות לא נשלחות אליכם במייל, ואפשר לפתוח אותן בכספים בכל רגע.",
      "ברגע שקבלה מופקת, עותק נשלח אל:",
-     "לא הצלחנו לשמור. נסו שוב.",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
     ]
@@ -6510,6 +6746,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Refund recorded.",
      "Refund processed.",
+     "We couldn’t tell which document it credits, so could you issue the credit in … yourself?",
      "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
      "Refund payment",
      "… refunds cannot be made from OpalSwift. First refund the payment in your … dashboard, then press \"Record refund\" so OpalSwift shows it as refunded. No money i…",
@@ -6524,6 +6761,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "ההחזר נרשם.",
      "ההחזר בוצע.",
+     "לא הצלחנו לזהות איזה מסמך הוא מזכה, אז נשמח אם תפיקו את מסמך הזיכוי ב‑… בעצמכם.",
      "ייתכן שההחזר כבר בוצע. כדאי לבדוק קודם אצל ספק התשלומים. כדי להחזיר סכום נוסף, סגרו את החלון ופתחו החזר חדש.",
      "החזר תשלום",
      "לא ניתן לבצע החזרים של … מתוך OpalSwift. קודם בצעו את ההחזר בלוח הבקרה של …, ואז לחצו על \"רישום החזר\" כדי ש‑OpalSwift יציג את התשלום כמוחזר. הכפתור הזה לא מעבי…",
@@ -11519,6 +11757,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Refund recorded.",
      "Refund processed.",
+     "We couldn’t tell which document it credits, so could you issue the credit in … yourself?",
      "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
      "Refund payment",
      "… refunds cannot be made from OpalSwift. First refund the payment in your … dashboard, then press \"Record refund\" so OpalSwift shows it as refunded. No money i…",
@@ -11533,6 +11772,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "ההחזר נרשם.",
      "ההחזר בוצע.",
+     "לא הצלחנו לזהות איזה מסמך הוא מזכה, אז נשמח אם תפיקו את מסמך הזיכוי ב‑… בעצמכם.",
      "ייתכן שההחזר כבר בוצע. כדאי לבדוק קודם אצל ספק התשלומים. כדי להחזיר סכום נוסף, סגרו את החלון ופתחו החזר חדש.",
      "החזר תשלום",
      "לא ניתן לבצע החזרים של … מתוך OpalSwift. קודם בצעו את ההחזר בלוח הבקרה של …, ואז לחצו על \"רישום החזר\" כדי ש‑OpalSwift יציג את התשלום כמוחזר. הכפתור הזה לא מעבי…",
@@ -15350,6 +15590,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Osek patur emails setting",
+    "en": [
+     "We couldn't load how close you are to the osek patur limit.",
+     "Emails about the osek patur limit",
+     "One email a year, when you reach 70% of the yearly limit. The link at the bottom of the email switches this off too."
+    ],
+    "he": [
+     "לא הצלחנו לטעון כמה אתם קרובים לתקרת עוסק פטור.",
+     "מיילים על תקרת עוסק פטור",
+     "מייל אחד בשנה, כשמגיעים ל־70% מהתקרה השנתית. גם הקישור שבתחתית המייל מכבה את זה."
+    ]
+   },
+   {
     "part": "Payments log service",
     "shared": true,
     "en": [
@@ -15405,12 +15658,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Make receipts and invoices with OpalSwift",
      "Off: payments are recorded without any receipt or invoice from the app.",
      "Enter the provider's credentials under Invoicing provider.",
-     "Which document does Green Invoice issue?",
-     "Receipt (קבלה)",
-     "Tax invoice-receipt (חשבונית מס קבלה)",
-     "We filled this in from your business status. Change it if your accountant advises otherwise; changing your business status later won’t change it.",
-     "Your business status usually issues a receipt. Check with your accountant if you’re unsure.",
-     "Your business status usually issues a tax invoice-receipt. Check with your accountant if you’re unsure.",
      "Invoicing is off. If the studio is a registered business, it must issue its own receipts for every payment."
     ],
     "he": [
@@ -15421,12 +15668,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להפיק קבלות וחשבוניות דרך OpalSwift",
      "כבוי: התשלומים נרשמים בלי קבלה או חשבונית מהאפליקציה.",
      "את פרטי הגישה לספק מזינים תחת ספק חשבוניות.",
-     "איזה מסמך תפיק חשבונית ירוקה?",
-     "קבלה",
-     "חשבונית מס קבלה",
-     "מילאנו את זה לפי מעמד העסק שלכם. אפשר לשנות לפי המלצת רואה החשבון; שינוי מעמד העסק בהמשך לא ישנה את הבחירה.",
-     "לפי מעמד העסק שלכם מפיקים בדרך כלל קבלה. אם לא בטוחים, בדקו עם רואה החשבון.",
-     "לפי מעמד העסק שלכם מפיקים בדרך כלל חשבונית מס קבלה. אם לא בטוחים, בדקו עם רואה החשבון.",
      "הוצאת מסמכי מס כבויה. אם הסטודיו הוא עסק רשום, עליו להוציא קבלות בעצמו על כל תשלום."
     ]
    },
@@ -15447,6 +15688,25 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לשמור. נסו שוב.",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
+    ]
+   },
+   {
+    "part": "Sale document line",
+    "en": [
+     "We couldn’t load your business status. Please refresh the page.",
+     "Which document we issue",
+     "With each payment: ….",
+     "This follows your business status: …. If your status changes, change it in Settings → Legal documents, and your documents change with it. Documents already iss…",
+     "Choose your business status in Settings → Legal documents, and we’ll issue the right document for it.",
+     "Business status"
+    ],
+    "he": [
+     "לא הצלחנו לטעון את מעמד העסק. אפשר לרענן את הדף.",
+     "איזה מסמך מופק",
+     "עם כל תשלום: ….",
+     "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
+     "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
+     "מעמד העסק"
     ]
    }
   ]
@@ -15976,11 +16236,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "YPay client secret",
      "Save YPay details",
      "Enter both the client ID and the client secret to save.",
-     "Which document does YPay issue?",
-     "Document type",
-     "Receipt (קבלה)",
-     "Tax invoice-receipt (חשבונית מס-קבלה)",
-     "Choose what your YPay account issues. Ask YPay if unsure."
+     "Which document we issue"
     ],
     "he": [
      "אי אפשר לשמור עדיין תשלום אונליין: מפתח ההצפנה של הפלטפורמה לא הוגדר. אנא פנו ל-OpalSwift.",
@@ -15995,11 +16251,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סוד לקוח ב-YPay",
      "שמירת פרטי YPay",
      "הזינו גם את מזהה הלקוח וגם את הסוד כדי לשמור.",
-     "איזה מסמך YPay מפיקה?",
-     "סוג מסמך",
-     "קבלה (Receipt)",
-     "חשבונית מס-קבלה (Tax invoice-receipt)",
-     "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay."
+     "איזה מסמך מופק"
     ]
    },
    {
@@ -16210,6 +16462,23 @@ export const APP_PAGES: Record<string, AppPage> = {
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לתשלום חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Sale document line",
+    "en": [
+     "We couldn’t load your business status. Please refresh the page.",
+     "With each payment: ….",
+     "This follows your business status: …. If your status changes, change it in Settings → Legal documents, and your documents change with it. Documents already iss…",
+     "Choose your business status in Settings → Legal documents, and we’ll issue the right document for it.",
+     "Business status"
+    ],
+    "he": [
+     "לא הצלחנו לטעון את מעמד העסק. אפשר לרענן את הדף.",
+     "עם כל תשלום: ….",
+     "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
+     "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
+     "מעמד העסק"
     ]
    },
    {
@@ -17161,11 +17430,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "YPay client secret",
      "Save YPay details",
      "Enter both the client ID and the client secret to save.",
-     "Which document does YPay issue?",
-     "Document type",
-     "Receipt (קבלה)",
-     "Tax invoice-receipt (חשבונית מס-קבלה)",
-     "Choose what your YPay account issues. Ask YPay if unsure."
+     "Which document we issue"
     ],
     "he": [
      "אי אפשר לשמור עדיין תשלום אונליין: מפתח ההצפנה של הפלטפורמה לא הוגדר. אנא פנו ל-OpalSwift.",
@@ -17180,11 +17445,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סוד לקוח ב-YPay",
      "שמירת פרטי YPay",
      "הזינו גם את מזהה הלקוח וגם את הסוד כדי לשמור.",
-     "איזה מסמך YPay מפיקה?",
-     "סוג מסמך",
-     "קבלה (Receipt)",
-     "חשבונית מס-קבלה (Tax invoice-receipt)",
-     "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay."
+     "איזה מסמך מופק"
     ]
    },
    {
@@ -17395,6 +17656,23 @@ export const APP_PAGES: Record<string, AppPage> = {
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לתשלום חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Sale document line",
+    "en": [
+     "We couldn’t load your business status. Please refresh the page.",
+     "With each payment: ….",
+     "This follows your business status: …. If your status changes, change it in Settings → Legal documents, and your documents change with it. Documents already iss…",
+     "Choose your business status in Settings → Legal documents, and we’ll issue the right document for it.",
+     "Business status"
+    ],
+    "he": [
+     "לא הצלחנו לטעון את מעמד העסק. אפשר לרענן את הדף.",
+     "עם כל תשלום: ….",
+     "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
+     "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
+     "מעמד העסק"
     ]
    },
    {
@@ -22854,6 +23132,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Login",
      "Enter your login details",
      "You were signed out after … without activity, to keep your account safe.",
+     "Your access after signing has ended. Please sign in to see your portal.",
      "Sign-in is switched off for this email. Please contact the studio if you need anything.",
      "A client of a studio? Type your email anyway and we'll send you a link to your studio.",
      "Don't have an account?",
@@ -22866,6 +23145,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התחברות",
      "הזינו את פרטי ההתחברות שלכם",
      "התנתקת לאחר … ללא פעילות, כדי לשמור על החשבון שלך.",
+     "הגישה שנפתחה אחרי החתימה הסתיימה. כדי לראות את הפורטל, נא להיכנס לחשבון.",
      "הכניסה עם המייל הזה כבויה. אם צריך משהו, אפשר לפנות לעסק.",
      "לקוחות של סטודיו? הקלידו את האימייל, ונשלח לכם קישור לסטודיו שלכם.",
      "אין לך חשבון?",

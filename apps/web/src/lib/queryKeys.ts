@@ -81,7 +81,6 @@ export const queryKeys = {
   galleryEmailSignature: key('gallery-email-signature'),
   galleryEmailStandardBody: key('gallery-email-standard-body'),
   googleCalendarConnection: key('googleCalendarConnection'),
-  greenInvoiceDocumentType: key('green-invoice-document-type'),
   hasClassEnrolments: key('has-class-enrolments'),
   homeBookable: key('home-bookable'),
   importedIncome: key('imported-income'),
@@ -175,6 +174,7 @@ export const queryKeys = {
   platformFounderStep: key('platform-founder-step'),
   platformStudioEmails: key('platform-studio-emails'),
   studioTips: key('studio-tips'),
+  osekPaturEmails: key('osek-patur-emails'),
   platformTermsAcceptance: key('platform-terms-acceptance'),
   platformTermsNotice: key('platform-terms-notice'),
   projectRequests: key('project-requests'),
@@ -241,5 +241,4 @@ export const queryKeys = {
   waiverPersonDisplay: key('waiver-person-display'),
   waiverTemplates: key('waiver-templates'),
   waiverTermDisplay: key('waiver-term-display'),
-  ypayDocumentType: key('ypay-document-type'),
 } as const;

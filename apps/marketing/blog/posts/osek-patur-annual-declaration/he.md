@@ -3,7 +3,7 @@ title: "הצהרת עוסק פטור 2026: מי מגיש, עד מתי ואיך"
 description: "עוסק פטור מצהיר למע״מ על המחזור של השנה שעברה עד 31 בינואר. מה מסכמים, איך מגישים באינטרנט, ולמה זה לא הדוח למס הכנסה."
 coverAlt: דף לוח שנה עם סימון על ה-31, ולידו טופס קצר עם סימן וי
 author: yoni
-publish: 2027-01-03 08:00
+publish: 2026-12-31 08:00
 taxOrLegal: true
 related: from-osek-patur-to-osek-murshe, osek-patur-automation, client-management-for-freelancers
 ---
@@ -24,7 +24,7 @@ related: from-osek-patur-to-osek-murshe, osek-patur-automation, client-managemen
 
 ## עד מתי מגישים?
 
-[עד 31 בינואר בכל שנה, על השנה הקודמת](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). בשנה שעברה המועד נדחה: [את ההצהרה על 2025 אפשר היה להגיש עד 30 באפריל 2026](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). אל תבנו על דחייה נוספת. אם תהיה, פשוט הקדמתם.
+[עד 31 בינואר בכל שנה, על השנה הקודמת](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). ב-2026 המועד נדחה: [את ההצהרה על 2025 אפשר היה להגיש עד 30 באפריל 2026](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). אל תבנו על דחייה נוספת. אם תהיה, פשוט הקדמתם.
 
 ## מה מסכמים?
 

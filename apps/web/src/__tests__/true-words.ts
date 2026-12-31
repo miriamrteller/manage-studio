@@ -29,8 +29,8 @@ export const CAN_CHANGE = {
   own_consents: { file: 'apps/web/src/components/legal/PersonConsentPanel.tsx', has: /await recordConsents\(/ },
   message_choices: { file: 'apps/web/src/components/shared/ContactPreferencesEditor.tsx', has: /await updatePreferencesAsync\(/ },
   stop_our_emails: { file: 'supabase/functions/marketing-unsubscribe/index.ts', has: /studio_tips: false[\s\S]*granted: false/ },
-  receipt_type: { file: `${SETTINGS}/InvoicingToggleForm.tsx`, has: /green_invoice_document_type: giTypeShown/ },
-  receipt_type_ypay: { file: `${SETTINGS}/YpaySettingsForm.tsx`, has: /ypay_document_type: value/ },
+  // The document follows business status on every save (owner, 31 Dec 2026).
+  receipt_type: { database: 'document_types_follow_business_status', has: /osek_murshe/ },
   receipts_on: { file: `${SETTINGS}/InvoicingToggleForm.tsx`, has: /invoicing_provider: provider/ },
   receipt_comment: { file: 'apps/web/src/features/receipts/PaymentReceiptBox.tsx', has: /setComment/ },
   cards_on_or_off: { file: 'apps/web/src/features/pay-direct/useStudioCardSwitch.ts', has: /update\(\{ takes_cards: on \}\)/ },
@@ -76,7 +76,8 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'scheduling.move.problem_not_changeable': { checked: '703cc3b0', true_because: [{ file: 'supabase/functions/change-booking/index.ts', has: /not_changeable/ }] },
   'settings.features.intro': { checked: 'a1bcd808', true_because: ['extra_features'] },
   'settings.business.field_fixed': { checked: '15e4efd3', true_because: [{ database: 'tenants_field_fixed' }] },
-  'settings.invoicing_toggle.gi_document_hint': { checked: '36f4bfba', true_because: ['receipt_type'] },
+  'settings.sale_document.follows': { checked: 'b1cde132', true_because: ['legal_details', 'receipt_type'] },
+  'settings.sale_document.no_status': { checked: 'd6b2eb6c', true_because: ['legal_details', 'receipt_type'] },
   'settings.payments.not_connected_note': { checked: 'd94b43ee', true_because: ['connect_payments'] },
   'settings.hub.subdomain_readonly': { checked: 'ec0e18dc', true_because: [{ file: `${SETTINGS}/SchoolProfileForm.tsx`, has: /value=\{tenant\.subdomain\}\s+readOnly/ }] },
   'settings.hub.studio_email_legal_error': { checked: '391da6df', true_because: ['legal_details'] },
@@ -108,7 +109,7 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'whats_new.items.own_words.body': { checked: 'd2695df5', true_because: ['how_you_work'] },
   'whats_new.items.studio_tips.body': { checked: '0d47bb62', true_because: ['studio_tips'] },
   'shared:platform.declined.site_works': { checked: 'f1b8a63c', true_because: ['plan_card'] },
-  'website:index.html: With the Tax Authority, you add VAT and ': { checked: '2105249e', true_because: ['legal_details', 'receipt_type_ypay'] },
+  'website:index.html: With the Tax Authority, you add VAT and ': { checked: '60fb4c02', true_because: ['legal_details', 'receipt_type'] },
   'shared:signup_lead.news_consent': { checked: '2fb36049', true_because: ['stop_our_emails'] },
 };
 
