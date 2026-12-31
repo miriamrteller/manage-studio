@@ -40,6 +40,8 @@ const EXEMPT = new Set([
   'supabase/functions/translate-email-text/translate.ts',
   'supabase/functions/translate-email-text/receipt.ts',
   'supabase/functions/_shared/assistant.ts',
+  // Recognises the Hebrew words of a question to Ask OpalSwift (prefix and final letters, plurals, words to skip).
+  'supabase/functions/_shared/app-pages.ts',
   'packages/shared/src/receiptReading.ts',
   // Only recognises the payment method a person typed in an imported sheet (Bit, PayPal, cash, bank).
   'packages/shared/src/paymentMethods.ts',
