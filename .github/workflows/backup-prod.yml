@@ -11,8 +11,9 @@
 #   R2_ACCESS_KEY_ID       R2 API token key (Object Read & Write on the bucket)
 #   R2_SECRET_ACCESS_KEY   R2 API token secret
 #
-# Until those exist the job exits early with a notice instead of failing, so
-# this can merge before R2 is enabled on the account.
+# Every job either finishes or fails; none of them skips. GitHub then emails the
+# owner. This repository is public, so a failure opens no issue and its messages
+# only point to the runbook.
 #
 # The `files` job backs up the important Storage buckets (list: BUCKETS in
 # scripts/ci/backup-files-to-r2.sh)
@@ -21,8 +22,6 @@
 #   SUPABASE_PROD_S3_SECRET_ACCESS_KEY  S3 access keys (prod project)
 #   FILES_BACKUP_PASSWORD               rclone crypt password and salt: long random
 #   FILES_BACKUP_SALT                   strings, also kept in the password manager
-# Without them the files job skips with a notice. If either job fails, `report`
-# opens (or updates) one issue labelled backup-failed.
 
 name: backup-prod
 
@@ -66,35 +65,32 @@ jobs:
       # (planned before the first paying tenant). Publishable keys are public
       # by design. Deliberately BEFORE the secrets gate so it works while the
       # R2 secrets are still unset.
+      # A failed ping only warns: it must never stop the backup below.
       - name: Keepalive ping (prod + dev)
         run: |
           curl -sf -o /dev/null "https://oogxajjanbyqhljxcmql.supabase.co/rest/v1/verticals?select=id&limit=1" \
-            -H "apikey: sb_publishable_-bZQ2R-dGyWCeeN1hJo_dA_CGHhbOR9" && echo "prod ping ok"
+            -H "apikey: sb_publishable_-bZQ2R-dGyWCeeN1hJo_dA_CGHhbOR9" && echo "prod ping ok" || echo "::warning::prod ping failed"
           curl -sf -o /dev/null "https://acmujrhavgbamdilzuew.supabase.co/rest/v1/verticals?select=id&limit=1" \
-            -H "apikey: sb_publishable_0tpFmqEIG_0eM4yJMMtk5g_GBJHffM1" && echo "dev ping ok"
+            -H "apikey: sb_publishable_0tpFmqEIG_0eM4yJMMtk5g_GBJHffM1" && echo "dev ping ok" || echo "::warning::dev ping failed"
 
       - name: Check secrets are configured
-        id: gate
+        env:
+          READY: ${{ secrets.SUPABASE_PROD_DB_URL != '' && secrets.R2_ACCESS_KEY_ID != '' }}
         run: |
-          if [ -z "${{ secrets.SUPABASE_PROD_DB_URL }}" ] || [ -z "${{ secrets.R2_ACCESS_KEY_ID }}" ]; then
-            echo "::notice::Backup secrets not configured yet — skipping (see BACKUP-RESTORE-RUNBOOK.md §Setup)."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != "true" ]; then
+            echo "::error::Setup is not complete. See BACKUP-RESTORE-RUNBOOK.md."
+            exit 1
           fi
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        if: steps.gate.outputs.ready == 'true'
 
       - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
-        if: steps.gate.outputs.ready == 'true'
         with:
           version: 2.109.1
 
-      # Same script as the pre-deploy backup in deploy-prod.yml: dump schema,
-      # data and migration history, encrypt to the v2 key, upload to R2.
+      # Same script as the pre-deploy backup in deploy-prod.yml: dump everything a
+      # restore needs (backup-dump.sh), encrypt to the v2 key, upload to R2.
       - name: Dump, encrypt, upload
-        if: steps.gate.outputs.ready == 'true'
         env:
           DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -116,18 +112,15 @@ jobs:
     environment: production-nightly
     steps:
       - name: Check secrets are configured
-        id: gate
+        env:
+          READY: ${{ secrets.SUPABASE_PROD_S3_ACCESS_KEY_ID != '' && secrets.SUPABASE_PROD_S3_SECRET_ACCESS_KEY != '' && secrets.FILES_BACKUP_PASSWORD != '' && secrets.FILES_BACKUP_SALT != '' && secrets.R2_ACCESS_KEY_ID != '' }}
         run: |
-          if [ -z "${{ secrets.SUPABASE_PROD_S3_ACCESS_KEY_ID }}" ] || [ -z "${{ secrets.FILES_BACKUP_PASSWORD }}" ] \
-            || [ -z "${{ secrets.FILES_BACKUP_SALT }}" ] || [ -z "${{ secrets.R2_ACCESS_KEY_ID }}" ]; then
-            echo "::notice::Files backup secrets not configured yet — skipping (see BACKUP-RESTORE-RUNBOOK.md §Files)."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != "true" ]; then
+            echo "::error::Setup is not complete. See BACKUP-RESTORE-RUNBOOK.md."
+            exit 1
           fi
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        if: steps.gate.outputs.ready == 'true'
         with:
           sparse-checkout: scripts/ci/backup-files-to-r2.sh
           sparse-checkout-cone-mode: false
@@ -136,7 +129,6 @@ jobs:
       # (1.60.1-DEV) got "501 NotImplemented" on every file on the first run,
       # 31 Dec 2026.
       - name: Install rclone
-        if: steps.gate.outputs.ready == 'true'
         env:
           RCLONE_VERSION: v1.68.2
           RCLONE_SHA256: 0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c
@@ -149,7 +141,6 @@ jobs:
           rclone version | head -1
 
       - name: Sync Storage → R2 (encrypted)
-        if: steps.gate.outputs.ready == 'true'
         env:
           SUPABASE_PROJECT_REF: oogxajjanbyqhljxcmql
           SUPABASE_S3_REGION: eu-central-1
@@ -162,31 +153,3 @@ jobs:
           FILES_BACKUP_PASSWORD: ${{ secrets.FILES_BACKUP_PASSWORD }}
           FILES_BACKUP_SALT: ${{ secrets.FILES_BACKUP_SALT }}
         run: bash scripts/ci/backup-files-to-r2.sh
-
-  # Only runs when a backup failed: one open issue, updated each night it fails.
-  report:
-    needs: [backup, files]
-    if: failure()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      issues: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      DB: ${{ needs.backup.result }}
-      FILES: ${{ needs.files.result }}
-    steps:
-      - name: Open or update the backup-failed issue
-        run: |
-          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          body="Nightly backup failed on $(date -u +%F): database $DB, files $FILES. Run: $run_url
-          Restore and setup: docs/deployment/BACKUP-RESTORE-RUNBOOK.md"
-          gh label create backup-failed --color B60205 --description "Nightly prod backup failed" 2>/dev/null || true
-          existing=$(gh issue list --label backup-failed --state open --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body "$body"
-          else
-            gh issue create --title "Nightly prod backup failed" --label backup-failed --body "$body"
-          fi
-          echo "::warning::Backup failed (database: $DB, files: $FILES)"

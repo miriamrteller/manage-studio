@@ -82,6 +82,19 @@ BEGIN
   IF private.studio_plan_ended_on(e1) IS NOT NULL OR NOT studio_taking_new_bookings(e1) THEN RAISE EXCEPTION 'FAIL paying again did not open the studio'; END IF;
   RAISE NOTICE 'ok  an ended plan can not be kept without paying, and paying opens everything';
 
+  -- Bug returning-studio-one-period (31 Dec 2026): a new card alone on a plan that ended unpaid
+  -- (every try declined) does not open the studio; only the payment does. On a plan still
+  -- retrying, a new card starts the tries again.
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', false);
+  UPDATE studio_subscriptions SET cancel_at_period_end = false, failed_attempts = 3, next_charge_on = today - 20, paid_through = today - 20 WHERE tenant_id = e1;
+  PERFORM save_studio_card_token(e1, 'tok2', '1111', '12/30', NULL, NULL, NULL);
+  IF private.studio_plan_ended_on(e1) IS NULL THEN RAISE EXCEPTION 'FAIL a new card alone opened a plan that ended unpaid'; END IF;
+  IF (SELECT failed_attempts FROM studio_subscriptions WHERE tenant_id = e1) <> 3 THEN RAISE EXCEPTION 'FAIL a new card reset the tries of an ended plan'; END IF;
+  UPDATE studio_subscriptions SET failed_attempts = 1, next_charge_on = today - 2 WHERE tenant_id = e1;
+  PERFORM save_studio_card_token(e1, 'tok3', '2222', '12/30', NULL, NULL, NULL);
+  IF (SELECT failed_attempts FROM studio_subscriptions WHERE tenant_id = e1) <> 0 THEN RAISE EXCEPTION 'FAIL a new card did not restart the tries'; END IF;
+  RAISE NOTICE 'ok  a new card alone never opens a plan that ended unpaid; a payment does';
+
   -- Until its last day, a cancelled plan can still be kept.
   UPDATE studio_subscriptions SET cancel_at_period_end = true, next_charge_on = today WHERE tenant_id = e1;
   PERFORM set_config('request.jwt.claims', '{"role":"authenticated"}', false);

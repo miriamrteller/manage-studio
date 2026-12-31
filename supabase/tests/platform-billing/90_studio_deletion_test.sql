@@ -172,3 +172,59 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.studio_deletion_due() WHERE tenant_id = photo) THEN RAISE EXCEPTION 'FAIL a deleted studio is still listed'; END IF;
   RAISE NOTICE 'ok  a due studio is deleted completely, once; another studio, the billing, the security log and the proof stay';
 END $$;
+
+-- Bug returning-studio-one-period (31 Dec 2026): a closed studio whose card was declined comes back
+-- only by paying. A new card alone doesn't bring it back, and a payment with no clear answer holds it.
+\o /dev/null
+SET session_replication_role = replica;
+INSERT INTO tenants (id, name, subdomain, contact_email, skin, business_preset, signup_source, trial_ends_at, created_at) VALUES
+ ('a0000000-0000-4000-8000-0000000009d9','Declined','declined1','c@x.test','generic','services','self_serve', now() - interval '220 days', now() - interval '230 days');
+INSERT INTO studio_subscriptions (tenant_id, card_token_enc, card_last4, next_charge_on, paid_through, billing_interval, failed_attempts) VALUES
+ ('a0000000-0000-4000-8000-0000000009d9', '\x01', '4242', current_date - 130, current_date - 130, 'month', 3);
+SET session_replication_role = origin;
+\o
+
+DO $$
+DECLARE
+  st UUID := 'a0000000-0000-4000-8000-0000000009d9';
+  v_stopped TIMESTAMPTZ := (SELECT stopped_at FROM private.studio_stopped(st));
+  v_state TEXT;
+BEGIN
+  PERFORM set_config('app.encryption_key', 'test-key-for-this-database', false);
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', false);
+  INSERT INTO studio_deletion_steps (tenant_id, stopped_at, closed_at, sent) VALUES (st, v_stopped, now() - interval '3 days',
+    jsonb_build_object('email2', jsonb_build_object('delivered', true, 'at', now() - interval '10 days'),
+                       'email4', jsonb_build_object('delivered', true, 'at', now() - interval '3 days')));
+
+  PERFORM save_studio_card_token(st, 'tok', '1111', '12/30', NULL, NULL, NULL);
+  IF (SELECT stopped_at FROM private.studio_stopped(st)) IS DISTINCT FROM v_stopped THEN RAISE EXCEPTION 'FAIL a new card alone brought a closed studio back'; END IF;
+  IF private.studio_deletion_hold(st) IS NOT NULL THEN RAISE EXCEPTION 'FAIL held: %', private.studio_deletion_hold(st); END IF;
+
+  -- Just started, then no answer, days later: held, never deleted. A clear "no" lets it go on.
+  FOREACH v_state IN ARRAY ARRAY['started', 'no_answer', 'unclear_status', 'card_check'] LOOP
+    IF v_state = 'card_check' THEN
+      INSERT INTO platform_card_checks (tenant_id, amount_agorot, status) VALUES (st, 100, 'succeeded');
+    ELSE
+      INSERT INTO platform_payments (tenant_id, period_month, period_start, attempt, amount_agorot, billing_interval, status, error_code, created_at)
+      VALUES (st, date_trunc('month', current_date - 130)::date, current_date - 130, 9, 22900, 'month', 'pending',
+              nullif(v_state, 'started'), CASE WHEN v_state = 'started' THEN now() ELSE now() - interval '5 days' END);
+    END IF;
+    IF private.studio_deletion_hold(st) IS DISTINCT FROM 'payment_waiting' THEN RAISE EXCEPTION 'FAIL % does not hold the studio', v_state; END IF;
+    BEGIN
+      PERFORM public.studio_deletion_purge(st);
+      RAISE EXCEPTION 'FAIL deleted while a payment was waiting (%)', v_state;
+    EXCEPTION WHEN raise_exception THEN
+      IF SQLERRM NOT LIKE 'this studio is held: payment_waiting%' THEN RAISE; END IF;
+    END;
+    DELETE FROM platform_payments WHERE tenant_id = st;
+    DELETE FROM platform_card_checks WHERE tenant_id = st;
+  END LOOP;
+  IF private.studio_deletion_hold(st) IS NOT NULL THEN RAISE EXCEPTION 'FAIL still held with no payment waiting'; END IF;
+
+  -- The payment went through (settleSavedPlanCharge): back, and never deleted.
+  UPDATE studio_subscriptions SET failed_attempts = 0, next_charge_on = current_date + 30, paid_through = current_date + 30 WHERE tenant_id = st;
+  IF (SELECT stopped_at FROM private.studio_stopped(st)) IS NOT NULL OR private.studio_deletion_hold(st) IS DISTINCT FROM 'running_plan' THEN
+    RAISE EXCEPTION 'FAIL paying did not bring the studio back';
+  END IF;
+  RAISE NOTICE 'ok  only a payment brings a closed studio back, and a payment waiting for an answer holds it';
+END $$;

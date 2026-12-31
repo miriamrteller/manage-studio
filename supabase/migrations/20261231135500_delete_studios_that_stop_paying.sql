@@ -212,6 +212,16 @@ BEGIN
   IF t.signup_source IS DISTINCT FROM 'self_serve' THEN RETURN 'set_up_by_opalswift'; END IF;
   s := private.studio_stopped(p_tenant_id);
   IF s.stopped_at IS NULL THEN RETURN 'running_plan'; END IF;
+  -- A payment to OpalSwift with no clear answer yet, or one just started: it may have gone through,
+  -- so nothing is closed or deleted until it is known.
+  IF EXISTS (
+    SELECT 1 FROM platform_payments p
+     WHERE p.tenant_id = p_tenant_id AND p.status = 'pending'
+       AND (p.error_code IN ('no_answer', 'unclear_status') OR p.created_at > now() - interval '2 hours')
+  ) OR EXISTS (
+    SELECT 1 FROM platform_card_checks c
+     WHERE c.tenant_id = p_tenant_id AND c.status IN ('pending', 'succeeded') AND c.created_at > now() - interval '2 hours'
+  ) THEN RETURN 'payment_waiting'; END IF;
   -- A real receipt or a real card payment: the platform owner decides.
   IF EXISTS (
     SELECT 1 FROM payments p

@@ -11,7 +11,6 @@
   "packages/shared/src/config/tenant-presets.ts": 32,
   "packages/shared/src/leadForm.ts": 28,
   "packages/shared/src/leadShare.ts": 2,
-  "supabase/functions/_shared/app-pages.ts": 7,
   "supabase/functions/_shared/bilingual-email.ts": 7,
   "supabase/functions/_shared/build-enrolment-confirmation-payload.ts": 1,
   "supabase/functions/_shared/collections/apply-enrolment-payment-dunning-step.ts": 1,

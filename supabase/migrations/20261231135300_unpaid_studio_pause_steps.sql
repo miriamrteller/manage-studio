@@ -86,3 +86,61 @@ COMMENT ON FUNCTION public.studio_taking_new_bookings(UUID) IS
   'False once a studio''s free trial, or its OpalSwift plan, stopped more than 28 days ago with no plan running.';
 REVOKE ALL ON FUNCTION public.studio_taking_new_bookings(UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.studio_taking_new_bookings(UUID) TO anon, authenticated, service_role;
+
+-- A new card alone never opens a studio whose plan ended unpaid (owner, 31 Dec 2026: the
+-- outstanding bill is paid to unlock the studio). Same function as 20261224215004, one rule changed.
+CREATE OR REPLACE FUNCTION save_studio_card_token(
+  p_tenant_id        UUID,
+  p_token            TEXT,
+  p_last4            TEXT,
+  p_expiry           TEXT,
+  p_next_charge_on   DATE,
+  p_billing_interval TEXT DEFAULT NULL,
+  p_setup_included   BOOLEAN DEFAULT NULL
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+BEGIN
+  IF NOT is_service_role() THEN
+    RAISE EXCEPTION 'save_studio_card_token: service_role only' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF p_token IS NULL OR btrim(p_token) = '' THEN
+    RAISE EXCEPTION 'p_token is required';
+  END IF;
+  IF p_billing_interval IS NOT NULL AND p_billing_interval NOT IN ('month', 'year') THEN
+    RAISE EXCEPTION 'p_billing_interval must be month or year';
+  END IF;
+  INSERT INTO studio_subscriptions AS s (
+    tenant_id, card_token_enc, card_last4, card_expiry, card_saved_at, next_charge_on, paid_through,
+    billing_interval, setup_included, cancel_at_period_end, failed_attempts, last_failed_at, updated_at
+  ) VALUES (
+    p_tenant_id,
+    pgp_sym_encrypt(btrim(p_token), get_app_encryption_key()),
+    CASE WHEN p_last4 ~ '^[0-9]{4}$' THEN p_last4 END,
+    CASE WHEN p_expiry ~ '^[0-9]{2}/[0-9]{2}$' THEN p_expiry END,
+    now(), p_next_charge_on, p_next_charge_on,
+    coalesce(p_billing_interval, 'month'), coalesce(p_setup_included, false), false, 0, NULL, now()
+  )
+  ON CONFLICT (tenant_id) DO UPDATE SET
+    card_token_enc       = EXCLUDED.card_token_enc,
+    card_last4           = EXCLUDED.card_last4,
+    card_expiry          = EXCLUDED.card_expiry,
+    card_saved_at        = EXCLUDED.card_saved_at,
+    next_charge_on       = coalesce(p_next_charge_on, s.next_charge_on),
+    paid_through         = coalesce(p_next_charge_on, s.paid_through),
+    billing_interval     = coalesce(p_billing_interval, s.billing_interval),
+    setup_included       = s.setup_included OR coalesce(p_setup_included, false),
+    -- A new plan payment starts the plan again; a card change alone keeps a cancellation.
+    cancel_at_period_end = CASE WHEN p_next_charge_on IS NULL THEN s.cancel_at_period_end ELSE false END,
+    -- A new card on a plan that ended unpaid (every try declined) doesn't open the studio: only a
+    -- payment does (the card check charges it at once). Any other card change starts the tries again.
+    failed_attempts      = CASE WHEN p_next_charge_on IS NULL AND coalesce(s.failed_attempts, 0) >= 3 THEN s.failed_attempts ELSE 0 END,
+    last_failed_at       = CASE WHEN p_next_charge_on IS NULL AND coalesce(s.failed_attempts, 0) >= 3 THEN s.last_failed_at ELSE NULL END,
+    updated_at           = now();
+END;
+$$;
+REVOKE ALL ON FUNCTION save_studio_card_token(UUID, TEXT, TEXT, TEXT, DATE, TEXT, BOOLEAN) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION save_studio_card_token(UUID, TEXT, TEXT, TEXT, DATE, TEXT, BOOLEAN) TO service_role;

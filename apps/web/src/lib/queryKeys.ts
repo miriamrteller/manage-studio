@@ -176,6 +176,7 @@ export const queryKeys = {
   platformFounderStep: key('platform-founder-step'),
   platformStudioEmails: key('platform-studio-emails'),
   studioTips: key('studio-tips'),
+  osekPaturEmails: key('osek-patur-emails'),
   platformTermsAcceptance: key('platform-terms-acceptance'),
   platformTermsNotice: key('platform-terms-notice'),
   projectRequests: key('project-requests'),

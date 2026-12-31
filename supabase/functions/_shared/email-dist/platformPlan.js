@@ -255,6 +255,15 @@ export function planStartDay(today, trialEndDay) {
 export function nextPaymentDay(startDay, interval) {
     return addMonthsToDay(startDay, planMonths(interval));
 }
+/**
+ * The next charge after a plan payment: one period after the period it paid for, but never on or
+ * before the day it was paid. So a studio that comes back after a pause pays at most one period
+ * (the one it owed), and is then billed again one period after that day; the months it was paused
+ * are never charged (owner, 31 Dec 2026: "the outstanding bill should not be more than 1 month").
+ */
+export function nextChargeAfterPayment(periodNext, paidOn, interval) {
+    return periodNext > paidOn ? periodNext : nextPaymentDay(paidOn, interval);
+}
 /** Whole days left in a trial ending at `trialEndsAt` (0 once it has ended). */
 export function trialDaysLeft(trialEndsAt, now = new Date()) {
     const end = typeof trialEndsAt === 'string' ? Date.parse(trialEndsAt) : trialEndsAt.getTime();

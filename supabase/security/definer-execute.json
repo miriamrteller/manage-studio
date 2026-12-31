@@ -241,7 +241,9 @@
       "platform_set_studio_deletion_keep",
       "platform_set_studio_deletion",
       "my_studio_deletion",
-      "platform_retry_studio_deletion"
+      "platform_retry_studio_deletion",
+      "get_osek_patur_year",
+      "set_osek_patur_emails"
     ]
   },
   "service": {
@@ -330,7 +332,8 @@
       "studio_files_password",
       "studio_deletion_close",
       "studio_deletion_purge",
-      "studio_deletion_files_left"
+      "studio_deletion_files_left",
+      "osek_patur_email_facts"
     ]
   },
   "internal": {
@@ -421,7 +424,8 @@
       "studio_full_export",
       "studio_files_save",
       "studio_files_wanted",
-      "studio_files_expired"
+      "studio_files_expired",
+      "osek_patur_year"
     ]
   }
 }

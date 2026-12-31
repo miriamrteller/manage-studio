@@ -69,6 +69,7 @@ export const DELETION_HOLDS = [
   'kept',
   'set_up_by_opalswift',
   'running_plan',
+  'payment_waiting',
   'took_money',
   'existing',
   'not_delivered',
