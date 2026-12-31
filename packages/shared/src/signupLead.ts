@@ -74,7 +74,7 @@ export const SIGNUP_PAGES: readonly string[] = [
   'dance-teacher', 'designer', 'driving-instructor', 'event-planner', 'interior',
   'music-teacher', 'personal-trainer', 'photographer', 'private-tutor', 'swim-coach',
   'therapist', 'trades', 'translator', 'workshops', 'signup',
-  'contact',
+  'contact', 'blog',
 ];
 
 const SITE_PREFIX = 'site:';

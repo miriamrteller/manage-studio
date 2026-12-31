@@ -176,3 +176,14 @@ test("official amounts are allowed in tax articles only", () => {
   const tax = (s) => s.replace("one tap.", "one tap under ₪122,833.").replace(/^author:/m, "taxOrLegal: true\nauthor:");
   assert.doesNotMatch(problemsAfter((d) => { for (const l of ["he", "en"]) editFile(d, `reminder-letters-trial/${l}.md`, tax); }), /prices stay off/);
 });
+
+test("every article ends with the email box, and a working button without JavaScript", () => {
+  const files = render(duePosts(readPosts()));
+  const articles = Object.entries(files).filter(([path]) => /blog\/[^/]+\.html$/.test(path) && !/blog\/index\.html$/.test(path));
+  assert.ok(articles.length > 0);
+  for (const [path, html] of articles) {
+    const lang = path.includes("en/") ? "en" : "he";
+    assert.ok(html.includes(`<div class="hero-cta"><a class="btn btn-primary" href="https://app.opalswift.com/signup?from=blog&amp;lang=${lang}">`), path);
+    assert.equal(html.split('<script src="/start-box.js" defer></script>').length, 2, path);
+  }
+});

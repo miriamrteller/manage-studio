@@ -134,3 +134,12 @@ test("the email is saved before and whatever happens to the sign-up page's secur
     assert.doesNotMatch(readFileSync(new URL(file, import.meta.url), "utf8"), /captcha|turnstile/i, file);
   }
 });
+
+test("a blog article is the page \"blog\": the box says so, and HQ knows it by name", () => {
+  const rule = box.match(/if \((\/.+\/)\.test\(location\.pathname\)\) page = 'blog';/)[1];
+  const isBlog = new RegExp(rule.slice(1, -1));
+  for (const path of ["/blog/software-for-photographers", "/en/blog/software-for-photographers"]) assert.match(path, isBlog);
+  for (const path of ["/", "/photographer", "/en/", "/blogger"]) assert.doesNotMatch(path, isBlog);
+  assert.ok(signupPages.includes("'blog'"));
+  for (const lang of ["en", "he"]) assert.ok(copy(lang).page.blog, lang);
+});
