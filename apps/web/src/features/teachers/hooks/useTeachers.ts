@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { TeacherService } from '../service';
 import { type Staff } from '@shared/schemas';
 import { useTenant } from '@/hooks/useTenant';

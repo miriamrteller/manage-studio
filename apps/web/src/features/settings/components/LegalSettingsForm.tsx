@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { LegalLinksSettingsForm } from './LegalLinksSettingsForm';
 import { NoInsuranceFormUpdate } from '@/components/legal/NoInsuranceFormUpdate';
@@ -192,6 +193,8 @@ export function LegalSettingsForm() {
             : t('legal.settings.saved'),
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfile() });
+      // The osek patur limit box follows the business status.
+      await queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfileById() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.legalDoc() });
     },

@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { supabase } from '@/lib/supabase';
 import { OtpEmailPayloadSchema } from '@shared/schemas';
 import type { OtpEmailPayload } from '@shared/schemas';

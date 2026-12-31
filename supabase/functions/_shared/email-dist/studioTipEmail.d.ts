@@ -7,6 +7,10 @@ export declare const EXAMPLE_STEPS_LEFT: ReadonlyArray<{
     id: SetupRowId;
     key: string;
 }>;
+/** One line of wording as HTML: escaped, then **bold** and [words](page). */
+export declare function lineHtml(line: string, links: Record<string, string>): string;
+/** The same line as plain text, with each address in brackets after its words. */
+export declare function lineText(line: string, links: Record<string, string>): string;
 /** The email, in one language, with this studio's own links. */
 export declare function studioTipEmail(input: {
     tip: StudioTip;

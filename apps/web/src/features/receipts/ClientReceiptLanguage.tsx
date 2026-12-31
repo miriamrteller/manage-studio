@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { LIVE_LANGUAGES, parseLanguage, type Language } from '@shared/i18n/languages';
 import { receiptLanguage, type ReceiptLanguageClient } from '@shared/receiptLanguage';
 import { useSavedUndo } from '@/components/ui/saved-undo';

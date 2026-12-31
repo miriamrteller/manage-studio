@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { TermService, type SeasonSortField, DEFAULT_TERM_SORT } from '../service';
 import { type Season } from '@shared/schemas';
 import { useTenant } from '@/hooks/useTenant';

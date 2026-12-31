@@ -17,6 +17,7 @@ const NO_PHONE_LIST: Record<string, string> = {
   'features/admin-dashboard/components/TodaysClassesTable.tsx#loading': 'Grey bars while loading.',
   'features/classes/components/AdminClassesList.tsx': 'Has its own phone cards (useIsNarrow).',
   'features/finance-admin/components/FinanceCharts.tsx': 'The numbers of a chart, two columns.',
+  'features/finance-admin/osek-patur/OsekPaturMonths.tsx': 'The numbers of a chart: the month and two short amounts.',
   'features/finance-admin/components/FinanceHub.tsx': 'Two or three short columns of figures.',
   'features/jobs/components/JobsList.tsx': 'Has its own phone cards.',
   'features/platform-shell/PlatformWelcomePage.tsx': "OpalSwift's own page.",
