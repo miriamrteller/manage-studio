@@ -73,3 +73,26 @@ export async function askAssistant(input: {
     return { ok: false, code: 'unavailable' };
   }
 }
+
+/**
+ * The guides didn't answer the question just asked: look further, in how OpalSwift works.
+ * Null when nothing more was found (the first answer stands) or it couldn't look.
+ */
+export async function askToLookFurther(input: {
+  question: string;
+  language: Language;
+  route: string;
+  menu?: { path: string; label: string }[];
+}): Promise<AssistantReply | null> {
+  const route = ROUTE_PATTERN.test(input.route) ? input.route.slice(0, 200) : null;
+  try {
+    const { data, error } = await supabase.functions.invoke('assistant-chat', {
+      body: { question: input.question, language: input.language, route, menu: input.menu, look_further: true },
+    });
+    const body = await parseFunctionInvokeBody(data, error);
+    if (!error && body && body.ok === true && body.reply) return body.reply as AssistantReply;
+    return null;
+  } catch {
+    return null;
+  }
+}

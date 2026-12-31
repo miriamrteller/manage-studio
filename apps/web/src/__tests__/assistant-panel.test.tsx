@@ -11,11 +11,17 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import type { AskResult } from '@/features/assistant/askAssistant';
 import type { AssistantExchange } from '@/features/assistant/AssistantContext';
+import type { AssistantReply } from '@shared/assistantReply';
 
 const askAssistant = vi.fn<(input: unknown) => Promise<AskResult>>();
-vi.mock('@/features/assistant/askAssistant', () => ({ askAssistant: (input: unknown) => askAssistant(input) }));
+const askToLookFurther = vi.fn<(input: unknown) => Promise<AssistantReply | null>>();
+vi.mock('@/features/assistant/askAssistant', () => ({
+  askAssistant: (input: unknown) => askAssistant(input),
+  askToLookFurther: (input: unknown) => askToLookFurther(input),
+}));
 const MENU = [{ path: '/admin/settings?tab=security', label: 'Settings › Security' }];
 vi.mock('@/features/assistant/useAssistantMenu', () => ({ useAssistantMenu: () => MENU }));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1' }) }));
 // "Ask about your studio": off unless a test switches it on.
 const studio = { available: false, on: false, isLoading: false, save: { mutate: vi.fn(), isPending: false, isError: false } };
@@ -71,6 +77,7 @@ function ask(text: string) {
 describe('Ask OpalSwift panel', () => {
   beforeEach(() => {
     askAssistant.mockReset();
+    askToLookFurther.mockReset();
     studio.available = false;
     studio.on = false;
     studio.save.mutate.mockReset();
@@ -199,6 +206,46 @@ describe('Ask OpalSwift panel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'assistant.show_me' }));
     expect(onShowMe).not.toHaveBeenCalled();
     expect(screen.getByTestId('where').textContent).toBe('/admin/settings null');
+  });
+
+  describe('look further when the guides don\'t answer (owner yes, 31 Dec 2026)', () => {
+    const unknown: AssistantReply = {
+      answer: "I don't know yet.", guideIds: [], showMe: null, openPage: null, unknown: true, unknownReason: 'missing_guide', prefill: null, canLookFurther: true,
+    };
+    it('says it is looking further, then shows the answer with where it came from and Show me', async () => {
+      askAssistant.mockResolvedValueOnce({ ok: true, remaining: 19, reply: unknown });
+      let found: (r: AssistantReply | null) => void = () => {};
+      askToLookFurther.mockReturnValueOnce(new Promise((resolve) => { found = resolve; }));
+      render(<Harness onShowMe={() => {}} />);
+      ask('What other payment ways can I connect?');
+      await screen.findByText('assistant.looking_further');
+      fireEvent.change(screen.getByLabelText('assistant.question_label'), { target: { value: 'next' } });
+      expect(screen.getByRole('button', { name: 'assistant.ask' })).toBeDisabled();
+      expect(askToLookFurther).toHaveBeenCalledWith(expect.objectContaining({ question: 'What other payment ways can I connect?', menu: MENU }));
+      found({ answer: 'Open Settings › Online payments.', guideIds: [], showMe: null, openPage: '/admin/settings?tab=payment', unknown: false, unknownReason: null, prefill: null, source: 'code' });
+      await screen.findByText('Open Settings › Online payments.');
+      expect(screen.getByText('assistant.from_code')).toBeTruthy();
+      expect(screen.queryByText('assistant.gap_noted')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'assistant.show_me' }));
+      expect(screen.getByTestId('where').textContent).toContain('/admin/settings');
+    });
+    it('keeps the first answer when nothing more is found, or it fails', async () => {
+      askAssistant.mockResolvedValueOnce({ ok: true, remaining: 19, reply: unknown });
+      askToLookFurther.mockResolvedValueOnce(null);
+      render(<Harness onShowMe={() => {}} />);
+      ask('Something odd?');
+      await screen.findByText('assistant.gap_noted');
+      expect(screen.queryByText('assistant.looking_further')).toBeNull();
+      fireEvent.change(screen.getByLabelText('assistant.question_label'), { target: { value: 'next' } });
+      await waitFor(() => expect(screen.getByRole('button', { name: 'assistant.ask' })).not.toBeDisabled());
+    });
+    it('only looks further when the server offers it, and once per question', async () => {
+      askAssistant.mockResolvedValueOnce({ ok: true, remaining: 19, reply: { ...unknown, canLookFurther: false } });
+      render(<Harness onShowMe={() => {}} />);
+      ask('Another?');
+      await screen.findByText('assistant.gap_noted');
+      expect(askToLookFurther).not.toHaveBeenCalled();
+    });
   });
 
   it('stops asking at the daily limit', async () => {

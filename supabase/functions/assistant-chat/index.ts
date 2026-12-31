@@ -22,7 +22,22 @@ import {
   requestSchema,
   startOfUtcDay,
 } from "../_shared/assistant.ts";
-import { findPages, gatesFor } from "../_shared/app-pages.ts";
+import { type FoundPage, findPages, type GateOpen, gatesFor } from "../_shared/app-pages.ts";
+import {
+  buildCodePrompt,
+  buildCodeUserContent,
+  CODE_AUDIT_ACTION,
+  codeReplyJsonSchema,
+  type CodePiece,
+  findCodePieces,
+  type LatestAsk,
+  MAX_CODE_REPLY_TOKENS,
+  mayLookFurther,
+  openablePages,
+  parseCodeReply,
+  unpackCodeIndex,
+} from "../_shared/assistant-code.ts";
+import { CODE_INDEX_GZ_BASE64 } from "../_shared/code-index.ts";
 
 /**
  * assistant-chat — "Ask OpalSwift" for studio admins (phase 1, read-only).
@@ -88,6 +103,10 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   const studioData = body.studio_data === true && tenant?.assistant_studio_data === true;
   // The lookups that fit what this studio works with (the app sends them; unknown ones are dropped).
   const lookups = lookupsOffered(body.lookups);
+
+  if (body.look_further === true) {
+    return await lookFurther({ service, tenantId, actorId: profile.id, body, skin, features: features as string[], tenant, studioWords });
+  }
 
   const { count } = await service
     .from("audit_log")
@@ -199,5 +218,104 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
     // Once the question is filed the app says so politely, not as an error.
     return passedOn ? jsonResponse({ error: "passed_on" }) : jsonResponse({ error: "no_answer" }, 502);
   }
+  // Not in the guides: the app may look further, in how OpalSwift works (owner yes, 31 Dec 2026).
+  if (reply.unknownReason === "missing_guide" && CODE_INDEX_GZ_BASE64) reply.canLookFurther = true;
   return jsonResponse({ ok: true, reply, remaining: Math.max(0, DAILY_QUESTION_LIMIT - (count ?? 0) - 1) });
 }));
+
+/** The code index, unpacked once per worker (it is built at each release). */
+let codeIndex: Promise<CodePiece[]> | null = null;
+
+type Service = ReturnType<typeof createServiceClient>;
+
+/**
+ * The second step: the guides and the pages didn't answer, so look in how OpalSwift works.
+ * Only straight after this person's own unanswered question, once, so it counts once toward
+ * the daily limits. Only the app's own code goes to the AI, with the question.
+ */
+async function lookFurther({ service, tenantId, actorId, body, skin, features, tenant, studioWords }: {
+  service: Service;
+  tenantId: string;
+  actorId: string;
+  body: AssistantRequest;
+  skin: string;
+  features: string[];
+  tenant: { subdomain?: unknown } | null;
+  studioWords: ReturnType<typeof studioWordsOf>;
+}): Promise<Response> {
+  if (!CODE_INDEX_GZ_BASE64) return jsonResponse({ error: "look_further_unavailable" }, 409);
+  const { data: latest, error: latestError } = await service
+    .from("audit_log")
+    .select("action, created_at, after_state")
+    .eq("tenant_id", tenantId)
+    .eq("actor_id", actorId)
+    .in("action", [AUDIT_ACTION, CODE_AUDIT_ACTION])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (latestError) return jsonResponse({ error: "feature_check_unavailable" }, 503);
+  if (!mayLookFurther(latest as unknown as LatestAsk, AUDIT_ACTION)) return jsonResponse({ error: "look_further_refused" }, 409);
+
+  const apiKey = Deno.env.get("ANTHROPIC_API_KEY")?.trim();
+  if (!apiKey) return jsonResponse({ error: "not_configured" }, 503);
+
+  const language = body.language;
+  const { data: earlyOn } = await service.rpc("tenant_early_features", { p_tenant_id: tenantId });
+  const open: GateOpen = gatesFor(features, { switchOn: earlyOn === true, subdomain: tenant?.subdomain as string | undefined });
+  const found: FoundPage[] = findPages(body.question, language, skin, body.menu, body.route, open, studioWords);
+  let pieces: CodePiece[];
+  try {
+    codeIndex ??= unpackCodeIndex(CODE_INDEX_GZ_BASE64);
+    pieces = findCodePieces(body.question, await codeIndex, found, open);
+  } catch (err) {
+    codeIndex = null;
+    console.error("assistant-chat: code index unreadable", err instanceof Error ? err.message : err);
+    return jsonResponse({ error: "look_further_unavailable" }, 503);
+  }
+
+  // The row that says this question has looked further, so it can't look again (audit_log
+  // rows can't be changed, so it is written once, with the token counts, like the first step).
+  const logLook = async (after: Record<string, unknown>) => {
+    const { error } = await service.from("audit_log").insert({
+      tenant_id: tenantId,
+      actor_id: actorId,
+      action: CODE_AUDIT_ACTION,
+      entity_type: "assistant",
+      after_state: { model: MODEL, language, pieces: pieces.length, ...after },
+    });
+    if (error) console.error("assistant-chat: code look row not saved", error.message);
+  };
+  if (pieces.length === 0) {
+    await logLook({ found: false });
+    return jsonResponse({ ok: true, reply: null });
+  }
+
+  const client = new Anthropic({ apiKey, timeout: 20_000, maxRetries: 0 });
+  let message: Anthropic.Message;
+  try {
+    message = await client.messages.create({
+      model: MODEL,
+      max_tokens: MAX_CODE_REPLY_TOKENS,
+      system: [{ type: "text", text: buildCodePrompt(language), cache_control: { type: "ephemeral" } }],
+      messages: [{ role: "user", content: buildCodeUserContent(body.question, pieces) }],
+      output_config: { effort: "low", format: { type: "json_schema", schema: codeReplyJsonSchema(openablePages(pieces)) } },
+    });
+  } catch (err) {
+    // Out of time (20 s) or unavailable: the first answer stands (the question is already
+    // filed). Not tried again: the person can ask again, which counts as a new question.
+    console.error("assistant-chat: code look failed", err instanceof Error ? err.message : err);
+    await logLook({ found: false, failed: true });
+    return jsonResponse({ error: "model_unavailable" }, 502);
+  }
+  const text = message.content.find((block): block is Anthropic.TextBlock => block.type === "text")?.text ?? "";
+  const reply = message.stop_reason === "refusal" ? null : parseCodeReply(text, openablePages(pieces));
+  await logLook({
+    input_tokens: message.usage.input_tokens,
+    cache_read_input_tokens: message.usage.cache_read_input_tokens ?? 0,
+    output_tokens: message.usage.output_tokens,
+    found: reply !== null,
+    open_page: reply?.openPage ?? null,
+    stop_reason: message.stop_reason,
+  });
+  return jsonResponse({ ok: true, reply });
+}

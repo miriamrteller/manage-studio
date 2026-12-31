@@ -57,6 +57,8 @@ export const requestSchema = z.object({
   studio_data: z.boolean().optional(),
   /** The lookups that fit this studio (what it works with: classes, appointments, projects). */
   lookups: z.array(z.enum(STUDIO_LOOKUPS)).max(STUDIO_LOOKUPS.length * 2).optional(),
+  /** The guides didn't answer this question: look further, in how OpalSwift works. */
+  look_further: z.boolean().optional(),
 });
 export type AssistantRequest = z.infer<typeof requestSchema>;
 

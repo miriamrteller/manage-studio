@@ -36,4 +36,8 @@ export interface AssistantReply {
    * on the website use them to list the questions they can answer.
    */
   suggestions?: string[] | null;
+  /** The guides didn't answer it: the app may look further, in how OpalSwift works. */
+  canLookFurther?: boolean;
+  /** "code": answered from how OpalSwift works (the code index), not from a guide. */
+  source?: 'code' | null;
 }
