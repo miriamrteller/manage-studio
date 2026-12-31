@@ -139,8 +139,14 @@ describe('the places that add new work wait kindly in the first step', () => {
   });
   it('new client, class, project, import and group email each show the kind note', () => {
     const root = join(__dirname, '..');
+    // Every "Add client" dialog, including ones added later (AddAdultClientDialog came after the
+    // list was first written and was missed).
+    const addDialogs = readdirSync(join(root, 'features/client-actions'))
+      .filter((n) => /^Add\w*ClientDialog\.tsx$/.test(n))
+      .map((n) => `features/client-actions/${n}`);
+    expect(addDialogs.length).toBeGreaterThanOrEqual(2);
     for (const f of [
-      'features/client-actions/AddClientDialog.tsx',
+      ...addDialogs,
       'features/classes/components/ClassForm.tsx',
       'features/jobs/components/JobCreateForm.tsx',
       'pages/ImportPage.tsx',
