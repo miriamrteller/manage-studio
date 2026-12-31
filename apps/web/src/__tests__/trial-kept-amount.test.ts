@@ -32,6 +32,7 @@ function service(tables: Record<string, Row[]>) {
 const input = { tenantId: 't1', engagementId: 'e2', personId: 'c1', trialOfferingId: 'trial' };
 const trial = (over: Row): Row => ({
   id: 'p1',
+  charge_type: 'initial',
   tenant_id: 't1',
   person_id: 'c1',
   offering_id: 'trial',
@@ -56,8 +57,20 @@ describe('a paid trial comes off the term price by what the client kept', () => 
     expect(await paidTrial(service({ payments: [trial({ status: 'refunded', refund_amount_minor: 5000 })] }), input)).toBeNull();
   });
 
-  it('a failed or pending trial payment takes off nothing', async () => {
-    expect(await paidTrial(service({ payments: [trial({ status: 'failed' })] }), input)).toBeNull();
-    expect(await paidTrial(service({ payments: [trial({ status: 'pending' })] }), input)).toBeNull();
+  it('a failed, pending or disputed trial payment takes off nothing', async () => {
+    for (const status of ['failed', 'pending', 'disputed']) {
+      expect(await paidTrial(service({ payments: [trial({ status })] }), input)).toBeNull();
+    }
+  });
+
+  it('a failed read stops instead of pricing without the trial', async () => {
+    const failing = {
+      from: () => {
+        const q = { select: () => q, eq: () => q, neq: () => q, in: () => q, order: () => q,
+          then: (resolve: (v: unknown) => unknown) => resolve({ data: null, error: { message: 'timeout' } }) };
+        return q;
+      },
+    } as unknown as SupabaseClient;
+    await expect(paidTrial(failing, input)).rejects.toThrow(/paid trial classes/);
   });
 });

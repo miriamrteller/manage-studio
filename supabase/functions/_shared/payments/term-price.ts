@@ -14,7 +14,6 @@ import { isSkippedHolidayIsoDate } from "../email-dist/lib/holidays.js";
 import { parseClassReminders } from "../class-reminders.ts";
 import { amountInputFromMinor } from "../email-dist/money.js";
 import { studioDate } from "../email-dist/studioTime.js";
-import { ACCOUNTANT_EXPORT_STATUSES } from "../email-dist/vatPeriodSummary.js";
 
 /**
  * Term pricing loader (owner decision, 24 Nov 2026): gathers what packages/shared termPricing
@@ -221,7 +220,9 @@ export async function paidTrial(
       .eq("tenant_id", input.tenantId)
       .eq("person_id", input.personId)
       .eq("offering_id", input.trialOfferingId)
-      .in("status", ACCOUNTANT_EXPORT_STATUSES)
+      // Money the client kept: not a dispute, whose money may still go back.
+      .in("status", ["succeeded", "partially_refunded"])
+      .neq("charge_type", "refund")
       .order("paid_at", { ascending: false }),
     "paid trial classes",
   );
