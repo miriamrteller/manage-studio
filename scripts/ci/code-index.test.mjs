@@ -15,10 +15,20 @@ test('bug 31 Dec: the payment choice is in the index with every way it offers', 
   assert.ok(choice.he.includes('בקרוב'));
 });
 
+test('the rules behind the screens are in, prices and offers that are not public are not', () => {
+  const parts = pieces.map((p) => p.part);
+  assert.ok(parts.some((p) => p.startsWith('Rules: providerPairing')), 'which payment way needs what');
+  assert.ok(parts.some((p) => p.startsWith('Server rules: enrol-reminders')), 'reminder timings');
+  for (const left of ['Rules: platformPlan', 'Rules: freeCoupon', 'Rules: database.types', 'Rules: legal/', 'Server rules: client-login', 'Server rules: rate-limit']) {
+    assert.ok(!parts.some((p) => p.startsWith(left)), `${left} must stay out`);
+  }
+  for (const p of pieces.filter((x) => x.part.startsWith('Server rules'))) assert.ok(!/["'`]/.test(p.code), `${p.part}: numbers only`);
+});
+
 test('only the app pages studios and their clients use, never the platform owner pages', () => {
   assert.ok(pieces.length > 100);
   for (const p of pieces) {
-    assert.ok(p.pages.length > 0);
+    if (!p.part.startsWith('Server rules')) assert.ok(p.pages.length > 0, p.part);
     assert.ok(!p.pages.some((path) => path.startsWith('/platform')), `${p.part} is a platform page`);
   }
 });

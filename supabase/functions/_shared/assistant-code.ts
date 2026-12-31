@@ -9,7 +9,7 @@
 import { z } from "npm:zod@4.6.7";
 import type { AssistantReply } from "./email-dist/assistantReply.js";
 import { type Language, languageInfo } from "./email-dist/i18n/languages.js";
-import { type FoundPage, type GateOpen, questionWords } from "./app-pages.ts";
+import { type FoundPage, type GateOpen, matches, questionWords, searchable } from "./app-pages.ts";
 import type { WordingGate } from "./app-map.ts";
 
 /** One file of the app as the index holds it. */
@@ -49,8 +49,8 @@ export function resolveGates(code: string, open: GateOpen): string {
 export function findCodePieces(question: string, pieces: CodePiece[], found: FoundPage[], open: GateOpen): CodePiece[] {
   const words = questionWords(question);
   if (words.length === 0 || pieces.length === 0) return [];
-  const texts = pieces.map((p) => `${p.part} ${p.code} ${p.he}`.toLowerCase());
-  const has = (text: string, forms: string[]) => forms.some((f) => text.includes(f));
+  const texts = pieces.map((p) => searchable(`${p.part} ${p.code} ${p.he}`));
+  const has = matches;
   const idf = words.map((forms) => {
     const df = texts.filter((t) => has(t, forms)).length;
     return df === 0 ? 0 : Math.log(1 + pieces.length / df);
@@ -82,6 +82,7 @@ export function buildCodePrompt(language: Language): string {
   return `You are "Ask OpalSwift", the help assistant inside OpalSwift, talking to a studio's own admin. The help guides and the app's page wording did not answer their question, so you now read pieces of OpalSwift's own app code: how its screens work, with the exact words they show.
 
 Rules:
+- Pieces named "Rules: …" hold the rules behind the screens (amounts, limits, which payment way needs what), and "Server rules: …" the server's timings and limits, as numbers with plain names (for example ENROL_DAYS_AFTER = [2, 7, 14] means reminders 2, 7 and 14 days after). Explain them in plain words.
 - Answer only from the code pieces sent with the question. If they don't answer it, set "found" to false and "answer" to "".
 - Write plain words for a studio owner. Never show code, file names, component or function names, keys, settings names or technical terms. Use the words the screens show (the quoted text in the code), and say which menu page and which button.
 - Only what this studio can see and do now. Something shown only in some cases (for example a choice kept only for a studio that already uses it, or a form shown only after a switch is on): leave it out, or say plainly when it shows. Wording marked "[not shown to this studio]" does not exist for them: never mention it. Say "Coming soon" only where the screen itself shows those words, and never promise a date.
