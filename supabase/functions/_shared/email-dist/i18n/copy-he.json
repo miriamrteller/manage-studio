@@ -382,7 +382,9 @@
     },
     "lead_share": {
         "first_subject": {
-            "contract_link": "החוזה ל{item} מוכן לחתימה"
+            "form": "הטופס ל{item} מוכן לחתימה",
+            "health_declaration": "הצהרת הבריאות ל{item} מוכנה לחתימה",
+            "contract": "החוזה ל{item} מוכן לחתימה"
         },
         "standard": {
             "form_link": "{studio} שלחו לכם את טופס הפנייה שלהם. מלאו אותו ונחזור אליכם.",

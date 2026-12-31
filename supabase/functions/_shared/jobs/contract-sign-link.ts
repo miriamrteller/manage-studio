@@ -11,28 +11,20 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { signWaiverToken } from "../waiver-token.ts";
-import { standardEmailWords } from "../email-dist/leadShare.js";
-import { copy } from "../email-dist/i18n/copy.js";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { firstSendWaiverWords } from "../render-waiver-reminder-email.ts";
 
 /** Links that go out by email stay valid for two weeks. */
 export const JOB_CONTRACT_EMAIL_LINK_TTL_SECONDS = 14 * 24 * 3600;
 
-/**
- * The words of the FIRST contract email (#1319). It is drawn with the reminder shell, whose own
- * subject and opening say "A reminder"; so the first email takes a first-send subject and the
- * studio's words, else the standard words the studio sees in Edit words ("contract_link").
- */
+/** The words of the FIRST contract email (#1319): firstSendWaiverWords for a contract. */
 export function contractLinkWords(input: {
   language: Language;
   studio: string;
   item: string;
   ownMessage?: string | null;
 }): { subject: string; message: string } {
-  return {
-    subject: copy(input.language, "lead_share.first_subject.contract_link", { item: input.item }),
-    message: input.ownMessage?.trim() || standardEmailWords("contract_link", input.studio).message[input.language],
-  };
+  return firstSendWaiverWords({ ...input, kind: "contract" });
 }
 
 /** App-relative signing URL; prefix the tenant origin for an email. */

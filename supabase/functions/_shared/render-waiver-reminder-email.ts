@@ -3,6 +3,8 @@ import { formDocumentForStudio } from "./email-dist/legal/signed-template.js";
 import { applyEmailBrand } from "./email-brand.ts";
 import { localeFor } from "./email-dist/format.js";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
+import { copy } from "./email-dist/i18n/copy.js";
+import { standardEmailWords } from "./email-dist/leadShare.js";
 
 export interface RenderWaiverReminderInput {
   language: Language;
@@ -63,4 +65,32 @@ export function renderWaiverReminderHtml(input: RenderWaiverReminderInput): { ht
   });
 
   return { html, subject };
+}
+
+export type WaiverDocumentKind = "form" | "health_declaration" | "contract";
+
+/**
+ * The words of the FIRST email that asks a client to sign (#1319). It is drawn with the reminder
+ * shell, whose own subject and opening say "A reminder", so a first send always takes these: a
+ * subject that says what it is, and the studio's own words, else the standard words it sees in
+ * Edit words (waiver_link, or contract_link for a contract). Real reminders (send-waiver-reminder)
+ * keep the reminder words. waiver-first-send-guard.test.ts holds every sender to this.
+ */
+export function firstSendWaiverWords(input: {
+  language: Language;
+  /** The document; by default the studio's own (formDocumentForStudio). */
+  kind?: WaiverDocumentKind;
+  vertical?: string | null;
+  healthDeclarations?: boolean | null;
+  studio: string;
+  item: string;
+  ownMessage?: string | null;
+}): { subject: string; message: string } {
+  const language = languageOf(input.language);
+  const kind = input.kind ?? formDocumentForStudio(input.vertical, { healthDeclarations: input.healthDeclarations });
+  const wordsKey = kind === "contract" ? "contract_link" : "waiver_link";
+  return {
+    subject: copy(language, `lead_share.first_subject.${kind}`, { item: input.item }),
+    message: input.ownMessage?.trim() || standardEmailWords(wordsKey, input.studio).message[language],
+  };
 }
