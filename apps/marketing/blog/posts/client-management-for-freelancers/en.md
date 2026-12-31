@@ -4,7 +4,7 @@ description: "How to keep track of clients as a freelancer: seven columns to sta
 coverAlt: One list with coloured status tags, and three cards moving across it from left to right
 author: yoni
 publish: 2026-12-30 08:00
-related: from-osek-patur-to-osek-murshe, get-paid-on-time-freelancer, freelance-quote-template
+related: osek-patur-automation, from-osek-patur-to-osek-murshe, get-paid-on-time-freelancer
 ---
 
 **The short answer:** start with one list of clients and seven columns. Move to a CRM when the list stops telling you what to do next, or when you type the same details into two places.
@@ -68,6 +68,10 @@ Choose a fixed time. In those ten minutes:
 The third sign is more serious than it looks. A review from 2000 of audits of real business spreadsheets reports that the audits with better methods [found errors in at least 86% of the spreadsheets they checked](https://arxiv.org/pdf/0802.3457).
 
 One sign is a bad week. Three signs are a reason to move.
+
+## Does an osek patur need a CRM?
+
+Your kind of file with the Tax Authority doesn't decide it. The number of clients does. An osek patur with 5 regular clients is fine with a sheet. With 30 clients, quotes and deposits, the same five signs apply. What helps most then is payment reminders that go out by themselves.
 
 ## What a CRM should do for a freelancer
 
