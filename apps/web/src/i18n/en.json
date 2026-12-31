@@ -1327,7 +1327,8 @@
       "log_search_recipient_placeholder": "Name, email, or phone",
       "log_search_empty": "No notifications match this search.",
       "recipient_scope": "Recipients",
-      "scope_all": "Everyone with a class or booking now",
+      "scope_all": "Everyone with a booking now",
+      "scope_all_classes": "Everyone with a class or booking now",
       "scope_level": "By level",
       "scope_class": "By class",
       "scope_account": "By account",
@@ -8463,7 +8464,7 @@
       },
       "message_everyone": {
         "title": "Email every client, past ones too",
-        "body": "In Messages › Compose, choose “Everyone, including past and imported clients”. “Everyone with a class or booking now” is still there."
+        "body": "In Messages › Compose, choose “Everyone, including past and imported clients” to reach every client, not only those with a booking now."
       }
     }
   },

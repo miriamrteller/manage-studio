@@ -938,7 +938,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick the apps you are on in Classes > Health fund apps first.",
      "Add a health fund booking",
      "App",
-     "… (…)",
      "Health fund apps are for members aged … and over.",
      "We couldn't save that. Please try again."
     ],
@@ -949,7 +948,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קודם סמנו את האפליקציות שאתם בהן בשיעורים > אפליקציות קופות חולים.",
      "הוספת הזמנה מקופת חולים",
      "אפליקציה",
-     "… (…)",
      "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
      "לא הצלחנו לשמור. נסו שוב."
     ]
@@ -1105,6 +1103,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose who should receive this email first.",
      "A copy went to your email.",
      "Leads (not booked yet)",
+     "Everyone with a class or booking now",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
      "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Marketing (offers, news, promotions)",
@@ -1125,6 +1124,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "פניות (עוד לא הזמינו)",
+     "כל מי שיש לו שיעור או הזמנה עכשיו",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "שיווק (הצעות, חדשות, מבצעים)",
@@ -2264,7 +2264,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick the apps you are on in Classes > Health fund apps first.",
      "Add a health fund booking",
      "App",
-     "… (…)",
      "Health fund apps are for members aged … and over.",
      "We couldn't save that. Please try again."
     ],
@@ -2275,7 +2274,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קודם סמנו את האפליקציות שאתם בהן בשיעורים > אפליקציות קופות חולים.",
      "הוספת הזמנה מקופת חולים",
      "אפליקציה",
-     "… (…)",
      "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
      "לא הצלחנו לשמור. נסו שוב."
     ]
@@ -2465,6 +2463,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose who should receive this email first.",
      "A copy went to your email.",
      "Leads (not booked yet)",
+     "Everyone with a class or booking now",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
      "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Marketing (offers, news, promotions)",
@@ -2485,6 +2484,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "פניות (עוד לא הזמינו)",
+     "כל מי שיש לו שיעור או הזמנה עכשיו",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "שיווק (הצעות, חדשות, מבצעים)",
@@ -3431,7 +3431,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick the apps you are on in Classes > Health fund apps first.",
      "Add a health fund booking",
      "App",
-     "… (…)",
      "Health fund apps are for members aged … and over.",
      "We couldn't save that. Please try again."
     ],
@@ -3442,7 +3441,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קודם סמנו את האפליקציות שאתם בהן בשיעורים > אפליקציות קופות חולים.",
      "הוספת הזמנה מקופת חולים",
      "אפליקציה",
-     "… (…)",
      "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
      "לא הצלחנו לשמור. נסו שוב."
     ]
@@ -3518,6 +3516,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose who should receive this email first.",
      "A copy went to your email.",
      "Leads (not booked yet)",
+     "Everyone with a class or booking now",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
      "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Marketing (offers, news, promotions)",
@@ -3538,6 +3537,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "פניות (עוד לא הזמינו)",
+     "כל מי שיש לו שיעור או הזמנה עכשיו",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "שיווק (הצעות, חדשות, מבצעים)",
@@ -4078,7 +4078,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Off. Switch it on to note health fund bookings on your class registers.",
      "Apps you are on",
      "Tick the apps your studio is on. The amount each pays you per visit is optional. Add it to see what you are owed.",
-     "… (…)",
      "About it on …'s website",
      "Paid to you per visit (optional)",
      "We couldn't save that. Please try again."
@@ -4089,7 +4088,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כבוי. אפשר להפעיל כדי לרשום הזמנות מקופות החולים ביומני הנוכחות.",
      "האפליקציות שאתם בהן",
      "סמנו את האפליקציות שהסטודיו שלכם נמצא בהן. הסכום שכל אחת משלמת לכם על כניסה הוא לא חובה. אם תוסיפו אותו, תראו כמה מגיע לכם.",
-     "… (…)",
      "מידע באתר של …",
      "משולם לכם על כל כניסה (לא חובה)",
      "לא הצלחנו לשמור. נסו שוב."
@@ -8712,6 +8710,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose who should receive this email first.",
      "A copy went to your email.",
      "Leads (not booked yet)",
+     "Everyone with a class or booking now",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
      "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Marketing (offers, news, promotions)",
@@ -8732,6 +8731,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "פניות (עוד לא הזמינו)",
+     "כל מי שיש לו שיעור או הזמנה עכשיו",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "שיווק (הצעות, חדשות, מבצעים)",
@@ -10353,6 +10353,25 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Add adult client dialog",
+    "en": [
+     "Could not add. Please try again.",
+     "Add a client",
+     "… is already your client, with this email.",
+     "… is added.",
+     "Open their page",
+     "Phone (optional)"
+    ],
+    "he": [
+     "לא הצלחנו להוסיף. נסו שוב בבקשה.",
+     "הוספת לקוח",
+     "… כבר ברשימת הלקוחות שלכם, עם האימייל הזה.",
+     "הוספנו את ….",
+     "לעמוד הלקוח",
+     "טלפון (לא חובה)"
+    ]
+   },
+   {
     "part": "Move students dialog",
     "en": [
      "full",
@@ -10796,6 +10815,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This can't be undone.",
      "This client has payments, orders or signed forms, so the record is kept. You can set them to Inactive instead.",
      "Everyone else in their family account is deleted too.",
+     "Also delete their parent, …, and their email. No other student is linked to them.",
      "Their %projects% and bookings are deleted too.",
      "Set to inactive",
      "Delete for good"
@@ -10806,6 +10826,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "המחיקה סופית ואי אפשר לבטל אותה.",
      "ברשומה יש תשלומים, הזמנות או טפסים חתומים, ולכן היא נשמרת. אפשר להעביר אותה ל״לא פעיל״ במקום.",
      "גם שאר האנשים בחשבון המשפחה יימחקו.",
+     "למחוק גם את ההורה, …, ואת האימייל שלו. אין עוד תלמידים שקשורים אליו.",
      "גם %the_projects% וההזמנות הקשורים יימחקו.",
      "העברה ל״לא פעיל״",
      "מחיקה סופית"
@@ -11736,6 +11757,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose who should receive this email first.",
      "A copy went to your email.",
      "Leads (not booked yet)",
+     "Everyone with a class or booking now",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
      "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Marketing (offers, news, promotions)",
@@ -11756,6 +11778,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "פניות (עוד לא הזמינו)",
+     "כל מי שיש לו שיעור או הזמנה עכשיו",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "שיווק (הצעות, חדשות, מבצעים)",
@@ -12466,6 +12489,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose who should receive this email first.",
      "A copy went to your email.",
      "Leads (not booked yet)",
+     "Everyone with a class or booking now",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
      "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Marketing (offers, news, promotions)",
@@ -12486,6 +12510,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "פניות (עוד לא הזמינו)",
+     "כל מי שיש לו שיעור או הזמנה עכשיו",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "שיווק (הצעות, חדשות, מבצעים)",
@@ -13004,6 +13029,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sent … of …",
      "A copy went to your email.",
      "Leads (not booked yet)",
+     "Everyone with a class or booking now",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
      "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "What kind of message is this?",
@@ -13027,6 +13053,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשלחו … מתוך …",
      "עותק נשלח למייל שלך.",
      "פניות (עוד לא הזמינו)",
+     "כל מי שיש לו שיעור או הזמנה עכשיו",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "איזה סוג הודעה זו?",
@@ -14215,6 +14242,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose who should receive this email first.",
      "A copy went to your email.",
      "Leads (not booked yet)",
+     "Everyone with a class or booking now",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
      "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Marketing (offers, news, promotions)",
@@ -14235,6 +14263,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "פניות (עוד לא הזמינו)",
+     "כל מי שיש לו שיעור או הזמנה עכשיו",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "שיווק (הצעות, חדשות, מבצעים)",
@@ -14980,6 +15009,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose who should receive this email first.",
      "A copy went to your email.",
      "Leads (not booked yet)",
+     "Everyone with a class or booking now",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
      "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Marketing (offers, news, promotions)",
@@ -15000,6 +15030,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "פניות (עוד לא הזמינו)",
+     "כל מי שיש לו שיעור או הזמנה עכשיו",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "שיווק (הצעות, חדשות, מבצעים)",
@@ -24156,7 +24187,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick the apps you are on in Classes > Health fund apps first.",
      "Add a health fund booking",
      "App",
-     "… (…)",
      "Health fund apps are for members aged … and over.",
      "We couldn't save that. Please try again."
     ],
@@ -24167,7 +24197,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קודם סמנו את האפליקציות שאתם בהן בשיעורים > אפליקציות קופות חולים.",
      "הוספת הזמנה מקופת חולים",
      "אפליקציה",
-     "… (…)",
      "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
      "לא הצלחנו לשמור. נסו שוב."
     ]
@@ -24255,6 +24284,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose who should receive this email first.",
      "A copy went to your email.",
      "Leads (not booked yet)",
+     "Everyone with a class or booking now",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
      "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Marketing (offers, news, promotions)",
@@ -24275,6 +24305,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "פניות (עוד לא הזמינו)",
+     "כל מי שיש לו שיעור או הזמנה עכשיו",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "שיווק (הצעות, חדשות, מבצעים)",

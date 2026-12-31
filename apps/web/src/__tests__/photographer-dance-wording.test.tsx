@@ -30,14 +30,14 @@ describe('notification audiences', () => {
   it('photographer: All clients (and leads); no account picker, one client is emailed from their page (en, he)', async () => {
     setTenant('photographer');
     const { unmount } = renderInApp(<NotificationBlastForm />);
-    expect(screen.getByRole('radio', { name: 'Everyone with a shoot now' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Everyone with a booking now' })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'By account' })).toBeNull();
     expect(screen.queryByRole('radio', { name: 'By level' })).toBeNull();
     expect(screen.queryByRole('radio', { name: 'By class' })).toBeNull();
     unmount();
     await setLanguage('he');
     renderInApp(<NotificationBlastForm />);
-    expect(screen.getByRole('radio', { name: 'כל מי שיש לו צילום פעיל' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'כל מי שיש לו הזמנה עכשיו' })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'לפי רמה' })).toBeNull();
     expect(screen.queryByRole('radio', { name: 'כל המשפחות' })).toBeNull();
   });

@@ -22,8 +22,8 @@ function ctx(): DemoContext {
         { id: 'parent', name: 'Test Parent', email: 'parent@journeys.test' },
         { id: 'child', name: 'Test Child', account_id: 'fam' },
         { id: 'adult', name: 'Test Adult', email: 'adult@journeys.test' },
-        { id: 'past', name: 'Test Past', email: 'past@journeys.test', status: 'inactive' },
-        { id: 'quiet', name: 'Test Quiet', email: 'quiet@journeys.test' },
+        { id: 'past', name: 'Test Orla', email: 'past@journeys.test', status: 'inactive' },
+        { id: 'quiet', name: 'Test Quill', email: 'quiet@journeys.test' },
       ],
       accounts: [{ id: 'fam', name: 'Test family', person_id: 'parent' }],
       offerings: [{ id: 'o1', name: 'Test class' }],
@@ -52,7 +52,7 @@ describe('Messages: who "everyone" reaches', () => {
 
   it('"everyone" reaches past clients too, once each, and never someone who opted out', async () => {
     const rows = await blastRpcs.preview_notification_blast_recipients({ p_scope: 'everyone' }, ctx());
-    expect(names(rows)).toEqual(['Test Adult', 'Test Parent', 'Test Past']);
+    expect(names(rows)).toEqual(['Test Adult', 'Test Orla', 'Test Parent']);
   });
 
   it('refuses an unknown choice, on the screen and in the example studio', async () => {

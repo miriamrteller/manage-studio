@@ -374,7 +374,11 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
                   />
                   {(() => {
                     const label = t(
-                      value === 'leads' && !modes.classes ? 'pages.notifications.scope_leads_general' : `pages.notifications.scope_${value}`,
+                      value === 'leads' && !modes.classes
+                        ? 'pages.notifications.scope_leads_general'
+                        : value === 'all' && modes.classes
+                          ? 'pages.notifications.scope_all_classes'
+                          : `pages.notifications.scope_${value}`,
                     );
                     const count = value === 'all' || value === 'everyone' ? audienceCount[value] : undefined;
                     return count === undefined ? label : t('pages.notifications.scope_with_count', { label, count });
