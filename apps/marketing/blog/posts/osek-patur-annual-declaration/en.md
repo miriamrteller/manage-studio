@@ -24,7 +24,7 @@ It has nothing to pay in it. You don't charge VAT, so there's no VAT to hand ove
 
 ## When is it due?
 
-[By 31 January each year, for the year before](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). This year the date was moved: [the declaration for 2025 could be filed until 30 April 2026](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). Don't plan on that happening again. If it does, you'll simply be early.
+[By 31 January each year, for the year before](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). In 2026 the date was moved: [the declaration for 2025 could be filed until 30 April 2026](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8). Don't plan on that happening again. If it does, you'll simply be early.
 
 ## What do you add up?
 

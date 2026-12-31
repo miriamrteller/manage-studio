@@ -3,7 +3,7 @@ title: "How to open an osek patur in Israel: the steps, the papers and the cost"
 description: "Opening an osek patur is free and done online. Who can open one, which documents to prepare, what to tick, and what to do in your first week."
 coverAlt: Four steps climbing to an open door
 author: yoni
-publish: 2026-12-31 16:00
+publish: 2026-12-31 12:00
 taxOrLegal: true
 related: osek-patur-or-osek-zair, osek-patur-annual-declaration, freelance-quote-template
 ---
