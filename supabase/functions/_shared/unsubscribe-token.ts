@@ -28,11 +28,12 @@ export interface ClientUnsubscribePayload {
   ch: UnsubscribeChannel;
 }
 /** The studio's admin who stops one kind of OpalSwift's emails (tenants.studio_tips, tenants.osek_patur_emails). */
-export interface StudioUnsubscribePayload {
+interface StudioPayload<Channel> {
   v: 1;
   tid: string;
-  ch: "studio_tips" | "osek_patur";
+  ch: Channel;
 }
+export type StudioUnsubscribePayload = StudioPayload<"studio_tips"> | StudioPayload<"osek_patur">;
 export type UnsubscribeTokenPayload = ClientUnsubscribePayload | StudioUnsubscribePayload;
 
 const DOMAIN = "unsubscribe:v1:";
