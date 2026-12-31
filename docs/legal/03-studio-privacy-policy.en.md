@@ -92,7 +92,7 @@ Access to information is restricted to people who need it; our platform separate
 
 ## 6. Cookies and local storage
 
-Our booking site uses only storage needed for it to work (sign-in, language, unfinished forms). There are no advertising trackers. OpalSwift, which runs the booking site, counts visits with Cloudflare Web Analytics, which shows which pages are visited, from which countries, and how fast they load. According to Cloudflare, it sets no cookies and does not identify individual visitors. See [Cookie & Storage Notice](05-cookie-storage-notice.en.md).
+Our booking site uses only storage needed for it to work (sign-in, language, unfinished forms). There are no advertising trackers. OpalSwift, which runs the booking site, counts visits with Cloudflare Web Analytics. For each visit it records the page, the country, how fast the page loads, the page the visitor came from, and the type of device, browser and operating system. According to Cloudflare, it sets no cookies and does not track or fingerprint individual visitors. See [Cookie & Storage Notice](05-cookie-storage-notice.en.md).
 
 ## 7. Changes
 
