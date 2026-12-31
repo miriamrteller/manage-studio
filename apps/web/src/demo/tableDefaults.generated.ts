@@ -107,7 +107,7 @@ export const TABLE_DEFAULTS: Readonly<Record<string, Readonly<Record<string, unk
   studio_files_events: {"code_ends_at":null,"code_hash":null},
   studio_subscriptions: {"billing_interval":"month","cancel_at_period_end":false,"card_expiry":null,"card_last4":null,"card_saved_at":null,"failed_attempts":0,"founder":false,"founder_price_ask":false,"free_until":null,"help_parts":[],"joining_price_until":null,"last_failed_at":null,"monthly_amount_agorot":null,"next_charge_on":null,"next_price_agorot":null,"next_price_ask":false,"next_price_months":null,"next_price_resend":false,"next_price_set":false,"next_price_told_for":null,"owner_asked_for":null,"paid_through":null,"pending_interval":null,"renewal_reminder_for":null,"setup_included":false,"shown_step_agorot":null,"shown_step_months":null},
   takbull_orders: {"charge_key":null,"paid_for_period":null,"save_card":false,"uniq_id":null},
-  tenant_automatic_emails: {"updated_by":null},
+  tenant_automatic_emails: {"month_days":null,"updated_by":null},
   tenant_class_card_settings: {"cancel_cutoff_hours":12,"enabled":false,"extension_months":3},
   tenant_custom_domains: {"activated_at":null,"auto_check_until":null,"cf_hostname_id":null,"delete_after":null,"dns_records":[],"error_code":null,"last_checked_at":null,"managed_by":"self_serve","removed_at":null,"requested_by":null,"ssl_status":null,"status":"pending"},
   tenant_feature_optouts: {"created_by":null},
