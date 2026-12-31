@@ -170,6 +170,12 @@ export async function sendAppointmentConfirmationEmails(
 
       await sendHtmlEmail({
         to: payload.recipientEmail,
+        history: {
+          client: service,
+          tenantId: params.tenantId,
+          loggedAs: "appointment_confirmation",
+          variables: { engagement_id: params.engagementId },
+        },
         from: sender.from,
         replyTo: sender.replyTo,
         subject: buildAppointmentClientSubject(payload),

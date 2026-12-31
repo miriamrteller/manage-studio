@@ -154,6 +154,7 @@
       "platform_set_feature_override",
       "platform_set_free_until",
       "platform_tenant_feature_states",
+      "preview_marketing_optins",
       "preview_notification_blast_recipients",
       "preview_people_blast_recipients",
       "record_import_sheet_use",

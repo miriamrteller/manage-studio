@@ -30,14 +30,14 @@ describe('notification audiences', () => {
   it('photographer: All clients (and leads); no account picker, one client is emailed from their page (en, he)', async () => {
     setTenant('photographer');
     const { unmount } = renderInApp(<NotificationBlastForm />);
-    expect(screen.getByRole('radio', { name: 'All clients' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Everyone with a booking now' })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'By account' })).toBeNull();
     expect(screen.queryByRole('radio', { name: 'By level' })).toBeNull();
     expect(screen.queryByRole('radio', { name: 'By class' })).toBeNull();
     unmount();
     await setLanguage('he');
     renderInApp(<NotificationBlastForm />);
-    expect(screen.getByRole('radio', { name: 'כל הלקוחות' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'כל מי שיש לו הזמנה עכשיו' })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'לפי רמה' })).toBeNull();
     expect(screen.queryByRole('radio', { name: 'כל המשפחות' })).toBeNull();
   });
@@ -45,7 +45,7 @@ describe('notification audiences', () => {
   it('dance: unchanged', () => {
     setTenant('dance');
     renderInApp(<NotificationBlastForm />);
-    for (const name of ['All families', 'By level', 'By class']) {
+    for (const name of ['Everyone with a class or booking now', 'By level', 'By class']) {
       expect(screen.getByRole('radio', { name })).toBeInTheDocument();
     }
     expect(screen.queryByRole('radio', { name: 'By account' })).toBeNull();

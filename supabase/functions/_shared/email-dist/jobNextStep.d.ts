@@ -4,8 +4,11 @@ export type JobNextStep = {
     payPath: string;
     amountMinor: number;
     currency: string;
-} | {
+}
+/** signInPath: "/signin#t=…", the client's own sign-in, made after signing (#1317). */
+ | {
     next: 'portal';
     portalPath: string;
+    signInPath?: string;
 };
 //# sourceMappingURL=jobNextStep.d.ts.map
