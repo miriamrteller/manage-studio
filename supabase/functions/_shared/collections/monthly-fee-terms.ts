@@ -8,7 +8,7 @@ import { readAllFor } from "../read-all.ts";
 import { firstClassMonth, type TermMonths } from "../email-dist/monthlyFees.js";
 import { studioDate } from "../email-dist/studioTime.js";
 
-export interface Season {
+export interface TermDates {
   start_date: string | null;
   end_date: string | null;
   created_at?: string | null;
@@ -16,8 +16,8 @@ export interface Season {
 interface Place {
   id: string;
   /** The term on the place, and the class's own term today. */
-  joined: Season | null;
-  now: Season | null;
+  joined: TermDates | null;
+  now: TermDates | null;
   /** The class's day of the week. */
   day: number | null;
   /** When they joined. */
@@ -37,7 +37,7 @@ export interface PlaceTerms {
 
 const LONG_AGO = "0000-00";
 
-const termOf = (season: Season | null, day: number | null): TermMonths | null =>
+const termOf = (season: TermDates | null, day: number | null): TermMonths | null =>
   season?.start_date ? { from: firstClassMonth(season.start_date, day), to: season.end_date?.slice(0, 7) ?? null } : null;
 
 const monthOf = (at: string) => studioDate(new Date(at)).slice(0, 7);
@@ -45,7 +45,7 @@ const monthOf = (at: string) => studioDate(new Date(at)).slice(0, 7);
 /** Pure: one place's terms. `from`: the classes it was moved from, oldest first. */
 export function placeTerms(
   place: Omit<Place, "id">,
-  from: Array<{ movedAt: string; season: Season | null; day: number | null }> = [],
+  from: Array<{ movedAt: string; season: TermDates | null; day: number | null }> = [],
 ): PlaceTerms {
   const now = termOf(place.now, place.day);
   if (!now) return { terms: [], joinedFrom: from.length ? null : termOf(place.joined, place.day)?.from ?? null };
@@ -74,7 +74,7 @@ export async function loadTerms(service: SupabaseClient, tenantId: string, place
       .order("id")
       .range(from, to));
   const classIds = [...new Set(moves.map((m) => m.before_state?.offering_id).filter((id): id is string => !!id))];
-  const classes = await readAllFor<{ id: string; day_of_week: number | null; season: Season | Season[] | null }>(classIds, (some, from, to) =>
+  const classes = await readAllFor<{ id: string; day_of_week: number | null; season: TermDates | TermDates[] | null }>(classIds, (some, from, to) =>
     service
       .from("offerings")
       .select("id, day_of_week, season:seasons(start_date, end_date)")

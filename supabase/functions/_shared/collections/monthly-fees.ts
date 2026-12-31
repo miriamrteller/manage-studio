@@ -24,7 +24,7 @@ import {
   openMonths,
   paidAhead,
 } from "../email-dist/monthlyFees.js";
-import { loadTerms, type Season } from "./monthly-fee-terms.ts";
+import { loadTerms, type TermDates } from "./monthly-fee-terms.ts";
 import { studioDate } from "../email-dist/studioTime.js";
 
 type Service = SupabaseClient;
@@ -43,14 +43,14 @@ interface PlanRow extends EngagementDiscountRow {
   billing_account_id: string | null;
   person: { name: string | null; status: string | null } | null;
   /** The term they joined (the class can be in another one by now). */
-  season: One<Season>;
+  season: One<TermDates>;
   offering: One<{
     name: string | null;
     price_minor: number | null;
     currency: string | null;
     billing_mode: string | null;
     day_of_week: number | null;
-    season: One<Season>;
+    season: One<TermDates>;
   }>;
   billing_schedule: One<{
     id: string;
