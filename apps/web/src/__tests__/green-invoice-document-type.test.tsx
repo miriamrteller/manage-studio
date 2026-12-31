@@ -1,23 +1,27 @@
 // @vitest-environment jsdom
 /**
- * Settings -> Tax documents: "Which document does Green Invoice issue?" An explicit choice
- * (400 receipt / 320 tax invoice-receipt), prefilled from business status when a studio picks
- * Green Invoice, and never switched by business status afterwards.
+ * Settings -> Tax documents. The document follows the business status (owner, 31 Dec 2026), so
+ * there is nothing to choose here: the page shows which document is issued and links to the
+ * business status. The rule itself: document-for-status.test.ts.
  */
 import type { ReactNode } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 
 const h = vi.hoisted(() => ({
   update: vi.fn(),
   tenant: {} as Record<string, unknown>,
-  row: { green_invoice_document_type: 320, legal_profile: {} } as Record<string, unknown>,
+  row: { legal_profile: {} } as Record<string, unknown>,
+  readError: null as Error | null,
 }));
 vi.mock('@/lib/supabase', () => ({
   supabase: {
+    rpc: async () => (h.readError
+      ? { data: null, error: h.readError }
+      : { data: [{ tenant_id: 'tenant-1', skin: 'generic', ...h.row }], error: null }),
     from: () => ({
-      select: () => ({ eq: () => ({ single: async () => ({ data: h.row, error: null }) }) }),
       update: (p: unknown) => {
         h.update(p);
         return { eq: async () => ({ error: null }) };
@@ -28,45 +32,34 @@ vi.mock('@/lib/supabase', () => ({
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', ...h.tenant }) }));
 vi.mock('@/lib/query-client', () => ({ default: { invalidateQueries: vi.fn() } }));
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),
+  useTranslation: () => ({
+    t: (k: string, o?: Record<string, string>) => (o ? `${k} ${Object.values(o).join(' ')}` : k),
+    i18n: { language: 'en' },
+  }),
 }));
 
-import {
-  InvoicingToggleForm,
-  initialGreenInvoiceDocumentType,
-  suggestedGreenInvoiceDocumentType,
-} from '@/features/settings/components/InvoicingToggleForm';
+import { InvoicingToggleForm } from '@/features/settings/components/InvoicingToggleForm';
 
 afterEach(() => {
   cleanup();
   h.update.mockReset();
   for (const k of Object.keys(h.tenant)) delete h.tenant[k];
-  h.row = { green_invoice_document_type: 320, legal_profile: {} };
+  h.row = { legal_profile: {} };
+  h.readError = null;
 });
 
-const wrap = (ui: ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
-const LABEL = 'settings.invoicing_toggle.gi_document_label';
-
-describe('Green Invoice document type: the rules', () => {
-  it('suggests a receipt for exempt dealers and studios not yet registered', () => {
-    expect(suggestedGreenInvoiceDocumentType('osek_patur')).toBe(400);
-    expect(suggestedGreenInvoiceDocumentType('not_registered')).toBe(400);
-    expect(suggestedGreenInvoiceDocumentType('osek_murshe')).toBe(320);
-    expect(suggestedGreenInvoiceDocumentType('company')).toBe(320);
-    expect(suggestedGreenInvoiceDocumentType(null)).toBe(320);
-  });
-
-  it('a studio already on Green Invoice keeps its saved choice, whatever its business status', () => {
-    expect(initialGreenInvoiceDocumentType({ currentProvider: 'green_invoice', saved: 320, businessStatus: 'osek_patur' })).toBe(320);
-    expect(initialGreenInvoiceDocumentType({ currentProvider: 'green_invoice', saved: 400, businessStatus: 'company' })).toBe(400);
-    expect(initialGreenInvoiceDocumentType({ currentProvider: 'ypay', saved: 320, businessStatus: 'osek_patur' })).toBe(400);
-  });
-});
+const wrap = (ui: ReactNode) =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>{ui}</MemoryRouter>
+    </QueryClientProvider>,
+  );
+const TITLE = 'settings.sale_document.title';
 
 describe('Settings -> Tax documents', () => {
   it('Green Invoice is not offered to a studio switching (owner decision 2026-11-10)', () => {
     Object.assign(h.tenant, { payment_provider: 'offline', invoicing_provider: 'none' });
-    h.row = { green_invoice_document_type: 320, legal_profile: { business_status: 'osek_patur' } };
+    h.row = { legal_profile: { business_status: 'osek_patur' } };
     wrap(<InvoicingToggleForm />);
 
     fireEvent.click(screen.getByLabelText('settings.invoicing_toggle.enabled_label'));
@@ -74,7 +67,6 @@ describe('Settings -> Tax documents', () => {
       (o) => o.value,
     );
     expect(options).toEqual(['ypay']);
-    expect(screen.queryByLabelText(LABEL)).toBeNull();
   });
 
   it('the tick is kept behind Save on purpose, so it says "Not saved yet" once changed (bug classes-off-never-saved)', () => {
@@ -88,27 +80,47 @@ describe('Settings -> Tax documents', () => {
     expect(screen.queryByText('common.saved_undo.not_saved')).toBeNull();
   });
 
-  it('shows the saved choice; a business status that suggests otherwise is only a note, never a block', async () => {
+  it('an osek murshe sees the tax invoice-receipt, with nothing to choose, and Save sends only the service', async () => {
     Object.assign(h.tenant, { payment_provider: 'offline', invoicing_provider: 'green_invoice' });
-    h.row = { green_invoice_document_type: 320, legal_profile: { business_status: 'osek_patur' } };
+    h.row = { legal_profile: { business_status: 'osek_murshe' } };
     wrap(<InvoicingToggleForm />);
 
-    await waitFor(() => expect(screen.getByText('settings.invoicing_toggle.gi_document_differs_400')).toBeTruthy());
-    expect(screen.getByLabelText(LABEL)).toHaveValue('320');
-    expect(screen.getByRole('button', { name: 'common.save' })).toBeEnabled();
-
-    fireEvent.change(screen.getByLabelText(LABEL), { target: { value: '400' } });
-    expect(screen.queryByText('settings.invoicing_toggle.gi_document_differs_400')).toBeNull();
+    expect(await screen.findByText(TITLE)).toBeTruthy();
+    expect(screen.getByText(/settings\.sale_document\.issued settings\.sale_document\.tax_invoice_receipt/)).toBeTruthy();
+    expect(screen.getByText(/settings\.sale_document\.follows Licensed dealer/)).toBeTruthy();
+    expect(screen.queryByRole('combobox', { name: /document/i })).toBeNull();
+    expect(screen.getByRole('link', { name: 'settings.sale_document.change_status' })).toHaveAttribute('href', '/admin/settings?tab=legal');
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-    await waitFor(() =>
-      expect(h.update).toHaveBeenCalledWith({ invoicing_provider: 'green_invoice', green_invoice_document_type: 400 }),
-    );
+    await waitFor(() => expect(h.update).toHaveBeenCalledWith({ invoicing_provider: 'green_invoice' }));
   });
 
-  it('other providers are saved without a Green Invoice choice', async () => {
+  it('an osek patur sees a receipt', async () => {
+    Object.assign(h.tenant, { payment_provider: 'takbull', invoicing_provider: 'takbull' });
+    h.row = { legal_profile: { business_status: 'osek_patur' } };
+    wrap(<InvoicingToggleForm />);
+    expect(await screen.findByText(/settings\.sale_document\.issued settings\.sale_document\.receipt/)).toBeTruthy();
+  });
+
+  it('no business status yet: asks for it, never a block', async () => {
+    Object.assign(h.tenant, { payment_provider: 'takbull', invoicing_provider: 'takbull' });
+    wrap(<InvoicingToggleForm />);
+    expect(await screen.findByText('settings.sale_document.no_status')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'common.save' })).toBeEnabled();
+  });
+
+  it('a failed read says so, never shows a document it does not know', async () => {
+    Object.assign(h.tenant, { payment_provider: 'takbull', invoicing_provider: 'takbull' });
+    h.readError = new Error('boom');
+    wrap(<InvoicingToggleForm />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('settings.sale_document.load_error');
+    expect(screen.queryByText(/settings\.sale_document\.issued/)).toBeNull();
+  });
+
+  it('pressing Save twice sends the same thing twice, nothing else', async () => {
     Object.assign(h.tenant, { payment_provider: 'ypay', invoicing_provider: 'ypay' });
     wrap(<InvoicingToggleForm />);
-    expect(screen.queryByLabelText(LABEL)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+    await waitFor(() => expect(h.update).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     await waitFor(() => expect(h.update).toHaveBeenCalledWith({ invoicing_provider: 'ypay' }));
   });

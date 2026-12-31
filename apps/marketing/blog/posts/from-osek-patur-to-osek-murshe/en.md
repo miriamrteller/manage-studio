@@ -88,7 +88,7 @@ To time the switch, you need to know where you stand every month, not just in Ja
 
 - **See where you stand.** Your Finance page shows what you received each month and so far this year, after refunds. It isn't exactly turnover as the law counts it, but it's enough to know when to call your accountant.
 - **More of your work gets paid.** Deposits, pay links and polite automatic reminders.
-- **After the switch,** you update your status with your invoicing provider, and your business status and document type in OpalSwift's settings. Documents still go out through that provider, and the Finance page has a VAT summary for each period to help your accountant.
+- **After the switch,** you update your status with your invoicing provider, and your business status in OpalSwift's settings. The document type follows it by itself. Documents still go out through that provider, and the Finance page has a VAT summary for each period to help your accountant.
 
 [See how it works for photographers](/photographer), [for classes](/classes), or [from osek patur to osek murshe](/#grow).
 

@@ -69,7 +69,7 @@ A made-up example: a client in New York pays $500, and that day it's worth ₪1,
 
 - You work in English, and each client gets emails in their own language, Hebrew or English.
 - Record cash or a transfer and press Make receipt. A card payment gets its receipt by itself. Both come through the invoicing provider you connect. Some providers don't cover cash and transfers, so check first.
-- The type of document is set up once in Settings, so you don't choose it again for every payment. Check that it fits an osek patur.
+- The type of document follows your business status in Settings, so you never choose it for a payment. Check that your status says osek patur.
 
 What the receipt itself looks like depends on your invoicing provider. You choose the language, Hebrew or English, in Finance.
 

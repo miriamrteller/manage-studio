@@ -15356,12 +15356,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Make receipts and invoices with OpalSwift",
      "Off: payments are recorded without any receipt or invoice from the app.",
      "Enter the provider's credentials under Invoicing provider.",
-     "Which document does Green Invoice issue?",
-     "Receipt (קבלה)",
-     "Tax invoice-receipt (חשבונית מס קבלה)",
-     "We filled this in from your business status. Change it if your accountant advises otherwise; changing your business status later won’t change it.",
-     "Your business status usually issues a receipt. Check with your accountant if you’re unsure.",
-     "Your business status usually issues a tax invoice-receipt. Check with your accountant if you’re unsure.",
      "Invoicing is off. If the studio is a registered business, it must issue its own receipts for every payment."
     ],
     "he": [
@@ -15372,12 +15366,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להפיק קבלות וחשבוניות דרך OpalSwift",
      "כבוי: התשלומים נרשמים בלי קבלה או חשבונית מהאפליקציה.",
      "את פרטי הגישה לספק מזינים תחת ספק חשבוניות.",
-     "איזה מסמך תפיק חשבונית ירוקה?",
-     "קבלה",
-     "חשבונית מס קבלה",
-     "מילאנו את זה לפי מעמד העסק שלכם. אפשר לשנות לפי המלצת רואה החשבון; שינוי מעמד העסק בהמשך לא ישנה את הבחירה.",
-     "לפי מעמד העסק שלכם מפיקים בדרך כלל קבלה. אם לא בטוחים, בדקו עם רואה החשבון.",
-     "לפי מעמד העסק שלכם מפיקים בדרך כלל חשבונית מס קבלה. אם לא בטוחים, בדקו עם רואה החשבון.",
      "הוצאת מסמכי מס כבויה. אם הסטודיו הוא עסק רשום, עליו להוציא קבלות בעצמו על כל תשלום."
     ]
    },
@@ -15398,6 +15386,25 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לשמור. נסו שוב.",
      "„לשלוח אליי כל קבלה במייל” כבוי, ולכן לא נשלח אליכם עותק.",
      "גם אתם מקבלים עותק:"
+    ]
+   },
+   {
+    "part": "Sale document line",
+    "en": [
+     "We couldn’t load your business status. Please refresh the page.",
+     "Which document we issue",
+     "With each payment: ….",
+     "This follows your business status: …. If your status changes, change it in Settings → Legal documents, and your documents change with it. Documents already iss…",
+     "Choose your business status in Settings → Legal documents, and we’ll issue the right document for it.",
+     "Business status"
+    ],
+    "he": [
+     "לא הצלחנו לטעון את מעמד העסק. אפשר לרענן את הדף.",
+     "איזה מסמך מופק",
+     "עם כל תשלום: ….",
+     "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
+     "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
+     "מעמד העסק"
     ]
    }
   ]
@@ -15927,11 +15934,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "YPay client secret",
      "Save YPay details",
      "Enter both the client ID and the client secret to save.",
-     "Which document does YPay issue?",
-     "Document type",
-     "Receipt (קבלה)",
-     "Tax invoice-receipt (חשבונית מס-קבלה)",
-     "Choose what your YPay account issues. Ask YPay if unsure."
+     "Which document we issue"
     ],
     "he": [
      "אי אפשר לשמור עדיין תשלום אונליין: מפתח ההצפנה של הפלטפורמה לא הוגדר. אנא פנו ל-OpalSwift.",
@@ -15946,11 +15949,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סוד לקוח ב-YPay",
      "שמירת פרטי YPay",
      "הזינו גם את מזהה הלקוח וגם את הסוד כדי לשמור.",
-     "איזה מסמך YPay מפיקה?",
-     "סוג מסמך",
-     "קבלה (Receipt)",
-     "חשבונית מס-קבלה (Tax invoice-receipt)",
-     "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay."
+     "איזה מסמך מופק"
     ]
    },
    {
@@ -16161,6 +16160,23 @@ export const APP_PAGES: Record<string, AppPage> = {
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לתשלום חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Sale document line",
+    "en": [
+     "We couldn’t load your business status. Please refresh the page.",
+     "With each payment: ….",
+     "This follows your business status: …. If your status changes, change it in Settings → Legal documents, and your documents change with it. Documents already iss…",
+     "Choose your business status in Settings → Legal documents, and we’ll issue the right document for it.",
+     "Business status"
+    ],
+    "he": [
+     "לא הצלחנו לטעון את מעמד העסק. אפשר לרענן את הדף.",
+     "עם כל תשלום: ….",
+     "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
+     "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
+     "מעמד העסק"
     ]
    },
    {
@@ -17112,11 +17128,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "YPay client secret",
      "Save YPay details",
      "Enter both the client ID and the client secret to save.",
-     "Which document does YPay issue?",
-     "Document type",
-     "Receipt (קבלה)",
-     "Tax invoice-receipt (חשבונית מס-קבלה)",
-     "Choose what your YPay account issues. Ask YPay if unsure."
+     "Which document we issue"
     ],
     "he": [
      "אי אפשר לשמור עדיין תשלום אונליין: מפתח ההצפנה של הפלטפורמה לא הוגדר. אנא פנו ל-OpalSwift.",
@@ -17131,11 +17143,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סוד לקוח ב-YPay",
      "שמירת פרטי YPay",
      "הזינו גם את מזהה הלקוח וגם את הסוד כדי לשמור.",
-     "איזה מסמך YPay מפיקה?",
-     "סוג מסמך",
-     "קבלה (Receipt)",
-     "חשבונית מס-קבלה (Tax invoice-receipt)",
-     "בחרו מה חשבון ה-YPay שלכם מפיק. אם לא בטוחים, שאלו את YPay."
+     "איזה מסמך מופק"
     ]
    },
    {
@@ -17346,6 +17354,23 @@ export const APP_PAGES: Record<string, AppPage> = {
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לתשלום חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Sale document line",
+    "en": [
+     "We couldn’t load your business status. Please refresh the page.",
+     "With each payment: ….",
+     "This follows your business status: …. If your status changes, change it in Settings → Legal documents, and your documents change with it. Documents already iss…",
+     "Choose your business status in Settings → Legal documents, and we’ll issue the right document for it.",
+     "Business status"
+    ],
+    "he": [
+     "לא הצלחנו לטעון את מעמד העסק. אפשר לרענן את הדף.",
+     "עם כל תשלום: ….",
+     "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
+     "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
+     "מעמד העסק"
     ]
    },
    {
