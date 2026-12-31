@@ -14,6 +14,7 @@ import { isSkippedHolidayIsoDate } from "../email-dist/lib/holidays.js";
 import { parseClassReminders } from "../class-reminders.ts";
 import { amountInputFromMinor } from "../email-dist/money.js";
 import { studioDate } from "../email-dist/studioTime.js";
+import { ACCOUNTANT_EXPORT_STATUSES } from "../email-dist/vatPeriodSummary.js";
 
 /**
  * Term pricing loader (owner decision, 24 Nov 2026): gathers what packages/shared termPricing
@@ -204,23 +205,30 @@ export async function loadTermPrice(
   return { price: withOwnMonthlyPrice(price, own, rules.round_minor, ownUpfront), trialPaymentId: trial?.paymentId ?? null };
 }
 
-/** A paid trial class, not yet taken off another enrolment of the same person. */
-async function paidTrial(
+/**
+ * A paid trial class, not yet taken off another enrolment of the same person, and what the client
+ * kept of it: a trial refunded in part comes off by what was kept, one refunded in full not at all
+ * (coordinator for the owner, 31 Dec 2026). The term price never goes below 0 (termPricing).
+ */
+export async function paidTrial(
   service: SupabaseClient,
   input: { tenantId: string; engagementId: string; personId: string; trialOfferingId: string },
 ): Promise<{ paymentId: string; amountMinor: number } | null> {
   const trials = mustRead(
     await service
       .from("payments")
-      .select("id, total_amount_minor")
+      .select("id, total_amount_minor, refund_amount_minor")
       .eq("tenant_id", input.tenantId)
       .eq("person_id", input.personId)
       .eq("offering_id", input.trialOfferingId)
-      .eq("status", "succeeded")
+      .in("status", ACCOUNTANT_EXPORT_STATUSES)
       .order("paid_at", { ascending: false }),
     "paid trial classes",
   );
-  if (!trials || trials.length === 0) return null;
+  const kept = (t: { total_amount_minor: unknown; refund_amount_minor: unknown }) =>
+    Math.max(0, (Number(t.total_amount_minor) || 0) - (Number(t.refund_amount_minor) || 0));
+  const keptTrials = (trials ?? []).filter((t) => kept(t) > 0);
+  if (keptTrials.length === 0) return null;
   const others = mustRead(
     await service
       .from("engagements")
@@ -236,8 +244,8 @@ async function paidTrial(
       .map((o) => parseTermPriceSnapshot(o.term_price)?.trialPaymentId ?? null)
       .filter((id): id is string => !!id),
   );
-  const trial = trials.find((t) => !used.has(t.id as string));
-  return trial ? { paymentId: trial.id as string, amountMinor: Number(trial.total_amount_minor) || 0 } : null;
+  const trial = keptTrials.find((t) => !used.has(t.id as string));
+  return trial ? { paymentId: trial.id as string, amountMinor: kept(trial) } : null;
 }
 
 /** The plan the family picked (or monthly), with the price shown, saved on the enrolment. */
