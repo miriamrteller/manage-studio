@@ -23,6 +23,7 @@ import { resolveTenantSender } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
 import { localeFor, whatsAppNumber } from "../email-dist/format.js";
 import { isPhoneNumber } from "../email-dist/signerDetails.js";
+import { campaignText } from "../email-dist/signupLead.js";
 import type { LeadChannel } from "../email-dist/leadChannels.js";
 import { type Language, languageOf } from "../email-dist/i18n/languages.js";
 import { reportEdgeError } from "../monitoring.ts";
@@ -35,6 +36,8 @@ export interface LeadFields {
   phone: string | null;
   interest: string | null;
   lastCommunicationNote: string | null;
+  /** Where the lead came from (leads.campaign), shown on the alert when there is one. */
+  campaign?: string | null;
 }
 
 export interface LeadTenant {
@@ -365,6 +368,7 @@ export async function notifyTenantOfLead(
       [he ? "טלפון" : "Phone", fields.phone],
       [he ? "מתעניין/ת ב" : "Interested in", shootRequest ? null : fields.interest],
       [he ? "ההודעה" : "Message", fields.lastCommunicationNote],
+      [t("signup_lead.came_from"), fields.campaign ? campaignText(fields.campaign, he ? "he" : "en") : null],
     ];
     const intro = shootRequest
       ? inStudioWords(he

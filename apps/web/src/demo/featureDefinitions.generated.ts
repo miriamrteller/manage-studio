@@ -47,7 +47,7 @@ export const FEATURE_DEFINITIONS: ReadonlyArray<readonly [string, 'essential' | 
   ["people:families.manage", "professional", null, "family_accounts"],
   ["people:waivers.collect", "essential", null, null],
   ["platform:admin.super", "professional", null, null],
-  ["platform:assistant.help", "essential", null, "opt_in"],
+  ["platform:assistant.help", "essential", null, null],
   ["platform:auth.enabled", "essential", null, null],
   ["platform:domains.custom", "professional", null, null],
   ["platform:plan.test", "essential", null, "opt_in"],
