@@ -5,6 +5,8 @@
 ## How it works
 
 1. **Start.** On app.opalswift.com/create-studio the owner enters their name and email. We email a confirmation link. The email comes from the existing auth email hook and is OpalSwift-branded. The account exists from now on, but it has **no studio and no profile**, so it can't see or change anything.
+   - Someone who came from the email box on opalswift.com finds their email filled in ([MARKETING-SITE.md](MARKETING-SITE.md#the-email-box)). Anyone else sees the same optional tick for news here.
+   - Sending the link makes them a lead in HQ's Leads, or moves on the lead they already are (`send-auth-email/signup-lead.ts`).
 2. **Confirm.** The link brings them back to /create-studio, signed in. They go through the setup wizard (the same one used at /platform/onboard), in self-serve mode:
    - Studio: name, language, country
    - Type
@@ -20,7 +22,7 @@
 
 New studios start as `sub_status = 'trialing'` with no `trial_ends_at`, which means a free beta. Every studio has this status today, with the same features. `tenants.signup_source = 'self_serve'` marks them. Your Studios list on app.opalswift.com shows the source, status and creation date of each studio.
 
-A sign-up link can carry `?from=<tag>` (for example `?from=status` or `?from=swap`). The tag is kept through the confirmation email, saved on the new studio as `tenants.signup_from`, and shown on that studio's lead in HQ's Leads as the campaign. A missing or invalid tag is ignored; sign-up still works. Migration: `20261229161000_signup_from_tag.sql`.
+A sign-up link can carry `?from=<tag>` (for example `?from=status` or `?from=swap`). The tag is kept through the confirmation email, saved on the new studio as `tenants.signup_from`, and shown on that studio's lead in HQ's Leads as the campaign and in the "New lead" email to HQ ("Came from"). A missing or invalid tag is ignored; sign-up still works. Migration: `20261231083500_signup_from_tag.sql`.
 
 ## Server-side rules
 
@@ -41,6 +43,10 @@ The platform owner can sign up as a new studio on the live site while sign-up st
 2. Open `https://app.opalswift.com/create-studio?private=1` and sign up with that address. Without `?private=1` the page still goes to sign-in, and any other address is refused by the server.
 3. To try the OpalSwift plan before prices are live: **Platform → Features**, that studio, switch on "Show the OpalSwift plan page to this studio before prices go live". It pays test amounts of ₪1.
 4. Afterwards, delete the secret.
+
+## Give one studio longer for free
+
+For a friend trying OpalSwift, once they have signed up: **Platform → Features**, choose their studio, **Free until**, press **3 more months** or pick a day, then Save. The studio is free to the end of that day, then asked to choose a plan at the price it signed up for.
 
 ## Switch it on
 
@@ -63,6 +69,8 @@ Turnstile is free, and the project already uses Cloudflare. Every form that call
 
 Code verification needs no token.
 
+On the start page and the wizard's Review step the check runs out of sight and never holds the button (`useCaptcha().pass()`): a press waits for it and then goes by itself. Cloudflare shows its box only when it wants a tick, and the page then says so. If the check can't load, fails, or says nothing for 10 seconds after the press (an internet filter), our server sends the same email instead, within its own hourly limits (`_shared/sign-in-code-without-check.ts`). The email typed in the website's box is saved to HQ's Leads before any of this.
+
 Do the steps in this order. Turning on Supabase CAPTCHA before the site key is live would stop every sign-in.
 
 1. **Cloudflare → Turnstile → Add widget:**
@@ -71,7 +79,7 @@ Do the steps in this order. Turning on Supabase CAPTCHA before the site key is l
 
    Copy the **site key** and the **secret key**.
 2. **GitHub → Settings → Environments → production → Variables:** add `VITE_TURNSTILE_SITE_KEY` = the site key. Run **deploy-prod**, then check that the login page shows the check.
-3. **Supabase → Edge Functions → Secrets:** `TURNSTILE_SECRET_KEY` = the secret key. From then on, creating a self-serve studio needs a passed check, which the wizard shows on the Review step.
+3. **Supabase → Edge Functions → Secrets:** `TURNSTILE_SECRET_KEY` = the secret key. From then on, creating a self-serve studio needs a passed check, which the wizard runs on the Review step.
 4. **Supabase → Authentication → Attack Protection → Enable CAPTCHA protection:**
    - Provider: Turnstile
    - Secret key: the same secret key

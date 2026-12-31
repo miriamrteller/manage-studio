@@ -8,6 +8,7 @@ import { demoFeatures, type FeatureTenant } from './features';
 import { TENANT_ID } from './seed';
 import { currencyOf } from '@shared/currency';
 import { studioDate } from '@shared/studioTime';
+import { parseSetupFirst } from '@shared/setupChecklist';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -32,6 +33,18 @@ function audit(ctx: DemoContext, action: string, entityType: string, entityId: s
     after_state: after,
     created_at: ctx.now(),
   });
+}
+
+/** client_came_from_fill: only where the client's own answers are still empty. */
+export function fillCameFrom(ctx: DemoContext, personId: string, from: Row | null | undefined): void {
+  const person = rows(ctx, 'people').find((p) => p.id === personId);
+  if (!person || !from) return;
+  if (!person.came_from_channel && !person.came_from_source_id) {
+    Object.assign(person, { came_from_channel: from.came_from_channel, came_from_source_id: from.came_from_source_id });
+  }
+  if (!person.referred_by_person_id && !person.referred_by_name && from.referred_by_person_id !== personId) {
+    Object.assign(person, { referred_by_person_id: from.referred_by_person_id, referred_by_name: from.referred_by_name });
+  }
 }
 
 /** job_resolve_client: reuse a person by email, else create person + account. */
@@ -177,6 +190,14 @@ function financeSummary(ctx: DemoContext, start: string, end: string): Row {
   };
 }
 
+/** Who a receipt is for: the parent who holds a child's family account, else the client. */
+function receiptPayer(ctx: DemoContext, personId: unknown): Row {
+  const person = rows(ctx, 'people').find((p) => p.id === personId);
+  if (!person) throw new DemoRpcError('Client not found');
+  const account = rows(ctx, 'accounts').find((a) => a.id === person.account_id);
+  return rows(ctx, 'people').find((p) => p.id === account?.person_id) ?? person;
+}
+
 export const baseRpcs: Record<string, RpcHandler> = {
   get_tenant_config_by_subdomain: (_args, ctx) => tenantConfigRow(ctx),
 
@@ -208,6 +229,27 @@ export const baseRpcs: Record<string, RpcHandler> = {
     const at = list.findIndex((o) => o.tenant_id === TENANT_ID && o.feature_key === key);
     if (args.p_off === true && at < 0) list.push({ tenant_id: TENANT_ID, feature_key: key });
     if (args.p_off !== true && at >= 0) list.splice(at, 1);
+    return null;
+  },
+
+  /** Settings > Features: "Tips from OpalSwift by email" (the example studios are sent none). */
+  set_studio_tips: (args, ctx) => {
+    requireAdmin(ctx);
+    rows(ctx, 'tenants')[0].studio_tips = args.p_on === true;
+    return null;
+  },
+
+  /** The setup guide's question and skipped steps. */
+  set_setup_first: (args, ctx) => {
+    requireAdmin(ctx);
+    rows(ctx, 'tenants')[0].setup_first = parseSetupFirst(args.p_first);
+    return null;
+  },
+  set_setup_step_skipped: (args, ctx) => {
+    requireAdmin(ctx);
+    const tenant = rows(ctx, 'tenants')[0];
+    const others = (Array.isArray(tenant.setup_skipped) ? tenant.setup_skipped : []).filter((id) => id !== args.p_step);
+    tenant.setup_skipped = args.p_skipped === true ? [...others, args.p_step] : others;
     return null;
   },
 
@@ -313,12 +355,36 @@ export const baseRpcs: Record<string, RpcHandler> = {
       });
   },
 
-  /** "No receipts or sign-in for this client". Imported payments aren't in the example studios. */
+  /** "No receipts sent, and no sign-in, for this client". Imported payments aren't in the example studios. */
   set_client_no_receipts: (args, ctx) => {
     const person = rows(ctx, 'people').find((p) => p.id === args.p_person_id);
     if (!person) throw new DemoRpcError('Client not found');
     person.no_receipts_or_sign_in = args.p_on === true;
     return null;
+  },
+
+  /** A client's address, phone and business number for their receipts: like the SQL, a child's are the parent's. */
+  get_client_receipt_details: (args, ctx) => {
+    const client = receiptPayer(ctx, args.p_person_id);
+    const saved = rows(ctx, 'client_receipt_details').find((d) => d.person_id === client.id);
+    const prefs = rows(ctx, 'contact_preferences').find((c) => c.person_id === client.id && c.whatsapp_number);
+    return {
+      person_id: client.id,
+      address: saved?.address || null,
+      phone: (saved?.phone ?? prefs?.whatsapp_number ?? (client.emergency_contact_name ? null : client.emergency_contact_phone)) || null,
+      tax_number: saved?.tax_number || null,
+    };
+  },
+  save_client_receipt_detail: (args, ctx) => {
+    const client = receiptPayer(ctx, args.p_person_id);
+    const list = rows(ctx, 'client_receipt_details');
+    let saved = list.find((d) => d.person_id === client.id);
+    if (!saved) {
+      saved = { person_id: client.id, tenant_id: client.tenant_id, address: null, phone: null, tax_number: null };
+      list.push(saved);
+    }
+    saved[String(args.p_field)] = String(args.p_value ?? '').trim();
+    return { ok: true };
   },
 
   get_my_last_signer_details: (_args, ctx) => {
@@ -470,6 +536,7 @@ export const baseRpcs: Record<string, RpcHandler> = {
       email: args.p_client_email as string | undefined,
       phone: args.p_client_phone as string | undefined,
     });
+    fillCameFrom(ctx, client.person_id, args.p_came_from as Row | undefined);
     const eid = insertJob(ctx, {
       personId: client.person_id,
       offeringId: args.p_offering_id as string,
@@ -480,6 +547,12 @@ export const baseRpcs: Record<string, RpcHandler> = {
     });
     audit(ctx, 'INSERT', 'job_details', eid, { person_id: client.person_id });
     return { engagement_id: eid, person_id: client.person_id, account_id: client.account_id, client_created: client.created };
+  },
+
+  fill_client_came_from: (args, ctx) => {
+    requireAdmin(ctx);
+    fillCameFrom(ctx, String(args.p_person_id), args.p_came_from as Row | undefined);
+    return null;
   },
 
   convert_lead_to_job: (args, ctx) => {

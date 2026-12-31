@@ -1,10 +1,12 @@
 /**
- * The receipt box works in the website's example studio: make sends nothing, send lands in
+ * The receipt box works in the website's example studio: make sends the client nothing (the studio
+ * gets its own copy, unless "Email me every receipt" is off), send lands in
  * "Sent messages" (owner, 29 Dec 2026: "the create and send must be separate").
  * Run: pnpm -C apps/web test receipts.test.ts
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { receiptBox } from '@shared/paymentReceipt';
+import { markedNotToSend } from '@/features/receipts/receiptEmails';
 import { DEMO_FUNCTIONS } from './handlers';
 import { getOutbox } from './outbox';
 import { DEMO_RECEIPT_TOKEN } from './receipts';
@@ -25,10 +27,37 @@ describe('receipts in the example studio', () => {
     Object.assign(payment, { provider: 'manual', payment_method: 'cash', external_document_number: null, invoice_url: null, issued_document_kind: null, document_sent_at: null, document_sent_via: null });
     const before = getOutbox().length;
     expect(press({ action: 'create', payment_id: payment.id, then: 'later' })).toMatchObject({ ok: true, box: { state: 'made', sentAt: null } });
-    expect(getOutbox()).toHaveLength(before);
+    expect(getOutbox()).toHaveLength(before + 1);
+    expect(getOutbox()[0].to).toBe('studio@example.com');
     expect(press({ action: 'create', payment_id: payment.id, then: 'later' })).toMatchObject({ ok: false, reason: 'not_possible' });
     expect(press({ action: 'send', payment_id: payment.id })).toMatchObject({ ok: true, box: { sentVia: 'email' } });
-    expect(getOutbox()).toHaveLength(before + 1);
+    expect(getOutbox()).toHaveLength(before + 2);
+    expect(getOutbox()[0].to).not.toBe('studio@example.com');
+  });
+
+  it('"Email me every receipt" off: making one emails nobody', () => {
+    Object.assign(db.tenants[0], { email_every_receipt: false });
+    const payment = db.payments[0] as Row;
+    Object.assign(payment, { provider: 'manual', payment_method: 'cash', external_document_number: null, invoice_url: null, issued_document_kind: null, document_sent_at: null, document_sent_via: null });
+    const before = getOutbox().length;
+    expect(press({ action: 'create', payment_id: payment.id, then: 'later', comment: 'Family photos' })).toMatchObject({ ok: true });
+    expect(getOutbox()).toHaveLength(before);
+    expect(payment.document_comment).toBe('Family photos');
+  });
+
+  // Bug (30 Dec 2026, example studio only): once its receipt was made, a payment from the old system
+  // lost its "Don't send this receipt to the client" tick, as the example didn't mark it as imported.
+  it('a payment from the old system keeps "Don’t send to the client" once its receipt is made, until unticked', () => {
+    const row = db.imported_income.find((r) => !r.receipt_number && r.payer_email && r.payment_method) as Row;
+    const made = DEMO_FUNCTIONS['send-imported-receipts']({ rows: [{ income_id: row.id }], create_only: true }, ctx()) as { results: Row[] };
+    expect(made.results[0]).toMatchObject({ ok: true });
+    const payment = db.payments.find((p) => p.id === made.results[0].payment_id) as unknown as Row;
+    const sheetRow = () => [{ id: row.id as string, send_to_client: row.send_to_client as boolean | null }];
+    expect(markedNotToSend({ ...payment, sheet_row: sheetRow() } as never)).toBe(true);
+    expect(press({ action: 'send', payment_id: payment.id })).toMatchObject({ ok: false, reason: 'marked_not_to_send' });
+    row.send_to_client = true;
+    expect(markedNotToSend({ ...payment, sheet_row: sheetRow() } as never)).toBe(false);
+    expect(press({ action: 'send', payment_id: payment.id })).toMatchObject({ ok: true });
   });
 
   it('opens, and goes by WhatsApp to "Sent messages", never to a real number', () => {

@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ClientPhotoShopError, ClientPhotoShopService, payDirectWays, type PhotoOrderRef } from '@/features/jobs/services/clientPhotoShopService';
-import { PROOF_METHODS, type PayDirectMethod } from '@shared/paymentMethods';
+import { methodAsksForProof, type PayDirectMethod } from '@shared/paymentMethods';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { formatCurrency } from '@shared/format';
@@ -52,7 +52,7 @@ export default function PhotoOrderPaymentPage() {
   const way: PayDirectMethod | null =
     chosen && ways.includes(chosen) ? chosen : saved && ways.includes(saved) ? saved : ways[0] ?? null;
   const details = allWays.find((w) => w.method === way)?.details ?? null;
-  const needsProof = way !== null && PROOF_METHODS.includes(way);
+  const needsProof = methodAsksForProof(way, allWays);
 
   const confirm = useMutation({
     mutationFn: (method: PayDirectMethod) => ClientPhotoShopService.chooseMethod(ref, method),
@@ -125,6 +125,7 @@ export default function PhotoOrderPaymentPage() {
         <PaidDirectDone
           state={doneState}
           way={way}
+          ways={allWays}
           price={money}
           isOrder
           next={t('pages.client_portal.photo_shop.payment_next')}
@@ -175,7 +176,7 @@ export default function PhotoOrderPaymentPage() {
       ) : (
         <>
           {doneState === 'to_send' && way && (
-            <PaidDirectDone state="to_send" way={way} price={money} isOrder next={t('pages.client_portal.photo_shop.payment_next')} />
+            <PaidDirectDone state="to_send" way={way} ways={allWays} price={money} isOrder next={t('pages.client_portal.photo_shop.payment_next')} />
           )}
           {ways.length > 1 ? (
             <fieldset className="space-y-2 text-sm">
@@ -184,13 +185,13 @@ export default function PhotoOrderPaymentPage() {
                 {ways.map((w) => (
                   <label key={w} className="flex items-center gap-2">
                     <input type="radio" name={wayId} value={w} checked={way === w} onChange={() => setChosen(w)} />
-                    {payWaysLabel(t, [w])}
+                    {payWaysLabel(t, [w], allWays)}
                   </label>
                 ))}
               </div>
             </fieldset>
           ) : way ? (
-            <p className="text-sm font-medium">{payWaysLabel(t, [way])}</p>
+            <p className="text-sm font-medium">{payWaysLabel(t, [way], allWays)}</p>
           ) : (
             <p className="text-sm">{t('pages.client_portal.photo_shop.pay_direct_only')}</p>
           )}
@@ -225,7 +226,7 @@ export default function PhotoOrderPaymentPage() {
             <div className="space-y-2 text-sm">
               {saved === way ? (
                 <p role="status" className="text-green-800">
-                  {t('pages.client_portal.photo_shop.payment_confirmed', { how: payWaysLabel(t, [way]) })}
+                  {t('pages.client_portal.photo_shop.payment_confirmed', { how: payWaysLabel(t, [way], allWays) })}
                 </p>
               ) : (
                 <Button variant="primary" isLoading={confirm.isPending} onClick={() => { setReopened(false); confirm.mutate(way); }}>

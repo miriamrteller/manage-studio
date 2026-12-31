@@ -10,6 +10,7 @@ import type {
 import { InvoicingProviderError } from "../types.ts";
 import { giDocumentType, giPaymentRows } from "./green-invoice-document.ts";
 import { documentKindFromGreenInvoiceType } from "../../email-dist/documentKind.js";
+import { copy } from "../../email-dist/i18n/copy.js";
 import { minorToMajor } from "../../email-dist/money.js";
 import { isManualPaymentMethod } from "../../email-dist/paymentMethods.js";
 
@@ -33,7 +34,7 @@ function apiBase(): string {
  * Pure: who Green Invoice emails the document to. An address on the document is an address it
  * is sent to, so it goes only on documents the app doesn't email itself (card payments and
  * refunds). The receipt for money recorded by hand is emailed by the app, when the studio sends
- * it; and a client with "No receipts or sign-in" is never emailed.
+ * it; and a client with "No receipts sent, and no sign-in" is never emailed.
  */
 export function greenInvoiceEmails(
   input: Pick<CanonicalDocumentInput, "payer" | "paymentMethod" | "documentKind">,
@@ -71,7 +72,7 @@ export class GreenInvoiceProvider implements InvoicingProvider {
       vatType: 0,
       income: [
         {
-          description: input.description?.trim() || (input.documentKind === "refund" ? "Credit note" : "Payment"),
+          description: input.description?.trim() || copy(input.language, input.documentKind === "refund" ? "receipt_line.refund" : "receipt_line.payment"),
           quantity: 1,
           price: minorToMajor(input.totalAmountMinor),
           vatType: 0,

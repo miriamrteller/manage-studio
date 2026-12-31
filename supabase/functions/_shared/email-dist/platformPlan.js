@@ -9,7 +9,7 @@
  * - Set-up: ₪390 once, optional on either plan (owner, 23 Dec 2026: no longer free with yearly).
  * - New self-serve studios get 14 days free, no card needed.
  */
-import { studioDate as studioDayOf } from './studioTime.js';
+import { studioDate as studioDayOf, studioDayStart } from './studioTime.js';
 /** The studio that runs OpalSwift: its Takbull account takes the plan payments (owner, 23 Dec 2026). */
 export const PLATFORM_HQ_SUBDOMAIN = 'hq';
 /**
@@ -243,18 +243,52 @@ export function trialDaysLeft(trialEndsAt, now = new Date()) {
     const end = typeof trialEndsAt === 'string' ? Date.parse(trialEndsAt) : trialEndsAt.getTime();
     return Math.max(0, Math.ceil((end - now.getTime()) / 86400000));
 }
+/** The last day founders are free (owner decision; FOUNDER_FREE_UNTIL in platform-billing-charge.ts is the day after). */
+const FOUNDER_LAST_FREE_DAY = '2026-12-31';
+/**
+ * The last day of a cancelled plan ("YYYY-MM-DD"), once that day is over; null while the plan
+ * runs, or when it was never cancelled. It is the day the plan page promised ("Your plan runs until
+ * 31 January"), and never before free time OpalSwift gave the studio is over. A saved card is not a
+ * plan: it stays saved after a plan ends. private.studio_plan_ended_on in the database is the same
+ * rule; plan-ended-one-rule.test.ts and the database test hold them together.
+ */
+export function planEndedOn(s, now = new Date()) {
+    if (!s.cancel_at_period_end || !s.next_charge_on)
+        return null;
+    const days = [s.next_charge_on, s.free_until, s.founder ? FOUNDER_LAST_FREE_DAY : null];
+    const last = days.filter((d) => !!d).map((d) => d.slice(0, 10)).sort().pop();
+    return last < studioDayOf(now) ? last : null;
+}
+/** After a plan ends, client pages take bookings through this day (TRIAL_GRACE_DAYS, as after a trial). */
+export function lastBookingDayAfterPlan(endedOn) {
+    return addDaysToDay(endedOn, TRIAL_GRACE_DAYS);
+}
 export function trialAccess(s, now = new Date()) {
-    if (!s.trialEndsAt || s.hasPlan)
+    if (s.hasPlan && !s.planEndedOn)
+        return 'open';
+    if (!s.trialEndsAt && !s.planEndedOn)
         return 'open';
     const t = now.getTime();
-    if (Date.parse(s.trialEndsAt) > t)
+    if (s.trialEndsAt && Date.parse(s.trialEndsAt) > t)
         return 'trial';
-    const close = s.bookingsCloseAt ? Date.parse(s.bookingsCloseAt) : Date.parse(s.trialEndsAt) + TRIAL_GRACE_DAYS * 86400000;
-    return close > t ? 'ended' : 'bookings_closed';
+    const trialClose = !s.trialEndsAt ? 0
+        : Date.parse(s.bookingsCloseAt ? s.bookingsCloseAt : bookingsCloseAfterTrial(s.trialEndsAt));
+    const planClose = !s.planEndedOn ? 0 : Date.parse(studioDayStart(addDaysToDay(lastBookingDayAfterPlan(s.planEndedOn), 1)));
+    return Math.max(trialClose, planClose) > t ? 'ended' : 'bookings_closed';
 }
 /** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
 export function bookingsCloseAfterTrial(trialEndsAt) {
     return new Date(Date.parse(trialEndsAt) + TRIAL_GRACE_DAYS * 86400000).toISOString();
+}
+/** "3 more months": how much free time the platform owner's button gives a studio. */
+export const FREE_UNTIL_MONTHS = 3;
+/**
+ * The day "3 more months" fills in (yyyy-mm-dd): from today for a studio on its ordinary trial, or
+ * from its last free day for one that already has longer.
+ */
+export function moreFreeUntil(today, freeUntil) {
+    const from = freeUntil > addDaysToDay(today, PLATFORM_TRIAL_DAYS) ? freeUntil : today;
+    return addMonthsToDay(from, FREE_UNTIL_MONTHS);
 }
 export const JOINING_PRICES = [
     { lastDay: '2027-01-31', monthlyAgorot: 14900 },
@@ -279,12 +313,14 @@ export function joiningPriceRisesOn(step) {
 }
 /**
  * The Israel day that sets a studio's joining price: the day its free trial started, for its first
- * plan; the day it pays, for a studio coming back after a plan it had before.
+ * plan; the day it pays, for a studio coming back after a plan it had before. A studio given more
+ * free time (platform_set_free_until) goes by the trial end it signed up with.
  */
 export function joiningPriceDay(s) {
-    if (s.hadPlanBefore || !s.trialEndsAt)
+    const signupEnd = s.signupTrialEndsAt ?? s.trialEndsAt;
+    if (s.hadPlanBefore || !signupEnd)
         return s.today;
-    const trialEnd = new Date(Date.parse(s.trialEndsAt));
+    const trialEnd = new Date(Date.parse(signupEnd));
     const start = new Date(trialEnd.getTime() - PLATFORM_TRIAL_DAYS * 86400000);
     const startDay = studioDayOf(start);
     return startDay < s.today ? startDay : s.today;
@@ -363,3 +399,82 @@ export function parsePrivateCode(value) {
 export const FOUNDER_CODE_PREFIX = 'FOUNDER';
 /** How long a founder code can be used for, unless the owner picks another last day. */
 export const FOUNDER_CODE_DAYS = 14;
+// ── A founder's next price (owner, 29 Dec 2026: "decide near the end, offer soft step up") ─────
+/** Days before a founder price ends that the platform owner is asked to choose the next price. */
+export const FOUNDER_OWNER_REMINDER_DAYS = 30;
+/**
+ * The soft step used when the owner hasn't chosen by the time the founder must be told, and the
+ * Founders page has no step saved: the public launch monthly price, for JOINING_PRICE_MONTHS.
+ */
+export const FOUNDER_SOFT_STEP_DEFAULT = {
+    agorot: JOINING_PRICES[0].monthlyAgorot,
+    months: JOINING_PRICE_MONTHS,
+};
+/**
+ * A next price as it may be charged: never above the normal monthly price (what founders are
+ * told when they join), and a price with no length or at the normal price is just the normal price.
+ */
+export function founderNextPrice(p) {
+    const agorot = Number(p.agorot);
+    const months = Number(p.months);
+    if (!(agorot > 0) || agorot >= PLAN_PRICE_AGOROT.month || !(months >= 1))
+        return { agorot: null, months: null, ask: false };
+    return { agorot, months, ask: p.ask === true };
+}
+/** The soft step: the owner's saved step, else FOUNDER_SOFT_STEP_DEFAULT; then the normal price. */
+export function founderSoftStep(saved) {
+    return founderNextPrice({
+        agorot: saved?.step_agorot ?? FOUNDER_SOFT_STEP_DEFAULT.agorot,
+        months: saved?.step_months ?? FOUNDER_SOFT_STEP_DEFAULT.months,
+        ask: false,
+    });
+}
+/** Once a founder was told a next price, a new one is allowed only if it is lower (or the same for longer). */
+export function founderPriceChangeAllowed(told, next) {
+    if (!told)
+        return true;
+    const was = founderNextPrice(told);
+    const now = founderNextPrice(next);
+    const price = (p) => p.agorot ?? PLAN_PRICE_AGOROT.month;
+    if (price(now) !== price(was))
+        return price(now) < price(was);
+    return now.agorot != null && Number(now.months) >= Number(was.months);
+}
+/**
+ * Pure: a founder's price at a monthly charge on or after their founder price ends, or null when
+ * it isn't a founder price ending (the joining price rule applies). Never a price they weren't told:
+ * - told: the next price starts (for its months, then the normal price or another choice), or the
+ *   normal price;
+ * - not told (the email didn't go): the current price runs one more month and the email goes first.
+ */
+export function founderPriceAtCharge(s, chargeDay) {
+    if (!s.founderPriceAsk || !s.joiningPriceUntil || chargeDay < s.joiningPriceUntil)
+        return null;
+    if (s.nextPriceToldFor !== s.joiningPriceUntil) {
+        return {
+            overrideAgorot: s.monthlyAmountAgorot,
+            monthlyAmountAgorot: s.monthlyAmountAgorot,
+            joiningPriceUntil: addMonthsToDay(s.joiningPriceUntil, 1),
+            founderPriceAsk: true,
+            clearNext: false,
+        };
+    }
+    const next = founderNextPrice(s.nextPrice);
+    if (next.agorot == null) {
+        return { overrideAgorot: null, monthlyAmountAgorot: null, joiningPriceUntil: null, founderPriceAsk: false, clearNext: true };
+    }
+    return {
+        overrideAgorot: next.agorot,
+        monthlyAmountAgorot: next.agorot,
+        joiningPriceUntil: addMonthsToDay(s.joiningPriceUntil, Number(next.months)),
+        founderPriceAsk: next.ask,
+        clearNext: true,
+    };
+}
+/**
+ * The step a monthly founder sees before paying (owner, 29 Dec 2026: "real price needs to be
+ * transparent"): their price, then this for its months, then the normal price.
+ */
+export function founderShownStep(offer) {
+    return founderSoftStep({ step_agorot: offer?.step_agorot ?? null, step_months: offer?.step_months ?? null });
+}

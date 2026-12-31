@@ -8,7 +8,7 @@
  * format we actually send.
  */
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
-import { sendHtmlEmail } from '../../../../supabase/functions/_shared/email-client.ts';
+import { EmailBouncedError, EmailResultUnknownError, sendHtmlEmail } from '../../../../supabase/functions/_shared/email-client.ts';
 
 const ACCOUNT = 'acct-123';
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -45,6 +45,28 @@ const base = {
   subject: 'Hello',
   html: '<p>Hi there</p>',
 };
+
+describe('alert-from-yourself-missed: an email never comes from the address it goes to', () => {
+  // Gmail files a message from yourself under Sent, already read, so OpalSwift's own alerts
+  // (from its address, to its address) were easy to miss.
+  beforeEach(() => { process.env.NOTIFICATION_FROM_EMAIL = 'OpalSwift <no-reply@opalswift.com>'; });
+  afterEach(() => { delete process.env.NOTIFICATION_FROM_EMAIL; });
+
+  it('comes from the no-reply address, and a reply still goes to who it is about', async () => {
+    await sendHtmlEmail({ ...base, from: 'OpalSwift <hq@opalswift.com>', to: 'HQ@opalswift.com', replyTo: 'maya@example.com' });
+    expect(body()).toMatchObject({ from: { address: 'no-reply@opalswift.com' }, reply_to: { address: 'maya@example.com' } });
+  });
+
+  it('with no reply address, a reply goes back to the studio', async () => {
+    await sendHtmlEmail({ ...base, from: 'hq@opalswift.com', to: 'hq@opalswift.com' });
+    expect(body()).toMatchObject({ from: { address: 'no-reply@opalswift.com' }, reply_to: { address: 'hq@opalswift.com' } });
+  });
+
+  it('every other email keeps its own sender', async () => {
+    await sendHtmlEmail(base);
+    expect(body()).toMatchObject({ from: { address: 'creativeballet@opalswift.com' } });
+  });
+});
 
 describe('Cloudflare Email REST wire format', () => {
   it('posts to the account-scoped sending endpoint with a bearer token', async () => {
@@ -249,5 +271,23 @@ describe('EMAIL_TRANSPORT explicit switch (both pipes stay wired)', () => {
 
     await expect(sendHtmlEmail(base)).rejects.toThrow(/EMAIL_TRANSPORT=cloudflare but/);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('when the provider does not take the email', () => {
+  it('no answer: the result is unknown, never "not sent"', async () => {
+    fetchMock.mockRejectedValueOnce(new DOMException('timed out', 'TimeoutError'));
+    await expect(sendHtmlEmail(base)).rejects.toBeInstanceOf(EmailResultUnknownError);
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('an error on the provider\'s side says nothing about whether it went', async () => {
+    fetchMock.mockImplementationOnce(() => Promise.resolve({ ok: false, status: 502, json: () => Promise.resolve(null) } as unknown as Response));
+    await expect(sendHtmlEmail(base)).rejects.toBeInstanceOf(EmailResultUnknownError);
+  });
+
+  it('a bounce is told apart from an email that can be tried again', async () => {
+    fetchMock.mockImplementationOnce(() => ok({ delivered: [], queued: [], permanent_bounces: ['a@b.test'] }));
+    await expect(sendHtmlEmail(base)).rejects.toBeInstanceOf(EmailBouncedError);
   });
 });

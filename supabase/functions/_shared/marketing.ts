@@ -41,12 +41,13 @@ export async function loadMarketingFooterContext(
 export async function buildMarketingFooter(
   service: SupabaseClient,
   ctx: MarketingFooterContext,
-  input: { tenantId: string; personId: string; language: string; studioName: string },
+  /** Who the stop link is for: a client (`personId`) or a lead (`leadId`). */
+  input: { tenantId: string; language: string; studioName: string } & ({ personId: string } | { leadId: string }),
 ): Promise<string> {
   const token = await signUnsubscribeToken(service, {
     v: 1,
     tid: input.tenantId,
-    pid: input.personId,
+    ...("leadId" in input ? { lid: input.leadId } : { pid: input.personId }),
     ch: "email",
   });
   const url = `${tenantBaseUrl(ctx)}/unsubscribe/${token}`;

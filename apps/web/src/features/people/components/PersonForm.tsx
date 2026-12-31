@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
+import { DialogBox } from '@/components/ui/dialog-box';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { PersonFormFields } from './PersonFormFields';
 import { PersonFormMessages } from './PersonFormMessages';
@@ -31,7 +32,7 @@ interface PersonFormProps {
  * - Manages form state and validation using React Hook Form + Zod
  * - Delegates field rendering to PersonFormFields component
  * - Delegates message display to PersonFormMessages component
- * - Composition approach keeps this component under 100 lines per .instructions.md
+ * - Composition approach keeps this component under 100 lines
  */
 
 export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }: PersonFormProps) => {
@@ -132,7 +133,11 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
       {/* Waiver Modal for Minors */}
       {showWaiverModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-6 space-y-4">
+          <DialogBox
+            label={t('pages.people.waiver_required')}
+            onClose={() => setShowWaiverModal(false)}
+            className="bg-white rounded-lg shadow-lg max-w-md w-full p-6 space-y-4"
+          >
             <h2 className="text-xl font-semibold">
               {t('pages.people.waiver_required')}
             </h2>
@@ -159,7 +164,7 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
                 {t('common.cancel')}
               </Button>
             </div>
-          </div>
+          </DialogBox>
         </div>
       )}
     </form>

@@ -11,7 +11,7 @@ You might remember the friend with all the spreadsheets. She's a photographer, a
 
 She didn't retype a thing. Here's how it came together.
 
-**Her sheets came in as they were.** Clients, past shoots, income and expenses, straight from her own files. An old payment that never got a receipt? She can send one now with one click.
+**Her sheets came in as they were.** Clients, past shoots, income and expenses, straight from her own files. An old payment that never got a receipt? She can make one now and send it from the same place.
 
 **Every shoot found its gallery.** "Send gallery" sends the client one link to their own photos.
 

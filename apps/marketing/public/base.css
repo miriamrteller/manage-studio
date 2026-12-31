@@ -1,0 +1,31 @@
+/*
+ * What every page of opalswift.com shares for reading and getting around: the "Skip to main
+ * content" links, a focus mark that shows on light and dark, calm motion for visitors who ask
+ * for it, and text colours dark enough to read. Loaded last in <head>, after the page's own
+ * styles. test/site-basics.test.mjs checks that every page has it.
+ */
+:root{
+  --indigo-text:#3F4BD8;   /* brand indigo for words; --indigo stays for shapes and icons */
+  --teal-text:#097B72;     /* the same for teal */
+  --field-line:#8A90A5;    /* the edge of a text box */
+}
+html{scroll-padding-top:86px}
+main:focus{outline:none}
+.hero-grid>*{min-width:0} /* the picture beside the first words may shrink on a narrow screen */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.skip-links{position:absolute;inset-block-start:0;inset-inline-start:0;z-index:300}
+.skip-links a{position:absolute;inset-block-start:-200px;inset-inline-start:12px;white-space:nowrap;background:#0B1437;color:#fff;padding:12px 18px;border-radius:10px;font-size:16px;font-weight:700;text-decoration:none}
+.skip-links a:focus{inset-block-start:12px}
+
+/* A dark line with a white edge on both sides, so it shows on any background. */
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:not(main):focus-visible{
+  outline:3px solid #0B1437!important;outline-offset:2px!important;box-shadow:0 0 0 2px #fff,0 0 0 7px #fff!important}
+.skip-links a:focus-visible{outline-color:#fff!important;outline-offset:-6px!important}
+/* The language button sits in a rounded frame that cuts off anything outside it. */
+.lang-toggle:focus-within{overflow:visible}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}

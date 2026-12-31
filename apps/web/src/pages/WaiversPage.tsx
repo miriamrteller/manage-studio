@@ -1,7 +1,8 @@
+import { ScrollBox } from '@/components/ui/scroll-box';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PhoneList } from '@/components/shared/table';
+import { ListSearchInput, PhoneList } from '@/components/shared/table';
 import { useQuery } from '@tanstack/react-query';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { Button } from '@/components/ui/button';
@@ -297,20 +298,18 @@ function EvidenceSection() {
         )}
       </div>
 
+      {/* Search by name, with whichever filter is on (owner, 29 Dec 2026). The list waits for typing to pause itself. */}
+      <ListSearchInput
+        id="waivers-filter-student"
+        value={rawStudent}
+        onChange={setRawStudent}
+        debounceMs={0}
+        placeholder={t('pages.waivers.filter_student_placeholder')}
+      />
+
       {/* Filter bar */}
       <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div className="space-y-1">
-            <label htmlFor="waivers-filter-student" className="text-xs font-medium text-muted-foreground">{t('pages.waivers.filter_student')}</label>
-            <input
-              id="waivers-filter-student"
-              type="text"
-              value={rawStudent}
-              onChange={(e) => setRawStudent(e.target.value)}
-              placeholder={t('pages.waivers.filter_student_placeholder')}
-              className={inputCls}
-            />
-          </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <div className="space-y-1">
             <label htmlFor="waivers-filter-email" className="text-xs font-medium text-muted-foreground">{t('pages.waivers.filter_signer_email')}</label>
             <input
@@ -467,9 +466,12 @@ export default function WaiversPage() {
                   </div>
                   <StatusBadge status={template.status} />
                 </div>
-                <pre className="text-xs bg-muted/40 rounded p-2 max-h-32 overflow-y-auto whitespace-pre-wrap font-mono">
+                <ScrollBox
+                  label={`${t('common.view')}: ${template.name}`}
+                  className="text-xs bg-muted/40 rounded p-2 max-h-32 overflow-y-auto whitespace-pre-wrap font-mono"
+                >
                   {template.content.slice(0, 400)}{template.content.length > 400 ? '…' : ''}
-                </pre>
+                </ScrollBox>
                 <TemplateActions template={template} />
               </div>
             ))}

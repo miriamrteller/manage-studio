@@ -3,7 +3,7 @@
 
 # OpalSwift Privacy Policy
 
-Last updated: 29 December 2026
+Last updated: 31 December 2026
 
 This policy covers personal information that **OpalSwift** (a registered business; free beta), Jerusalem, Israel ("**OpalSwift**", "we") handles **for itself**: about studio owners, admins and staff who use the platform, people who sign up or contact us, and visitors to `opalswift.com`.
 
@@ -16,11 +16,12 @@ Privacy contact: OpalSwift, hello@opalswift.com.
 | Information | Why |
 |---|---|
 | Name, email, phone, studio name, role | Creating and managing your account, signing you in, contacting you about the service |
-| The `from` tag on the sign-up link you used, if there was one | Seeing which post or page brought a studio to sign up |
+| The `from` tag on the sign-up link you used, if there was one (for example `?from=status`) | Seeing which post or page brought you to sign up. We keep it with your studio and in our own customer list |
 | Sign-in data (email one-time codes / magic links, session tokens) | Security and keeping you signed in |
 | Billing details (plan, payments, invoices) | Charging fees and keeping accounting records, once fees apply |
 | Support messages | Helping you |
 | Enquiries through the contact form on `opalswift.com`: your name, email and message | Answering you and following up on your enquiry, because you asked us to contact you. We email each enquiry to ourselves and keep it in our own customer list (OpalSwift's account on the platform) |
+| The email you leave in the box beside "Try it free" on `opalswift.com`, or give for the sign-up link: your email, the page and language, how far your sign-up got, and your name once you give it | Setting up your free trial and answering you. We keep it in our own customer list (OpalSwift's account on the platform). If you tick the box for news, we also keep the words you agreed to, the time, your IP address and browser as a record, and email you one reminder, tips and offers until you stop them |
 | Technical data (IP address, browser, time of request, error messages) | Running and securing the service, preventing abuse, fixing faults. Kept in hosting-provider logs for a short period |
 | Records of actions in your studio account (audit log) | Security and accountability |
 | Marketing preference | Product news **only if you opt in**. Service and security messages are sent regardless |
@@ -49,7 +50,7 @@ You can disconnect at any time under **Bookings → Diary → Disconnect**. We t
 ## 3. How long we keep it
 
 - Account data: while the account is open and up to 24 months after, unless you ask us to delete it sooner and we do not need it for a legal reason.
-- Website enquiries: up to 24 months after our last contact with you, unless you ask us to delete them sooner.
+- Website enquiries and emails left for a free trial: up to 24 months after our last contact with you, unless you ask us to delete them sooner.
 - Billing records: as long as tax law requires (7 years).
 - Technical logs: per the hosting provider's retention (short-term); our own audit log for 24 months.
 - Backups: nightly backups 30 days, monthly backups about 13 months.
@@ -73,6 +74,7 @@ We will post updates here and email account owners about significant changes.
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
 - [[LAWYER: confirm]] §1, the contact-form enquiries row (purpose; kept in OpalSwift's own customer list).
+- [[LAWYER: confirm]] §1, the row about the email left beside "Try it free" and §3, how long it is kept (items L4 and L9).
 - [[LAWYER: confirm]] §1, the sign-up link `from` tag (item L9).
 - [[LAWYER: confirm]] §2, Anthropic (AI) added as a provider, including client messages a studio admin pastes to fill in a form (item L7).
 - [[LAWYER: confirm]] §2, Resend added as a provider, and the Sentry screenshot sentence (matches the DPA).

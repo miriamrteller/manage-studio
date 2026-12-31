@@ -334,10 +334,12 @@ export type Database = {
                     enabled: boolean;
                     enabled_since: string;
                     event: string;
+                    gift: Json | null;
                     id: string;
                     kind: string;
                     name: string;
                     offering_id: string | null;
+                    starter: string | null;
                     tenant_id: string;
                     updated_at: string;
                     words: Json;
@@ -350,10 +352,12 @@ export type Database = {
                     enabled?: boolean;
                     enabled_since?: string;
                     event: string;
+                    gift?: Json | null;
                     id?: string;
                     kind?: string;
                     name?: string;
                     offering_id?: string | null;
+                    starter?: string | null;
                     tenant_id: string;
                     updated_at?: string;
                     words?: Json;
@@ -366,10 +370,12 @@ export type Database = {
                     enabled?: boolean;
                     enabled_since?: string;
                     event?: string;
+                    gift?: Json | null;
                     id?: string;
                     kind?: string;
                     name?: string;
                     offering_id?: string | null;
+                    starter?: string | null;
                     tenant_id?: string;
                     updated_at?: string;
                     words?: Json;
@@ -1729,6 +1735,48 @@ export type Database = {
                     }
                 ];
             };
+            client_receipt_details: {
+                Row: {
+                    address: string | null;
+                    person_id: string;
+                    phone: string | null;
+                    tax_number: string | null;
+                    tenant_id: string;
+                    updated_at: string;
+                };
+                Insert: {
+                    address?: string | null;
+                    person_id: string;
+                    phone?: string | null;
+                    tax_number?: string | null;
+                    tenant_id: string;
+                    updated_at?: string;
+                };
+                Update: {
+                    address?: string | null;
+                    person_id?: string;
+                    phone?: string | null;
+                    tax_number?: string | null;
+                    tenant_id?: string;
+                    updated_at?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "client_receipt_details_person_id_fkey";
+                        columns: ["person_id"];
+                        isOneToOne: true;
+                        referencedRelation: "people";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "client_receipt_details_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             client_sign_in_links: {
                 Row: {
                     created_at: string;
@@ -3072,8 +3120,10 @@ export type Database = {
                     person_set_by_studio: boolean;
                     receipt_batch_id: string | null;
                     receipt_book: string | null;
+                    receipt_comment: string | null;
                     receipt_extra: Json;
                     receipt_number: string | null;
+                    send_to_client: boolean | null;
                     studio_method: string | null;
                     suggested_person_id: string | null;
                     tenant_id: string;
@@ -3100,8 +3150,10 @@ export type Database = {
                     person_set_by_studio?: boolean;
                     receipt_batch_id?: string | null;
                     receipt_book?: string | null;
+                    receipt_comment?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    send_to_client?: boolean | null;
                     studio_method?: string | null;
                     suggested_person_id?: string | null;
                     tenant_id: string;
@@ -3128,8 +3180,10 @@ export type Database = {
                     person_set_by_studio?: boolean;
                     receipt_batch_id?: string | null;
                     receipt_book?: string | null;
+                    receipt_comment?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    send_to_client?: boolean | null;
                     studio_method?: string | null;
                     suggested_person_id?: string | null;
                     tenant_id?: string;
@@ -4827,6 +4881,7 @@ export type Database = {
                     created_by: string | null;
                     currency: string;
                     description: string | null;
+                    document_comment: string | null;
                     document_copy_to_studio: boolean;
                     document_name: string | null;
                     document_pdf_path: string | null;
@@ -4849,6 +4904,7 @@ export type Database = {
                     paid_for_period: string | null;
                     payer_reference: string | null;
                     payment_method: string | null;
+                    payment_method_name: string | null;
                     period_due_minor: number | null;
                     person_id: string | null;
                     pretax_amount_minor: number;
@@ -4856,7 +4912,9 @@ export type Database = {
                     provider_payment_ref: string | null;
                     provider_transaction_id: string | null;
                     provider_transaction_token: string | null;
+                    receipt_later: boolean;
                     receipt_link_token: string | null;
+                    record_request_key: string | null;
                     refund_amount_minor: number | null;
                     refunded_at: string | null;
                     refunds_payment_id: string | null;
@@ -4884,6 +4942,7 @@ export type Database = {
                     created_by?: string | null;
                     currency?: string;
                     description?: string | null;
+                    document_comment?: string | null;
                     document_copy_to_studio?: boolean;
                     document_name?: string | null;
                     document_pdf_path?: string | null;
@@ -4906,6 +4965,7 @@ export type Database = {
                     paid_for_period?: string | null;
                     payer_reference?: string | null;
                     payment_method?: string | null;
+                    payment_method_name?: string | null;
                     period_due_minor?: number | null;
                     person_id?: string | null;
                     pretax_amount_minor: number;
@@ -4913,7 +4973,9 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_later?: boolean;
                     receipt_link_token?: string | null;
+                    record_request_key?: string | null;
                     refund_amount_minor?: number | null;
                     refunded_at?: string | null;
                     refunds_payment_id?: string | null;
@@ -4941,6 +5003,7 @@ export type Database = {
                     created_by?: string | null;
                     currency?: string;
                     description?: string | null;
+                    document_comment?: string | null;
                     document_copy_to_studio?: boolean;
                     document_name?: string | null;
                     document_pdf_path?: string | null;
@@ -4963,6 +5026,7 @@ export type Database = {
                     paid_for_period?: string | null;
                     payer_reference?: string | null;
                     payment_method?: string | null;
+                    payment_method_name?: string | null;
                     period_due_minor?: number | null;
                     person_id?: string | null;
                     pretax_amount_minor?: number;
@@ -4970,7 +5034,9 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_later?: boolean;
                     receipt_link_token?: string | null;
+                    record_request_key?: string | null;
                     refund_amount_minor?: number | null;
                     refunded_at?: string | null;
                     refunds_payment_id?: string | null;
@@ -5075,6 +5141,8 @@ export type Database = {
                     name: string;
                     no_receipts_or_sign_in: boolean;
                     photo_consent: boolean;
+                    receipt_email_client: boolean | null;
+                    receipt_language: string | null;
                     referred_by_name: string | null;
                     referred_by_person_id: string | null;
                     status: string;
@@ -5101,6 +5169,8 @@ export type Database = {
                     name: string;
                     no_receipts_or_sign_in?: boolean;
                     photo_consent?: boolean;
+                    receipt_email_client?: boolean | null;
+                    receipt_language?: string | null;
                     referred_by_name?: string | null;
                     referred_by_person_id?: string | null;
                     status?: string;
@@ -5127,6 +5197,8 @@ export type Database = {
                     name?: string;
                     no_receipts_or_sign_in?: boolean;
                     photo_consent?: boolean;
+                    receipt_email_client?: boolean | null;
+                    receipt_language?: string | null;
                     referred_by_name?: string | null;
                     referred_by_person_id?: string | null;
                     status?: string;
@@ -5701,6 +5773,8 @@ export type Database = {
                     invited_at: string | null;
                     last_day: string;
                     monthly_agorot: number;
+                    step_agorot: number | null;
+                    step_months: number | null;
                 };
                 Insert: {
                     code: string;
@@ -5712,6 +5786,8 @@ export type Database = {
                     invited_at?: string | null;
                     last_day: string;
                     monthly_agorot: number;
+                    step_agorot?: number | null;
+                    step_months?: number | null;
                 };
                 Update: {
                     code?: string;
@@ -5723,6 +5799,8 @@ export type Database = {
                     invited_at?: string | null;
                     last_day?: string;
                     monthly_agorot?: number;
+                    step_agorot?: number | null;
+                    step_months?: number | null;
                 };
                 Relationships: [
                     {
@@ -5739,18 +5817,24 @@ export type Database = {
                     monthly_agorot: number;
                     places: number;
                     singleton: boolean;
+                    step_agorot: number | null;
+                    step_months: number | null;
                     updated_at: string;
                 };
                 Insert: {
                     monthly_agorot: number;
                     places: number;
                     singleton?: boolean;
+                    step_agorot?: number | null;
+                    step_months?: number | null;
                     updated_at?: string;
                 };
                 Update: {
                     monthly_agorot?: number;
                     places?: number;
                     singleton?: boolean;
+                    step_agorot?: number | null;
+                    step_months?: number | null;
                     updated_at?: string;
                 };
                 Relationships: [];
@@ -5923,6 +6007,59 @@ export type Database = {
                         referencedColumns: ["id"];
                     }
                 ];
+            };
+            platform_studio_email_sends: {
+                Row: {
+                    outcome: string;
+                    sent_at: string;
+                    tenant_id: string;
+                    tip: string;
+                };
+                Insert: {
+                    outcome?: string;
+                    sent_at?: string;
+                    tenant_id: string;
+                    tip: string;
+                };
+                Update: {
+                    outcome?: string;
+                    sent_at?: string;
+                    tenant_id?: string;
+                    tip?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "platform_studio_email_sends_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            platform_studio_emails: {
+                Row: {
+                    enabled: boolean;
+                    send_days: number;
+                    send_hour: number;
+                    tip: string;
+                    updated_at: string;
+                };
+                Insert: {
+                    enabled: boolean;
+                    send_days: number;
+                    send_hour: number;
+                    tip: string;
+                    updated_at?: string;
+                };
+                Update: {
+                    enabled?: boolean;
+                    send_days?: number;
+                    send_hour?: number;
+                    tip?: string;
+                    updated_at?: string;
+                };
+                Relationships: [];
             };
             quote_lines: {
                 Row: {
@@ -6188,6 +6325,58 @@ export type Database = {
                         foreignKeyName: "receipt_copy_addresses_tenant_id_fkey";
                         columns: ["tenant_id"];
                         isOneToOne: true;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            refund_request_claims: {
+                Row: {
+                    created_at: string;
+                    original_payment_id: string;
+                    payment_id: string | null;
+                    request_key: string;
+                    state: string;
+                    tenant_id: string;
+                    updated_at: string;
+                };
+                Insert: {
+                    created_at?: string;
+                    original_payment_id: string;
+                    payment_id?: string | null;
+                    request_key: string;
+                    state?: string;
+                    tenant_id: string;
+                    updated_at?: string;
+                };
+                Update: {
+                    created_at?: string;
+                    original_payment_id?: string;
+                    payment_id?: string | null;
+                    request_key?: string;
+                    state?: string;
+                    tenant_id?: string;
+                    updated_at?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "refund_request_claims_original_payment_id_fkey";
+                        columns: ["original_payment_id"];
+                        isOneToOne: false;
+                        referencedRelation: "payments";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "refund_request_claims_payment_id_fkey";
+                        columns: ["payment_id"];
+                        isOneToOne: false;
+                        referencedRelation: "payments";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "refund_request_claims_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
                         referencedRelation: "tenants";
                         referencedColumns: ["id"];
                     }
@@ -7014,16 +7203,26 @@ export type Database = {
                     created_at: string;
                     failed_attempts: number;
                     founder: boolean;
+                    founder_price_ask: boolean;
                     free_until: string | null;
                     help_parts: string[];
                     joining_price_until: string | null;
                     last_failed_at: string | null;
                     monthly_amount_agorot: number | null;
                     next_charge_on: string | null;
+                    next_price_agorot: number | null;
+                    next_price_ask: boolean;
+                    next_price_months: number | null;
+                    next_price_resend: boolean;
+                    next_price_set: boolean;
+                    next_price_told_for: string | null;
+                    owner_asked_for: string | null;
                     paid_through: string | null;
                     pending_interval: string | null;
                     renewal_reminder_for: string | null;
                     setup_included: boolean;
+                    shown_step_agorot: number | null;
+                    shown_step_months: number | null;
                     tenant_id: string;
                     updated_at: string;
                 };
@@ -7037,16 +7236,26 @@ export type Database = {
                     created_at?: string;
                     failed_attempts?: number;
                     founder?: boolean;
+                    founder_price_ask?: boolean;
                     free_until?: string | null;
                     help_parts?: string[];
                     joining_price_until?: string | null;
                     last_failed_at?: string | null;
                     monthly_amount_agorot?: number | null;
                     next_charge_on?: string | null;
+                    next_price_agorot?: number | null;
+                    next_price_ask?: boolean;
+                    next_price_months?: number | null;
+                    next_price_resend?: boolean;
+                    next_price_set?: boolean;
+                    next_price_told_for?: string | null;
+                    owner_asked_for?: string | null;
                     paid_through?: string | null;
                     pending_interval?: string | null;
                     renewal_reminder_for?: string | null;
                     setup_included?: boolean;
+                    shown_step_agorot?: number | null;
+                    shown_step_months?: number | null;
                     tenant_id: string;
                     updated_at?: string;
                 };
@@ -7060,16 +7269,26 @@ export type Database = {
                     created_at?: string;
                     failed_attempts?: number;
                     founder?: boolean;
+                    founder_price_ask?: boolean;
                     free_until?: string | null;
                     help_parts?: string[];
                     joining_price_until?: string | null;
                     last_failed_at?: string | null;
                     monthly_amount_agorot?: number | null;
                     next_charge_on?: string | null;
+                    next_price_agorot?: number | null;
+                    next_price_ask?: boolean;
+                    next_price_months?: number | null;
+                    next_price_resend?: boolean;
+                    next_price_set?: boolean;
+                    next_price_told_for?: string | null;
+                    owner_asked_for?: string | null;
                     paid_through?: string | null;
                     pending_interval?: string | null;
                     renewal_reminder_for?: string | null;
                     setup_included?: boolean;
+                    shown_step_agorot?: number | null;
+                    shown_step_months?: number | null;
                     tenant_id?: string;
                     updated_at?: string;
                 };
@@ -7547,11 +7766,13 @@ export type Database = {
                     accepts_bit: boolean;
                     accepts_cash: boolean;
                     accepts_cheque: boolean;
+                    accepts_own: boolean;
                     accepts_paypal: boolean;
                     bank_details: string | null;
                     bit_phone: string | null;
                     cash_instructions: string | null;
                     cheque_instructions: string | null;
+                    own_ways: Json;
                     paypal_me: string | null;
                     tenant_id: string;
                     updated_at: string;
@@ -7561,11 +7782,13 @@ export type Database = {
                     accepts_bit?: boolean;
                     accepts_cash?: boolean;
                     accepts_cheque?: boolean;
+                    accepts_own?: boolean;
                     accepts_paypal?: boolean;
                     bank_details?: string | null;
                     bit_phone?: string | null;
                     cash_instructions?: string | null;
                     cheque_instructions?: string | null;
+                    own_ways?: Json;
                     paypal_me?: string | null;
                     tenant_id: string;
                     updated_at?: string;
@@ -7575,11 +7798,13 @@ export type Database = {
                     accepts_bit?: boolean;
                     accepts_cash?: boolean;
                     accepts_cheque?: boolean;
+                    accepts_own?: boolean;
                     accepts_paypal?: boolean;
                     bank_details?: string | null;
                     bit_phone?: string | null;
                     cash_instructions?: string | null;
                     cheque_instructions?: string | null;
+                    own_ways?: Json;
                     paypal_me?: string | null;
                     tenant_id?: string;
                     updated_at?: string;
@@ -7874,6 +8099,7 @@ export type Database = {
                     currency: string;
                     custom_domain: string | null;
                     early_features: boolean;
+                    email_every_receipt: boolean;
                     email_texts: Json;
                     family_accounts: boolean;
                     font_pair: string | null;
@@ -7928,13 +8154,19 @@ export type Database = {
                     plan: Database["public"]["Enums"]["tenant_plan"];
                     primary_color: string;
                     privacy_policy_url: string | null;
+                    receipt_comment_parts: string[];
                     receipt_email_client: boolean;
                     receipt_email_studio: boolean;
+                    receipt_language: string | null;
+                    receipt_make_now: boolean;
                     require_admin_mfa: boolean;
                     review_url: string | null;
                     separate_logins: boolean;
+                    setup_first: string | null;
+                    setup_skipped: string[] | null;
                     signup_from: string | null;
                     signup_source: string;
+                    signup_trial_ends_at: string | null;
                     skin: string;
                     smugmug_access_secret_enc: string | null;
                     smugmug_access_token_enc: string | null;
@@ -7944,6 +8176,7 @@ export type Database = {
                     smugmug_credentials_updated_at: string | null;
                     smugmug_oauth_pending_enc: string | null;
                     sports_fitness: boolean;
+                    studio_tips: boolean;
                     sub_status: string;
                     subdomain: string;
                     takbull_account_opened_at: string | null;
@@ -7986,6 +8219,7 @@ export type Database = {
                     currency?: string;
                     custom_domain?: string | null;
                     early_features?: boolean;
+                    email_every_receipt?: boolean;
                     email_texts?: Json;
                     family_accounts?: boolean;
                     font_pair?: string | null;
@@ -8040,13 +8274,19 @@ export type Database = {
                     plan?: Database["public"]["Enums"]["tenant_plan"];
                     primary_color?: string;
                     privacy_policy_url?: string | null;
+                    receipt_comment_parts?: string[];
                     receipt_email_client?: boolean;
                     receipt_email_studio?: boolean;
+                    receipt_language?: string | null;
+                    receipt_make_now?: boolean;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
                     separate_logins?: boolean;
+                    setup_first?: string | null;
+                    setup_skipped?: string[] | null;
                     signup_from?: string | null;
                     signup_source?: string;
+                    signup_trial_ends_at?: string | null;
                     skin?: string;
                     smugmug_access_secret_enc?: string | null;
                     smugmug_access_token_enc?: string | null;
@@ -8056,6 +8296,7 @@ export type Database = {
                     smugmug_credentials_updated_at?: string | null;
                     smugmug_oauth_pending_enc?: string | null;
                     sports_fitness?: boolean;
+                    studio_tips?: boolean;
                     sub_status?: string;
                     subdomain: string;
                     takbull_account_opened_at?: string | null;
@@ -8098,6 +8339,7 @@ export type Database = {
                     currency?: string;
                     custom_domain?: string | null;
                     early_features?: boolean;
+                    email_every_receipt?: boolean;
                     email_texts?: Json;
                     family_accounts?: boolean;
                     font_pair?: string | null;
@@ -8152,13 +8394,19 @@ export type Database = {
                     plan?: Database["public"]["Enums"]["tenant_plan"];
                     primary_color?: string;
                     privacy_policy_url?: string | null;
+                    receipt_comment_parts?: string[];
                     receipt_email_client?: boolean;
                     receipt_email_studio?: boolean;
+                    receipt_language?: string | null;
+                    receipt_make_now?: boolean;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
                     separate_logins?: boolean;
+                    setup_first?: string | null;
+                    setup_skipped?: string[] | null;
                     signup_from?: string | null;
                     signup_source?: string;
+                    signup_trial_ends_at?: string | null;
                     skin?: string;
                     smugmug_access_secret_enc?: string | null;
                     smugmug_access_token_enc?: string | null;
@@ -8168,6 +8416,7 @@ export type Database = {
                     smugmug_credentials_updated_at?: string | null;
                     smugmug_oauth_pending_enc?: string | null;
                     sports_fitness?: boolean;
+                    studio_tips?: boolean;
                     sub_status?: string;
                     subdomain?: string;
                     takbull_account_opened_at?: string | null;
@@ -8852,6 +9101,18 @@ export type Database = {
                 };
                 Returns: string;
             };
+            add_child_with_parent: {
+                Args: {
+                    p_account_id?: string;
+                    p_came_from?: Json;
+                    p_child_dob?: string;
+                    p_child_name: string;
+                    p_parent_email?: string;
+                    p_parent_name?: string;
+                    p_parent_phone?: string;
+                };
+                Returns: Json;
+            };
             add_health_fund_visit: {
                 Args: {
                     p_app: string;
@@ -9175,6 +9436,14 @@ export type Database = {
                 };
                 Returns: boolean;
             };
+            client_came_from_fill: {
+                Args: {
+                    p_came_from: Json;
+                    p_person_id: string;
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
+            };
             client_import_add_shoots: {
                 Args: {
                     p_batch_id: string;
@@ -9186,6 +9455,12 @@ export type Database = {
             };
             client_import_admin_tenant: {
                 Args: never;
+                Returns: string;
+            };
+            client_import_birthday: {
+                Args: {
+                    p_row: Json;
+                };
                 Returns: string;
             };
             client_import_client_in_use: {
@@ -9361,6 +9636,7 @@ export type Database = {
                 Args: {
                     p_booked_ends_at?: string;
                     p_booked_starts_at?: string;
+                    p_came_from?: Json;
                     p_client_email?: string;
                     p_client_name?: string;
                     p_client_phone?: string;
@@ -9553,6 +9829,13 @@ export type Database = {
                     isSetofReturn: false;
                 };
             };
+            fill_client_came_from: {
+                Args: {
+                    p_came_from: Json;
+                    p_person_id: string;
+                };
+                Returns: undefined;
+            };
             finance_import_keep_waiting: {
                 Args: {
                     p_batch_id: string;
@@ -9595,6 +9878,14 @@ export type Database = {
                     person_id: string;
                     tenant_id: string;
                 }[];
+            };
+            find_lead_by_phone: {
+                Args: {
+                    p_name: string;
+                    p_phone: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
             };
             get_admin_dashboard_overview: {
                 Args: never;
@@ -9685,6 +9976,12 @@ export type Database = {
             get_client_photo_shop: {
                 Args: {
                     p_engagement_id: string;
+                };
+                Returns: Json;
+            };
+            get_client_receipt_details: {
+                Args: {
+                    p_person_id: string;
                 };
                 Returns: Json;
             };
@@ -10668,6 +10965,8 @@ export type Database = {
                 Args: never;
                 Returns: {
                     monthly_agorot: number;
+                    step_agorot: number;
+                    step_months: number;
                 }[];
             };
             my_setup_call: {
@@ -10727,6 +11026,7 @@ export type Database = {
                     paid_through: string;
                     pending_interval: string;
                     setup_included: boolean;
+                    signup_trial_ends_at: string;
                     sub_status: string;
                     trial_ends_at: string;
                 }[];
@@ -10917,6 +11217,29 @@ export type Database = {
                     studio_name: string;
                 }[];
             };
+            platform_founder_prices: {
+                Args: never;
+                Returns: {
+                    chosen: boolean;
+                    ends_on: string;
+                    monthly_agorot: number;
+                    next_agorot: number;
+                    next_ask: boolean;
+                    next_months: number;
+                    shown_agorot: number;
+                    shown_months: number;
+                    studio: string;
+                    tenant_id: string;
+                    told: boolean;
+                }[];
+            };
+            platform_founder_step: {
+                Args: never;
+                Returns: {
+                    step_agorot: number;
+                    step_months: number;
+                }[];
+            };
             platform_set_feature_override: {
                 Args: {
                     p_enabled: boolean;
@@ -10925,6 +11248,13 @@ export type Database = {
                     p_tenant_id: string;
                 };
                 Returns: undefined;
+            };
+            platform_set_free_until: {
+                Args: {
+                    p_day: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
             };
             platform_setup_call_choices: {
                 Args: never;
@@ -10936,6 +11266,10 @@ export type Database = {
                     offering_id: string;
                     price_minor: number;
                 }[];
+            };
+            platform_studio_emails: {
+                Args: never;
+                Returns: Json;
             };
             platform_support_auth_user_id: {
                 Args: {
@@ -10997,6 +11331,8 @@ export type Database = {
                 Returns: {
                     free_call: boolean;
                     monthly_agorot: number;
+                    step_agorot: number;
+                    step_months: number;
                 }[];
             };
             private_offer_for_studio: {
@@ -11005,6 +11341,8 @@ export type Database = {
                 };
                 Returns: {
                     monthly_agorot: number;
+                    step_agorot: number;
+                    step_months: number;
                 }[];
             };
             provision_studio: {
@@ -11080,6 +11418,13 @@ export type Database = {
                     p_quote_id: string;
                 };
                 Returns: undefined;
+            };
+            receipt_details_of: {
+                Args: {
+                    p_person_id: string;
+                    p_tenant_id: string;
+                };
+                Returns: Json;
             };
             record_consents: {
                 Args: {
@@ -11303,6 +11648,14 @@ export type Database = {
                 Args: never;
                 Returns: string;
             };
+            save_client_receipt_detail: {
+                Args: {
+                    p_field: string;
+                    p_person_id: string;
+                    p_value: string;
+                };
+                Returns: Json;
+            };
             save_grow_webhook_secret: {
                 Args: {
                     p_secret: string;
@@ -11325,6 +11678,13 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            save_imported_income_comment: {
+                Args: {
+                    p_comment: string;
+                    p_income_id: string;
+                };
+                Returns: undefined;
+            };
             save_imported_income_email: {
                 Args: {
                     p_email: string;
@@ -11338,6 +11698,13 @@ export type Database = {
                     p_method: string;
                 };
                 Returns: undefined;
+            };
+            save_imported_income_send: {
+                Args: {
+                    p_income_ids: string[];
+                    p_send: boolean;
+                };
+                Returns: number;
             };
             save_job_photo_shop: {
                 Args: {
@@ -11375,9 +11742,25 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            save_platform_founder_step: {
+                Args: {
+                    p_step_agorot: number;
+                    p_step_months: number;
+                };
+                Returns: undefined;
+            };
             save_platform_setup_call: {
                 Args: {
                     p_offering_id: string;
+                };
+                Returns: undefined;
+            };
+            save_platform_studio_email: {
+                Args: {
+                    p_days: number;
+                    p_enabled: boolean;
+                    p_hour: number;
+                    p_tip: string;
                 };
                 Returns: undefined;
             };
@@ -11668,6 +12051,15 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            set_founder_next_price: {
+                Args: {
+                    p_agorot: number;
+                    p_ask: boolean;
+                    p_months: number;
+                    p_tenant_id: string;
+                };
+                Returns: string;
+            };
             set_imported_income_client: {
                 Args: {
                     p_income_id: string;
@@ -11708,12 +12100,34 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            set_setup_first: {
+                Args: {
+                    p_first: string;
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
+            };
+            set_setup_step_skipped: {
+                Args: {
+                    p_skipped: boolean;
+                    p_step: string;
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
+            };
             set_shop_order_status: {
                 Args: {
                     p_order_id: string;
                     p_status: string;
                 };
                 Returns: string;
+            };
+            set_studio_tips: {
+                Args: {
+                    p_on: boolean;
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
             };
             set_tenant_assistant_studio_data: {
                 Args: {
@@ -11797,6 +12211,25 @@ export type Database = {
                     p_person_id?: string;
                 };
                 Returns: Json;
+            };
+            studio_email_facts: {
+                Args: never;
+                Returns: {
+                    admin_email: string;
+                    admin_name: string;
+                    custom_domain: string;
+                    is_open: boolean;
+                    joined_at: string;
+                    language: string;
+                    name: string;
+                    not_delivered: Json;
+                    sent: Json;
+                    setup: Json;
+                    shared_lead: boolean;
+                    subdomain: string;
+                    tenant_id: string;
+                    tips_on: boolean;
+                }[];
             };
             studio_feature_states: {
                 Args: {

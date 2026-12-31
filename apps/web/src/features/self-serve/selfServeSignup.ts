@@ -11,6 +11,7 @@ import { signupFromTag } from '@/features/skins/wizardFields';
 import { signupAuthEmail } from '@/lib/studioAuthEmail';
 import { REAL_EMAIL_METADATA_KEY } from '@shared/studioLogin';
 import { PRIVATE_OFFER_METADATA_KEY, SELF_SERVE_SIGNUP_OPEN } from '@shared/platformPlan';
+import { NEWS_CONSENT_PARAM } from '@shared/signupLead';
 import { rememberedPrivateCode } from '@/features/self-serve/privateOfferCode';
 import type { Language } from '@shared/i18n/languages';
 
@@ -48,7 +49,6 @@ export function isSelfServePageOpen(): boolean {
   return isSelfServeSignupEnabled() || isPrivateSignupLink();
 }
 
-export { turnstileSiteKey } from '@/components/captcha/useCaptcha';
 
 /** user_metadata.signup on these accounts; send-auth-email brands their emails as OpalSwift. */
 
@@ -63,6 +63,19 @@ export interface SelfServeStartInput {
   captchaToken?: string | null;
   /** The check can't load on this network: our server sends the same email. */
   checkUnavailable?: boolean;
+  /** They ticked news and offers, in this language's words; null or left out: they didn't. */
+  news?: Language | null;
+}
+
+/**
+ * Where the email's link lands. The private link keeps its mark, so the page opens again; a
+ * tick for news goes along, so send-auth-email keeps it with their lead (signupLead.ts).
+ */
+function confirmationRedirect(news: Language | null | undefined): string {
+  const url = new URL(SELF_SERVE_PATH, window.location.origin);
+  if (!isSelfServeSignupEnabled() && isPrivateSignupLink()) url.searchParams.set('private', '1');
+  if (news) url.searchParams.set(NEWS_CONSENT_PARAM, news);
+  return url.toString();
 }
 
 /**
@@ -74,7 +87,7 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
   // Separate logins per studio: a new owner signs up under their own sign-up key, so the same
   // email's logins at other studios never get in the way (lib/studioAuthEmail.ts).
   const authEmail = await signupAuthEmail(email);
-  const redirectTo = `${window.location.origin}${SELF_SERVE_PATH}${isSelfServeSignupEnabled() || !isPrivateSignupLink() ? '' : '?private=1'}`;
+  const redirectTo = confirmationRedirect(input.news);
   // Kept on the account so the tag survives the email link, including on another device.
   const signupFrom = signupFromTag(typeof window === 'undefined' ? '' : window.location.search);
   if (!input.captchaToken && input.checkUnavailable) {
@@ -96,8 +109,7 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
     email: authEmail,
     options: {
       shouldCreateUser: true,
-      // The private link keeps its mark, so the email link opens the page again.
-      emailRedirectTo: `${window.location.origin}${SELF_SERVE_PATH}${isSelfServeSignupEnabled() || !isPrivateSignupLink() ? '' : '?private=1'}`,
+      emailRedirectTo: redirectTo,
       data: {
         signup: SELF_SERVE_SIGNUP_METADATA,
         first_name: input.firstName.trim(),

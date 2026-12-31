@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { personPagePath } from '@/features/people/lib/personPagePath';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -86,7 +88,11 @@ function OrderRow({
     <li className="card space-y-2 p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{o.person_name}</span>
+          {o.person_id ? (
+            <Link to={personPagePath(o.person_id)} className="font-medium underline underline-offset-2">{o.person_name}</Link>
+          ) : (
+            <span className="font-medium">{o.person_name}</span>
+          )}
           {o.ordered_by_name && o.ordered_by_name !== o.person_name && (
             <span className="text-muted-foreground">{t('studio_shop.orders.ordered_by', { name: o.ordered_by_name })}</span>
           )}

@@ -1,7 +1,11 @@
+import { useTranslation } from 'react-i18next';
+
 export interface WhatsAppButtonProps {
   phoneNumber: string;
   message?: string;
-  variant?: 'floating' | 'inline' | 'compact';
+  /** Who it opens a chat with, read out by a screen reader. */
+  name?: string;
+  variant?: 'floating' | 'inline' | 'compact' | 'outline' | 'icon';
   className?: string;
 }
 
@@ -42,9 +46,11 @@ function WhatsAppIcon({ className }: { className?: string }) {
 export function WhatsAppButton({
   phoneNumber,
   message,
+  name,
   variant = 'inline',
   className = '',
 }: WhatsAppButtonProps) {
+  const { t } = useTranslation();
   const cleanedNumber = cleanPhoneNumber(phoneNumber);
   
   const url = message
@@ -56,6 +62,9 @@ export function WhatsAppButton({
   const variantStyles = {
     floating: 'fixed z-50 w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#20BA5C] text-white shadow-lg hover:shadow-xl',
     inline: 'gap-2 px-4 py-2 rounded-md bg-[#25D366] hover:bg-[#20BA5C] text-white font-medium',
+    // A quiet button beside Call and Email (ContactButtons): the look comes from className.
+    outline: 'gap-1.5',
+    icon: '',
     compact: 'w-10 h-10 rounded-full bg-[#25D366] hover:bg-[#20BA5C] text-white',
   };
 
@@ -63,19 +72,19 @@ export function WhatsAppButton({
     ? { bottom: '1.5rem', insetInlineEnd: '1.5rem' } 
     : {};
 
-  const iconSize = variant === 'floating' ? 'w-7 h-7' : variant === 'compact' ? 'w-5 h-5' : 'w-5 h-5';
+  const iconSize = variant === 'floating' ? 'w-7 h-7' : variant === 'outline' || variant === 'icon' ? 'w-4 h-4 text-[#128C7E]' : 'w-5 h-5';
 
   return (
     <a
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Contact via WhatsApp"
+      aria-label={name ? t('client_actions.contact.whatsapp_named', { name }) : t('client_actions.contact.whatsapp')}
       className={`${baseStyles} ${variantStyles[variant]} ${className}`}
       style={floatingPosition}
     >
       <WhatsAppIcon className={iconSize} />
-      {variant === 'inline' && <span>WhatsApp</span>}
+      {(variant === 'inline' || variant === 'outline') && <span>WhatsApp</span>}
     </a>
   );
 }

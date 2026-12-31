@@ -50,3 +50,20 @@ export async function translateWords(text: string, from: Language): Promise<stri
     return null;
   }
 }
+
+export type EmailTestResult = { ok: true; to: string } | { ok: false; reason: 'daily_limit' | 'failed' };
+
+/**
+ * "Send a test email to me" (owner, 29 Dec 2026): one email with the words as typed, in one
+ * language, to the signed-in admin only. Nothing is saved, sent to a client or made.
+ */
+export async function sendEmailTextTest(input: { email_key: EmailTextKey; lang: Language; words: EmailTextSet }): Promise<EmailTestResult> {
+  try {
+    const { data, error } = await supabase.functions.invoke('send-auto-email-test', { body: input });
+    const body = await parseFunctionInvokeBody(data, error);
+    if (!error && body && typeof body.to === 'string') return { ok: true, to: body.to };
+    return { ok: false, reason: body?.error === 'daily_limit' ? 'daily_limit' : 'failed' };
+  } catch {
+    return { ok: false, reason: 'failed' };
+  }
+}

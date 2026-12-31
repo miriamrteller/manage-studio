@@ -41,10 +41,10 @@ vi.mock('@/components/captcha/TurnstileWidget', () => ({
 
 import { InquiryForm } from '@/features/crm/components/InquiryForm';
 import { buildEmbedSnippet, readEmbedLanguage, readInquiryTags } from '@/features/crm/lib/inquiryTags';
+import { builtinSetting, leadEmailProblem } from '@shared/leadForm';
 import { WebsiteFormSettings } from '@/features/settings/components/WebsiteFormSettings';
 import {
   leadCaptchaPasses,
-  leadEmailProblem,
   normaliseCampaign,
 } from '../../../../supabase/functions/_shared/crm-contract/lead-capture-guard.ts';
 
@@ -132,49 +132,63 @@ describe('InquiryForm without Turnstile', () => {
   });
 });
 
-describe('email is required (name too; phone stays optional)', () => {
-  it('marks the email field required with an asterisk, and phone optional', () => {
+describe('the form always captures an email (owner, 30 Dec 2026)', () => {
+  const fill = (field: 'name' | 'phone' | 'email', value: string) =>
+    fireEvent.change(screen.getByLabelText(new RegExp(`pages.crm.inquire.${field}`)), { target: { value } });
+
+  it('asks how to reach the person: the email is a must, the phone is not', () => {
     renderAt('/inquire', <InquiryForm />);
+    const group = screen.getByRole('group', { name: /pages.crm.inquire.reach/ });
+    const phone = screen.getByLabelText(/pages.crm.inquire.phone/) as HTMLInputElement;
     const email = screen.getByLabelText(/pages.crm.inquire.email/) as HTMLInputElement;
-    expect(email.required).toBe(true);
-    expect(email.type).toBe('email');
-    expect(screen.getByText(/pages.crm.inquire.email \*/)).toBeTruthy();
-    expect((screen.getByLabelText(/pages.crm.inquire.phone/) as HTMLInputElement).required).toBe(false);
+    expect(group.contains(phone) && group.contains(email)).toBe(true);
+    expect([phone.type, phone.required]).toEqual(['tel', false]);
+    expect([email.type, email.required]).toEqual(['email', true]);
+    expect(screen.getByText(/pages.crm.inquire.email/).textContent).toContain('*');
   });
 
-  it('without an email nothing is sent and the visitor is told why', async () => {
+  it('an email alone is sent, trimmed', async () => {
     renderAt('/inquire', <InquiryForm />);
-    fireEvent.change(screen.getByLabelText(/pages.crm.inquire.name/), { target: { value: 'Dana' } });
-    fireEvent.change(screen.getByLabelText(/pages.crm.inquire.phone/), { target: { value: '050-0000000' } });
+    fill('name', 'Dana');
+    fill('email', '  dana@example.com ');
+    fireEvent.click(screen.getByRole('button', { name: 'pages.crm.inquire.submit' }));
+    await screen.findByRole('status');
+    expect(sentBody()).toMatchObject({ email: 'dana@example.com', phone: null });
+  });
+
+  it('both are sent', async () => {
+    renderAt('/inquire', <InquiryForm />);
+    fill('name', 'Dana');
+    fill('phone', '050-0000000');
+    fill('email', 'dana@example.com');
+    fireEvent.click(screen.getByRole('button', { name: 'pages.crm.inquire.submit' }));
+    await screen.findByRole('status');
+    expect(sentBody()).toMatchObject({ email: 'dana@example.com', phone: '050-0000000' });
+  });
+
+  it.each([
+    ['neither', '', ''],
+    ['a phone number alone', '050-0000000', ''],
+    ['half an email', '', 'dana-at-example'],
+    ['half an email beside a good number', '050-0000000', 'dana@'],
+  ])('%s is not sent: the visitor is told what to fix, and nothing typed is lost', async (_what, phone, email) => {
+    renderAt('/inquire', <InquiryForm />);
+    fill('name', 'Dana');
+    fill('phone', phone);
+    fill('email', email);
     fireEvent.submit(screen.getByRole('form'));
     expect((await screen.findByRole('alert')).textContent).toBe('pages.crm.inquire.email_required_error');
+    expect(screen.getByLabelText(/pages.crm.inquire.email/)).toHaveAttribute('aria-invalid', 'true');
+    expect((screen.getByLabelText(/pages.crm.inquire.phone/) as HTMLInputElement).value).toBe(phone);
     expect(h.invoke).not.toHaveBeenCalled();
   });
 
-  it('an invalid email is not sent either', async () => {
-    renderAt('/inquire', <InquiryForm />);
-    fireEvent.change(screen.getByLabelText(/pages.crm.inquire.name/), { target: { value: 'Dana' } });
-    fireEvent.change(screen.getByLabelText(/pages.crm.inquire.email/), { target: { value: 'dana-at-example' } });
-    fireEvent.submit(screen.getByRole('form'));
-    expect((await screen.findByRole('alert')).textContent).toBe('pages.crm.inquire.email_required_error');
-    expect(h.invoke).not.toHaveBeenCalled();
-  });
-
-  it('the server refusing the email shows the same message', async () => {
-    h.invoke.mockResolvedValueOnce({ data: { error: 'email_required' }, error: null });
+  it.each(['email_required', 'email_invalid'])('the server refusing the email (%s) shows the same message', async (error) => {
+    h.invoke.mockResolvedValueOnce({ data: { error }, error: null });
     renderAt('/inquire', <InquiryForm />);
     fillName();
     fireEvent.click(screen.getByRole('button', { name: 'pages.crm.inquire.submit' }));
     expect((await screen.findByRole('alert')).textContent).toBe('pages.crm.inquire.email_required_error');
-  });
-
-  it('sends the trimmed email', async () => {
-    renderAt('/inquire', <InquiryForm />);
-    fireEvent.change(screen.getByLabelText(/pages.crm.inquire.name/), { target: { value: 'Dana' } });
-    fireEvent.change(screen.getByLabelText(/pages.crm.inquire.email/), { target: { value: '  dana@example.com ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'pages.crm.inquire.submit' }));
-    await screen.findByRole('status');
-    expect(sentBody()).toMatchObject({ email: 'dana@example.com', phone: null });
   });
 });
 
@@ -259,12 +273,15 @@ describe('server guards (crm-lead-capture)', () => {
     expect(normaliseCampaign('x'.repeat(300))).toHaveLength(100);
   });
 
-  it('email: required and must look like an address', () => {
-    expect(leadEmailProblem(null)).toBe('email_required');
+  it('one rule for the form and the server: an email, that looks like one', () => {
+    expect(leadEmailProblem(undefined)).toBe('email_required');
     expect(leadEmailProblem('  ')).toBe('email_required');
+    expect(leadEmailProblem(' dana@example.com ')).toBeNull();
     expect(leadEmailProblem('nope')).toBe('email_invalid');
     expect(leadEmailProblem(`${'a'.repeat(320)}@x.com`)).toBe('email_invalid');
-    expect(leadEmailProblem(' dana@example.com ')).toBeNull();
+    // Whatever the studio does with the phone box.
+    expect(builtinSetting({}, 'email').required).toBe(true);
+    expect(builtinSetting({ builtins: { phone: { enabled: true, required: true } } }, 'email').required).toBe(true);
   });
 });
 

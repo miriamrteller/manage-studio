@@ -1,4 +1,5 @@
 import { type IssuedDocumentKind } from './documentKind.js';
+import { type ReceiptProblem } from './receiptProblems.js';
 /**
  * The receipt box (owner, 24 Dec 2026; 29 Dec 2026: "the create and send must be separate").
  * Make receipt makes it and sends nothing. Once made, Open receipt opens it and Send receipt sends
@@ -33,8 +34,10 @@ export declare const RECEIPT_FOUND_IN_PROVIDER = "studio_found_it_in_invoicing_s
 export declare const RECEIPT_QUEUE_HOLDS: readonly ["pending", "processing", "unsure"];
 /** Why a press on the receipt box was refused (the app words each one, EN and HE). */
 export type ReceiptRefusal = 'not_found' | 'not_possible' | 'email_needed' | 'email_in_use' | 'no_client' | 'no_link' | 'not_unsure'
-/** The studio ticked "No receipts or sign-in for this client": it can be made and opened, never sent. */
- | 'no_receipts_for_client' | 'not_sent';
+/** The studio ticked "No receipts sent, and no sign-in, for this client": it can be made and opened, never sent. */
+ | 'no_receipts_for_client'
+/** From the studio's old system and marked "Don't send this receipt to the client". */
+ | 'marked_not_to_send' | 'not_sent';
 export interface ReceiptQueueRow {
     status: string;
     document_kind: string;
@@ -83,10 +86,14 @@ export type ReceiptBox =
  | {
     state: 'can_create';
     needsEmail: boolean;
+    /** It was tried and the invoicing service refused: why, and the service's own answer. */
+    problem?: ReceiptProblem;
+    answer?: string | null;
 }
-/** Asked for; the invoicing service hasn't answered yet. */
+/** Asked for; the invoicing service hasn't answered yet. retrying: it had trouble, and is asked again on its own. */
  | {
     state: 'making';
+    retrying?: boolean;
 }
 /** The invoicing service didn't answer in time: it may or may not have made it. Never retried on its own. */
  | {

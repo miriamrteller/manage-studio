@@ -2,7 +2,7 @@ import { studioBooksTimes } from '@shared/packageBooking';
 import { bookingHoldsTime } from '@shared/bookingCalendar';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FEATURES } from '@shared/index';
@@ -17,7 +17,7 @@ import { isShootRequest } from '@/features/crm/components/LeadsList';
 import { BlockedTimesEditor } from '@/features/scheduling/components/BlockedTimesEditor';
 import { GoogleCalendarSettings } from '@/features/scheduling/components/GoogleCalendarSettings';
 import { BookingHoursSection } from '@/features/scheduling/components/BookingHoursSection';
-import { BookForClientPanel } from '@/features/scheduling/components/BookForClientPanel';
+import { BookForClientPanel, type BookFor } from '@/features/scheduling/components/BookForClientPanel';
 import { AppointmentsService, type AppointmentRow } from '@/features/scheduling/appointmentsService';
 import { BookingSettingsService } from '@/features/scheduling/bookingSettingsService';
 import { AppointmentRowActions } from '@/features/scheduling/components/AppointmentRowActions';
@@ -70,6 +70,7 @@ export default function AdminAppointmentsPage() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
+  const { state } = useLocation();
   const { hasFeature, hasAnyFeature, isLoading: gateLoading } = useHasFeature();
   const modes = useWorkModes();
   // Phone: one card per booking, so every button is on screen (the table ran off the edge).
@@ -297,7 +298,7 @@ export default function AdminAppointmentsPage() {
                 <th className="p-2 text-start">{t('scheduling.appointments.service')}</th>
                 <th className="p-2 text-start">{t('scheduling.appointments.client')}</th>
                 <th className="p-2 text-start">{t('scheduling.appointments.status')}</th>
-                <th className="p-2" />
+                <th className="p-2"><span className="sr-only">{t('common.actions')}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -352,7 +353,10 @@ export default function AdminAppointmentsPage() {
       <h1 className="text-3xl font-bold">{t('scheduling.diary.title')}</h1>
 
       {showHours && (
-        <BookForClientPanel onBooked={() => void queryClient.invalidateQueries({ queryKey: queryKeys.appointments() })} />
+        <BookForClientPanel
+          onBooked={() => void queryClient.invalidateQueries({ queryKey: queryKeys.appointments() })}
+          startFor={(state as { bookFor?: BookFor } | null)?.bookFor ?? null}
+        />
       )}
 
       {requests.length > 0 && (

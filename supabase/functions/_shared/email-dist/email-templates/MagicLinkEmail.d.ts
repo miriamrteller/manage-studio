@@ -7,7 +7,6 @@ export interface MagicLinkEmailProps {
     magicLinkUrl: string;
     /** 6-digit sign-in code (login Code tab) */
     otpCode?: string;
-    expiresInMinutes?: number;
     recipientName?: string;
     language: Language;
     colors?: EmailColorConfig;
@@ -25,5 +24,5 @@ export interface MagicLinkEmailProps {
         security_notice?: string;
     };
 }
-export default function MagicLinkEmail({ schoolName, schoolLogoUrl, magicLinkUrl, otpCode, expiresInMinutes, recipientName, language, colors, footerStrings, strings, }: MagicLinkEmailProps): React.JSX.Element;
+export default function MagicLinkEmail({ schoolName, schoolLogoUrl, magicLinkUrl, otpCode, recipientName, language, colors, footerStrings, strings, }: MagicLinkEmailProps): React.JSX.Element;
 //# sourceMappingURL=MagicLinkEmail.d.ts.map

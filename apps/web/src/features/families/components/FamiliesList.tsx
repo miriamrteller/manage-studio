@@ -108,7 +108,7 @@ export const FamiliesList = () => {
                   style={{ borderColor: 'var(--color-border-default)' }}
                 >
                   <td className="px-4 py-3">
-                    {family.name ?? <span className="italic text-gray-400">{t('pages.families.unnamed')}</span>}
+                    {family.name ?? <span className="italic text-gray-500">{t('pages.families.unnamed')}</span>}
                     {calmer && (family.contact_person_name || family.contact_email) && (
                       <span className="block max-w-[14rem] truncate text-xs text-gray-500 sm:hidden" title={family.contact_email ?? undefined}>
                         {family.contact_person_name ?? <bdi dir="ltr">{family.contact_email}</bdi>}

@@ -83,6 +83,7 @@
       "engagement_age_at_season_start",
       "export_tenant_data",
       "extend_class_card",
+      "fill_client_came_from",
       "get_admin_dashboard_overview",
       "get_admin_quote",
       "get_billing_account_payment_method",
@@ -91,6 +92,7 @@
       "get_class_register",
       "get_client_job_gallery",
       "get_client_photo_shop",
+      "get_client_receipt_details",
       "get_engagement_person_id",
       "get_finance_summary",
       "get_google_calendar_connection",
@@ -143,7 +145,12 @@
       "platform_billing_overview",
       "platform_billing_status",
       "platform_child_package",
+      "platform_founder_prices",
+      "set_founder_next_price",
+      "platform_founder_step",
+      "save_platform_founder_step",
       "platform_set_feature_override",
+      "platform_set_free_until",
       "platform_tenant_feature_states",
       "preview_notification_blast_recipients",
       "preview_people_blast_recipients",
@@ -162,8 +169,11 @@
       "save_grow_webhook_secret",
       "save_icount_webhook_secret",
       "save_import_sheet",
+      "save_client_receipt_detail",
+      "save_imported_income_comment",
       "save_imported_income_email",
       "save_imported_income_method",
+      "save_imported_income_send",
       "save_job_photo_shop",
       "save_platform_takbull_credentials",
       "save_quote",
@@ -219,7 +229,12 @@
       "save_platform_founder_offer",
       "platform_founder_places",
       "add_platform_founder_place",
-      "end_platform_founder_place"
+      "end_platform_founder_place",
+      "set_studio_tips",
+      "platform_studio_emails",
+      "save_platform_studio_email",
+      "set_setup_first",
+      "set_setup_step_skipped"
     ]
   },
   "service": {
@@ -236,6 +251,7 @@
       "claim_automatic_email",
       "cleanup_expired_otps",
       "cleanup_old_verification_attempts",
+      "client_came_from_fill",
       "complete_automatic_email",
       "consent_template_draft_check",
       "create_job_photo_order",
@@ -301,7 +317,8 @@
       "claim_private_offer_for",
       "private_offer_for_studio",
       "setup_call_credit_for",
-      "marketing_optin_by_email"
+      "marketing_optin_by_email",
+      "studio_email_facts"
     ]
   },
   "internal": {
@@ -356,6 +373,11 @@
       "quote_balance_follows_project",
       "quote_job_offering_id",
       "quote_lines_json",
+      "receipt_email_choice_is_the_studios",
+      "receipt_language_is_the_studios",
+      "receipt_details_of",
+      "receipt_number_follows_billing_account",
+      "receipt_payer",
       "seed_expense_categories",
       "set_engagement_own_price",
       "shop_engagement_id",
@@ -369,6 +391,7 @@
       "studio_shop_enabled",
       "sync_profile_email_from_auth",
       "sync_teacher_role",
+      "studio_plan_ended_on",
       "tenant_default_features",
       "founder_paid",
       "founder_place_used",
@@ -377,7 +400,9 @@
       "platform_owner_only",
       "setup_call_bookings",
       "studio_emails",
-      "sync_founder_coupons"
+      "sync_founder_coupons",
+      "studio_email_rows",
+      "studio_setup_facts"
     ]
   }
 }

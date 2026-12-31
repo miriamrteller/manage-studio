@@ -21,7 +21,8 @@ export function BillingAccountEditForm({
 }) {
   const { t } = useTranslation();
   const [businessName, setBusinessName] = useState(account.business_name ?? '');
-  const [businessTaxId, setBusinessTaxId] = useState(account.business_tax_id ?? '');
+  const [numberWas] = useState(account.business_tax_id ?? '');
+  const [businessTaxId, setBusinessTaxId] = useState(numberWas);
   const [status, setStatus] = useState<Status>(account.status);
   const save = useUpdateBillingAccount(account.id, { onSuccess: onDone });
 
@@ -30,7 +31,8 @@ export function BillingAccountEditForm({
       className="space-y-4 p-4"
       onSubmit={(e) => {
         e.preventDefault();
-        save.mutate({ business_name: businessName, business_tax_id: businessTaxId, status });
+        // Sent only when changed here: it may have been changed on the client's receipt meanwhile.
+        save.mutate({ business_name: businessName, status, ...(businessTaxId === numberWas ? {} : { business_tax_id: businessTaxId }) });
       }}
     >
       <h2 className="text-xl font-semibold">{t('pages.billing.edit_title')}</h2>

@@ -1,11 +1,14 @@
 /**
  * Minimal in-memory stand-in for the supabase-js query builder, for unit tests
  * of edge-function modules. Supports the chain subset those modules use:
- * from().select()/update()/insert() + eq/neq/in/is/not/filter/lt/lte/gt/gte/
+ * from().select()/update()/insert()/delete() + eq/neq/in/is/not/filter/lt/lte/gt/gte/
  * or/order/limit + maybeSingle/single/await.
  */
 type Row = Record<string, unknown>;
 type Filter = (row: Row) => boolean;
+/** The statuses idx_notification_log_dunning_key counts: a failed send may be tried again. */
+const KEEPS_KEY = new Set<unknown>(['sent', 'delivered', 'read', 'pending']);
+type Refusal = { message: string; code: string };
 
 export interface FakeDb {
   tables: Record<string, Row[]>;
@@ -30,15 +33,16 @@ function jsonPath(row: Row, path: string): unknown {
   return null;
 }
 
-class Query implements PromiseLike<{ data: unknown; error: null }> {
+class Query implements PromiseLike<{ data: unknown; error: Refusal | null }> {
   private filters: Filter[] = [];
-  private op: 'select' | 'update' | 'insert' = 'select';
+  private op: 'select' | 'update' | 'insert' | 'delete' = 'select';
   private payload: Row | Row[] | null = null;
   private limitN: number | null = null;
-  private orderKey: string | null = null;
-  private orderAsc = true;
+  private rangeFrom = 0;
+  private orders: Array<{ key: string; asc: boolean }> = [];
   private wantSelect = false;
   private wantCount = false;
+  private refused: Refusal | null = null;
 
   constructor(private db: FakeDb, private table: string) {}
 
@@ -51,6 +55,10 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
   update(payload: Row) {
     this.op = 'update';
     this.payload = payload;
+    return this;
+  }
+  delete() {
+    this.op = 'delete';
     return this;
   }
   insert(payload: Row | Row[]) {
@@ -66,6 +74,12 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
   ilike(col: string, v: string) {
     const want = v.replace(/\\(.)/g, '$1').toLowerCase();
     this.filters.push((r) => String(r[col] ?? '').toLowerCase() === want);
+    return this;
+  }
+  /** A trailing % only ("starts with"). */
+  like(col: string, v: string) {
+    const start = v.replace(/%$/, '');
+    this.filters.push((r) => String(r[col] ?? '').startsWith(start));
     return this;
   }
   neq(col: string, v: unknown) {
@@ -113,27 +127,35 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
     return this;
   }
   order(col: string, opts?: { ascending?: boolean }) {
-    this.orderKey = col;
-    this.orderAsc = opts?.ascending ?? true;
+    this.orders.push({ key: col, asc: opts?.ascending ?? true });
     return this;
   }
   limit(n: number) {
     this.limitN = n;
     return this;
   }
+  /** Rows from..to, both included, as in the API. */
+  range(from: number, to: number) {
+    this.rangeFrom = from;
+    this.limitN = to - from + 1;
+    return this;
+  }
 
   private rows(): Row[] {
     const all = this.db.tables[this.table] ?? (this.db.tables[this.table] = []);
     let out = all.filter((r) => this.filters.every((f) => f(r)));
-    if (this.orderKey) {
-      const k = this.orderKey;
+    if (this.orders.length) {
       out = [...out].sort((a, b) => {
-        const av = a[k] as string | number;
-        const bv = b[k] as string | number;
-        return (av < bv ? -1 : av > bv ? 1 : 0) * (this.orderAsc ? 1 : -1);
+        for (const { key, asc } of this.orders) {
+          const av = a[key] as string | number;
+          const bv = b[key] as string | number;
+          if (av < bv) return asc ? -1 : 1;
+          if (av > bv) return asc ? 1 : -1;
+        }
+        return 0;
       });
     }
-    if (this.limitN != null) out = out.slice(0, this.limitN);
+    if (this.limitN != null) out = out.slice(this.rangeFrom, this.rangeFrom + this.limitN);
     return out;
   }
 
@@ -145,7 +167,16 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
       this.db.log.push({ table: this.table, op: 'update', payload: this.payload as Row });
       return targets;
     }
+    if (this.op === 'delete') {
+      const gone = this.rows();
+      this.db.tables[this.table] = (this.db.tables[this.table] ?? []).filter((r) => !gone.includes(r));
+      return gone;
+    }
     const list = Array.isArray(this.payload) ? this.payload : [this.payload as Row];
+    if (this.table === 'notification_log' && list.some((p) => this.sentBefore(p))) {
+      this.refused = { message: 'duplicate key value violates unique constraint "idx_notification_log_dunning_key"', code: '23505' };
+      return [];
+    }
     const inserted = list.map((p) => {
       const row: Row = { id: nextId(this.table), ...p };
       (this.db.tables[this.table] ??= []).push(row);
@@ -155,22 +186,32 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
     return inserted;
   }
 
+  /** The database's once-only rule for sends (idx_notification_log_dunning_key). */
+  private sentBefore(p: Row): boolean {
+    const key = jsonPath(p, 'variables->>dunning_key');
+    return key != null && KEEPS_KEY.has(p.status) && (this.db.tables.notification_log ?? []).some(
+      (r) => r.tenant_id === p.tenant_id && r.template_name === p.template_name && KEEPS_KEY.has(r.status) && jsonPath(r, 'variables->>dunning_key') === key,
+    );
+  }
+
   async maybeSingle() {
     const rows = this.execute();
+    if (this.refused) return { data: null, error: this.refused };
     return { data: rows[0] ?? null, error: null };
   }
   async single() {
     const rows = this.execute();
+    if (this.refused) return { data: null, error: this.refused };
     return rows[0]
       ? { data: rows[0], error: null }
       : { data: null, error: { message: `${this.table}: no row`, code: 'PGRST116' } };
   }
-  then<TResult1 = { data: unknown; error: null }, TResult2 = never>(
-    onfulfilled?: ((value: { data: unknown; error: null; count?: number }) => TResult1 | PromiseLike<TResult1>) | null,
+  then<TResult1 = { data: unknown; error: Refusal | null }, TResult2 = never>(
+    onfulfilled?: ((value: { data: unknown; error: Refusal | null; count?: number }) => TResult1 | PromiseLike<TResult1>) | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
   ): PromiseLike<TResult1 | TResult2> {
     const rows = this.execute();
-    const value = this.wantCount
+    const value = this.refused ? { data: null, error: this.refused } : this.wantCount
       ? { data: null, error: null, count: rows.length }
       : { data: this.wantSelect || this.op === 'select' ? rows : null, error: null };
     return Promise.resolve(value).then(onfulfilled ?? undefined, onrejected ?? undefined);

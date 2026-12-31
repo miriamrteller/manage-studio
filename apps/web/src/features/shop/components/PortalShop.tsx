@@ -106,9 +106,9 @@ export function PortalShop({ people }: { people: ShopPerson[] }) {
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-4">
       <div>
-        <h3 id={`${id}-title`} className="text-lg font-semibold text-gray-900">
+        <h2 id={`${id}-title`} className="text-lg font-semibold text-gray-900">
           {t('portal_shop.title')}
-        </h3>
+        </h2>
         <p className="text-sm text-muted-foreground">{t('portal_shop.intro')}</p>
       </div>
 
@@ -130,7 +130,7 @@ export function PortalShop({ people }: { people: ShopPerson[] }) {
 
       {cart.length > 0 && (
         <div className="space-y-3 rounded-lg border p-4" aria-label={t('portal_shop.cart')}>
-          <h4 className="font-medium">{t('portal_shop.cart')}</h4>
+          <h3 className="font-medium">{t('portal_shop.cart')}</h3>
           <ul className="space-y-1 text-sm">
             {cart.map((c) => (
               <li key={c.variant.id} className="flex flex-wrap items-center justify-between gap-2">

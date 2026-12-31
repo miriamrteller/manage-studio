@@ -1,11 +1,13 @@
 import { payerReferenceFor, type ManualPaymentMethod } from "../email-dist/paymentMethods.js";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { resolveMonthAmount } from "./month-amount.ts";
-import { leftAfter, periodPaid } from "./period-paid.ts";
+import { leftAfter, manualRenewalRef, periodPaid } from "./period-paid.ts";
+export { manualRenewalRef } from "./period-paid.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
 import type { FinalisePaymentParams } from "./types.ts";
 import { currencyOf } from "../email-dist/currency.js";
 import { receiptEmailColumns, type ReceiptEmailsInput } from "./receipt-emails.ts";
+import { isRequestKeyClash, requestKeyColumn } from "./record-request-key.ts";
 
 /**
  * A monthly fee paid at the studio (cash or bank transfer) for an ACTIVE enrolment, recorded
@@ -29,6 +31,8 @@ export interface ManualRenewalInput {
   method: ManualPaymentMethod;
   /** PayPal only: the reference the studio typed. */
   reference?: string;
+  /** 'other' only: the studio's own way ("Zelle"), read from the studio's ways. */
+  methodName?: string | null;
   amountMinor?: number;
   note?: string;
   /** When the money was received (ISO); defaults to now. */
@@ -36,6 +40,8 @@ export interface ManualRenewalInput {
   actorUserId: string;
   /** Who is emailed the receipt once it is made. */
   receiptEmails?: ReceiptEmailsInput;
+  /** The form's key: the same key again is the same payment (record-request-key.ts). */
+  requestKey?: string;
 }
 
 export interface ManualRenewalDeps {
@@ -57,11 +63,8 @@ const MANUAL_METHOD_TEXT: Record<ManualRenewalInput["method"], string> = {
   bank_transfer: "bank transfer",
   bit: "Bit / PayBox",
   paypal: "PayPal",
+  other: "other way",
 };
-
-export function manualRenewalRef(scheduleId: string, period: string): string {
-  return `manual_renewal_${scheduleId}_${period}`;
-}
 
 export async function recordManualRenewal(
   service: SupabaseClient,
@@ -135,6 +138,7 @@ export async function recordManualRenewal(
       period_due_minor: dueMinor,
       payment_method: input.method,
       payer_reference: payerReferenceFor(input.method, input.reference),
+      payment_method_name: input.methodName ?? null,
       pretax_amount_minor: 0,
       vat_rate: 0,
       vat_amount_minor: 0,
@@ -150,11 +154,15 @@ export async function recordManualRenewal(
       created_by: input.actorUserId,
       approved_by: input.actorUserId,
       ...receiptEmailColumns(input.receiptEmails ?? {}),
+      ...requestKeyColumn(input.requestKey),
     })
     .select("id, engagement_id, charge_type")
     .single();
 
   if (insertError || !paymentRow) {
+    if (isRequestKeyClash(insertError)) {
+      return { ok: false, status: 409, code: "already_recorded", error: "Already recorded" };
+    }
     if ((insertError as { code?: string } | null)?.code === "23505") {
       return {
         ok: false,
@@ -187,7 +195,7 @@ export async function recordManualRenewal(
     },
   });
 
-  await deps.finalise(service, {
+  const finalise = () => deps.finalise(service, {
     tenantId: input.tenantId,
     paymentRow: paymentRow as { id: string; engagement_id: string | null; charge_type: string },
     engagementId: input.engagement.id,
@@ -197,6 +205,9 @@ export async function recordManualRenewal(
     paidForPeriod: period,
     monthNotYetPaid: !completesMonth,
   });
+  // The payment is saved, and pressing again only says so: finish it here. If the second try fails
+  // too, the monthly run moves the plan on (finishPaidMonth).
+  await finalise().catch(finalise);
 
   return { ok: true, paymentId: paymentRow.id as string, period, leftMinor };
 }

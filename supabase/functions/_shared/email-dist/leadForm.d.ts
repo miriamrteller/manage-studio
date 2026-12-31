@@ -12,7 +12,8 @@
  *
  * The built-in fields (name, email, phone, message) can be reworded and put in
  * any order with the questions; phone and message can also be hidden or made
- * required, name and email always stay (the studio must be able to reply).
+ * required, name and email always stay. The studio must be able to reply, so an
+ * email is required (leadEmailProblem).
  * The form's own words (title, line under it, hint in the message box, Send
  * button, thank-you) can be reworded too. Marketing consent wording is legal
  * text and stays fixed; source tags and Turnstile are not configurable.
@@ -99,7 +100,10 @@ export interface PresetSetting {
     /** The "when" question: also show a box to pick an exact date. */
     exactDate?: boolean;
 }
-/** The built-in fields every enquiry form has. Name and email always stay. */
+/**
+ * The built-in fields every enquiry form has, in their usual order. Name always stays, and so
+ * does email; phone and email stand together.
+ */
 export type BuiltinField = 'name' | 'email' | 'phone' | 'message';
 export declare const BUILTIN_FIELDS: readonly BuiltinField[];
 /** Built-in fields the studio can hide or make required. */
@@ -159,21 +163,37 @@ export declare function parseLeadFormConfig(raw: unknown): LeadFormConfig;
  * questions switched on, and the studio's own.
  */
 export declare function questionCount(config: LeadFormConfig, kind: LeadFormKind): number;
-/** Phone or message as the studio set it: shown and not required unless changed. */
+/**
+ * A built-in field as the studio set it: phone and message are shown and not required unless
+ * changed. Name and email are always asked and required (leadEmailProblem).
+ */
 export declare function builtinSetting(config: Pick<LeadFormConfig, 'builtins'>, field: BuiltinField): BuiltinSetting;
+/** What is wrong with the enquiry's email. */
+export type LeadEmailProblem = 'email_required' | 'email_invalid';
+/**
+ * Every enquiry needs an email (owner, 30 Dec 2026: "Lead form needs to capture emails"): replies,
+ * quotes and receipts all go to it. The app and crm-lead-capture both ask this.
+ */
+export declare function leadEmailProblem(raw: string | null | undefined): LeadEmailProblem | null;
 /** The studio's own words for one part of the form, or null for OpalSwift's wording. */
 export declare function formText(config: Pick<LeadFormConfig, 'texts'>, key: FormTextKey, lang: Language): string | null;
 /**
  * Every field the form shows, in the studio's order: shown built-in fields and the given
  * question keys. Keys in `order` come first in that order; anything not listed (a new
  * question, or a studio that never reordered) keeps its usual place: built-in fields first,
- * then the questions, each after the field it followed before.
+ * then the questions, each after the field it followed before. Phone and email always stand
+ * together, where the first of them comes: one of the two is enough.
  */
 export declare function orderedFields(config: Pick<LeadFormConfig, 'builtins' | 'order'>, questionKeys: readonly string[]): string[];
 /**
+ * The order after moving a field one place up (-1) or down (1) among the listed ones. Phone and
+ * email move together, and anything else moves past both; between themselves they swap.
+ */
+export declare function moveField(order: readonly string[], key: string, delta: 1 | -1, isListed: (key: string) => boolean): string[];
+/**
  * Built-in fields the studio made required but were left empty (crm-lead-capture refuses
- * these with invalid_answers, like a required question). Name and email are checked on
- * their own, with their own messages.
+ * these with invalid_answers, like a required question). The name and how to reach the person
+ * (leadEmailProblem) are checked on their own, with their own messages.
  */
 export declare function missingBuiltins(config: Pick<LeadFormConfig, 'builtins'>, values: {
     phone?: string | null;

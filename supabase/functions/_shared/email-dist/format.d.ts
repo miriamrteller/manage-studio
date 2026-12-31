@@ -9,6 +9,8 @@ export declare function formatTime(time: string, locale?: string): string;
 export declare function localeFor(languageOrLocale: string | null | undefined): string;
 /** The only money formatter: amounts are always in minor units (agorot for ILS). */
 export declare function formatCurrency(amountMinor: number, currency?: string, languageOrLocale?: string | null | undefined): string;
+/** A currency's own sign ("₪", "$") for a box that takes an amount, such as a gift discount. */
+export declare function currencySymbol(currency?: string): string;
 /**
  * Date formatting with locale support
  * Always specify Asia/Jerusalem timezone
@@ -24,4 +26,6 @@ export declare function formatCalendarDay(day: string, locale?: string, options?
  * Ensures +972 prefix format
  */
 export declare function formatPhone(phone: string): string;
+/** Israeli-friendly wa.me number: 05x → 9725x, strips +, spaces, dashes. Null when it isn't one. */
+export declare function whatsAppNumber(phone: string): string | null;
 //# sourceMappingURL=format.d.ts.map

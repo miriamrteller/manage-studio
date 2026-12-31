@@ -32,7 +32,7 @@ a{text-decoration:none;color:inherit}
 .grad-text{background:linear-gradient(135deg,var(--teal),var(--indigo),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:14px 26px;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none;transition:.2s;font-family:'Rubik',sans-serif}
 .btn-primary{background:linear-gradient(135deg,var(--teal),var(--indigo));color:#fff}
-.btn-ghost{background:transparent;color:var(--indigo);border:2px solid var(--indigo)}
+.btn-ghost{background:transparent;color:var(--indigo-text);border:2px solid var(--indigo)}
 
 /* NAV */
 nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid #edf0f7;padding:14px 0}
@@ -40,7 +40,7 @@ nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.96);backdrop-f
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;color:var(--dark)}
 .gem{width:32px;height:32px}
 .nav-links{display:flex;gap:20px;font-size:14px;font-weight:500;color:var(--slate)}
-.nav-links a:hover{color:var(--indigo)}
+.nav-links a:hover{color:var(--indigo-text)}
 .nav-right{display:flex;align-items:center;gap:12px}
 .lang-toggle{display:flex;border:1px solid rgba(11,20,55,.15);border-radius:999px;overflow:hidden;font-family:'Rubik';font-size:13px;font-weight:600}
 .lang-toggle button{background:none;border:none;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--slate);transition:.15s;font-family:'Rubik'}
@@ -49,7 +49,7 @@ nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.96);backdrop-f
 
 /* HERO */
 .skins-hero{padding:72px 0 56px;text-align:center;background:linear-gradient(160deg,#f8f9ff 0%,#edf5ff 100%)}
-.kicker{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--indigo);margin-bottom:14px}
+.kicker{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--indigo-text);margin-bottom:14px}
 .skins-hero h1{font-size:clamp(30px,5vw,52px);font-weight:800;line-height:1.15;color:var(--dark);margin-bottom:18px}
 .skins-hero .sub{font-size:17px;color:var(--slate);max-width:580px;margin:0 auto 44px;line-height:1.65}
 
@@ -62,8 +62,8 @@ nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.96);backdrop-f
 .ap-icon{font-size:24px}
 .ap-name{font-size:17px;font-weight:800;color:var(--dark)}
 .ap-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:5px;margin-inline-start:4px}
-.gig .ap-badge{background:#e6faf8;color:#0a9e8e}
-.roster .ap-badge{background:#eef0ff;color:var(--indigo)}
+.gig .ap-badge{background:#e6faf8;color:var(--teal-text)}
+.roster .ap-badge{background:#eef0ff;color:var(--indigo-text)}
 .ap-desc{font-size:13px;color:var(--slate);font-weight:400;line-height:1.5}
 
 /* SKIN SECTIONS */
@@ -71,8 +71,8 @@ nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.96);backdrop-f
 .skin-section.roster-section{background:#fff}
 .sec-head{margin-bottom:36px}
 .arch-tag{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:5px 12px;border-radius:6px;margin-bottom:12px}
-.arch-tag.gig{background:#e6faf8;color:#0a9e8e}
-.arch-tag.roster{background:#eef0ff;color:var(--indigo)}
+.arch-tag.gig{background:#e6faf8;color:var(--teal-text)}
+.arch-tag.roster{background:#eef0ff;color:var(--indigo-text)}
 .sec-head h2{font-size:clamp(22px,3vw,32px);font-weight:800;line-height:1.2;margin-bottom:8px}
 .sec-head p{font-size:15px;color:var(--slate)}
 
@@ -82,12 +82,15 @@ nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.96);backdrop-f
 .roster-section .skin-card{background:#f9f9ff}
 .skin-card:hover{transform:translateY(-3px);border-color:#e4e6f7;box-shadow:0 8px 32px rgba(27,36,64,.13)}
 .skin-card.has-link{cursor:pointer}
+.card-link{color:inherit;text-decoration:none}
+.card-link::after{content:"";position:absolute;inset:0;border-radius:inherit} /* the whole card is the link */
+.skin-card .try-btn{position:relative;z-index:1}
 
 .card-top{display:flex;justify-content:space-between;align-items:flex-start}
 .card-icon{font-size:38px;line-height:1}
 .status-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;white-space:nowrap}
-.badge-live{background:#d1faf4;color:#0a8c7a}
-.badge-soon{background:#eef0ff;color:var(--indigo)}
+.badge-live{background:#d1faf4;color:var(--teal-text)}
+.badge-soon{background:#eef0ff;color:var(--indigo-text)}
 
 .card-names{display:flex;flex-direction:column;gap:2px}
 .card-he{font-size:20px;font-weight:800;color:var(--dark)}
@@ -106,7 +109,7 @@ nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.96);backdrop-f
 
 /* Card CTA */
 .card-cta{margin-top:auto;padding-top:8px}
-.card-cta a{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--indigo);transition:gap .15s}
+.card-cta a{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--indigo-text);transition:gap .15s}
 .card-cta a:hover{gap:10px}
 .card-cta a.teal{color:var(--teal)}
 .card-cta .coming-text{font-size:13px;color:var(--slate);font-style:italic}
@@ -140,11 +143,14 @@ footer{background:var(--dark);color:rgba(255,255,255,.5);padding:28px 0;font-siz
 }
 </style>
 <link rel="stylesheet" href="/icons.css">
+<link rel="stylesheet" href="/base.css">
 </head>
 <body>
+<div class="skip-links" role="navigation" data-he-label="קיצורי דרך" data-en-label="Shortcuts" aria-label="קיצורי דרך"><a href="#main" data-he="דילוג לתוכן הראשי" data-en="Skip to main content">דילוג לתוכן הראשי</a><a href="/accessibility" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a></div>
 
 <!-- NAV -->
 <nav id="opal-nav"></nav>
+<main id="main" tabindex="-1">
 
 <!-- HERO -->
 <section class="skins-hero">
@@ -178,32 +184,32 @@ footer{background:var(--dark);color:rgba(255,255,255,.5);padding:28px 0;font-siz
     <div class="sec-head">
       <div class="arch-tag gig" data-he="<svg class='icon' aria-hidden='true'><use href='/icons.svg#i-target'/></svg> פרויקטים חד-פעמיים" data-en="<svg class='icon' aria-hidden='true'><use href='/icons.svg#i-target'/></svg> One-Time Projects"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-target"/></svg> פרויקטים חד-פעמיים</div>
       <h2 data-he="עבודה לפי פרויקט — כסף לפני מסירה" data-en="Project-based work — money before delivery">עבודה לפי פרויקט — כסף לפני מסירה</h2>
-      <p data-he="מקדמה שמגנה עליך, יתרה שנגבית לפני שמוסרים, חשבוניות דרך ספק החשבוניות שלך." data-en="Deposits that protect you, balances collected before delivery, invoices through your invoicing provider.">מקדמה שמגנה עליך, יתרה שנגבית לפני שמוסרים, חשבוניות דרך ספק החשבוניות שלך.</p>
+      <p data-he="מקדמה שמגנה עליך, יתרה שנגבית לפני שמוסרים, קבלות דרך ספק החשבוניות שלך." data-en="Deposits that protect you, balances collected before delivery, receipts through your invoicing provider.">מקדמה שמגנה עליך, יתרה שנגבית לפני שמוסרים, קבלות דרך ספק החשבוניות שלך.</p>
     </div>
 
     <div class="skin-grid">
 
 
       <!-- Photographer -->
-      <div class="skin-card has-link" onclick="location.href='/photographer'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-camera"/></svg></span>
           <span class="status-badge badge-live" data-he="LIVE ✓" data-en="LIVE ✓">LIVE ✓</span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="צלמים ואירועים" data-en="Photographer & Events">צלמים ואירועים</div>
+          <h3 class="card-he"><a class="card-link" href="/photographer" data-he="צלמים ואירועים" data-en="Photographer & Events">צלמים ואירועים</a></h3>
           <div class="card-en" data-he="חתונות · בר/בת מצווה · אירועים · סטודיו" data-en="Weddings · Bar/Bat Mitzvah · Events · Studio">חתונות · בר/בת מצווה · אירועים · סטודיו</div>
         </div>
       </div>
 
 
       <!-- Trades -->
-      <div class="skin-card has-link" onclick="location.href='/trades'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-wrench"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="בעל מקצוע / קבלן" data-en="Tradesperson">בעל מקצוע / קבלן</div>
+          <h3 class="card-he"><a class="card-link" href="/trades" data-he="בעל מקצוע / קבלן" data-en="Tradesperson">בעל מקצוע / קבלן</a></h3>
           <div class="card-en" data-he="אינסטלטור · חשמלאי · נגר · צבעי · מזגן" data-en="Plumber · Electrician · Carpenter · HVAC · Painter">אינסטלטור · חשמלאי · נגר · צבעי · מזגן</div>
         </div>
       </div>
@@ -211,84 +217,84 @@ footer{background:var(--dark);color:rgba(255,255,255,.5);padding:28px 0;font-siz
 
 
       <!-- Beautician & Sheitel -->
-      <div class="skin-card has-link" onclick="location.href='/beautician'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-scissors"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="קוסמטיקאית / שייטל" data-en="Beautician & Sheitel">קוסמטיקאית / שייטל</div>
+          <h3 class="card-he"><a class="card-link" href="/beautician" data-he="קוסמטיקאית / שייטל" data-en="Beautician & Sheitel">קוסמטיקאית / שייטל</a></h3>
           <div class="card-en" data-he="טיפולי פנים · עיצוב גבות · מייקאפ · שייטל" data-en="Facials · Brow design · Makeup · Sheitel">טיפולי פנים · עיצוב גבות · מייקאפ · שייטל</div>
         </div>
       </div>
 
 
       <!-- Designer -->
-      <div class="skin-card has-link" onclick="location.href='/designer'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-pencil"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מעצבים ומשווקים" data-en="Designer & Marketer">מעצבים ומשווקים</div>
+          <h3 class="card-he"><a class="card-link" href="/designer" data-he="מעצבים ומשווקים" data-en="Designer & Marketer">מעצבים ומשווקים</a></h3>
           <div class="card-en" data-he="עיצוב גרפי · שיווק · UX/UI · תוכן" data-en="Graphic Design · Marketing · UX/UI · Content">עיצוב גרפי · שיווק · UX/UI · תוכן</div>
         </div>
       </div>
 
 
       <!-- Interior Design -->
-      <div class="skin-card has-link" onclick="location.href='/interior'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-sofa"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מעצבי פנים" data-en="Interior Design">מעצבי פנים</div>
+          <h3 class="card-he"><a class="card-link" href="/interior" data-he="מעצבי פנים" data-en="Interior Design">מעצבי פנים</a></h3>
           <div class="card-en" data-he="עיצוב דירות · ליווי פרויקט · ייעוץ" data-en="Residential design · project management · consultation">עיצוב דירות · ליווי פרויקט · ייעוץ</div>
         </div>
       </div>
 
 
       <!-- Adviser -->
-      <div class="skin-card has-link" onclick="location.href='/adviser'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-briefcase"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="יועץ/ת עצמאי/ת" data-en="Independent Adviser">יועץ/ת עצמאי/ת</div>
+          <h3 class="card-he"><a class="card-link" href="/adviser" data-he="יועץ/ת עצמאי/ת" data-en="Independent Adviser">יועץ/ת עצמאי/ת</a></h3>
           <div class="card-en" data-he="ייעוץ עסקי · HR · שיווק · ארגוני · קריירה" data-en="Business · HR · Marketing · Strategy · Career">ייעוץ עסקי · HR · שיווק · ארגוני · קריירה</div>
         </div>
       </div>
 
 
       <!-- Workshops -->
-      <div class="skin-card has-link" onclick="location.href='/workshops'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-grad"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מנחה סדנאות" data-en="Workshop Facilitator">מנחה סדנאות</div>
+          <h3 class="card-he"><a class="card-link" href="/workshops" data-he="מנחה סדנאות" data-en="Workshop Facilitator">מנחה סדנאות</a></h3>
           <div class="card-en" data-he="סדנאות בישול · צילום · רווחה · עסקים · יצירה" data-en="Cooking · Photography · Wellness · Business · Craft">סדנאות בישול · צילום · רווחה · עסקים · יצירה</div>
         </div>
       </div>
 
 
       <!-- Event Planner -->
-      <div class="skin-card has-link" onclick="location.href='/event-planner'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-tent"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מארגן/ת אירועים" data-en="Event Planner">מארגן/ת אירועים</div>
+          <h3 class="card-he"><a class="card-link" href="/event-planner" data-he="מארגן/ת אירועים" data-en="Event Planner">מארגן/ת אירועים</a></h3>
           <div class="card-en" data-he="בר/בת מצווה · חתונות · אירועי חברות" data-en="Bar/Bat Mitzvah · Weddings · Corporate events">בר/בת מצווה · חתונות · אירועי חברות</div>
         </div>
       </div><!-- /Event Planner -->
 
 
       <!-- Writers and translators -->
-      <div class="skin-card has-link" onclick="location.href='/translator'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-globe"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="כותבים ומתרגמים" data-en="Writers &amp; Translators">כותבים ומתרגמים</div>
+          <h3 class="card-he"><a class="card-link" href="/translator" data-he="כותבים ומתרגמים" data-en="Writers &amp; Translators">כותבים ומתרגמים</a></h3>
           <div class="card-en" data-he="תרגום · עריכה · כתיבת תוכן" data-en="Translation · Editing · Copywriting">תרגום · עריכה · כתיבת תוכן</div>
         </div>
       </div><!-- /Writers and translators -->
@@ -309,110 +315,110 @@ footer{background:var(--dark);color:rgba(255,255,255,.5);padding:28px 0;font-siz
 
 
       <!-- Private Tutor -->
-      <div class="skin-card has-link" onclick="location.href='/private-tutor'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-book"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מורה פרטי/ת" data-en="Private Tutor">מורה פרטי/ת</div>
+          <h3 class="card-he"><a class="card-link" href="/private-tutor" data-he="מורה פרטי/ת" data-en="Private Tutor">מורה פרטי/ת</a></h3>
           <div class="card-en" data-he="מתמטיקה · אנגלית · בגרויות · כל מקצוע" data-en="Maths · English · Bagrut · All subjects">מתמטיקה · אנגלית · בגרויות · כל מקצוע</div>
         </div>
       </div>
 
 
       <!-- Classes / Chug -->
-      <div class="skin-card has-link" onclick="location.href='/classes'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-grad"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מדריך/ת חוג" data-en="Class Instructor">מדריך/ת חוג</div>
+          <h3 class="card-he"><a class="card-link" href="/classes" data-he="מדריך/ת חוג" data-en="Class Instructor">מדריך/ת חוג</a></h3>
           <div class="card-en" data-he="בלט · ג׳ודו · אמנות · גימנסטיקה · כל חוג" data-en="Ballet · Judo · Art · Gymnastics · Any class">בלט · ג׳ודו · אמנות · גימנסטיקה · כל חוג</div>
         </div>
       </div>
 
 
       <!-- Personal Trainer -->
-      <div class="skin-card has-link" onclick="location.href='/personal-trainer'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-dumbbell"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מאמן/ת כושר" data-en="Personal Trainer">מאמן/ת כושר</div>
+          <h3 class="card-he"><a class="card-link" href="/personal-trainer" data-he="מאמן/ת כושר" data-en="Personal Trainer">מאמן/ת כושר</a></h3>
           <div class="card-en" data-he="כושר אישי · יוגה · פילאטיס · קרוספיט" data-en="Personal training · Yoga · Pilates · CrossFit">כושר אישי · יוגה · פילאטיס · קרוספיט</div>
         </div>
       </div>
 
 
       <!-- Driving Instructor -->
-      <div class="skin-card has-link" onclick="location.href='/driving-instructor'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-car"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מורה נהיגה" data-en="Driving Instructor">מורה נהיגה</div>
-          <div class="card-en" data-he="פנימיות · כבישים · בחינות · רכב כפול" data-en="Theory · Road · Test prep · Dual-control">פנימיות · כבישים · בחינות · רכב כפול</div>
+          <h3 class="card-he"><a class="card-link" href="/driving-instructor" data-he="מורה נהיגה" data-en="Driving Instructor">מורה נהיגה</a></h3>
+          <div class="card-en" data-he="תאוריה · נהיגה · הכנה למבחן · רכב כפול" data-en="Theory · Road · Test prep · Dual-control">תאוריה · נהיגה · הכנה למבחן · רכב כפול</div>
         </div>
       </div>
 
 
 
       <!-- Therapist & Coach -->
-      <div class="skin-card has-link" onclick="location.href='/therapist'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-heart"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מטפלים וקואצ׳ים" data-en="Therapist & Coach">מטפלים וקואצ׳ים</div>
+          <h3 class="card-he"><a class="card-link" href="/therapist" data-he="מטפלים וקואצ׳ים" data-en="Therapist & Coach">מטפלים וקואצ׳ים</a></h3>
           <div class="card-en" data-he="טיפול · אימון · ייעוץ · סדנאות" data-en="Therapy · Coaching · Consulting · Workshops">טיפול · אימון · ייעוץ · סדנאות</div>
         </div>
       </div>
 
 
       <!-- Music Teacher -->
-      <div class="skin-card has-link" onclick="location.href='/music-teacher'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-music"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מורה למוזיקה" data-en="Music Teacher">מורה למוזיקה</div>
+          <h3 class="card-he"><a class="card-link" href="/music-teacher" data-he="מורה למוזיקה" data-en="Music Teacher">מורה למוזיקה</a></h3>
           <div class="card-en" data-he="פסנתר · גיטרה · כינור · שירה · תיאוריה" data-en="Piano · Guitar · Violin · Voice · Theory">פסנתר · גיטרה · כינור · שירה · תיאוריה</div>
         </div>
       </div>
 
 
       <!-- Dance Teacher -->
-      <div class="skin-card has-link" onclick="location.href='/dance-teacher'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-sparkles"/></svg></span>
           <span class="status-badge badge-live" data-he="LIVE ✓" data-en="LIVE ✓">LIVE ✓</span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מורי מחול" data-en="Dance Teacher">מורי מחול</div>
+          <h3 class="card-he"><a class="card-link" href="/dance-teacher" data-he="מורי מחול" data-en="Dance Teacher">מורי מחול</a></h3>
           <div class="card-en" data-he="ג׳אז · היפ הופ · מודרני · ריקוד עכשווי" data-en="Jazz · Hip-hop · Modern · Contemporary">ג׳אז · היפ הופ · מודרני · ריקוד עכשווי</div>
         </div>
       </div>
 
 
       <!-- Art Class -->
-      <div class="skin-card has-link" onclick="location.href='/art-class'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-palette"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="חוג אמנות" data-en="Art Class">חוג אמנות</div>
+          <h3 class="card-he"><a class="card-link" href="/art-class" data-he="חוג אמנות" data-en="Art Class">חוג אמנות</a></h3>
           <div class="card-en" data-he="ציור · פיסול · קרמיקה · אמנות ילדים" data-en="Drawing · Sculpture · Ceramics · Kids art">ציור · פיסול · קרמיקה · אמנות ילדים</div>
         </div>
       </div>
 
 
       <!-- Swim Coach -->
-      <div class="skin-card has-link" onclick="location.href='/swim-coach'">
+      <div class="skin-card has-link">
         <div class="card-top">
           <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-waves"/></svg></span>
         </div>
         <div class="card-names">
-          <div class="card-he" data-he="מורה לשחייה" data-en="Swim Coach">מורה לשחייה</div>
+          <h3 class="card-he"><a class="card-link" href="/swim-coach" data-he="מורה לשחייה" data-en="Swim Coach">מורה לשחייה</a></h3>
           <div class="card-en" data-he="שחייה לילדים · מבוגרים · אימון תחרותי" data-en="Kids swimming · Adults · Competitive training">שחייה לילדים · מבוגרים · אימון תחרותי</div>
         </div>
       </div>
@@ -433,7 +439,7 @@ footer{background:var(--dark);color:rgba(255,255,255,.5);padding:28px 0;font-siz
         <span class="feat-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-mail"/></svg></span>
         <div class="feat-text">
           <b data-he="מיילים ותזכורות תשלום" data-en="Email blasts &amp; payment reminders">מיילים ותזכורות תשלום</b>
-          <span data-he="שליחת מיילים ללקוחות · תזכורות אוטומטיות לחשבוניות פתוחות" data-en="Send emails to clients · auto-reminders for unpaid invoices">שליחת מיילים ללקוחות · תזכורות אוטומטיות לחשבוניות פתוחות</span>
+          <span data-he="שליחת מיילים ללקוחות · תזכורות אוטומטיות על תשלומים פתוחים" data-en="Send emails to clients · automatic reminders for unpaid payments">שליחת מיילים ללקוחות · תזכורות אוטומטיות על תשלומים פתוחים</span>
         </div>
       </div>
       <div class="feat-item">
@@ -447,7 +453,7 @@ footer{background:var(--dark);color:rgba(255,255,255,.5);padding:28px 0;font-siz
         <span class="feat-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-feather"/></svg></span>
         <div class="feat-text">
           <b data-he="טופס ויתור חתום" data-en="Digital consent waiver">טופס ויתור חתום</b>
-          <span data-he="ממשק חתימה דיגיטלי לפני שמתחילים" data-en="Digital signature flow before work starts">ממשק חתימה דיגיטלי לפני שמתחילים</span>
+          <span data-he="טפסים שנחתמים אונליין" data-en="Forms signed online">טפסים שנחתמים אונליין</span>
         </div>
       </div>
       <div class="feat-item">
@@ -461,7 +467,7 @@ footer{background:var(--dark);color:rgba(255,255,255,.5);padding:28px 0;font-siz
         <span class="feat-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-bell"/></svg></span>
         <div class="feat-text">
           <b data-he="נודניק — גביית חוב אוטומטית" data-en="Nodnik — automated dunning">נודניק — גביית חוב אוטומטית</b>
-          <span data-he="תזכורות מדורגות עד שמשלמים" data-en="Escalating reminders until paid">תזכורות מדורגות עד שמשלמים</span>
+          <span data-he="תזכורות מנומסות במייל" data-en="Polite reminders by email">תזכורות מנומסות במייל</span>
         </div>
       </div>
       <div class="feat-item">
@@ -488,13 +494,15 @@ footer{background:var(--dark);color:rgba(255,255,255,.5);padding:28px 0;font-siz
   </div>
 </section>
 
+</main>
+
 <footer>
   <div style="text-align:center;padding:0 0 18px"><img src="/opalswift_gemstone_final.png" alt="" width="72" height="72" style="opacity:.88;filter:drop-shadow(0 3px 12px rgba(123,97,255,.28))"></div>
   <div class="wrap">
     <span data-he="© 2026 OpalSwift · אתם עושים את העבודה. אנחנו דואגים שתקבלו את הכסף." data-en="© 2026 OpalSwift · You do the work. We make sure you get paid.">© 2026 OpalSwift · אתם עושים את העבודה. אנחנו דואגים שתקבלו את הכסף.</span>
   </div>
-  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
-  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
+  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a> · <a href="/about" style="color:inherit" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
+  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
 
 <script src="/topbar.js"></script>

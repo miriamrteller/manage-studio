@@ -19,6 +19,8 @@ export function useUpdateBillingAccount(id: string, options?: { onSuccess?: () =
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: queryKeys.billingAccounts(tenant.id) }),
           queryClient.invalidateQueries({ queryKey: queryKeys.billingAccount(tenant.id, id) }),
+          // The number on the client's receipts follows the one here.
+          queryClient.invalidateQueries({ queryKey: queryKeys.clientReceiptDetails(tenant.id) }),
         ]);
       }
       options?.onSuccess?.();

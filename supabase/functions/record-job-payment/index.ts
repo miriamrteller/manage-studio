@@ -1,5 +1,6 @@
 import { z } from "npm:zod@4.6.7";
 import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../_shared/email-dist/paymentMethods.js";
+import { OWN_WAY_ID, recordedMethodName } from "../_shared/payments/own-way-name.ts";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { enqueueDocument } from "../_shared/enqueue-document.ts";
@@ -12,7 +13,8 @@ import { sendNoDocumentPaymentConfirmation } from "../_shared/payments/send-paym
 import { notifyIfPhotoOrderPaid } from "../_shared/photo-shop/emails.ts";
 import { notifyIfShopOrderPaid } from "../_shared/studio-shop/emails.ts";
 import { isPartOfRequest } from "../_shared/email-dist/jobPaymentRequestState.js";
-import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns, rememberReceiptEmails } from "../_shared/payments/receipt-emails.ts";
+import { RECEIPT_EMAILS_SHAPE, receiptEmailColumns } from "../_shared/payments/receipt-emails.ts";
+import { alreadyRecorded, isRequestKeyClash, REQUEST_KEY_SHAPE, requestKeyColumn } from "../_shared/payments/record-request-key.ts";
 
 /**
  * Admin "mark paid (cash / bank transfer)" for one job payment request.
@@ -26,6 +28,8 @@ const BodySchema = z.object({
   note: z.string().max(500).optional(),
   /** PayPal only: the reference the studio typed (optional; kept on the payment). */
   reference: z.string().max(200).optional(),
+  /** 'other' only: which of the studio's own ways it was paid by (its id; the name is read from the studio's ways). */
+  own_way: z.string().regex(OWN_WAY_ID).optional(),
   /** YYYY-MM-DD the money was received; defaults to today. */
   paid_on: z.string().optional(),
   /** What was actually paid (a discount, say); defaults to the request's amount. */
@@ -33,6 +37,7 @@ const BodySchema = z.object({
   /** Email the payer a "not a tax document" confirmation (invoicing "none" only). Default on. */
   send_confirmation: z.boolean().optional(),
   ...RECEIPT_EMAILS_SHAPE,
+  ...REQUEST_KEY_SHAPE,
 });
 
 /** A plain "not a tax document" confirmation for studios with no invoicing; never fails the request. */
@@ -71,6 +76,14 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
     return jsonResponse({ error: "tenant_admin role required" }, 403);
   }
   const tenantId = profile.tenant_id as string;
+  // One of the studio's own ways (Zelle …): its name, read from the studio's ways.
+  const methodName = await recordedMethodName(service, tenantId, body.method, body.own_way);
+  if (methodName === undefined) return jsonResponse({ error: "Unknown payment way" }, 400);
+
+  // Save pressed again for the same payment (or a retry): the payment already recorded, never a
+  // second one with a second receipt.
+  const earlier = await alreadyRecorded(service, tenantId, body.request_key);
+  if (earlier) return jsonResponse({ ok: true, paymentId: earlier, alreadyRecorded: true });
 
   const paid = paidAtFor(body.paid_on);
   if (!paid.ok) return jsonResponse({ error: paid.error }, 400);
@@ -122,7 +135,7 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
     // Who is emailed the receipt, on the payment before its receipt is asked for.
     const { error: emailsError } = await service
       .from("payments")
-      .update(receiptEmailColumns(body))
+      .update({ ...receiptEmailColumns(body), payment_method_name: methodName })
       .eq("id", result.payment_id)
       .eq("tenant_id", tenantId);
     if (emailsError) return internalError("record-job-payment", emailsError);
@@ -130,7 +143,6 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
     await notifyIfPhotoOrderPaid(service, request.id);
     await notifyIfShopOrderPaid(service, request.id);
     await enqueueDocument(service, { tenantId, paymentId: result.payment_id, documentKind: "sale" });
-    await rememberReceiptEmails(service, tenantId, body);
     await confirmToPayer(service, tenantId, result.payment_id, body.send_confirmation);
     return jsonResponse({ ok: true, paymentId: result.payment_id, leftMinor: result.rest_minor });
   }
@@ -164,6 +176,7 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
       provider_payment_ref: `manual_jpr_${request.id}_${Date.now()}`,
       payment_method: body.method,
       payer_reference: payerReferenceFor(body.method, body.reference),
+      payment_method_name: methodName,
       pretax_amount_minor: 0,
       vat_rate: 0,
       vat_amount_minor: 0,
@@ -175,9 +188,13 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
       created_by: auth.user.id,
       approved_by: auth.user.id,
       ...receiptEmailColumns(body),
+      ...requestKeyColumn(body.request_key),
     })
     .select("id")
     .single();
+  if (isRequestKeyClash(insertError)) {
+    return jsonResponse({ ok: true, paymentId: await alreadyRecorded(service, tenantId, body.request_key), alreadyRecorded: true });
+  }
   if (insertError || !paymentRow) {
     return internalError("record-job-payment", insertError ?? "Insert failed");
   }
@@ -219,7 +236,6 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
 
   // Offline money still needs a receipt from the tenant's invoicing provider.
   await enqueueDocument(service, { tenantId, paymentId: paymentRow.id as string, documentKind: "sale" });
-  await rememberReceiptEmails(service, tenantId, body);
   await confirmToPayer(service, tenantId, paymentRow.id as string, body.send_confirmation);
 
   return jsonResponse({ ok: true, paymentId: paymentRow.id });

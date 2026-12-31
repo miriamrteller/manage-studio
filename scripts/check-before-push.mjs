@@ -3,8 +3,8 @@
 //
 // Runs, for the files this branch changes compared with origin/main, the CI
 // checks that most often failed on pull requests in December 2026 (unit tests,
-// verify:env, actionlint, migration order, the generated app map and
-// email-dist, the Edge Function limit). It takes a minute or two, so a PR goes green on its first
+// verify:env, actionlint, migration order and safety, the generated app map and
+// email-dist, the Edge Function limit) and the checks behind CLAUDE.md's "Always". It takes a minute or two, so a PR goes green on its first
 // CI run instead of failing and being pushed again.
 //
 //   pnpm check:push            checks for what changed
@@ -65,13 +65,26 @@ console.log(`Changed files compared with origin/main: ${changed.size}${all ? ' (
 run('Migrations: append-only, unique, ordered', `bash scripts/ci/check-migrations.sh ${base}`, {
   when: touches('supabase/migrations/'),
 });
+run('New migrations are safe while people use the app', `node scripts/ci/migration-safety.mjs ${base}`, {
+  when: touches('supabase/migrations/'),
+});
+run('New workflow steps name an exact commit', `node scripts/ci/pinned-actions.mjs ${base}`, { when: touches('.github/') });
 run('Edge Function count (Supabase plan limit)', 'node scripts/ci/edge-function-limit.mjs repo', {
   when: touches('supabase/functions/'),
 });
 run('verify:env (every setting documented in .env.example)', 'node scripts/verify-env.mjs', {
   when: touches('supabase/functions/', 'apps/web/', 'packages/shared/', '.env.example', 'scripts/verify-env.mjs'),
 });
-run('Pipeline script unit tests', 'node --test scripts/ci/*.test.mjs', { when: touches('scripts/ci/') });
+run('Pipeline script unit tests', 'node --test scripts/ci/*.test.mjs scripts/ci/code/*.test.mjs', {
+  when: touches('scripts/ci/', '.github/PULL_REQUEST_TEMPLATE.md', 'CLAUDE.md', '.claude/', '.cursor/'),
+});
+// CLAUDE.md, "Always": only what this branch adds, never the old cases.
+const appCode = touches('apps/web/src/', 'packages/shared/src/', 'supabase/functions/', 'workers/');
+run('No new ignored errors, calls without a time limit, unlimited lists, any or long files', `node scripts/ci/code/ratchets.mjs ${base}`, { when: appCode });
+run('Every new promise is waited for', `node scripts/ci/code/unwatched-promises.mjs ${base}`, { when: appCode });
+run('No new package with a known serious weakness', `node scripts/ci/code/new-weak-packages.mjs ${base}`, {
+  when: [...changed].some((f) => /(^|\/)package\.json$|^pnpm-lock\.yaml$/.test(f)),
+});
 run('Prod and dev tasks are data-only', 'node scripts/ci/prod-task.mjs check', {
   when: touches('supabase/prod-tasks/', 'supabase/dev-tasks/'),
 });
@@ -89,6 +102,15 @@ if (touches('apps/web/src/')) {
     'App map is up to date (supabase/functions/_shared/app-map.ts)',
     'node scripts/build-app-map.mjs && git diff --exit-code --stat -- supabase/functions/_shared/app-map.ts || { echo "The app map changed: commit supabase/functions/_shared/app-map.ts"; exit 1; }',
   );
+}
+
+// Warns only (owner, 29 Dec 2026): an action the screens like this one have, missing here.
+if (touches('apps/web/src/')) {
+  process.stdout.write('\n▶ Actions missing on a screen (never fails)\n');
+  const found = sh(`node scripts/ci/screen-actions.mjs ${base}`);
+  console.log(found);
+  const count = found.match(/^- /gm)?.length ?? 0;
+  if (count) note('Actions missing on a screen', `${count}, listed above. Tell the owner in your report, and draw where each one goes`);
 }
 
 if (touches('packages/shared/')) run('packages/shared type check', 'pnpm -C packages/shared lint');

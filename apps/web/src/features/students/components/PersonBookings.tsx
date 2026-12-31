@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import type { BookFor } from '@/features/scheduling/components/BookForClientPanel';
+import { bookingDiaryLink } from '@/features/scheduling/lib/diaryLink';
 import type { AppointmentRow } from '@/features/scheduling/appointmentsService';
 import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
 import { ShowMore } from '@/components/ui/show-more';
@@ -17,13 +20,25 @@ export const BOOKING_FACTS: ComingUpFacts<AppointmentRow> = {
  * A person's bookings (appointments): the next one, and the others with one press (owner, 29 Dec
  * 2026), with a link to the calendar.
  */
-export function PersonBookings({ bookings, failed }: { bookings: AppointmentRow[]; failed: boolean }) {
+export function PersonBookings({
+  bookings,
+  failed,
+  client,
+}: {
+  bookings: AppointmentRow[];
+  failed: boolean;
+  /** Filled in for them when Book is pressed. */
+  client: BookFor;
+}) {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const { first, ahead, rest, restIsPast } = comingUp(bookings, BOOKING_FACTS);
 
   const row = (booking: AppointmentRow) => (
     <li key={booking.id} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 py-1.5">
-      <span className="font-medium">{booking.offering_name ?? '—'}</span>
+      <Link to={bookingDiaryLink(booking.id, booking.booked_starts_at)} className="font-medium underline underline-offset-2">
+        {booking.offering_name ?? '—'}
+      </Link>
       <span className="text-gray-600">{formatAppointmentWhen(booking.booked_starts_at, i18n.language)}</span>
       <span className="text-gray-500">
         {t(`scheduling.appointments.status_${booking.status}`, { defaultValue: booking.status })}
@@ -35,14 +50,19 @@ export function PersonBookings({ bookings, failed }: { bookings: AppointmentRow[
     <section className="space-y-2">
       <div className="flex justify-between items-center">
         <h3 className="font-semibold text-gray-700">{t('pages.people.bookings_section')}</h3>
-        <Link to="/admin/bookings/diary" className="text-sm underline">
-          {t('pages.people.open_calendar')}
-        </Link>
+        <span className="flex items-center gap-3">
+          <Link to="/admin/bookings/diary" className="text-sm underline">
+            {t('pages.people.open_calendar')}
+          </Link>
+          <Button variant="primary" size="sm" onClick={() => navigate('/admin/bookings/diary', { state: { bookFor: client } })}>
+            {t('pages.people.book_button')}
+          </Button>
+        </span>
       </div>
       {failed ? (
         <p role="alert" className="text-sm text-destructive">{t('pages.people.load_failed')}</p>
       ) : !first ? (
-        <p className="text-sm text-gray-400">{t('pages.people.no_bookings')}</p>
+        <p className="text-sm text-gray-500">{t('pages.people.no_bookings')}</p>
       ) : (
         <div className="space-y-2 rounded border border-gray-100 bg-white px-2 py-1.5">
           <ComingUpLabel ahead={ahead} dated />

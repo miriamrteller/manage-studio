@@ -1,3 +1,4 @@
+import { ContactButtons } from '@/features/client-actions/ContactButtons';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -88,6 +89,12 @@ export function JobDetail({ engagementId }: { engagementId: string }) {
               : t('pages.jobs.unscheduled')}
           </dd>
         </dl>
+        <ContactButtons
+          name={job.client_name ?? ''}
+          phone={job.client_phone}
+          email={job.client_email}
+          personIds={job.person_id ? [job.person_id] : undefined}
+        />
       </section>
 
       <JobBookingProgress job={job} />
@@ -97,7 +104,7 @@ export function JobDetail({ engagementId }: { engagementId: string }) {
       <JobContractCard job={job} />
 
       {/* The panel is its own "Payments" card (one heading, not two). */}
-      <JobPaymentsPanel engagementId={job.engagement_id} packagePriceMinor={job.price_minor} />
+      <JobPaymentsPanel engagementId={job.engagement_id} packagePriceMinor={job.price_minor} client={job.person_id ? { id: job.person_id, name: job.client_name ?? '' } : null} />
     </>
   );
 
@@ -110,7 +117,7 @@ export function JobDetail({ engagementId }: { engagementId: string }) {
       </div>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-3xl font-bold" data-tab-name={labels.engagement.singular}>
             {labels.engagement.singular}: {job.client_name ?? '—'}
           </h1>
           <p className="text-sm text-muted-foreground">

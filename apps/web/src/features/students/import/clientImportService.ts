@@ -1,3 +1,4 @@
+import { onlyDates } from '@/features/import/sheetDates';
 import { supabase } from '@/lib/supabase';
 import type { Json } from '@shared/database.types';
 import type { ImportClient } from './clientImportRows';
@@ -46,6 +47,8 @@ export interface ClientImportBatch {
   created_at: string;
   /** When the studio undid it (absent before 27 Dec 2026). */
   undone_at?: string | null;
+  /** How its columns were matched, and its dates read (useClientDatesIn.ts). */
+  mapping?: Record<string, unknown> | null;
 }
 
 /** Clients per save call. Small enough that one dropped connection loses little. */
@@ -160,12 +163,13 @@ export const ClientImportService = {
     args: { fileName: string; sheetName: string | null; mapping: Record<string, string> },
   ): Promise<number> {
     if (!batchIds.length) return 0;
-    const { data, error } = await supabase.rpc('name_client_import_batch', {
-      p_batch_ids: batchIds,
-      p_file_name: args.fileName,
-      p_sheet_name: args.sheetName ?? '',
-      p_mapping: args.mapping as Json,
-    });
+    const name = (fileName: string, sheetName: string, mapping: Record<string, string>) =>
+      supabase.rpc('name_client_import_batch', { p_batch_ids: batchIds, p_file_name: fileName, p_sheet_name: sheetName, p_mapping: mapping as Json });
+    const { data, error } = await name(args.fileName, args.sheetName ?? '', args.mapping);
+    // How the dates were read has to arrive even where the names can't, or a project could be
+    // added a second time on the mirrored day.
+    const dates = error && onlyDates(args.mapping);
+    if (dates) await name('', '', dates);
     if (error) throw error;
     return (data as number | null) ?? 0;
   },
@@ -309,7 +313,7 @@ export const ClientImportService = {
   async listBatches(tenantId: string): Promise<ClientImportBatch[]> {
     const { data, error } = await supabase
       .from('client_import_batches')
-      .select('id, file_name, sheet_name, clients_count, students_count, skipped_count, shoots_count, created_at, undone_at')
+      .select('id, file_name, sheet_name, clients_count, students_count, skipped_count, shoots_count, created_at, undone_at, mapping')
       .eq('tenant_id', tenantId)
       .order('created_at', { ascending: false })
       .limit(50);

@@ -6,6 +6,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { ScheduleService } from '@/features/scheduling/service';
 import type { ScheduleEvent } from '@/features/scheduling/types';
+import { diaryLink } from '@/features/scheduling/lib/diaryLink';
 import { loadRange } from '@/features/scheduling/lib/diaryTime';
 import { queryKeys } from '@/lib/queryKeys';
 import { FEATURES } from '@shared/index';
@@ -74,7 +75,11 @@ export function ComingUp() {
                     <span className="tabular-nums text-muted-foreground">
                       {event.event_type === 'blocked' ? t('home.coming_up.blocked') : time(event.starts_at)}
                     </span>
-                    <span>{event.title}</span>
+                    {hasDiary && event.event_type !== 'blocked' ? (
+                      <Link to={diaryLink(event)} className="inline-flex min-h-6 items-center underline underline-offset-2">{event.title}</Link>
+                    ) : (
+                      <span>{event.title}</span>
+                    )}
                   </li>
                 ))}
               </ul>

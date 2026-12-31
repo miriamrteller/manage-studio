@@ -208,14 +208,14 @@ export function LoginForm({
       )}
 
       <Tabs value={authMode} onValueChange={(mode) => handleAuthModeChange(mode as AuthMode)}>
-        <TabsList className="mb-6">
-          <TabsTrigger value="password" aria-controls="password-panel">
+        <TabsList className="mb-6" sticky={false}>
+          <TabsTrigger value="password">
             {t('pages.login.password_tab')}
           </TabsTrigger>
-          <TabsTrigger value="magic_link" aria-controls="magic-link-panel">
+          <TabsTrigger value="magic_link">
             {t('pages.login.magic_link_tab')}
           </TabsTrigger>
-          <TabsTrigger value="code" aria-controls="code-panel">
+          <TabsTrigger value="code">
             {t('pages.login.code_tab')}
           </TabsTrigger>
         </TabsList>

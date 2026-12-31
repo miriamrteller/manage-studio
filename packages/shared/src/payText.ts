@@ -11,24 +11,30 @@
  *    (offline_instructions_choice = 'ways') or the words repeat a way's text;
  *  - until the studio picks, nothing it wrote is hidden.
  */
-import type { PayDirectMethod } from './paymentMethods.js';
+import { cleanOwnWays, ownWayMethod, payPalMeName, payPalMeText, type PayDirectMethod } from './paymentMethods.js';
 
 export type OwnWordsChoice = 'ways' | 'both';
 
 export interface PayWayTexts {
   accepts_bit?: boolean | null;
   bit_phone?: string | null;
+  accepts_paypal?: boolean | null;
+  paypal_me?: string | null;
   accepts_bank?: boolean | null;
   bank_details?: string | null;
   accepts_cash?: boolean | null;
   cash_instructions?: string | null;
   accepts_cheque?: boolean | null;
   cheque_instructions?: string | null;
+  accepts_own?: boolean | null;
+  own_ways?: unknown;
 }
 
 export interface PayWayLine {
   method: PayDirectMethod;
   text: string | null;
+  /** A studio's own way only: the name it gave it ("Zelle"). */
+  name?: string;
 }
 
 export interface StudioPayText {
@@ -44,9 +50,14 @@ export function payWayLines(ways: PayWayTexts | null | undefined): PayWayLine[] 
   if (!ways) return [];
   const out: PayWayLine[] = [];
   if (ways.accepts_bit && clean(ways.bit_phone)) out.push({ method: 'bit', text: clean(ways.bit_phone) });
+  const paypal = ways.accepts_paypal ? payPalMeName(ways.paypal_me) : null;
+  if (paypal) out.push({ method: 'paypal', text: payPalMeText(paypal) });
   if (ways.accepts_bank) out.push({ method: 'bank', text: clean(ways.bank_details) });
   if (ways.accepts_cash) out.push({ method: 'cash', text: clean(ways.cash_instructions) });
   if (ways.accepts_cheque) out.push({ method: 'cheque', text: clean(ways.cheque_instructions) });
+  if (ways.accepts_own) {
+    for (const own of cleanOwnWays(ways.own_ways)) out.push({ method: ownWayMethod(own.id), text: own.details, name: own.name });
+  }
   return out;
 }
 

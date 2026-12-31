@@ -87,6 +87,8 @@ export interface NavItem {
   retiredBy?: string;
   /** Show only to a studio that sees its OpalSwift plan (Settings > Your plan). */
   platformPlan?: boolean;
+  /** Show only while the studio has these records to deal with (useVisibleNav): imported payments waiting for a receipt. */
+  onlyWith?: 'imported_payments';
   /** Show only when there is no studio (app.opalswift.com): e.g. the platform home at "/". */
   withoutStudioOnly?: boolean;
   /** Signed-out item that also works with no studio (app.opalswift.com): log in, sign up. */
@@ -463,6 +465,15 @@ export const navigationConfig: NavItem[] = [
     sectionKey: 'main',
     area: 'finance',
   },
+  {
+    // Receipts (owner, 29 Dec 2026, choice B): every receipt made, found, opened and downloaded.
+    path: '/admin/finance/receipts',
+    labelKey: 'finance.receipts_page.title',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'finance',
+    releaseId: 'receipts_page',
+  },
   // Daily pages first, set-once pages last (owner, 26 Dec 2026).
   {
     path: '/admin/finance/expenses',
@@ -482,6 +493,16 @@ export const navigationConfig: NavItem[] = [
     area: 'finance',
   },
   {
+    // Receipt settings (owner, 29 Dec 2026: "a receipt settings tab in finance"): when a receipt is
+    // made, who gets it, and what its comment starts with. Every studio that makes receipts here.
+    path: '/admin/finance/receipt-settings',
+    labelKey: 'finance.receipt_settings.title',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'finance',
+    releaseId: 'receipt_settings',
+  },
+  {
     // The same Import page as in Clients: Finance's only import tab (owner, 28 Dec 2026).
     path: importPath('money'),
     labelKey: 'import_page.nav_title',
@@ -489,6 +510,18 @@ export const navigationConfig: NavItem[] = [
     sectionKey: 'main',
     area: 'finance',
     releaseId: 'magic_import',
+  },
+  {
+    // Old payments in their own tab, beside Import sheets (owner, 29 Dec 2026): receipts for the
+    // payments from the studio's sheets, the same list as Payments › Receipts › Imported. Shown
+    // while imported payments wait for a receipt, with that number on it; the address always works.
+    path: '/admin/finance/old-payments',
+    labelKey: 'nav.tab.old_payments',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'finance',
+    releaseId: 'old_payments_tab',
+    onlyWith: 'imported_payments',
   },
   {
     path: '/admin/finance/expenses/categories',
@@ -554,6 +587,12 @@ export const navigationConfig: NavItem[] = [
   {
     path: '/platform/features',
     labelKey: 'nav.platform_features',
+    requiredRoles: ['super_admin'],
+    sectionKey: 'platform',
+  },
+  {
+    path: '/platform/emails',
+    labelKey: 'nav.platform_emails',
     requiredRoles: ['super_admin'],
     sectionKey: 'platform',
   },
@@ -802,7 +841,10 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/finance': 'finance',
   '/admin/finance/owed': 'owed',
   '/admin/finance/payments': 'payments',
+  '/admin/finance/receipts': 'receipts',
+  '/admin/finance/old-payments': 'old_payments',
   '/admin/finance/discounts': 'discounts',
+  '/admin/finance/receipt-settings': 'receipt_settings',
   '/admin/finance/expenses': 'expenses',
   '/admin/finance/expenses/categories': 'expense_categories',
   '/admin/finance/accounts': 'payers',

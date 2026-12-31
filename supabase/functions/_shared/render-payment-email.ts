@@ -70,7 +70,7 @@ export function renderOfflineInstructionsBlock(
     body += ways
       .map((w, i) =>
         p(
-          `<strong>${copy(lang, `payment_reminder.way_${w.method}`)}</strong>` +
+          `<strong>${w.name ? escapeHtml(w.name) : copy(lang, `payment_reminder.way_${w.method}`)}</strong>` +
             (w.text ? `<br/>${escapedLines(w.text)}` : ""),
           i === ways.length - 1 && !own,
         )

@@ -69,7 +69,7 @@ export async function ensureClientLogin(
   const email = normaliseEmail(params.email);
   if (!email || !email.includes("@")) return { ok: false, reason: "no_email" };
 
-  // The studio ticked "No receipts or sign-in" for this client: no login is made or used.
+  // The studio ticked "No receipts sent, and no sign-in" for this client: no login is made or used.
   try {
     if (await signInIsOffFor(service, { tenantId: params.tenantId, email })) return { ok: false, reason: "sign_in_off" };
   } catch {
@@ -313,7 +313,7 @@ export async function openClientSignInLink(
     return { ok: false, code: "sign_in" };
   }
 
-  // Ticked "No receipts or sign-in" since the link was sent: it no longer opens anything.
+  // Ticked "No receipts sent, and no sign-in" since the link was sent: it no longer opens anything.
   if (await signInIsOffFor(service, { tenantId: link.tenant_id as string, email: row.email }).catch(() => true)) {
     return { ok: false, code: "sign_in" };
   }

@@ -9,6 +9,8 @@ import type { HelpPart, PlanInterval, PrivateOffer, SetupOfferChoice } from '@sh
 export type MyStudioSubscription = {
   sub_status: string | null;
   trial_ends_at: string | null;
+  /** The trial end it signed up with, when the platform owner gave it a later one. */
+  signup_trial_ends_at?: string | null;
   card_last4: string | null;
   card_expiry: string | null;
   next_charge_on: string | null;
@@ -29,6 +31,9 @@ export type MyStudioSubscription = {
   joining_price_until?: string | null;
   /** The studio paid a real plan before (a studio that comes back gets the price of that day). */
   had_plan_before?: boolean | null;
+  /** Free time OpalSwift gave the studio: no plan ends before it is over. */
+  founder?: boolean | null;
+  free_until?: string | null;
 };
 
 /** The signed-in admin's studio plan, or null. */

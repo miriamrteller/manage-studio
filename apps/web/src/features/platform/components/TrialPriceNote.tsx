@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   founderYearAgorot,
   FOUNDING_ANNUAL_AGOROT,
+  founderShownStep,
   PLAN_PRICE_AGOROT,
   PLAN_YEARLY_PER_MONTH_AGOROT,
   studioJoiningPrice,
@@ -49,7 +50,10 @@ function PrivatePriceNote({ code }: { code: string }) {
       {t(offer.data.free_call ? 'self_serve.founder_note_call' : 'self_serve.founder_note', {
         price: money(offer.data.monthly_agorot),
         year: money(founderYearAgorot(offer.data.monthly_agorot)),
+        step: money(founderShownStep(offer.data).agorot ?? PLAN_PRICE_AGOROT.month),
+        stepMonths: t('self_serve.months', { count: Number(founderShownStep(offer.data).months) || 0 }),
         normal: money(PLAN_PRICE_AGOROT.month),
+        yearNormal: money(PLAN_PRICE_AGOROT.year),
       })}{' '}
       {t('self_serve.founder_same_email')}
     </span>

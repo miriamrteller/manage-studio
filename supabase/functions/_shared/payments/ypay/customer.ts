@@ -10,14 +10,20 @@
  * phone column. Kept YPay-local so providers stay decoupled.
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import { receiptLanguageChoiceForCharge } from "../../no-receipts.ts";
+import { receiptDetailsForCharge } from "../../receipt-details.ts";
 
 export type YpayCustomer = {
   name: string;
   email: string;
   phone: string | null;
   businessId: string | null;
-  /** The studio ticked "No receipts or sign-in for this client": YPay must not email them. */
+  /** What goes under their name on the receipt. */
+  address: string | null;
+  /** The studio ticked "No receipts sent, and no sign-in, for this client": YPay must not email them. */
   noReceipts: boolean;
+  /** The receipt language chosen for this client or their parent. */
+  receiptLanguage: string | null;
 };
 
 export async function resolveYpayCustomer(
@@ -26,7 +32,7 @@ export async function resolveYpayCustomer(
 ): Promise<YpayCustomer> {
   const { data: billingAccount, error: billingError } = await service
     .from("billing_accounts")
-    .select("person_id, account_id, business_name, business_tax_id")
+    .select("tenant_id, person_id, account_id, business_name, business_tax_id")
     .eq("id", billingAccountId)
     .single();
 
@@ -66,11 +72,15 @@ export async function resolveYpayCustomer(
   if (!name) throw new Error(`YPay: contact person ${personId} has no name`);
   if (!email) throw new Error(`YPay: contact person ${personId} has no email (required by YPay)`);
 
+  const details = await receiptDetailsForCharge(service, { tenantId: billingAccount.tenant_id as string, personId });
   return {
     name,
     email,
-    phone: (person.emergency_contact_phone as string | null)?.trim() || null,
-    businessId: (billingAccount.business_tax_id as string | null)?.trim() || null,
+    // Emptied by the studio is left off; only details that couldn't be read fall back.
+    phone: details ? details.phone : (person.emergency_contact_phone as string | null)?.trim() || null,
+    businessId: details ? details.taxNumber : (billingAccount.business_tax_id as string | null)?.trim() || null,
+    address: details?.address ?? null,
     noReceipts: person.no_receipts_or_sign_in === true,
+    receiptLanguage: await receiptLanguageChoiceForCharge(service, personId),
   };
 }

@@ -9,6 +9,8 @@ import {
   getPayerDisplay,
   getPaymentCaptureSource,
 } from '../lib/paymentsLogDisplay';
+import { personPagePath } from '@/features/people/lib/personPagePath';
+import { PaidForLink, paidForPath } from './PaidForLink';
 import { PaymentDocumentCell } from './PaymentDocumentCell';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
@@ -19,8 +21,7 @@ interface PaymentsLogTableProps {
 
 export function PaymentsLogTable({ rows, onRowClick }: PaymentsLogTableProps) {
   const { t, i18n } = useTranslation();
-  // Project studios: the last column opens the shoot (24 Nov 2026 audit: it showed a raw "active").
-  const { projects, classes } = useWorkModes();
+  const { classes } = useWorkModes();
 
   return (
     <PhoneList>
@@ -51,7 +52,15 @@ export function PaymentsLogTable({ rows, onRowClick }: PaymentsLogTableProps) {
                 onClick={() => onRowClick?.(row)}
               >
                 <td className="px-3 py-2">{dateLabel}</td>
-                <td className="px-3 py-2">{payer.label ?? '—'}</td>
+                <td className="px-3 py-2">
+                  {payer.kind === 'person' && row.person_id ? (
+                    <Link to={personPagePath(row.person_id)} className="underline underline-offset-2" onClick={(e) => e.stopPropagation()}>
+                      {payer.label}
+                    </Link>
+                  ) : (
+                    (payer.label ?? '—')
+                  )}
+                </td>
                 <td className="px-3 py-2">{row.offering?.name ?? '—'}</td>
                 <td className="px-3 py-2">
                   {formatCurrency(row.total_amount_minor, row.currency, i18n.language)}
@@ -67,14 +76,14 @@ export function PaymentsLogTable({ rows, onRowClick }: PaymentsLogTableProps) {
                 </td>
                 <td className="px-3 py-2">
                   {row.payment_method
-                    ? t(`finance.payment_method.${row.payment_method}`, { defaultValue: row.payment_method })
+                    ? row.payment_method_name ?? t(`finance.payment_method.${row.payment_method}`, { defaultValue: row.payment_method })
                     : '—'}
                 </td>
                 <td className="px-3 py-2">
                   <PaymentDocumentCell row={row} />
                 </td>
                 <td className="px-3 py-2">
-                  <EngagementCell engagement={row.engagement} linkToShoot={projects && !classes} />
+                  <EngagementCell engagement={row.engagement} />
                 </td>
               </tr>
             );
@@ -102,24 +111,10 @@ export function formatPaymentDate(value: string, language: string): string {
   });
 }
 
-function EngagementCell({
-  engagement,
-  linkToShoot,
-}: {
-  engagement: PaymentLogRow['engagement'];
-  linkToShoot: boolean;
-}) {
+/** A project or a booking opens; a class shows where the enrolment stands. */
+function EngagementCell({ engagement }: { engagement: PaymentLogRow['engagement'] }) {
   const { t } = useTranslation();
   if (!engagement) return <>—</>;
-  const status = t(`pages.portal.enrolment_status.${engagement.status}`, { defaultValue: engagement.status });
-  if (!linkToShoot || !engagement.id) return <>{status}</>;
-  return (
-    <Link
-      to={`/admin/projects/${engagement.id}`}
-      className="underline"
-      onClick={(e) => e.stopPropagation()}
-    >
-      {t('common.view')}
-    </Link>
-  );
+  if (paidForPath(engagement)) return <PaidForLink engagement={engagement} />;
+  return <>{t(`pages.portal.enrolment_status.${engagement.status}`, { defaultValue: engagement.status })}</>;
 }

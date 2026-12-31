@@ -1,5 +1,6 @@
 import type { Cell } from '@/features/finance-admin/import/readSpreadsheet';
-import { cellText, normalise, parseDate } from '@/features/finance-admin/import/importRows';
+import { readDate, type DateOrder } from '@/features/import/sheetDates';
+import { cellText, normalise } from '@/features/finance-admin/import/importRows';
 import type { LeadChannel } from '@shared/leadChannels';
 import { cleanSourceName, SENT_BY_NAME_MAX } from '@shared/clientSources';
 import { OWN_LABEL_MAX, OWN_VALUE_MAX } from '@shared/ownColumns';
@@ -18,6 +19,7 @@ export type ClientFieldKey =
   | 'phone'
   | 'student_name'
   | 'student_dob'
+  | 'birthday'
   | 'shoot_name'
   | 'shoot_date'
   | 'shoot_gallery'
@@ -30,7 +32,9 @@ export type ClientFieldKey =
  * Fields a column can go to, in the order the screen lists them. Student fields only at family
  * studios; past shoot fields only with Projects; the SmugMug gallery also needs the photo shop.
  * "Came from" and "Who sent them" (owner, 24 Dec 2026) for every studio once released, and
- * "Keep as <the column's name>" once own columns are released.
+ * "Keep as <the column's name>" once own columns are released. The client's own birthday at
+ * studios without families, once released (owner, 29 Dec 2026); a family studio's birthdays
+ * are its students'.
  */
 export function clientFieldKeys(
   families: boolean,
@@ -38,9 +42,11 @@ export function clientFieldKeys(
   galleries = false,
   cameFrom = false,
   own = false,
+  birthday = false,
 ): ClientFieldKey[] {
   const keys: ClientFieldKey[] = ['name', 'first_name', 'last_name', 'email', 'phone'];
   if (families) keys.push('student_name', 'student_dob');
+  else if (birthday) keys.push('birthday');
   if (projects) keys.push('shoot_name', 'shoot_date');
   if (projects && galleries) keys.push('shoot_gallery');
   if (cameFrom) keys.push('came_from', 'referred_by');
@@ -87,6 +93,8 @@ export interface ImportClient {
   referred_by?: string;
   /** The studio's own columns: the sheet's column name and this client's value. */
   own?: OwnValue[];
+  /** The client's own birthday (YYYY-MM-DD), at studios without families. */
+  date_of_birth?: string;
   person_id?: string;
   rowNumbers: number[];
 }
@@ -97,7 +105,7 @@ export interface OwnValue {
   value: string;
 }
 
-export type ClientProblemCode = 'no_name' | 'bad_email' | 'repeat' | 'bad_dob' | 'bad_shoot_date';
+export type ClientProblemCode = 'no_name' | 'bad_email' | 'repeat' | 'bad_dob' | 'bad_birthday' | 'bad_shoot_date';
 
 export interface ClientProblem {
   rowNumber: number;
@@ -170,6 +178,7 @@ export function guessClientField(
   cameFrom = false,
   own = false,
   projectWord?: Word,
+  birthday = false,
 ): ClientFieldKey {
   const noPlace: ClientFieldKey = own && header.trim() ? 'own' : 'skip';
   const h = normalise(header);
@@ -181,6 +190,8 @@ export function guessClientField(
   for (const [field, re] of HEADER_RULES) {
     if (!re.test(h)) continue;
     if (!cameFrom && (field === 'came_from' || field === 'referred_by')) continue;
+    // A birthday column is the client's own where there are no students.
+    if (!families && field === 'student_dob' && birthday) return 'birthday';
     if (!families && (field === 'student_name' || field === 'student_dob')) return noPlace;
     if (!projects && (field === 'shoot_name' || field === 'shoot_date' || field === 'shoot_gallery')) return noPlace;
     if (!galleries && field === 'shoot_gallery') return noPlace;
@@ -198,10 +209,11 @@ export function guessClientColumns(
   cameFrom = false,
   own = false,
   projectWord?: Word,
+  birthday = false,
 ): ClientColumn[] {
   const used = new Set<ClientFieldKey>();
   return headers.map((header, index) => {
-    let field = guessClientField(header, families, projects, galleries, cameFrom, own, projectWord);
+    let field = guessClientField(header, families, projects, galleries, cameFrom, own, projectWord, birthday);
     if (SINGLE_USE.has(field)) {
       // A second email or phone column: kept as the studio's own, never lost.
       if (used.has(field)) field = own && header.trim() ? 'own' : 'skip';
@@ -246,7 +258,10 @@ export interface BuildClientOptions {
   columns: ClientColumn[];
   /** Family studios: rows with a student become a family. */
   families: boolean;
-  dayFirst: boolean;
+  /** 03/04/2025 is 3 April ('day') or 4 March ('month'). */
+  dateOrder: DateOrder;
+  /** Columns whose spreadsheet dates are turned back (SheetDates.turned). */
+  turnedColumns?: ReadonlySet<number>;
   /** The family account name for a parent, e.g. "Dana Cohen family". */
   familyName: (parentName: string) => string;
   /** Studios with Projects: rows with a shoot name or date get a past shoot. */
@@ -272,6 +287,7 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
   const cPhone = col('phone');
   const cStudent = opts.families ? col('student_name') : undefined;
   const cDob = opts.families ? col('student_dob') : undefined;
+  const cBirthday = opts.families ? undefined : col('birthday');
   const cShoot = opts.projects ? col('shoot_name') : undefined;
   const cShootDate = opts.projects ? col('shoot_date') : undefined;
   const cGallery = opts.projects ? col('shoot_gallery') : undefined;
@@ -280,6 +296,8 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
   const ownColumns = opts.columns.filter((c) => c.field === 'own' && c.header.trim());
   const today = opts.today ?? localToday();
   const text = (row: Cell[], c: number | undefined) => (c === undefined ? '' : cellText(row[c]));
+  const dateIn = (row: Cell[], c: number | undefined) =>
+    c === undefined ? null : readDate(row[c], opts.dateOrder, opts.turnedColumns?.has(c));
 
   const clients: ImportClient[] = [];
   const byKey = new Map<string, ImportClient>();
@@ -317,7 +335,7 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
     let student: ImportStudent | null = null;
     if (studentName) {
       const rawDob = cDob === undefined ? undefined : row[cDob];
-      const dob = rawDob === undefined || cellText(rawDob) === '' ? null : parseDate(rawDob, opts.dayFirst);
+      const dob = rawDob === undefined || cellText(rawDob) === '' ? null : dateIn(row, cDob);
       if (rawDob !== undefined && cellText(rawDob) !== '' && !dob) problems.push({ rowNumber, code: 'bad_dob' });
       student = { name: studentName, date_of_birth: dob };
     }
@@ -329,13 +347,24 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
     const shootName = text(row, cShoot).slice(0, 200);
     const gallery = text(row, cGallery).slice(0, 200);
     if (shootName || ((hasShootDate || gallery) && opts.defaultShootName)) {
-      let date = hasShootDate ? parseDate(rawShootDate, opts.dayFirst) : null;
+      let date = hasShootDate ? dateIn(row, cShootDate) : null;
       if (hasShootDate && (!date || date > today)) {
         problems.push({ rowNumber, code: 'bad_shoot_date' });
         date = null;
       }
       shoot = { name: shootName || opts.defaultShootName!.slice(0, 200), date };
       if (gallery) shoot.gallery = gallery;
+    }
+
+    // The client's own birthday: a cell that isn't a date is reported, never a reason to leave the row out.
+    const rawBirthday = cBirthday === undefined ? undefined : row[cBirthday];
+    let birthday: string | null = null;
+    if (rawBirthday !== undefined && cellText(rawBirthday) !== '') {
+      birthday = dateIn(row, cBirthday);
+      if (!birthday || birthday > today) {
+        problems.push({ rowNumber, code: 'bad_birthday' });
+        birthday = null;
+      }
     }
 
     // Where they came from and who sent them: never a reason to leave a row out.
@@ -349,6 +378,7 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
       // The person's first row with an answer gives it.
       if (cameFrom && !earlier.came_from && !earlier.came_from_channel) setCameFrom(earlier, cameFrom, opts.channelFor);
       if (referredBy && !earlier.referred_by) earlier.referred_by = referredBy;
+      if (birthday && !earlier.date_of_birth) earlier.date_of_birth = birthday;
       // Own columns too: the first row with a value gives it.
       for (const item of own) {
         if (!(earlier.own ?? []).some((o) => o.label === item.label)) earlier.own = [...(earlier.own ?? []), item];
@@ -387,6 +417,7 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
     }
     if (cameFrom) setCameFrom(client, cameFrom, opts.channelFor);
     if (referredBy) client.referred_by = referredBy;
+    if (birthday) client.date_of_birth = birthday;
     if (own.length) client.own = own;
     byKey.set(key, client);
     clients.push(client);
@@ -436,6 +467,3 @@ function localToday(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-
-/** True when some date in the column reads differently day-first and month-first. */
-export { hasAmbiguousDates } from '@/features/finance-admin/import/importRows';

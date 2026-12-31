@@ -9,6 +9,9 @@ import { withMonitoring } from "../_shared/monitoring.ts";
  * a "withdrawn" consent record for that channel (proof of the opt-out) and
  * clears the lead's quick flag. Idempotent: unsubscribing twice is harmless.
  *
+ * The link in OpalSwift's own how-to emails to a studio ("Stop tips like this") comes here too: it
+ * switches off Settings > Features > "Tips from OpalSwift by email" for that studio.
+ *
  * Body: { token: string }
  * 200 { ok: true, studio: string, channel } · 400 bad request · 401 invalid token
  */
@@ -29,6 +32,15 @@ Deno.serve(withMonitoring("marketing-unsubscribe", async (req) => {
   const service = createServiceClient();
   const payload = await verifyUnsubscribeToken(service, token);
   if (!payload) return jsonResponse({ error: "Invalid or unknown link" }, 401);
+
+  if (payload.ch === "studio_tips") {
+    const { data, error } = await service.from("tenants").update({ studio_tips: false }).eq("id", payload.tid).select("name").maybeSingle();
+    if (error || !data) {
+      console.error("marketing-unsubscribe: studio tips not switched off", error?.message ?? "no studio");
+      return jsonResponse({ error: "Could not unsubscribe. Please try again." }, 500);
+    }
+    return jsonResponse({ ok: true, studio: data.name, channel: payload.ch }, 200);
+  }
 
   const kind = `marketing_${payload.ch}`;
   const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;

@@ -20,7 +20,8 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { marked } from "marked";
+import { Marked } from "marked";
+import { markdownEmailLinks } from "../../../packages/shared/src/markdownEmailLinks.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../../..");
@@ -28,7 +29,7 @@ const legal = join(repo, "docs/legal");
 const out = resolve(here, "../public");
 
 // Publication date shown as "Last updated". Change it when the text changes.
-export const PUBLISHED = { iso: "2026-12-29", en: "29 December 2026", he: "29 בדצמבר 2026" };
+export const PUBLISHED = { iso: "2026-11-02", en: "2 November 2026", he: "2 בנובמבר 2026" };
 const CONTACT = "hello@opalswift.com";
 
 export const PAGES = [
@@ -47,6 +48,8 @@ const FILL = {
   he: { 'דוא"ל תמיכה': CONTACT, 'דוא"ל להודעות משפטיות': CONTACT, 'דוא"ל פרטיות': CONTACT, 'דוא"ל': CONTACT },
 };
 const LAST_UPDATED = { en: /^(Last updated:\s*)\[\[DATE\]\]/m, he: /^(עדכון אחרון:\s*)\[\[תאריך\]\]/m };
+
+const marked = new Marked({ gfm: true, async: false }, markdownEmailLinks);
 
 const escapeHtml = (s) =>
   s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -74,12 +77,7 @@ export function convert(md, lang) {
   );
   const leftover = text.match(/\]\([^)]*\.md\)/);
   if (leftover) throw new Error(`unconverted link to a .md file: ${leftover[0]}`);
-  // Hebrew writes "ל-hello@…"; marked's email autolink swallows the hyphen
-  // (mailto:-hello@…). Keep the hyphen as text, outside the link.
-  const html = marked
-    .parse(text, { gfm: true, async: false })
-    .replace(/<a href="mailto:-([^"]+)">-([^<]+)<\/a>/g, '-<a href="mailto:$1">$2</a>');
-  return { html, todo };
+  return { html: marked.parse(text), todo };
 }
 
 function page({ slug, title }, docs) {
@@ -103,12 +101,14 @@ ${docs[lang].todo.length ? `<p class="tbc-note" role="note">${banner[lang]}</p>\
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Heebo:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/base.css">
 </head>
 <body>
+<div class="skip-links" role="navigation" data-he-label="קיצורי דרך" data-en-label="Shortcuts" aria-label="קיצורי דרך"><a href="#${slug}" data-he="דילוג לתוכן הראשי" data-en="Skip to main content">דילוג לתוכן הראשי</a><a href="/accessibility" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a></div>
 <nav id="opal-nav"></nav>
 <script>window.OPAL_SKIN=${skin};</script>
 <script src="/topbar.js"></script>
-<main class="wrap legal" id="${slug}">
+<main class="wrap legal" id="${slug}" tabindex="-1">
 <div class="back-bar"><a class="back-link" href="/" data-he="← לדף הבית" data-en="← Home">← לדף הבית</a></div>
 ${article("he")}
 ${article("en")}
@@ -117,8 +117,8 @@ ${article("en")}
   <div class="wrap foot-in">
     <span>© 2026 OpalSwift</span>
   </div>
-  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
-  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
+  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a> · <a href="/about" style="color:inherit" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
+  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
 </body>
 </html>

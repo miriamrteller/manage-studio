@@ -4,6 +4,9 @@ import {
   manualPaymentMethodFromText,
   type ManualPaymentMethod,
 } from "../email-dist/paymentMethods.js";
+import { RECEIPT_COMMENT } from "./receipt-emails.ts";
+import type { ReceiptBox } from "../email-dist/paymentReceipt.js";
+import type { ReceiptProblem } from "../email-dist/receiptProblems.js";
 import { IMPORTED_PAYMENT_REF, MAX_RECEIPTS_PER_REQUEST } from "../email-dist/importedReceipts.js";
 
 /**
@@ -22,6 +25,8 @@ export const SendImportedReceiptsSchema = z.object({
         email: z.string().trim().toLowerCase().email().max(320).optional(),
         /** Chosen by the studio when the sheet's method isn't cash, bank transfer or Bit. */
         method: z.enum(MANUAL_PAYMENT_METHODS).optional(),
+        /** The comment as the row showed it. Left out: the one saved on the row, else the wording it starts with. */
+        comment: RECEIPT_COMMENT.optional(),
       }),
     )
     .min(1)
@@ -52,6 +57,8 @@ export interface ImportedIncomeRow {
   person?: { email: string | null; name?: string | null } | null;
   /** How it was paid, chosen by the studio (save_imported_income_method). */
   studio_method?: string | null;
+  /** The comment for its receipt, saved as the studio typed it (save_imported_income_comment). */
+  receipt_comment?: string | null;
 }
 
 export type RowRefusal =
@@ -61,7 +68,19 @@ export type RowRefusal =
   | "not_positive"
   | "no_name"
   | "no_email"
+  /** The client has no email, and the one on the row belongs to someone else. */
+  | "email_in_use"
   | "no_method";
+
+/** Its receipt was asked for, and this is where the invoicing service left it. */
+export type NotMadeReason = "refused" | "unsure" | "retrying";
+
+/** Pure: what the invoicing service did with a receipt just asked for; null when it made it or hasn't answered yet. */
+export function notMadeReason(box: ReceiptBox): NotMadeReason | null {
+  if (box.state === "can_create") return "refused";
+  if (box.state === "unsure") return "unsure";
+  return box.state === "making" && box.retrying ? "retrying" : null;
+}
 
 /** Pure: what this row would be sent with, or why it can't be sent. */
 export function planImportedReceipt(
@@ -85,6 +104,21 @@ export function planImportedReceipt(
   return { ok: true, email, method, name };
 }
 
+/** What a press on Make receipt did for one row. */
+export type RowResult =
+  | { income_id: string; ok: true; payment_id: string }
+  | {
+    income_id: string;
+    ok: false;
+    reason: RowRefusal | NotMadeReason | "failed";
+    /** email_in_use: whose email it is. */
+    name?: string | null;
+    /** refused: why, and the invoicing service's own answer. The payment is recorded, so Make receipt tries again. */
+    problem?: ReceiptProblem;
+    answer?: string | null;
+    payment_id?: string;
+  };
+
 /** Pure: noon UTC on the day the money arrived, so the date never shifts in Israel. */
 export function paidAtForIncomeDate(incomeDate: string): string {
   return `${incomeDate.slice(0, 10)}T12:00:00.000Z`;
@@ -100,6 +134,8 @@ export function importedPaymentRow(input: {
   method: ManualPaymentMethod;
   currency: string;
   actorUserId: string;
+  /** As the row showed it when Make was pressed. */
+  comment?: string;
 }) {
   return {
     tenant_id: input.tenantId,
@@ -122,6 +158,7 @@ export function importedPaymentRow(input: {
     paid_at: paidAtForIncomeDate(input.row.income_date),
     description: input.row.job_name?.trim() || null,
     document_name: input.name.slice(0, 200),
+    document_comment: input.comment?.trim() || input.row.receipt_comment?.trim() || null,
     created_by: input.actorUserId,
     approved_by: input.actorUserId,
     // The client is emailed only when the studio ticks them and presses Send (owner, 29 Dec 2026).

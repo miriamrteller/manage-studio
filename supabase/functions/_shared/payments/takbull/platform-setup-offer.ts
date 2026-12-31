@@ -144,7 +144,9 @@ export function setupOfferEmail(input: {
       + list([
         link(helpUrl, t(input.hasGuides === false ? "platform_setup_offer.help_ask" : "platform_setup_offer.help_guides")),
         link(OPALSWIFT_FAQ_URL, t("platform_setup_offer.help_faq")),
-        esc(t("platform_setup_offer.help_contact", { email: OPALSWIFT_CONTACT_EMAIL })),
+        // A real link: left as plain text, mail apps make their own from "ל-hello@…", hyphen included.
+        esc(t("platform_setup_offer.help_contact", { email: OPALSWIFT_CONTACT_EMAIL }))
+          .replace(OPALSWIFT_CONTACT_EMAIL, link(`mailto:${OPALSWIFT_CONTACT_EMAIL}`, OPALSWIFT_CONTACT_EMAIL)),
       ])
       + p(t("platform_setup_offer.offer_paid_intro", { price }))
       + list([esc(t("platform_setup_offer.offer_full")), esc(t("platform_setup_offer.offer_part"))])

@@ -140,6 +140,8 @@ describe('How clients can pay you (every studio)', () => {
       cash_instructions: 'At the studio',
       accepts_cheque: true,
       cheque_instructions: null,
+      accepts_own: false,
+      own_ways: [],
     });
     expect(state.saveShop).toHaveBeenCalledWith({ card_payments: false });
   });

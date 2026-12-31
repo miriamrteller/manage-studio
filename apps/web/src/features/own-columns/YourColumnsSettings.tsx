@@ -80,7 +80,7 @@ export function YourColumnsSettings() {
           </form>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className={c.hidden ? 'font-medium text-gray-400' : 'font-medium'} dir="auto">
+            <span className={c.hidden ? 'font-medium text-gray-500' : 'font-medium'} dir="auto">
               {c.name}
               {c.hidden && <span className="ms-2 text-xs font-normal">{t('own_columns.hidden_badge')}</span>}
             </span>
@@ -122,7 +122,7 @@ export function YourColumnsSettings() {
             />
             {t('own_columns.private')}
           </label>
-          <label className={c.private ? 'flex items-center gap-2 text-gray-400' : 'flex items-center gap-2'}>
+          <label className={c.private ? 'flex items-center gap-2 text-gray-500' : 'flex items-center gap-2'}>
             <input
               type="checkbox"
               checked={c.teachers_can_see && !c.private}

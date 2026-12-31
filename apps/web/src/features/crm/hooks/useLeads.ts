@@ -2,6 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { LeadService, type EnrolmentChoice, type LeadCreateInput, type LeadStage } from '../services/leadService';
 
+import { ClientSourceService } from '@/features/client-sources/clientSourceService';
+import type { CameFromValue } from '@/features/client-sources/cameFromValue';
+import { leadColumnsFor } from '@shared/clientSources';
 import { queryKeys } from '@/lib/queryKeys';
 export function useLeads() {
   const tenant = useTenant();
@@ -19,9 +22,18 @@ export function useLeads() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: queryKeys.leads(tenant?.id) });
 
   const createMutation = useMutation({
-    mutationFn: async (input: LeadCreateInput) => {
+    mutationFn: async ({ cameFrom, ...input }: LeadCreateInput & { cameFrom?: CameFromValue }) => {
       if (!tenant) throw new Error('Tenant not initialized');
-      return LeadService.create(tenant, input);
+      if (!cameFrom) return LeadService.create(tenant, input);
+      // A new source typed but not yet added is added to the studio's list with the lead.
+      const from = await ClientSourceService.settle(tenant.id, cameFrom);
+      if (from !== cameFrom) void queryClient.invalidateQueries({ queryKey: queryKeys.clientSources(tenant.id) });
+      return LeadService.create(tenant, {
+        ...input,
+        ...leadColumnsFor(from.cameFrom),
+        referred_by_person_id: from.sentBy.person_id,
+        referred_by_name: from.sentBy.name,
+      });
     },
     onSuccess: invalidate,
   });
@@ -30,6 +42,14 @@ export function useLeads() {
     mutationFn: async (params: { id: string; stage: LeadStage }) => {
       if (!tenant) throw new Error('Tenant not initialized');
       return LeadService.updateStage(tenant, params.id, params.stage);
+    },
+    onSuccess: invalidate,
+  });
+
+  const followUpMutation = useMutation({
+    mutationFn: async (params: { id: string; day: string | null }) => {
+      if (!tenant) throw new Error('Tenant not initialized');
+      return LeadService.updateFollowUp(tenant, params.id, params.day);
     },
     onSuccess: invalidate,
   });
@@ -83,7 +103,9 @@ export function useLeads() {
     error: listQuery.error as Error | null,
     createLead: createMutation.mutate,
     isCreating: createMutation.isPending,
+    createError: createMutation.error as Error | null,
     updateStage: stageMutation.mutate,
+    saveFollowUp: followUpMutation.mutateAsync,
     deleteLead: deleteMutation.mutate,
     deleteError: deleteMutation.error as Error | null,
     isDeleting: deleteMutation.isPending,

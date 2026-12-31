@@ -15,7 +15,7 @@ interface PersonFormFieldsProps {
  * PersonFormFields: Renders all form field groups for person data
  * - Handles input rendering, error state styling, and labels
  * - Stateless — delegated to parent for form state management
- * - Keep under 150 lines per .instructions.md
+ * - Keep under 150 lines
  */
 
 export const PersonFormFields = ({ register, errors, person, variant = 'default' }: PersonFormFieldsProps) => {
@@ -52,7 +52,7 @@ export const PersonFormFields = ({ register, errors, person, variant = 'default'
         {...register('date_of_birth')}
       />
 
-      {/* Emergency Contact — REQUIRED */}
+      {/* Emergency contact: optional, as the save accepts it empty */}
       <fieldset className="border ps-4 py-3 rounded space-y-3">
         <legend className="font-semibold">
           {t('pages.people.emergency_contact_required')}
@@ -63,7 +63,6 @@ export const PersonFormFields = ({ register, errors, person, variant = 'default'
           label={t('pages.people.emergency_contact_name_label')}
           placeholder={t('pages.people.emergency_contact_name_label')}
           error={errors.emergency_contact_name?.message}
-          required
           {...register('emergency_contact_name')}
         />
 
@@ -73,7 +72,6 @@ export const PersonFormFields = ({ register, errors, person, variant = 'default'
           type="tel"
           placeholder="+972 5X XXXXXXX or 05X XXXXXXX"
           error={errors.emergency_contact_phone?.message}
-          required
           {...register('emergency_contact_phone')}
         />
       </fieldset>

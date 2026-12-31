@@ -1,5 +1,5 @@
 /**
- * "No receipts or sign-in for this client" (owner, 29 Dec 2026: "I don't want certain clients to
+ * "No receipts sent, and no sign-in, for this client" (owner, 29 Dec 2026: "I don't want certain clients to
  * get any communication for receipts whether it's an email with the receipt or login to get it").
  * Every way a receipt could reach a ticked client, and every way in to the studio's page.
  * Run: pnpm -C apps/web test client-no-receipts.test.ts
@@ -25,7 +25,7 @@ import { TakbullPaymentProvider } from '../../../../supabase/functions/_shared/p
 import { resolveInvoice4uCustomer } from '../../../../supabase/functions/_shared/payments/invoice4u/customer.ts';
 import { greenInvoiceEmails } from '../../../../supabase/functions/_shared/invoicing/providers/green-invoice.ts';
 import { ensureClientLogin, openClientSignInLink } from '../../../../supabase/functions/_shared/client-login.ts';
-import { getsNoReceipts, signInEmailIsOff, signInIsOffFor } from '../../../../supabase/functions/_shared/no-receipts.ts';
+import { getsNoReceipts, receiptLanguageChoiceForCharge, receiptLanguageChoiceOf, signInEmailIsOff, signInIsOffFor } from '../../../../supabase/functions/_shared/no-receipts.ts';
 import { planGallerySend } from '../../../../supabase/functions/_shared/photo-shop/send-gallery.ts';
 
 const TENANT = '00000000-0000-0000-0000-0000000000aa';
@@ -116,6 +116,60 @@ describe('the receipt box, on the server', () => {
     }
     expect(db.tables.payments[0].receipt_link_token).toBeNull();
     expect(sendHtmlEmail).not.toHaveBeenCalled();
+  });
+  describe('a payment from the old system', () => {
+    const old = (send_to_client: boolean | null, made = true) => {
+      const s = seed({ made });
+      s.db.tables.payments[0].provider_payment_ref = 'manual_import_i1';
+      s.db.tables.imported_income = [
+        { id: 'i1', tenant_id: TENANT, payment_id: 'pay-1', send_to_client },
+        // Another studio's row never decides it.
+        { id: 'i2', tenant_id: 'other', payment_id: 'pay-1', send_to_client: true },
+      ];
+      return s;
+    };
+    it.each([null, false])('marked "Don\'t send" (%s): not by email, not by WhatsApp, not as it is made', async (mark) => {
+      const { service, db } = old(mark);
+      for (const action of ['send', 'whatsapp'] as const) {
+        expect(await handleStudioReceiptAction(service, ctx, { action, payment_id: 'pay-1' })).toMatchObject({ ok: false, reason: 'marked_not_to_send' });
+      }
+      expect(await handleStudioReceiptAction(old(mark, false).service, ctx, { action: 'create', payment_id: 'pay-1', then: 'email' })).toMatchObject({ ok: false, reason: 'marked_not_to_send' });
+      expect(db.tables.payments[0].receipt_link_token).toBeNull();
+      expect(sendHtmlEmail).not.toHaveBeenCalled();
+    });
+    it('unticked, or recorded here: it goes', async () => {
+      expect(await handleStudioReceiptAction(old(true).service, ctx, { action: 'send', payment_id: 'pay-1' })).toMatchObject({ ok: true });
+      expect(await handleStudioReceiptAction(seed().service, ctx, { action: 'send', payment_id: 'pay-1' })).toMatchObject({ ok: true });
+      expect(sendHtmlEmail).toHaveBeenCalledTimes(2);
+    });
+    it('when the mark can\'t be read, nothing is sent', async () => {
+      const { service } = old(null);
+      const from = (service as { from: (t: string) => unknown }).from;
+      const chain: Record<string, unknown> = {};
+      for (const m of ['select', 'eq', 'limit']) chain[m] = () => chain;
+      chain.maybeSingle = async () => ({ data: null, error: new Error('down') });
+      const failing = { ...(service as object), from: (t: string) => (t === 'imported_income' ? chain : from.call(service, t)) } as never;
+      await expect(handleStudioReceiptAction(failing, ctx, { action: 'send', payment_id: 'pay-1' })).rejects.toThrow('down');
+      expect(sendHtmlEmail).not.toHaveBeenCalled();
+    });
+  });
+  it('the receipt language: the parent\'s for a child, else the client\'s own', async () => {
+    const { service, db } = seed();
+    const [child, parent] = db.tables.people;
+    expect(await receiptLanguageChoiceOf(service, 'c1')).toBeNull();
+    parent.receipt_language = 'en';
+    expect(await receiptLanguageChoiceOf(service, 'c1')).toBe('en');
+    // Left on the child from before: the child's page shows the parent's, so that one decides.
+    child.receipt_language = 'he';
+    expect(await receiptLanguageChoiceOf(service, 'c1')).toBe('en');
+    child.account_id = null;
+    expect(await receiptLanguageChoiceOf(service, 'c1')).toBe('he');
+    expect(await receiptLanguageChoiceOf(service, null)).toBeNull();
+  });
+  it('a language that can\'t be read never stops a charge', async () => {
+    const down = { from: () => { throw new Error('down'); } } as never;
+    await expect(receiptLanguageChoiceOf(down, 'c1')).rejects.toThrow('down');
+    expect(await receiptLanguageChoiceForCharge(down, 'c1')).toBeNull();
   });
   it('a receipt can still be made for them', async () => {
     const { service, db } = seed({ ticked: true, made: false });

@@ -67,7 +67,7 @@ export function NeedsYouList({ enrolments }: { enrolments?: EnrolmentCounts }) {
                 className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50 focus-visible:bg-gray-50"
               >
                 <span>{item.text}</span>
-                <span aria-hidden="true" className="text-gray-400 rtl:rotate-180">
+                <span aria-hidden="true" className="text-gray-500 rtl:rotate-180">
                   →
                 </span>
               </Link>
@@ -97,9 +97,17 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
   const lastSent = useGalleryLastSent(liveJobs.map((j) => j.engagement_id));
   // Money owed: every client and every kind of sale, opening Finance > Owed to you.
   const owedReleased = useIsReleased()('owed_to_you');
-  const { clients: owedClients } = useOwed({ enabled: owedReleased });
+  const { clients: owedClients, isLoading: owedLoading } = useOwed({ enabled: owedReleased });
 
-  if (leadsLoading || (projects && jobsLoading) || (quotesOn && quotesLoading) || (shopOn && ordersLoading)) {
+  // Every list the lines come from has loaded, or none is shown: never "Nothing needs you" while
+  // money owed is still on its way (bug 30 Dec 2026).
+  if (
+    leadsLoading ||
+    (projects && jobsLoading) ||
+    (quotesOn && quotesLoading) ||
+    (shopOn && ordersLoading) ||
+    (owedReleased && owedLoading)
+  ) {
     return null;
   }
 

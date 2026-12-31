@@ -15,6 +15,8 @@ vi.mock('@/lib/supabase', () => ({ supabase: { rpc: h.rpc, functions: { invoke: 
 
 import i18n from '@/i18n/i18n';
 import { TrialEndedGate } from '@/components/billing/TrialEndedGate';
+import { formatCalendarDay, localeFor } from '@shared/format';
+import { addStudioDays, studioDate } from '@shared/studioTime';
 import { rowsToCsv } from '@/services/studioDataExport';
 
 const DAY = 86_400_000;
@@ -63,6 +65,73 @@ describe('TrialEndedGate', () => {
     expect(screen.getByText(/^Your clients can still book online until .*Links to pay money already owed keep working\.$/)).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Your OpalSwift plan' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download your data' })).toBeInTheDocument();
+  });
+
+  // Bug (29 Dec 2026, cancelled-plan-stays-open): a saved card counted as a plan for ever, so a
+  // studio whose cancelled plan had run out stayed open for free.
+  describe('cancelled-plan-stays-open', () => {
+    const day = (n: number) => addStudioDays(studioDate(), n);
+    const PLAN = {
+      ...BASE, trial_ends_at: new Date(Date.now() - 60 * DAY).toISOString(), card_last4: '4242', has_subscription: true,
+      last_payment_status: 'succeeded', billing_interval: 'month', cancel_at_period_end: true, had_plan_before: true,
+    };
+
+    it.each([
+      ['en', 'Your plan has ended', /^Your clients can still book online until /, /Nothing has been deleted\./, 'Download your data'],
+      ['he', 'המנוי שלכם הסתיים', /^הלקוחות שלכם יכולים להמשיך להזמין אונליין עד /, /שום דבר לא נמחק\./, 'הורדת הנתונים שלכם'],
+    ])('%s: the day after a cancelled plan ends, asks for a plan and keeps the data', async (lang, title, open, kept, download) => {
+      await i18n.changeLanguage(lang);
+      h.sub = { ...PLAN, next_charge_on: day(-1) };
+      renderIt();
+      expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
+      expect(screen.queryByText('Admin home')).not.toBeInTheDocument();
+      const until = formatCalendarDay(day(4), localeFor(lang));
+      expect(screen.getByText(open)).toHaveTextContent(until);
+      expect(screen.getByText(kept)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: download })).toBeInTheDocument();
+    });
+
+    it('shows the plans to choose from, not the old plan with "Keep my plan"', async () => {
+      h.sub = { ...PLAN, next_charge_on: day(-1) };
+      renderIt();
+      expect(await screen.findByRole('button', { name: /^Pay / })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Keep my plan' })).not.toBeInTheDocument();
+    });
+
+    it('stays open through the last day it was promised, and when it was never cancelled', async () => {
+      h.sub = { ...PLAN, next_charge_on: day(0) };
+      renderIt();
+      expect(await screen.findByText('Admin home')).toBeInTheDocument();
+      cleanup();
+      h.sub = { ...PLAN, next_charge_on: day(-20), cancel_at_period_end: false };
+      renderIt();
+      expect(await screen.findByText('Admin home')).toBeInTheDocument();
+    });
+
+    it('never closes a studio whose free time is still running', async () => {
+      h.sub = { ...PLAN, next_charge_on: day(-10), trial_ends_at: new Date(Date.now() + 30 * DAY).toISOString() };
+      renderIt();
+      expect(await screen.findByText('Admin home')).toBeInTheDocument();
+      cleanup();
+      h.sub = { ...PLAN, next_charge_on: day(-10), free_until: day(3) };
+      renderIt();
+      expect(await screen.findByText('Admin home')).toBeInTheDocument();
+    });
+
+    it('closes a studio OpalSwift set up (no trial date) too, and says when new bookings are paused', async () => {
+      h.sub = { ...PLAN, trial_ends_at: null, next_charge_on: day(-6) };
+      renderIt();
+      expect(await screen.findByText(/^New online bookings are paused until you choose a plan\./)).toBeInTheDocument();
+    });
+
+    it('back from paying again, it checks the payment, then opens by itself', async () => {
+      Object.defineProperty(window, 'location', { value: { ...window.location, search: '?plan_card=done' }, writable: true });
+      h.sub = { ...PLAN, next_charge_on: day(-1), last_payment_status: 'pending' };
+      renderIt();
+      expect(await screen.findByRole('heading', { name: "Thank you. We're checking your payment" })).toBeInTheDocument();
+      h.sub = { ...PLAN, next_charge_on: day(30), cancel_at_period_end: false, last_payment_status: 'succeeded' };
+      expect(await screen.findByText('Admin home', {}, { timeout: 8000 })).toBeInTheDocument();
+    }, 12000);
   });
 
   // Bug (26 Dec 2026, lock-page-after-paying): back from paying, the lock still said "Your free

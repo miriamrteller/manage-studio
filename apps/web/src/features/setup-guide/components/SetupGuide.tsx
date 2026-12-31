@@ -1,58 +1,20 @@
 import { useEffect, useId, useState } from 'react';
-import { IMPORT_FROM_SETUP_PATH } from '@/lib/importPath';
-import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { managePackagesPath } from '@/features/classes/lib/managePackagesPath';
 import { useTenant } from '@/hooks/useTenant';
-import { canSkipRow, setupFlavour, type SetupRowId } from '../lib/setupChecklist';
+import { canSkipRow, ROW_MINUTES, setupFlavour, setupRowKey, setupRowPath } from '@shared/setupChecklist';
 import { legalBlockedKey } from '@/legal/packWording';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import type { SetupGuide as SetupGuideState } from '../hooks/useSetupGuide';
-import { funProgress, newlyDone, ROW_MINUTES } from '../lib/setupFun';
+import { funProgress, newlyDone } from '../lib/setupFun';
 import { GemBadge } from './Celebration';
 import { SetupCallCard } from './SetupCallCard';
+import { SetupFirstQuestion } from './SetupFirstQuestion';
 import { localStore } from '@/lib/browserStorage';
 
 export const HELP_EMAIL = 'hello@opalswift.com';
-
-/** Where each row sends the owner. Existing pages only. */
-export function setupRowHref(id: SetupRowId, _vertical?: string | null): string {
-  switch (id) {
-    case 'branding':
-      return '/admin/settings?tab=branding';
-    case 'import':
-      return IMPORT_FROM_SETUP_PATH;
-    case 'levels':
-      return '/admin/classes/levels';
-    case 'season':
-      return '/admin/classes/seasons';
-    // Rows follow the ticks: the classes row exists only with Classes, the others only for packages.
-    case 'classes':
-      return managePackagesPath(true);
-    case 'packages':
-    case 'offerings':
-      return managePackagesPath(false);
-    case 'payments':
-    case 'connect_payments':
-      return PAY_WAYS_SETTINGS_PATH;
-    case 'legal':
-      return '/admin/settings?tab=legal';
-    case 'leads':
-      return '/admin/leads';
-    case 'test_enrolment':
-      return '/classes';
-    case 'first_quote':
-      return '/admin/projects/quotes';
-  }
-}
-
-/** Wording differs by studio: health declaration (dance), contract (photographer), form (others). */
-function rowKey(id: SetupRowId, flavour: ReturnType<typeof setupFlavour>): string {
-  return id === 'legal' ? `legal_${flavour}` : id;
-}
 
 const seenKey = (tenantId: string) => `setup-guide-done:${tenantId}`;
 
@@ -102,8 +64,7 @@ export function SetupGuideCard({
 }) {
   const { t } = useTranslation();
   const tenant = useTenant();
-  const vertical = tenant?.vertical;
-  const flavour = setupFlavour(vertical);
+  const flavour = setupFlavour(tenant?.vertical);
   const { families } = useWorkModes();
   const { rows, skipped, progress } = guide;
   const fun = funProgress(progress);
@@ -120,9 +81,9 @@ export function SetupGuideCard({
     <section aria-labelledby={titleId} className="card space-y-4 border border-gray-200">
       <header className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <h2 id={titleId} className="text-2xl font-bold text-primary">
+          <h1 id={titleId} className="text-2xl font-bold text-primary">
             {progress.complete ? t('setup_guide.done_title') : t('setup_guide.title')}
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground">
             {progress.complete ? t('setup_guide.done_body') : t('setup_guide.intro')}
           </p>
@@ -179,12 +140,17 @@ export function SetupGuideCard({
         </div>
       )}
 
+      {guide.saveFailed && <p role="alert" className="text-sm text-destructive">{t('setup_guide.first.failed')}</p>}
+      {!guide.isLoading && guide.isKnown && !progress.complete && (
+        <SetupFirstQuestion first={guide.first} modes={guide.modes} facts={guide.facts} onAnswer={guide.setFirst} />
+      )}
+
       {progress.next && (
         <Link
-          to={setupRowHref(progress.next.id, vertical)}
+          to={setupRowPath(progress.next.id)}
           className="block w-full rounded-[var(--radius-button)] bg-primary px-6 py-3 text-center text-lg font-medium text-on-primary hover:bg-primary-hover active:bg-primary-active outline-offset-2 focus-visible:outline-2"
         >
-          {t('setup_guide.next', { step: t(`setup_guide.rows.${rowKey(progress.next.id, flavour)}.title`) })}
+          {t('setup_guide.next', { step: t(`setup_guide.rows.${setupRowKey(progress.next.id, flavour)}.title`) })}
           <span className="block text-sm font-normal">
             {t('setup_guide.minutes', { count: ROW_MINUTES[progress.next.id] })}
             {fun.remaining <= 2 && ` · ${t('setup_guide.to_go', { count: fun.remaining })}`}
@@ -194,7 +160,7 @@ export function SetupGuideCard({
 
       <ul className="divide-y divide-border">
         {rows.map((row) => {
-          const key = rowKey(row.id, flavour);
+          const key = setupRowKey(row.id, flavour);
           const skippable = canSkipRow(row.id);
           const isSkipped = !row.done && skippable && skipped.includes(row.id);
           const status = row.done ? t('setup_guide.status_done') : isSkipped ? t('setup_guide.status_skipped') : t('setup_guide.status_todo');
@@ -210,7 +176,7 @@ export function SetupGuideCard({
                 {row.done ? '✓' : ''}
               </span>
               <div className="min-w-0 flex-1 basis-48">
-                <Link to={setupRowHref(row.id, vertical)} className="font-medium underline-offset-2 hover:underline">
+                <Link to={setupRowPath(row.id)} className="font-medium underline-offset-2 hover:underline">
                   {t(`setup_guide.rows.${key}.title`)}
                   <span className="sr-only"> — {status}</span>
                 </Link>

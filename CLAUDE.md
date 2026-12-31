@@ -2,6 +2,43 @@
 
 OpalSwift (manage-studio): React app in `apps/web`, Supabase in `supabase/`, shared code in `packages/shared`.
 
+## Read first
+
+Read this whole file, then the one for what you change. Some sessions don't load them, so open them yourself:
+`.claude/rules/database.md`, `.claude/rules/server.md`, `.claude/rules/screens.md`, `.claude/rules/pipeline.md`.
+Newer owner decisions win over older ones. If two rules disagree, ask the owner.
+
+## Always
+
+After each rule: what stops a change that breaks it. A question is one of the six in the pull request template.
+
+1. **Studios never mix.** Every table has row security. Server code that uses the service key names the studio in every read and save. [check, for the tables: `supabase/tests/studio-separation/run.sh`; question, for the server: Bad input]
+2. **No failure is ignored.** Look at `error` on every database call. If a read about money, access or consent fails, stop; never carry on as if it were empty. [check: `scripts/ci/code/ratchets.mjs`, `scripts/ci/code/unwatched-promises.mjs`]
+3. **Once means once.** Anything that charges, records money, makes a document or sends a message is safe to run twice and at the same time: a key saved with a unique rule in the database. [question: Twice]
+4. **Every outside call has a time limit**, and says what happens when it runs out. Never retry a charge whose result is unknown. [check: `scripts/ci/code/ratchets.mjs`]
+5. **Lists are complete.** Page through, or set a limit on purpose and say so on the screen. [check: `scripts/ci/code/ratchets.mjs`]
+6. **Check input on the server** with a schema. The screen's own check is only a help. [question: Bad input]
+7. **Private details stay private.** No names, emails, phones, health notes or keys in code, tests, logs, issues, pull requests or AI prompts. The repo is public. [question: Private details]
+8. **Money is whole agorot. Dates use the studio's time zone.** Both through `packages/shared`. [check: `apps/web/src/__tests__/single-source-of-truth.test.ts`]
+9. **Every new feature has tests** for the normal way, a refusal, a failure and a second press. [question: Tests]
+10. **WCAG 2.2 AA**, English and Hebrew, phone and computer. [check: `apps/web/e2e/accessibility-compliance.spec.ts`]
+11. **Nothing a person typed is ever lost.** [check: `apps/web/src/__tests__/kept-typing-guard.test.ts`]
+12. **Keep it simple.** Use what exists before adding a function, table or package. No unasked extras.
+13. **Risky changes get a second look.** Money, sign-in, privacy and database changes are read by a fresh session before merging. [question: Second look]
+14. **Only write what is checked and true** (owner, 30 Dec 2026). Before writing any words a person reads (screen, email, guide, website), read the code that makes them true, in English and Hebrew. "You can change this later" or "in Settings" stands only beside something that really can be changed there. What can't be changed (web address, invoicing provider, type of business) is said before the person chooses. [check: `apps/web/src/__tests__/true-words-guard.test.ts`]
+
+## How we work (owner)
+
+- Show the place and the flow, and get a yes, before building anything people will see.
+- Finished means tested, on, and live. No separate switch-on. On dev, everything is on.
+- A release changes code only, never live data.
+- A question unanswered for 1 hour: go with the recommendation and say so. Never for paying, sending to people or anything that can't be undone.
+- Never remove a place an action can be done now; only add one.
+- Nothing may block a payment, and nothing may depend on switching off an internet filter.
+- Ask people politely and briefly. British spelling. Natural Hebrew, not word for word.
+- Say nothing about a provider that its own documents don't confirm. Claim no feature before it is live.
+- Newest decision wins: when the owner decides again, change the rule here in the same pull request.
+
 ## Product rules (owner)
 
 - **Prefill everything we can.** Any field whose value OpalSwift already knows (from the studio, the person, a previous signed form, the class, the season, etc.) must be prefilled and editable, never asked blank. Fully inferable settings are hidden behind "Details we filled in for you".
@@ -49,6 +86,8 @@ OpalSwift (manage-studio): React app in `apps/web`, Supabase in `supabase/`, sha
 
 ## Pipeline rules
 
-- **Run `pnpm check:push` before every push.** It runs, for what the branch changes, the CI checks that most often failed on PRs (unit tests, lint, types, verify:env, actionlint, migration order, the app map, the Edge Function limit) in about two minutes. Fix what it reports, then push once.
+- **Run `pnpm check:push` before every push.** It runs, for what the branch changes, the CI checks that most often failed on PRs (unit tests, lint, types, verify:env, actionlint, migration order and safety, the checks above, the app map, the Edge Function limit) in about two minutes. Fix what it reports, then push once.
+- **Every action on every screen people look for it** (record a payment, ask for one, receipt, refund, email, call or WhatsApp, open the client). `check:push` and the PR's run page list what a changed screen lacks and the screens that have it. It only warns. Put each missing action on the drawing the owner approves, or, when it is left out on purpose, add it to `ON_PURPOSE` in `scripts/ci/screen-actions.mjs` with why. `node scripts/ci/screen-actions.mjs` lists the whole app.
 - **Edge Functions are capped at 99 per project.** Supabase documents 100 on the Free plan, but it refused a deploy at exactly 100. The limit is kept in `scripts/ci/edge-function-limit.mjs`, and PR CI fails at 100. Add a function only when there is a free place, or fold it into an existing one.
 - **Never set a shared secret by hand in one place.** A secret with copies in more than one place (Supabase, Cloudflare workers/Pages, GitHub, the DB) changes only through its pipeline rotation, which sets and verifies every copy. List and rotations: `docs/deployment/SHARED-SECRETS.md`.
+- **A check that stops you is right until shown otherwise.** Fix what it found. Where the case is meant, say why beside it (`// ok(rule): why`, `-- safe: why`). Never switch a check off, loosen it or skip it to get a change through.

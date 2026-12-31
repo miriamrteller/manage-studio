@@ -10,7 +10,8 @@ import { sendHtmlEmail } from "../email-client.ts";
 import { formatCurrency } from "../email-dist/format.js";
 import { currencyOf } from "../email-dist/currency.js";
 import { copyIn } from "../email-dist/i18n/copy.js";
-import { directionOf, languageOf, type Language } from "../email-dist/i18n/languages.js";
+import { directionOf, type Language } from "../email-dist/i18n/languages.js";
+import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../email-dist/receiptLanguage.js";
 import { tenantBaseUrl } from "../tenant-url.ts";
 import { DOCUMENT_SETTING_COLUMNS, paymentDocumentWord } from "./document-word.ts";
 import type { DocumentWord } from "../email-dist/documentKind.js";
@@ -95,9 +96,20 @@ export async function sendPaymentDocumentAdminEmail(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`name, language_default, primary_color, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
+    .select(`name, ${RECEIPT_LANGUAGE_COLUMNS}, primary_color, email_every_receipt, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", params.tenantId)
     .maybeSingle();
+
+  // "Email me every receipt" is off (Finance). Kept on the payment, so turning the switch on again
+  // later never sends the ones made meanwhile.
+  if (!params.byStudio && (tenant as { email_every_receipt?: boolean } | null)?.email_every_receipt === false) {
+    await service
+      .from("payments")
+      .update({ document_copy_to_studio: false })
+      .eq("id", params.paymentId)
+      .eq("tenant_id", params.tenantId);
+    return { sent: false, skipped: "switched_off" };
+  }
 
   let sender: TenantSender;
   try {
@@ -148,7 +160,7 @@ export async function sendPaymentDocumentAdminEmail(
     clientName = ((person?.name as string | null) ?? "").trim();
   }
 
-  const language = languageOf(tenant?.language_default, "he");
+  const language = receiptLanguage(tenant as Record<string, unknown> | null);
   const base = tenantBaseUrl(tenant as unknown as { subdomain: string; custom_domain?: string | null });
   const { subject, html } = renderAdminDocumentEmail({
     language,

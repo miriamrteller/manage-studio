@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { referenceBody } from '@/features/finance/lib/payerReference';
 import type { Tenant } from '@shared/schemas';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import { recordMethodBody, type RecordMethod } from '@shared/paymentMethods';
 
 export interface SendCompletionLinkResult {
   paymentUrl: string;
@@ -35,7 +35,7 @@ export class AdminEnrolmentService {
    */
   static async recordOfflinePayment(
     engagementId: string,
-    paymentMethod: ManualPaymentMethod,
+    paymentMethod: RecordMethod,
     note?: string,
     sendConfirmation?: boolean,
     /** PayPal only: the reference the studio typed (optional). */
@@ -44,7 +44,7 @@ export class AdminEnrolmentService {
     const { data, error } = await supabase.functions.invoke('record-payment', {
       body: {
         engagement_id: engagementId,
-        method: paymentMethod,
+        ...recordMethodBody(paymentMethod),
         note: note || undefined,
         ...referenceBody(paymentMethod, reference ?? ''),
         ...(sendConfirmation === false ? { send_confirmation: false } : {}),

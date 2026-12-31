@@ -97,6 +97,8 @@ describe('the emails', () => {
     expect(en.html).toContain("No thanks, I'm fine");
     const he = setupOfferEmail({ kind: 'offer', language: 'he', studioName: 'Lens', expiresAt: '2027-01-12T10:00:00Z', refundAgorot: null, pageUrl: 'https://x.test/admin/settings/setup-offer' });
     expect(he.html).toContain('dir="rtl"');
+    // A real link that starts at the address: mail apps would link "-hello@…" from "ל-hello@…".
+    expect(he.html).toMatch(/ל-<a href="mailto:hello@opalswift\.com"[^>]*>hello@opalswift\.com<\/a>/);
     expect(he.html).toContain('https://x.test/admin/help');
     expect(he.html).toContain('לא תודה');
     expect(he.html).toContain('ספרו לנו עד');
@@ -158,7 +160,7 @@ describe('answering the offer', () => {
     expect(await paySetupOffer(s.client as never, TENANT, 'cards', s.deps)).toEqual({ ok: true, status: 'paid' });
     expect(s.deps.api.tokenCharges).toHaveLength(1);
     expect(s.deps.api.tokenCharges[0].OrderTotalSum).toBe(OFFER / 100);
-    expect(s.deps.api.tokenCharges[0].Products![0].ProductName).toContain('card payments');
+    expect(s.deps.api.tokenCharges[0].Products![0].ProductName).toContain('קבלת תשלומים בכרטיס אשראי');
     expect(s.offer()).toMatchObject({ status: 'paid', chosen_part: 'cards' });
     expect(s.db.tables.studio_subscriptions[0].setup_included).toBe(false);
     expect(s.rpc).toHaveBeenCalledWith('add_studio_help_parts', { p_tenant_id: TENANT, p_parts: ['cards'] });
@@ -286,8 +288,8 @@ describe('help with one part bought later', () => {
     expect(charge.order_reference).toMatch(/^hp_/);
     expect(charge.OrderTotalSum).toBe(TWO_PARTS / 100);
     expect(charge.Products?.map((p) => p.ProductName)).toEqual([
-      'Help with one part: card payments (30 minutes)',
-      'Help with one part: moving data in (30 minutes)',
+      'עזרה בחלק אחד: קבלת תשלומים בכרטיס אשראי (30 דקות)',
+      'עזרה בחלק אחד: העברת הנתונים (30 דקות)',
     ]);
     expect(s.db.tables.platform_help_purchases[0]).toMatchObject({ parts: ['cards', 'data'], amount_agorot: TWO_PARTS, status: 'succeeded' });
     expect(s.rpc).toHaveBeenCalledWith('add_studio_help_parts', { p_tenant_id: TENANT, p_parts: ['cards', 'data'] });

@@ -9,7 +9,7 @@
   },
   "shoot_reminder": {
     "preview": "%client_the_project% שלך ב{schoolName} %client_project:מתקרב|מתקרבת%",
-    "body": "תזכורת קצרה: %client_the_project% שלך בעוד יומיים."
+    "body": "תזכורת קצרה: %client_the_project% שלך %client_project:מתקרב|מתקרבת%."
   },
   "shoot_thank_you": {
     "body": "תודה על %client_the_project%! אנחנו עורכים עכשיו את התמונות ונעדכן ברגע שהגלריה תהיה מוכנה."

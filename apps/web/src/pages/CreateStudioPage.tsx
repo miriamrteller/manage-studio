@@ -20,17 +20,17 @@ import { rememberSignupField, rememberSignupFrom } from '@/features/skins/wizard
 import { rememberAccountPrivateCode, rememberPrivateCode } from '@/features/self-serve/privateOfferCode';
 import { OperatorOnboardingWizard } from '@/features/platform/components/OperatorOnboardingWizard';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
-import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
-import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
+import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { resolveCaughtAuthError } from '@/lib/authErrors';
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import {
   isSelfServePageOpen,
   sendSelfServeConfirmation,
   openStudioSignedIn,
-  turnstileSiteKey,
   type SelfServeStudioResult,
 } from '@/features/self-serve/selfServeSignup';
+import { forgetWebsiteStart, takeWebsiteStart, type WebsiteStart } from '@/features/self-serve/websiteStart';
+import { NEWS_CONSENT_WORDING } from '@shared/signupLead';
 import { languageOf, type Language } from '@shared/i18n/languages';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -58,11 +58,13 @@ export default function CreateStudioPage() {
 function SelfServeSignup() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  // Remember a marketing link's field, ?from= tag and private offer code before the auth callback clears the address.
+  // Remember a marketing link's field and ?from= tag before the auth callback clears the address.
   useState(() => {
     rememberSignupField(window.location.search);
     rememberSignupFrom(window.location.search);
   });
+  // The email they left on opalswift.com, taken out of the address before anything keeps it.
+  const [websiteStart] = useState(takeWebsiteStart);
   useState(() => rememberPrivateCode(window.location.search));
   const callbackUrl = useRef(captureAuthCallbackUrl());
   const [linkState, setLinkState] = useState<'none' | 'checking' | 'failed'>(
@@ -94,7 +96,7 @@ function SelfServeSignup() {
     return <p role="status">{linkState === 'checking' ? t('self_serve.signing_in') : t('common.loading')}</p>;
   }
 
-  if (!session) return <StartForm linkFailed={linkState === 'failed'} />;
+  if (!session) return <StartForm linkFailed={linkState === 'failed'} fromWebsite={websiteStart} />;
 
   // Any profile means the account already has a studio (or is the platform owner).
   if (user) {
@@ -123,17 +125,19 @@ function SelfServeSignup() {
   );
 }
 
-function StartForm({ linkFailed }: { linkFailed: boolean }) {
+function StartForm({ linkFailed, fromWebsite }: { linkFailed: boolean; fromWebsite: WebsiteStart | null }) {
   const { t, i18n } = useTranslation();
   const language: Language = languageOf(i18n.language);
-  const siteKey = turnstileSiteKey();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  // The check can't load on this network (filters): our server sends the same email.
-  const [checkUnavailable, setCheckUnavailable] = useState(false);
-  const checkDone = !siteKey || Boolean(captchaToken) || checkUnavailable;
+  const [email, setEmail] = useState(fromWebsite?.email ?? '');
+  // The tick is asked once: with the email on opalswift.com, or here for any other email.
+  const [newsTicked, setNewsTicked] = useState(false);
+  const sameAsWebsite = fromWebsite !== null && email.trim().toLowerCase() === fromWebsite.email.toLowerCase();
+  const news: Language | null = sameAsWebsite ? fromWebsite.news : newsTicked ? language : null;
+  // Runs out of sight and never holds the button (owner, 30 Dec 2026: "hide it"): a press waits
+  // for it. Where it can't run (filters) our server sends the same email.
+  const captcha = useCaptcha();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [resent, setResent] = useState(false);
@@ -141,8 +145,9 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
 
   const kept = useKeptTyping({
     key: 'create-studio-start',
-    values: { firstName, lastName, email },
+    values: { firstName, lastName, email, newsTicked },
     restore: (v) => {
+      setNewsTicked(v.newsTicked === true);
       setFirstName(v.firstName);
       setLastName(v.lastName);
       setEmail(v.email);
@@ -150,7 +155,7 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
     thisVisitOnly: true,
   });
 
-  const canSend = firstName.trim() !== '' && EMAIL_RE.test(email.trim()) && checkDone;
+  const canSend = firstName.trim() !== '' && EMAIL_RE.test(email.trim());
 
   // Plain-words reason the button is greyed out.
   const missingHint =
@@ -158,45 +163,48 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
       ? 'self_serve.need_first_name'
       : !EMAIL_RE.test(email.trim())
         ? 'self_serve.need_email'
-        : !checkDone
+        : sending && captcha.needsTick
           ? 'self_serve.captcha_needed'
           : null;
 
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!canSend) {
-      if (!checkDone) setError(t('self_serve.captcha_needed'));
-      return;
-    }
+  // What the form says now, for a send that waited for the check.
+  const latest = useRef({ email, firstName, lastName, language, news, canSend });
+  latest.current = { email, firstName, lastName, language, news, canSend };
+
+  /** Waits for the check, sends the link and answers where it went; null when nothing was sent. */
+  async function send(): Promise<string | null> {
     setSending(true);
     setError(null);
     try {
-      await sendSelfServeConfirmation({ email, firstName, lastName, language, captchaToken, checkUnavailable });
-      kept.done();
-      setSentTo(email.trim().toLowerCase());
-      setResent(false);
-      // A security-check token works once; a Resend needs a fresh one.
-      setCaptchaToken(null);
+      const check = await captcha.pass();
+      const { canSend: stillRight, ...details } = latest.current;
+      if (!stillRight) return null;
+      await sendSelfServeConfirmation({ ...details, ...check });
+      return details.email.trim().toLowerCase();
     } catch (err) {
       setError(resolveCaughtAuthError(err, t, 'self_serve.error_send'));
+      return null;
     } finally {
       setSending(false);
+      // A security-check token works once; the next send needs a fresh one.
+      captcha.reset();
     }
   }
 
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!canSend || sending) return;
+    const to = await send();
+    if (!to) return;
+    kept.done();
+    forgetWebsiteStart();
+    setSentTo(to);
+    setResent(false);
+  }
+
   async function onResend() {
-    if (!sentTo || !checkDone) return;
-    setSending(true);
-    setError(null);
-    try {
-      await sendSelfServeConfirmation({ email: sentTo, firstName, lastName, language, captchaToken, checkUnavailable });
-      setResent(true);
-      setCaptchaToken(null);
-    } catch (err) {
-      setError(resolveCaughtAuthError(err, t, 'self_serve.error_send'));
-    } finally {
-      setSending(false);
-    }
+    if (sending) return;
+    if (await send()) setResent(true);
   }
 
   if (sentTo) {
@@ -207,17 +215,17 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
           {t('self_serve.check_email_body', { email: sentTo })}
         </p>
         <p className="mb-6 text-sm text-gray-700">{t('self_serve.check_spam')}</p>
-        {siteKey && <TurnstileWidget siteKey={siteKey} language={language} onToken={setCaptchaToken} onUnavailable={() => setCheckUnavailable(true)} />}
-        {checkUnavailable && !captchaToken && <CheckUnavailableNotice />}
+        {captcha.widget}
+        {sending && captcha.needsTick && <p className="mb-3 text-sm text-gray-700" role="status">{t('self_serve.captcha_needed')}</p>}
         <div aria-live="polite" className="mb-3 min-h-5 text-sm">
           {resent && <span>{t('self_serve.resent', { email: sentTo })}</span>}
         </div>
         {error && <p className="mb-3 text-sm text-red-700" role="alert">{error}</p>}
         <div className="flex flex-wrap gap-3">
-          <Button variant="primary" disabled={sending || !checkDone} onClick={() => void onResend()}>
+          <Button variant="primary" disabled={sending} onClick={() => void onResend()}>
             {sending ? t('self_serve.sending') : t('self_serve.resend')}
           </Button>
-          <Button variant="outline" onClick={() => { setSentTo(null); setCaptchaToken(null); setResent(false); setError(null); }}>
+          <Button variant="outline" disabled={sending} onClick={() => { setSentTo(null); setResent(false); setError(null); }}>
             {t('self_serve.use_other_email')}
           </Button>
         </div>
@@ -245,10 +253,17 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
       </div>
       <div className="space-y-2">
         <label className="block text-sm font-medium" htmlFor="sss-email">{t('self_serve.email')}</label>
-        <input id="sss-email" type="email" dir="ltr" className="form-input w-full" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input id="sss-email" type="email" dir="ltr" className="form-input w-full" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby={sameAsWebsite ? 'sss-from-website' : undefined} />
+        {sameAsWebsite ? (
+          <p id="sss-from-website" className="text-sm text-gray-700">{t('self_serve.email_from_website')}</p>
+        ) : (
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={newsTicked} onChange={(e) => setNewsTicked(e.target.checked)} />
+            <span>{NEWS_CONSENT_WORDING[language]}</span>
+          </label>
+        )}
       </div>
-      {siteKey && <TurnstileWidget siteKey={siteKey} language={language} onToken={setCaptchaToken} onUnavailable={() => setCheckUnavailable(true)} />}
-      {checkUnavailable && !captchaToken && <CheckUnavailableNotice />}
+      {captcha.widget}
       {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
       {missingHint && (
         <p id="sss-hint" className="text-center text-sm text-gray-700" role="status">{t(missingHint)}</p>

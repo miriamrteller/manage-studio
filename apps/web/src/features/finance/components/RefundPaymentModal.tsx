@@ -11,6 +11,7 @@ import {
   type RefundAmountValue,
 } from './RefundAmountChoice';
 import { friendlyError } from '@/lib/userError';
+import { useRecordRequestKey } from '../hooks/useRecordRequestKey';
 
 /** Providers whose API has no refund call: the admin refunds in their dashboard, then records it. */
 const MANUAL_REFUND_PROVIDERS: readonly string[] = ['ypay'];
@@ -69,6 +70,11 @@ export function RefundPaymentModal({
     }),
   });
 
+  // One press gives back once (bug 29 Dec 2026 kind): off with a loader from the first click, and
+  // the same key for the same refund, so a retry can't make a second refund and credit note.
+  // Another part refund, started on purpose, is a new press with a new key.
+  const once = useRecordRequestKey({ paymentId, amountMinor, manualMode, reason });
+
   const mutation = useMutation({
     mutationFn: async (manual: boolean) => {
       const { data, error } = await supabase.functions.invoke('process-refund', {
@@ -77,6 +83,7 @@ export function RefundPaymentModal({
           reason: reason || undefined,
           ...(amountMinor !== undefined ? { amount_minor: amountMinor } : {}),
           ...(manual ? { manual: true } : {}),
+          request_key: once.key,
         },
       });
       if (error) {
@@ -88,6 +95,7 @@ export function RefundPaymentModal({
       }
     },
     onSuccess: (_data, manual) => {
+      once.markRecorded();
       setMessage(
         manual
           ? t('finance.refund_payment.manual_success', { defaultValue: 'Refund recorded.' })
@@ -100,6 +108,12 @@ export function RefundPaymentModal({
         // The provider has no refund API (or it is not switched on): offer to record it instead.
         setManualMode(true);
         setMessage(null);
+        return;
+      }
+      if (err instanceof RefundError && err.code === 'refund_unsure') {
+        // The same refund was pressed at the same moment, or the provider gave no clear answer:
+        // it is never tried again by itself (bug 29 Dec 2026 kind).
+        setMessage(t('finance.refund_payment.unsure'));
         return;
       }
       setMessage(friendlyError(err, t));
@@ -179,9 +193,9 @@ export function RefundPaymentModal({
         <Button
           type="button"
           variant="primary"
-          disabled={mutation.isPending || remainingMinor <= 0 || amountMinor === null}
-          isLoading={mutation.isPending}
-          onClick={() => mutation.mutate(manualMode)}
+          disabled={once.saving || once.recorded || mutation.isPending || remainingMinor <= 0 || amountMinor === null}
+          isLoading={once.saving || mutation.isPending}
+          onClick={() => once.press(() => mutation.mutateAsync(manualMode))}
         >
           {manualMode
             ? t('finance.refund_payment.manual_submit', { defaultValue: 'Record refund' })

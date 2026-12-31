@@ -97,9 +97,9 @@ runs:
         [ "$(git rev-parse HEAD)" = "$SHA" ] || { echo "::error::checked-out commit $(git rev-parse HEAD) is not $SHA"; exit 1; }
         echo "ready=true" >> "$GITHUB_OUTPUT"
 
-    - uses: pnpm/action-setup@v4
+    - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
       if: steps.gate.outputs.ready == 'true'
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
       if: steps.gate.outputs.ready == 'true'
       with:
         node-version: "22"
@@ -213,7 +213,9 @@ runs:
         if grep -q '^cache-control:.*\(immutable\|max-age=31536000\)' <<<"$gone"; then
           echo "::error::a missing file under /assets/ may be kept by browsers. Check wrangler.jsonc not_found_handling."; ok=0
         else
-          echo "/assets/ missing file → $(head -1 <<<"$gone"), not kept"
+          echo "/assets/ missing file → $(head -1 <<<"$gone"), $(grep '^cache-control:' <<<"$gone" || echo 'no cache-control')"
+          # The website's part of Cloudflare once had such answers kept for 4 hours (29 Dec 2026).
+          grep -q '^cache-control:.*no-store' <<<"$gone" || echo "::warning::a missing file under /assets/ is not marked no-store, so a browser could keep it for a while."
         fi
         if [ -n "${PROBE_ASSET:-}" ] && ! curl -s -o /dev/null -D - "https://$SMOKE_TENANT_HOST$PROBE_ASSET" | grep -qi '^cache-control:.*immutable'; then
           echo "::warning::built files are not kept by browsers, so repeat visits are slow. Check public/_headers."

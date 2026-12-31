@@ -48,7 +48,7 @@ describe('the pay page speaks one language', () => {
     const hebrewDate = formatDueDate('2026-12-20', 'he');
     expect(await screen.findByText(new RegExp(hebrewDate))).toBeInTheDocument();
     expect(screen.queryByText(new RegExp(formatDueDate('2026-12-20', 'en')))).toBeNull();
-    expect(document.querySelector('main')?.getAttribute('lang')).toBe('he');
+    expect(screen.getByRole('heading', { level: 1 }).closest('[lang]:not(bdi)')?.getAttribute('lang')).toBe('he');
     // The studio's own words keep the studio's language.
     expect(screen.getByText('Deposit').getAttribute('lang')).toBe('en');
   });

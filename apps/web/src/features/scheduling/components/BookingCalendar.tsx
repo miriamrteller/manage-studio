@@ -17,7 +17,7 @@ import { useAvailableSlots } from '../hooks/useAvailableSlots';
 import { useFitViewportHeight } from '../hooks/useFitViewportHeight';
 import { useIsNarrowViewport } from '../hooks/useIsNarrowViewport';
 import { useNextAvailableSlot } from '../hooks/useNextAvailableSlot';
-import { makeDayCellContent, renderDayHeaderContent, shadedDayClassNames } from './calendarContent';
+import { hideCalendarArrows, makeDayCellContent, renderDayHeaderContent, shadedDayClassNames } from './calendarContent';
 import type { AvailableSlot } from '../bookingService';
 import { localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
@@ -238,6 +238,7 @@ export function BookingCalendar({
   }, [slots, selectedSlot]);
 
   function handleDatesSet(arg: DatesSetArg) {
+    hideCalendarArrows(arg);
     const startDate = studioDate(arg.start);
     const lastInclusive = new Date(arg.end.getTime() - 1);
     const endDate = studioDate(lastInclusive);
@@ -279,7 +280,7 @@ export function BookingCalendar({
     );
     const time = formatSlotTime(arg.event.startStr);
     return (
-      <div className="fc-booking-slot-btn" aria-pressed={selected}>
+      <div className="fc-booking-slot-btn">
         <span className="fc-booking-slot-btn__time">{time}</span>
         {!arg.view.type.startsWith('dayGrid') && (
           <span className="fc-booking-slot-btn__label">
@@ -421,7 +422,7 @@ export function BookingCalendar({
         ) : daySlots.length === 0 ? (
           <p className="text-sm text-gray-500">{t('scheduling.book.no_slots')}</p>
         ) : (
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
             {daySlots.map((s) => {
               const selected = selectedSlot?.starts_at === s.starts_at;
               return (

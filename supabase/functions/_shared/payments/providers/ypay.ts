@@ -1,3 +1,6 @@
+import type { Language } from "../../email-dist/i18n/languages.js";
+import { receiptAddressLine } from "../../email-dist/clientReceiptDetails.js";
+import { RECEIPT_LANGUAGE_COLUMNS, receiptLanguage } from "../../email-dist/receiptLanguage.js";
 import { ManualRefundRequiredError } from "../refund-errors.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { getYpayAccessToken, ypayPost, ypayVerifyAccessToken, YpayApiError } from "../ypay/client.ts";
@@ -8,6 +11,7 @@ import {
   loadYpayPaymentByRef,
 } from "../ypay/pending-charge.ts";
 import { parseYpayCallback, peekYpayChargeIdentifier } from "../ypay/callback.ts";
+import { isYpayContactError } from "../ypay/errors.ts";
 import { verifyYpayTransaction } from "../ypay/verify-callback.ts";
 import { ypayDocTypeFor } from "../ypay/document.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
@@ -48,9 +52,10 @@ function resolveAppUrl(path: string): string {
 }
 
 /** tenants.ypay_document_type (108 receipt / 109 invoice-receipt); null when unreadable → 109. */
-async function loadTenantDocumentType(service: SupabaseClient, tenantId: string): Promise<number | null> {
-  const { data } = await service.from("tenants").select("ypay_document_type").eq("id", tenantId).maybeSingle();
-  return data?.ypay_document_type == null ? null : Number(data.ypay_document_type);
+async function loadTenantReceipt(service: SupabaseClient, tenantId: string, clientLanguage: string | null): Promise<{ documentType: number | null; language: Language }> {
+  const { data } = await service.from("tenants").select(`ypay_document_type, ${RECEIPT_LANGUAGE_COLUMNS}`).eq("id", tenantId).maybeSingle();
+  const row = data as { ypay_document_type?: number | string | null; country?: string | null; receipt_language?: string | null } | null;
+  return { documentType: row?.ypay_document_type == null ? null : Number(row.ypay_document_type), language: receiptLanguage(row, { receipt_language: clientLanguage }) };
 }
 
 export class YpayPaymentProvider implements PaymentProvider {
@@ -69,7 +74,9 @@ export class YpayPaymentProvider implements PaymentProvider {
     const credentials = await getYpayCredentials(this.service, metadata.tenant_id);
     const token = await getYpayAccessToken(this.service, metadata.tenant_id, credentials);
     const customer = await resolveYpayCustomer(this.service, metadata.billing_account_id);
-    const docType = ypayDocTypeFor(await loadTenantDocumentType(this.service, metadata.tenant_id));
+    const tenant = await loadTenantReceipt(this.service, metadata.tenant_id, customer.receiptLanguage);
+    const docType = ypayDocTypeFor(tenant.documentType);
+    const address = receiptAddressLine(customer, tenant.language);
 
     // chargeIdentifier must be unique per charge (YPay error 4001 otherwise).
     const chargeIdentifier = crypto.randomUUID();
@@ -82,7 +89,12 @@ export class YpayPaymentProvider implements PaymentProvider {
     });
 
     const totalMajor = minorToMajor(params.amountMinor);
-    const payload = await ypayPost("payment", token, {
+    const contact = { email: customer.email, name: customer.name, ...(customer.phone ? { mobile: customer.phone } : {}) };
+    const onReceipt = {
+      ...(customer.businessId ? { businessID: customer.businessId } : {}),
+      ...(address ? { address } : {}),
+    };
+    const charge = {
       chargeIdentifier,
       payments: params.installments && params.installments > 1 ? params.installments : 1,
       docType,
@@ -90,14 +102,8 @@ export class YpayPaymentProvider implements PaymentProvider {
       // (YPay's docs: false sends no email). The address itself stays: YPay requires one.
       mail: !customer.noReceipts,
       signDoc: true,
-      lang: "he",
+      lang: tenant.language,
       currency: params.currency.toUpperCase(),
-      contact: {
-        email: customer.email,
-        name: customer.name,
-        ...(customer.phone ? { mobile: customer.phone } : {}),
-        ...(customer.businessId ? { businessID: customer.businessId } : {}),
-      },
       items: [
         {
           price: totalMajor,
@@ -110,6 +116,13 @@ export class YpayPaymentProvider implements PaymentProvider {
       notifyUrl: resolveNotifyUrl(),
       successUrl: params.returnUrls?.success ?? resolveAppUrl("/enrol/complete"),
       failureUrl: params.returnUrls?.failure ?? resolveAppUrl("/enrol/failed"),
+    };
+    // Nothing may block a payment: when YPay says no to the client's details, it is asked once more,
+    // for the same charge, without what is only for the receipt.
+    const payload = await ypayPost("payment", token, { ...charge, contact: { ...contact, ...onReceipt } }).catch((err: unknown) => {
+      if (Object.keys(onReceipt).length === 0 || !isYpayContactError(err)) throw err;
+      console.error(`[ypay] the client's receipt details were refused (${(err as YpayApiError).code}), the payment goes on without them`);
+      return ypayPost("payment", token, { ...charge, contact });
     });
 
     const redirectUrl = payload.url;

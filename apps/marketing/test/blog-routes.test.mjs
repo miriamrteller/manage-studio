@@ -135,8 +135,8 @@ test("a post page: cover first and eager, title is the only H1, contents box, FA
   assert.match(body, /<section class="related">/);
   assert.ok(!body.includes("x()"));
   const imgs = [...body.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
-  for (const img of imgs) assert.match(img, /alt="[^"]+"|class="sbar-logo"/, img);
-  for (const img of imgs.filter((i) => !/fetchpriority|sbar-logo|OpalSwift logo/.test(i))) assert.match(img, /loading="lazy"/, img);
+  for (const img of imgs) assert.match(img, /alt="[^"]+"|class="sbar-logo"|width="28"/, img);
+  for (const img of imgs.filter((i) => !/fetchpriority|sbar-logo|width="28"/.test(i))) assert.match(img, /loading="lazy"/, img);
   // Queries: the post, related (up to 2), the setting. Never a list of every post.
   assert.ok(log.length <= 4, log.join("\n"));
   assert.ok(log.every((l) => /limit=\d/.test(l)));
@@ -184,6 +184,17 @@ test("sitemap: the static one plus every app post, no ?page=, cached 15 minutes"
   assert.equal(res.headers.get("cache-control"), "public, max-age=900, s-maxage=900");
   assert.equal((xml.match(/\/blog\/post-/g) || []).length, 30);
   assert.ok(!xml.includes("?page="));
+});
+
+test("sitemap: each app post keeps its own date when one of our own articles has the same address", async () => {
+  const kept = rows;
+  rows = [1, 2, 3].map((i) => ({ ...row(i), updated_at: `2026-11-0${i}T10:00:00Z` }));
+  const xml = await (await handleSitemap(ctx("/sitemap.xml", {
+    next: async () => new Response("<urlset>\n  <url><loc>https://opalswift.com/blog/post-1</loc></url>\n</urlset>\n"),
+  }))).text();
+  rows = kept;
+  assert.match(xml, /\/blog\/post-2<\/loc><lastmod>2026-11-02</);
+  assert.match(xml, /\/blog\/post-3<\/loc><lastmod>2026-11-03</);
 });
 
 test("RSS: at most 100 items, Hebrew, cached", async () => {

@@ -11,6 +11,12 @@ import { STUDIO_TIME_ZONE } from './studioTime.js';
  */
 /** The longest comment kept (the database checks the same). */
 export const RECEIPT_COMMENT_MAX = 200;
+const WORDINGS = Object.values(RECEIPT_WORDING);
+const PARTS = ['deposit', 'balance'];
+const THINGS = Object.keys(RECEIPT_WORDING.en.things);
+/** Known words, in any language, as whole words. */
+const says = (text, word) => WORDINGS.some((w) => new RegExp(`(^|[^\\p{L}])(${w.known[word]})(?![\\p{L}])`, 'iu').test(text));
+const isOnly = (text, word) => WORDINGS.some((w) => new RegExp(`^(${w.known[word]})$`, 'iu').test(text));
 /** Pure: the day in words for the comment: "12 July 2026", "12.7.2026". */
 function dayText(iso, language) {
     if (!iso)
@@ -28,23 +34,102 @@ function dayText(iso, language) {
 const clean = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
 /** Pure: what the payment was for, from what is known; never a guess. */
 export function receiptWhatFor(facts, studio, language) {
-    const known = [clean(facts.offeringName), clean(facts.label)].filter(Boolean).join(': ') || clean(facts.typed);
+    // "Deposit" on its own is how it was paid, said at the start of the comment (receiptPartOf).
+    const label = PARTS.some((part) => isOnly(clean(facts.label), part)) ? '' : clean(facts.label);
+    const known = [clean(facts.offeringName), label].filter(Boolean).join(': ');
     if (known)
         return known;
-    const word = withStudioWords(RECEIPT_WORDING[language].work[studio.work], studio.words, language);
-    const sheetKind = clean(facts.sheetKind);
-    return sheetKind ? `${word} (${sheetKind})` : word;
+    const typed = clean(facts.typed);
+    if (typed && !clean(facts.label) && !PARTS.some((part) => isOnly(typed, part)))
+        return typed;
+    const { work, things } = RECEIPT_WORDING[language];
+    const kind = clean(facts.sheetKind);
+    // The kind of work can itself be the thing paid for ("Coaching").
+    const kindThing = THINGS.find((thing) => isOnly(kind, thing));
+    if (kindThing && !facts.sheetPay?.thing)
+        return things[kindThing];
+    const thing = facts.sheetPay?.thing;
+    const word = thing ? things[thing] : withStudioWords(work[studio.work], studio.words, language);
+    return kind ? `${word} (${kind})` : word;
+}
+/** Pure: a deposit, the balance, or a payment like any other. */
+export function receiptPartOf(facts) {
+    const named = clean(facts.label) || clean(facts.typed);
+    return PARTS.find((part) => isOnly(named, part)) ?? facts.sheetPay?.part ?? 'payment';
 }
 /** Pure: a comment from what it was for and the day. */
-export function receiptCommentFor(what, paidOn, language) {
+export function receiptCommentFor(what, paidOn, language, part = 'payment') {
     const date = dayText(paidOn, language);
-    const text = (date ? RECEIPT_WORDING[language].comment : RECEIPT_WORDING[language].noDate).replace('{date}', date ?? '');
+    const text = (date ? RECEIPT_WORDING[language].comment : RECEIPT_WORDING[language].noDate)[part].replace('{date}', date ?? '');
     const room = RECEIPT_COMMENT_MAX - text.replace('{what}', '').length;
     return text.replace('{what}', () => clean(what).slice(0, room).trim());
 }
-/** Pure: the comment a payment starts with. */
-export function receiptComment(facts, studio, language) {
-    return receiptCommentFor(receiptWhatFor(facts, studio, language), facts.paidOn, language);
+/**
+ * Receipt settings (owner, 29 Dec 2026: "the default comment that selects the data we have for the
+ * shoot"): the studio picks which details a receipt's comment starts with, in this order. A detail
+ * the payment doesn't have is left out, never guessed; with none, the comment is blank (the
+ * invoicing service's line then says "Payment"). Never the studio's own notes on a project: a
+ * receipt goes to the client.
+ */
+export const RECEIPT_COMMENT_PARTS = ['title', 'payment_name', 'shoot_date', 'location', 'quote_notes', 'paid_on'];
+/** What a studio starts with (owner, 29 Dec 2026: "shoot date and shoot title"). */
+export const DEFAULT_RECEIPT_COMMENT_PARTS = ['title', 'shoot_date'];
+/** Pure: a studio's saved details, in the fixed order, unknown ones dropped. Never saved: the default. */
+export function receiptCommentParts(saved) {
+    const list = saved ?? DEFAULT_RECEIPT_COMMENT_PARTS;
+    return RECEIPT_COMMENT_PARTS.filter((part) => list.includes(part));
+}
+/** Pure: what it was for, only from what is known (the quote's title, the package, what was typed or the sheet says). */
+export function receiptTitleOf(facts) {
+    const typed = clean(facts.typed);
+    const known = clean(facts.title) ||
+        clean(facts.offeringName) ||
+        (typed && !PARTS.some((part) => isOnly(typed, part)) ? typed : '') ||
+        clean(facts.sheetKind);
+    return known || null;
+}
+/** Pure: the comment a payment starts with, from the details the studio chose. Blank when none is known. */
+export function receiptComment(facts, parts, language) {
+    const words = {
+        title: () => receiptTitleOf(facts),
+        payment_name: () => clean(facts.label) || null,
+        shoot_date: () => dayText(facts.shootDate, language),
+        location: () => clean(facts.location) || null,
+        quote_notes: () => clean(facts.quoteNotes) || null,
+        paid_on: () => {
+            const day = dayText(facts.paidOn, language);
+            return day ? RECEIPT_WORDING[language].received.replace('{date}', day) : null;
+        },
+    };
+    const text = receiptCommentParts(parts)
+        .map((part) => words[part]())
+        .filter((w) => !!w)
+        .join(', ');
+    return text.slice(0, RECEIPT_COMMENT_MAX).trim();
+}
+/** Pure: the quote a shoot's receipts speak of: the accepted one, else the newest. */
+export function quoteOfShoot(quotes) {
+    if (!quotes?.length)
+        return null;
+    const newest = [...quotes].sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')));
+    return newest.find((q) => q.status === 'accepted') ?? newest[0];
+}
+/** Pure: the facts a payment's comment is made from. */
+export function paymentCommentFacts(payment, language) {
+    const quote = quoteOfShoot(payment.quotes);
+    return {
+        title: quote?.title,
+        shootDate: payment.shootStartsAt || quote?.shoot_date,
+        location: payment.location,
+        // "Notes for the client" on the quote. Never the project's own Notes (the studio's).
+        quoteNotes: quote?.notes,
+        offeringName: payment.offeringName,
+        label: clean(payment.requestLabel) || receiptMonth(payment.paid_for_period, language),
+        typed: payment.imported ? null : typedWhatFor(payment.description),
+        sheetKind: sheetKindOf(payment.extra),
+        sheetPay: sheetPayOf(payment.extra),
+        paidOn: payment.paid_at,
+    };
 }
 /** Pure: the work word for a studio's ways of working (Settings > How you work). */
 export function receiptWorkOf(modes) {
@@ -66,18 +151,33 @@ export function receiptMonth(period, language) {
         return null;
     return new Intl.DateTimeFormat(localeFor(language), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${period}-01T12:00:00Z`));
 }
-/** Sheet columns that say what the work was, by their own heading. */
-const KIND_HEADINGS = new RegExp(`^(${Object.values(RECEIPT_WORDING).map((w) => w.sheetHeadings).join('|')})$`, 'i');
-/** Pure: what the studio's sheet calls the work, from a column that is headed so. Null when no column says. */
-export function sheetKindOf(extra) {
+/** Sheet columns that say what the work was, and what kind of payment it was, by their own heading. */
+const KIND_HEADINGS = new RegExp(`^(${WORDINGS.map((w) => w.sheetHeadings).join('|')})$`, 'i');
+const PAY_HEADINGS = new RegExp(`^(${WORDINGS.map((w) => w.payHeadings).join('|')})$`, 'i');
+/** What is written in the first filled-in column whose heading fits. */
+function columnOf(extra, headings) {
     if (!Array.isArray(extra))
         return null;
     for (const cell of extra) {
         if (typeof cell?.label !== 'string' || typeof cell.value !== 'string')
             continue;
         const value = clean(cell.value);
-        if (KIND_HEADINGS.test(clean(cell.label)) && value && value.length <= 60)
+        if (headings.test(clean(cell.label)) && value)
             return value;
     }
     return null;
+}
+/** Pure: what the studio's sheet calls the work, from a column that is headed so. Null when no column says. */
+export function sheetKindOf(extra) {
+    const value = columnOf(extra, KIND_HEADINGS);
+    return value && value.length <= 60 ? value : null;
+}
+/** Pure: what the sheet says of the payment itself: known words only, never the rest of what is written there. */
+export function sheetPayOf(extra) {
+    const value = columnOf(extra, PAY_HEADINGS);
+    if (!value)
+        return null;
+    const part = PARTS.find((p) => says(value, p)) ?? 'payment';
+    const thing = THINGS.find((w) => says(value, w)) ?? null;
+    return part === 'payment' && !thing ? null : { part, thing };
 }

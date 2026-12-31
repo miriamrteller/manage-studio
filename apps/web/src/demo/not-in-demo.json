@@ -27,15 +27,22 @@
       "my_setup_call_credit",
       "platform_setup_call_choices",
       "save_platform_setup_call",
+      "platform_studio_emails",
+      "save_platform_studio_email",
       "platform_founder_offer",
       "save_platform_founder_offer",
       "platform_founder_places",
       "add_platform_founder_place",
       "end_platform_founder_place",
+      "platform_founder_prices",
+      "platform_founder_step",
+      "save_platform_founder_step",
+      "set_founder_next_price",
       "platform_billing_overview",
       "platform_billing_status",
       "platform_child_package",
       "platform_set_feature_override",
+      "platform_set_free_until",
       "platform_tenant_feature_states",
       "save_platform_takbull_credentials",
       "save_tenant_icount_credentials",
@@ -57,7 +64,6 @@
     "to_add": [
       "add_health_fund_visit",
       "add_job_photo_shop_photos",
-      "admin_enrolment_lookup_email",
       "apply_client_discount_now",
       "book_class_with_card",
       "cancel_class_card_booking",
@@ -119,10 +125,7 @@
       "remember_client_names",
       "replace_import_sheet",
       "save_import_sheet",
-      "save_imported_income_email",
-      "save_imported_income_method",
       "separate_client_import_join",
-      "set_imported_income_client",
       "undo_client_import",
       "undo_finance_import"
     ]
@@ -168,8 +171,6 @@
       "studio-shop-checkout",
       "studio-shop-order"
     ],
-    "files_and_imports": [
-      "send-imported-receipts"
-    ]
+    "files_and_imports": []
   }
 }

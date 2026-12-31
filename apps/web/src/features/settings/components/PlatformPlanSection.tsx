@@ -33,10 +33,12 @@ import {
   savedPlanCharge,
   PLAN_INTERVALS,
   PLAN_PRICE_AGOROT,
+  founderShownStep,
   PLAN_YEARLY_PER_MONTH_AGOROT,
   parseHelpParts,
   PLATFORM_PRICES_LIVE,
   platformPlanOpen,
+  planEndedOn,
   planPaymentAgorot,
   SETUP_FEE_AGOROT,
   SETUP_FOR_SALE,
@@ -100,7 +102,7 @@ export function PlatformPlanSection() {
   return (
     <section className="space-y-4 max-w-lg rounded-lg border border-gray-200 p-4" aria-labelledby="platform-plan-title">
       <PlanTitle />
-      {s?.card_last4 ? <CurrentPlan s={s} returned={returned} /> : <ChoosePlan s={s ?? null} returned={returned} />}
+      {s?.card_last4 && !planEndedOn(s) ? <CurrentPlan s={s} returned={returned} /> : <ChoosePlan s={s ?? null} returned={returned} />}
     </section>
   );
 }
@@ -142,6 +144,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   const joining = studioJoiningPrice({
     today: studioDate(),
     trialEndsAt: s?.trial_ends_at ?? null,
+    signupTrialEndsAt: s?.signup_trial_ends_at ?? null,
     hadPlanBefore: !!s?.had_plan_before,
     monthlyAmountAgorot: s?.monthly_amount_agorot ?? null,
     joiningPriceUntil: s?.joining_price_until ?? null,
@@ -224,7 +227,13 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
               <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(joining.monthlyAgorot) })}</p>
               <p className="text-sm">{t('settings.platform_plan.joining_first_months')}</p>
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
-              <p className="text-sm text-muted-foreground">{offer ? t('settings.platform_plan.private_after', { normal: f.money(PLAN_PRICE_AGOROT.month) }) : t('settings.platform_plan.joining_after')}</p>
+              <p className="text-sm text-muted-foreground">{offer
+                ? t('settings.platform_plan.private_after', {
+                  step: f.money(founderShownStep(offer).agorot ?? PLAN_PRICE_AGOROT.month),
+                  stepMonths: t('self_serve.months', { count: Number(founderShownStep(offer).months) || 0 }),
+                  normal: f.money(PLAN_PRICE_AGOROT.month),
+                })
+                : t('settings.platform_plan.joining_after')}</p>
             </>
           )}
         </div>
@@ -279,7 +288,15 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
   const refresh = () => qc.invalidateQueries({ queryKey: queryKeys.myStudioSubscription(tenant?.id) });
   const onError = (err: Error) => setError(friendlyError(err, t));
 
-  const cancel = useMutation({ mutationFn: setPlanCancelled, onSuccess: refresh, onError });
+  const cancel = useMutation({
+    mutationFn: setPlanCancelled,
+    onSuccess: refresh,
+    // The plan may have ended while this page was open: show what it is now.
+    onError: (err: Error) => {
+      onError(err);
+      void refresh();
+    },
+  });
   const switchPlan = useMutation({ mutationFn: setPlanInterval, onSuccess: refresh, onError });
   const changeCard = useMutation({
     mutationFn: async () => {

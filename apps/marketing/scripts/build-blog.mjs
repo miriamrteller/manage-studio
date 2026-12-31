@@ -39,15 +39,18 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, copyFileSync, appendFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { marked } from "marked";
+import { Marked } from "marked";
+import { markdownEmailLinks } from "../../../packages/shared/src/markdownEmailLinks.ts";
 import { AUTHORS } from "../blog/authors.mjs";
 import { SITE } from "./seo-source.mjs";
+import { tableBox } from "../server/blog-markdown.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const BLOG = resolve(here, "../blog");
 export const PUBLIC = resolve(here, "../public");
 const LANGS = ["he", "en"];
 const CONTACT = "hello@opalswift.com";
+const marked = new Marked({ gfm: true, async: false }, markdownEmailLinks);
 
 // Prices are not on the site until launch (owner, 23 Dec 2026). Set to true in
 // the launch release, together with the site's price pages.
@@ -78,7 +81,7 @@ const T = {
     disclosureF: (n) => `${n} היא שם עט של צוות OpalSwift. המאמר נכתב בעזרת בינה מלאכותית, ואז נבדק עובדתית ונערך לפני הפרסום.`,
     mistake: "מצאתם טעות? כתבו לנו ל־", cta: "רוצים לראות איך OpalSwift עובד בתחום שלכם?", ctaLink: "בחרו את התחום שלכם",
     updated: "עודכן", related: "עוד מאמרים",
-    signin: "כניסה", terms: "תנאי שימוש", privacy: "פרטיות", access: "נגישות", about: "אודות ויצירת קשר",
+    signin: "כניסה", terms: "תנאי שימוש", privacy: "פרטיות", access: "הצהרת נגישות", skip: "דילוג לתוכן הראשי", navLabel: "ראשי", shortcuts: "קיצורי דרך", about: "אודות ויצירת קשר",
   },
   en: {
     dir: "ltr", blog: "Blog", title: "The OpalSwift blog", home: "Home",
@@ -89,7 +92,7 @@ const T = {
     disclosureF: null,
     mistake: "Spotted a mistake? Tell us at ", cta: "Want to see how OpalSwift works in your field?", ctaLink: "Choose your field",
     updated: "Updated", related: "More articles",
-    signin: "Sign in", terms: "Terms", privacy: "Privacy", access: "Accessibility", about: "About and contact",
+    signin: "Sign in", terms: "Terms", privacy: "Privacy", access: "Accessibility statement", skip: "Skip to main content", navLabel: "Main", shortcuts: "Shortcuts", about: "About and contact",
   },
 };
 // Ruth is written about in the feminine in Hebrew.
@@ -231,16 +234,18 @@ function shell({ lang, title, description, path, other, head = "", body }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&family=Heebo:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/blog.css">
+<link rel="stylesheet" href="/base.css">
 ${head}</head>
 <body>
-<header class="bar"><div class="in">
-  <a class="logo" href="/"><img src="/opalswift_color_final.svg" alt="OpalSwift logo" width="28" height="28">OpalSwift</a>
+<div class="skip-links" role="navigation" aria-label="${t.shortcuts}"><a href="#main">${t.skip}</a><a href="/accessibility">${t.access}</a></div>
+<header class="bar"><nav class="in" aria-label="${t.navLabel}">
+  <a class="logo" href="/"><img src="/opalswift_color_final.svg" alt="" width="28" height="28">OpalSwift</a>
   <a class="nav on" href="${base(lang)}">${t.blog}</a>
   <span class="sp"></span>
-  ${other ? `<a class="lang" href="${other}" hreflang="${lang === "he" ? "en" : "he"}">${t.other}</a>` : ""}
+  ${other ? `<a class="lang" href="${other}" hreflang="${lang === "he" ? "en" : "he"}" lang="${lang === "he" ? "en" : "he"}">${t.other}</a>` : ""}
   <a class="nav" href="https://app.opalswift.com">${t.signin}</a>
-</div></header>
-<main class="wrap">
+</nav></header>
+<main class="wrap" id="main" tabindex="-1">
 ${body}
 </main>
 <footer><div class="in">
@@ -338,9 +343,9 @@ function articlePage(lang, p, related = []) {
     `<meta name="twitter:card" content="summary_large_image"/>`,
     ...[ld, crumbs].map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`), "",
   ].join("\n");
-  const html = marked.parse(body, { gfm: true, async: false })
+  const html = marked.parse(body)
     .replace(/<a href="(https:\/\/[^"]+)"/g, '<a href="$1" rel="noopener"')
-    .replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, "</table></div>");
+    .replace(/<table>[\s\S]*?<\/table>/g, (table) => tableBox(table, lang));
   return shell({
     lang, title: `${meta.title} | OpalSwift`, description: meta.description, path, other, head,
     body: `<article class="art">
@@ -459,10 +464,16 @@ export function write(due, out = PUBLIC) {
   const when = schedule(due);
   writeFileSync(join(out, "blog/schedule.json"), `${JSON.stringify({ pages: when })}\n`);
   const sitemap = join(out, "sitemap.xml");
+  // An article's line says when it was published or last really changed (`updated`), so Google
+  // knows which pages to read again. Google uses <lastmod> only while it is accurate, so pages
+  // whose last change we don't record (lists, author pages) have none:
+  // https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+  const changed = new Map(due.flatMap((p) => LANGS.map((lang) =>
+    [`${SITE}${postUrl(lang, p.slug)}`, isoIsrael(p.lang[lang].meta.updated ? israelTime(p.lang[lang].meta.updated) : p.at)])));
   if (existsSync(sitemap)) {
     const lines = blogUrls(files).map((u) => {
       const at = when[u.slice(SITE.length)];
-      const line = `  <url><loc>${u}</loc></url>`;
+      const line = `  <url><loc>${u}</loc>${changed.has(u) ? `<lastmod>${changed.get(u)}</lastmod>` : ""}</url>`;
       return at ? fromTime(new Date(at), line) : line;
     }).join("\n");
     writeFileSync(sitemap, readFileSync(sitemap, "utf8").replace("</urlset>", `${lines}\n</urlset>`));

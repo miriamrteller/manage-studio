@@ -90,12 +90,12 @@ const DEFAULT_STRINGS = {
   // [[ACCOUNTANT: confirm]] Which document is issued (receipt or tax invoice-receipt) depends on the
   // studio's settings, so this wording names neither (lawyer list row 52).
   tax_invoice_label: 'Receipt or invoice',
-  tax_invoice_notice: 'Your receipt or invoice will be sent to this email address in a separate message once it has been issued.',
+  tax_invoice_notice: 'If the studio sends you a receipt or invoice, it comes separately.',
   // [[LAWYER: confirm]] form box wording (docs/legal/AWAITING-LAWYER-REVIEW.md row 61).
   waiver_warning_heading: "One more step: your form",
   waiver_warning_body: "Please sign the studio's form. It only takes a minute.",
   waiver_cta: "Sign the form",
-  link_expires: "The button works for 1 hour. After that, open the link and enter your email, and we'll send you a new one.",
+  link_expires: "If the button stops working, open the link and enter your email, and we'll send you a new one.",
   no_show_policy: "Please sign it by {deadlineDate}.",
   confirmation_note: 'Please contact us if you have any questions.',
 };

@@ -1,22 +1,19 @@
+import { RECEIPT_LANGUAGE_CLIENT_COLUMNS, type ReceiptLanguageClient } from '@shared/receiptLanguage';
 import { supabase } from '@/lib/supabase';
 import { PERSON_PHONE_SELECT, personPhoneFromRow, type PersonPhoneRow } from '@/lib/personPhone';
-import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { manualPaymentMethodFromText, type ManualPaymentMethod } from '@shared/paymentMethods';
 import { MAX_RECEIPTS_PER_REQUEST } from '@shared/importedReceipts';
+import { matchesSearch } from '@shared/nameSearch';
+import { NEEDS_RECEIPT_PAYMENT_SELECT } from '@shared/paymentsTodo';
+import type { ReceiptProblem } from '@shared/receiptProblems';
+import { allPages } from '@/lib/allPages';
+import type { PaymentToReceipt } from '../todo/paymentsTodo';
 
 /**
  * Finance -> Import -> "Make receipt": imported income rows that can still get a receipt. Making
  * one sends nothing; "Send receipt" (the receipt box) sends it when the studio chooses.
  */
-
-/** The receipt a row became, as the receipt box reads it. */
-export interface ImportedRowPayment {
-  external_document_number: string | null;
-  invoice_url: string | null;
-  document_sent_at?: string | null;
-  document_send_after_issue?: boolean | null;
-  paid_at?: string | null;
-}
 
 export interface ImportedIncome {
   id: string;
@@ -35,12 +32,21 @@ export interface ImportedIncome {
   /** A likely client (same surname, or named like the job) for the studio to confirm. Never used for an email. */
   suggested_person_id: string | null;
   /** The linked client's email, read with the row, so it is never older than the link (27 Dec 2026). */
-  person?: { email: string | null; no_receipts_or_sign_in?: boolean } | null;
+  person?: ({ email: string | null; name?: string | null; no_receipts_or_sign_in?: boolean } & ReceiptLanguageClient) | null;
   /** How it was paid, chosen by the studio; the sheet's own words stay in payment_method. */
   studio_method?: string | null;
-  /** "No receipts or sign-in", ticked before the payer was joined to a client. */
+  /** The sheet's own note on this payment, shown as it is. */
+  description?: string | null;
+  /** Every other column of the sheet, by its heading. */
+  extra?: unknown;
+  /** The studio's choice for this receipt; null: not chosen, and then it isn't sent to the client. */
+  send_to_client?: boolean | null;
+  /** The comment for its receipt, when the studio changed the one it starts with. */
+  receipt_comment?: string | null;
+  /** "No receipts sent, and no sign-in", ticked before the payer was joined to a client. */
   no_receipts_or_sign_in?: boolean;
-  payment: ImportedRowPayment | null;
+  /** The payment its receipt is made from, once Make receipt was pressed, as the receipt box reads it. */
+  payment: PaymentToReceipt | null;
 }
 
 export interface ClientContact {
@@ -51,13 +57,15 @@ export interface ClientContact {
   phone?: string | null;
 }
 
+/** Pure: every typed word is somewhere in these names. Nothing typed fits everything. */
+export function matchesTyped(names: string, typed: string): boolean {
+  return matchesSearch(typed, [names]);
+}
+
 /** Pure: whether a payment is this person's: the name on the sheet, or the client it is joined to. Every typed word must be there. */
 export function matchesName(row: ImportedIncome, clients: ClientContact[], typed: string): boolean {
-  const words = typed.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return true;
   const joined = row.person_id ? (clients.find((c) => c.id === row.person_id)?.name ?? '') : '';
-  const names = `${row.payer_name ?? ''} ${joined}`.toLocaleLowerCase();
-  return words.every((w) => names.includes(w));
+  return matchesTyped(`${row.payer_name ?? ''} ${joined}`, typed);
 }
 
 type ClientRow = PersonPhoneRow & {
@@ -90,6 +98,15 @@ export function prefilledEmail(
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+/**
+ * Pure: "Don't send to the client". Every payment from the studio's old system starts that way
+ * (owner, 29 Dec 2026: "default check all imported payments as not to send to client"); only the
+ * studio's own choice changes it.
+ */
+export function importedRowNotSent(row: { send_to_client?: boolean | null }): boolean {
+  return row.send_to_client !== true;
+}
+
 /** Pure: how this row was paid: the studio's choice, else what the sheet's words say. */
 export function importedRowMethod(row: Pick<ImportedIncome, 'studio_method' | 'payment_method'>): ManualPaymentMethod | null {
   return manualPaymentMethodFromText(row.studio_method) ?? manualPaymentMethodFromText(row.payment_method);
@@ -100,18 +117,47 @@ export function importedRowNoReceipts(row: Pick<ImportedIncome, 'person_id' | 'p
   return (row.person_id && row.person ? row.person.no_receipts_or_sign_in : row.no_receipts_or_sign_in) === true;
 }
 
+/** What a row still needs before its receipt can be made. */
+export type RowNeed = 'method' | 'name' | 'email' | 'email_incomplete' | 'email_in_use';
+
 /**
- * Pure: a receipt can be made once the row has a payer's name and a way it was paid, and an email
- * where the studio's invoicing service needs one (receiptNeedsClientEmail).
+ * Pure: everything that keeps this row's receipt from being made, so the row says it before anything
+ * is pressed (owner, 29 Dec 2026: "there needs to be a clear error/warning why"). Empty: it can be
+ * made. The same rules as the server (planImportedReceipt): a row with no name in the sheet uses the
+ * name of the client it is joined to.
  */
-export function importedRowReady(
-  row: Pick<ImportedIncome, 'payer_name'>,
+export function importedRowNeeds(
+  row: Pick<ImportedIncome, 'payer_name'> & Partial<Pick<ImportedIncome, 'person_id' | 'person'>>,
   email: string,
   method: string | null | undefined,
   needsEmail: boolean,
-): boolean {
+  clients: ClientContact[] = [],
+): RowNeed[] {
   const e = email.trim();
-  return (e ? EMAIL_RE.test(e) : !needsEmail) && !!method && !!row.payer_name?.trim();
+  const needs: RowNeed[] = [];
+  if (!method) needs.push('method');
+  if (!row.payer_name?.trim() && !(row.person_id && row.person?.name?.trim())) needs.push('name');
+  if (!e) {
+    if (needsEmail) needs.push('email');
+  } else if (!EMAIL_RE.test(e)) needs.push('email_incomplete');
+  else if (needsEmail && emailOwner(row, e, clients)) needs.push('email_in_use');
+  return needs;
+}
+
+/** Pure: the other client this email belongs to, when the row's own client has none saved. */
+export function emailOwner(
+  row: Partial<Pick<ImportedIncome, 'person_id' | 'person'>>,
+  email: string,
+  clients: ClientContact[],
+): ClientContact | null {
+  if (!row.person_id || row.person?.email?.trim()) return null;
+  const e = email.trim().toLowerCase();
+  return clients.find((c) => c.id !== row.person_id && c.email?.trim().toLowerCase() === e) ?? null;
+}
+
+/** Pure: whether this row's receipt can be made with nothing more to fill in. */
+export function importedRowReady(...args: Parameters<typeof importedRowNeeds>): boolean {
+  return importedRowNeeds(...args).length === 0;
 }
 
 export type SendRefusal =
@@ -121,37 +167,58 @@ export type SendRefusal =
   | 'not_positive'
   | 'no_name'
   | 'no_email'
+  | 'email_in_use'
   | 'no_method'
+  /** Asked for, and the invoicing service said no, didn't answer, or is asked again on its own. */
+  | 'refused'
+  | 'unsure'
+  | 'retrying'
+  /** We never heard back about it. */
+  | 'no_answer'
   | 'failed';
 
 export type SendResult =
   | { income_id: string; ok: true; payment_id: string }
-  | { income_id: string; ok: false; reason: SendRefusal };
+  | {
+      income_id: string;
+      ok: false;
+      reason: SendRefusal;
+      /** email_in_use: whose email it is. */
+      name?: string | null;
+      /** refused: why, and the invoicing service's own answer. */
+      problem?: ReceiptProblem;
+      answer?: string | null;
+      payment_id?: string;
+    };
 
 export const ImportedReceiptsService = {
   async list(tenantId: string): Promise<ImportedIncome[]> {
-    const { data, error } = await supabase
-      .from('imported_income')
-      .select(
-        'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, person_set_by_studio, suggested_person_id, studio_method, no_receipts_or_sign_in, person:people!imported_income_person_id_fkey(email, no_receipts_or_sign_in), payment:payments(external_document_number, invoice_url, document_sent_at, document_send_after_issue, paid_at)',
-      )
-      .eq('tenant_id', tenantId)
-      .order('income_date', { ascending: false })
-      .limit(2000);
-    if (error) throw error;
-    return (data ?? []) as unknown as ImportedIncome[];
+    return allPages<ImportedIncome>((from, to) =>
+      supabase
+        .from('imported_income')
+        .select(
+          'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, person_set_by_studio, suggested_person_id, studio_method, no_receipts_or_sign_in, description, extra, receipt_comment, send_to_client, ' +
+            `person:people!imported_income_person_id_fkey(email, name, no_receipts_or_sign_in, ${RECEIPT_LANGUAGE_CLIENT_COLUMNS}), payment:payments(${NEEDS_RECEIPT_PAYMENT_SELECT})`,
+        )
+        .eq('tenant_id', tenantId)
+        .order('income_date', { ascending: false })
+        .order('id')
+        .range(from, to),
+    );
   },
 
   async clients(tenantId: string): Promise<ClientContact[]> {
-    const { data, error } = await supabase
-      .from('people')
-      .select(`id, name, email, ${PERSON_PHONE_SELECT}`)
-      .eq('tenant_id', tenantId)
-      .eq('status', 'active')
-      .order('name')
-      .limit(5000);
-    if (error) throw error;
-    return ((data ?? []) as unknown as ClientRow[]).map(clientContactFromRow);
+    const rows = await allPages<ClientRow>((from, to) =>
+      supabase
+        .from('people')
+        .select(`id, name, email, ${PERSON_PHONE_SELECT}`)
+        .eq('tenant_id', tenantId)
+        .eq('status', 'active')
+        .order('name')
+        .order('id')
+        .range(from, to),
+    );
+    return rows.map(clientContactFromRow);
   },
 
   /**
@@ -190,25 +257,36 @@ export const ImportedReceiptsService = {
     if (error) throw error;
   },
 
+  /** Saves whether these payments' receipts go to the client. Sends nothing. */
+  async saveSend(incomeIds: string[], send: boolean): Promise<void> {
+    const { error } = await supabase.rpc('save_imported_income_send', { p_income_ids: incomeIds, p_send: send });
+    if (error) throw error;
+  },
+
+  /** Saves the comment for this row's receipt; null goes back to the wording it starts with. */
+  async saveComment(incomeId: string, comment: string | null): Promise<void> {
+    const { error } = await supabase.rpc('save_imported_income_comment', { p_income_id: incomeId, p_comment: comment ?? '' });
+    if (error) throw error;
+  },
+
   /**
    * Makes the receipts and sends nothing (owner, 29 Dec 2026: "the create and send must be
-   * separate"). In groups of MAX_RECEIPTS_PER_REQUEST; results come back per row.
+   * separate"). In groups of MAX_RECEIPTS_PER_REQUEST; every row asked for comes back with what
+   * happened to it, also when a group's answer never came (the groups before it were made).
    */
-  async make(rows: Array<{ income_id: string; email?: string; method?: ManualPaymentMethod }>): Promise<SendResult[]> {
+  async make(rows: Array<{ income_id: string; comment?: string }>): Promise<SendResult[]> {
     const results: SendResult[] = [];
     for (let i = 0; i < rows.length; i += MAX_RECEIPTS_PER_REQUEST) {
+      const group = rows.slice(i, i + MAX_RECEIPTS_PER_REQUEST);
       const { data, error } = await supabase.functions.invoke('send-imported-receipts', {
-        body: {
-          rows: rows.slice(i, i + MAX_RECEIPTS_PER_REQUEST),
-          create_only: true,
-        },
+        body: { rows: group, create_only: true },
       });
       const parsed = await parseFunctionInvokeBody(data, error);
-      if (error || (parsed && typeof parsed.error === 'string')) {
-        if (parsed?.error === 'receipts_unavailable') throw new Error('receipts_unavailable');
-        throw new Error(functionInvokeErrorMessage(error, parsed, 'Could not make the receipts'));
+      if (parsed?.error === 'receipts_unavailable') throw new Error('receipts_unavailable');
+      const answers = error || typeof parsed?.error === 'string' ? [] : (((parsed ?? data) as { results?: SendResult[] })?.results ?? []);
+      for (const { income_id } of group) {
+        results.push(answers.find((a) => a.income_id === income_id) ?? { income_id, ok: false, reason: 'no_answer' });
       }
-      results.push(...(((parsed ?? data) as { results?: SendResult[] })?.results ?? []));
     }
     return results;
   },

@@ -10,23 +10,34 @@
  *        updated, never repeated: newer details fill in or replace older
  *        ones, and a field the new enquiry leaves blank keeps what was there.
  *        A lost lead that writes again is back to "new"; any other stage stays.
- *   3. otherwise → new lead (marketing_consent false — consent is opt-in)
+ *   3. a phone number and no email: the lead with that number and name (find_lead_by_phone)
+ *        is updated the same way. Never with another name (families share a number), and never
+ *        when a new email is given (see findExistingLead)
+ *   4. otherwise → new lead (marketing_consent false — consent is opt-in)
  */
 
 import { studioWordsOf, withStudioWords } from "../email-dist/config/studio-words.js";
-import { sendHtmlEmail } from "../email-client.ts";
+import { EmailResultUnknownError, sendHtmlEmail } from "../email-client.ts";
+import { copyIn } from "../email-dist/i18n/copy.js";
 import { resolveTenantSender } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
-import { localeFor } from "../email-dist/format.js";
+import { localeFor, whatsAppNumber } from "../email-dist/format.js";
+import { isPhoneNumber } from "../email-dist/signerDetails.js";
+import { campaignText } from "../email-dist/signupLead.js";
 import type { LeadChannel } from "../email-dist/leadChannels.js";
-import type { Language } from "../email-dist/i18n/languages.js";
+import { type Language, languageOf } from "../email-dist/i18n/languages.js";
+import { reportEdgeError } from "../monitoring.ts";
 
 export interface LeadFields {
   name: string;
+  /** The name is only taken from the email address: a lead that has a name keeps it. */
+  nameIsGuess?: boolean;
   email: string | null;
   phone: string | null;
   interest: string | null;
   lastCommunicationNote: string | null;
+  /** Where the lead came from (leads.campaign), shown on the alert when there is one. */
+  campaign?: string | null;
 }
 
 export interface LeadTenant {
@@ -109,7 +120,7 @@ interface ExistingLead {
 
 /** Columns read from the existing lead, to merge into and to tell whether anything is new. */
 const EXISTING_LEAD_COLUMNS =
-  "id, stage, answers, name, phone, interest, last_communication_note, language, " +
+  "id, stage, answers, name, email, phone, interest, last_communication_note, language, " +
   "child_name, child_birth_date, event_date, offering_id";
 
 /** A LIKE pattern that matches `value` exactly (case is left to ILIKE). */
@@ -117,7 +128,7 @@ export function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-function filled(value: string | null | undefined): value is string {
+function filled(value: unknown): value is string {
   return typeof value === "string" && value.trim() !== "";
 }
 
@@ -128,13 +139,14 @@ function filled(value: string | null | undefined): value is string {
  * consent stay as first recorded.
  */
 export function repeatEnquiryUpdate(
-  existing: Pick<ExistingLead, "stage" | "answers">,
+  existing: Pick<ExistingLead, "stage" | "answers"> & { phone?: unknown },
   fields: LeadFields,
   opts: Pick<LeadWriteOptions, "receivedAt" | "form" | "language">,
 ): Record<string, unknown> {
   const update: Record<string, unknown> = { last_contacted_at: opts.receivedAt };
-  if (filled(fields.name)) update.name = fields.name.trim();
-  if (filled(fields.phone)) update.phone = fields.phone;
+  if (filled(fields.name) && !fields.nameIsGuess) update.name = fields.name.trim();
+  // A good number is never replaced by one that can't be called.
+  if (filled(fields.phone) && (isPhoneNumber(fields.phone) || !filled(existing.phone))) update.phone = fields.phone;
   if (filled(fields.interest)) update.interest = fields.interest;
   if (filled(fields.lastCommunicationNote)) update.last_communication_note = fields.lastCommunicationNote;
   if (opts.language) update.language = opts.language;
@@ -166,6 +178,45 @@ export function bringsSomethingNew(existing: ExistingLead, update: Record<string
   return false;
 }
 
+/**
+ * The lead this person already has: the same email or, when they left none, the same name and phone
+ * number. An enquiry with a new email is always a new lead: anyone can type someone else's number,
+ * and the emails about a lead (a trial's signing page shows the child's details) go to its address.
+ */
+async function findExistingLead(
+  service: ServiceClient,
+  tenantId: string,
+  fields: Pick<LeadFields, "name" | "email" | "phone">,
+): Promise<ExistingLead | null> {
+  if (filled(fields.email)) {
+    const { data } = await service
+      .from("leads")
+      .select(EXISTING_LEAD_COLUMNS)
+      .eq("tenant_id", tenantId)
+      // Same address whatever its capitals; `\`, `%` and `_` are literal.
+      .ilike("email", escapeLike(fields.email.trim()))
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return (data as ExistingLead | null) ?? null;
+  }
+  if (!filled(fields.phone) || !filled(fields.name)) return null;
+  const { data: leadId, error } = await service.rpc("find_lead_by_phone", {
+    p_tenant_id: tenantId,
+    p_phone: fields.phone,
+    p_name: fields.name,
+  });
+  if (error) console.error("lead-ingest-core: phone lookup failed", error.message);
+  if (typeof leadId !== "string") return null;
+  const { data } = await service
+    .from("leads")
+    .select(EXISTING_LEAD_COLUMNS)
+    .eq("tenant_id", tenantId)
+    .eq("id", leadId)
+    .maybeSingle();
+  return (data as ExistingLead | null) ?? null;
+}
+
 export async function writeInboundLead(
   service: ServiceClient,
   tenant: LeadTenant,
@@ -184,26 +235,16 @@ export async function writeInboundLead(
     }
   }
 
-  if (fields.email) {
-    const { data: existing } = await service
+  const existing = await findExistingLead(service, tenant.id, fields);
+  if (existing) {
+    const update = repeatEnquiryUpdate(existing, fields, opts);
+    const { error: updateError } = await service
       .from("leads")
-      .select(EXISTING_LEAD_COLUMNS)
-      .eq("tenant_id", tenant.id)
-      // Same address whatever its capitals; `\`, `%` and `_` are literal.
-      .ilike("email", escapeLike(fields.email.trim()))
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (existing) {
-      const update = repeatEnquiryUpdate(existing as ExistingLead, fields, opts);
-      const { error: updateError } = await service
-        .from("leads")
-        .update(update)
-        .eq("id", existing.id)
-        .eq("tenant_id", tenant.id);
-      if (updateError) throw updateError;
-      return { outcome: "updated", leadId: existing.id, changed: bringsSomethingNew(existing as ExistingLead, update) };
-    }
+      .update(update)
+      .eq("id", existing.id)
+      .eq("tenant_id", tenant.id);
+    if (updateError) throw updateError;
+    return { outcome: "updated", leadId: existing.id, changed: bringsSomethingNew(existing, update) };
   }
 
   const { data: created, error: insertError } = await service
@@ -248,7 +289,7 @@ function esc(value: string): string {
  * click-verified destination per studio — a per-tenant onboarding task, which
  * the self-onboard rule bans (docs/plans/crm-lead-capture-channels.md).
  * Reply-To is the lead's own address, so the studio answers the inquirer with
- * one click. Failures are logged and never affect the capture.
+ * one click. A failure shows in the studio's Notifications and never affects the capture.
  */
 export interface ShootRequestAlert {
   leadId: string;
@@ -275,14 +316,33 @@ export function shootRequestConfirmUrl(tenant: Pick<LeadTenant, "subdomain">, le
   return `${tenantBaseUrl(tenant.subdomain)}/admin/leads?lead=${encodeURIComponent(leadId)}&confirm=1`;
 }
 
+/** The alert's last line: reply to the email, or (a phone number only) call or WhatsApp them. */
+export function howToAnswer(fields: Pick<LeadFields, "email" | "phone">, he: boolean): string {
+  if (filled(fields.email) || !filled(fields.phone)) {
+    return `<p>${he ? "ניתן להשיב ישירות למייל זה כדי לענות לפונה." : "Reply to this email to answer the inquirer directly."}</p>`;
+  }
+  const number = whatsAppNumber(fields.phone);
+  const link = number
+    ? ` <a href="https://wa.me/${number}">${he ? "פתיחת שיחה בוואטסאפ" : "Open a WhatsApp chat"}</a>.`
+    : "";
+  return `<p>${he ? "הושאר מספר טלפון בלי מייל, לכן תשובה למייל הזה לא תגיע אליהם." : "They left a phone number and no email, so a reply to this email won't reach them."}${link}</p>`;
+}
+
 export async function notifyTenantOfLead(
   service: ServiceClient,
   tenant: LeadTenant,
   fields: LeadFields,
-  outcome: "created" | "updated",
+  /**
+   * OpalSwift's own leads only: "studio_opened", someone HQ already knew opened their studio;
+   * "came_back", someone HQ already knew pressed "Try it free" again.
+   */
+  outcome: "created" | "updated" | "studio_opened" | "came_back",
   shootRequest: ShootRequestAlert | null = null,
+  /** At most one alert for this key, however often this runs. Left out: every enquiry is its own alert. */
+  once: string | null = null,
 ): Promise<void> {
   try {
+    const t = copyIn(languageOf(tenant.language_default));
     const he = tenant.language_default === "he";
     const inStudioWords = (text: string) => withStudioWords(text, studioWordsOf(tenant), he ? "he" : "en");
     const requestDay = shootRequest ? formatRequestDay(shootRequest.date, he) : null;
@@ -290,6 +350,10 @@ export async function notifyTenantOfLead(
       ? `${inStudioWords(he ? "בקשה ל%project_def%" : "%Project% request")}: ${fields.name}, ${requestDay}`
       : outcome === "created"
       ? (he ? `ליד חדש: ${fields.name}` : `New lead: ${fields.name}`)
+      : outcome === "studio_opened"
+      ? (he ? `סטודיו חדש נפתח: ${fields.name}` : `Studio opened: ${fields.name}`)
+      : outcome === "came_back"
+      ? t("signup_lead.came_back.subject", { name: fields.name })
       : (he ? `הודעה חדשה מליד קיים: ${fields.name}` : `New message from lead: ${fields.name}`);
 
     const rows: Array<[string, string | null]> = [
@@ -304,11 +368,18 @@ export async function notifyTenantOfLead(
       [he ? "טלפון" : "Phone", fields.phone],
       [he ? "מתעניין/ת ב" : "Interested in", shootRequest ? null : fields.interest],
       [he ? "ההודעה" : "Message", fields.lastCommunicationNote],
+      [t("signup_lead.came_from"), fields.campaign ? campaignText(fields.campaign, he ? "he" : "en") : null],
     ];
     const intro = shootRequest
       ? inStudioWords(he
         ? "התקבלה בקשה ל%project_def%. עדיין לא חויב דבר. אחרי שתאשרו, %the_project% %project:ייקבע|תיקבע% בתאריך הזה והלקוח יקבל במייל הצעת מחיר לאישור ולתשלום המקדמה."
         : "You have a new %project% request. Nothing has been charged. Once you confirm, the %project% is booked on this date and the client is emailed the quote to accept and pay the deposit.")
+      : outcome === "studio_opened"
+      ? (he
+        ? `ליד שכבר נמצא ברשימה פתח סטודיו והתחיל ניסיון חינם (${esc(tenant.name)}).`
+        : `Someone already in your leads opened their studio and started the free trial (${esc(tenant.name)}).`)
+      : outcome === "came_back"
+      ? esc(t("signup_lead.came_back.intro", { studio: tenant.name }))
       : `${he ? "התקבלה פנייה חדשה במערכת הלידים" : "A new inquiry landed in your leads inbox"} (${esc(tenant.name)}).`;
     // The alert still goes out if the link cannot be built (no root domain set).
     let confirmUrl: string | null = null;
@@ -333,29 +404,50 @@ export async function notifyTenantOfLead(
         .join("") +
       `</table>` +
       confirmButton +
-      `<p>${he ? "ניתן להשיב ישירות למייל זה כדי לענות לפונה." : "Reply to this email to answer the inquirer directly."}</p>` +
+      howToAnswer(fields, he) +
       `</body></html>`;
 
-    const sender = resolveTenantSender(tenant);
-    const send = await sendHtmlEmail({
-      to: tenant.contact_email,
-      from: sender.from,
-      subject,
-      html,
-      replyTo: fields.email ?? sender.replyTo,
-    });
-
-    await service.from("notification_log").insert({
+    const templateName = shootRequest ? "crm_shoot_request" : "crm_new_lead";
+    // Written down first, so an alert that never left shows as failed in the studio's
+    // Notifications instead of nowhere.
+    const { data: logged, error: logError } = await service.from("notification_log").insert({
       tenant_id: tenant.id,
       recipient_email: tenant.contact_email,
       channel: "email",
-      template_name: shootRequest ? "crm_shoot_request" : "crm_new_lead",
+      template_name: templateName,
       subject,
       body_preview: fields.lastCommunicationNote,
-      external_msg_id: send.id,
-      status: "sent",
-    });
+      status: "pending",
+      ...(once ? { variables: { dunning_key: once } } : {}),
+    }).select("id").single();
+    if (once && (logError as { code?: string } | null)?.code === "23505") return;
+    // The record is a help; the alert matters more.
+    if (logError) console.error("lead-ingest-core: lead alert not written down", logError.message);
+    const saveResult = async (result: Record<string, unknown>) => {
+      if (!logged?.id) return;
+      const { error } = await service.from("notification_log").update(result).eq("id", logged.id).eq("tenant_id", tenant.id);
+      if (error) console.error("lead-ingest-core: lead alert result not saved", error.message);
+    };
+
+    try {
+      const sender = resolveTenantSender(tenant);
+      const send = await sendHtmlEmail({
+        to: tenant.contact_email,
+        from: sender.from,
+        subject,
+        html,
+        replyTo: fields.email ?? sender.replyTo,
+      });
+      await saveResult({ status: "sent", sent_at: new Date().toISOString(), external_msg_id: send.id });
+    } catch (err) {
+      // "failed" frees the once key, so the next visit alerts again. No answer from the mail
+      // service may mean that it went, so that one stays "pending" and keeps the key.
+      const known = !(err instanceof EmailResultUnknownError);
+      await saveResult({ ...(known ? { status: "failed" } : {}), failure_reason: String(err).slice(0, 500) });
+      throw err;
+    }
   } catch (err) {
     console.error("lead-ingest-core: lead notification failed (capture unaffected)", err);
+    await reportEdgeError(err, "lead-alert", { tenant_id: tenant.id });
   }
 }

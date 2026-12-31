@@ -3,21 +3,20 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PhoneList } from '@/components/shared/table';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, formatDate, localeFor } from '@shared/format';
 import { Button } from '@/components/ui/button';
+import { RememberedFold } from '@/components/ui/fold';
 import { useTenant } from '@/hooks/useTenant';
 import { useExpenseCategories } from '../hooks/useExpenses';
 import { expenseCategoryName, expenseLanguage } from '../lib/expenseCategoryName';
 import {
   FIELD_KEYS,
-  buildImportRows,
   cellText,
   distinctValues,
   findHeaderRow,
   guessColumns,
   guessKindValue,
   guessSheetKind,
-  hasAmbiguousDates,
   headerNames,
   normalise,
   rowFingerprint,
@@ -29,17 +28,21 @@ import {
 } from './importRows';
 import { readSpreadsheet, SpreadsheetError, type SheetData } from './readSpreadsheet';
 import { FinanceImportService, type ImportResult } from './financeImportService';
-import { ImportedReceipts } from './ImportedReceipts';
-import { StillToDo } from './StillToDo';
-import { CheckMatches } from './CheckMatches';
+import { refreshFinanceImports } from './refreshFinanceImports';
 import { friendlyError } from '@/lib/userError';
 import { startUpload, type UploadAttempt } from '@/lib/uploadLog';
 import { applySavedMapping, mappingOf, useImportSheet } from '@/features/saved-sheets/useImportSheet';
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
+import { receiptForManualPaymentPossible } from '@shared/paymentReceipt';
+import { useImportedReceiptsPath } from '../todo/useOldPayments';
 
 import { queryKeys } from '@/lib/queryKeys';
 import type { ImportPart } from '@/features/import/importPart';
+import { datesForMapping } from '@/features/import/sheetDates';
+import { useTabDates } from '@/features/import/useTabDates';
+import { MoneyTabDates } from './MoneyTabDates';
+import { useOtherWay, type ReadTab } from './useOtherWay';
 const SHEET_KINDS: SheetKind[] = ['mixed', 'expenses', 'income', 'receipts'];
 const NEW_CATEGORY = '__new__';
 
@@ -48,14 +51,19 @@ interface LoadedFile {
   sheets: SheetData[];
 }
 
+/** Columns that go to a place of their own, not just kept under the sheet's name. */
+const isMatched = (c: ColumnMapping) => c.field !== 'extra' && c.field !== 'skip';
+
 /**
- * A studio's own income and expenses spreadsheet (CSV or Excel), as part of the Import page: one
- * tab of a file at a time ('tab'), and the lists under the import once ('extras').
+ * One tab of a studio's own income and expenses spreadsheet (CSV or Excel), inside its line on
+ * the Import page. What was matched for the studio folds to one line each; the page is told how
+ * the import stands (onState), for the state at the end of the tab's line.
  */
 export function FinanceImport({ part }: { part: ImportPart }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
+  const receiptsPath = useImportedReceiptsPath();
   const currency = currencyOf(tenant?.currency);
   const lang = expenseLanguage(i18n.language);
 
@@ -66,7 +74,6 @@ export function FinanceImport({ part }: { part: ImportPart }) {
   const [sheetKind, setSheetKind] = useState<SheetKind>('mixed');
   const [kindOverrides, setKindOverrides] = useState<Record<string, KindChoice>>({});
   const [categoryOverrides, setCategoryOverrides] = useState<Record<string, CategoryChoice>>({});
-  const [dayFirst, setDayFirst] = useState(true);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [dismissedRepeat, setDismissedRepeat] = useState(false);
   // Saved sheets (owner, 24 Dec 2026): every chosen file is kept for Import again.
@@ -84,6 +91,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
   const sheet = loaded?.sheets[sheetIndex] ?? null;
   const headerRow = sheet ? findHeaderRow(sheet.rows) : 0;
   const colOf = (field: FieldKey) => columns.find((c) => c.field === field)?.index;
+  const dates = useTabDates(sheet, headerRow, columns.filter((c) => c.field === 'date'), part);
 
   const chooseSheet = (data: LoadedFile, index: number) => {
     const rows = data.sheets[index]?.rows ?? [];
@@ -99,7 +107,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
     setSheetKind(guessSheetKind(guessed));
     setKindOverrides({});
     setCategoryOverrides({});
-    setDayFirst(true);
+    dates.start(importSheet.savedDates(data.sheets[index]?.name ?? ''));
     setResult(null);
     setDismissedRepeat(false);
   };
@@ -107,7 +115,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
   // Upload log: one record per sheet chosen (never shown, never blocks).
   const attemptRef = useRef<UploadAttempt | null>(null);
 
-  const openTab = async ({ file, tabName, keptSheet, saved }: Extract<ImportPart, { mode: 'tab' }>) => {
+  const openTab = async ({ file, tabName, keptSheet, saved }: ImportPart) => {
     setReadError(null);
     setResult(null);
     const attempt = startUpload('money_sheet', file);
@@ -136,7 +144,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
 
   // The Import page hands over its file and the tab to show.
   useEffect(() => {
-    if (part.mode === 'tab') void openTab(part);
+    void openTab(part);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
@@ -189,22 +197,16 @@ export function FinanceImport({ part }: { part: ImportPart }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fallbackCategory comes from categories, which is listed
   }, [categoryValues, categoryOverrides, categories]);
 
-  const showDateOrder = useMemo(() => {
-    const col = colOf('date');
-    return !!sheet && col !== undefined && hasAmbiguousDates(sheet.rows, headerRow, col);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- colOf reads columns, which is listed
-  }, [sheet, headerRow, columns]);
-
-  const built = useMemo(() => {
+  const { order: dateOrder, turnedColumns } = dates;
+  const tab = useMemo<ReadTab | null>(() => {
     if (!sheet) return null;
-    return buildImportRows(
-      sheet.rows,
-      headerRow,
-      { sheetKind, columns, kindValues: kindChoices, categoryChoices, dayFirst },
-      studioDate(),
-      currency,
-    );
-  }, [sheet, headerRow, sheetKind, columns, kindChoices, categoryChoices, dayFirst, currency]);
+    const settings = { sheetKind, columns, kindValues: kindChoices, categoryChoices, dateOrder, turnedColumns };
+    return { fileName: part.file.name, rows: sheet.rows, headerRow, settings, today: studioDate(), currency };
+  }, [sheet, headerRow, sheetKind, columns, kindChoices, categoryChoices, dateOrder, turnedColumns, currency, part.file.name]);
+  const sheetName = loaded && loaded.sheets.length > 1 && sheet ? sheet.name : null;
+  // Rows that are in already with another date stay out of the counts and the import.
+  const otherWay = useOtherWay(tenant?.id, tab, dates, !result);
+  const { built } = otherWay;
 
   // Upload log: how the columns were matched and which rows can't go in (counts and codes only).
   useEffect(() => {
@@ -223,16 +225,28 @@ export function FinanceImport({ part }: { part: ImportPart }) {
     : '';
   const earlierImport = batchesQuery.data?.find((b) => b.file_fingerprint === fileFingerprint && !b.undone_at);
 
+  // Undone under Past imports: this tab is ready to import again.
+  const undone = !!result && !!batchesQuery.data?.some((b) => b.id === result.batch_id && b.undone_at);
+  useEffect(() => {
+    if (!undone) return;
+    setResult(null);
+    part.onState(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per undo
+  }, [undone]);
+
   const importMutation = useMutation({
-    mutationFn: () => {
-      attemptRef.current?.step('save', `sending: ${built!.rows.length}`);
+    onMutate: () => part.onState({ status: 'importing' }),
+    mutationFn: async () => {
+      dates.settle();
+      const sending = await otherWay.check();
+      attemptRef.current?.step('save', `sending: ${sending.rows.length}`);
       return FinanceImportService.importRows({
         fileName: loaded!.file.name,
-        sheetName: loaded!.sheets.length > 1 ? sheet!.name : null,
+        sheetName,
         fileFingerprint,
-        mapping: Object.fromEntries(columns.map((c) => [c.header, c.field])),
-        rows: built!.rows,
-        waiting: built!.waiting,
+        mapping: { ...Object.fromEntries(columns.map((c) => [c.header, c.field])), ...datesForMapping(dates.answers) },
+        rows: sending.rows,
+        waiting: sending.waiting,
       });
     },
     onSuccess: (res) => {
@@ -245,6 +259,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
         importSheet.recordImport({
           tab: sheet.name,
           columns: mappingOf(columns),
+          dates: dates.answers,
           ok: true,
           added: res.income + res.expenses + res.receipts_matched,
           total: built?.rows.length,
@@ -252,32 +267,21 @@ export function FinanceImport({ part }: { part: ImportPart }) {
         });
       }
       setResult(res);
-      invalidateFinance();
+      void refreshFinanceImports(queryClient, tenant?.id);
+      part.onState({
+        status: 'done',
+        added: res.income + res.expenses + res.receipts_matched,
+        already: res.skipped,
+        notSent: 0,
+        batchId: res.batch_id,
+      });
     },
     onError: (err) => {
+      part.onState({ status: 'stopped' });
       attemptRef.current?.fail('save', err, t('finance.import.error_import', { message: friendlyError(err, t) }));
-      if (sheet) importSheet.recordImport({ tab: sheet.name, columns: mappingOf(columns), ok: false });
+      if (sheet) importSheet.recordImport({ tab: sheet.name, columns: mappingOf(columns), dates: dates.answers, ok: false });
     },
   });
-
-  const undoMutation = useMutation({
-    mutationFn: (batchId: string) => FinanceImportService.undo(batchId),
-    onSuccess: (_, batchId) => {
-      if (result?.batch_id === batchId) setResult(null);
-      invalidateFinance();
-    },
-  });
-
-  function invalidateFinance() {
-    void queryClient.invalidateQueries({ queryKey: queryKeys.financeImportBatches(tenant?.id) });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.expenseCategories(tenant?.id) });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.expenses(tenant?.id) });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary() });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome(tenant?.id) });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.importWaitingRows(tenant?.id) });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.importMatches() });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.setupGuideFacts() });
-  }
 
   const setField = (index: number, field: FieldKey) => {
     setColumns((prev) =>
@@ -292,13 +296,27 @@ export function FinanceImport({ part }: { part: ImportPart }) {
 
   const money = (minor: number) => formatCurrency(minor, currency, i18n.language);
   const totalRows = built ? built.rows.length + built.waiting.length : 0;
+  const shownCategories = categoryValues.filter((v) => v.count > 0 || v.key === '');
+  // The line counts what the sheet has; "No category" with no rows is only there to be set.
+  const usedCategories = categoryValues.filter((v) => v.count > 0);
+  const newCategories = usedCategories.filter((v) => 'newName' in (categoryChoices[v.key] ?? {})).length;
+  // A word we don't know yet: its question is open from the start.
+  const unknownKinds = kindValues.filter((v) => kindChoices[v.key] === 'later').length;
+  const skipButton = (
+    <Button type="button" variant="outline" onClick={part.onNext}>
+      {t('import_page.skip_tab')}
+    </Button>
+  );
 
   return (
-    <div className="space-y-8">
-      {part.mode === 'tab' && readError && (
-        <div className="alert-error" role="alert">
-          {readError}
-        </div>
+    <div className="space-y-3">
+      {readError && (
+        <>
+          <div className="alert-error" role="alert">
+            {readError}
+          </div>
+          {skipButton}
+        </>
       )}
 
       {sheet && built && !result && (
@@ -307,7 +325,7 @@ export function FinanceImport({ part }: { part: ImportPart }) {
             <div className="flex items-start justify-between gap-4 rounded border border-blue-200 bg-blue-50 p-4 text-sm" role="status">
               <p>
                 {t('finance.import.already_imported', {
-                  date: new Date(earlierImport.created_at).toLocaleDateString(i18n.language),
+                  date: formatDate(earlierImport.created_at, localeFor(i18n.language)),
                 })}
               </p>
               <Button type="button" variant="ghost" size="sm" onClick={() => setDismissedRepeat(true)}>
@@ -316,8 +334,14 @@ export function FinanceImport({ part }: { part: ImportPart }) {
             </div>
           )}
 
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold">{t('finance.import.columns_title')}</h2>
+          <MoneyTabDates dates={dates} manyTabs={part.manyTabs} busy={importMutation.isPending} otherWay={otherWay} />
+
+          <RememberedFold
+            id="import.columns"
+            level={4}
+            title={t('finance.import.columns_title')}
+            aside={t('import_page.matched', { count: columns.filter(isMatched).length })}
+          >
             <p className="text-sm text-gray-600">{t('finance.import.columns_hint')}</p>
             <PhoneList>
               <table className="w-full text-sm">
@@ -356,11 +380,33 @@ export function FinanceImport({ part }: { part: ImportPart }) {
                 </tbody>
               </table>
             </PhoneList>
-          </section>
+            <div className="space-y-3 text-sm">
+              <p className="font-semibold">{t('finance.import.details_filled')}</p>
+              <label className="block">
+                <span className="mb-1 block font-medium">{t('finance.import.sheet_kind_label')}</span>
+                <select
+                  className="rounded border px-2 py-1"
+                  value={sheetKind}
+                  onChange={(e) => setSheetKind(e.target.value as SheetKind)}
+                >
+                  {SHEET_KINDS.map((k) => (
+                    <option key={k} value={k}>
+                      {t(`finance.import.sheet_kind.${k}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </RememberedFold>
 
           {sheetKind === 'mixed' && kindValues.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold">{t('finance.import.kinds_title')}</h2>
+            <RememberedFold
+              id="import.kinds"
+              level={4}
+              openAtFirst={unknownKinds > 0}
+              title={t('finance.import.kinds_title')}
+              aside={t('import_page.matched', { count: kindValues.length - unknownKinds })}
+            >
               <ul className="space-y-2 text-sm">
                 {kindValues.map((v) => (
                   <li key={v.key} className="flex flex-wrap items-center gap-3">
@@ -382,92 +428,66 @@ export function FinanceImport({ part }: { part: ImportPart }) {
                   </li>
                 ))}
               </ul>
-            </section>
+            </RememberedFold>
           )}
 
           {built.totals.expense.count > 0 && (
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold">{t('finance.import.categories_title')}</h2>
+            <RememberedFold
+              id="import.categories"
+              level={4}
+              title={t('finance.import.categories_title')}
+              aside={[
+                usedCategories.length > newCategories && t('import_page.matched', { count: usedCategories.length - newCategories }),
+                newCategories > 0 && t('import_page.new_ones', { count: newCategories }),
+              ]
+                .filter(Boolean)
+                .join(', ')}
+            >
               <p className="text-sm text-gray-600">{t('finance.import.categories_hint')}</p>
               <ul className="space-y-2 text-sm">
-                {categoryValues
-                  .filter((v) => v.count > 0 || v.key === '')
-                  .map((v) => {
-                    const choice = categoryChoices[v.key];
-                    const value = choice && 'categoryId' in choice ? choice.categoryId : NEW_CATEGORY;
-                    return (
-                      <li key={v.key} className="flex flex-wrap items-center gap-3">
-                        <span className="min-w-[8rem] font-medium" dir="auto">
-                          {v.label || t('finance.import.no_category')}
-                        </span>
-                        {v.count > 0 && (
-                          <span className="text-gray-600">{t('finance.import.rows_count', { count: v.count })}</span>
-                        )}
-                        <select
-                          className="rounded border px-2 py-1"
-                          aria-label={t('finance.import.category_for', { value: v.label || t('finance.import.no_category') })}
-                          value={value}
-                          onChange={(e) =>
-                            setCategoryOverrides((p) => ({
-                              ...p,
-                              [v.key]:
-                                e.target.value === NEW_CATEGORY
-                                  ? { newName: v.label || t('finance.import.other_category') }
-                                  : { categoryId: e.target.value },
-                            }))
-                          }
-                        >
-                          <option value={NEW_CATEGORY}>
-                            {t('finance.import.add_category', { name: v.label || t('finance.import.other_category') })}
+                {shownCategories.map((v) => {
+                  const choice = categoryChoices[v.key];
+                  const value = choice && 'categoryId' in choice ? choice.categoryId : NEW_CATEGORY;
+                  return (
+                    <li key={v.key} className="flex flex-wrap items-center gap-3">
+                      <span className="min-w-[8rem] font-medium" dir="auto">
+                        {v.label || t('finance.import.no_category')}
+                      </span>
+                      {v.count > 0 && (
+                        <span className="text-gray-600">{t('finance.import.rows_count', { count: v.count })}</span>
+                      )}
+                      <select
+                        className="rounded border px-2 py-1"
+                        aria-label={t('finance.import.category_for', { value: v.label || t('finance.import.no_category') })}
+                        value={value}
+                        onChange={(e) =>
+                          setCategoryOverrides((p) => ({
+                            ...p,
+                            [v.key]:
+                              e.target.value === NEW_CATEGORY
+                                ? { newName: v.label || t('finance.import.other_category') }
+                                : { categoryId: e.target.value },
+                          }))
+                        }
+                      >
+                        <option value={NEW_CATEGORY}>
+                          {t('finance.import.add_category', { name: v.label || t('finance.import.other_category') })}
+                        </option>
+                        {activeCategories.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {expenseCategoryName(c, lang)}
                           </option>
-                          {activeCategories.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {expenseCategoryName(c, lang)}
-                            </option>
-                          ))}
-                        </select>
-                      </li>
-                    );
-                  })}
+                        ))}
+                      </select>
+                    </li>
+                  );
+                })}
               </ul>
-            </section>
+            </RememberedFold>
           )}
 
-          <details className="rounded border p-4 text-sm">
-            <summary className="cursor-pointer font-medium">{t('finance.import.details_filled')}</summary>
-            <div className="mt-3 space-y-3">
-              <label className="block">
-                <span className="mb-1 block font-medium">{t('finance.import.sheet_kind_label')}</span>
-                <select
-                  className="rounded border px-2 py-1"
-                  value={sheetKind}
-                  onChange={(e) => setSheetKind(e.target.value as SheetKind)}
-                >
-                  {SHEET_KINDS.map((k) => (
-                    <option key={k} value={k}>
-                      {t(`finance.import.sheet_kind.${k}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {showDateOrder && (
-                <label className="block">
-                  <span className="mb-1 block font-medium">{t('finance.import.date_order_label')}</span>
-                  <select
-                    className="rounded border px-2 py-1"
-                    value={dayFirst ? 'day' : 'month'}
-                    onChange={(e) => setDayFirst(e.target.value === 'day')}
-                  >
-                    <option value="day">{t('finance.import.date_order_day')}</option>
-                    <option value="month">{t('finance.import.date_order_month')}</option>
-                  </select>
-                </label>
-              )}
-            </div>
-          </details>
-
           <section className="space-y-3">
-            <h2 className="text-xl font-semibold">{t('finance.import.preview_title')}</h2>
+            <h4 className="text-base font-semibold">{t('finance.import.preview_title')}</h4>
             <ul className="space-y-1 text-sm">
               {built.totals.income.count > 0 && (
                 <li>{t('finance.import.preview_income', { count: built.totals.income.count, total: money(built.totals.income.minor) })}</li>
@@ -490,22 +510,25 @@ export function FinanceImport({ part }: { part: ImportPart }) {
                 {t('finance.import.error_import', { message: friendlyError(importMutation.error, t) })}
               </div>
             )}
-            <Button
-              type="button"
-              variant="primary"
-              disabled={totalRows === 0}
-              isLoading={importMutation.isPending}
-              onClick={() => importMutation.mutate()}
-            >
-              {t('finance.import.import_button', { count: totalRows })}
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="button"
+                variant="primary"
+                disabled={totalRows === 0 || otherWay.wait}
+                isLoading={importMutation.isPending}
+                onClick={() => importMutation.mutate()}
+              >
+                {t('finance.import.import_button', { count: totalRows })}
+              </Button>
+              {!importMutation.isPending && skipButton}
+            </div>
           </section>
         </>
       )}
 
       {result && (
         <section className="space-y-3 rounded border border-green-200 bg-green-50 p-4" role="status">
-          <h2 className="text-xl font-semibold">{t('finance.import.done_title')}</h2>
+          <h4 className="text-base font-semibold">{t('finance.import.done_title')}</h4>
           <ul className="space-y-1 text-sm">
             <li>{t('finance.import.done_income', { count: result.income })}</li>
             <li>{t('finance.import.done_expenses', { count: result.expenses })}</li>
@@ -514,74 +537,22 @@ export function FinanceImport({ part }: { part: ImportPart }) {
             {result.skipped > 0 && <li>{t('finance.import.done_skipped', { count: result.skipped })}</li>}
             {(result.waiting ?? 0) > 0 && <li>{t('finance.import.done_waiting', { count: result.waiting })}</li>}
           </ul>
+          {/* The next step where this one ends: receipts for the payments that just came in (owner, 29 Dec 2026). */}
+          {result.income > 0 && receiptForManualPaymentPossible(tenant?.invoicing_provider) && (
+            <Link
+              to={receiptsPath}
+              data-testid="import-to-receipts"
+              className="inline-flex min-h-11 items-center rounded-md border border-primary bg-background px-4 py-2 text-sm font-medium text-primary hover:bg-primary/5"
+            >
+              {t('finance.receipts_tab.after_import')}
+            </Link>
+          )}
           <div className="flex flex-wrap gap-2">
             <Link to="/admin/finance?period=year_current" className="text-sm font-medium text-primary underline">
               {t('finance.import.see_profit')}
             </Link>
           </div>
-          {part.mode === 'tab' && (
-            <Button type="button" variant="primary" size="sm" onClick={part.onDone}>
-              {t('import_page.next_tab')}
-            </Button>
-          )}
         </section>
-      )}
-
-      {part.mode !== 'tab' && (
-      <>
-      <CheckMatches />
-
-      <StillToDo />
-
-      <ImportedReceipts />
-
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{t('import_page.history_money')}</h2>
-        {undoMutation.error && (
-          <div className="alert-error" role="alert">
-            {friendlyError(undoMutation.error, t)}
-          </div>
-        )}
-        {batchesQuery.data && batchesQuery.data.length === 0 && (
-          <p className="text-sm text-gray-600">{t('finance.import.history_empty')}</p>
-        )}
-        {batchesQuery.data && batchesQuery.data.length > 0 && (
-          <ul className="space-y-2 text-sm">
-            {batchesQuery.data.map((b) => (
-              <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded border p-3">
-                <div>
-                  <p className="font-medium" dir="auto">
-                    {b.sheet_name ? `${b.file_name} · ${b.sheet_name}` : b.file_name}
-                  </p>
-                  <p className="text-gray-600">
-                    {t('finance.import.history_line', {
-                      date: new Date(b.created_at).toLocaleDateString(i18n.language),
-                      income: b.income_count,
-                      expenses: b.expense_count,
-                      receipts: b.receipts_matched_count,
-                    })}
-                    {b.undone_at && ` · ${t('finance.import.history_undone')}`}
-                  </p>
-                </div>
-                {!b.undone_at && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    isLoading={undoMutation.isPending && undoMutation.variables === b.id}
-                    onClick={() => {
-                      if (window.confirm(t('finance.import.undo_confirm'))) undoMutation.mutate(b.id);
-                    }}
-                  >
-                    {t('finance.import.undo')}
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      </>
       )}
     </div>
   );

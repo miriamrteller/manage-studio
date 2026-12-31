@@ -6,16 +6,21 @@ import { useTenant } from '../hooks/useTenant';
 import {
   AppHeader,
   AreaTabs,
+  useAreaRowShown,
   NavDrawer,
   NavDrawerProvider,
   useNavDrawer,
 } from '../components/Navigation';
 import { cn } from '../lib/utils';
+import { AreaRowShownContext } from '@/components/ui/tabs';
+import { MAIN_ID, SkipLink } from '../components/SkipLink';
+import { FocusKeeper } from '../components/FocusKeeper';
 import { LegalFooterLinks } from '../components/LegalFooterLinks';
 import { PoweredByOpalSwift } from '../components/PoweredByOpalSwift';
 import { AssistantProvider } from '@/features/assistant/AssistantContext';
 import { WhatsNewProvider } from '@/features/whats-new/WhatsNewContext';
 import { WhatsNewBar } from '@/features/whats-new/WhatsNewBar';
+import { JustRecordedReceipt } from '@/features/receipts/JustRecordedReceipt';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 import { ReportProblemProvider } from '../components/ReportProblem';
@@ -55,6 +60,8 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
   const studioName = currentStudioDisplayName(tenant);
   const { pathname, hash } = useLocation();
   const scrollColumnRef = useRef<HTMLDivElement>(null);
+  // A page's own tabs become the second level when its menu area already shows a row (components/ui/tabs).
+  const areaRowShown = useAreaRowShown();
 
   // A new page opens at the top, with its tabs in view (owner, 13 Dec 2026). The page column
   // scrolls on its own, so the browser does not reset it when the address changes. A link to a
@@ -83,6 +90,8 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
         isPinned ? 'h-dvh max-h-dvh flex-row overflow-hidden' : 'min-h-screen flex-col',
       )}
     >
+      <SkipLink />
+      <FocusKeeper />
       <NavDrawer />
 
       {/* `relative` keeps absolutely placed bits of a page (e.g. the hidden file inputs on
@@ -99,13 +108,16 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
         <AppHeader />
 
         <main
+          id={MAIN_ID}
           className="flex-1 px-4 md:px-8 lg:px-12 xl:px-24 pt-6 md:pt-8 pb-6 md:pb-8"
           role="main"
         >
           {/* In the page, not over it: never covers the menu or a button (owner, 24 Dec 2026). */}
           <WhatsNewBar />
+          {/* A payment just recorded with "Make it later": its receipt box (owner, 29 Dec 2026). */}
+          <JustRecordedReceipt />
           <AreaTabs />
-          {children}
+          <AreaRowShownContext.Provider value={areaRowShown}>{children}</AreaRowShownContext.Provider>
         </main>
 
         <footer className={`${tenant?.chrome_style === 'solid' ? 'border-t border-secondary-active bg-secondary text-on-secondary' : 'app-footer-soft'} mt-16`}>

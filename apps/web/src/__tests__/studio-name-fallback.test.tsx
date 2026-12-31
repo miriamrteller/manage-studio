@@ -27,6 +27,7 @@ vi.mock('../components/Navigation', () => ({
   AppHeader: () => null,
   NavDrawer: () => null,
   AreaTabs: () => null,
+  useAreaRowShown: () => false,
   NavDrawerProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   useNavDrawer: () => ({ isPinned: false }),
 }));

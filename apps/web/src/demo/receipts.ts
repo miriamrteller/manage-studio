@@ -7,6 +7,7 @@ import { receiptBox, type ReceiptPaymentFacts } from '@shared/paymentReceipt';
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row } from './fakeSupabase';
 import { sendToOutbox } from './outbox';
 import { canRead } from './rls';
+import { sendStudioCopy, studioCopyGoes, studioCopyWent } from './recordedPayment';
 import { DEMO_INVOICE_HOST } from './seed';
 
 /** Starts the key in a demo receipt's WhatsApp link, so the demo bar knows it. */
@@ -61,10 +62,19 @@ export const receiptFunctions: Record<string, FunctionHandler> = {
       return (person?.email as string | null | undefined) ?? null;
     };
 
-    // "No receipts or sign-in for this client": made and opened, never sent.
+    // "No receipts sent, and no sign-in, for this client": made and opened, never sent.
     const toClient = body.action !== 'send' || body.to_client !== false;
     const sendsIt = (body.action === 'send' && toClient) || body.action === 'whatsapp' || body.then === 'email';
     if (person?.no_receipts_or_sign_in === true && sendsIt) return { ok: false, reason: 'no_receipts_for_client', box };
+    // From the old system and marked "Don't send this receipt to the client".
+    const sheetRow = rows(ctx, 'imported_income').find((r) => r.payment_id === payment.id);
+    if (sendsIt && sheetRow && sheetRow.send_to_client !== true) return { ok: false, reason: 'marked_not_to_send', box };
+
+    if (body.action === 'comment') {
+      if (box.state !== 'can_create') return { ok: false, reason: 'not_possible', box };
+      payment.document_comment = body.comment || null;
+      return { ok: true, box };
+    }
 
     if (body.action === 'create') {
       if (box.state !== 'can_create') return { ok: false, reason: 'not_possible', box };
@@ -75,7 +85,13 @@ export const receiptFunctions: Record<string, FunctionHandler> = {
         issued_document_kind: 'receipt',
         invoice_url: `${DEMO_INVOICE_HOST}/${String(payment.id)}`,
         document_send_after_issue: sends,
+        receipt_later: false,
+        ...(body.comment ? { document_comment: body.comment } : {}),
       });
+      if (studioCopyGoes(ctx)) {
+        sendStudioCopy(ctx, String(payment.external_document_number), String(person?.name ?? ''), String(payment.invoice_url));
+        studioCopyWent(ctx, String(payment.id));
+      }
       if (!sends) return { ok: true, box: boxNow() };
     } else if (box.state !== 'made') {
       return { ok: false, reason: 'not_possible', box };
@@ -90,6 +106,7 @@ export const receiptFunctions: Record<string, FunctionHandler> = {
         body: 'Your copy of the receipt.',
         link: { label: 'Open the receipt', href: `${DEMO_INVOICE_HOST}/${String(payment.id)}` },
       });
+      studioCopyWent(ctx, String(payment.id));
     }
     if (!toClient) return { ok: true, box: boxNow(), copy_to: copyTo };
 

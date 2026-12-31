@@ -3,7 +3,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 import { useStudioPayWays } from '@/features/pay-direct/useStudioPayWays';
 import { manualPaymentMethodsFor } from '../lib/manualPaymentMethods';
-import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import { cleanOwnWays, type RecordMethod } from '@shared/paymentMethods';
 
 export const ACCEPT_UNRECEIPTED_BIT_QUERY = 'accept-unreceipted-bit';
 
@@ -27,9 +27,11 @@ export function useAcceptUnreceiptedBit(): boolean {
 }
 
 /** The methods "Record a payment" offers this studio. */
-export function useManualPaymentMethods(): ManualPaymentMethod[] {
+export function useManualPaymentMethods(): RecordMethod[] {
   const tenant = useTenant();
   const acceptUnreceiptedBit = useAcceptUnreceiptedBit();
-  const paypalOn = useStudioPayWays().ways.data?.accepts_paypal === true;
-  return manualPaymentMethodsFor({ invoicingProvider: tenant?.invoicing_provider, acceptUnreceiptedBit, paypalOn });
+  const studioWays = useStudioPayWays().ways.data;
+  const paypalOn = studioWays?.accepts_paypal === true;
+  const ownWayIds = studioWays?.accepts_own === true ? cleanOwnWays(studioWays.own_ways).map((w) => w.id) : [];
+  return manualPaymentMethodsFor({ invoicingProvider: tenant?.invoicing_provider, acceptUnreceiptedBit, paypalOn, ownWayIds });
 }

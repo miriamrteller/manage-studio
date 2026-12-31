@@ -3,15 +3,20 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
 import { receiptBox } from '@shared/paymentReceipt';
 import { Button } from '@/components/ui/button';
+import { useOnePress } from '@/hooks/useOnePress';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
+import { PersonName } from '@/features/people/components/PersonName';
 import { PaymentReceiptBox } from './PaymentReceiptBox';
-import { ReceiptEmailBoxes } from './ReceiptEmailBoxes';
-import { sendStartsWith, type ReceiptEmails } from './receiptEmails';
+import { useDontSendSaving } from './DontSendTick';
+import { SEND_TO, SendChoices, type SendTo } from './SendChoices';
+import { markedNotToSend } from './receiptEmails';
 import { PaymentReceiptService, ReceiptActionError } from './paymentReceiptService';
 
 export interface MadeReceipt {
   paymentId: string;
+  /** The client, whose page the name opens. */
+  personId?: string | null;
   name: string;
   /** Date and amount, as the list shows them. */
   facts: string;
@@ -22,16 +27,14 @@ const PAGE = 20;
 
 /**
  * Receipts that were made and not sent yet (owner, 29 Dec 2026: "the create and send must be
- * separate"). Each has its own Open receipt and Send receipt (the receipt box); one button sends
- * all that can be sent, to whoever is ticked
- * beside it ("Email to client", "Email to me"). Nothing here is sent without a press.
+ * separate"). Each has its own Open receipt and send buttons (the receipt box); the same three
+ * buttons above send all that can be sent, and say how many. Nothing here is sent without a press.
  */
 export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChanged?: () => void }) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const [shown, setShown] = useState(PAGE);
-  const [picked, setTo] = useState<ReceiptEmails | null>(null);
   const visible = items.slice(0, shown);
 
   // The same records the receipt boxes below read, so the button and the rows always agree.
@@ -42,26 +45,36 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
       enabled: !!tenant?.id,
     })),
   });
-  // With imported payments among them, no client is ticked until the studio ticks it.
-  const to = picked ?? sendStartsWith(loaded.map((l) => l.data));
-  const canSend = visible.filter((_, i) => {
+  const made = visible.flatMap((item, i) => {
     const p = loaded[i]?.data;
-    if (!p) return false;
-    // Only "Email to me": the client's email doesn't matter.
-    if (to.client && (!p.person?.email?.trim() || p.person.no_receipts_or_sign_in)) return false;
+    if (!p) return [];
     const box = receiptBox(p, { invoicingProvider: tenant?.invoicing_provider, clientEmail: p.person?.email });
-    return box.state === 'made' && !box.sentAt;
+    if (box.state !== 'made') return [];
+    const marked = markedNotToSend(p);
+    return [{
+      item,
+      marked,
+      // Each goes once from here; one receipt's own buttons send it again.
+      client: !box.sentAt && !marked && !!p.person?.email?.trim() && !p.person.no_receipts_or_sign_in,
+      me: !p.studio_sent_at,
+      meUnknown: p.studio_sent_unknown === true,
+    }];
   });
+  const goes = (to: SendTo) => made.filter((m) => (SEND_TO[to].client && m.client) || (SEND_TO[to].me && m.me));
+  const markedCount = made.filter((m) => m.marked).length;
+  const marking = useDontSendSaving();
 
   const sendAll = useMutation({
-    mutationFn: async (list: MadeReceipt[]) => {
+    mutationFn: async (to: SendTo) => {
       const failed: Array<{ name: string; why: string }> = [];
       let sent = 0;
       // One at a time: a refusal stops only its own receipt.
-      for (const item of list) {
+      for (const { item, client, me } of goes(to)) {
         try {
-          await PaymentReceiptService.sendEmail(item.paymentId, to);
+          const r = await PaymentReceiptService.sendEmail(item.paymentId, { client: SEND_TO[to].client && client, me: SEND_TO[to].me && me });
           sent += 1;
+          // The client has it, the studio's own copy didn't go.
+          if (r?.copy_failed) failed.push({ name: item.name, why: t('finance.receipt_emails.copy_failed') });
         } catch (err) {
           const reason = err instanceof ReceiptActionError ? err.reason : 'failed';
           failed.push({ name: item.name, why: t(`finance.receipt_box.refusal.${reason}`) });
@@ -75,6 +88,8 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
     },
   });
 
+  const press = useOnePress((to: SendTo) => sendAll.mutateAsync(to));
+
   if (items.length === 0 && !sendAll.data) return null;
 
   return (
@@ -87,20 +102,22 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
             </h3>
             <p className="text-sm text-gray-600">{t('finance.made_not_sent.what')}</p>
           </div>
-          {(canSend.length > 1 || sendAll.isPending) && (
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded border bg-gray-50 p-3">
-              <ReceiptEmailBoxes value={to} onChange={setTo} disabled={sendAll.isPending} />
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                className="ms-auto"
-                isLoading={sendAll.isPending}
-                disabled={sendAll.isPending || canSend.length === 0 || (!to.client && !to.me)}
-                onClick={() => sendAll.mutate(canSend)}
-              >
-                {t('finance.made_not_sent.send', { count: canSend.length })}
-              </Button>
+          {(made.length > 1 || sendAll.isPending) && (
+            <div className="space-y-2 rounded border bg-gray-50 p-3 text-sm" data-testid="send-several">
+              <SendChoices
+                me={{ count: goes('me').length, cannot: goes('me').length > 0 ? null : t('finance.send_to.me_has_all'), note: made.some((m) => m.meUnknown) && t('finance.send_to.me_unknown') }}
+                client={{
+                  count: goes('client').length,
+                  cannot: goes('client').length > 0 ? null : t(markedCount === made.length ? 'finance.send_to.marked' : 'finance.send_to.client_none'),
+                }}
+                both={{ cannot: goes('client').length > 0 ? null : t('finance.send_to.client_none') }}
+                busy={sendAll.isPending || marking}
+                sending={sendAll.isPending ? sendAll.variables : null}
+                onSend={(to) => void press(to)}
+              />
+              {markedCount > 0 && goes('client').length > 0 && (
+                <p className="text-xs text-gray-600">{t('finance.dont_send.left_out', { count: markedCount })}</p>
+              )}
             </div>
           )}
         </>
@@ -120,7 +137,7 @@ export function MadeNotSent({ items, onChanged }: { items: MadeReceipt[]; onChan
           <li key={item.paymentId} className="flex flex-wrap items-center gap-3 rounded border p-3">
             <div className="min-w-[10rem] flex-1">
               <p className="font-medium" dir="auto">
-                {item.name}
+                <PersonName personId={item.personId}>{item.name}</PersonName>
               </p>
               <p className="text-gray-600" dir="auto">
                 {item.facts}

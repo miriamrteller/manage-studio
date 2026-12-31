@@ -1,4 +1,6 @@
-import { Fragment, useEffect, useId, useState, type ReactNode } from 'react';
+import { useEntityLabels } from '@/hooks/useEntityLabels';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useDialogBox } from '@/components/ui/dialog-box';
 import { billingStatusLabel, memberRoleLabel } from '@/lib/recordLabels';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -22,7 +24,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useStudentDetail } from '../hooks/useStudentDetail';
 import { AdminEnrolStudentModal } from '@/features/enrolment/components/AdminEnrolStudentModal';
 import { resolveGuardianEmail } from '@/features/enrolment/lib/resolveGuardianEmail';
-import { formatPersonAgeLabel, formatPersonDateOfBirthDisplay } from '@/lib/personAge';
+import { formatPersonAgeLabel, formatPersonBirthday, formatPersonDateOfBirthDisplay } from '@/lib/personAge';
 import { EnrolmentRowActions, canCancelActiveEnrolment, canShowCancelEnrolment } from './EnrolmentRowActions';
 import { AgeReviewAdminPanel } from './AgeReviewAdminPanel';
 import { CancelEnrolmentDialog } from './CancelEnrolmentDialog';
@@ -32,7 +34,7 @@ import { engagementDiscountFromRow, hasDiscount, parseDiscountLines, savedEnrolm
 import { parseTermPriceSnapshot } from '@shared/termPricing';
 import { MonthlyPlanSection } from '@/features/finance/components/MonthlyPlanSection';
 import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
-import { NoReceiptsTick } from '@/features/receipts/NoReceiptsTick';
+import { ClientReceiptDetailsBox } from '@/features/receipts/ClientReceiptDetailsBox';
 import { PersonPayments } from '@/features/people/components/PersonPayments';
 import { PersonStatusChip } from '@/features/people/components/PersonStatusChip';
 import { ClientContactLine } from '@/features/people/components/ClientContactLine';
@@ -92,6 +94,7 @@ export function StudentSlideOver({
 }: StudentSlideOverProps) {
   const asPage = variant === 'page';
   const { t, i18n } = useTranslation();
+  const { labels } = useEntityLabels();
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -106,11 +109,12 @@ export function StudentSlideOver({
   const cameFromReleased = useIsReleased()('came_from');
   const ownColumnsReleased = useIsReleased()('own_columns');
   const importUndoReleased = useIsReleased()('client_import_undo');
+  const birthdayShown = useIsReleased()('birthday_every_studio');
   const { jobs, isLoading: jobsLoading, error: jobsError } = useJobs({ enabled: modes.projects });
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
 
-  const { person, family, guardian, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], paymentsLoading = false, paymentsFailed = false, isLoading, error } =
+  const { person, family, guardian, guardianLoading = false, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], paymentsLoading = false, paymentsFailed = false, isLoading, error } =
     useStudentDetail(personId);
   const { bookings, isLoading: bookingsLoading, isError: bookingsFailed } = usePersonBookings(personId, {
     enabled: modes.appointments,
@@ -134,6 +138,8 @@ export function StudentSlideOver({
 
   const invalidateFinanceCaches = () => invalidateAfterOfflinePayment(queryClient, tenant?.id, personId);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogBox(panelRef, { open: !asPage, onClose });
   const [isEditingPerson, setIsEditingPerson] = useState(false);
   const [isEditingContact, setIsEditingContact] = useState(false);
   const [contactName, setContactName] = useState('');
@@ -348,6 +354,12 @@ export function StudentSlideOver({
     );
   };
 
+  // Whose phone and email: a child's parent, else the client's own.
+  const parent = modes.families && guardian && guardian.id !== person?.id ? guardian : null;
+  const clientPhone = parent
+    ? parent.emergency_contact_phone
+    : contactPrefs?.whatsapp_number ?? (guardian && guardian.id === person?.id ? guardian.emergency_contact_phone : null);
+
   const sections: Array<{ id: string; ahead: boolean; filled: boolean; node: ReactNode }> = [];
   if (person && modes.projects) {
     sections.push({
@@ -393,7 +405,7 @@ export function StudentSlideOver({
             </Button>
           </div>
           {classEngagements.length === 0 && (
-            <p className="text-sm text-gray-400">{t('pages.students.no_enrolments')}</p>
+            <p className="text-sm text-gray-500">{t('pages.students.no_enrolments')}</p>
           )}
           {currentClasses.length > 0 && (
             <ul className="divide-y text-sm" style={{ borderColor: 'var(--color-border-default)' }}>
@@ -420,16 +432,20 @@ export function StudentSlideOver({
       id: 'bookings',
       ahead: nextBooking.ahead,
       filled: bookings.length > 0 || bookingsFailed,
-      node: <PersonBookings bookings={bookings} failed={bookingsFailed} />,
+      node: (
+        <PersonBookings
+          bookings={bookings}
+          failed={bookingsFailed}
+          client={{
+            name: person.name,
+            email: resolveGuardianEmail({ person, guardian: guardian ?? undefined }),
+            phone: clientPhone ?? null,
+          }}
+        />
+      ),
     });
   }
   const placed = placeSections(sections);
-
-  // Whose phone and email: a child's parent, else the client's own.
-  const parent = modes.families && guardian && guardian.id !== person?.id ? guardian : null;
-  const clientPhone = parent
-    ? parent.emergency_contact_phone
-    : contactPrefs?.whatsapp_number ?? (guardian && guardian.id === person?.id ? guardian.emergency_contact_phone : null);
 
   return (
     <>
@@ -444,6 +460,8 @@ export function StudentSlideOver({
 
       {/* Panel, or the person's own page */}
       <div
+        ref={panelRef}
+        tabIndex={asPage ? undefined : -1}
         className={
           asPage
             ? 'max-w-3xl flex flex-col'
@@ -458,7 +476,7 @@ export function StudentSlideOver({
           <div>
             {asPage ? (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 className="text-3xl font-bold">{person?.name ?? '...'}</h1>
+                <h1 className="text-3xl font-bold" data-tab-name={labels.contact.singular}>{person?.name ?? '...'}</h1>
                 {person && <PersonStatusChip status={person.status} />}
               </div>
             ) : (
@@ -486,7 +504,7 @@ export function StudentSlideOver({
               </Button>
               <button
                 onClick={onClose}
-                className="p-1.5 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+                className="p-1.5 rounded text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors"
                 aria-label={t('common.close')}
               >
                 ✕
@@ -559,6 +577,13 @@ export function StudentSlideOver({
                           <dd className="[overflow-wrap:anywhere]">{person.email}</dd>
                         </div>
                       )}
+                      {/* Class studios see the age by the name; every other studio sees the birthday here. */}
+                      {birthdayShown && !modes.classes && person.date_of_birth && (
+                        <div>
+                          <dt className="text-gray-500">{t('pages.people.birthday_label')}</dt>
+                          <dd>{formatPersonBirthday(person.date_of_birth, i18n.language)}</dd>
+                        </div>
+                      )}
                       {person.emergency_contact_name && (
                         <div className="col-span-2">
                           <dt className="text-gray-500">
@@ -573,16 +598,12 @@ export function StudentSlideOver({
                       )}
                     </dl>
                   )}
-                  {!isEditingPerson && (
-                    <div className="border-t pt-3">
-                      {/* For a child it is the parent's: theirs is the email, and theirs the sign-in. */}
-                      <NoReceiptsTick
-                        target={{ personId: parent?.id ?? person.id }}
-                        on={(parent ?? person).no_receipts_or_sign_in === true}
-                      />
-                    </div>
+                  {/* For a child these are the parent's too, who pays and gets the receipt. */}
+                  {detailsOpen && !isEditingPerson && <ClientReceiptDetailsBox personId={person.id} />}
+                  {/* For a child it is the parent's, like the email: the family is the client. */}
+                  {cameFromReleased && !isEditingPerson && !guardianLoading && (
+                    <ClientCameFromSection personId={parent?.id ?? person.id} />
                   )}
-                  {cameFromReleased && !isEditingPerson && <ClientCameFromSection personId={personId} />}
                   {ownColumnsReleased && !isEditingPerson && <OwnColumnsSection personId={personId} />}
                   {importUndoReleased && !isEditingPerson && <JoinedRowsSection personId={personId} />}
                 </section>
@@ -625,6 +646,13 @@ export function StudentSlideOver({
               {/* ── The newest payment with its receipt; the rest with one press ── */}
               <PersonPayments
                 client={{ id: person.id, email: person.email ?? null }}
+                // For a child it is the parent's: theirs is the email, and theirs the sign-in. It waits
+                // until it is known whether there is a parent, so nothing lands on the child.
+                noReceipts={
+                  guardianLoading
+                    ? null
+                    : { personId: parent?.id ?? person.id, on: (parent ?? person).no_receipts_or_sign_in === true }
+                }
                 payments={payments}
                 importedIncome={importedIncome}
                 loading={paymentsLoading}
@@ -662,7 +690,7 @@ export function StudentSlideOver({
                     </div>
 
                     {!family && (
-                      <p className="text-sm text-gray-400">{t('pages.students.no_family')}</p>
+                      <p className="text-sm text-gray-500">{t('pages.students.no_family')}</p>
                     )}
 
                     {family && !isEditingContact && (
@@ -747,7 +775,7 @@ export function StudentSlideOver({
                               ) : (
                                 <span>{m.name}</span>
                               )}
-                              <span className="text-xs text-gray-400">{memberRoleLabel(t, m.role)}</span>
+                              <span className="text-xs text-gray-500">{memberRoleLabel(t, m.role)}</span>
                             </li>
                           ))}
                         </ul>
@@ -778,7 +806,7 @@ export function StudentSlideOver({
               <section className="space-y-2">
                 <h3 className="font-semibold text-gray-700">{t('pages.students.notifications_section')}</h3>
                 {!contactPrefs ? (
-                  <p className="text-sm text-gray-400">{t('pages.students.no_contact_prefs')}</p>
+                  <p className="text-sm text-gray-500">{t('pages.students.no_contact_prefs')}</p>
                 ) : (
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                     <div>
@@ -823,7 +851,7 @@ export function StudentSlideOver({
               <section className="space-y-2">
                 <h3 className="font-semibold text-gray-700">{t('pages.students.billing_section')}</h3>
                 {billingAccounts.length === 0 ? (
-                  <p className="text-sm text-gray-400">{t('pages.students.no_billing')}</p>
+                  <p className="text-sm text-gray-500">{t('pages.students.no_billing')}</p>
                 ) : (
                   <ul className="divide-y text-sm">
                     {billingAccounts.map((ba) => (
@@ -835,7 +863,7 @@ export function StudentSlideOver({
                             <span dir="ltr" data-testid="saved-card">{formatSavedCard(ba.savedCard)}</span>
                           )}
                           <span
-                            className={ba.status === 'active' ? 'text-green-600' : 'text-gray-400'}
+                            className={ba.status === 'active' ? 'text-green-600' : 'text-gray-500'}
                           >
                             {billingStatusLabel(t, ba.status)}
                           </span>

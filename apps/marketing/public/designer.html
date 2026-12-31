@@ -31,6 +31,7 @@
     --radius:20px;
     /* Designer accent — creative violet */
     --accent:#7C3AED;
+    --accent-on-dark:#A57AF3; /* the accent, light enough for small words on the dark band */
     --accent-light:rgba(124,58,237,.12);
     --accent-mid:rgba(124,58,237,.22);
     --hero-glow:radial-gradient(1100px 520px at 75% -5%,rgba(124,58,237,.13),transparent),
@@ -79,9 +80,9 @@
   .mock-row .l{display:flex;align-items:center;gap:12px}
   .dot{width:38px;height:38px;border-radius:12px;background:var(--canvas);display:flex;align-items:center;justify-content:center;font-size:18px}
   .pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;font-family:'Rubik'}
-  .pill.ok{background:rgba(33,209,194,.15);color:#0a8f84}
+  .pill.ok{background:rgba(33,209,194,.15);color:var(--teal-text)}
   .pill.auto{background:var(--accent-light);color:#7C3AED}
-  .pill.pend{background:rgba(245,158,11,.15);color:#b45309}
+  .pill.pend{background:rgba(245,158,11,.15);color:#92400E}
   .mock-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:14px;background:var(--ink);border-radius:14px;color:#fff}
   .mock-foot .amt{font-family:'Rubik';font-weight:800;font-size:22px}
   .float-badge{position:absolute;bottom:-18px;inset-inline-start:-18px;background:#fff;box-shadow:var(--shadow);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;font-family:'Rubik';display:flex;align-items:center;gap:8px}
@@ -105,7 +106,7 @@
   .how-bg{background:var(--ink);border-radius:32px;margin:0 24px;padding:56px}
   .how-bg .sec-head h2{color:#fff}
   .how-bg .sec-head p{color:rgba(255,255,255,.7)}
-  .how-bg .sec-head .kicker{color:var(--accent)}
+  .how-bg .sec-head .kicker{color:var(--accent-on-dark)}
   .flow-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:8px}
   .flow-step{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px 16px;text-align:center;transition:.2s}
   .flow-step:hover{background:rgba(124,58,237,.15);border-color:rgba(124,58,237,.4)}
@@ -154,13 +155,16 @@
   .hero p.subhero,.hero-text p.subhero{font-size:17px;color:var(--accent);font-weight:600;font-family:'Rubik';max-width:520px;margin-bottom:20px;line-height:1.55}
 </style>
 <link rel="stylesheet" href="/icons.css">
+<link rel="stylesheet" href="/base.css">
 </head>
 <body>
+<div class="skip-links" role="navigation" data-he-label="קיצורי דרך" data-en-label="Shortcuts" aria-label="קיצורי דרך"><a href="#main" data-he="דילוג לתוכן הראשי" data-en="Skip to main content">דילוג לתוכן הראשי</a><a href="/accessibility" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a></div>
 
 <!-- NAV -->
 <nav id="opal-nav"></nav>
 <script>window.OPAL_SKIN={he:"למעצבים",en:"for Designers"};</script>
 <script src="/topbar.js"></script>
+<main id="main" tabindex="-1">
 
 <!-- HERO -->
 <section class="hero">
@@ -172,8 +176,8 @@
       <div>
         <div class="eyebrow" data-he="<svg class='icon' aria-hidden='true'><use href='/icons.svg#i-palette'/></svg> למעצבים וליוצרים" data-en="<svg class='icon' aria-hidden='true'><use href='/icons.svg#i-palette'/></svg> For designers & creatives"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-palette"/></svg> למעצבים וליוצרים</div>
         <h1 data-he='אתם מעצבים מותגים.<br><span class="grad-text">אנחנו מעצבים את ההצלחה שלכם.</span>' data-en='You design brands.<br><span class="grad-text">We design your success.</span>'>אתם מעצבים מותגים.<br><span class="grad-text">אנחנו מעצבים את ההצלחה שלכם.</span></h1>
-      <p class="subhero" data-he="הצעות מחיר וחשבוניות — חלק כמו העיצוב שלכם." data-en="Quotes and invoices — as smooth as your designs.">הצעות מחיר וחשבוניות — חלק כמו העיצוב שלכם.</p>
-        <p class="lead" data-he="חשבוניות והוצאות במקום אחד, בלי לעצור את הזרימה היצירתית. אתם מעצבים, והתזכורות רודפות בשבילכם." data-en="Invoices and expenses in one place, without interrupting your creative flow. You design, and the reminders do the chasing.">חשבוניות והוצאות במקום אחד, בלי לעצור את הזרימה היצירתית. אתם מעצבים, והתזכורות רודפות בשבילכם.</p>
+      <p class="subhero" data-he="הצעות מחיר ותשלומים, חלק כמו העיצוב שלכם." data-en="Quotes and payments, as smooth as your designs.">הצעות מחיר ותשלומים, חלק כמו העיצוב שלכם.</p>
+        <p class="lead" data-he="תשלומים והוצאות במקום אחד, בלי לעצור את הזרימה היצירתית. אתם מעצבים, והתזכורות רודפות בשבילכם." data-en="Payments and expenses in one place, without interrupting your creative flow. You design, and the reminders do the chasing.">תשלומים והוצאות במקום אחד, בלי לעצור את הזרימה היצירתית. אתם מעצבים, והתזכורות רודפות בשבילכם.</p>
         <div class="hero-cta">
           <a href="https://app.opalswift.com/signup?from=designer" class="btn btn-primary" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
           <a href="/skins" class="btn btn-ghost" data-he="לכל התחומים" data-en="All industries">לכל התחומים</a>
@@ -189,7 +193,7 @@
             <div class="dot"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-building"/></svg></div>
             <div>
               <div style="font-weight:700;font-size:14px" data-he="Studio Alpha — ברנדינג" data-en="Studio Alpha — Branding">Studio Alpha — ברנדינג</div>
-              <div style="font-size:12px;color:var(--slate)" data-he="חשבונית #112 · ₪4,200" data-en="Invoice #112 · ₪4,200">חשבונית #112 · ₪4,200</div>
+              <div style="font-size:12px;color:var(--slate)" data-he="קישור לתשלום · ₪4,200" data-en="Pay link · ₪4,200">קישור לתשלום · ₪4,200</div>
             </div>
           </div>
           <span class="pill ok" data-he="שולם" data-en="Paid">שולם</span>
@@ -199,7 +203,7 @@
             <div class="dot"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-phone"/></svg></div>
             <div>
               <div style="font-weight:700;font-size:14px" data-he="TechVibe — UI/UX" data-en="TechVibe — UI/UX">TechVibe — UI/UX</div>
-              <div style="font-size:12px;color:var(--slate)" data-he="חשבונית #113 · ₪7,500" data-en="Invoice #113 · ₪7,500">חשבונית #113 · ₪7,500</div>
+              <div style="font-size:12px;color:var(--slate)" data-he="קישור לתשלום · ₪7,500" data-en="Pay link · ₪7,500">קישור לתשלום · ₪7,500</div>
             </div>
           </div>
           <span class="pill auto" data-he="תזכורת נשלחה" data-en="Reminder sent">תזכורת נשלחה</span>
@@ -209,7 +213,7 @@
             <div class="dot"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-leaf"/></svg></div>
             <div>
               <div style="font-weight:700;font-size:14px" data-he="GreenLeaf — רשתות חברתיות" data-en="GreenLeaf — Social Media">GreenLeaf — רשתות חברתיות</div>
-              <div style="font-size:12px;color:var(--slate)" data-he="חשבונית #114 · ₪2,800" data-en="Invoice #114 · ₪2,800">חשבונית #114 · ₪2,800</div>
+              <div style="font-size:12px;color:var(--slate)" data-he="קישור לתשלום · ₪2,800" data-en="Pay link · ₪2,800">קישור לתשלום · ₪2,800</div>
             </div>
           </div>
           <span class="pill pend" data-he="ממתין לתשלום" data-en="Awaiting payment">ממתין לתשלום</span>
@@ -235,8 +239,8 @@
     <div class="cards3">
       <div class="card">
         <div class="ic"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-card"/></svg></div>
-        <h3 data-he="מעקב הוצאות לפי פרויקט" data-en="Expense tracking by project">מעקב הוצאות לפי פרויקט</h3>
-        <p data-he="Adobe Creative Suite, ציוד צילום, פגישות עם לקוחות — כל הוצאה מתויגת ללקוח הנכון ונכללת בייצוא ה-CSV לרו״ח." data-en="Adobe Creative Suite, photography gear, client meetings — every expense tagged to the right client and included in the CSV export for your accountant.">Adobe Creative Suite, ציוד צילום, פגישות עם לקוחות — כל הוצאה מתויגת ללקוח הנכון ונכללת בייצוא ה-CSV לרו״ח.</p>
+        <h3 data-he="מעקב הוצאות לפי קטגוריה" data-en="Expense tracking by category">מעקב הוצאות לפי קטגוריה</h3>
+        <p data-he="Adobe Creative Suite, ציוד צילום, פגישות עם לקוחות: לכל הוצאה יש קטגוריה, ואפשר להוריד את כולן כקובץ CSV לרו״ח." data-en="Adobe Creative Suite, photography gear, client meetings: every expense has a category, and you can download them all as a CSV for your accountant.">Adobe Creative Suite, ציוד צילום, פגישות עם לקוחות: לכל הוצאה יש קטגוריה, ואפשר להוריד את כולן כקובץ CSV לרו״ח.</p>
       </div>
       <div class="card">
         <div class="ic"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-bell"/></svg></div>
@@ -258,7 +262,7 @@
     <div class="how-bg">
       <div class="sec-head">
         <div class="kicker" data-he="איך זה עובד" data-en="How it works">איך זה עובד</div>
-        <h2 data-he="מההרשמה ועד החשבונית הראשונה" data-en="From sign-up to first invoice">מההרשמה ועד החשבונית הראשונה</h2>
+        <h2 data-he="מההרשמה ועד התשלום הראשון" data-en="From sign-up to first payment">מההרשמה ועד התשלום הראשון</h2>
         <p data-he="בלי אקסל ובלי ידע בהנהלת חשבונות — הכל מונחה ופשוט" data-en="No Excel, no accounting knowledge needed — everything is guided and simple">בלי אקסל ובלי ידע בהנהלת חשבונות — הכל מונחה ופשוט</p>
       </div>
       <div class="flow-grid">
@@ -274,7 +278,7 @@
         </div>
         <div class="flow-step">
           <span class="em"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-receipt"/></svg></span>
-          <b data-he="שולחים חשבונית" data-en="Send invoice">שולחים חשבונית</b>
+          <b data-he="שולחים קישור לתשלום" data-en="Send a pay link">שולחים קישור לתשלום</b>
           <small data-he="הלקוח מקבל מייל מקצועי" data-en="Client gets professional email">הלקוח מקבל מייל מקצועי</small>
         </div>
         <div class="flow-step">
@@ -329,10 +333,10 @@
         <p class="bill-note" data-bill-show="month" hidden data-he="בתשלום כל חודש" data-en="Billed every month">בתשלום כל חודש</p>
         <p class="bill-note" data-price-note></p>
                 <ul class="price-features">
-          <li><span class="chk">✓</span> <span data-he="חשבוניות ומסמכים מקצועיים" data-en="Professional invoicing &amp; documentation">חשבוניות ומסמכים מקצועיים</span></li>
-          <li><span class="chk">✓</span> <span data-he="שיתוף חשבוניות — קישור לתשלום בקליק" data-en="Share invoices — payment link in one click">שיתוף חשבוניות — קישור לתשלום בקליק</span></li>
+          <li><span class="chk">✓</span> <span data-he="הצעות מחיר, קישורי תשלום וקבלות" data-en="Quotes, pay links and receipts">הצעות מחיר, קישורי תשלום וקבלות</span></li>
+          <li><span class="chk">✓</span> <span data-he="קישורי תשלום במייל" data-en="Pay links by email">קישורי תשלום במייל</span></li>
           <li><span class="chk">✓</span> <span data-he="תזכורות תשלום אוטומטיות ללקוחות" data-en="Automatic payment reminders to clients">תזכורות תשלום אוטומטיות ללקוחות</span></li>
-          <li><span class="chk">✓</span> <span data-he="מעקב הוצאות לפי לקוח ופרויקט" data-en="Expense tracking by client &amp; project">מעקב הוצאות לפי לקוח ופרויקט</span></li>
+          <li><span class="chk">✓</span> <span data-he="מעקב הוצאות לפי קטגוריה" data-en="Expense tracking by category">מעקב הוצאות לפי קטגוריה</span></li>
 
           <li><span class="chk">✓</span> <span data-he="ייצוא CSV לרואה החשבון" data-en="CSV export for your accountant">ייצוא CSV לרואה החשבון</span></li>
         </ul>
@@ -343,6 +347,8 @@
     </div>
   </div>
 </section>
+
+</main>
 
 <!-- FOOTER -->
 <footer style="background:var(--ink);color:rgba(255,255,255,.6);padding:40px 0;text-align:center;font-size:14px">
@@ -356,11 +362,12 @@
       <a href="#pricing" style="color:rgba(255,255,255,.5);text-decoration:none" data-he="מחיר" data-en="Pricing">מחיר</a>
     </div>
   </div>
-  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
-  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
+  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a> · <a href="/about" style="color:inherit" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
+  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
 <script src="/price-switch.js"></script>
 <script src="/joining-price.js"></script>
+<script src="/start-box.js" defer></script>
 <script src="/try.js" defer></script>
 </body>
 </html>

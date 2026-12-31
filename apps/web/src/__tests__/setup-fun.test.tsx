@@ -37,15 +37,21 @@ vi.mock('@/lib/supabase', () => ({
 
 import i18n from '@/i18n/i18n';
 import { CELEBRATION_MOMENTS, funProgress, levelFor, nextCelebration, parseCelebrations, reachedMoments } from '@/features/setup-guide/lib/setupFun';
-import { buildSetupRows, EMPTY_FACTS, setupProgress } from '@/features/setup-guide/lib/setupChecklist';
+import { buildSetupRows, EMPTY_FACTS, setupProgress } from '@shared/setupChecklist';
 import { CelebrationBanner, SetupGuideCard, useCelebrations } from '@/features/setup-guide';
 import type { SetupGuide } from '@/features/setup-guide/hooks/useSetupGuide';
 
 function guideFor(facts = EMPTY_FACTS, skipped: string[] = []): SetupGuide {
-  const rows = buildSetupRows(facts, { classes: false, projects: false, appointments: false });
+  const modes = { classes: false, projects: false, appointments: false };
+  const rows = buildSetupRows(facts, modes);
   return {
     rows,
     facts,
+    modes,
+    first: null,
+    setFirst: vi.fn(),
+    saveFailed: false,
+    isKnown: true,
     skipped,
     progress: setupProgress(rows, skipped),
     closed: false,
@@ -140,7 +146,7 @@ describe('the checklist card', () => {
   it('a row that ticks itself gets a short cheer (not with Fewer celebrations)', () => {
     window.localStorage.setItem('setup-guide-done:t1', JSON.stringify([]));
     wrap(<SetupGuideCard guide={guideFor({ ...EMPTY_FACTS, hasLogo: true })} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Looking good! Your studio is starting to look like yours.');
+    expect(screen.getByText('Looking good! Your studio is starting to look like yours.').closest('[role=status]')).not.toBeNull();
     cleanup();
     window.localStorage.setItem('setup-guide-done:t1', JSON.stringify([]));
     wrap(<SetupGuideCard guide={guideFor({ ...EMPTY_FACTS, hasLogo: true })} fewer onFewerChange={() => {}} />);

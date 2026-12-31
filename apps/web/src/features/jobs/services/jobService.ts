@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { BaseService } from '@/services/base.service';
 import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import type { ClientCameFromColumns } from '@shared/clientSources';
+import type { Json } from '@shared/database.types';
 import type { Tenant } from '@shared/schemas';
 
 /**
@@ -75,6 +77,8 @@ const JobCreateSchema = z.object({
   booked_ends_at: z.string().datetime({ offset: true }).nullable().optional(),
   location: z.string().trim().max(500).nullable().optional(),
   notes: z.string().trim().max(4000).nullable().optional(),
+  /** Where a new client came from (clientColumnsFor). */
+  came_from: z.custom<ClientCameFromColumns>().nullable().optional(),
 });
 export type JobCreateInput = z.input<typeof JobCreateSchema>;
 
@@ -193,6 +197,7 @@ export class JobService extends BaseService {
         p_booked_ends_at: v.booked_ends_at ?? undefined,
         p_location: v.location || undefined,
         p_notes: v.notes || undefined,
+        ...(v.came_from ? { p_came_from: v.came_from as unknown as Json } : {}),
       });
       if (error) throw new Error(error.message);
       return rpcId(data);

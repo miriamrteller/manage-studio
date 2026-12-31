@@ -53,9 +53,9 @@ export function PortalClassCards({ myPersonId }: { myPersonId?: string | null })
 
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-3">
-      <h3 id={`${id}-title`} className="text-lg font-semibold text-gray-900">
+      <h2 id={`${id}-title`} className="text-lg font-semibold text-gray-900">
         {t('class_cards.portal.title')}
-      </h3>
+      </h2>
       {mine.length > 0 && (
         <ul className="space-y-3">
           {mine.map((c) => (

@@ -8,7 +8,9 @@ import { friendlyError } from '@/lib/userError';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { formatDate } from '@shared/format';
 import { ClientSourceService } from './clientSourceService';
-import { CameFromFields, type CameFromValue } from './CameFromFields';
+import { useTenant } from '@/hooks/useTenant';
+import { CameFromFields } from './CameFromFields';
+import type { CameFromValue } from './cameFromValue';
 import { useClientSources } from './useClientSources';
 
 /**
@@ -17,6 +19,7 @@ import { useClientSources } from './useClientSources';
  */
 export function ClientCameFromSection({ personId }: { personId: string }) {
   const { t, i18n } = useTranslation();
+  const tenant = useTenant();
   const queryClient = useQueryClient();
   const { labelOf } = useClientSources();
   const [editing, setEditing] = useState<CameFromValue | null>(null);
@@ -31,10 +34,14 @@ export function ClientCameFromSection({ personId }: { personId: string }) {
   });
 
   const save = useMutation({
-    mutationFn: (value: CameFromValue) => ClientSourceService.saveForClient(personId, value.cameFrom, value.sentBy),
+    mutationFn: async (value: CameFromValue) => {
+      const settled = await ClientSourceService.settle(tenant!.id, value);
+      await ClientSourceService.saveForClient(personId, settled.cameFrom, settled.sentBy);
+    },
     onSuccess: async (_data, value) => {
       setEditing(null);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.clientCameFrom(personId) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.clientCameFrom() });
+      if (value.typedSource) await queryClient.invalidateQueries({ queryKey: queryKeys.clientSources(tenant?.id) });
       if (value.sentBy.person_id) await queryClient.invalidateQueries({ queryKey: queryKeys.clientsSentBy() });
     },
   });
@@ -88,7 +95,7 @@ export function ClientCameFromSection({ personId }: { personId: string }) {
                   )}
                 </>
               ) : (
-                <span className="text-gray-400">{t('client_sources.not_known')}</span>
+                <span className="text-gray-500">{t('client_sources.not_known')}</span>
               )}
             </div>
           </div>

@@ -37,8 +37,8 @@ const TOUR_DETAIL: Record<string, TourStep[]> = {
   photo_prices: [{ path: '/admin/shop/photos', target: 'photo-shop-tab-prices' }],
   client_view: [{ path: '/admin/shop/photos', target: 'photo-shop-tab-preview' }],
   photo_orders: [{ path: '/admin/shop/photos', target: 'photo-shop-tab-orders' }],
-  import_clients: [{ path: '/admin/people', target: 'people-import' }, { path: '/admin/import?kind=clients' }],
-  import_sheets: [{ path: '/admin/import' }],
+  import: [{}, { path: '/admin/import' }],
+  card_payments: [{}, { path: '/admin/settings/payments' }],
   automatic_emails: [{ path: '/admin/projects/quotes', target: 'quotes-automatic' }],
   send_gallery: [{ path: '/admin/projects' }],
   // Dance studios.
@@ -53,7 +53,18 @@ const TOUR_DETAIL: Record<string, TourStep[]> = {
     { path: '/admin/settings?tab=business', target: 'studio-word' },
   ],
   email_words: [{ path: '/admin/people' }, {}, {}, { path: '/admin/people/notifications' }],
-  class_payments: [{ path: '/admin/finance/payments' }, { path: '/admin/finance/payments', target: 'payments-record' }],
+  // Record, then make the receipt, then send it (owner, 29 Dec 2026: separate steps), and where Receipt settings are.
+  receipt_language: [{ path: '/admin/finance/receipt-settings' }, { path: '/admin/finance/receipt-settings', target: 'receipt-language' }, {}],
+  payments: [{}, {}, {}, { target: 'receipt-make' }, { target: 'receipt-send' }, { path: '/admin/finance/receipt-settings', target: 'receipt-settings' }],
+  class_payments: [
+    { path: '/admin/finance/payments' },
+    { path: '/admin/finance/payments', target: 'payments-record' },
+    {},
+    {},
+    { target: 'receipt-make' },
+    { target: 'receipt-send' },
+    { path: '/admin/finance/receipt-settings', target: 'receipt-settings' },
+  ],
 };
 
 /**

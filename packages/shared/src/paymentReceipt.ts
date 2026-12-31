@@ -1,6 +1,7 @@
 import { documentWordFor, type IssuedDocumentKind } from './documentKind.js';
 import { documentRouteFor } from './documentRoute.js';
 import { isManualPaymentMethod } from './paymentMethods.js';
+import { receiptProblemFrom, type ReceiptProblem } from './receiptProblems.js';
 import { studioDate } from './studioTime.js';
 
 /**
@@ -53,8 +54,10 @@ export type ReceiptRefusal =
   | 'no_client'
   | 'no_link'
   | 'not_unsure'
-  /** The studio ticked "No receipts or sign-in for this client": it can be made and opened, never sent. */
+  /** The studio ticked "No receipts sent, and no sign-in, for this client": it can be made and opened, never sent. */
   | 'no_receipts_for_client'
+  /** From the studio's old system and marked "Don't send this receipt to the client". */
+  | 'marked_not_to_send'
   | 'not_sent';
 
 export interface ReceiptQueueRow {
@@ -117,9 +120,15 @@ export type ReceiptBox =
   /** Nothing to do here: not paid, a refund, a card payment's own document, or no receipts. */
   | { state: 'hidden' }
   /** No receipt yet. needsEmail: the invoicing service needs the client's email first. */
-  | { state: 'can_create'; needsEmail: boolean }
-  /** Asked for; the invoicing service hasn't answered yet. */
-  | { state: 'making' }
+  | {
+      state: 'can_create';
+      needsEmail: boolean;
+      /** It was tried and the invoicing service refused: why, and the service's own answer. */
+      problem?: ReceiptProblem;
+      answer?: string | null;
+    }
+  /** Asked for; the invoicing service hasn't answered yet. retrying: it had trouble, and is asked again on its own. */
+  | { state: 'making'; retrying?: boolean }
   /** The invoicing service didn't answer in time: it may or may not have made it. Never retried on its own. */
   | { state: 'unsure' }
   /** The studio found it in their invoicing service; send it from there. */
@@ -168,7 +177,9 @@ export function receiptBox(
   if (payment.status !== 'succeeded' && payment.status !== 'partially_refunded') return { state: 'hidden' };
 
   const latest = latestSaleRow(payment.document_queue);
-  if (latest?.status === 'pending' || latest?.status === 'processing') return { state: 'making' };
+  if (latest?.status === 'pending' || latest?.status === 'processing') {
+    return { state: 'making', ...(latest.last_error ? { retrying: true } : {}) };
+  }
   if (latest?.status === 'unsure') return { state: 'unsure' };
   if (latest?.status === 'not_issued' && latest.last_error === RECEIPT_FOUND_IN_PROVIDER) {
     return { state: 'made_in_provider' };
@@ -184,9 +195,13 @@ export function receiptBox(
   });
   if (route.route !== 'queue') return { state: 'hidden' };
 
-  const needsEmail =
-    receiptNeedsClientEmail(ctx.invoicingProvider) && !(ctx.clientEmail ?? '').trim();
-  return { state: 'can_create', needsEmail };
+  const hasEmail = !!(ctx.clientEmail ?? '').trim();
+  const needsEmail = receiptNeedsClientEmail(ctx.invoicingProvider) && !hasEmail;
+  if (latest?.status !== 'dead') return { state: 'can_create', needsEmail };
+  const problem = receiptProblemFrom(latest.last_error);
+  // The client's email was added since: nothing is in the way any more.
+  if (problem === 'email_missing') return { state: 'can_create', needsEmail };
+  return { state: 'can_create', needsEmail, problem, answer: latest.last_error ?? null };
 }
 
 /**

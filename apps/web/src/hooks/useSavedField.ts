@@ -20,6 +20,15 @@ export const SAVE_AFTER_MS = 1500;
 
 const DRAFT_PREFIX = 'draft:';
 
+/** Where a draft waits. An ID number is never written to the browser's storage: it waits in this open page only. */
+type DraftStore = Pick<typeof localStore, 'getItem' | 'setItem' | 'removeItem'>;
+const inThisPage = new Map<string, string>();
+const pageStore: DraftStore = {
+  getItem: (key) => inThisPage.get(key) ?? null,
+  setItem: (key, value) => void inThisPage.set(key, value),
+  removeItem: (key) => void inThisPage.delete(key),
+};
+
 export type SavedFieldStatus =
   /** Nothing typed that differs from what is saved, and nothing saved. */
   | 'empty'
@@ -52,11 +61,11 @@ export interface SavedField {
  * since (another client was chosen, or it was changed on another screen), the draft no longer
  * belongs: it must never overwrite the newer value by itself.
  */
-function keepDraft(key: string, over: string, text: string): void {
-  localStore.setItem(key, JSON.stringify({ over, text }));
+function keepDraft(store: DraftStore, key: string, over: string, text: string): void {
+  store.setItem(key, JSON.stringify({ over, text }));
 }
-function keptDraft(key: string, saved: string): string | null {
-  const raw = localStore.getItem(key);
+function keptDraft(store: DraftStore, key: string, saved: string, same: Same): string | null {
+  const raw = store.getItem(key);
   if (raw === null) return null;
   try {
     const { over, text } = JSON.parse(raw) as { over?: unknown; text?: unknown };
@@ -66,17 +75,21 @@ function keptDraft(key: string, saved: string): string | null {
   } catch {
     /* not ours: dropped below */
   }
-  localStore.removeItem(key);
+  store.removeItem(key);
   return null;
 }
 
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+type Same = (a: string, b: string) => boolean;
+const sameIgnoringCase: Same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const sameExactly: Same = (a, b) => a.trim() === b.trim();
 
 export function useSavedField({
   saved,
   draftKey,
   isComplete,
   onSave,
+  exact = false,
+  secret = false,
 }: {
   /** What is saved now ('' when nothing is). */
   saved: string;
@@ -85,9 +98,15 @@ export function useSavedField({
   /** Whether a (non-empty) value is whole enough to save. */
   isComplete: (value: string) => boolean;
   onSave: (value: string) => Promise<SaveAnswer>;
+  /** Words people read (a comment), where a changed capital letter is a change. An email's isn't. */
+  exact?: boolean;
+  /** An ID number: a half-typed one waits while the page is open, never in the browser's storage. */
+  secret?: boolean;
 }): SavedField {
+  const store = secret ? pageStore : localStore;
+  const same = exact ? sameExactly : sameIgnoringCase;
   const key = `${DRAFT_PREFIX}${draftKey}`;
-  const [draft, setDraft] = useState<string | null>(() => keptDraft(key, saved));
+  const [draft, setDraft] = useState<string | null>(() => keptDraft(store, key, saved, same));
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<{ for: string; reason: string | null } | null>(null);
   /** The value the last successful save stored, until `saved` catches up with it. */
@@ -108,9 +127,10 @@ export function useSavedField({
     setStored(null);
     setDraft((d) => {
       if (d === null || !same(d, saved)) return d;
-      localStore.removeItem(key);
+      store.removeItem(key);
       return null;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `same` and `store` never change for a field
   }, [saved, key]);
 
   const run = useCallback(async (): Promise<boolean> => {
@@ -119,7 +139,7 @@ export function useSavedField({
     const { draft: value, current: before, isComplete: whole, onSave: put, key: k } = live.current;
     if (value === null) return true;
     if (same(value, before)) {
-      localStore.removeItem(k);
+      store.removeItem(k);
       if (mounted.current) setDraft(null);
       return true;
     }
@@ -135,7 +155,7 @@ export function useSavedField({
           return false;
         }
         // Typed on while it was saving: what was typed since stays, and saves next.
-        if (keptDraft(k, before) === value) localStore.removeItem(k);
+        if (keptDraft(store, k, before, same) === value) store.removeItem(k);
         // Said here too, not only on the next draw: a field that goes away once its value is
         // saved would otherwise save it a second time on its way out.
         live.current.current = clean;
@@ -158,6 +178,7 @@ export function useSavedField({
     } finally {
       running.current = null;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `same` never changes for a field
   }, []);
 
   // Saves by itself once typing stops (also what was left from the last visit). A value that was
@@ -177,12 +198,13 @@ export function useSavedField({
       const { draft: value, current: before, isComplete: whole } = live.current;
       if (value !== null && value.trim() !== '' && !same(value, before) && whole(value.trim())) void run();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `same` never changes for a field
   }, [run]);
 
   const onChange = useCallback((next: string) => {
-    keepDraft(live.current.key, live.current.current, next);
+    keepDraft(store, live.current.key, live.current.current, next);
     setDraft(next);
-  }, []);
+  }, [store]);
 
   let status: SavedFieldStatus;
   if (busy) status = 'saving';

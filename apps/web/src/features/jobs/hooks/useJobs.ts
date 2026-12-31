@@ -8,6 +8,9 @@ import {
 } from '../services/jobService';
 import { jobPaymentRequestsKey } from './useJobPaymentRequests';
 
+import type { CameFromValue } from '@/features/client-sources/cameFromValue';
+import { ClientSourceService } from '@/features/client-sources/clientSourceService';
+import { refreshClientLists } from '@/lib/clientLists';
 import { queryKeys } from '@/lib/queryKeys';
 const KEY = 'jobs';
 
@@ -26,11 +29,16 @@ export function useJobs({ enabled = true }: { enabled?: boolean } = {}) {
   });
 
   const createMutation = useMutation({
-    mutationFn: async (input: JobCreateInput) => {
+    mutationFn: async ({ cameFrom, ...input }: JobCreateInput & { cameFrom?: CameFromValue | null }) => {
       if (!tenant) throw new Error('Tenant not initialized');
-      return JobService.create(tenant, input);
+      const came_from = cameFrom ? await ClientSourceService.columnsForNewClient(tenant.id, cameFrom) : null;
+      return JobService.create(tenant, { ...input, came_from });
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [KEY, tenant?.id] }),
+    onSuccess: () => {
+      // The project may be for a client added with it.
+      void refreshClientLists(queryClient);
+      return queryClient.invalidateQueries({ queryKey: [KEY, tenant?.id] });
+    },
   });
 
   return {
@@ -133,6 +141,7 @@ export function useConvertLead() {
       return JobService.convertLead(tenant, input);
     },
     onSuccess: () => {
+      void refreshClientLists(queryClient);
       void queryClient.invalidateQueries({ queryKey: queryKeys.leads(tenant?.id) });
       void queryClient.invalidateQueries({ queryKey: [KEY, tenant?.id] });
     },

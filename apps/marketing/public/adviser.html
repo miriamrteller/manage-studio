@@ -31,6 +31,7 @@
     --radius:20px;
     /* adviser — champagne gold + navy */
     --accent:#1B2A4A;
+    --accent-text:#877133; /* the accent, dark enough for small words on light */
     --accent2:#C9A84C;
     --accent-light:rgba(201,168,76,.14);
     --accent-mid:rgba(201,168,76,.28);
@@ -55,7 +56,7 @@
   .nav-in{display:flex;align-items:center;justify-content:space-between;height:70px}
   .logo{display:flex;align-items:center;gap:10px;font-family:'Rubik';font-weight:800;font-size:22px;letter-spacing:-0.5px;background:var(--opal);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
   .logo .gem{width:30px;height:30px}
-  .logo .sub{font-size:13px;font-weight:600;color:var(--accent2);padding-inline-start:8px;border-inline-start:1px solid rgba(201,168,76,.4);margin-inline-start:4px}
+  .logo .sub{font-size:13px;font-weight:600;color:var(--accent-text);padding-inline-start:8px;border-inline-start:1px solid rgba(201,168,76,.4);margin-inline-start:4px}
   .nav-cta{display:flex;gap:12px;align-items:center}
   .lang-toggle{display:flex;border:1px solid rgba(27,42,74,.18);border-radius:999px;overflow:hidden;font-family:'Rubik';font-size:13px;font-weight:600}
   .lang-toggle button{border:0;background:transparent;padding:7px 14px;cursor:pointer;color:var(--slate)}
@@ -67,7 +68,7 @@
   /* ── HERO ── */
   .hero{position:relative;background:var(--hero-glow);padding:80px 0 64px}
   .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(201,168,76,.3);box-shadow:0 4px 20px -8px rgba(201,168,76,.25);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--accent2);margin-bottom:22px;font-family:'Rubik'}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(201,168,76,.3);box-shadow:0 4px 20px -8px rgba(201,168,76,.25);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--accent-text);margin-bottom:22px;font-family:'Rubik'}
   .hero h1{font-size:50px;font-weight:800;letter-spacing:-1px;margin-bottom:18px}
   .hero p.lead{font-size:19px;color:var(--slate);max-width:520px;margin-bottom:28px}
   .hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -80,8 +81,8 @@
   .mock-row .l{display:flex;align-items:center;gap:12px}
   .dot{width:38px;height:38px;border-radius:12px;background:var(--canvas);display:flex;align-items:center;justify-content:center;font-size:18px}
   .pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;font-family:'Rubik'}
-  .pill.ok{background:rgba(33,209,194,.15);color:#0a8f84}
-  .pill.gold{background:rgba(201,168,76,.18);color:#8a6a10}
+  .pill.ok{background:rgba(33,209,194,.15);color:var(--teal-text)}
+  .pill.gold{background:rgba(201,168,76,.18);color:#7A5D0B}
   .pill.navy{background:rgba(27,42,74,.12);color:var(--accent)}
   .mock-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:14px;background:var(--accent);border-radius:14px;color:#fff}
   .mock-foot .amt{font-family:'Rubik';font-weight:800;font-size:22px;color:var(--accent2)}
@@ -90,7 +91,7 @@
   /* ── SECTIONS ── */
   section.block{padding:72px 0}
   .sec-head{text-align:center;max-width:680px;margin:0 auto 48px}
-  .sec-head .kicker{font-family:'Rubik';font-weight:700;color:var(--accent2);font-size:14px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px}
+  .sec-head .kicker{font-family:'Rubik';font-weight:700;color:var(--accent-text);font-size:14px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px}
   .sec-head h2{font-size:38px;font-weight:800;letter-spacing:-.5px;margin-bottom:14px}
   .sec-head p{font-size:18px;color:var(--slate)}
 
@@ -141,7 +142,7 @@
   /* ── BACK LINK ── */
   .back-bar{padding:18px 0 0}
   .back-link{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--slate);text-decoration:none;font-family:'Rubik';transition:.2s}
-  .back-link:hover{color:var(--accent2)}
+  .back-link:hover{color:var(--accent-text)}
 
   /* ── RESPONSIVE ── */
   @media(max-width:768px){
@@ -153,15 +154,18 @@
     .hero h1{font-size:36px}
     .how-bg{margin:0;border-radius:20px;padding:36px 20px}
   }
-  .hero p.subhero,.hero-text p.subhero{font-size:17px;color:var(--accent);font-weight:600;font-family:'Rubik';max-width:520px;margin-bottom:20px;line-height:1.55}
+  .hero p.subhero,.hero-text p.subhero{font-size:17px;color:var(--accent-text);font-weight:600;font-family:'Rubik';max-width:520px;margin-bottom:20px;line-height:1.55}
 </style>
 <link rel="stylesheet" href="/icons.css">
+<link rel="stylesheet" href="/base.css">
 </head>
 <body>
+<div class="skip-links" role="navigation" data-he-label="קיצורי דרך" data-en-label="Shortcuts" aria-label="קיצורי דרך"><a href="#main" data-he="דילוג לתוכן הראשי" data-en="Skip to main content">דילוג לתוכן הראשי</a><a href="/accessibility" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a></div>
 <!-- NAV -->
 <nav id="opal-nav"></nav>
 <script>window.OPAL_SKIN={he:"ליועצים",en:"for Advisers"};</script>
 <script src="/topbar.js"></script>
+<main id="main" tabindex="-1">
 <!-- HERO -->
 <section class="hero">
 <div class="wrap">
@@ -172,8 +176,8 @@
 <div>
 <div class="eyebrow" data-en="<svg class='icon' aria-hidden='true'><use href='/icons.svg#i-briefcase'/></svg> For advisers" data-he="<svg class='icon' aria-hidden='true'><use href='/icons.svg#i-briefcase'/></svg> ליועצים"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-briefcase"/></svg> ליועצים</div>
 <h1 data-en='You solve their problems.&lt;br&gt;&lt;span class="grad-text"&gt;We solve yours.&lt;/span&gt;' data-he='אתם פותרים להם בעיות.&lt;br&gt;&lt;span class="grad-text"&gt;אנחנו נפתור את שלכם.&lt;/span&gt;'>אתם פותרים להם בעיות.<br/><span class="grad-text">אנחנו נפתור את שלכם.</span></h1>
-<p class="subhero" data-en="Quotes, invoices, and payment tracking — everything a consultant needs." data-he="הצעות מחיר, חשבוניות ומעקב תשלומים — כל מה שיועצים צריכים.">הצעות מחיר, חשבוניות ומעקב תשלומים — כל מה שיועצים צריכים.</p>
-<p class="lead" data-en="Send invoices through your invoicing provider and track payments in one place, with general tools that fit the way consultants work." data-he="שולחים חשבוניות דרך ספק החשבוניות שלכם ועוקבים אחרי התשלומים במקום אחד, עם כלים כלליים שמתאימים לדרך שבה יועצים עצמאיים עובדים.">שולחים חשבוניות דרך ספק החשבוניות שלכם ועוקבים אחרי התשלומים במקום אחד, עם כלים כלליים שמתאימים לדרך שבה יועצים עצמאיים עובדים.</p>
+<p class="subhero" data-en="Quotes, pay links, and payment tracking: everything a consultant needs." data-he="הצעות מחיר, קישורי תשלום ומעקב תשלומים: כל מה שיועצים צריכים.">הצעות מחיר, קישורי תשלום ומעקב תשלומים: כל מה שיועצים צריכים.</p>
+<p class="lead" data-en="Send pay links and track payments in one place, with general tools that fit the way consultants work." data-he="שולחים קישורי תשלום ועוקבים אחרי התשלומים במקום אחד, עם כלים כלליים שמתאימים לדרך שבה יועצים עצמאיים עובדים.">שולחים קישורי תשלום ועוקבים אחרי התשלומים במקום אחד, עם כלים כלליים שמתאימים לדרך שבה יועצים עצמאיים עובדים.</p>
 <div class="hero-cta">
 <a class="btn btn-primary" data-en="Start Now" data-he="להתחיל עכשיו" href="#pricing">להתחיל עכשיו</a>
 <a class="btn btn-ghost" data-en="All industries" data-he="לכל התחומים" href="/skins">לכל התחומים</a>
@@ -201,7 +205,7 @@
 <small data-en="Deposit paid · balance due" data-he="מקדמה שולמה · יתרה לתשלום" style="color:var(--slate)">מקדמה שולמה · יתרה לתשלום</small>
 </div>
 </div>
-<span class="pill gold" data-en="Invoice sent" data-he="חשבונית נשלחה">חשבונית נשלחה</span>
+<span class="pill gold" data-en="Pay link sent" data-he="קישור לתשלום נשלח">קישור לתשלום נשלח</span>
 </div>
 <div class="mock-row">
 <div class="l">
@@ -228,18 +232,18 @@
 <div class="sec-head">
 <div class="kicker" data-en="Core Features" data-he="יכולות מרכזיות">יכולות מרכזיות</div>
 <h2 data-en="Everything an independent adviser needs" data-he="כל מה שיועצים עצמאיים צריכים">כל מה שיועצים עצמאיים צריכים</h2>
-<p data-en="Less time on invoicing admin, more time on the clients who matter." data-he="פחות זמן על ניירת חשבוניות, יותר זמן ללקוחות שחשובים לכם.">פחות זמן על ניירת חשבוניות, יותר זמן ללקוחות שחשובים לכם.</p>
+<p data-en="Less time on billing admin, more time on the clients who matter." data-he="פחות זמן על ניירת, יותר זמן ללקוחות שחשובים לכם.">פחות זמן על ניירת, יותר זמן ללקוחות שחשובים לכם.</p>
 </div>
 <div class="cards-grid">
 <div class="card">
 <div class="ic"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-clipboard"/></svg></div>
-<h3 data-en="Project-Based Invoicing" data-he="חיוב לפי פרויקט">חיוב לפי פרויקט</h3>
-<p data-en="Quote the project, turn the quote into a contract, take a deposit and invoice the balance." data-he="שולחים הצעת מחיר לפרויקט, הופכים אותה לחוזה, גובים מקדמה ומפיקים חשבונית על היתרה.">שולחים הצעת מחיר לפרויקט, הופכים אותה לחוזה, גובים מקדמה ומפיקים חשבונית על היתרה.</p>
+<h3 data-en="Project-Based Billing" data-he="חיוב לפי פרויקט">חיוב לפי פרויקט</h3>
+<p data-en="Quote the project, turn the quote into a contract, take a deposit and ask for the balance." data-he="שולחים הצעת מחיר לפרויקט, הופכים אותה לחוזה, גובים מקדמה ומבקשים את היתרה.">שולחים הצעת מחיר לפרויקט, הופכים אותה לחוזה, גובים מקדמה ומבקשים את היתרה.</p>
 </div>
 <div class="card">
 <div class="ic"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-receipt"/></svg></div>
-<h3 data-en="Automatic Invoice Generation" data-he="הפקת חשבוניות אוטומטית">הפקת חשבוניות אוטומטית</h3>
-<p data-en="Invoices and receipts issued through your invoicing provider, ready to send to clients." data-he="חשבוניות וקבלות שמופקות דרך ספק החשבוניות שלכם, מוכנות לשליחה ללקוח.">חשבוניות וקבלות שמופקות דרך ספק החשבוניות שלכם, מוכנות לשליחה ללקוח.</p>
+<h3 data-en="Receipts and tax invoices" data-he="קבלות וחשבוניות מס">קבלות וחשבוניות מס</h3>
+<p data-en="Made through your invoicing provider once you're paid, and ready to send to clients." data-he="מופקות דרך ספק החשבוניות שלכם אחרי שמשלמים לכם, מוכנות לשליחה ללקוח.">מופקות דרך ספק החשבוניות שלכם אחרי שמשלמים לכם, מוכנות לשליחה ללקוח.</p>
 </div>
 <div class="card">
 <div class="ic"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-trend"/></svg></div>
@@ -255,19 +259,19 @@
 <div class="how-bg">
 <div class="sec-head">
 <div class="kicker" data-en="How It Works" data-he="איך זה עובד">איך זה עובד</div>
-<h2 data-en="From advisory session to invoice" data-he="מפגישת ייעוץ לחשבונית">מפגישת ייעוץ לחשבונית</h2>
+<h2 data-en="From advisory session to payment" data-he="מפגישת ייעוץ לתשלום">מפגישת ייעוץ לתשלום</h2>
 <p data-en="Four steps that eliminate the paperwork." data-he="ארבעה שלבים, והניירת נעלמת.">ארבעה שלבים, והניירת נעלמת.</p>
 </div>
 <div class="flow-grid">
 <div class="flow-step">
 <span class="em"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-idcard"/></svg></span>
 <b data-en="Add a new client" data-he="פתחו לקוח חדש">פתחו לקוח חדש</b>
-<small data-en="Name, rate, billing type" data-he="שם, תעריף, סוג חיוב">שם, תעריף, סוג חיוב</small>
+<small data-en="Contact details" data-he="פרטי קשר">פרטי קשר</small>
 </div>
 <div class="flow-step">
 <span class="em"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-receipt"/></svg></span>
-<b data-en="Generate invoice" data-he="הפיקו חשבונית">הפיקו חשבונית</b>
-<small data-en="Invoice through your provider" data-he="חשבונית דרך הספק שלכם">חשבונית דרך הספק שלכם</small>
+<b data-en="Send a pay link" data-he="שלחו קישור לתשלום">שלחו קישור לתשלום</b>
+<small data-en="The client gets it by email" data-he="הלקוח מקבל אותו במייל">הלקוח מקבל אותו במייל</small>
 </div>
 <div class="flow-step">
 <span class="em"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-wallet"/></svg></span>
@@ -317,8 +321,8 @@
 <p class="bill-note" data-price-note></p>
 <ul class="price-features">
 <li data-en="Project-based billing" data-he="חיוב לפי פרויקט">חיוב לפי פרויקט</li>
-<li data-en="Invoices through your invoicing provider" data-he="חשבוניות דרך ספק החשבוניות שלכם">חשבוניות דרך ספק החשבוניות שלכם</li>
-<li>✓ מעקב ברור אחרי מצב התשלומים</li>
+<li data-en="Receipts through your invoicing provider" data-he="קבלות דרך ספק החשבוניות שלכם">קבלות דרך ספק החשבוניות שלכם</li>
+<li data-en="Clear payment tracking" data-he="מעקב ברור אחרי מצב התשלומים">מעקב ברור אחרי מצב התשלומים</li>
 
 <li data-en="Complete income history tracking" data-he="היסטוריית הכנסות מלאה">היסטוריית הכנסות מלאה</li>
 </ul>
@@ -328,6 +332,8 @@
 </div>
 </div>
 </section>
+</main>
+
 <!-- FOOTER -->
 <footer style="background:var(--accent);color:rgba(255,255,255,.6);padding:40px 0;text-align:center;font-size:14px">
 <div class="wrap">
@@ -335,16 +341,17 @@
 <div style="font-family:'Rubik';font-weight:700;font-size:18px;color:var(--accent2);margin-bottom:8px">OpalSwift</div>
 <p data-en="Financial management for Israeli freelancers · עוסק פטור &amp; מורשה" data-he="ניהול פיננסי לעצמאים בישראל · עוסק פטור ועוסק מורשה">ניהול פיננסי לעצמאים בישראל · עוסק פטור ועוסק מורשה</p>
 <div style="margin-top:16px;display:flex;gap:24px;justify-content:center;flex-wrap:wrap">
-<a data-en="Home" data-he="בית" href="/" style="color:rgba(255,255,255,.5);text-decoration:none">בית</a>
-<a data-en="Industries" data-he="תחומים" href="/skins" style="color:rgba(255,255,255,.5);text-decoration:none">תחומים</a>
-<a data-en="Pricing" data-he="מחיר" href="#pricing" style="color:rgba(255,255,255,.5);text-decoration:none">מחיר</a>
+<a data-en="Home" data-he="בית" href="/" style="color:rgba(255,255,255,.8);text-decoration:none">בית</a>
+<a data-en="Industries" data-he="תחומים" href="/skins" style="color:rgba(255,255,255,.8);text-decoration:none">תחומים</a>
+<a data-en="Pricing" data-he="מחיר" href="#pricing" style="color:rgba(255,255,255,.8);text-decoration:none">מחיר</a>
 </div>
 </div>
-  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
-  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
+  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a> · <a href="/about" style="color:inherit" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
+  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
 <script src="/price-switch.js"></script>
 <script src="/joining-price.js"></script>
+<script src="/start-box.js" defer></script>
 <script src="/try.js" defer></script>
 </body>
 </html>

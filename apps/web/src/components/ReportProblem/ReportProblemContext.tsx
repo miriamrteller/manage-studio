@@ -1,4 +1,5 @@
-import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazyPage as lazy } from '@/lib/lazyPage';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { canReportProblems } from '@/lib/monitoring';
 import type { FeedbackKind } from '@shared/feedback';

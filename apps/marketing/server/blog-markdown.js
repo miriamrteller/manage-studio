@@ -6,6 +6,14 @@
 // Content-Security-Policy that runs only our own script, so a post can never
 // run code on opalswift.com.
 import { Marked } from "marked";
+import { markdownEmailLinks } from "../../../packages/shared/src/markdownEmailLinks.ts";
+
+const TABLE_NAME = { en: "Table, scrolls sideways", he: "טבלה, אפשר לגלול לצדדים" };
+/** A table in its sideways-scrolling box: the keyboard can scroll it, and an empty corner isn't read as a heading. */
+export function tableBox(table, lang) {
+  const name = TABLE_NAME[lang] ?? TABLE_NAME.en;
+  return `<div class="tw" role="group" tabindex="0" aria-label="${name}">${table.replace(/<th([^>]*)>\s*<\/th>/g, "<td$1></td>").replace(/<th>/g, '<th scope="col">')}</div>`;
+}
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -107,7 +115,7 @@ export function chartBlock(text, lang) {
 export function renderArticle(markdown, { lang = "he", title = "" } = {}) {
   const used = new Set();
   const h2s = [];
-  const md = new Marked({ gfm: true, async: false });
+  const md = new Marked({ gfm: true, async: false }, markdownEmailLinks);
   md.use({
     renderer: {
       heading({ tokens, depth }) {
@@ -137,7 +145,7 @@ export function renderArticle(markdown, { lang = "he", title = "" } = {}) {
       table(token) {
         const head = token.header.map((c) => `<th>${this.parser.parseInline(c.tokens)}</th>`).join("");
         const rows = token.rows.map((r) => `<tr>${r.map((c) => `<td>${this.parser.parseInline(c.tokens)}</td>`).join("")}</tr>`).join("\n");
-        return `<div class="tw"><table><thead><tr>${head}</tr></thead><tbody>\n${rows}\n</tbody></table></div>\n`;
+        return `${tableBox(`<table><thead><tr>${head}</tr></thead><tbody>\n${rows}\n</tbody></table>`, lang)}\n`;
       },
       image({ href, title: t, text }) {
         const src = safeUrl(href);

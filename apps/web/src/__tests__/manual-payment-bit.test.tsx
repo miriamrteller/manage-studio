@@ -10,7 +10,7 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 // "Email to client" and "Email to me" are tested in receipt-email-boxes.test.tsx; here the form as before.
 vi.mock('@/features/receipts/receiptEmails', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/receipts/receiptEmails')>()),
-  useRecordedPaymentEmails: () => ({ shown: false, value: true, set: () => {}, client: null, toSend: undefined }),
+  useRecordedPaymentEmails: () => ({ shown: false, value: true, set: () => {}, client: null, toSend: undefined, settle: async () => undefined }),
 }));
 vi.mock('@/features/finance/hooks/useManualPaymentMethods', () => ({
   useManualPaymentMethods: () => ['cash', 'bank_transfer', 'bit'],
@@ -33,8 +33,8 @@ beforeAll(() => {
 });
 
 describe('manual payment methods', () => {
-  it('are cash, bank transfer and Bit (and PayPal since 27 Dec 2026, offered only where it is on)', () => {
-    expect(MANUAL_PAYMENT_METHODS).toEqual(['cash', 'bank_transfer', 'bit', 'paypal']);
+  it('are cash, bank transfer and Bit (and PayPal since 27 Dec 2026, offered only where it is on; other since 29 Dec 2026, only as a studio\'s own way)', () => {
+    expect(MANUAL_PAYMENT_METHODS).toEqual(['cash', 'bank_transfer', 'bit', 'paypal', 'other']);
     expect(isManualPaymentMethod('bit')).toBe(true);
     expect(isManualPaymentMethod('card')).toBe(false);
     expect(isManualPaymentMethod(null)).toBe(false);

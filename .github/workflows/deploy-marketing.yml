@@ -13,6 +13,8 @@
 #     the articles that are due with /blog/live.json on the live site and deploys
 #     when any is missing (only if the last deploy failed); otherwise it stops
 #     after the check (about 30 seconds).
+#     It also deploys when the launch offer written into the live pages has ended or
+#     is missing (scripts/joining-price-pages.mjs), which is what the 22:23 run is for.
 #     An article published more than 2 hours late gets a warning in the run
 #     summary; the run fails only if a due article is not live after deploying.
 #
@@ -36,8 +38,9 @@ on:
   # runs under load ("High load times include the start of every hour") and
   # may drop them, so they run at :23, and every run publishes whatever is
   # missing: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+  # 22:23 UTC is just after midnight in Israel, when a launch offer ends.
   schedule:
-    - cron: "23 5,6,9,15,16,19 * * *"
+    - cron: "23 5,6,9,15,16,19,22 * * *"
   push:
     branches: [main]
     paths:
@@ -63,10 +66,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      deploy: ${{ github.event_name != 'schedule' || steps.due.outputs.due == 'true' }}
+      deploy: ${{ github.event_name != 'schedule' || steps.due.outputs.due == 'true' || steps.offer.outputs.stale == 'true' }}
       overdue: ${{ steps.due.outputs.overdue == 'true' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Contact-form function must be in git
         run: |
           if ! compgen -G "apps/marketing/functions/api/contact.*" >/dev/null; then
@@ -76,8 +79,8 @@ jobs:
           fi
       - name: Link check
         run: node scripts/ci/check-marketing-links.mjs apps/marketing/public
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "pnpm"
@@ -95,6 +98,13 @@ jobs:
         if: github.event_name == 'schedule'
         working-directory: apps/marketing
         run: node scripts/build-blog.mjs --missing-on=https://opalswift.com
+      # Scheduled runs only: the offer is written into the pages at deploy, so
+      # the day after it ends the pages need a deploy to say the normal prices.
+      - name: Do the live pages carry today's launch offer?
+        id: offer
+        if: github.event_name == 'schedule'
+        working-directory: apps/marketing
+        run: node scripts/joining-price-pages.mjs --stale-on=https://opalswift.com
 
   deploy:
     needs: check
@@ -118,7 +128,7 @@ jobs:
           fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: steps.gate.outputs.ready == 'true'
         with:
           fetch-depth: 0
@@ -129,9 +139,9 @@ jobs:
           git fetch -q origin main
           git merge-base --is-ancestor "$SHA" origin/main || { echo "::error::$SHA is not on main — marketing deploys come from main only."; exit 1; }
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         if: steps.gate.outputs.ready == 'true'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.gate.outputs.ready == 'true'
         with:
           node-version: "22"
@@ -207,6 +217,13 @@ jobs:
         working-directory: apps/marketing
         run: node scripts/build-blog.mjs
 
+      # Search engines, link previews and browsers without scripts read the page
+      # as it is, so the running launch offer is written into it.
+      - name: Write today's launch offer into the pages
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/joining-price-pages.mjs
+
       # Cloudflare's email obfuscation turns addresses into /cdn-cgi/ links that
       # answer 404 (Google listed one). Wraps every page's body in email_off.
       - name: Keep email addresses as they are
@@ -259,6 +276,13 @@ jobs:
           echo "release ${SHA::7} live: $([ $live = 1 ] && echo yes || echo NO)"
           [ $live = 1 ] || { echo "::error::$SITE/release.txt does not carry $SHA — the deploy went to a preview, or is not served yet."; ok=0; }
 
+          # A file an example studio doesn't have must be a real 404 that nobody keeps. Answered
+          # with the home page, a visitor who opened one as a release went out stayed on a blank page.
+          code=$(curl -s -D missing.headers -o /dev/null -w '%{http_code}' "$SITE/try/dance/assets/not-there-$RANDOM.js" || echo 000)
+          kept=$(grep -i '^cache-control:' missing.headers | tr -d '\r' || true)
+          echo "missing example studio file → $code, ${kept:-no cache-control}"
+          if [ "$code" != 404 ] || ! grep -qi 'no-store' <<<"$kept"; then echo "::error::A missing file under /try/ must answer 404 with no-store (apps/marketing/public/try/404.html)."; ok=0; fi
+
           # An empty POST makes the function answer with JSON (it fails before
           # reading any data, so no lead is created). 405 means it is gone.
           code=$(curl -s -X POST -o contact.out -w '%{http_code}' "$SITE/api/contact" || echo 000)
@@ -267,6 +291,11 @@ jobs:
 
           echo "### Smoke: home 200, release ${SHA::7} live, /api/contact answering — $([ $ok = 1 ] && echo all OK || echo FAILED)" >> "$GITHUB_STEP_SUMMARY"
           [ $ok = 1 ] || { echo "::error::Deployed, but the smoke check failed. Roll back: Cloudflare → Workers & Pages → $PAGES_PROJECT → Deployments → Rollback (docs/deployment/MARKETING-SITE.md)."; exit 1; }
+
+      - name: The live page's own text has today's prices
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/joining-price-pages.mjs --verify-live="$SITE"
 
       # Every due article must be served in both languages, or the run fails.
       - name: Blog articles are live

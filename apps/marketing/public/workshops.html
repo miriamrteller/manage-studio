@@ -30,6 +30,7 @@
     --radius:20px;
     /* workshops — deep plum + gold */
     --accent:#5B2D8E;
+    --accent-on-dark:#D8C07C; /* the accent, light enough for small words on the dark band */
     --accent2:#C9A84C;
     --accent-light:rgba(91,45,142,.12);
     --accent-mid:rgba(91,45,142,.22);
@@ -80,9 +81,9 @@
   .mock-row .l{display:flex;align-items:center;gap:12px}
   .dot{width:38px;height:38px;border-radius:12px;background:var(--canvas);display:flex;align-items:center;justify-content:center;font-size:18px}
   .pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;font-family:'Rubik'}
-  .pill.ok{background:rgba(33,209,194,.15);color:#0a8f84}
+  .pill.ok{background:rgba(33,209,194,.15);color:var(--teal-text)}
   .pill.auto{background:var(--accent-light);color:var(--accent)}
-  .pill.gold{background:rgba(201,168,76,.18);color:#8a6a10}
+  .pill.gold{background:rgba(201,168,76,.18);color:#7A5D0B}
   .mock-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:14px;background:var(--accent);border-radius:14px;color:#fff}
   .mock-foot .amt{font-family:'Rubik';font-weight:800;font-size:22px;color:var(--accent2)}
   .float-badge{position:absolute;bottom:-18px;inset-inline-start:-18px;background:#fff;box-shadow:var(--shadow);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;font-family:'Rubik';display:flex;align-items:center;gap:8px}
@@ -107,13 +108,13 @@
   .how-bg{background:var(--accent);border-radius:32px;margin:0 24px;padding:56px}
   .how-bg .sec-head h2{color:#fff}
   .how-bg .sec-head p{color:rgba(255,255,255,.75)}
-  .how-bg .sec-head .kicker{color:var(--accent2)}
+  .how-bg .sec-head .kicker{color:var(--accent-on-dark)}
   .flow-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:8px}
   .flow-step{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:22px 16px;text-align:center;transition:.2s;--band-bg:#5B2D8E}
   .flow-step:hover{background:rgba(201,168,76,.2);border-color:rgba(201,168,76,.5)}
   .flow-step .em{font-size:28px;display:block;margin-bottom:12px}
   .flow-step b{font-family:'Rubik';font-size:14px;display:block;margin-bottom:6px;color:#fff}
-  .flow-step small{color:rgba(255,255,255,.65);font-size:12.5px;display:block}
+  .flow-step small{color:rgba(255,255,255,.75);font-size:12.5px;display:block}
 
   /* ── SOCIAL PROOF ── */
   .proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:900px;margin:0 auto}
@@ -158,13 +159,16 @@
   .hero p.subhero,.hero-text p.subhero{font-size:17px;color:var(--accent);font-weight:600;font-family:'Rubik';max-width:520px;margin-bottom:20px;line-height:1.55}
 </style>
 <link rel="stylesheet" href="/icons.css">
+<link rel="stylesheet" href="/base.css">
 </head>
 <body>
+<div class="skip-links" role="navigation" data-he-label="קיצורי דרך" data-en-label="Shortcuts" aria-label="קיצורי דרך"><a href="#main" data-he="דילוג לתוכן הראשי" data-en="Skip to main content">דילוג לתוכן הראשי</a><a href="/accessibility" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a></div>
 
 <!-- NAV -->
 <nav id="opal-nav"></nav>
 <script>window.OPAL_SKIN={he:"לסדנאות",en:"for Workshops"};</script>
 <script src="/topbar.js"></script>
+<main id="main" tabindex="-1">
 
 <!-- HERO -->
 <section class="hero">
@@ -176,7 +180,7 @@
       <div>
         <div class="eyebrow" data-he="<svg class='icon' aria-hidden='true'><use href='/icons.svg#i-grad'/></svg> לסדנאות" data-en="<svg class='icon' aria-hidden='true'><use href='/icons.svg#i-grad'/></svg> For workshops"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-grad"/></svg> לסדנאות</div>
         <h1 data-he='אתם מנחים את הסדנה.<br><span class="grad-text">אנחנו דואגים להכנסות.</span>' data-en='You facilitate learning.<br><span class="grad-text">We facilitate earning.</span>'>אתם מנחים את הסדנה.<br><span class="grad-text">אנחנו דואגים להכנסות.</span></h1>
-      <p class="subhero" data-he="קישורי תשלום, חשבוניות דרך הספק שלכם ורישום משתתפים, הכל במקום אחד." data-en="Payment links, invoices through your provider, and participant sign-up, all in one place.">קישורי תשלום, חשבוניות דרך הספק שלכם ורישום משתתפים, הכל במקום אחד.</p>
+      <p class="subhero" data-he="קישורי תשלום, קבלות דרך הספק שלכם ורישום משתתפים, הכל במקום אחד." data-en="Payment links, receipts through your provider, and participant sign-up, all in one place.">קישורי תשלום, קבלות דרך הספק שלכם ורישום משתתפים, הכל במקום אחד.</p>
         <p class="lead" data-he="די לרדוף אחרי תשלומים. OpalSwift מטפל בגבייה של הסדנאות שלכם, ואתם מתפנים להנחות." data-en="Stop chasing payments. OpalSwift handles your workshop billing, so you can focus on teaching.">די לרדוף אחרי תשלומים. OpalSwift מטפל בגבייה של הסדנאות שלכם, ואתם מתפנים להנחות.</p>
         <div class="hero-cta">
           <a href="#pricing" class="btn btn-primary" data-he="התחילו עכשיו" data-en="Start now">התחילו עכשיו</a>
@@ -196,7 +200,7 @@
               <small style="color:var(--slate)" data-he="12 משתתפים" data-en="12 participants">12 משתתפים</small>
             </div>
           </div>
-          <span class="pill auto" data-he="חשבונית נשלחה" data-en="Invoice sent">חשבונית נשלחה</span>
+          <span class="pill auto" data-he="קבלה נשלחה" data-en="Receipt sent">קבלה נשלחה</span>
         </div>
         <div class="mock-row">
           <div class="l">
@@ -240,17 +244,17 @@
       <div class="card">
         <div class="ic"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-link"/></svg></div>
         <h3 data-he="קישור תשלום לכל סדנה" data-en="Payment link per workshop">קישור תשלום לכל סדנה</h3>
-        <p data-he="יוצרים קישור תשלום נפרד לכל אירוע ושולחים למשתתפים — התשלום והקבלה מגיעים אוטומטית." data-en="Create unique payment links for each event and send to participants — payment and receipt arrive automatically.">יוצרים קישור תשלום נפרד לכל אירוע ושולחים למשתתפים — התשלום והקבלה מגיעים אוטומטית.</p>
+        <p data-he="יוצרים קישור תשלום נפרד לכל אירוע ושולחים למשתתפים. כשמשלמים בכרטיס, הקבלה יוצאת אוטומטית." data-en="Create unique payment links for each event and send to participants. When they pay by card, the receipt goes out automatically.">יוצרים קישור תשלום נפרד לכל אירוע ושולחים למשתתפים. כשמשלמים בכרטיס, הקבלה יוצאת אוטומטית.</p>
       </div>
       <div class="card">
         <div class="ic"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-receipt"/></svg></div>
         <h3 data-he="קבלה אוטומטית בהרשמה" data-en="Auto receipt on registration">קבלה אוטומטית בהרשמה</h3>
-        <p data-he="המשתתפים מקבלים קבלה דרך ספק החשבוניות שלכם כשהם משלמים — בלי עבודה ידנית מצדכם." data-en="Participants get their receipt through your invoicing provider when they pay — no manual work from you.">המשתתפים מקבלים קבלה דרך ספק החשבוניות שלכם כשהם משלמים — בלי עבודה ידנית מצדכם.</p>
+        <p data-he="המשתתפים מקבלים קבלה דרך ספק החשבוניות שלכם כשהם משלמים בכרטיס, בלי עבודה ידנית מצדכם." data-en="Participants get their receipt through your invoicing provider when they pay by card, with no manual work from you.">המשתתפים מקבלים קבלה דרך ספק החשבוניות שלכם כשהם משלמים בכרטיס, בלי עבודה ידנית מצדכם.</p>
       </div>
       <div class="card">
         <div class="ic"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-chart"/></svg></div>
-        <h3 data-he="מעקב הכנסות לפי סדרה" data-en="Income tracking per series">מעקב הכנסות לפי סדרה</h3>
-        <p data-he="רואים כמה הכניסה כל סדרת סדנאות — ומבינים אילו נושאים הכי משתלמים לכם." data-en="See earnings from each workshop series — understand which topics are most profitable for you.">רואים כמה הכניסה כל סדרת סדנאות — ומבינים אילו נושאים הכי משתלמים לכם.</p>
+        <h3 data-he="מעקב הכנסות לפי חודש" data-en="Income tracking by month">מעקב הכנסות לפי חודש</h3>
+        <p data-he="רואים כמה נכנס בכל חודש. ברשימת התשלומים רואים על איזו סדנה כל תשלום." data-en="See how much came in each month. The payments list shows which workshop each payment was for.">רואים כמה נכנס בכל חודש. ברשימת התשלומים רואים על איזו סדנה כל תשלום.</p>
       </div>
       <div class="card">
         <div class="ic"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-clipboard"/></svg></div>
@@ -284,12 +288,12 @@
         <div class="flow-step">
           <span class="em"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-receipt"/></svg></span>
           <b data-he="קבלות דרך ספק החשבוניות" data-en="Receipts through your provider">קבלות דרך ספק החשבוניות</b>
-          <small data-he="כל תשלום → קבלה דרך הספק שלכם" data-en="Every payment → receipt via your provider">כל תשלום → קבלה דרך הספק שלכם</small>
+          <small data-he="אוטומטית בכרטיס, בלחיצה אחת במזומן" data-en="Automatic for card, one press for cash">אוטומטית בכרטיס, בלחיצה אחת במזומן</small>
         </div>
         <div class="flow-step">
           <span class="em"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-chart"/></svg></span>
           <b data-he="עקבו אחרי ההכנסות" data-en="Track your earnings">עקבו אחרי ההכנסות</b>
-          <small data-he="לפי סדנה, נושא, חודש" data-en="By workshop, topic, month">לפי סדנה, נושא, חודש</small>
+          <small data-he="לפי חודש" data-en="By month">לפי חודש</small>
         </div>
         <div class="flow-step">
           <span class="em"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-clipboard"/></svg></span>
@@ -322,8 +326,8 @@
         <p class="bill-note" data-price-note></p>
                 <ul class="price-features">
           <li data-he="קישורי תשלום לכל סדנה" data-en="Payment links per workshop">קישורי תשלום לכל סדנה</li>
-          <li data-he="קבלות אוטומטיות בהרשמה" data-en="Auto receipts on registration">קבלות אוטומטיות בהרשמה</li>
-          <li data-he="מעקב הכנסות לפי סדרת סדנאות" data-en="Income tracking per workshop series">מעקב הכנסות לפי סדרת סדנאות</li>
+          <li data-he="קבלות אוטומטיות על תשלום בכרטיס" data-en="Automatic receipts for card payments">קבלות אוטומטיות על תשלום בכרטיס</li>
+          <li data-he="מעקב הכנסות לפי חודש" data-en="Income tracking by month">מעקב הכנסות לפי חודש</li>
 
           <li data-he="גישה מלאה להיסטוריית העסקאות" data-en="Complete transaction history access">גישה מלאה להיסטוריית העסקאות</li>
         </ul>
@@ -334,6 +338,8 @@
   </div>
 </section>
 
+</main>
+
 <!-- FOOTER -->
 <footer style="background:var(--accent);color:rgba(255,255,255,.65);padding:40px 0;text-align:center;font-size:14px">
   <div class="wrap">
@@ -341,16 +347,17 @@
     <div style="font-family:'Rubik';font-weight:700;font-size:18px;color:#fff;margin-bottom:8px">OpalSwift</div>
     <p data-he="ניהול פיננסי לעצמאים בישראל · עוסק פטור ועוסק מורשה" data-en="Financial management for Israeli freelancers · עוסק פטור &amp; מורשה">ניהול פיננסי לעצמאים בישראל · עוסק פטור ועוסק מורשה</p>
     <div style="margin-top:16px;display:flex;gap:24px;justify-content:center;flex-wrap:wrap">
-      <a href="/" style="color:rgba(255,255,255,.5);text-decoration:none" data-he="בית" data-en="Home">בית</a>
-      <a href="/skins" style="color:rgba(255,255,255,.5);text-decoration:none" data-he="תחומים" data-en="Industries">תחומים</a>
-      <a href="#pricing" style="color:rgba(255,255,255,.5);text-decoration:none" data-he="מחיר" data-en="Pricing">מחיר</a>
+      <a href="/" style="color:rgba(255,255,255,.8);text-decoration:none" data-he="בית" data-en="Home">בית</a>
+      <a href="/skins" style="color:rgba(255,255,255,.8);text-decoration:none" data-he="תחומים" data-en="Industries">תחומים</a>
+      <a href="#pricing" style="color:rgba(255,255,255,.8);text-decoration:none" data-he="מחיר" data-en="Pricing">מחיר</a>
     </div>
   </div>
-  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
-  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
+  <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a> · <a href="/about" style="color:inherit" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
+  <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
 <script src="/price-switch.js"></script>
 <script src="/joining-price.js"></script>
+<script src="/start-box.js" defer></script>
 <script src="/try.js" defer></script>
 </body>
 </html>

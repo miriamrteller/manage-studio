@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { recordHqPayment } from "./platform-hq-ledger.ts";
-import { nextPaymentDay, savedPlanCharge, type PlanInterval } from "../../email-dist/platformPlan.js";
+import { founderPriceAtCharge, nextPaymentDay, savedPlanCharge, type PlanInterval } from "../../email-dist/platformPlan.js";
 
 /** Our order reference for a platform payment (pb_<platform_payments.id>). */
 export const PLATFORM_ORDER_PREFIX = "pb_";
@@ -11,7 +11,28 @@ export interface PlanAfterChargeInput {
   pending_interval?: PlanInterval | null;
   monthly_amount_agorot: number | null;
   joining_price_until?: string | null;
+  /** A founder price: what comes after it is the owner's choice (founderPriceAtCharge). */
+  founder_price_ask?: boolean | null;
+  next_price_agorot?: number | null;
+  next_price_months?: number | null;
+  next_price_ask?: boolean | null;
+  next_price_told_for?: string | null;
 }
+
+/** The subscription columns planAfterCharge reads, for a select. */
+export const PLAN_AFTER_CHARGE_COLUMNS =
+  "billing_interval, pending_interval, monthly_amount_agorot, joining_price_until, founder_price_ask, next_price_agorot, next_price_months, next_price_ask, next_price_told_for";
+
+/** Clears a founder's chosen next price once it has started (or the normal price has). */
+const CLEARED_NEXT_PRICE = {
+  next_price_agorot: null,
+  next_price_months: null,
+  next_price_ask: false,
+  next_price_set: false,
+  next_price_told_for: null,
+  next_price_resend: false,
+  owner_asked_for: null,
+};
 
 /**
  * Pure: the plan after a saved-card charge for the period starting on chargeDay. A waiting
@@ -27,6 +48,31 @@ export function planAfterCharge(sub: PlanAfterChargeInput, chargeDay: string, ch
   }, chargeDay);
   // A notice arrives after the charge: the interval charged is the one on the payment.
   const interval: PlanInterval = chargedInterval ?? plan.interval;
+  // A founder price ending: the next price the founder was told, never one they weren't.
+  const founder = interval === "month"
+    ? founderPriceAtCharge({
+      monthlyAmountAgorot: sub.monthly_amount_agorot,
+      joiningPriceUntil: sub.joining_price_until ?? null,
+      founderPriceAsk: sub.founder_price_ask === true,
+      nextPrice: { agorot: sub.next_price_agorot ?? null, months: sub.next_price_months ?? null, ask: sub.next_price_ask === true },
+      nextPriceToldFor: sub.next_price_told_for ?? null,
+    }, chargeDay)
+    : null;
+  if (founder) {
+    return {
+      interval,
+      overrideAgorot: founder.overrideAgorot,
+      next: nextPaymentDay(chargeDay, interval),
+      switched: {
+        billing_interval: interval,
+        pending_interval: null,
+        monthly_amount_agorot: founder.monthlyAmountAgorot,
+        joining_price_until: founder.joiningPriceUntil,
+        founder_price_ask: founder.founderPriceAsk,
+        ...(founder.clearNext ? CLEARED_NEXT_PRICE : {}),
+      },
+    };
+  }
   return {
     interval,
     overrideAgorot: plan.overrideAgorot,
@@ -34,7 +80,7 @@ export function planAfterCharge(sub: PlanAfterChargeInput, chargeDay: string, ch
     switched: {
       billing_interval: interval,
       pending_interval: null,
-      ...(plan.joiningEnded ? { monthly_amount_agorot: null, joining_price_until: null } : {}),
+      ...(plan.joiningEnded ? { monthly_amount_agorot: null, joining_price_until: null, founder_price_ask: false } : {}),
     },
   };
 }

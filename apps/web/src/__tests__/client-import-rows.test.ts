@@ -64,7 +64,7 @@ describe('client import: building clients', () => {
     const built = buildClients(rows, 0, {
       columns: cols(['first_name', 'last_name', 'email', 'phone']),
       families: false,
-      dayFirst: true,
+      dateOrder: 'day',
       familyName,
     });
     expect(built.clients).toEqual([
@@ -90,7 +90,7 @@ describe('client import: building clients', () => {
     const built = buildClients(rows, 0, {
       columns: cols(['name', 'email', 'student_name', 'student_dob']),
       families: true,
-      dayFirst: true,
+      dateOrder: 'day',
       familyName,
     });
     expect(built.clients).toHaveLength(2);
@@ -149,7 +149,7 @@ describe('client import: past shoots', () => {
     const built = buildClients(rows, 0, {
       columns: cols(['name', 'email', 'shoot_name', 'shoot_date']),
       families: false,
-      dayFirst: true,
+      dateOrder: 'day',
       familyName,
       projects: true,
       defaultShootName: 'Shoot',
@@ -176,7 +176,7 @@ describe('client import: past shoots', () => {
     const opts = {
       columns: cols(['name', 'shoot_date']),
       families: false,
-      dayFirst: true,
+      dateOrder: 'day' as const,
       familyName,
       defaultShootName: 'Shoot',
       today: '2026-11-17',
@@ -196,7 +196,7 @@ describe('client import: past shoots', () => {
     const built = buildClients(rows, 0, {
       columns: cols(['name', 'email', 'shoot_name']),
       families: false,
-      dayFirst: true,
+      dateOrder: 'day',
       familyName,
       projects: true,
     });
@@ -241,7 +241,7 @@ describe('client import: the studio\'s own columns (owner, 24 Dec 2026)', () => 
       ['Dana', 'dana@example.test', '39', 'Nuts', '', ''],
       ['Noa', '', '', '', 'noa@example.test', ''],
     ];
-    const built = buildClients(rows, 0, { columns, families: false, dayFirst: true, familyName });
+    const built = buildClients(rows, 0, { columns, families: false, dateOrder: 'day', familyName });
     expect(built.clients.map((c) => c.own)).toEqual([
       [
         { label: 'Shoe size', value: '38' },

@@ -18,7 +18,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { formatCurrency } from '@shared/format';
 import { currencyOf } from '@shared/currency';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
-import { suggestedAmountMinor, type AskChoice } from './askChoices';
+import { aboutEngagement, suggestedAmountMinor, type AskChoice } from './askChoices';
 import { askForPayment, type AskResult } from './askPaymentService';
 import { useAskChoices } from './useAskChoices';
 
@@ -30,10 +30,13 @@ import { useAskChoices } from './useAskChoices';
  */
 export function AskForPaymentDialog({
   person: startPerson,
+  engagementId,
   onClose,
 }: {
   /** The client, when started from their own page; otherwise the studio picks one first. */
   person: { id: string; name: string } | null;
+  /** The project it is started from: that one is picked first. */
+  engagementId?: string;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -44,7 +47,7 @@ export function AskForPaymentDialog({
   const [person, setPerson] = useState(startPerson);
   const { choices, offerings, phone, isLoading } = useAskChoices(person?.id ?? null);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
-  const picked: AskChoice | null = choices.find((c) => c.key === pickedKey) ?? choices[0] ?? null;
+  const picked: AskChoice | null = choices.find((c) => c.key === pickedKey) ?? choices.find((c) => aboutEngagement(c, engagementId)) ?? choices[0] ?? null;
   const [words, setWords] = useState('');
   const [amountText, setAmountText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +69,7 @@ export function AskForPaymentDialog({
   const label = isOther ? words.trim() : (picked?.label ?? '');
 
   const kept = useKeptTyping({
-    key: `ask-payment:${startPerson?.id ?? 'new'}`,
+    key: `ask-payment:${startPerson?.id ?? 'new'}${engagementId ? `:${engagementId}` : ''}`,
     values: { person: startPerson ? null : person, pickedKey, words, amountText },
     restore: (v) => {
       if (!startPerson) setPerson(v.person);
@@ -254,7 +257,7 @@ export function AskForPaymentDialog({
 
         {error && <p role="alert" className="text-sm text-error">{error}</p>}
 
-        <Button type="submit" variant="primary" fullWidth disabled={!person || send.isPending} isLoading={send.isPending}>
+        <Button type="submit" variant="primary" fullWidth disabled={!person || isLoading || send.isPending} isLoading={send.isPending || isLoading}>
           {t('ask_payment.send')}
         </Button>
       </form>

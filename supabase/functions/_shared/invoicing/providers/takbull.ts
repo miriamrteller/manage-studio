@@ -13,6 +13,7 @@ import {
 } from "../types.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
+import { copy } from "../../email-dist/i18n/copy.js";
 
 /**
  * Takbull invoicing adapter (docs/plans/TAKBULL-INTEGRATION.md, PR 5).
@@ -38,10 +39,21 @@ export const TAKBULL_REFUND_DOCUMENT_TYPE: Record<400 | 320, number> = {
   320: 330, // חשבונית מס זיכוי
 };
 
-type DocumentPaymentMethod = "cash" | "bank_transfer" | "bit" | "paypal";
+type DocumentPaymentMethod = "cash" | "bank_transfer" | "bit" | "paypal" | "other";
 
 function isRecordedMethod(method: CanonicalDocumentInput["paymentMethod"]): method is DocumentPaymentMethod {
-  return method === "cash" || method === "bank_transfer" || method === "bit" || method === "paypal";
+  return method === "cash" || method === "bank_transfer" || method === "bit" || method === "paypal" || method === "other";
+}
+
+/** Pure: the custom payment's name: PayPal, Bit, or the studio's own way ("Zelle"). */
+export function takbullCustomMethodName(
+  method: "bit" | "paypal" | "other",
+  ownName: string | null | undefined,
+  language: Language,
+): string {
+  if (method === "paypal") return "PayPal";
+  if (method === "bit") return "Bit";
+  return ownName?.trim() || copy(language, "pay_direct.other_way");
 }
 
 /**
@@ -55,11 +67,13 @@ export function buildTakbullDocument(input: {
   saleDocumentType: 400 | 320;
   payerReference?: string | null;
   paymentMethod: DocumentPaymentMethod;
+  /** 'other' only: the studio's own way ("Zelle"). */
+  paymentMethodName?: string | null;
   totalAmountMinor: number;
   currency: string;
   language: Language;
   paidAt: string | null;
-  customer: { name: string; email?: string; identityNumber?: string };
+  customer: { name: string; email?: string; identityNumber?: string; phone?: string | null; address?: string | null };
   lineDescription: string;
 }): TakbullDocumentRequest {
   const documentType = input.documentKind === "refund"
@@ -76,11 +90,12 @@ export function buildTakbullDocument(input: {
     ? { cashes: [{ description: input.language === "he" ? "מזומן" : "Cash", amount }] }
     : input.paymentMethod === "bank_transfer"
     ? { wireTransfers: [{ amount }] }
-    // DocumentApi/Create has no PayPal type: Bit and PayPal go as a custom payment by name, with the
-    // reference the studio typed. Never our own payment id: the client reads it (owner, 29 Dec 2026).
+    // DocumentApi/Create has no PayPal type: Bit, PayPal and a studio's own way (29 Dec 2026) go as
+    // a custom payment by name, with the reference the studio typed. Never our own payment id: the
+    // client reads it (owner, 29 Dec 2026).
     : {
       customPayments: [{
-        methodName: input.paymentMethod === "paypal" ? "PayPal" : "Bit",
+        methodName: takbullCustomMethodName(input.paymentMethod, input.paymentMethodName, input.language),
         amount,
         creationDate: paidAt,
         ...(input.payerReference?.trim() ? { referanceId: input.payerReference.trim() } : {}),
@@ -100,6 +115,8 @@ export function buildTakbullDocument(input: {
       customerFullName: input.customer.name,
       ...(input.customer.email ? { email: input.customer.email } : {}),
       ...(input.customer.identityNumber ? { identityNumber: input.customer.identityNumber } : {}),
+      ...(input.customer.phone ? { phoneNumber: input.customer.phone } : {}),
+      ...(input.customer.address ? { address: { address1: input.customer.address } } : {}),
     },
     sendToCustomer: false,
     currency: input.currency.toUpperCase(),
@@ -143,6 +160,7 @@ export class TakbullInvoicingProvider implements InvoicingProvider {
       saleDocumentType,
       payerReference: input.payerReference ?? null,
       paymentMethod: input.paymentMethod,
+      paymentMethodName: input.paymentMethodName ?? null,
       totalAmountMinor: input.totalAmountMinor,
       currency: input.currency,
       language: input.language,
@@ -152,6 +170,8 @@ export class TakbullInvoicingProvider implements InvoicingProvider {
         // Takbull may email the document to this address, so one that must not be emailed has none.
         email: input.payer.noReceipts ? undefined : input.payer.email?.trim() || undefined,
         identityNumber: input.buyer?.businessTaxId?.trim() || undefined,
+        phone: input.payer.phone,
+        address: input.payer.address,
       },
       lineDescription: input.description?.trim() ||
         (input.documentKind === "refund"

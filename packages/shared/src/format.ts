@@ -39,6 +39,14 @@ export function formatCurrency(
   }).format(minorToMajor(amountMinor))
 }
 
+/** A currency's own sign ("₪", "$") for a box that takes an amount, such as a gift discount. */
+export function currencySymbol(currency = DEFAULT_CURRENCY): string {
+  return (
+    new Intl.NumberFormat('en', { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency')?.value ??
+    currency
+  )
+}
+
 /**
  * Date formatting with locale support
  * Always specify Asia/Jerusalem timezone
@@ -82,4 +90,12 @@ export function formatPhone(phone: string): string {
   if (digits.startsWith('972')) return `+${digits}`
   if (digits.startsWith('0')) return `+972${digits.slice(1)}`
   return `+972${digits}`
+}
+
+/** Israeli-friendly wa.me number: 05x → 9725x, strips +, spaces, dashes. Null when it isn't one. */
+export function whatsAppNumber(phone: string): string | null {
+  let digits = phone.replace(/[^\d+]/g, '');
+  if (digits.startsWith('+')) digits = digits.slice(1);
+  else if (digits.startsWith('0')) digits = `972${digits.slice(1)}`;
+  return /^\d{8,15}$/.test(digits) ? digits : null;
 }

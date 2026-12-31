@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,7 @@ import { ScheduleService } from '@/features/scheduling/service';
 import type { ScheduleEvent } from '@/features/scheduling/types';
 import type { AppointmentRow } from '@/features/scheduling/appointmentsService';
 import { BlockedTimesEditor } from '@/features/scheduling/components/BlockedTimesEditor';
-import { BookForClientPanel } from '@/features/scheduling/components/BookForClientPanel';
+import { BookForClientPanel, type BookFor } from '@/features/scheduling/components/BookForClientPanel';
 import { ClassRegister } from '@/features/attendance/components/ClassRegister';
 import { useIsNarrowViewport } from '@/features/scheduling/hooks/useIsNarrowViewport';
 import {
@@ -27,6 +27,7 @@ import { friendlyError } from '@/lib/userError';
 import { BOOKING_CHANGEABLE_STATUSES } from '@shared/bookingChange';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { MoveBookingPanel } from './MoveBookingPanel';
+import { BookingClient } from './BookingClient';
 import { BookingExtras } from './BookingExtras';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -128,10 +129,15 @@ export function DiaryView(props: DiaryViewProps) {
   const isNarrow = useIsNarrowViewport();
   const bookingMore = useIsReleased()('booking_more');
   const today = studioDate();
-  const [weekStart, setWeekStart] = useState(() => weekStartOf(today));
-  const [day, setDay] = useState(today);
+  // Opened from Home or a client's page: that day, with that item open (diaryLink).
+  const { state } = useLocation();
+  const [params] = useSearchParams();
+  const askedDay = params.get('day');
+  const startDay = askedDay && /^\d{4}-\d{2}-\d{2}$/.test(askedDay) ? askedDay : today;
+  const [weekStart, setWeekStart] = useState(() => weekStartOf(startDay));
+  const [day, setDay] = useState(startDay);
   const [mode, setMode] = useState<'week' | 'day'>('week');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => params.get('open'));
   const [blocking, setBlocking] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -325,7 +331,7 @@ export function DiaryView(props: DiaryViewProps) {
         ))}
         <div className="relative" style={{ height: (hours.last - hours.first) * HOUR_PX }}>
           {Array.from({ length: hours.last - hours.first }, (_, i) => (
-            <div key={i} className="absolute inset-x-0 pe-1 text-end text-[11px] text-gray-400" style={{ top: i * HOUR_PX }}>
+            <div key={i} className="absolute inset-x-0 pe-1 text-end text-[11px] text-gray-500" style={{ top: i * HOUR_PX }}>
               <bdi dir="ltr">{String(hours.first + i).padStart(2, '0')}:00</bdi>
             </div>
           ))}
@@ -403,7 +409,7 @@ export function DiaryView(props: DiaryViewProps) {
           ))}
         </div>
       )}
-      {canBook && <BookForClientPanel onBooked={props.onBooked} />}
+      {canBook && <BookForClientPanel onBooked={props.onBooked} startFor={(state as { bookFor?: BookFor } | null)?.bookFor ?? null} />}
       {blocking && <BlockedTimesEditor tenant={tenant} takesRequests={takesRequests} />}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -436,6 +442,7 @@ export function DiaryView(props: DiaryViewProps) {
               {selected.row && (
                 <>
                   <div>{props.renderStatus(selected.row)}</div>
+                  <BookingClient key={`client-${selected.row.id}`} tenant={tenant} row={selected.row} />
                   {bookingMore && <BookingExtras key={selected.row.id} tenant={tenant} row={selected.row} />}
                   <div className="flex flex-wrap items-center gap-2 [&>div]:flex-row [&>div]:flex-wrap [&>div]:items-center">
                     {props.renderActions(selected.row)}

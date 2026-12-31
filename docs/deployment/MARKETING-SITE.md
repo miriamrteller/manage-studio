@@ -27,9 +27,9 @@ The files in `public/` were copied unchanged from the live site on
 or `_redirects` (unknown paths fall back to the home page). Fonts load from
 Google Fonts.
 
-## "Join the beta" buttons
+## "Try it free" buttons
 
-Every "Join the beta" / "הצטרפו לבטא" button goes to `https://app.opalswift.com/signup`
+Every "Try it free" / "נסו בחינם" button goes to `https://app.opalswift.com/signup`
 (industry pages add `?from=<page>`, for example `?from=photographer`).
 - Self-serve signup **on** (see [SELF-SERVE-SIGNUP.md](SELF-SERVE-SIGNUP.md)): the app opens
   `/create-studio?from=<page>` and the setup wizard starts with that studio type chosen.
@@ -37,6 +37,34 @@ Every "Join the beta" / "הצטרפו לבטא" button goes to `https://app.opal
 - Self-serve signup **off**: the app sends the visitor to OpalSwift HQ's enquiry form, which files a lead.
 
 The contact form below stays on the home page for questions.
+
+## The email box
+
+On the first screen of the home page and of the 18 business pages, `public/start-box.js` puts an
+email box in place of the main button (`.hero-cta`). Without JavaScript the plain button stays.
+
+1. An empty box opens sign-up, as the button did. A mistyped email is pointed out on the page.
+2. An email goes to **`/api/start`** (`functions/api/start.js`), which files it in OpalSwift HQ's
+   Leads through `crm-lead-ingest` (`signup`), with the page, the language and the optional tick
+   for news. Settings: the same `HQ_LEAD_INGEST_URL` and `CRM_INGEST_SECRET` as the contact form.
+3. Sign-up opens with the email filled in, after 2.5 seconds at the latest even if saving fails.
+   The email travels after the `#`, so it is never in a server log.
+
+One person is one lead (`supabase/functions/_shared/platform-hq-leads.ts`): "left an email", then
+"asked for the sign-up link", then "studio open until …", then won. HQ gets a "New lead" email for
+someone new and "Lead came back" for someone it already had, once a day at most for each person.
+
+- **The tick** is optional and starts empty. Its words are
+  `signup_lead.news_consent` in `packages/shared/src/i18n/copy-en.json` and `copy-he.json`; change
+  `NEWS_CONSENT_VERSION` (`signupLead.ts`) whenever they change. Each yes is a
+  row in `consent_records`. Only people who ticked get news, and the one reminder the day after
+  (`_shared/signup-reminder.ts`, sent by the daily `run-platform-billing` job, never on Shabbat or
+  a holiday).
+- **Spam:** another site, the hidden field, or no believable time on the page: answered as saved,
+  and dropped. `crm-lead-ingest` runs the shared spam check, skips the team's own addresses, and
+  stops at 300 new sign-up leads an hour. There is no picture puzzle.
+- **A new business page** needs `<script src="/start-box.js" defer></script>` and its place in
+  `SIGNUP_PAGES` (`signupLead.ts`) with a name in both `signup_lead.page` lists. `test/start.test.mjs` fails until both are there.
 
 ## The contact form
 
@@ -176,8 +204,9 @@ before and after an article's time and fails if any page shows it early or
 needs a deploy to show it.)
 
 `deploy-marketing` also runs on a schedule (05:23, 06:23, 09:23, 15:23, 16:23,
-19:23 UTC). It is now only a check: it deploys if `/blog/live.json` on the live
-site lacks a due article (only when the last push deploy failed), and after a
+19:23, 22:23 UTC). It is now only a check: it deploys if `/blog/live.json` on the live
+site lacks a due article (only when the last push deploy failed), or if the launch
+offer in the live pages isn't today's (below), and after a
 deploy "Blog articles are live" fails the run unless every due article answers
 in both languages. GitHub can delay scheduled runs under load and drop some
 ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)),
@@ -243,9 +272,26 @@ merge to main touching apps/marketing/**   (or Actions → deploy-marketing → 
 - Every script and stylesheet gets its fingerprint in its address at deploy
   (`scripts/asset-versions.mjs`, not committed), so a returning visitor gets a changed
   file, for example new prices, at once.
+- **The launch offer is written into the pages at deploy** (`scripts/joining-price-pages.mjs`,
+  not committed), because search engines, link previews and browsers that block scripts never
+  run `joining-price.js`. Every date, amount and word still comes from that one file. In a
+  browser it first puts the page's normal words back, then shows the offer of today's date, so
+  visitors change over at midnight in Israel by themselves; the page's own text follows with the
+  22:23 UTC scheduled run, which deploys when the live page's offer isn't today's. The deploy
+  ends by checking the live page's own text.
 - The deploy reads the project's production branch from the Cloudflare API
   and deploys to it (any other branch name would make a preview deployment
   that never reaches opalswift.com). The run summary shows which branch.
+- **Example studios during a release.** A release reaches Cloudflare's locations over several
+  seconds, so a visitor can get an example studio's new page before its files. `public/try/404.html`
+  makes a missing file under `/try/` a real 404 that browsers don't keep (without a `404.html`,
+  Pages answers with the home page and 200, and the browser kept that in the script's place). The
+  example studio's `reopen.js` then asks for its files again without the browser's own copies, and
+  opens the page again, until they are there. A page's own file that isn't there yet is waited for the
+  same way (`src/lib/staleBuildReload.ts`): the page stays on "Loading" and opens again. Every release also puts the example studios' files at a
+  new address (`assets/<commit>/`), so a wrong copy a browser kept is never used again. The smoke check
+  asks for a missing file; `marketing-ci` (job `example-studios`) opens every example studio with a
+  file missing.
 - Secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the
   `production` environment (the same ones deploy-web uses).
 

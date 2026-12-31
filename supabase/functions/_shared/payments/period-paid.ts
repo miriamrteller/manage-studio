@@ -51,3 +51,7 @@ export async function periodPaid(
 export function leftAfter(dueMinor: number, paidSoFarMinor: number, thisPaymentMinor: number): number {
   return Math.max(0, dueMinor - paidSoFarMinor - thisPaymentMinor);
 }
+
+export function manualRenewalRef(scheduleId: string, period: string): string {
+  return `manual_renewal_${scheduleId}_${period}`;
+}

@@ -10,6 +10,7 @@ import {
   studioLinkEmail,
   studioWordsOf,
   formQuestions,
+  leadEmailProblem,
   leadFormKindFor,
   parseLeadFormConfig,
   validateLeadAnswers,
@@ -77,6 +78,8 @@ export const leadFunctions: Record<string, FunctionHandler> = {
     const questions = formQuestions(config, kind, needsClasses ? publicClasses(ctx, String(tenant.id)) : []);
     const checked = validateLeadAnswers(questions, body.answers ?? {});
     if (!checked.ok) return { error: 'invalid_answers', fields: checked.invalid };
+    const emailProblem = leadEmailProblem(nonEmpty(body.email));
+    if (emailProblem) return { error: emailProblem };
     const form = questions.length > 0 ? { columns: checked.columns, answers: checked.answers } : null;
 
     const now = new Date().toISOString();
@@ -84,17 +87,23 @@ export const leadFunctions: Record<string, FunctionHandler> = {
     const note = nonEmpty(body.message);
     const leads = rows(ctx, 'leads');
 
-    // writeInboundLead: a repeat enquiry from the same email updates the open lead.
-    let lead = email
-      ? leads
-          .filter((l) => l.tenant_id === tenant.id && l.email === email && l.stage !== 'lost' && !l.converted_account_id)
-          .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]
-      : undefined;
+    // writeInboundLead: a repeat enquiry from the same email, else the same phone number (last 9
+    // digits, as lead_phone_key), updates the open lead.
+    const phoneKey = (value: unknown) => String(value ?? '').replace(/\D/g, '').slice(-9);
+    const phone = nonEmpty(body.phone);
+    const open = leads
+      .filter((l) => l.tenant_id === tenant.id && l.stage !== 'lost' && !l.converted_account_id)
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    let lead =
+      (email ? open.find((l) => l.email === email) : undefined) ??
+      (phoneKey(phone).length === 9 ? open.find((l) => phoneKey(l.phone) === phoneKey(phone) && (!email || !l.email)) : undefined);
     let outcome: 'created' | 'updated';
     if (lead) {
       Object.assign(lead, {
         last_contacted_at: now,
         last_communication_note: note,
+        ...(email ? { email } : {}),
+        ...(phone ? { phone } : {}),
         ...(form ? form.columns : {}),
         ...(form && Object.keys(form.answers).length > 0
           ? { answers: { ...((lead.answers as Record<string, unknown> | null) ?? {}), ...form.answers } }
@@ -109,7 +118,7 @@ export const leadFunctions: Record<string, FunctionHandler> = {
         name,
         company: null,
         email,
-        phone: nonEmpty(body.phone),
+        phone,
         stage: 'new',
         channel: channelFromSrc(body.src),
         campaign: normaliseCampaign(body.campaign),

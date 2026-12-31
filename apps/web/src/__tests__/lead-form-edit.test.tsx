@@ -14,6 +14,7 @@ import {
   formQuestions,
   formText,
   missingBuiltins,
+  moveField,
   orderedFields,
   parseLeadFormConfig,
   questionCount,
@@ -104,8 +105,24 @@ describe('shared rules: words, order, phone and message', () => {
     expect(parsed.presets.experience?.options).toEqual({ none: { en: 'Never danced', he: 'Never danced' } });
   });
 
-  it('a studio that never edited keeps the form exactly as before', () => {
-    expect(orderedFields({}, ['child_name', 'c_abc'])).toEqual(['name', 'email', 'phone', 'message', 'child_name', 'c_abc']);
+  it('phone and email stand together: they move as one, and swap between themselves', () => {
+    const all = () => true;
+    // An order saved before, with the message between them.
+    expect(orderedFields({ order: ['name', 'email', 'message', 'phone'] }, [])).toEqual(['name', 'email', 'phone', 'message']);
+    const usual = ['name', 'phone', 'email', 'message', 'c_a'];
+    expect(moveField(usual, 'message', -1, all)).toEqual(['name', 'message', 'phone', 'email', 'c_a']);
+    expect(moveField(usual, 'name', 1, all)).toEqual(['phone', 'email', 'name', 'message', 'c_a']);
+    expect(moveField(usual, 'phone', -1, all)).toEqual(['phone', 'email', 'name', 'message', 'c_a']);
+    expect(moveField(usual, 'email', 1, all)).toEqual(['name', 'message', 'phone', 'email', 'c_a']);
+    expect(moveField(usual, 'email', -1, all)).toEqual(['name', 'email', 'phone', 'message', 'c_a']);
+    expect(moveField(usual, 'phone', 1, all)).toEqual(['name', 'email', 'phone', 'message', 'c_a']);
+    expect(moveField(usual, 'name', -1, all)).toEqual(usual);
+    // A ready-made question that isn't ticked keeps its place.
+    expect(moveField(usual, 'c_a', -1, (k) => k !== 'message')).toEqual(['name', 'c_a', 'phone', 'message', 'email']);
+  });
+
+  it('a studio that never edited has the usual order', () => {
+    expect(orderedFields({}, ['child_name', 'c_abc'])).toEqual(['name', 'phone', 'email', 'message', 'child_name', 'c_abc']);
     expect(formText({}, 'title', 'en')).toBeNull();
     expect(missingBuiltins({}, { phone: '', message: '' })).toEqual([]);
   });
@@ -220,11 +237,11 @@ describe('Edit form', () => {
     const ups = screen.getAllByRole('button', { name: /settings.lead_form.move_up_named/ });
     // The first line can't move up.
     expect((ups[0] as HTMLButtonElement).disabled).toBe(true);
-    // The message box (4th line) goes up one, before the phone.
+    // The message box (4th line) goes up one, before how to reach them (phone and email go together).
     fireEvent.click(ups[3]);
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     await waitFor(() => expect(h.update).toHaveBeenCalledTimes(1));
-    expect(savedForm().order?.slice(0, 4)).toEqual(['name', 'email', 'message', 'phone']);
+    expect(savedForm().order?.slice(0, 4)).toEqual(['name', 'message', 'phone', 'email']);
   });
 
   it('hides the phone and makes the message required', async () => {
