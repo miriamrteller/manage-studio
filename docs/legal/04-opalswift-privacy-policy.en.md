@@ -28,7 +28,7 @@ Privacy contact: OpalSwift, hello@opalswift.com.
 
 You are not legally required to give us this information, but we cannot open an account without your name and email.
 
-We do **not** use advertising or analytics trackers, and we do not sell personal information.
+We do **not** use advertising trackers, and we do not sell personal information. We count visits to our website and app with Cloudflare Web Analytics, which shows us which pages are visited, from which countries, and how fast they load. According to Cloudflare, it sets no cookies and does not identify individual visitors.
 
 ## 2. Who we share it with
 
@@ -76,6 +76,7 @@ We will post updates here and email account owners about significant changes.
 - [[LAWYER: confirm]] §1, the contact-form enquiries row (purpose; kept in OpalSwift's own customer list).
 - [[LAWYER: confirm]] §1, the row about the email left beside "Try it free" and §3, how long it is kept (items L4 and L9).
 - [[LAWYER: confirm]] §1, the sign-up link `from` tag (item L9).
+- [[LAWYER: confirm]] §1, the sentence on counting visits with Cloudflare Web Analytics (item L9).
 - [[LAWYER: confirm]] §2, Anthropic (AI) added as a provider, including client messages a studio admin pastes to fill in a form (item L7).
 - [[LAWYER: confirm]] §2, Resend added as a provider, and the Sentry screenshot sentence (matches the DPA).
 - [[LAWYER: confirm]] §2a, Google Calendar: what Google data is used, kept and deleted, and the Limited Use statement.
