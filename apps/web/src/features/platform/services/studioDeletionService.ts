@@ -54,6 +54,12 @@ export async function studioCopyOpened(): Promise<void> {
   if (error) throw error;
 }
 
+/** The backup key was replaced: every studio is held again until a copy made with the new key was opened. */
+export async function studioCopyTestAgain(): Promise<void> {
+  const { error } = await supabase.rpc('platform_studio_copy_test_again');
+  if (error) throw error;
+}
+
 /** The platform owner checked in Takbull that nothing was paid: a payment with no answer stops holding the studio. */
 export async function studioNothingPaid(tenantId: string): Promise<void> {
   const { error } = await supabase.rpc('platform_studio_nothing_paid', { p_tenant_id: tenantId });
