@@ -8,7 +8,8 @@ SET lock_timeout = '10s';
 --   student in a family is reached through the family's contact (as before); a client with
 --   no family is now reached themself (before, they were left out).
 -- * 'everyone' (new): every client of the studio, with or without a class or booking:
---   past, imported and current, through the same family-or-self contact.
+--   past, imported and current, through the same family-or-self contact. The studio's own
+--   owner and staff are left out unless they are also a client.
 -- * 'account' and 'leads': unchanged from 20261115093000_notification_blast_leads_scope.sql.
 -- Email opt-outs and "no announcements" are applied as before. One row per email; a row with
 -- the family wins over the same email on its own.
@@ -84,7 +85,25 @@ BEGIN
     WHERE p.tenant_id = p_tenant_id
       AND (
         (p_scope IN ('all', 'level', 'class') AND p.id IN (SELECT s.person_id FROM in_scope s))
-        OR p_scope = 'everyone'
+        OR (
+          p_scope = 'everyone'
+          -- The studio's own owner and staff are not clients just because they have a person
+          -- record; one who is also a real client (a class, booking or project of their own or
+          -- of someone in their family, at any time) stays in.
+          AND NOT (
+            EXISTS (SELECT 1 FROM user_profiles up
+                    WHERE (up.id = p.user_profile_id OR up.person_id = p.id)
+                      AND up.role && ARRAY['tenant_admin', 'super_admin', 'staff'])
+            AND NOT EXISTS (
+              SELECT 1 FROM engagements e2
+              INNER JOIN people m ON m.id = e2.person_id AND m.tenant_id = p_tenant_id
+              WHERE e2.tenant_id = p_tenant_id
+                AND (m.id = p.id
+                     OR m.account_id IN (SELECT a2.id FROM accounts a2
+                                         WHERE a2.person_id = p.id AND a2.tenant_id = p_tenant_id))
+            )
+          )
+        )
       )
   ),
   contacts AS (
@@ -205,3 +224,46 @@ BEGIN
   ORDER BY lower(trim(l.email)), l.created_at DESC;
 END;
 $$;
+
+-- -----------------------------------------------------------------------------
+-- preview_marketing_optins(p_person_ids): which of these people said yes to news and offers by
+-- email, for the admin's own studio. Compose uses it so the list and the numbers shown before
+-- sending a news-and-offers message are exactly who send-notification will send to (it filters
+-- with marketing_optins in the same way).
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.preview_marketing_optins(p_person_ids UUID[])
+RETURNS SETOF UUID
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_tenant_id UUID;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM user_profiles
+    WHERE id = auth.uid()
+      AND ('tenant_admin' = ANY(role) OR 'super_admin' = ANY(role))
+  ) THEN
+    RAISE EXCEPTION 'Forbidden';
+  END IF;
+  v_tenant_id := get_my_tenant_id();
+  IF v_tenant_id IS NULL THEN
+    RAISE EXCEPTION 'Tenant not found';
+  END IF;
+  IF p_person_ids IS NULL OR cardinality(p_person_ids) = 0 THEN
+    RETURN;
+  END IF;
+  IF cardinality(p_person_ids) > 5000 THEN
+    RAISE EXCEPTION 'Too many people (max 5000)';
+  END IF;
+  RETURN QUERY SELECT * FROM public.marketing_optins(v_tenant_id, p_person_ids, 'marketing_email');
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.preview_marketing_optins(UUID[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.preview_marketing_optins(UUID[]) TO authenticated;

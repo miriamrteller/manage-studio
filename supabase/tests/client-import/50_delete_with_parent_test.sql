@@ -68,7 +68,43 @@ BEGIN
   END IF;
   RAISE NOTICE 'ok  a parent with another student or a payment is kept';
 
-  -- 5. Another studio can't reach them.
+  -- 5. A parent with a login, or in another family, is never offered.
+  PERFORM import_clients('three.csv', NULL, '{}', jsonb_build_array(
+    jsonb_build_object('name', 'Test Parent52', 'email', 'parent52@journeys.test',
+      'students', jsonb_build_array(jsonb_build_object('name', 'Test Child52')))));
+  SELECT id INTO v_parent FROM people WHERE tenant_id = v.ballet AND email = 'parent52@journeys.test';
+  SELECT id INTO v_child FROM people WHERE tenant_id = v.ballet AND name = 'Test Child52';
+  IF delete_client(v_child, false)->>'parent_name' IS DISTINCT FROM 'Test Parent52' THEN
+    RAISE EXCEPTION 'FAIL setup: parent should be offered before the login';
+  END IF;
+  UPDATE user_profiles SET person_id = v_parent WHERE id = v.ballet_admin;
+  IF delete_client(v_child, false)->>'parent_name' IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL a parent with a login should not be offered';
+  END IF;
+  v_res := delete_client(v_child, true, true);
+  IF NOT EXISTS (SELECT 1 FROM people WHERE id = v_parent) THEN
+    RAISE EXCEPTION 'FAIL a parent with a login was deleted: %', v_res;
+  END IF;
+  UPDATE user_profiles SET person_id = NULL WHERE id = v.ballet_admin;
+
+  PERFORM import_clients('four.csv', NULL, '{}', jsonb_build_array(
+    jsonb_build_object('name', 'Test Parent53', 'email', 'parent53@journeys.test',
+      'students', jsonb_build_array(jsonb_build_object('name', 'Test Child53')))));
+  SELECT id INTO v_parent FROM people WHERE tenant_id = v.ballet AND email = 'parent53@journeys.test';
+  SELECT id INTO v_child FROM people WHERE tenant_id = v.ballet AND name = 'Test Child53';
+  SELECT account_id INTO v_account FROM people WHERE id = v_other;
+  INSERT INTO account_members (tenant_id, account_id, person_id, role)
+  VALUES (v.ballet, v_account, v_parent, 'account_holder');
+  IF delete_client(v_child, false)->>'parent_name' IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL a parent in another family should not be offered';
+  END IF;
+  v_res := delete_client(v_child, true, true);
+  IF NOT EXISTS (SELECT 1 FROM account_members WHERE person_id = v_parent AND account_id = v_account) THEN
+    RAISE EXCEPTION 'FAIL the parent lost their place in another family: %', v_res;
+  END IF;
+  RAISE NOTICE 'ok  a parent with a login or in another family is kept';
+
+  -- 6. Another studio can't reach them.
   PERFORM pg_temp.act_as(v.other_admin);
   IF pg_temp.error_of(format('SELECT delete_client(%L, true, true)', v_child)) IS NULL THEN
     RAISE EXCEPTION 'FAIL another studio deleted a client';

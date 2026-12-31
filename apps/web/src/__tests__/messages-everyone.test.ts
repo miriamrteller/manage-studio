@@ -60,3 +60,15 @@ describe('Messages: who "everyone" reaches', () => {
     expect(() => blastRpcs.preview_notification_blast_recipients({ p_scope: 'nobody' }, ctx())).toThrow(/Invalid scope/);
   });
 });
+
+describe('Messages: news and offers count only those who said yes', () => {
+  it('the example studio answers with the latest yes only', async () => {
+    const c = ctx();
+    c.db.consent_records = [
+      { person_id: 'adult', kind: 'marketing_email', granted: true, created_at: '2026-12-01' },
+      { person_id: 'past', kind: 'marketing_email', granted: true, created_at: '2026-11-01' },
+      { person_id: 'past', kind: 'marketing_email', granted: false, created_at: '2026-12-01' },
+    ];
+    expect(await blastRpcs.preview_marketing_optins({ p_person_ids: ['adult', 'past', 'parent'] }, c)).toEqual(['adult']);
+  });
+});

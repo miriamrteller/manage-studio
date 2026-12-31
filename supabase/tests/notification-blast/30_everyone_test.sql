@@ -54,4 +54,61 @@ BEGIN
   RAISE NOTICE 'ok  an unknown scope is refused';
 END $$;
 
+-- The studio's own staff: left out of 'everyone' unless they are also a client.
+--   Jo   staff login, no class or booking -> left out
+--   Kim  staff login, with a booking      -> in
+SET session_replication_role = replica;
+INSERT INTO auth.users (id, email) VALUES
+ ('b0000000-0000-4000-8000-0000000000f1','jo@x.test'),
+ ('b0000000-0000-4000-8000-0000000000f2','kim@x.test');
+INSERT INTO user_profiles (id, tenant_id, role, email) VALUES
+ ('b0000000-0000-4000-8000-0000000000f1','a0000000-0000-4000-8000-000000000001','{staff}','jo@x.test'),
+ ('b0000000-0000-4000-8000-0000000000f2','a0000000-0000-4000-8000-000000000001','{staff}','kim@x.test');
+INSERT INTO people (id, tenant_id, name, email, user_profile_id) VALUES
+ ('c0000000-0000-4000-8000-0000000000f1','a0000000-0000-4000-8000-000000000001','Jo','jo@x.test','b0000000-0000-4000-8000-0000000000f1'),
+ ('c0000000-0000-4000-8000-0000000000f2','a0000000-0000-4000-8000-000000000001','Kim','kim@x.test','b0000000-0000-4000-8000-0000000000f2');
+INSERT INTO engagements (id, tenant_id, person_id, offering_id, status) VALUES
+ ('f0000000-0000-4000-8000-0000000000f2','a0000000-0000-4000-8000-000000000001','c0000000-0000-4000-8000-0000000000f2','e0000000-0000-4000-8000-000000000001','withdrawn');
+-- Gail said yes to news and offers; Hana said yes and then no.
+INSERT INTO consent_records (tenant_id, person_id, kind, granted, source, created_at) VALUES
+ ('a0000000-0000-4000-8000-000000000001','c0000000-0000-4000-8000-0000000000e1','marketing_email',true,'portal', now()),
+ ('a0000000-0000-4000-8000-000000000001','c0000000-0000-4000-8000-0000000000e2','marketing_email',true,'portal', now() - interval '2 days'),
+ ('a0000000-0000-4000-8000-000000000001','c0000000-0000-4000-8000-0000000000e2','marketing_email',false,'portal', now() - interval '1 day');
+SET session_replication_role = origin;
+
+DO $$
+DECLARE names TEXT[];
+BEGIN
+  SELECT array_agg(recipient_name ORDER BY recipient_name) INTO names FROM resolve_notification_blast_recipients(
+    'a0000000-0000-4000-8000-000000000001', 'everyone', NULL, NULL, NULL, NULL)
+  WHERE recipient_name IN ('Jo', 'Kim');
+  IF names IS DISTINCT FROM ARRAY['Kim'] THEN
+    RAISE EXCEPTION 'FAIL staff: got %, expected {Kim}', names;
+  END IF;
+  RAISE NOTICE 'ok  staff are left out of "everyone" unless they are also a client';
+END $$;
+
+-- News and offers: the admin sees exactly who said yes, in their own studio only.
+SELECT set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-00000000000e', false);
+DO $$
+DECLARE ids UUID[];
+BEGIN
+  SELECT array_agg(x) INTO ids FROM preview_marketing_optins(ARRAY[
+    'c0000000-0000-4000-8000-0000000000e1', 'c0000000-0000-4000-8000-0000000000e2',
+    'c0000000-0000-4000-8000-00000000000d']::uuid[]) x;
+  IF ids IS DISTINCT FROM ARRAY['c0000000-0000-4000-8000-0000000000e1']::uuid[] THEN
+    RAISE EXCEPTION 'FAIL marketing opt-ins: got %', ids;
+  END IF;
+  RAISE NOTICE 'ok  news-and-offers opt-ins: latest answer, own studio only';
+END $$;
+SELECT set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-00000000000a', false);
+DO $$
+BEGIN
+  PERFORM * FROM preview_marketing_optins(ARRAY['c0000000-0000-4000-8000-0000000000e1']::uuid[]);
+  RAISE EXCEPTION 'FAIL opt-ins allowed a non-admin';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLERRM <> 'Forbidden' THEN RAISE; END IF;
+  RAISE NOTICE 'ok  news-and-offers opt-ins refuse non-admins';
+END $$;
+
 SELECT 'notification blast everyone: all checks passed' AS result;

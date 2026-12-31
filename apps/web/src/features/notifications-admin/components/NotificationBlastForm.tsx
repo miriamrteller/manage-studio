@@ -82,10 +82,6 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
   // Everyone, past and imported clients too (owner yes, 31 Dec 2026), each with how many it reaches.
   const everyoneOn = useIsReleased()('message_everyone');
   const scopeOptions = blastAudiencesFor(modes, { byOffering, everyone: everyoneOn });
-  const audienceCount = {
-    all: useBlastAudienceCount('all', everyoneOn),
-    everyone: useBlastAudienceCount('everyone', everyoneOn),
-  };
   const modesKey = workModesKey(modes);
   const { explainAccountExclusion, previewRecipients, isPreviewing, sendBlast, isSending } = useNotificationBlast();
   const { levels, isLoading: levelsLoading } = useLevels({ page: 1 });
@@ -123,6 +119,11 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
 
   form.watch(['subject', 'body', 'scope', 'categoryId', 'offeringId', 'accountId']);
   const scope = form.watch('scope');
+  const countPurpose = form.watch('purpose') === 'marketing' ? 'marketing' : 'service';
+  const audienceCount = {
+    all: useBlastAudienceCount('all', countPurpose, everyoneOn),
+    everyone: useBlastAudienceCount('everyone', countPurpose, everyoneOn),
+  };
   const composeValid =
     notificationBlastSchema.safeParse(form.getValues()).success &&
     blastBodyHasMessage(form.getValues('body') ?? '', bodyTemplate);

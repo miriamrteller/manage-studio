@@ -113,11 +113,23 @@ function peopleRecipients(ctx: DemoContext, personIds: unknown): Recipient[] {
   );
 }
 
+/** The person's latest answer to news and offers by email is yes (as marketing_optins). */
+function agreedToNews(ctx: DemoContext, personId: unknown): boolean {
+  return (
+    rows(ctx, 'consent_records')
+      .filter((c) => c.person_id === personId && c.kind === 'marketing_email')
+      .sort((a, b) => text(b.created_at).localeCompare(text(a.created_at)))[0]?.granted === true
+  );
+}
+
 export const blastRpcs: Record<string, RpcHandler> = {
   preview_notification_blast_recipients: (args, ctx) =>
     scopeRecipients(ctx, { scope: text(args.p_scope), categoryId: args.p_category_id, offeringId: args.p_offering_id, accountId: args.p_account_id }),
 
   preview_people_blast_recipients: (args, ctx) => peopleRecipients(ctx, args.p_person_ids),
+
+  preview_marketing_optins: (args, ctx) =>
+    (Array.isArray(args.p_person_ids) ? args.p_person_ids : []).filter((id) => agreedToNews(ctx, id)),
 
   search_notification_blast_accounts: (args, ctx) => {
     const query = text(args.p_query).toLowerCase();
@@ -149,11 +161,7 @@ export function sendBlast(ctx: DemoContext, body: Row): Row {
     list = list.filter((r) => chosen.has(r.recipient_email.toLowerCase()));
   }
   if (marketing && list.length > 0) {
-    const optedIn = (personId: unknown) =>
-      rows(ctx, 'consent_records')
-        .filter((c) => c.person_id === personId && c.kind === 'marketing_email')
-        .sort((a, b) => text(b.created_at).localeCompare(text(a.created_at)))[0]?.granted === true;
-    list = list.filter((r) => optedIn(r.person_id));
+    list = list.filter((r) => agreedToNews(ctx, r.person_id));
     if (list.length === 0) throw new DemoRpcError('No recipients have opted in to marketing email');
   }
   if (list.length === 0) throw new DemoRpcError('No eligible recipients');

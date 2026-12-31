@@ -6,8 +6,8 @@ SET lock_timeout = '10s';
 -- Deleting a student can also delete their parent (owner yes, 31 Dec 2026; found by the
 -- daily tester: the parent and their email stayed behind and could not be found).
 -- The check (p_confirm = false) now also returns parent_name: the parent who would be left
--- with nothing (they hold the student's family account, nobody else is in it, and they
--- have no class, booking or project of their own), or null. p_with_parent = true deletes
+-- with nothing (they hold the student's family account, nobody else is in it, they have no
+-- class, booking or project of their own, no login, and no place in another family), or null. p_with_parent = true deletes
 -- that parent and their family account in the same delete, under the same checks.
 -- Everything else is as in 20261120063500_delete_client.sql.
 --
@@ -57,6 +57,15 @@ BEGIN
                     WHERE m.account_id = a.id AND m.person_id NOT IN (p_person_id, a.person_id))
     AND NOT EXISTS (SELECT 1 FROM accounts oa WHERE oa.person_id = a.person_id AND oa.id <> a.id)
     AND NOT EXISTS (SELECT 1 FROM engagements e WHERE e.person_id = a.person_id)
+    -- Never someone with a login (the owner, staff, or a parent who signs in): their login
+    -- would be left pointing at nobody.
+    AND hp.user_profile_id IS NULL
+    AND NOT EXISTS (SELECT 1 FROM user_profiles up WHERE up.person_id = a.person_id)
+    AND NOT EXISTS (SELECT 1 FROM account_members m
+                    WHERE m.person_id = a.person_id AND m.user_profile_id IS NOT NULL)
+    -- Never someone who also belongs to another family.
+    AND NOT EXISTS (SELECT 1 FROM account_members m
+                    WHERE m.person_id = a.person_id AND m.account_id <> a.id)
   LIMIT 1;
 
   -- "Also delete their parent" ticked: the parent and their family account go in the same delete,
