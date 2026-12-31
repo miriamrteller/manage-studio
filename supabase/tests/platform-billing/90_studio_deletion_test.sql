@@ -1,0 +1,154 @@
+-- Deleting studios that stop paying (owner, 31 Dec 2026). A studio on a running plan, with free
+-- time, HQ, a kept studio, a studio OpalSwift set up, one that issued a real receipt, and an
+-- existing studio without its notice are never picked, closed or deleted. A studio that is due is
+-- deleted completely and only once every step is done: its rows go, another studio's stay, the
+-- billing, security log and proof stay, and its web address is free.
+\o /dev/null
+SET session_replication_role = replica;
+-- The photographer studio of 10_seed.sql becomes a self-serve trial that ended 200 days ago.
+UPDATE tenants SET signup_source = 'self_serve', trial_ends_at = now() - interval '200 days', created_at = now() - interval '230 days',
+       deletion_notice_sent_at = now() - interval '31 days'
+ WHERE id = 'a0000000-0000-4000-8000-000000000001';
+INSERT INTO tenants (id, name, subdomain, contact_email, skin, business_preset, signup_source, trial_ends_at, created_at) VALUES
+ ('a0000000-0000-4000-8000-0000000009d1','Running','running1','r@x.test','generic','services','self_serve', now() - interval '200 days', now()),
+ ('a0000000-0000-4000-8000-0000000009d2','Free','free1','f@x.test','generic','services','self_serve', now() - interval '200 days', now()),
+ ('a0000000-0000-4000-8000-0000000009d3','Kept','kept1','k@x.test','generic','services','self_serve', now() - interval '200 days', now()),
+ ('a0000000-0000-4000-8000-0000000009d4','Ours','ours1','o@x.test','generic','services','operator', now() - interval '200 days', now()),
+ ('a0000000-0000-4000-8000-0000000009d5','Money','money1','m@x.test','generic','services','self_serve', now() - interval '200 days', now()),
+ ('a0000000-0000-4000-8000-0000000009d6','Old','old1','x@x.test','generic','services','self_serve', now() - interval '200 days', now() - interval '300 days'),
+ ('a0000000-0000-4000-8000-0000000009d7','Trial','trial1','t@x.test','generic','services','self_serve', now() + interval '5 days', now());
+INSERT INTO studio_subscriptions (tenant_id, card_token_enc, card_last4, next_charge_on, paid_through, billing_interval, free_until) VALUES
+ ('a0000000-0000-4000-8000-0000000009d1', '\x01', '4242', current_date + 10, current_date + 10, 'month', NULL),
+ ('a0000000-0000-4000-8000-0000000009d2', NULL, NULL, NULL, NULL, 'month', current_date + 5),
+ ('a0000000-0000-4000-8000-000000000001', '\x01', '4242', NULL, NULL, 'month', NULL);
+INSERT INTO people (id, tenant_id, name) VALUES ('c0000000-0000-4000-8000-0000000009d5','a0000000-0000-4000-8000-0000000009d5','Payer');
+INSERT INTO payments (tenant_id, person_id, pretax_amount_minor, total_amount_minor, external_document_id) VALUES
+ ('a0000000-0000-4000-8000-0000000009d5', 'c0000000-0000-4000-8000-0000000009d5', 1000, 1000, 'doc-1');
+SET session_replication_role = origin;
+\o
+
+DO $$
+DECLARE
+  photo UUID := 'a0000000-0000-4000-8000-000000000001';
+  dance UUID := 'a0000000-0000-4000-8000-000000000002';
+  holds JSONB := '{"a0000000-0000-4000-8000-0000000009d1":"running_plan","a0000000-0000-4000-8000-0000000009d2":"running_plan",
+                   "a0000000-0000-4000-8000-0000000009d3":"kept","a0000000-0000-4000-8000-0000000009d4":"set_up_by_opalswift",
+                   "a0000000-0000-4000-8000-0000000009d5":"took_money","a0000000-0000-4000-8000-0000000009d6":"no_notice",
+                   "a0000000-0000-4000-8000-0000000009d7":"running_plan"}';
+  k TEXT;
+  v TEXT;
+  r JSONB;
+  v_photo_tables TEXT[];
+  v_dance_before JSONB := '{}';
+  v_dance_after JSONB := '{}';
+  v_table TEXT;
+  v_n BIGINT;
+  v_cat UUID;
+BEGIN
+  PERFORM set_config('app.encryption_key', 'test-key-for-this-database', false);
+  INSERT INTO studio_deletion_keep (tenant_id) VALUES ('a0000000-0000-4000-8000-0000000009d3');
+  -- A saved card with no plan end: a running plan. The photographer studio's card is a saved card
+  -- after its trial, so take it off to make it a trial that ended.
+  UPDATE studio_subscriptions SET card_token_enc = NULL, card_last4 = NULL WHERE tenant_id = photo;
+
+  FOR k, v IN SELECT * FROM jsonb_each_text(holds) LOOP
+    IF private.studio_deletion_hold(k::uuid) IS DISTINCT FROM v THEN
+      RAISE EXCEPTION 'FAIL hold for %: % (wanted %)', k, private.studio_deletion_hold(k::uuid), v;
+    END IF;
+  END LOOP;
+  IF private.studio_deletion_hold(photo) IS NOT NULL THEN RAISE EXCEPTION 'FAIL the ended trial is held: %', private.studio_deletion_hold(photo); END IF;
+  IF private.studio_deletion_hold(private.platform_hq_tenant()) IS DISTINCT FROM 'hq' AND private.platform_hq_tenant() IS NOT NULL THEN RAISE EXCEPTION 'FAIL HQ not held'; END IF;
+  IF (SELECT reason FROM private.studio_stopped(photo)) <> 'trial' THEN RAISE EXCEPTION 'FAIL reason'; END IF;
+  IF private.studio_deletion_close_days('unpaid', true) <> 120 OR private.studio_deletion_close_days('unpaid', false) <> 90
+     OR private.studio_deletion_close_days('cancelled', true) <> 90 OR private.studio_deletion_close_days('trial', false) <> 90 THEN
+    RAISE EXCEPTION 'FAIL close days';
+  END IF;
+  RAISE NOTICE 'ok  running plans, free time, trials, kept, OpalSwift-set-up, receipts and no-notice studios are held';
+
+  -- Even with every step forged as done, a held studio is never closed or deleted.
+  FOR k IN SELECT jsonb_object_keys(holds) LOOP
+    INSERT INTO studio_deletion_steps (tenant_id, stopped_at, sent, closed_at)
+    VALUES (k::uuid, now() - interval '200 days',
+            jsonb_build_object('email2', jsonb_build_object('delivered', true), 'email4', jsonb_build_object('delivered', true, 'at', now() - interval '5 days')),
+            NULL);
+    IF public.studio_deletion_close(k::uuid) THEN RAISE EXCEPTION 'FAIL closed a held studio %', k; END IF;
+    UPDATE studio_deletion_steps SET closed_at = now() - interval '5 days' WHERE tenant_id = k::uuid;
+    BEGIN
+      PERFORM public.studio_deletion_purge(k::uuid);
+      RAISE EXCEPTION 'FAIL deleted a held studio %', k;
+    EXCEPTION WHEN raise_exception THEN
+      IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF;
+    END;
+    IF (SELECT deleted_at FROM tenants WHERE id = k::uuid) IS NOT NULL THEN RAISE EXCEPTION 'FAIL %', k; END IF;
+  END LOOP;
+  RAISE NOTICE 'ok  a held studio is never closed or deleted, whatever its steps say';
+
+  -- The due studio: not closed before its files email was delivered, nor before its day.
+  INSERT INTO studio_deletion_steps (tenant_id, stopped_at, sent) VALUES (photo, now() - interval '200 days', '{}');
+  IF public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL closed without the files email'; END IF;
+  UPDATE studio_deletion_steps SET sent = '{"email2":{"delivered":true}}', stopped_at = now() - interval '89 days' WHERE tenant_id = photo;
+  IF public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL closed before day 90'; END IF;
+  UPDATE platform_billing_settings SET studio_deletion_on = false;
+  UPDATE studio_deletion_steps SET stopped_at = now() - interval '200 days' WHERE tenant_id = photo;
+  IF public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL closed while switched off'; END IF;
+  UPDATE platform_billing_settings SET studio_deletion_on = true;
+  IF NOT public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL did not close a due studio'; END IF;
+  IF public.studio_deletion_close(photo) THEN RAISE EXCEPTION 'FAIL closed twice'; END IF;
+  RAISE NOTICE 'ok  a studio closes only on its day, with its files delivered and the switch on, once';
+
+  -- Not deleted within 48 hours of the closing email, nor without a checked copy.
+  UPDATE studio_deletion_steps SET sent = sent || jsonb_build_object('email4', jsonb_build_object('delivered', true, 'at', now() - interval '47 hours')) WHERE tenant_id = photo;
+  BEGIN PERFORM public.studio_deletion_purge(photo); RAISE EXCEPTION 'FAIL deleted within 48 hours'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF; END;
+  UPDATE studio_deletion_steps SET sent = sent || jsonb_build_object('email4', jsonb_build_object('delivered', true, 'at', now() - interval '49 hours')) WHERE tenant_id = photo;
+  BEGIN PERFORM public.studio_deletion_purge(photo); RAISE EXCEPTION 'FAIL deleted without a copy'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF; END;
+  PERFORM private.studio_files_save(photo, 'closing', (SELECT stopped_at FROM studio_deletion_steps WHERE tenant_id = photo),
+    'p/z.zip', 10, 'ab', '[]', 'pw', 'p/c.gpg', 'cd', true, now() + interval '30 days');
+  UPDATE studio_files SET delivered = true WHERE tenant_id = photo;
+  IF public.studio_files_password((SELECT id FROM studio_files WHERE tenant_id = photo)) <> 'pw' THEN RAISE EXCEPTION 'FAIL password'; END IF;
+  RAISE NOTICE 'ok  not deleted within 48 hours of the closing email, nor without a checked copy';
+
+  -- Rows the delete guards would refuse go with the studio.
+  INSERT INTO expense_categories (tenant_id, name) VALUES (photo, 'Rent') RETURNING id INTO v_cat;
+  INSERT INTO expenses (id, tenant_id, category_id, description, pretax_amount_minor, total_amount_minor, expense_date, created_by)
+  VALUES (gen_random_uuid(), photo, v_cat, 'Rent', 100, 100, current_date, 'b0000000-0000-4000-8000-00000000000e');
+  INSERT INTO audit_log (tenant_id, action, entity_type, entity_id) VALUES (photo, 'test', 'tenant', photo);
+  BEGIN
+    DELETE FROM expenses WHERE tenant_id = photo;
+    RAISE EXCEPTION 'FAIL an expense was deleted outside a studio deletion';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF;
+  END;
+
+  FOR v_table IN SELECT private.studio_tables() LOOP
+    EXECUTE format('SELECT count(*) FROM %I WHERE tenant_id = $1', v_table) INTO v_n USING dance;
+    v_dance_before := v_dance_before || jsonb_build_object(v_table, v_n);
+  END LOOP;
+
+  r := public.studio_deletion_purge(photo);
+  IF (r ->> 'rows')::int < 10 THEN RAISE EXCEPTION 'FAIL too few rows deleted: %', r; END IF;
+  SELECT array_agg(t) INTO v_photo_tables FROM private.studio_tables() t
+   WHERE (SELECT count(*) FROM (SELECT 1) x) > 0
+     AND EXISTS (SELECT 1 WHERE (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I WHERE tenant_id = %L', t, photo), false, true, '')))[1]::text::int > 0);
+  IF v_photo_tables IS NOT NULL THEN RAISE EXCEPTION 'FAIL rows left in %', v_photo_tables; END IF;
+  IF EXISTS (SELECT 1 FROM auth.users WHERE id IN ('b0000000-0000-4000-8000-00000000000a','b0000000-0000-4000-8000-00000000000e')) THEN
+    RAISE EXCEPTION 'FAIL the studio''s logins are left';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM auth.users WHERE id = 'b0000000-0000-4000-8000-00000000000d') THEN RAISE EXCEPTION 'FAIL another studio''s login went'; END IF;
+  FOR v_table IN SELECT private.studio_tables() LOOP
+    EXECUTE format('SELECT count(*) FROM %I WHERE tenant_id = $1', v_table) INTO v_n USING dance;
+    v_dance_after := v_dance_after || jsonb_build_object(v_table, v_n);
+  END LOOP;
+  IF v_dance_before <> v_dance_after THEN RAISE EXCEPTION 'FAIL another studio changed'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM audit_log WHERE tenant_id = photo AND action = 'test') THEN RAISE EXCEPTION 'FAIL security log went'; END IF;
+  IF (SELECT card_token_enc FROM studio_subscriptions WHERE tenant_id = photo) IS NOT NULL THEN RAISE EXCEPTION 'FAIL card kept'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM studio_files WHERE tenant_id = photo) THEN RAISE EXCEPTION 'FAIL proof went'; END IF;
+  IF EXISTS (SELECT 1 FROM tenants WHERE subdomain = 'photo') THEN RAISE EXCEPTION 'FAIL web address not freed'; END IF;
+  IF (SELECT contact_email FROM tenants WHERE id = photo) <> 'deleted@deleted.invalid' OR (SELECT deleted_at FROM tenants WHERE id = photo) IS NULL THEN
+    RAISE EXCEPTION 'FAIL tenants row not emptied';
+  END IF;
+  IF (SELECT subdomain FROM studio_deletions WHERE tenant_id = photo) <> 'photo' THEN RAISE EXCEPTION 'FAIL deletion log'; END IF;
+  IF EXISTS (SELECT 1 FROM private.studio_purge_marks) THEN RAISE EXCEPTION 'FAIL purge mark left'; END IF;
+  -- Twice: nothing more happens.
+  BEGIN PERFORM public.studio_deletion_purge(photo); RAISE EXCEPTION 'FAIL deleted twice'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'FAIL%' THEN RAISE; END IF; END;
+  IF EXISTS (SELECT 1 FROM public.studio_deletion_due() WHERE tenant_id = photo) THEN RAISE EXCEPTION 'FAIL a deleted studio is still listed'; END IF;
+  RAISE NOTICE 'ok  a due studio is deleted completely, once; another studio, the billing, the security log and the proof stay';
+END $$;
