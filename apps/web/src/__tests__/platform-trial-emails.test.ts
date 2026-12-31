@@ -36,10 +36,10 @@ describe('the emails say what happens next', () => {
     expect(m.html).toContain('2,388');
     expect(m.html).toContain('229');
     expect(m.html).toContain('nothing is deleted');
-    expect(m.html).toContain('from 13 January 2027 no new clients');
+    expect(m.html).toContain("from 13 January 2027 you can't add new clients");
     expect(m.html).toContain('from 20 January 2027 the admin pages');
-    expect(m.html).toContain('from 3 February 2027 new online bookings pause');
-    expect(m.html).toContain('Links to pay money already owed always keep working.');
+    expect(m.html).toContain('from 3 February 2027 online bookings pause');
+    expect(m.html).toContain('Clients can always pay what they owe.');
   });
   it('trial-email-old-price: names the price this studio pays, in both languages (28 Dec 2026)', () => {
     // It said only ₪199 / ₪229 to studios promised the joining price.

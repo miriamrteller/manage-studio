@@ -60,10 +60,10 @@ describe('every email is kind and says what is true', () => {
   it('the last declined try gives the steps from the day after it, and asks nothing scary', () => {
     const m = declineEmail({ language: 'en', studioName: 'Studio Ray', amountAgorot: 22_900, nextTryOn: null, dueOn: '2027-01-03', settingsUrl: 'https://x' });
     // Last try 10 Jan, so the plan stops at midnight starting 11 Jan.
-    expect(m.html).toContain('from 18 January 2027 you won');
+    expect(m.html).toContain("from 18 January 2027 you can't add");
     expect(m.html).toContain('from 25 January 2027 the admin pages');
-    expect(m.html).toContain('from 8 February 2027 new online bookings pause');
-    expect(m.html).toContain('your plan and its price stay as they were');
+    expect(m.html).toContain('from 8 February 2027 online bookings pause');
+    expect(m.html).toContain('with the same plan and price');
   });
 });
 

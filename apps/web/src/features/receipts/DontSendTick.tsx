@@ -39,7 +39,10 @@ export function DontSendTick({
   const [justSaved, setJustSaved] = useState(false);
   const save = useMutation({
     mutationKey: DONT_SEND,
-    mutationFn: (dontSend: boolean) => ImportedReceiptsService.saveSend(incomeIds, !dontSend),
+    // The ids go in with the press, not from this render's closure: React Query swaps in a new
+    // mutationFn only after the screen has updated, so a press just after a search could save the
+    // list from before it (#1341).
+    mutationFn: ({ ids, dontSend }: { ids: string[]; dontSend: boolean }) => ImportedReceiptsService.saveSend(ids, !dontSend),
     onSuccess: async () => {
       setJustSaved(true);
       await Promise.all(
@@ -68,9 +71,9 @@ export function DontSendTick({
             ref={box}
             id={id}
             type="checkbox"
-            checked={save.isPending ? save.variables === true : on}
+            checked={save.isPending ? save.variables?.dontSend === true : on}
             disabled={disabled || save.isPending || incomeIds.length === 0}
-            onChange={(e) => save.mutate(e.target.checked)}
+            onChange={(e) => save.mutate({ ids: incomeIds, dontSend: e.target.checked })}
           />
           {label ?? t('finance.dont_send.tick')}
         </label>

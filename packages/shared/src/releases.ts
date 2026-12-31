@@ -310,6 +310,10 @@ export const RELEASES: readonly Release[] = [
   // The client's address, phone and business number on their receipts (owner yes, 30 Dec 2026: "build
   // and release"). For every studio at once: receipts can't be changed once made.
   { id: 'receipt_client_details', liveOn: '2026-12-30', gated: false },
+  // Ask OpalSwift for every studio, new sign-ups included (owner, 31 Dec 2026), with a help guide on
+  // asking about your own records (that switch stays off until the studio turns it on). Not held to
+  // the 1st: the 1st is tomorrow, and the studios that already have it must keep it.
+  { id: 'ask_opalswift_every_studio', liveOn: '2026-12-31', gated: false, tour: 'ask_about_studio' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

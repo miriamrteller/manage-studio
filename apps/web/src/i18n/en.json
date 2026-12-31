@@ -490,6 +490,7 @@
         "pay_button": "Pay deposit",
         "portal_body": "You are all set. You can see your booking at any time in your client portal.",
         "portal_button": "Go to your client portal",
+        "portal_sign_in": "Please sign in first to see it.",
         "error": "We could not load the next step. The payment link is also in your booking email."
       },
       "back_to_portal": "Back to my account",
@@ -5149,7 +5150,7 @@
       "code_other_email": "This code was given to another email address. Sign in with that one, or write to hello@opalswift.com.",
       "call_credit": "{{amount}} you paid for your set-up call comes off this payment.",
       "private_after": "Then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. We email you two weeks before each change, and you can cancel before it starts.",
-      "card_declined_hint": "We couldn't charge this card. Once you change it, we'll try the new card the next morning.",
+      "card_declined_hint": "This card didn't go through. Change it and we'll try the new one the next morning.",
       "cancel_hint": "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your data."
     },
     "takbull": {
@@ -6838,16 +6839,16 @@
     "dismiss": "Close"
   },
   "plan_pause": {
-    "unpaid_title": "We couldn't take payment for your OpalSwift plan.",
+    "unpaid_title": "Your card didn't go through for your OpalSwift plan.",
     "stopped_title": "You don't have an OpalSwift plan at the moment.",
-    "week_one": "Everything keeps working as usual for now. From {{date}}, you won't be able to add new clients or set up anything new until there's a plan.",
-    "week_two": "For now, adding new clients and setting up anything new is paused. Everything else keeps working. From {{date}}, the admin pages will show only your plan and your data download.",
+    "week_one": "Everything works as usual for now. From {{date}}, until there's a plan, you can't add new clients or set up anything new.",
+    "week_two": "Adding new clients and setting up anything new is paused for now. Everything else works. From {{date}}, the admin pages will show only your plan and your data.",
     "new_work_title": "Adding new things is paused for now",
-    "new_work_body": "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and money keeps working.",
-    "next_step": "From {{date}}, the admin pages will show only your plan and your data download.",
+    "new_work_body": "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+    "next_step": "From {{date}}, the admin pages will show only your plan and your data.",
     "update_card": "Update your card",
     "choose_plan": "Choose a plan",
-    "help": "Need a hand? Write to hello@opalswift.com and we'll gladly help.",
+    "help": "Need a hand? Write to hello@opalswift.com.",
     "dismiss": "Close"
   },
   "terms_change_notice": {
@@ -6876,8 +6877,8 @@
     "download": "Download your data",
     "download_hint": "All your records as spreadsheets, in one .zip file.",
     "download_failed": "Couldn't prepare the download. Try again.",
-    "unpaid_title": "We couldn't take payment for your plan",
-    "unpaid_body": "Update your card to open your admin pages again. Your plan and its price stay as they were, and nothing has been deleted.",
+    "unpaid_title": "Your card didn't go through",
+    "unpaid_body": "Update your card to open your admin pages again. Same plan, same price, and nothing has been deleted.",
     "deleted_on": "On {{date}} we'll close your studio and then delete it. A week before, we'll email you a full copy of your data.",
     "closed": "We've closed your studio. To open everything again, just as it was, choose a plan by {{date}}. After that, it is deleted for good."
   },
@@ -7645,6 +7646,23 @@
         "notes": [
           "The receipt, the comment it starts with and your own copy are in this language. A comment you typed stays as you typed it.",
           "Receipts you already made don’t change."
+        ]
+      },
+      "ask_about_studio": {
+        "title": "Ask OpalSwift about your own records",
+        "summary": "Turn on Ask about your studio's records to ask things like “Did Maya pay yet?”. OpalSwift looks it up in your own records and shows the answer with a link. It stays off until you turn it on.",
+        "steps": [
+          "Open Settings › Extra features and turn on Ask about your studio's records. Or press Ask OpalSwift and press Turn on on the card there.",
+          "Only your studio's admins can turn it on, and only admins can ask about your records.",
+          "Press Ask OpalSwift and ask, for example “Who owes me money?” or “How much came in this month?”",
+          "The answer comes from your own records, with a link to the page it's on. Open the link to check it or to do something about it.",
+          "To stop, turn the switch off in Settings › Extra features. It stops at once."
+        ],
+        "notes": [
+          "What is sent: what you type goes to the AI so it understands the question, with the names we recognise taken out first. A name we don't recognise, such as a nickname, can still go, so it's best to use the name in your records.",
+          "What is never sent: your records. The AI only works out which look-up you mean. OpalSwift then looks it up with your own sign-in and shows the answer on your screen.",
+          "Questions about your records count towards the same 20 questions a day.",
+          "Nothing is changed for you. To do something, open the link and press the button yourself."
         ]
       }
     }
@@ -8490,6 +8508,10 @@
       "receipt_client_details": {
         "title": "Your client’s details on the receipt",
         "body": "Add their address, phone and business or ID number where you make a receipt, or on their page. They go under the client’s name."
+      },
+      "ask_opalswift_every_studio": {
+        "title": "Ask OpalSwift for every studio",
+        "body": "Press Ask OpalSwift to ask how to do something. You can also turn on questions about your own records in Settings › Extra features."
       }
     }
   },
@@ -8905,6 +8927,11 @@
     "review_request": "Review request",
     "contract_signed": "Contract signed",
     "contract_link": "Contract to sign",
+    "card_link": "Card payment link",
+    "enrolment_link": "Enrolment link",
+    "booking_hold": "Held booking time",
+    "payment_document": "Receipt or invoice",
+    "payment_confirmation": "Payment received",
     "appointment_reminder": "%Appointment% reminder",
     "quote_nudge": "Quote follow-up",
     "form_reminder": "Form reminder",

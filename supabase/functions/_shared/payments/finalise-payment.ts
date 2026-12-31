@@ -185,6 +185,7 @@ async function sendConfirmationEmail(
   try {
     await sendRenderedEmail({
       to: payload.recipientEmail,
+      history: { client: service, tenantId: params.tenantId, variables: { engagement_id: params.engagementId } },
       from: sender.from,
       replyTo: sender.replyTo,
       renderInput: {

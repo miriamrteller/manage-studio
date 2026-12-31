@@ -91,6 +91,9 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'help.topics.card_payments.notes.3': { checked: 'b13e7021', true_because: ['connect_payments'] },
   'assistant.studio.turn_on_note': { checked: 'c70434ca', true_because: ['studio_data_answers'] },
   'whats_new.items.ai_assistant_link.body': { checked: '839a23e4', true_because: ['ai_link'] },
+  // The records switch is read by the server on every question, so off stops it at once.
+  'help.topics.ask_about_studio.steps.4': { checked: '1a99afd4', true_because: [{ file: 'apps/web/src/features/assistant/AskAboutStudioSetting.tsx', has: /onCheckedChange=\{\(on\) => studio\.save\.mutate\(on\)\}/ }, { file: 'supabase/functions/assistant-chat/index.ts', has: /assistant_studio_data/ }] },
+  'whats_new.items.ask_opalswift_every_studio.body': { checked: 'f068f7f7', true_because: [{ file: 'apps/web/src/features/settings/components/StudioFeatureSettings.tsx', has: /<AskAboutStudioSetting \/>/ }] },
   'errors.in_use': { checked: 'b52bd043', true_because: [{ file: 'apps/web/src/lib/userError.ts', has: /foreign key/ }] },
   'pages.families.data_retention_note': { checked: '271ea97b', true_because: [{ database: 'delete_client', has: /class_card/ }] },
   'pages.crm.leads.delete_blocked_converted': { checked: '4571669e', true_because: [{ file: 'apps/web/src/features/crm/services/leadService.ts', has: /LeadDeleteBlock = 'converted'/ }] },
@@ -107,8 +110,8 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'whats_new.items.card_switch.body': { checked: 'a21b4127', true_because: ['cards_on_or_off'] },
   'whats_new.items.own_words.body': { checked: 'd2695df5', true_because: ['how_you_work'] },
   'whats_new.items.studio_tips.body': { checked: '0d47bb62', true_because: ['studio_tips'] },
-  'shared:platform.trial.ended_2': { checked: '859e9c69', true_because: ['pause_steps', 'pause_new_work'] },
-  'shared:platform.pause.stopped_body': { checked: 'ef4109e4', true_because: ['pause_steps', 'pause_new_work'] },
+  'shared:platform.trial.ended_2': { checked: '1a578a64', true_because: ['pause_steps', 'pause_new_work'] },
+  'shared:platform.pause.stopped_body': { checked: 'f0a8592a', true_because: ['pause_steps', 'pause_new_work'] },
   'website:index.html: With the Tax Authority, you add VAT and ': { checked: '2105249e', true_because: ['legal_details', 'receipt_type_ypay'] },
   'shared:signup_lead.news_consent': { checked: '2fb36049', true_because: ['stop_our_emails'] },
 };

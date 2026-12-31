@@ -5,7 +5,7 @@ import { useAskAboutStudio } from './askAboutStudio';
 
 /**
  * Settings > Features: "Ask about your studio's records" (owner yes, 24 Dec 2026). Shown only
- * where Ask OpalSwift is on. Off by default; the same switch as the card in the Ask OpalSwift panel.
+ * where Ask OpalSwift is on (every studio since 31 Dec 2026). Off by default; the same switch as the card in the Ask OpalSwift panel.
  */
 export function AskAboutStudioSetting() {
   const { t } = useTranslation();
@@ -14,7 +14,11 @@ export function AskAboutStudioSetting() {
   if (!studio.available) return null;
 
   return (
-    <section className="space-y-2 rounded-lg border border-gray-200 p-4" aria-labelledby={`${id}-label`}>
+    <section
+      data-tour="ask-about-studio"
+      className="space-y-2 rounded-lg border border-gray-200 p-4"
+      aria-labelledby={`${id}-label`}
+    >
       <div className="flex items-center justify-between gap-4">
         <label id={`${id}-label`} htmlFor={`${id}-switch`} className="font-semibold">
           {t('assistant.studio.setting_label')}

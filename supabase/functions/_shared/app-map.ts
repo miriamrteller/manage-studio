@@ -1259,15 +1259,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    }
   ]
@@ -2752,15 +2752,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -3353,15 +3353,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -7530,15 +7530,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -8927,15 +8927,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -11289,15 +11289,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -12709,15 +12709,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -13282,15 +13282,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -14095,15 +14095,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -15210,15 +15210,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -16185,7 +16185,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Keep monthly",
      "Switch to yearly",
      "Card: •••• … …",
-     "We couldn't charge this card. Once you change it, we'll try the new card the next morning.",
+     "This card didn't go through. Change it and we'll try the new one the next morning.",
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
@@ -16230,7 +16230,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להישאר במנוי חודשי",
      "מעבר למנוי שנתי",
      "כרטיס: •••• … …",
-     "לא הצלחנו לחייב את הכרטיס הזה. אחרי שתחליפו אותו, ננסה את הכרטיס החדש למחרת בבוקר.",
+     "החיוב של הכרטיס הזה לא עבר. החליפו אותו וננסה את החדש למחרת בבוקר.",
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
@@ -16458,7 +16458,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Keep monthly",
      "Switch to yearly",
      "Card: •••• … …",
-     "We couldn't charge this card. Once you change it, we'll try the new card the next morning.",
+     "This card didn't go through. Change it and we'll try the new one the next morning.",
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
@@ -16503,7 +16503,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להישאר במנוי חודשי",
      "מעבר למנוי שנתי",
      "כרטיס: •••• … …",
-     "לא הצלחנו לחייב את הכרטיס הזה. אחרי שתחליפו אותו, ננסה את הכרטיס החדש למחרת בבוקר.",
+     "החיוב של הכרטיס הזה לא עבר. החליפו אותו וננסה את החדש למחרת בבוקר.",
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
@@ -17378,7 +17378,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Keep monthly",
      "Switch to yearly",
      "Card: •••• … …",
-     "We couldn't charge this card. Once you change it, we'll try the new card the next morning.",
+     "This card didn't go through. Change it and we'll try the new one the next morning.",
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
@@ -17423,7 +17423,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להישאר במנוי חודשי",
      "מעבר למנוי שנתי",
      "כרטיס: •••• … …",
-     "לא הצלחנו לחייב את הכרטיס הזה. אחרי שתחליפו אותו, ננסה את הכרטיס החדש למחרת בבוקר.",
+     "החיוב של הכרטיס הזה לא עבר. החליפו אותו וננסה את החדש למחרת בבוקר.",
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
@@ -17709,7 +17709,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Keep monthly",
      "Switch to yearly",
      "Card: •••• … …",
-     "We couldn't charge this card. Once you change it, we'll try the new card the next morning.",
+     "This card didn't go through. Change it and we'll try the new one the next morning.",
      "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
      "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
      "Change card",
@@ -17754,7 +17754,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להישאר במנוי חודשי",
      "מעבר למנוי שנתי",
      "כרטיס: •••• … …",
-     "לא הצלחנו לחייב את הכרטיס הזה. אחרי שתחליפו אותו, ננסה את הכרטיס החדש למחרת בבוקר.",
+     "החיוב של הכרטיס הזה לא עבר. החליפו אותו וננסה את החדש למחרת בבוקר.",
      "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
      "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
      "החלפת כרטיס",
@@ -21488,34 +21488,36 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Job after sign next step",
     "en": [
      "We could not load the next step. The payment link is also in your booking email.",
-     "You are all set. You can see your booking at any time in your client portal.",
-     "Go to your client portal",
      "Next: pay the deposit",
      "The deposit of … secures your date.",
      "Pay deposit",
      "Taking you to the payment…",
+     "You are all set. You can see your booking at any time in your client portal.",
+     "Please sign in first to see it.",
+     "Sign in to my account",
+     "Go to your client portal",
      "Pay the deposit now (you can sign the contract later)"
     ],
     "he": [
      "לא הצלחנו לטעון את הצעד הבא. קישור התשלום נמצא גם במייל אישור ההזמנה.",
-     "הכול מוכן. אפשר לראות את ההזמנה בכל עת באזור האישי.",
-     "לאזור האישי",
      "הצעד הבא: תשלום המקדמה",
      "המקדמה בסך … שומרת לך את התאריך.",
      "לתשלום המקדמה",
      "מעבירים אותך לתשלום…",
+     "הכול מוכן. אפשר לראות את ההזמנה בכל עת באזור האישי.",
+     "כדי לראות אותה, נא להיכנס לחשבון.",
+     "כניסה לחשבון שלי",
+     "לאזור האישי",
      "לתשלום המקדמה עכשיו (אפשר לחתום על החוזה אחר כך)"
     ]
    },
    {
     "part": "Back to portal button",
     "en": [
-     "Back to my account",
-     "Sign in to my account"
+     "Back to my account"
     ],
     "he": [
-     "חזרה לחשבון שלי",
-     "כניסה לחשבון שלי"
+     "חזרה לחשבון שלי"
     ]
    },
    {
@@ -24607,15 +24609,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Adding new things is paused for now",
-     "While there's no OpalSwift plan, you can't add new clients, set up anything new, import, or send group emails. Everything to do with your existing clients and …",
-     "From …, the admin pages will show only your plan and your data download.",
-     "Need a hand? Write to hello@opalswift.com and we'll gladly help."
+     "Without an OpalSwift plan, you can't add new clients, set up anything new, import or send group emails. Your existing clients and payments keep working.",
+     "From …, the admin pages will show only your plan and your data.",
+     "Need a hand? Write to hello@opalswift.com."
     ],
     "he": [
      "הוספה של דברים חדשים מושהית בינתיים",
-     "כל עוד אין מנוי ב-OpalSwift, אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. כל מה שקשור ללקוחות הקיימים ולכסף ממשיך לעבוד.",
-     "מ-… דפי הניהול יציגו רק את המנוי שלכם ואת הורדת הנתונים.",
-     "צריכים עזרה? כתבו לנו ל-hello@opalswift.com ונשמח לעזור."
+     "בלי מנוי ב-OpalSwift אי אפשר להוסיף לקוחות חדשים, להקים דברים חדשים, לייבא או לשלוח מיילים לקבוצה. הלקוחות הקיימים והתשלומים ממשיכים לעבוד.",
+     "מ-… יופיעו בדפי הניהול רק המנוי והנתונים שלכם.",
+     "צריכים עזרה? כתבו ל-hello@opalswift.com."
     ]
    },
    {
@@ -25168,8 +25170,8 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Your form has been signed and your enrolment is now active. See you in class!": "Your contract is signed and your %client_project% is booked. We're looking forward to working with you!",
    "Please read the form carefully and sign below to activate your enrolment.": "Please read the contract carefully and sign below to confirm your booking.",
    "Sign your form": "Sign your contract",
-   "Back to my account": "Back to my bookings",
    "Sign in to my account": "Sign in to see my bookings",
+   "Back to my account": "Back to my bookings",
    "example@studio.com": "you@example.com",
    "Date: …": "%client_Project% date: …"
   },
@@ -25271,8 +25273,8 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "הטופס נחתם וההרשמה שלך פעילה. להתראות בשיעור!": "החוזה נחתם ו%client_the_project% שלכם %client_project:שמור|שמורה%. מחכים לעבוד איתך!",
    "אנא קראו בעיון את הטופס וחתמו למטה כדי להפעיל את ההרשמה.": "אנא קראו בעיון את החוזה וחתמו למטה כדי לאשר את ההזמנה.",
    "חתמו על הטופס": "חתמו על החוזה",
-   "חזרה לחשבון שלי": "חזרה להזמנות שלי",
    "כניסה לחשבון שלי": "התחברות לצפייה בהזמנות שלי",
+   "חזרה לחשבון שלי": "חזרה להזמנות שלי",
    "example@studio.com": "you@example.com",
    "תאריך: …": "תאריך %client_the_project%: …"
   }
