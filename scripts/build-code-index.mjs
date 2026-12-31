@@ -37,6 +37,22 @@ export const MAX_INDEX_BYTES = 1_500_000;
 
 const escape = (text) => text.replace(/[⟦⟧|]/g, ' ');
 
+/**
+ * The code cut into pieces of at most PIECE_CHARS, never inside a hidden-wording mark: a mark
+ * cut open would let its words through unmasked (review, 31 Dec 2026).
+ */
+export function cutPieces(code) {
+  const pieces = [];
+  for (let start = 0; start < code.length; ) {
+    let end = Math.min(code.length, start + PIECE_CHARS);
+    const open = code.lastIndexOf('⟦', end - 1);
+    if (end < code.length && open >= start && code.indexOf('⟧', open) >= end) end = open > start ? open : code.indexOf('⟧', open) + 1;
+    pieces.push(code.slice(start, end));
+    start = end;
+  }
+  return pieces;
+}
+
 /** One file's code as Ask OpalSwift reads it: wording in, comments, imports and styling out. */
 export function pieceCode(text, wording, gateFor) {
   let code = stripComments(text)
@@ -129,15 +145,15 @@ function collectRules(pageFiles, wording, gateFor, hebrewOf) {
     const code = pieceCode(text, wording, gateFor);
     const he = hebrewOf(text);
     if (!code) continue;
-    const parts = Math.ceil(code.length / PIECE_CHARS);
-    for (let i = 0; i < parts; i++) {
+    const cut = cutPieces(code);
+    cut.forEach((chunk, i) => {
       pieces.push({
-        part: parts > 1 ? `Rules: ${name} (${i + 1} of ${parts})` : `Rules: ${name}`,
+        part: cut.length > 1 ? `Rules: ${name} (${i + 1} of ${cut.length})` : `Rules: ${name}`,
         pages: [...pages].sort(),
-        code: code.slice(i * PIECE_CHARS, (i + 1) * PIECE_CHARS),
+        code: chunk,
         he,
       });
-    }
+    });
   }
   return pieces;
 }
@@ -197,7 +213,7 @@ export function collectCodeIndex() {
       }
       const text = readFileSync(file, 'utf8');
       const he = hebrewOf(text);
-      pieces.set(file, { part, pages: [path], code: pieceCode(text, wording, gateFor).slice(0, PIECE_CHARS), he });
+      pieces.set(file, { part, pages: [path], code: cutPieces(pieceCode(text, wording, gateFor))[0] ?? '', he });
     }
   }
   const pagesList = [...pieces.values()].sort((a, b) => a.part.localeCompare(b.part) || a.pages[0].localeCompare(b.pages[0]));

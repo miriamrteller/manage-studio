@@ -80,6 +80,8 @@ export async function askAssistant(input: {
  */
 export async function askToLookFurther(input: {
   question: string;
+  /** The unanswered question's id, from its reply. */
+  askedId: string;
   language: Language;
   route: string;
   menu?: { path: string; label: string }[];
@@ -87,7 +89,7 @@ export async function askToLookFurther(input: {
   const route = ROUTE_PATTERN.test(input.route) ? input.route.slice(0, 200) : null;
   try {
     const { data, error } = await supabase.functions.invoke('assistant-chat', {
-      body: { question: input.question, language: input.language, route, menu: input.menu, look_further: true },
+      body: { question: input.question, language: input.language, route, menu: input.menu, look_further: input.askedId },
     });
     const body = await parseFunctionInvokeBody(data, error);
     if (!error && body && body.ok === true && body.reply) return body.reply as AssistantReply;

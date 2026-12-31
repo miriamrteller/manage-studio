@@ -22,6 +22,8 @@ export const PIECE_SEND_CHARS = 3000;
 export const LOOK_FURTHER_MINUTES = 10;
 /** audit_log action for the second step: token counts only, like the first. */
 export const CODE_AUDIT_ACTION = "assistant_code_look";
+/** audit_log action for the second step's token counts, written after the AI answers. */
+export const CODE_USAGE_ACTION = "assistant_code_usage";
 /** The longest reply of the second step. */
 export const MAX_CODE_REPLY_TOKENS = 600;
 
@@ -38,9 +40,13 @@ export async function unpackCodeIndex(packed: string): Promise<CodePiece[]> {
 
 /** Wording behind a switch or release: its words when this studio has it, otherwise a mark. */
 export function resolveGates(code: string, open: GateOpen): string {
-  return code.replace(/⟦([^|⟧]+)\|([^⟧]*)⟧/g, (_m, gate: string, words: string) =>
-    open(gate as WordingGate) ? JSON.stringify(words) : '"[not shown to this studio]"');
+  return code
+    .replace(/⟦([^|⟧]+)\|([^⟧]*)⟧/g, (_m, gate: string, words: string) =>
+      open(gate as WordingGate) ? JSON.stringify(words) : HIDDEN)
+    // A mark cut open (the index never makes one, but never let it through): hidden.
+    .replace(/⟦[^⟧]*$/, HIDDEN);
 }
+const HIDDEN = '"[not shown to this studio]"';
 
 /**
  * The pieces that match the question best: rarer question words count more, and a piece on a
@@ -144,14 +150,14 @@ export function openablePages(pieces: CodePiece[]): string[] {
 }
 
 /** The person's latest Ask OpalSwift row (either step), as the server reads it. */
-export type LatestAsk = { action: string; created_at: string; after_state: { unknown?: unknown } | null } | null;
+export type LatestAsk = { id: string; action: string; created_at: string; after_state: { unknown?: unknown } | null } | null;
 
 /**
  * The second step runs only straight after this person's own question that the guides didn't
  * answer, and once for it: so a question still counts once toward the daily limits.
  */
-export function mayLookFurther(latest: LatestAsk, firstAction: string, now = new Date()): boolean {
-  if (!latest || latest.action !== firstAction || latest.after_state?.unknown !== true) return false;
+export function mayLookFurther(latest: LatestAsk, firstAction: string, askedId: string, now = new Date()): boolean {
+  if (!latest || latest.id !== askedId || latest.action !== firstAction || latest.after_state?.unknown !== true) return false;
   const age = now.getTime() - new Date(latest.created_at).getTime();
   return age >= 0 && age <= LOOK_FURTHER_MINUTES * 60_000;
 }

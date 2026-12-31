@@ -55,6 +55,8 @@ Deno.test("wording this studio can't see is marked, never sent as words", () => 
   const closed = findCodePieces("Takbull", PIECES, [], ALL_CLOSED)[0].code;
   assert(!closed.includes("New card way") && closed.includes("[not shown to this studio]"));
   assert(resolveGates('⟦release:x|New card way⟧', ALL_OPEN).includes("New card way"));
+  // A mark cut open never lets its words through, even when the studio has it.
+  assertEquals(resolveGates('a ⟦release:x|New card', ALL_OPEN), 'a "[not shown to this studio]"');
 });
 
 Deno.test("the prompt and what is sent carry no studio data, only the question and app code", () => {
@@ -79,15 +81,18 @@ Deno.test("an answer is shown only when found, never when it looks like code", (
 
 Deno.test("look further only straight after this person's own unanswered question, and once", () => {
   const now = new Date("2026-12-31T12:00:00Z");
-  const ask = (action: string, minutesAgo: number, unknown: boolean) => ({
+  const ask = (action: string, minutesAgo: number, unknown: boolean, id = "q1") => ({
+    id,
     action,
     created_at: new Date(now.getTime() - minutesAgo * 60_000).toISOString(),
     after_state: { unknown },
   });
-  assert(mayLookFurther(ask("assistant_question", 1, true), "assistant_question", now));
-  assert(!mayLookFurther(null, "assistant_question", now));
-  assert(!mayLookFurther(ask("assistant_question", 1, false), "assistant_question", now));
-  assert(!mayLookFurther(ask("assistant_question", 11, true), "assistant_question", now));
+  assert(mayLookFurther(ask("assistant_question", 1, true), "assistant_question", "q1", now));
+  assert(!mayLookFurther(null, "assistant_question", "q1", now));
+  assert(!mayLookFurther(ask("assistant_question", 1, false), "assistant_question", "q1", now));
+  assert(!mayLookFurther(ask("assistant_question", 11, true), "assistant_question", "q1", now));
+  // Tied to the question that went unanswered: not an earlier one.
+  assert(!mayLookFurther(ask("assistant_question", 1, true, "q2"), "assistant_question", "q1", now));
   // A second press: the latest row is the look itself.
-  assert(!mayLookFurther(ask("assistant_code_look", 0, true), "assistant_question", now));
+  assert(!mayLookFurther(ask("assistant_code_look", 0, true), "assistant_question", "q1", now));
 });

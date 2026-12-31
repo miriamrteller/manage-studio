@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { buildCodeIndexSource, collectCodeIndex, MAX_INDEX_BYTES } from '../build-code-index.mjs';
+import { buildCodeIndexSource, collectCodeIndex, cutPieces, MAX_INDEX_BYTES, PIECE_CHARS } from '../build-code-index.mjs';
 import { buildCodeIndexForRelease } from './deploy-functions.mjs';
 
 const pieces = collectCodeIndex();
@@ -23,6 +23,18 @@ test('the rules behind the screens are in, prices and offers that are not public
     assert.ok(!parts.some((p) => p.startsWith(left)), `${left} must stay out`);
   }
   for (const p of pieces.filter((x) => x.part.startsWith('Server rules'))) assert.ok(!/["'`]/.test(p.code), `${p.part}: numbers only`);
+});
+
+test('review 31 Dec: no piece ends inside a hidden-wording mark', () => {
+  for (const p of pieces) {
+    const marks = p.code.match(/[⟦⟧]/g) ?? [];
+    for (let i = 0; i < marks.length; i++) assert.equal(marks[i], i % 2 === 0 ? '⟦' : '⟧', `${p.part}: mark cut open`);
+    assert.equal(marks.length % 2, 0, `${p.part}: mark cut open`);
+  }
+  const long = `${'a'.repeat(PIECE_CHARS - 5)}⟦release:x|hidden words⟧ more`;
+  const cut = cutPieces(long);
+  assert.deepEqual(cut, [`${'a'.repeat(PIECE_CHARS - 5)}`, '⟦release:x|hidden words⟧ more']);
+  assert.equal(cut.join(''), long);
 });
 
 test('only the app pages studios and their clients use, never the platform owner pages', () => {

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MessageCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { AssistantPrefill, AssistantReply } from '@shared/assistantReply';
+import { LOOK_FURTHER_RELEASE, type AssistantPrefill, type AssistantReply } from '@shared/assistantReply';
 import { askAssistant, askToLookFurther, type AssistantTurn } from './askAssistant';
 import type { AssistantExchange } from './AssistantContext';
 import { useAssistantMenu } from './useAssistantMenu';
@@ -14,9 +14,6 @@ import { useTenant } from '@/hooks/useTenant';
 import { useAskAboutStudio, useStudioLookups, useStudioPeopleNames } from './askAboutStudio';
 import { LookupAnswer } from './LookupAnswer';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
-
-/** Looks further, in how OpalSwift works, when no guide answers (owner yes, 31 Dec 2026). */
-const LOOK_FURTHER_RELEASE = 'ask_opalswift_looks_further';
 
 const MAX_QUESTION_CHARS = 1000;
 
@@ -145,14 +142,15 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
       studioData: studioReady,
       lookups: studioLookups,
     });
-    const looking = result.ok && result.reply.canLookFurther === true && isReleased(LOOK_FURTHER_RELEASE);
+    const lookFurtherId = result.ok && isReleased(LOOK_FURTHER_RELEASE) ? result.reply.lookFurtherId ?? null : null;
+    const looking = lookFurtherId !== null;
     setExchanges((prev) => prev.map((x) => (x.id === id ? { ...x, result, looking } : x)));
     if (result.ok && result.remaining !== null) setRemaining(result.remaining);
     if (!result.ok && result.code === 'daily_limit') setRemaining(0);
     if (looking) {
       // Not in the guides: look further, in how OpalSwift works. If nothing turns up, the
       // first answer stands ("noted so a guide gets written").
-      const further = await askToLookFurther({ question: sent, language, route: location.pathname, menu });
+      const further = lookFurtherId ? await askToLookFurther({ question: sent, askedId: lookFurtherId, language, route: location.pathname, menu }) : null;
       setExchanges((prev) =>
         prev.map((x) =>
           x.id === id ? { ...x, looking: false, result: further && x.result?.ok ? { ...x.result, reply: further } : x.result } : x,

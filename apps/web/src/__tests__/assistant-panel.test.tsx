@@ -210,7 +210,7 @@ describe('Ask OpalSwift panel', () => {
 
   describe('look further when the guides don\'t answer (owner yes, 31 Dec 2026)', () => {
     const unknown: AssistantReply = {
-      answer: "I don't know yet.", guideIds: [], showMe: null, openPage: null, unknown: true, unknownReason: 'missing_guide', prefill: null, canLookFurther: true,
+      answer: "I don't know yet.", guideIds: [], showMe: null, openPage: null, unknown: true, unknownReason: 'missing_guide', prefill: null, lookFurtherId: '00000000-0000-4000-8000-000000000001',
     };
     it('says it is looking further, then shows the answer with where it came from and Show me', async () => {
       askAssistant.mockResolvedValueOnce({ ok: true, remaining: 19, reply: unknown });
@@ -221,7 +221,9 @@ describe('Ask OpalSwift panel', () => {
       await screen.findByText('assistant.looking_further');
       fireEvent.change(screen.getByLabelText('assistant.question_label'), { target: { value: 'next' } });
       expect(screen.getByRole('button', { name: 'assistant.ask' })).toBeDisabled();
-      expect(askToLookFurther).toHaveBeenCalledWith(expect.objectContaining({ question: 'What other payment ways can I connect?', menu: MENU }));
+      expect(askToLookFurther).toHaveBeenCalledWith(
+        expect.objectContaining({ question: 'What other payment ways can I connect?', askedId: '00000000-0000-4000-8000-000000000001', menu: MENU }),
+      );
       found({ answer: 'Open Settings › Online payments.', guideIds: [], showMe: null, openPage: '/admin/settings?tab=payment', unknown: false, unknownReason: null, prefill: null, source: 'code' });
       await screen.findByText('Open Settings › Online payments.');
       expect(screen.getByText('assistant.from_code')).toBeTruthy();
@@ -240,7 +242,7 @@ describe('Ask OpalSwift panel', () => {
       await waitFor(() => expect(screen.getByRole('button', { name: 'assistant.ask' })).not.toBeDisabled());
     });
     it('only looks further when the server offers it, and once per question', async () => {
-      askAssistant.mockResolvedValueOnce({ ok: true, remaining: 19, reply: { ...unknown, canLookFurther: false } });
+      askAssistant.mockResolvedValueOnce({ ok: true, remaining: 19, reply: { ...unknown, lookFurtherId: null } });
       render(<Harness onShowMe={() => {}} />);
       ask('Another?');
       await screen.findByText('assistant.gap_noted');
