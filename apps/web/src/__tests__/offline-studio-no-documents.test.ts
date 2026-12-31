@@ -16,6 +16,7 @@ function tenantService(tenantRow: Record<string, unknown>) {
         eq: () => chain,
         not: () => chain,
         limit: () => chain,
+        order: () => chain,
         insert: (...args: unknown[]) => {
           insert(...(args as []));
           return chain;

@@ -75,7 +75,7 @@ export async function tenantIssuesNoDocuments(
 }
 
 // The rule itself is written once in packages/shared/src/documentRoute.ts.
-import { documentRouteFor } from "./email-dist/documentRoute.js";
+import { documentRouteFor, REFUND_ORIGINAL_UNKNOWN } from "./email-dist/documentRoute.js";
 export {
   BUNDLED_ONLY_INVOICING,
   type DocumentRoute,
@@ -115,14 +115,20 @@ export function fixedDocumentKind(input: {
   return current === "receipt" ? "receipt" : current === "invoice_receipt" ? "tax_invoice_receipt" : null;
 }
 
-/** The kind given to a queue row for this payment (sale), if one was queued before. */
-async function queuedKindOf(service: SupabaseClient, paymentId: string): Promise<string | null> {
-  const { data, error } = await service
+/**
+ * The kind given to a sale queue row for this payment, the oldest first. For a refund's original
+ * only a row that succeeded counts: a dead or dropped row's document was never issued.
+ */
+async function queuedKindOf(service: SupabaseClient, paymentId: string, onlyIssued: boolean): Promise<string | null> {
+  let query = service
     .from("document_queue")
     .select("sale_document_kind")
     .eq("payment_id", paymentId)
-    .eq("document_kind", "sale")
+    .eq("document_kind", "sale");
+  if (onlyIssued) query = query.eq("status", "succeeded");
+  const { data, error } = await query
     .not("sale_document_kind", "is", null)
+    .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle();
   if (error) throw error;
@@ -132,7 +138,7 @@ async function queuedKindOf(service: SupabaseClient, paymentId: string): Promise
 export async function enqueueDocument(
   service: SupabaseClient,
   params: EnqueueParams,
-): Promise<{ queued: boolean; queueId?: string; notIssued?: boolean; later?: boolean }> {
+): Promise<{ queued: boolean; queueId?: string; notIssued?: boolean; later?: boolean; reason?: typeof REFUND_ORIGINAL_UNKNOWN }> {
   const [{ data: tenant, error: tenantError }, { data: payment, error: paymentError }] = await Promise.all([
     service.from("tenants").select(DOCUMENT_SETTING_COLUMNS).eq("id", params.tenantId).maybeSingle(),
     service.from("payments").select("provider, receipt_later, refunds_payment_id, sale_document_kind").eq("id", params.paymentId)
@@ -156,7 +162,7 @@ export async function enqueueDocument(
     if (originalError) throw originalError;
     original = {
       issued: (row?.issued_document_kind as string | null) ?? null,
-      queued: asKind(row?.issued_document_kind as string | null) ? null : await queuedKindOf(service, originalId),
+      queued: asKind(row?.issued_document_kind as string | null) ? null : await queuedKindOf(service, originalId, true),
       asked: (row?.sale_document_kind as string | null) ?? null,
     };
   }
@@ -188,26 +194,29 @@ export async function enqueueDocument(
     return { queued: false };
   }
   if (params.documentKind === "sale" && decision.route === "queue") {
-    fixedKind = kindNow(await queuedKindOf(service, params.paymentId));
+    fixedKind = kindNow(await queuedKindOf(service, params.paymentId, false));
   }
   // A refund whose original document isn't known: never guess which one it credits.
   if (decision.route === "queue" && params.documentKind === "refund" && !fixedKind) {
     decision = {
       route: "not_issued",
-      reason: "The document this refund credits isn't recorded; issue the credit document in your invoicing service",
+      reason: `${REFUND_ORIGINAL_UNKNOWN}: the document this refund credits isn't recorded; issue the credit document in the invoicing service`,
     };
   }
 
   if (decision.route === "not_issued") {
     // One record per payment and kind: a replayed finalise must not add a second row.
-    const { data: existing } = await service
+    const { data: existing, error: existingError } = await service
       .from("document_queue")
       .select("id")
       .eq("payment_id", params.paymentId)
       .eq("document_kind", params.documentKind)
       .eq("status", "not_issued")
       .maybeSingle();
-    if (existing) return { queued: false, notIssued: true };
+    if (existingError) throw existingError;
+    const why: { reason?: typeof REFUND_ORIGINAL_UNKNOWN } =
+      decision.reason.startsWith(REFUND_ORIGINAL_UNKNOWN) ? { reason: REFUND_ORIGINAL_UNKNOWN } : {};
+    if (existing) return { queued: false, notIssued: true, ...why };
     const { error: notIssuedError } = await service.from("document_queue").insert({
       tenant_id: params.tenantId,
       payment_id: params.paymentId,
@@ -216,7 +225,7 @@ export async function enqueueDocument(
       last_error: decision.reason,
     });
     if (notIssuedError && !isUniqueViolation(notIssuedError)) throw notIssuedError;
-    return { queued: false, notIssued: true };
+    return { queued: false, notIssued: true, ...why };
   }
 
   const { data, error } = await service

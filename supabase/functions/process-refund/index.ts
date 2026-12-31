@@ -116,5 +116,9 @@ Deno.serve(withMonitoring("process-refund", async (req) => {
     return internalError("process-refund", "message" in result ? result.message : result.error);
   }
 
-  return jsonResponse({ ok: true, refundPaymentId: result.refundPaymentId });
+  return jsonResponse({
+    ok: true,
+    refundPaymentId: result.refundPaymentId,
+    ...(result.documentNotIssued ? { documentNotIssued: result.documentNotIssued } : {}),
+  });
 }));

@@ -88,6 +88,13 @@ describe('RefundPaymentModal', () => {
     expect(invoke.mock.calls[0][1].body).not.toHaveProperty('amount_minor');
   });
 
+  it("says when the credit must be issued by hand because the credited document isn't known (PR 1313)", async () => {
+    invoke.mockResolvedValue({ data: { ok: true, documentNotIssued: 'refund_original_unknown' }, error: null });
+    modal();
+    fireEvent.click(screen.getByRole('button', { name: 'finance.refund_payment.submit' }));
+    expect(await screen.findByText(/finance\.refund_payment\.credit_unknown/)).toBeTruthy();
+  });
+
   it('a partial refund sends the typed amount; over what is left is refused', async () => {
     invoke.mockResolvedValue({ data: { ok: true }, error: null });
     modal(10000);

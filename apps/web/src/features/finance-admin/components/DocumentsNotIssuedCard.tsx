@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { receiptProblemFrom } from '@shared/receiptProblems';
+import { isRefundOriginalUnknown } from '@shared/documentRoute';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 
@@ -85,7 +86,9 @@ export function DocumentsNotIssuedCard() {
                 {row.status === 'not_issued'
                   ? t(
                       row.document_kind === 'refund'
-                        ? 'finance.documents_not_issued.reason_refund'
+                        ? isRefundOriginalUnknown(row.last_error)
+                          ? 'finance.documents_not_issued.reason_refund_original_unknown'
+                          : 'finance.documents_not_issued.reason_refund'
                         : 'finance.documents_not_issued.reason_not_issued',
                       { provider },
                     )

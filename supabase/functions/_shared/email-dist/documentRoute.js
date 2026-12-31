@@ -8,6 +8,14 @@ export const BUNDLED_ONLY_INVOICING = ['grow', 'icount', 'invoice4u'];
  */
 export const NO_DOCUMENTS_YET_INVOICING = ['tranzila', 'yesh'];
 /**
+ * A refund not issued because the document it credits isn't known (document_queue.last_error
+ * starts with this). The studio is told so, in its own words, on Finance and in the refund dialog.
+ */
+export const REFUND_ORIGINAL_UNKNOWN = 'refund_original_unknown';
+export function isRefundOriginalUnknown(lastError) {
+    return (lastError ?? '').startsWith(REFUND_ORIGINAL_UNKNOWN);
+}
+/**
  * Pure: what to do with a document for this payment. Grow, iCount and Invoice4U have no
  * standalone document API, so a cash / bank-transfer payment, another provider's payment or a
  * refund can never get a document from them (payments audit P2 #12).

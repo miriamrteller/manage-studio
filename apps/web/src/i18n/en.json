@@ -3939,6 +3939,7 @@
       "description": "These payments have no receipt or invoice from your invoicing service, and will not get one by themselves. Issue the document yourself for each one.",
       "reason_not_issued": "Not issued: {{provider}} only issues documents with its own card payments. Issue this receipt yourself. For cash receipts in future, use Green Invoice or YPay for documents.",
       "reason_refund": "Not issued: {{provider}} cannot issue a refund document from OpalSwift. Issue the credit document in {{provider}}.",
+      "reason_refund_original_unknown": "We couldn’t tell which document this refund credits, so could you issue the credit in {{provider}} yourself?",
       "details": "Details",
       "refund": "Refund",
       "method_cash": "Cash",
@@ -4332,7 +4333,8 @@
       "manual_submit": "Record refund",
       "manual_success": "Refund recorded.",
       "bundled_note": "The refund is sent to your payment provider. Any provider message is shown below if it fails.",
-      "unsure": "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund."
+      "unsure": "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
+      "credit_unknown": "We couldn’t tell which document it credits, so could you issue the credit in {{provider}} yourself?"
     },
     "payment_history": {
       "empty": "No payments yet.",

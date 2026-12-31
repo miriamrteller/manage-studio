@@ -4332,6 +4332,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payments without a tax document",
      "These payments have no receipt or invoice from your invoicing service, and will not get one by themselves. Issue the document yourself for each one.",
      "Refund",
+     "We couldn’t tell which document this refund credits, so could you issue the credit in … yourself?",
      "Not issued: … cannot issue a refund document from OpalSwift. Issue the credit document in ….",
      "Not issued: … only issues documents with its own card payments. Issue this receipt yourself. For cash receipts in future, use Green Invoice or YPay for documen…",
      "Details"
@@ -4340,6 +4341,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלומים ללא מסמך מס",
      "לתשלומים האלה אין קבלה או חשבונית משירות החשבוניות שלכם, והם לא יקבלו אותה מעצמם. הפיקו את המסמך בעצמכם לכל אחד מהם.",
      "החזר",
+     "לא הצלחנו לזהות איזה מסמך ההחזר הזה מזכה, אז נשמח אם תפיקו את מסמך הזיכוי ב-… בעצמכם.",
      "לא הופק: … לא יכול להפיק מסמך החזר מ‑OpalSwift. הפיקו את מסמך הזיכוי ב‑….",
      "לא הופק: … מפיק מסמכים רק עם תשלומי הכרטיס שלו. הפיקו את הקבלה הזו בעצמכם. לקבלות על מזומן בעתיד, השתמשו בחשבונית ירוקה או ב‑YPay למסמכים.",
      "פרטים"
@@ -6506,6 +6508,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Refund recorded.",
      "Refund processed.",
+     "We couldn’t tell which document it credits, so could you issue the credit in … yourself?",
      "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
      "Refund payment",
      "… refunds cannot be made from OpalSwift. First refund the payment in your … dashboard, then press \"Record refund\" so OpalSwift shows it as refunded. No money i…",
@@ -6520,6 +6523,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "ההחזר נרשם.",
      "ההחזר בוצע.",
+     "לא הצלחנו לזהות איזה מסמך הוא מזכה, אז נשמח אם תפיקו את מסמך הזיכוי ב-… בעצמכם.",
      "ייתכן שההחזר כבר בוצע. כדאי לבדוק קודם אצל ספק התשלומים. כדי להחזיר סכום נוסף, סגרו את החלון ופתחו החזר חדש.",
      "החזר תשלום",
      "לא ניתן לבצע החזרים של … מתוך OpalSwift. קודם בצעו את ההחזר בלוח הבקרה של …, ואז לחצו על \"רישום החזר\" כדי ש‑OpalSwift יציג את התשלום כמוחזר. הכפתור הזה לא מעבי…",
@@ -11490,6 +11494,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Refund recorded.",
      "Refund processed.",
+     "We couldn’t tell which document it credits, so could you issue the credit in … yourself?",
      "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
      "Refund payment",
      "… refunds cannot be made from OpalSwift. First refund the payment in your … dashboard, then press \"Record refund\" so OpalSwift shows it as refunded. No money i…",
@@ -11504,6 +11509,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "ההחזר נרשם.",
      "ההחזר בוצע.",
+     "לא הצלחנו לזהות איזה מסמך הוא מזכה, אז נשמח אם תפיקו את מסמך הזיכוי ב-… בעצמכם.",
      "ייתכן שההחזר כבר בוצע. כדאי לבדוק קודם אצל ספק התשלומים. כדי להחזיר סכום נוסף, סגרו את החלון ופתחו החזר חדש.",
      "החזר תשלום",
      "לא ניתן לבצע החזרים של … מתוך OpalSwift. קודם בצעו את ההחזר בלוח הבקרה של …, ואז לחצו על \"רישום החזר\" כדי ש‑OpalSwift יציג את התשלום כמוחזר. הכפתור הזה לא מעבי…",
