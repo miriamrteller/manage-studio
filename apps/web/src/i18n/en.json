@@ -800,7 +800,8 @@
       "code_needs_email": "Type your email above first.",
       "reset_sent": "If there is an account for {{email}}, we've emailed it a link to set a new password. Signing in with an emailed link or code still works.",
       "reset_error": "We could not send the email. Try again in a minute, or sign in with an emailed link.",
-      "sign_in_off": "Sign-in is switched off for this email. Please contact the studio if you need anything."
+      "sign_in_off": "Sign-in is switched off for this email. Please contact the studio if you need anything.",
+      "after_sign_ended": "Your access after signing has ended. Please sign in to see your portal."
     },
     "people": {
       "title": "Students & adults",
