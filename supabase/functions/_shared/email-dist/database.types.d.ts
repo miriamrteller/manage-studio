@@ -11292,6 +11292,12 @@ export type Database = {
                     tier_minimum: Database["public"]["Enums"]["tenant_plan"];
                 }[];
             };
+            preview_marketing_optins: {
+                Args: {
+                    p_person_ids: string[];
+                };
+                Returns: string[];
+            };
             preview_notification_blast_recipients: {
                 Args: {
                     p_account_id?: string;
