@@ -196,6 +196,7 @@ export async function sendPaymentDocumentClientEmail(
   try {
     await sendHtmlEmail({
       to: recipientEmail,
+      history: { client: service, tenantId: params.tenantId, loggedAs: "payment_document", personId: payment.person_id as string, variables: { payment_id: params.paymentId } },
       from: sender.from,
       replyTo: sender.replyTo,
       subject,

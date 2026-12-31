@@ -116,7 +116,7 @@ export async function sendNoDocumentPaymentConfirmation(
   });
 
   try {
-    await sendHtmlEmail({ to: recipientEmail, from: sender.from, replyTo: sender.replyTo, subject, html });
+    await sendHtmlEmail({ to: recipientEmail, history: { client: service, tenantId: params.tenantId, loggedAs: "payment_confirmation", personId: payment.person_id as string }, from: sender.from, replyTo: sender.replyTo, subject, html });
   } catch (err) {
     await service.from("audit_log").insert({
       tenant_id: params.tenantId,
