@@ -255,9 +255,14 @@ export async function clientWasImported(
   return Boolean(imported?.person_id);
 }
 
+/** The app path that opens a sign-in link. The token is in the fragment, never sent to a server. */
+export function clientSignInPath(token: string): string {
+  return `/signin#t=${encodeURIComponent(token)}`;
+}
+
 /** The studio page that opens a sign-in link. The token is in the fragment. */
 export function clientSignInUrl(tenantBase: string, token: string): string {
-  return `${tenantBase.replace(/\/$/, "")}/signin#t=${encodeURIComponent(token)}`;
+  return `${tenantBase.replace(/\/$/, "")}${clientSignInPath(token)}`;
 }
 
 /** A token as the sign-in page sends it: base64url, 32–128 characters, else null. */
@@ -267,18 +272,36 @@ export function cleanSignInToken(value: unknown): string | null {
   return /^[A-Za-z0-9_-]{32,128}$/.test(t) ? t : null;
 }
 
-/** A new 3-day sign-in link for this login. Returns the raw token (store only its hash). */
+/**
+ * A link that lasts no longer than this opens ONCE (#1317): the one made right after a contract
+ * is signed. The 3-day links in booking emails open as often as needed until they run out, as before.
+ */
+export const ONE_TIME_LINK_MAX_SECONDS = 60 * 60;
+
+/** True when a link's lifetime makes it a one-time link. */
+export function isOneTimeLink(createdAt: string, expiresAt: string): boolean {
+  const life = (Date.parse(expiresAt) - Date.parse(createdAt)) / 1000;
+  return Number.isFinite(life) && life <= ONE_TIME_LINK_MAX_SECONDS;
+}
+
+/**
+ * A new sign-in link for this login: 3 days, or ttlSeconds (a short one opens once). Returns the
+ * raw token (store only its hash).
+ */
 export async function newClientSignInLink(
   service: SupabaseClient,
-  params: { tenantId: string; userId: string; engagementId?: string | null },
+  params: { tenantId: string; userId: string; engagementId?: string | null; ttlSeconds?: number },
 ): Promise<string | null> {
   const token = newInviteToken();
-  const expiresAt = new Date(Date.now() + SIGN_IN_LINK_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const ttlMs = (params.ttlSeconds ?? SIGN_IN_LINK_DAYS * 24 * 60 * 60) * 1000;
+  const createdAt = new Date();
+  const expiresAt = new Date(createdAt.getTime() + ttlMs).toISOString();
   const { error } = await service.from("client_sign_in_links").insert({
     tenant_id: params.tenantId,
     user_profile_id: params.userId,
     engagement_id: params.engagementId ?? null,
     token_hash: await inviteTokenHash(token),
+    created_at: createdAt.toISOString(),
     expires_at: expiresAt,
   });
   return error ? null : token;
@@ -288,6 +311,23 @@ export type OpenSignInLinkResult =
   | { ok: true; access_token: string; refresh_token: string }
   | { ok: false; code: "expired" | "sign_in" };
 
+/**
+ * Marks a one-time link used, in one conditional update: true only for the one request that
+ * finds it unused. Two at the same time can't both pass.
+ */
+export async function claimOneTimeLink(
+  service: Pick<SupabaseClient, "from">,
+  linkId: string,
+): Promise<boolean> {
+  const { data, error } = await service
+    .from("client_sign_in_links")
+    .update({ last_used_at: new Date().toISOString() })
+    .eq("id", linkId)
+    .is("last_used_at", null)
+    .select("id");
+  return !error && Array.isArray(data) && data.length === 1;
+}
+
 /** Opens a sign-in link: a normal session for the client's own login at the studio. */
 export async function openClientSignInLink(
   service: SupabaseClient,
@@ -295,12 +335,14 @@ export async function openClientSignInLink(
 ): Promise<OpenSignInLinkResult> {
   const { data: link } = await service
     .from("client_sign_in_links")
-    .select("id, tenant_id, user_profile_id, expires_at")
+    .select("id, tenant_id, user_profile_id, created_at, expires_at, last_used_at")
     .eq("token_hash", await inviteTokenHash(token))
     .maybeSingle();
   if (!link || new Date(link.expires_at as string).getTime() < Date.now()) {
     return { ok: false, code: "expired" };
   }
+  const oneTime = isOneTimeLink(link.created_at as string, link.expires_at as string);
+  if (oneTime && link.last_used_at) return { ok: false, code: "expired" };
 
   // Check again: the login must still be a client login at this studio.
   const { data: profile } = await service
@@ -318,13 +360,19 @@ export async function openClientSignInLink(
     return { ok: false, code: "sign_in" };
   }
 
+  // A one-time link is claimed before any session is made, in one conditional update: of two
+  // requests at once, only one finds last_used_at still empty.
+  if (oneTime && !(await claimOneTimeLink(service, link.id as string))) return { ok: false, code: "expired" };
+
   const session = await sessionForStudioLogin(service, { tenantId: link.tenant_id as string, email: row.email });
   if (!session) return { ok: false, code: "sign_in" };
 
-  await service
-    .from("client_sign_in_links")
-    .update({ last_used_at: new Date().toISOString() })
-    .eq("id", link.id);
+  if (!oneTime) {
+    await service
+      .from("client_sign_in_links")
+      .update({ last_used_at: new Date().toISOString() })
+      .eq("id", link.id);
+  }
   return { ok: true, ...session };
 }
 
