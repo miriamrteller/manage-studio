@@ -33,7 +33,7 @@ We are working to fix these. If something does not work for you, please tell us 
 
 ## Accessibility coordinator
 
-- Name: OpalSwift accessibility contact
+- Name: Miriam Teller
 - Phone: 058-442-1987 · Email: hello@opalswift.com
 - Address: Jerusalem, Israel
 
