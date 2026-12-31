@@ -5373,8 +5373,8 @@ export type Database = {
                 Row: {
                     charging_enabled: boolean;
                     id: boolean;
-                    studio_deletion_from: string;
                     studio_copy_opened_at: string | null;
+                    studio_deletion_from: string;
                     studio_deletion_on: boolean;
                     takbull_api_key_enc: string | null;
                     takbull_api_secret_enc: string | null;
@@ -5387,8 +5387,8 @@ export type Database = {
                 Insert: {
                     charging_enabled?: boolean;
                     id?: boolean;
-                    studio_deletion_from?: string;
                     studio_copy_opened_at?: string | null;
+                    studio_deletion_from?: string;
                     studio_deletion_on?: boolean;
                     takbull_api_key_enc?: string | null;
                     takbull_api_secret_enc?: string | null;
@@ -5401,8 +5401,8 @@ export type Database = {
                 Update: {
                     charging_enabled?: boolean;
                     id?: boolean;
-                    studio_deletion_from?: string;
                     studio_copy_opened_at?: string | null;
+                    studio_deletion_from?: string;
                     studio_deletion_on?: boolean;
                     takbull_api_key_enc?: string | null;
                     takbull_api_secret_enc?: string | null;
