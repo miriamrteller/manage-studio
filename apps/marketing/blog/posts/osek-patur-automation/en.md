@@ -3,7 +3,7 @@ title: "Osek patur automation: what to automate first, and what to keep by hand"
 description: "Five jobs an osek patur can stop doing by hand, which one to do first, how to start each one, and four things you should always do yourself."
 coverAlt: Five cards joined by a line, four with a tick and one with a clock
 author: yoni
-publish: 2027-01-03 08:00
+publish: 2026-12-31 12:00
 related: client-management-for-freelancers, from-osek-patur-to-osek-murshe, get-paid-on-time-freelancer
 ---
 
