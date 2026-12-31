@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { cardAccountCostsWithVat } from '@shared/cardOnboarding';
+import { cardAccountCostsWithVat } from '@shared/cardAccountCosts';
 import type { StudioProfile } from '@shared/index';
 import { studioDate } from '@shared/studioTime';
 import { israelVatRateOn } from '@shared/vat';

@@ -30,24 +30,8 @@ export declare function cardOnboardingShown(devSite: boolean, live?: boolean): b
  * studio's own screens, so nobody can open one by calling the function directly.
  */
 export declare const CARD_ACCOUNT_PICK_FEATURE = "billing:takbull_testing";
-/**
- * What one studio account costs OpalSwift, before VAT, in agorot, and what the studio pays per card
- * payment (Takbull's offer to OpalSwift, 21 Dec 2026, option A). Every screen that names a cost
- * takes it from here.
- */
-export declare const CARD_ACCOUNT_COSTS: {
-    readonly openingAgorot: 10000;
-    readonly monthlyAgorot: 2000;
-    readonly savedCardsMonthlyAgorot: 1000;
-    /** Percent of each card payment, plus VAT, paid by the studio to UPay. */
-    readonly studioFeePercent: 1.4;
-};
-/** The costs with VAT, in agorot: what the platform owner actually pays. */
-export declare function cardAccountCostsWithVat(vatRatePercent: number): {
-    openingAgorot: number;
-    monthlyAgorot: number;
-    monthlyWithSavedCardsAgorot: number;
-};
+/** What a studio pays UPay on each card payment, in percent, plus VAT. Every screen takes it from here. */
+export declare const CARD_FEE_PERCENT = 1.4;
 /**
  * "Already using invoicing software?" at sign-up (owner, 29 Dec 2026): only software that works
  * with OpalSwift is named. 'none' = no software; 'other' = something that doesn't connect, so the

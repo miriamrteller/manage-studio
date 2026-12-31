@@ -11,15 +11,17 @@ const pieces = collectCodeIndex();
 test('bug 31 Dec: the payment choice is in the index with every way it offers', () => {
   const choice = pieces.find((p) => p.part === 'Payment provider choice');
   assert.ok(choice, 'Payment provider choice missing');
-  for (const words of ['YPay', 'Takbull', 'Coming soon']) assert.ok(choice.code.includes(words), `${words} missing`);
-  assert.ok(choice.he.includes('בקרוב'));
+  for (const words of ['YPay', 'record payments myself']) assert.ok(choice.code.includes(words), `${words} missing`);
+  // Cards through Takbull have their own card on the same page.
+  const cards = pieces.filter((p) => p.part.startsWith('Card payments settings card')).map((p) => p.code).join('');
+  assert.ok(cards.includes('Takbull'), 'Takbull missing');
 });
 
 test('the rules behind the screens are in, prices and offers that are not public are not', () => {
   const parts = pieces.map((p) => p.part);
   assert.ok(parts.some((p) => p.startsWith('Rules: providerPairing')), 'which payment way needs what');
   assert.ok(parts.some((p) => p.startsWith('Server rules: enrol-reminders')), 'reminder timings');
-  for (const left of ['Rules: platformPlan', 'Rules: freeCoupon', 'Rules: database.types', 'Rules: legal/', 'Server rules: client-login', 'Server rules: rate-limit']) {
+  for (const left of ['Rules: platformPlan', 'Rules: freeCoupon', 'Rules: cardAccountCosts', 'Rules: database.types', 'Rules: legal/', 'Server rules: client-login', 'Server rules: rate-limit']) {
     assert.ok(!parts.some((p) => p.startsWith(left)), `${left} must stay out`);
   }
   for (const p of pieces.filter((x) => x.part.startsWith('Server rules'))) assert.ok(!/["'`]/.test(p.code), `${p.part}: numbers only`);

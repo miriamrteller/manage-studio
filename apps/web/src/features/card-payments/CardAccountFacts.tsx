@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CARD_ACCOUNT_COSTS } from '@shared/cardOnboarding';
+import { CARD_FEE_PERCENT } from '@shared/cardOnboarding';
 import { TRIAL_GRACE_DAYS } from '@shared/platformPlan';
 
 function Fact({ title, children }: { title: string; children: ReactNode }) {
@@ -12,7 +12,7 @@ function Fact({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const FEE = { fee: CARD_ACCOUNT_COSTS.studioFeePercent };
+const FEE = { fee: CARD_FEE_PERCENT };
 
 /** A studio on its free trial: what card payments will cost it, once it is on a plan. */
 export function CardAccountTrialCosts() {

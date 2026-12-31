@@ -6,7 +6,7 @@
  * only on the dev website. Fakes only.
  * Run: pnpm -C apps/web test platform-features.test.tsx
  */
-import { cardAccountCostsWithVat } from '@shared/cardOnboarding';
+import { cardAccountCostsWithVat } from '@shared/cardAccountCosts';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
