@@ -109,6 +109,11 @@ test("written site: every link resolves, sitemap lists the blog", () => {
     const sitemap = readFileSync(join(site, "sitemap.xml"), "utf8");
     assert.match(sitemap, /<loc>https:\/\/opalswift.com\/blog<\/loc>/);
     assert.match(sitemap, /<loc>https:\/\/opalswift.com\/en\/blog\/simple-photography-quote<\/loc>/);
+    // Articles say when they were published or last changed; pages whose last change isn't recorded don't guess.
+    for (const u of ["blog/simple-photography-quote", "en/blog/simple-photography-quote"]) {
+      assert.match(sitemap, new RegExp(`/${u}</loc><lastmod>2026-12-24T18:00:00\\+02:00</lastmod>`));
+    }
+    assert.ok(!/<loc>https:\/\/opalswift.com\/(en\/)?blog<\/loc><lastmod>/.test(sitemap));
     execFileSync("node", [join(REPO, "scripts/ci/check-marketing-links.mjs"), site], { stdio: "pipe" });
   } finally {
     rmSync(site, { recursive: true, force: true });
