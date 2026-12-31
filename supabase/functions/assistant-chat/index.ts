@@ -260,7 +260,8 @@ async function lookFurther({ service, tenantId, actorId, body, skin, features, t
   if (!apiKey) return jsonResponse({ error: "not_configured" }, 503);
 
   const language = body.language;
-  const { data: earlyOn } = await service.rpc("tenant_early_features", { p_tenant_id: tenantId });
+  // A failed read means "not early": only wording every studio has can then be shown.
+  const { data: earlyOn } = await service.rpc("tenant_early_features", { p_tenant_id: tenantId }); // ok(ignored-error): fails towards showing less
   const open: GateOpen = gatesFor(features, { switchOn: earlyOn === true, subdomain: tenant?.subdomain as string | undefined });
   const found: FoundPage[] = findPages(body.question, language, skin, body.menu, body.route, open, studioWords);
   let pieces: CodePiece[];
