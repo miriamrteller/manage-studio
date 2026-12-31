@@ -2,8 +2,8 @@
  * A part refund made a month look unpaid (bug, 31 Dec 2026). periodPaid read only 'succeeded'
  * payments, so a month payment with part of it given back ('partially_refunded') dropped out: the
  * month looked unpaid and the whole price was offered again. A failed read also looked like
- * "nothing paid". Now every payment where money moved counts, with its refund taken off, and a
- * failed read stops.
+ * "nothing paid". Now every payment where money moved counts, and a refund settles its part
+ * (coordinator for the owner, 31 Dec 2026): it is not owed again. A failed read stops.
  */
 import { describe, expect, it } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -41,14 +41,14 @@ describe('what is already paid for a month', () => {
     expect(await periodPaid(service([month({})]), 'e1', '2026-12')).toEqual({ paidMinor: 30000, dueMinor: 30000, chargeType: 'renewal' });
   });
 
-  it('a part refund takes off only the part: the month is not unpaid', async () => {
+  it('a part refund settles its part: the month stays paid and nothing is asked again', async () => {
     const out = await periodPaid(service([month({ status: 'partially_refunded', refund_amount_minor: 10000 })]), 'e1', '2026-12');
-    expect(out).toEqual({ paidMinor: 20000, dueMinor: 30000, chargeType: 'renewal' });
+    expect(out).toEqual({ paidMinor: 30000, dueMinor: 30000, chargeType: 'renewal' });
   });
 
-  it('a full refund leaves nothing paid, and the month still knows its price', async () => {
+  it('a full refund settles the month too: it is not chased again', async () => {
     const out = await periodPaid(service([month({ status: 'refunded', refund_amount_minor: 30000 })]), 'e1', '2026-12');
-    expect(out).toEqual({ paidMinor: 0, dueMinor: 30000, chargeType: 'renewal' });
+    expect(out).toEqual({ paidMinor: 30000, dueMinor: 30000, chargeType: 'renewal' });
   });
 
   it('parts add up; failed, pending and refund rows never count', async () => {
@@ -63,7 +63,7 @@ describe('what is already paid for a month', () => {
       'e1',
       '2026-12',
     );
-    expect(out.paidMinor).toBe(14000);
+    expect(out.paidMinor).toBe(15000);
   });
 
   it('a failed read stops instead of saying nothing is paid', async () => {
