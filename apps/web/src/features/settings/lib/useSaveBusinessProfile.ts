@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import type { StudioProfile, WordChoices } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';

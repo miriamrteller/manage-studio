@@ -1,7 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { matchesSearch } from '@shared/nameSearch';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { formatCurrency, localeFor } from '@shared/format';
 import { guessClientFromText, paymentsAddress } from '@shared/emailReplies';
 import type { OwedItem } from '@shared/owed';
@@ -120,13 +121,14 @@ function ToMatchRow({ row, items }: { row: ScreenshotToMatch; items: OwedItem[] 
           prefill={{
             person: { id: recording.personId, name: recording.personName },
             itemKey: recording.key,
-            amountMinor: recording.amountMinor,
+            amountMinor: recording.oldestMinor ?? recording.amountMinor,
           }}
           onRecorded={() => {
             void invalidateAfterOfflinePayment(queryClient, tenant?.id, recording.personId);
             refresh();
           }}
         />
+        {(recording.periods?.length ?? 0) > 1 && <p className="text-muted-foreground">{t('pay_direct.to_match.several_months')}</p>}
         <Button size="sm" variant="ghost" onClick={refresh}>
           {t('pay_direct.to_match.later')}
         </Button>

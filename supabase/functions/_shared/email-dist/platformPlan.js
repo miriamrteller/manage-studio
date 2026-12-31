@@ -121,11 +121,28 @@ export function parseSetupOfferChoice(value) {
 /** A new self-serve studio's free trial. */
 export const PLATFORM_TRIAL_DAYS = 14;
 /**
- * After a trial ends without a plan, the studio's pages still take bookings for this long
- * (owner, 26 Dec 2026: 5 days, was 14). Every text says the date, never the number of days;
- * trial-grace-one-number.test.ts checks that.
+ * A studio that stops paying is paused in three gentle steps, each this many days after it stopped
+ * (owner, 31 Dec 2026, chose "7, 14, 28 days": "first freeze certain admin actions, then all
+ * admin, then their clients access", "warn in enough time"). One rule for an ended free trial, a
+ * cancelled plan that has run out, and a plan whose card was declined on every try:
+ * - newWork: no new clients, classes, projects, imports or group emails. Everything to do with
+ *   existing clients and money keeps working.
+ * - admin: admin pages show only "Choose a plan" / "Update your card" and "Download your data".
+ * - bookings: client pages take no new bookings. Links to pay money already owed always work.
+ * Nothing is ever deleted by this, and it all opens again once the studio pays.
  */
-export const TRIAL_GRACE_DAYS = 5;
+export const PAUSE_STEP_DAYS = { newWork: 7, admin: 14, bookings: 28 };
+export const PAUSE_STEPS = ['newWork', 'admin', 'bookings'];
+/** Each step is told this many days before it starts, and again on the day. */
+export const PAUSE_WARN_DAYS_BEFORE = 3;
+/** A caring check-in this many days after a studio stops paying (owner, 31 Dec 2026: "3 days after payment stops"). */
+export const PAUSE_CHECK_IN_DAYS = 3;
+/**
+ * After a trial ends without a plan, the studio's pages still take bookings for this long: the
+ * last pause step (owner, 31 Dec 2026; it was 5 days from 26 Dec). Every text says the date,
+ * never the number of days; trial-grace-one-number.test.ts checks that.
+ */
+export const TRIAL_GRACE_DAYS = PAUSE_STEP_DAYS.bookings;
 /**
  * False until OpalSwift's billing launches (with the price on the website): until then every
  * charge is the ₪1 test amount, which the Takbull sandbox allows. Flip it in the launch change.
@@ -238,6 +255,15 @@ export function planStartDay(today, trialEndDay) {
 export function nextPaymentDay(startDay, interval) {
     return addMonthsToDay(startDay, planMonths(interval));
 }
+/**
+ * The next charge after a plan payment: one period after the period it paid for, but never on or
+ * before the day it was paid. So a studio that comes back after a pause pays at most one period
+ * (the one it owed), and is then billed again one period after that day; the months it was paused
+ * are never charged (owner, 31 Dec 2026: "the outstanding bill should not be more than 1 month").
+ */
+export function nextChargeAfterPayment(periodNext, paidOn, interval) {
+    return periodNext > paidOn ? periodNext : nextPaymentDay(paidOn, interval);
+}
 /** Whole days left in a trial ending at `trialEndsAt` (0 once it has ended). */
 export function trialDaysLeft(trialEndsAt, now = new Date()) {
     const end = typeof trialEndsAt === 'string' ? Date.parse(trialEndsAt) : trialEndsAt.getTime();
@@ -246,22 +272,65 @@ export function trialDaysLeft(trialEndsAt, now = new Date()) {
 /** The last day founders are free (owner decision; FOUNDER_FREE_UNTIL in platform-billing-charge.ts is the day after). */
 const FOUNDER_LAST_FREE_DAY = '2026-12-31';
 /**
- * The last day of a cancelled plan ("YYYY-MM-DD"), once that day is over; null while the plan
- * runs, or when it was never cancelled. It is the day the plan page promised ("Your plan runs until
- * 31 January"), and never before free time OpalSwift gave the studio is over. A saved card is not a
- * plan: it stays saved after a plan ends. private.studio_plan_ended_on in the database is the same
- * rule; plan-ended-one-rule.test.ts and the database test hold them together.
+ * A saved-card plan charge is tried on its due date and these many days later (the 1st, 2nd and
+ * 3rd try). After the last one fails, the plan stops (planEndedOn), as a cancelled plan does.
+ */
+export const PLAN_RETRY_DAYS = [0, 3, 7];
+/** The day of the last try for a payment due on `dueDay`. */
+export function lastPlanTryDay(dueDay) {
+    return addDaysToDay(dueDay, PLAN_RETRY_DAYS[PLAN_RETRY_DAYS.length - 1]);
+}
+/** The day of try number `failedSoFar + 1` for a payment due on `dueDay`, or null after the last. */
+export function nextPlanTryDay(dueDay, failedSoFar) {
+    const offset = PLAN_RETRY_DAYS[Math.max(0, failedSoFar)];
+    return offset === undefined ? null : addDaysToDay(dueDay, offset);
+}
+/** Every try to charge the payment due on next_charge_on has failed. */
+function triesUsedUp(s) {
+    return (Number(s.failed_attempts) || 0) >= PLAN_RETRY_DAYS.length;
+}
+/**
+ * The last day of a plan that stopped ("YYYY-MM-DD"), once that day is over; null while the plan
+ * runs. One rule for every studio that isn't paying (owner, 31 Dec 2026):
+ * - cancelled: the day the plan page promised ("Your plan runs until 31 January");
+ * - unpaid: every try to charge it failed; the day of the last try (PLAN_RETRY_DAYS).
+ * Never before free time OpalSwift gave the studio is over. A saved card is not a plan: it stays
+ * saved after a plan ends. private.studio_plan_ended_on in the database is the same rule;
+ * plan-ended-one-rule.test.ts and the database test hold them together.
  */
 export function planEndedOn(s, now = new Date()) {
-    if (!s.cancel_at_period_end || !s.next_charge_on)
+    const reason = planEndReason(s);
+    if (!reason || !s.next_charge_on)
         return null;
-    const days = [s.next_charge_on, s.free_until, s.founder ? FOUNDER_LAST_FREE_DAY : null];
+    const due = s.next_charge_on.slice(0, 10);
+    const days = [reason === 'unpaid' ? lastPlanTryDay(due) : due, s.free_until, s.founder ? FOUNDER_LAST_FREE_DAY : null];
     const last = days.filter((d) => !!d).map((d) => d.slice(0, 10)).sort().pop();
     return last < studioDayOf(now) ? last : null;
+}
+/** Why the plan would stop (whether or not that day has come): cancelled wins over unpaid. */
+export function planEndReason(s) {
+    if (!s.next_charge_on)
+        return null;
+    if (s.cancel_at_period_end)
+        return 'cancelled';
+    return triesUsedUp(s) ? 'unpaid' : null;
 }
 /** After a plan ends, client pages take bookings through this day (TRIAL_GRACE_DAYS, as after a trial). */
 export function lastBookingDayAfterPlan(endedOn) {
     return addDaysToDay(endedOn, TRIAL_GRACE_DAYS);
+}
+/** The moment a studio stopped paying (ms): the trial's end, or the day after its plan's last day. */
+export function stoppedPayingAt(s) {
+    const trial = s.trialEndsAt ? Date.parse(s.trialEndsAt) : null;
+    const plan = s.planEndedOn ? Date.parse(studioDayStart(addDaysToDay(s.planEndedOn, 1))) : null;
+    if (trial === null && plan === null)
+        return null;
+    return Math.max(trial ?? 0, plan ?? 0);
+}
+/** When each pause step starts (ISO), for a studio that stopped paying at `stoppedAt` (ms). */
+export function pauseStepStarts(stoppedAt) {
+    const at = (days) => new Date(stoppedAt + days * 86400000).toISOString();
+    return { newWork: at(PAUSE_STEP_DAYS.newWork), admin: at(PAUSE_STEP_DAYS.admin), bookings: at(PAUSE_STEP_DAYS.bookings) };
 }
 export function trialAccess(s, now = new Date()) {
     if (s.hasPlan && !s.planEndedOn)
@@ -271,10 +340,20 @@ export function trialAccess(s, now = new Date()) {
     const t = now.getTime();
     if (s.trialEndsAt && Date.parse(s.trialEndsAt) > t)
         return 'trial';
+    const stopped = stoppedPayingAt(s);
+    const steps = pauseStepStarts(stopped);
+    if (t < Date.parse(steps.newWork))
+        return 'unpaid';
+    if (t < Date.parse(steps.admin))
+        return 'limited';
     const trialClose = !s.trialEndsAt ? 0
         : Date.parse(s.bookingsCloseAt ? s.bookingsCloseAt : bookingsCloseAfterTrial(s.trialEndsAt));
     const planClose = !s.planEndedOn ? 0 : Date.parse(studioDayStart(addDaysToDay(lastBookingDayAfterPlan(s.planEndedOn), 1)));
     return Math.max(trialClose, planClose) > t ? 'ended' : 'bookings_closed';
+}
+/** No new clients, classes, projects, imports or group emails (the first pause step and later). */
+export function newWorkPaused(access) {
+    return access === 'limited' || access === 'ended' || access === 'bookings_closed';
 }
 /** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
 export function bookingsCloseAfterTrial(trialEndsAt) {

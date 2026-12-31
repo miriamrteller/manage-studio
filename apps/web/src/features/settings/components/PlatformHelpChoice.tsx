@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { buyHelpPartsLater } from '@/services/platformPlan';
 import { useWorkModes } from '@/hooks/useWorkModes';

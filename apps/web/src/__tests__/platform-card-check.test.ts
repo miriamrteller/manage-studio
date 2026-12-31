@@ -65,6 +65,15 @@ describe('change card', () => {
     expect(api.refunds).toHaveLength(1);
   });
 
+  it('returning-studio-one-period: a payment already due is charged on the new card at once, and a failure there never breaks the card change', async () => {
+    const api = new MockTakbullApi();
+    const { client, row, ipn } = await paidCheck(api);
+    // Due on 10 Jan, the new card arrives on the 12th: the charge runs straight after the save.
+    const r = await processCardCheckIpn(client as never, ipn, { api, now: () => new Date('2027-01-12T09:00:00Z') });
+    expect(r).toMatchObject({ status: 'succeeded', duplicate: false });
+    expect(row).toMatchObject({ status: 'succeeded', refund_status: 'refunded' });
+  });
+
   it('a failed refund is recorded, alerted, and tried again the next day', async () => {
     const api = new MockTakbullApi();
     const { client, row, ipn } = await paidCheck(api);

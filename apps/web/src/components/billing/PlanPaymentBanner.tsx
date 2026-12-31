@@ -8,10 +8,12 @@ import { useTenant } from '@/hooks/useTenant';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { sessionStore } from '@/lib/browserStorage';
+import { nextPlanTryDay, PLAN_RETRY_DAYS } from '@shared/platformPlan';
 /**
  * For a studio admin whose monthly OpalSwift plan charge was declined (step B3 of OpalSwift's
  * own billing). Information only: the studio keeps working, and the banner can be closed.
- * It shows nothing for studios without a saved card or a failed charge.
+ * It shows nothing for studios without a saved card or a failed charge, and steps aside once
+ * every try has failed: the kind pause note (PauseNote) takes over from there.
  */
 const DISMISS_KEY = 'plan-payment-banner-dismissed';
 
@@ -38,16 +40,14 @@ export function PlanPaymentBanner() {
     },
   });
   const s = sub.data;
-  if (!s || !(s.failed_attempts > 0)) return null;
+  if (!s || !(s.failed_attempts > 0) || s.failed_attempts >= PLAN_RETRY_DAYS.length) return null;
   // A new decline shows the banner again, even after it was closed.
   const key = `${s.failed_attempts}:${s.next_charge_on ?? ''}`;
   if (dismissed === key) return null;
 
-  const offsets = [0, 3, 7];
-  const offset = offsets[s.failed_attempts];
-  const retryOn = offset !== undefined && s.next_charge_on
-    ? new Date(Date.parse(`${s.next_charge_on}T00:00:00Z`) + offset * 86_400_000)
-    : null;
+  // The tries are PLAN_RETRY_DAYS, the same days the daily charge uses.
+  const retryDay = s.next_charge_on ? nextPlanTryDay(s.next_charge_on, s.failed_attempts) : null;
+  const retryOn = retryDay ? new Date(`${retryDay}T00:00:00Z`) : null;
 
   return (
     <Alert

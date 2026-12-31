@@ -101,6 +101,24 @@ describe('GrowPaymentProvider renewal token charge', () => {
     // Grow refused, so no notify will come: the pending row is closed as failed.
     expect(tables.payments[0]).toMatchObject({ status: 'failed' });
   });
+
+  it('a page asked for again that Grow refuses leaves the earlier page payable', async () => {
+    const answer = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+    const spy = vi.spyOn(globalThis, 'fetch');
+    const { service, tables } = makeService();
+    const provider = new GrowPaymentProvider(service);
+    const page = () => provider.createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 35000, currency: 'ILS', idempotencyKey: 'cardlink-1', metadata: renewalMetadata, saveCard: true });
+    spy.mockImplementation(async () => answer({ status: 1, data: { url: 'https://pay.example.test/1', processId: '1', processToken: 'x' } }));
+    await page();
+    spy.mockImplementation(async () => answer({ status: 0, err: { message: 'busy' } }));
+    await expect(page()).rejects.toThrow(/busy/);
+    // The link in the first email still works, so its payment must find its row waiting.
+    expect(tables.payments[0]).toMatchObject({ status: 'pending' });
+    // One that never had a page is closed.
+    tables.payments.length = 0;
+    await expect(page()).rejects.toThrow(/busy/);
+    expect(tables.payments[0]).toMatchObject({ status: 'failed' });
+  });
 });
 
 describe('MockGrowPaymentProvider renewal', () => {

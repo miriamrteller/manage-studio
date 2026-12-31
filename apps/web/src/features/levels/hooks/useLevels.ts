@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { LevelService, type CategorySortField } from '../service';
 import { type Category } from '@shared/schemas';
 import { useTenant } from '@/hooks/useTenant';
