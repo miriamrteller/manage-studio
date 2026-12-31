@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MessageCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { AssistantPrefill, AssistantReply } from '@shared/assistantReply';
-import { askAssistant, type AssistantTurn } from './askAssistant';
+import { LOOK_FURTHER_RELEASE, type AssistantPrefill, type AssistantReply } from '@shared/assistantReply';
+import { askAssistant, askToLookFurther, type AssistantTurn } from './askAssistant';
 import type { AssistantExchange } from './AssistantContext';
 import { useAssistantMenu } from './useAssistantMenu';
 import { languageOf, type Language } from '@shared/i18n/languages';
@@ -13,6 +13,7 @@ import { removeClientNames, type LookupPeriod, type StudioLookup, type StudioLoo
 import { useTenant } from '@/hooks/useTenant';
 import { useAskAboutStudio, useStudioLookups, useStudioPeopleNames } from './askAboutStudio';
 import { LookupAnswer } from './LookupAnswer';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 const MAX_QUESTION_CHARS = 1000;
 
@@ -89,6 +90,7 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
   const menu = useAssistantMenu();
   const tenant = useTenant();
   const studio = useAskAboutStudio();
+  const isReleased = useIsReleased();
   const names = useStudioPeopleNames(studio.on);
   const studioLookups = useStudioLookups();
   // Names are taken out in the browser, so a question about the studio waits for the list.
@@ -140,9 +142,21 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
       studioData: studioReady,
       lookups: studioLookups,
     });
-    setExchanges((prev) => prev.map((x) => (x.id === id ? { ...x, result } : x)));
+    const lookFurtherId = result.ok && isReleased(LOOK_FURTHER_RELEASE) ? result.reply.lookFurtherId ?? null : null;
+    const looking = lookFurtherId !== null;
+    setExchanges((prev) => prev.map((x) => (x.id === id ? { ...x, result, looking } : x)));
     if (result.ok && result.remaining !== null) setRemaining(result.remaining);
     if (!result.ok && result.code === 'daily_limit') setRemaining(0);
+    if (looking) {
+      // Not in the guides: look further, in how OpalSwift works. If nothing turns up, the
+      // first answer stands ("noted so a guide gets written").
+      const further = lookFurtherId ? await askToLookFurther({ question: sent, askedId: lookFurtherId, language, route: location.pathname, menu }) : null;
+      setExchanges((prev) =>
+        prev.map((x) =>
+          x.id === id ? { ...x, looking: false, result: further && x.result?.ok ? { ...x.result, reply: further } : x.result } : x,
+        ),
+      );
+    }
     setBusy(false);
   };
 
@@ -246,6 +260,10 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
             </p>
             {x.result === null ? (
               <p className="text-sm text-gray-600">{t('assistant.asking')}</p>
+            ) : x.looking ? (
+              <p className="rounded-lg border border-dashed p-2 text-sm italic text-gray-600" role="status" dir="auto">
+                {t('assistant.looking_further')}
+              </p>
             ) : !x.result.ok && x.result.code === 'passed_on' ? (
               <p className="text-sm" dir="auto">
                 {t('assistant.errors.passed_on')}
@@ -350,6 +368,7 @@ function ReplyView({
     <div className="space-y-2 text-sm">
       <p className="whitespace-pre-line" dir="auto">{reply.answer}</p>
       {reply.unknownReason === 'missing_guide' && <p className="text-xs text-gray-600">{t('assistant.gap_noted')}</p>}
+      {reply.source === 'code' && <p className="text-xs text-gray-600">{t('assistant.from_code')}</p>}
       {reply.guideIds.length > 0 && (
         <p className="text-xs">
           {t('assistant.sources')}{' '}
