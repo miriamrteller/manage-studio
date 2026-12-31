@@ -135,6 +135,8 @@ export const PAUSE_STEP_DAYS = { newWork: 7, admin: 14, bookings: 28 };
 export const PAUSE_STEPS = ['newWork', 'admin', 'bookings'];
 /** Each step is told this many days before it starts, and again on the day. */
 export const PAUSE_WARN_DAYS_BEFORE = 3;
+/** A caring check-in this many days after a studio stops paying (owner, 31 Dec 2026: "3 days after payment stops"). */
+export const PAUSE_CHECK_IN_DAYS = 3;
 /**
  * After a trial ends without a plan, the studio's pages still take bookings for this long: the
  * last pause step (owner, 31 Dec 2026; it was 5 days from 26 Dec). Every text says the date,

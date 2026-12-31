@@ -127,6 +127,8 @@ export type PauseStep = keyof typeof PAUSE_STEP_DAYS;
 export declare const PAUSE_STEPS: readonly PauseStep[];
 /** Each step is told this many days before it starts, and again on the day. */
 export declare const PAUSE_WARN_DAYS_BEFORE = 3;
+/** A caring check-in this many days after a studio stops paying (owner, 31 Dec 2026: "3 days after payment stops"). */
+export declare const PAUSE_CHECK_IN_DAYS = 3;
 /**
  * After a trial ends without a plan, the studio's pages still take bookings for this long: the
  * last pause step (owner, 31 Dec 2026; it was 5 days from 26 Dec). Every text says the date,

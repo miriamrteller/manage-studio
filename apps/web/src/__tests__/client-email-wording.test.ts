@@ -542,7 +542,7 @@ const CASES: Case[] = [
   },
   // The gentle pause steps (owner, 31 Dec 2026): every email, for each reason.
   ...(['trial', 'cancelled', 'unpaid'] as const).flatMap((reason) =>
-    (['stopped', 'newWork_soon', 'newWork', 'admin_soon', 'admin', 'bookings_soon', 'bookings'] as const)
+    (['stopped', 'check_in', 'newWork_soon', 'newWork', 'admin_soon', 'admin', 'bookings_soon', 'bookings'] as const)
       .filter((email) => email !== 'stopped' || reason === 'cancelled')
       .map((email) => ({
         name: `platform: pause email ${email}, ${reason}`,
