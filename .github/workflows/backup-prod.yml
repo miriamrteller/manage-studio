@@ -100,23 +100,12 @@ jobs:
           PREFIX: nightly
         run: bash scripts/ci/backup-prod-to-r2.sh
 
-      # Non-fatal: an Object Read & Write token cannot set bucket lifecycle
-      # (AccessDenied, seen 2026-08-17) — and a failed retention step must not
-      # mark a SUCCESSFUL backup as a failed run. Either bump the R2 token to
-      # Admin Read & Write on this bucket, or set the two rules once in the
-      # dashboard (nightly/ 30d, monthly/ 400d); the step then succeeds/no-ops.
-      - name: Apply retention lifecycle (best-effort)
-        if: steps.gate.outputs.ready == 'true'
-        run: |
-          ENDPOINT="https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
-          if ! aws s3api put-bucket-lifecycle-configuration --bucket "$BUCKET" --endpoint-url "$ENDPOINT" \
-            --lifecycle-configuration '{
-              "Rules": [
-                {"ID":"expire-nightly","Status":"Enabled","Filter":{"Prefix":"nightly/"},"Expiration":{"Days":30}},
-                {"ID":"expire-monthly","Status":"Enabled","Filter":{"Prefix":"monthly/"},"Expiration":{"Days":400}}
-              ]}'; then
-            echo "::warning::Could not set R2 lifecycle rules (token lacks bucket admin). Backup itself SUCCEEDED. Set the rules once in the dashboard or upgrade the token — see BACKUP-RESTORE-RUNBOOK.md."
-          fi
+      # Retention is NOT set here. The R2 rules live in the dashboard (bucket →
+      # Settings → Object Lifecycle Rules): nightly/ 30d, monthly/ 400d,
+      # files/history/ 30d, files/monthly/ 400d. A job step used to write two of
+      # them on every run; the Object Read & Write token always got AccessDenied,
+      # and with a stronger token it would have written only those two, so the
+      # dashboard is the one place. See BACKUP-RESTORE-RUNBOOK.md.
 
   # Every Storage bucket, incrementally, encrypted (rclone crypt). Runs next to
   # the database backup; a few seconds on a quiet night.
