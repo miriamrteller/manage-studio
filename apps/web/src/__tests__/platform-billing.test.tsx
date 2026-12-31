@@ -37,6 +37,7 @@ beforeEach(async () => {
   h.status = { keys_saved: false, keys_saved_at: null, charging_enabled: false };
   h.rpc.mockReset().mockImplementation(async (name: string) => {
     if (name === 'platform_billing_status') return { data: [h.status], error: null };
+    if (name === 'platform_studio_deletions') return { data: { switched_on: true, studios: [], kept: [], deleted: [] }, error: null };
     if (name === 'platform_billing_overview') {
       return {
         data: [{
