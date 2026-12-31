@@ -98,9 +98,12 @@ test("front matter is required", () => {
 });
 
 test("written site: every link resolves, sitemap lists the blog", () => {
-  const site = mkdtempSync(join(tmpdir(), "site-"));
+  const root = mkdtempSync(join(tmpdir(), "site-"));
+  const site = join(root, "public");
   try {
     cpSync(PUBLIC, site, { recursive: true });
+    // The home and field pages link to the real articles, so the link check needs their folder.
+    cpSync(join(PUBLIC, "../blog/posts"), join(root, "blog/posts"), { recursive: true });
     const files = write(duePosts(readPosts(FIXTURES), at("2026-12-25T00:00:00+02:00")), site);
     assert.ok(Object.keys(files).length > 0);
     assert.ok(existsSync(join(site, "blog/covers/reminder-letters-trial.png")));
@@ -116,7 +119,7 @@ test("written site: every link resolves, sitemap lists the blog", () => {
     assert.ok(!/<loc>https:\/\/opalswift.com\/(en\/)?blog<\/loc><lastmod>/.test(sitemap));
     execFileSync("node", [join(REPO, "scripts/ci/check-marketing-links.mjs"), site], { stdio: "pipe" });
   } finally {
-    rmSync(site, { recursive: true, force: true });
+    rmSync(root, { recursive: true, force: true });
   }
 });
 
