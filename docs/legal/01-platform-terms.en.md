@@ -3,7 +3,7 @@
 
 # OpalSwift Platform Terms of Service (for studios)
 
-Last updated: 31 December 2026 · Version 1.1
+Last updated: 21 December 2026 · Version 1.1
 
 These terms are an agreement between **OpalSwift** (a registered business), Jerusalem, Israel, hello@opalswift.com ("**OpalSwift**", "we") and the business or person that opens a studio account ("**Studio**", "you"). They apply to the OpalSwift web app at `*.opalswift.com` and any related service (the "**Platform**").
 
@@ -87,7 +87,7 @@ We own the Platform, its code and design. You get a non-exclusive, non-transfera
 
 - The Platform is provided "as is" and "as available", without warranties of any kind, express or implied, to the extent the law allows. You are responsible for checking that the texts you show your clients (terms, waivers, contracts) suit your business. The templates we provide are a starting point, not legal advice.
 - To the extent the law allows, neither side is liable for indirect or consequential loss (loss of profit, revenue, reputation or data that could have been restored from your own exports).
-- To the extent the law allows, our total liability under these terms is limited to **the greater of ₪1,000 and the fees you paid us in the 12 months before the claim**. If you have paid us nothing in those 12 months, that means ₪1,000.
+- To the extent the law allows, our total liability under these terms is limited to **the greater of ₪1,000 and the fees you paid us in the 12 months before the claim**. During the free beta that means ₪1,000.
 - These limits do not apply to liability that cannot be limited by law, to fraud or intentional misconduct, or to a breach of our data-protection obligations caused by our gross negligence.
 - You will compensate us for third-party claims that arise from data or content you put into the Platform without the right to do so, or from your breach of section 5.
 
