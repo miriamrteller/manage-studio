@@ -93,13 +93,20 @@ export function RefundPaymentModal({
       if (data && typeof data === 'object' && 'error' in data && data.error) {
         throw new RefundError(String(data.error), (data as { code?: string }).code);
       }
+      return (data ?? {}) as { documentNotIssued?: string };
     },
-    onSuccess: (_data, manual) => {
+    onSuccess: (data, manual) => {
       once.markRecorded();
+      const done = manual
+        ? t('finance.refund_payment.manual_success', { defaultValue: 'Refund recorded.' })
+        : t('finance.refund_payment.success', { defaultValue: 'Refund processed.' });
+      // The credit isn't made by OpalSwift when the credited document isn't known: say so and what to do.
       setMessage(
-        manual
-          ? t('finance.refund_payment.manual_success', { defaultValue: 'Refund recorded.' })
-          : t('finance.refund_payment.success', { defaultValue: 'Refund processed.' }),
+        data?.documentNotIssued === 'refund_original_unknown'
+          ? `${done} ${t('finance.refund_payment.credit_unknown', {
+            provider: t(`settings.provider_names.${tenant?.invoicing_provider ?? 'none'}`),
+          })}`
+          : done,
       );
       onRefunded();
     },

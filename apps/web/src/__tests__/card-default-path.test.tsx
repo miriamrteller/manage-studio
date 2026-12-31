@@ -107,7 +107,7 @@ describe('card studio: tax documents and dunning', () => {
     const insert = vi.fn();
     const from = (table: string) => {
       const chain: Record<string, unknown> = {};
-      for (const m of ['select', 'eq']) chain[m] = () => chain;
+      for (const m of ['select', 'eq', 'not', 'limit', 'order']) chain[m] = () => chain;
       chain.insert = (...args: unknown[]) => { insert(table, ...args); return chain; };
       chain.maybeSingle = async () => ({ data: table === 'tenants' ? { invoicing_provider: invoicingProvider } : null, error: null });
       chain.single = async () => ({ data: { id: 'q-1' }, error: null });
