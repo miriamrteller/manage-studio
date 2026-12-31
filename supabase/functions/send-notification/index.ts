@@ -29,7 +29,7 @@ import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 interface NotificationPayload {
   tenantId: string;
   recipientId?: string;
-  recipientType?: "person" | "family_member";
+  recipientType?: "person";
   recipientEmail?: string;
   recipientPhone?: string;
   templateName: string;
@@ -356,12 +356,10 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
 
     // Log notification attempt
     try {
-      await supabase.from("notification_log").insert({
+      const { error: logInsertError } = await supabase.from("notification_log").insert({
         tenant_id: payload.tenantId,
         recipient_person_id:
           payload.recipientType === "person" ? payload.recipientId : null,
-        recipient_family_member_id:
-          payload.recipientType === "family_member" ? payload.recipientId : null,
         recipient_email: payload.recipientEmail,
         recipient_phone: payload.recipientPhone,
         channel: payload.channel,
@@ -372,6 +370,7 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
         failure_reason: failureReason,
         sent_at: new Date().toISOString(),
       });
+      if (logInsertError) console.error("Failed to log notification:", logInsertError.message);
     } catch (logError) {
       console.error("Failed to log notification:", logError);
       // Don't fail the response if logging fails
@@ -589,7 +588,7 @@ async function handleAgeReviewRequestedNotification(
   }
 
   try {
-    await service.from("notification_log").insert({
+    const { error: logInsertError } = await service.from("notification_log").insert({
       tenant_id: payload.tenantId,
       recipient_email: adminEmails.join(","),
       channel: "email",
@@ -600,6 +599,7 @@ async function handleAgeReviewRequestedNotification(
       failure_reason: sentCount > 0 ? null : failureReason,
       sent_at: new Date().toISOString(),
     });
+    if (logInsertError) console.error("Failed to log age review notification:", logInsertError.message);
   } catch (logError) {
     console.error("Failed to log age review notification:", logError);
   }
@@ -808,7 +808,7 @@ async function handleAdminAnnouncementBlast(
     }
 
     try {
-      await service.from("notification_log").insert({
+      const { error: logInsertError } = await service.from("notification_log").insert({
         tenant_id: payload.tenantId,
         recipient_person_id: row.person_id,
         recipient_account_member_id: row.account_member_id,
@@ -823,6 +823,7 @@ async function handleAdminAnnouncementBlast(
         failure_reason: failureReason,
         sent_at: new Date().toISOString(),
       });
+      if (logInsertError) console.error("Failed to log notification blast:", logInsertError.message);
     } catch (logError) {
       console.error("Failed to log notification blast:", logError);
     }
