@@ -195,13 +195,15 @@ export async function processCardCheckIpn(
   // A payment already due (a declined card, or a studio paused for not paying) is charged on the
   // new card straight away, so the studio opens at once (owner, 31 Dec 2026: "the outstanding bill
   // needs to be paid right away to unlock the studio"). Read before the save, which resets the tries.
-  const { data: dueSub } = await service
+  const { data: dueSub, error: dueError } = await service
     .from("studio_subscriptions")
     .select("next_charge_on")
     .eq("tenant_id", row.tenant_id)
     .maybeSingle();
+  // Not known is not "nothing owed": the card is still saved, and the daily run charges what's due.
+  if (dueError) console.error("platform card check: could not read what is owed", row.tenant_id, dueError.message);
   const today = studioDate((deps.now ?? (() => new Date()))());
-  const owedNow = typeof dueSub?.next_charge_on === "string" && dueSub.next_charge_on <= today;
+  const owedNow = !dueError && typeof dueSub?.next_charge_on === "string" && dueSub.next_charge_on <= today;
   // The new card replaces the old one only now; dates, plan and a cancellation stay as they are.
   let saved = false;
   if (tx.cardToken) {
