@@ -90,6 +90,15 @@ describe('Due to be deleted', () => {
     expect(screen.queryByRole('button', { name: 'I opened a real copy' })).not.toBeInTheDocument();
   });
 
+  it('a new backup key: the copy test starts again, saved once', async () => {
+    renderIt();
+    const button = await screen.findByRole('button', { name: 'The backup key changed: test again' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('platform_studio_copy_test_again'));
+    expect(h.rpc.mock.calls.filter(([n]) => n === 'platform_studio_copy_test_again')).toHaveLength(1);
+  });
+
   it('a list that cannot be read says so, never an empty list', async () => {
     h.fail = true;
     renderIt();

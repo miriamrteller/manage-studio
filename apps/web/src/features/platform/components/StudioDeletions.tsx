@@ -13,6 +13,7 @@ import {
   setStudioDeletionOn,
   studioCopyLink,
   studioCopyOpened,
+  studioCopyTestAgain,
   studioNothingPaid,
   type DeletionStudio,
 } from '@/features/platform/services/studioDeletionService';
@@ -47,6 +48,7 @@ export function StudioDeletions() {
     onSuccess: refresh,
     onError: (e) => setError(friendlyError(e, t)),
   });
+  const copyTestAgain = useMutation({ mutationFn: studioCopyTestAgain, onSuccess: refresh, onError: (e) => setError(friendlyError(e, t)) });
   const copyOpened = useMutation({ mutationFn: studioCopyOpened, onSuccess: refresh, onError: (e) => setError(friendlyError(e, t)) });
 
   return (
@@ -70,9 +72,14 @@ export function StudioDeletions() {
             </Button>
           </div>
           {list.data.copy_opened_at ? (
-            <p className="text-sm text-muted-foreground">
-              {t('platform_billing.deletion_copy_opened_on', { date: formatDate(list.data.copy_opened_at, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE }) })}
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm text-muted-foreground">
+                {t('platform_billing.deletion_copy_opened_on', { date: formatDate(list.data.copy_opened_at, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE }) })}
+              </p>
+              <Button type="button" variant="outline" isLoading={copyTestAgain.isPending} disabled={copyTestAgain.isPending} onClick={() => press((done) => copyTestAgain.mutate(undefined, { onSettled: done }))}>
+                {t('platform_billing.deletion_copy_test_again')}
+              </Button>
+            </div>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
               <p className="text-sm font-medium">{t('platform_billing.deletion_copy_waiting')}</p>

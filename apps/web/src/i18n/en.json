@@ -3056,6 +3056,7 @@
     "deletion_copy_waiting": "Nothing is emailed, closed or deleted yet. First, one real encrypted copy must be opened with the backup key.",
     "deletion_copy_opened": "I opened a real copy",
     "deletion_copy_opened_on": "A real copy was opened on {{date}}.",
+    "deletion_copy_test_again": "The backup key changed: test again",
     "deletion_hold_not_delivered": "Held: the files email wasn't delivered",
     "deletion_keep": "Keep",
     "deletion_retry": "Try again",

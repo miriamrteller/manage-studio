@@ -61,7 +61,8 @@ make_files() {
   id="$(cat /proc/sys/kernel/random/uuid)"
   mkdir -p "$dir/out/files"
   psql_q -c "SELECT private.studio_full_export('$tenant')" > "$dir/out/data.json"
-  local count=0
+  local count=0 uploads
+  uploads="$(psql_q -F $'\t' -c "SELECT bucket_id, name FROM private.studio_storage_objects('$tenant')")"
   while IFS=$'\t' read -r bucket name; do
     [ -n "$bucket" ] || continue
     # Names the studio chose: never a way out of this studio's folder.
@@ -69,7 +70,7 @@ make_files() {
     mkdir -p "$(dirname "$dir/out/files/$bucket/$name")"
     curl_s -o "$dir/out/files/$bucket/$name" "$SUPABASE_URL/storage/v1/object/$(uri_path "$bucket")/$(uri_path "$name")"
     count=$((count + 1))
-  done < <(psql_q -F $'\t' -c "SELECT bucket_id, name FROM private.studio_storage_objects('$tenant')")
+  done <<< "$uploads"
 
   # Every file: name, size, fingerprint.
   (cd "$dir/out" && find . -type f -printf '%P\t%s\n' | sort | while IFS=$'\t' read -r f s; do
@@ -79,11 +80,17 @@ make_files() {
   (cd "$dir/out" && zip -qr -9 "$dir/plain.zip" .)
   gpg --batch --quiet --trust-model always -r "$GPG_RECIPIENT" -o "$dir/copy.zip.gpg" -e "$dir/plain.zip"
   local to checked=false
-  to="$(gpg --batch --list-packets "$dir/copy.zip.gpg" 2>/dev/null | awk '/pubkey enc packet/ {for (i=1;i<=NF;i++) if ($i=="keyid") print $(i+1)}' | head -1)"
+  # gpg can name the key here but not open the copy (the private half isn't on this machine), so it
+  # always ends with an error after listing: only an empty or unknown key id counts as a failure.
+  { gpg --batch --list-packets "$dir/copy.zip.gpg" 2>/dev/null || true; } > "$dir/packets"
+  to="$(awk '/pubkey enc packet/ && !id {for (i=1;i<=NF;i++) if ($i=="keyid") id=$(i+1)} END {print id}' "$dir/packets")"
   if [ "$COPY_TEST_OK" = true ] && printf '%s\n' "${SUBKEYS[@]}" | grep -qix "$to"; then checked=true; fi
 
   local password
-  password="$(tr -dc 'A-HJ-NP-Za-km-z2-9' < /dev/urandom | head -c 20)"
+  # A set amount of random bytes first: "tr | head" ends tr early, which counts as a failed step.
+  password="$(head -c 1024 /dev/urandom | tr -dc 'A-HJ-NP-Za-km-z2-9')"
+  password="${password:0:20}"
+  [ "${#password}" -eq 20 ]
   (cd "$dir/out" && 7z a -tzip -mem=AES256 -mx=9 -bd -bso0 -bsp0 -p"$password" "$dir/studio.zip" . >/dev/null)
   local bytes
   bytes="$(stat -c %s "$dir/studio.zip")"
@@ -117,18 +124,21 @@ SQL
   rm -rf "$dir"
 }
 
+# Read first: a list that can't be read stops the run, and is never taken as empty.
+wanted="$(psql_q -F $'\t' -c "SELECT tenant_id, kind, stopped_at, link_ends_at FROM private.studio_files_wanted()")"
 made=0; failed=0
 while IFS=$'\t' read -r tenant kind stopped ends; do
   [ -n "$tenant" ] || continue
   # Its own shell with set -e, outside any "if": any failed step stops this studio before its
   # files are saved as made (bash ignores set -e inside a condition).
   set +e
-  ( set -e; make_files "$tenant" "$kind" "$stopped" "$ends" )
+  ( set -eE; trap 'echo "::error::One studio'"'"'s files were not made: a step failed at line $LINENO."' ERR; make_files "$tenant" "$kind" "$stopped" "$ends" )
   rc=$?
   set -e
   if [ "$rc" -eq 0 ]; then made=$((made + 1)); else failed=$((failed + 1)); rm -rf "${WORK:?}/$tenant"; fi
-done < <(psql_q -F $'\t' -c "SELECT tenant_id, kind, stopped_at, link_ends_at FROM private.studio_files_wanted()")
+done <<< "$wanted"
 
+expired="$(psql_q -F $'\t' -c "SELECT id, what, path FROM private.studio_files_expired()")"
 removed=0
 while IFS=$'\t' read -r id what path; do
   [ -n "$id" ] || continue
@@ -143,7 +153,7 @@ SQL
   else
     failed=$((failed + 1))
   fi
-done < <(psql_q -F $'\t' -c "SELECT id, what, path FROM private.studio_files_expired()")
+done <<< "$expired"
 
 echo "studio files: $made made, $removed removed, $failed failed (copy test: $COPY_TEST_OK)"
 [ "$failed" -eq 0 ]

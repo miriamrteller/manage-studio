@@ -3102,6 +3102,7 @@
     "deletion_copy_waiting": "עדיין לא נשלח, נסגר או נמחק כלום. קודם צריך לפתוח עותק מוצפן אמיתי אחד עם מפתח הגיבוי.",
     "deletion_copy_opened": "פתחתי עותק אמיתי",
     "deletion_copy_opened_on": "עותק אמיתי נפתח ב-{{date}}.",
+    "deletion_copy_test_again": "מפתח הגיבוי הוחלף: לבדוק שוב",
     "deletion_hold_not_delivered": "מעוכב: מייל הקבצים לא נמסר",
     "deletion_keep": "שמירה",
     "deletion_retry": "ניסיון נוסף",
