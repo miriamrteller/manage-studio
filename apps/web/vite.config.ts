@@ -256,8 +256,10 @@ export default defineConfig({
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     setupFiles: ['./src/test/setup.ts'],
     // Parallel workers OOM on Windows when transforming edge-function graphs,
-    // so cap them; one file at a time made the suite ~7x slower on Vitest 5.
-    maxWorkers: 2,
+    // so cap them locally; one file at a time made the suite ~7x slower on Vitest 5.
+    // CI runners have the memory for one worker per core: the suite took 298 s
+    // instead of 486 s on 4 cores (31 Dec 2026).
+    maxWorkers: process.env.CI ? '100%' : 2,
     // Provide placeholder Supabase config so modules that read import.meta.env
     // at init time don't throw in the CI/Vitest environment.
     env: {
