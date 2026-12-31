@@ -388,6 +388,23 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "The receipt, the comment it starts with and your own copy are in this language. A comment you typed stays as you typed it.",
         "Receipts you already made don’t change."
       ]
+    },
+    "ask_about_studio": {
+      "title": "Ask OpalSwift about your own records",
+      "summary": "Turn on Ask about your studio's records to ask things like “Did Maya pay yet?”. OpalSwift looks it up in your own records and shows the answer with a link. It stays off until you turn it on.",
+      "steps": [
+        "Open Settings › Extra features and turn on Ask about your studio's records. Or press Ask OpalSwift and press Turn on on the card there.",
+        "Only your studio's admins can turn it on, and only admins can ask about your records.",
+        "Press Ask OpalSwift and ask, for example “Who owes me money?” or “How much came in this month?”",
+        "The answer comes from your own records, with a link to the page it's on. Open the link to check it or to do something about it.",
+        "To stop, turn the switch off in Settings › Extra features. It stops at once."
+      ],
+      "notes": [
+        "What is sent: what you type goes to the AI so it understands the question, with the names we recognise taken out first. A name we don't recognise, such as a nickname, can still go, so it's best to use the name in your records.",
+        "What is never sent: your records. The AI only works out which look-up you mean. OpalSwift then looks it up with your own sign-in and shows the answer on your screen.",
+        "Questions about your records count towards the same 20 questions a day.",
+        "Nothing is changed for you. To do something, open the link and press the button yourself."
+      ]
     }
   },
   "he": {
@@ -776,6 +793,23 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "הקבלה, ההערה שהיא מתחילה איתה והעותק שלכם יהיו בשפה הזו. הערה שהקלדתם נשארת כמו שהקלדתם.",
         "קבלות שכבר הפקתם לא משתנות."
       ]
+    },
+    "ask_about_studio": {
+      "title": "לשאול את OpalSwift על הנתונים שלכם",
+      "summary": "מפעילים את “לשאול על הנתונים של הסטודיו” ושואלים דברים כמו ״מאיה כבר שילמה?״. ‏OpalSwift בודקת ברשומות שלכם ומציגה את התשובה עם קישור. זה כבוי עד שמפעילים.",
+      "steps": [
+        "פותחים הגדרות › תכונות נוספות ומפעילים את “לשאול על הנתונים של הסטודיו”. אפשר גם ללחוץ “שאלו את OpalSwift” ואז “להפעיל” בכרטיס שמופיע שם.",
+        "רק מנהלי הסטודיו יכולים להפעיל, ורק מנהלים יכולים לשאול על הנתונים.",
+        "לוחצים “שאלו את OpalSwift” ושואלים, למשל ״מי חייב לי כסף?״ או ״כמה נכנס החודש?״",
+        "התשובה מגיעה מהרשומות שלכם, עם קישור לדף שבו היא מופיעה. פותחים את הקישור כדי לבדוק או לטפל.",
+        "כדי להפסיק, מכבים את המתג בהגדרות › תכונות נוספות. זה נפסק מיד."
+      ],
+      "notes": [
+        "מה נשלח: מה שמקלידים נשלח ל-AI כדי שיבין את השאלה, ושמות שאנחנו מזהים מוסרים ממנו קודם. שם שאנחנו לא מזהים, כמו כינוי, עלול להישלח, ולכן עדיף לכתוב את השם כמו שהוא ברשומות.",
+        "מה אף פעם לא נשלח: הרשומות שלכם. ה-AI רק מבין איזו בדיקה ביקשתם. ‏OpalSwift בודקת עם ההתחברות שלכם ומציגה את התשובה על המסך.",
+        "שאלות על הנתונים נספרות באותן 20 שאלות ביום.",
+        "שום דבר לא משתנה בשבילכם. כדי לעשות משהו, פותחים את הקישור ולוחצים בעצמכם."
+      ]
     }
   }
 };
@@ -900,5 +934,11 @@ export const HELP_GUIDE_VERTICALS: Record<string, string[]> = {
   "ai_assistant_link": [
     "photographer",
     "dance-studio"
+  ],
+  "ask_about_studio": [
+    "photographer",
+    "dance-studio",
+    "beautician",
+    "generic"
   ]
 };
