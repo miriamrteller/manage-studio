@@ -69,6 +69,7 @@ function fakeClient(opts: { signedUrl?: string | null } = {}) {
   };
   const client = {
     storage,
+    from: () => ({ insert: () => Promise.resolve({ error: null }) }),
     rpc(fn: string, args: Record<string, unknown>) {
       rpcCalls.push([fn, args]);
       if (fn === "claim_automatic_email") {

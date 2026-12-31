@@ -490,6 +490,7 @@
         "pay_button": "Pay deposit",
         "portal_body": "You are all set. You can see your booking at any time in your client portal.",
         "portal_button": "Go to your client portal",
+        "portal_sign_in": "Please sign in first to see it.",
         "error": "We could not load the next step. The payment link is also in your booking email."
       },
       "back_to_portal": "Back to my account",
@@ -852,7 +853,8 @@
         "shoots_too": "Their %projects% and bookings are deleted too.",
         "kept": "This client has payments, orders or signed forms, so the record is kept. You can set them to Inactive instead.",
         "set_inactive": "Set to inactive",
-        "delete_for_good": "Delete for good"
+        "delete_for_good": "Delete for good",
+        "parent_too": "Also delete their parent, {{parent}}, and their email. No other student is linked to them."
       },
       "back_to_list": "Back to the list",
       "open_page": "Open full page",
@@ -1326,7 +1328,8 @@
       "log_search_recipient_placeholder": "Name, email, or phone",
       "log_search_empty": "No notifications match this search.",
       "recipient_scope": "Recipients",
-      "scope_all": "All families",
+      "scope_all": "Everyone with a booking now",
+      "scope_all_classes": "Everyone with a class or booking now",
       "scope_level": "By level",
       "scope_class": "By class",
       "scope_account": "By account",
@@ -1405,7 +1408,10 @@
       "family_column": "Family",
       "classes_column": "Classes",
       "recipient_list_search_id_rejected": "Search by name or email.",
-      "classes_column_general": "Booked"
+      "classes_column_general": "Booked",
+      "scope_everyone": "Everyone, including past and imported clients",
+      "scope_with_count": "{{label}} ({{count}})",
+      "scope_over_limit": "That’s {{count}} people, and one message can go to {{max}} at most. Please untick some in the list below, or choose a smaller group."
     },
     "students": {
       "title": "Students",
@@ -7600,6 +7606,23 @@
           "The receipt, the comment it starts with and your own copy are in this language. A comment you typed stays as you typed it.",
           "Receipts you already made don’t change."
         ]
+      },
+      "ask_about_studio": {
+        "title": "Ask OpalSwift about your own records",
+        "summary": "Turn on Ask about your studio's records to ask things like “Did Maya pay yet?”. OpalSwift looks it up in your own records and shows the answer with a link. It stays off until you turn it on.",
+        "steps": [
+          "Open Settings › Extra features and turn on Ask about your studio's records. Or press Ask OpalSwift and press Turn on on the card there.",
+          "Only your studio's admins can turn it on, and only admins can ask about your records.",
+          "Press Ask OpalSwift and ask, for example “Who owes me money?” or “How much came in this month?”",
+          "The answer comes from your own records, with a link to the page it's on. Open the link to check it or to do something about it.",
+          "To stop, turn the switch off in Settings › Extra features. It stops at once."
+        ],
+        "notes": [
+          "What is sent: what you type goes to the AI so it understands the question, with the names we recognise taken out first. A name we don't recognise, such as a nickname, can still go, so it's best to use the name in your records.",
+          "What is never sent: your records. The AI only works out which look-up you mean. OpalSwift then looks it up with your own sign-in and shows the answer on your screen.",
+          "Questions about your records count towards the same 20 questions a day.",
+          "Nothing is changed for you. To do something, open the link and press the button yourself."
+        ]
       }
     }
   },
@@ -7962,6 +7985,16 @@
       "result_sent": "trial link sent",
       "result_waitlisted": "added to the waiting list",
       "result_failed": "couldn't send, please try again"
+    },
+    "add_adult": {
+      "title": "Add a client",
+      "name": "Name",
+      "email": "Email (optional)",
+      "phone": "Phone (optional)",
+      "added": "{{name}} is added.",
+      "already": "{{name}} is already your client, with this email.",
+      "open": "Open their page",
+      "failed": "Could not add. Please try again."
     }
   },
   "move_students": {
@@ -8444,6 +8477,26 @@
       "receipt_client_details": {
         "title": "Your client’s details on the receipt",
         "body": "Add their address, phone and business or ID number where you make a receipt, or on their page. They go under the client’s name."
+      },
+      "add_client_appointments": {
+        "title": "Add a client by hand",
+        "body": "If you work by appointment, Clients now has Add client: a name is enough, and email and phone are optional."
+      },
+      "delete_parent_too": {
+        "title": "Delete a student's parent too",
+        "body": "When you delete a student whose parent has no other student here, you can tick to delete the parent and their email too."
+      },
+      "message_everyone": {
+        "title": "Email every client, past ones too",
+        "body": "In Messages › Compose, choose “Everyone, including past and imported clients” to reach every client, not only those with a booking now."
+      },
+      "messages_reach_booked": {
+        "title": "Messages now reach every client who is booked",
+        "body": "In Messages › Compose, “Everyone with a booking now”, a level or a class now also reaches booked clients with no family on file."
+      },
+      "ask_opalswift_every_studio": {
+        "title": "Ask OpalSwift for every studio",
+        "body": "Press Ask OpalSwift to ask how to do something. You can also turn on questions about your own records in Settings › Extra features."
       }
     }
   },
@@ -8858,6 +8911,14 @@
     "gallery_ready": "Files ready",
     "review_request": "Review request",
     "contract_signed": "Contract signed",
+    "contract_link": "Contract to sign",
+    "card_link": "Card payment link",
+    "enrolment_link": "Enrolment link",
+    "booking_hold": "Held booking time",
+    "payment_document": "Receipt or invoice",
+    "payment_confirmation": "Payment received",
+    "appointment_reminder": "%Appointment% reminder",
+    "quote_nudge": "Quote follow-up",
     "form_reminder": "Form reminder",
     "form_cancelled": "Form cancelled",
     "photo_shop_link": "Photo shop link",

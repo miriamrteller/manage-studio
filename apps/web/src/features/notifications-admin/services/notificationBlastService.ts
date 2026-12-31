@@ -62,6 +62,20 @@ export async function onlyLeadsWhoAgreed(rows: BlastRecipientPreview[]): Promise
   return rows.filter((row) => agreed.has(row.recipient_email.trim().toLowerCase()));
 }
 
+/**
+ * Of these clients, the ones whose latest answer to news and offers by email is yes, so the list
+ * and the numbers on screen are who send-notification sends an advertisement to (it filters with
+ * the same answers). A row with no client record can't have agreed, so it isn't sent to.
+ */
+export async function onlyPeopleWhoAgreed(rows: BlastRecipientPreview[]): Promise<BlastRecipientPreview[]> {
+  const ids = rows.flatMap((row) => (row.person_id ? [row.person_id] : []));
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase.rpc('preview_marketing_optins', { p_person_ids: ids });
+  if (error) throw new Error(error.message);
+  const agreed = new Set((data ?? []) as string[]);
+  return rows.filter((row) => row.person_id !== null && agreed.has(row.person_id));
+}
+
 export async function previewRecipients(
   values: Pick<NotificationBlastFormValues, 'scope' | 'categoryId' | 'offeringId' | 'accountId'> &
     Partial<Pick<NotificationBlastFormValues, 'purpose'>>,
@@ -76,7 +90,8 @@ export async function previewRecipients(
   }
 
   const rows = (data ?? []) as BlastRecipientPreview[];
-  return values.scope === 'leads' && values.purpose === 'marketing' ? onlyLeadsWhoAgreed(rows) : rows;
+  if (values.purpose !== 'marketing') return rows;
+  return values.scope === 'leads' ? onlyLeadsWhoAgreed(rows) : onlyPeopleWhoAgreed(rows);
 }
 
 export async function sendBlast(

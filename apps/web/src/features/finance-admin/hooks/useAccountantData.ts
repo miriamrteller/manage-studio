@@ -4,6 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { PaymentsLogService } from '../services/paymentsLogService';
 import { fetchAllPages } from '../lib/pagedFetch';
+import { allPages } from '@/lib/allPages';
+import type { ImportedIncomeChartRow } from '../lib/financeCharts';
 import { ACCOUNTANT_EXPORT_STATUSES } from '../lib/accountantExport';
 import { parseVatReportPeriod, type VatReportPeriod } from '../lib/periods';
 
@@ -56,6 +58,32 @@ export function usePaidPayments(range: { startDate: string; endDate: string } | 
             dateTo: range!.endDate,
           },
         }),
+      ),
+    enabled: !!tenant?.id && !!range,
+    staleTime: 60_000,
+  });
+}
+
+/**
+ * Income imported from a spreadsheet between two dates (inclusive), all pages. Only rows that are
+ * not yet a payment: once a receipt is sent the row is a payment and counts there
+ * (studio_paid_between, the Finance total's rule).
+ */
+export function useImportedIncome(range: { startDate: string; endDate: string } | null) {
+  const tenant = useTenant();
+  return useQuery({
+    queryKey: [...queryKeys.importedIncome(tenant?.id), 'chart', range?.startDate, range?.endDate] as const,
+    queryFn: (): Promise<ImportedIncomeChartRow[]> =>
+      allPages<ImportedIncomeChartRow>((from, to) =>
+        supabase
+          .from('imported_income')
+          .select('id, income_date, amount_minor, studio_method, payment_method, payment_id')
+          .eq('tenant_id', tenant!.id)
+          .is('payment_id', null)
+          .gte('income_date', range!.startDate)
+          .lte('income_date', range!.endDate)
+          .order('id')
+          .range(from, to),
       ),
     enabled: !!tenant?.id && !!range,
     staleTime: 60_000,

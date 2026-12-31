@@ -214,6 +214,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
         if (personEmail && sender) {
           await sendRenderedEmail({
             to: personEmail,
+            history: { client: service, tenantId: eng.tenant_id, variables: { engagement_id: eng.id } },
             from: sender.from,
             replyTo: sender.replyTo,
             renderInput: {
@@ -266,6 +267,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
 
             await sendRenderedEmail({
               to: personEmail,
+              history: { client: service, tenantId: eng.tenant_id, variables: { engagement_id: eng.id } },
               from: sender.from,
               replyTo: sender.replyTo,
               renderInput: {
@@ -320,6 +322,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
 
             await sendRenderedEmail({
               to: personEmail,
+              history: { client: service, tenantId: eng.tenant_id, variables: { engagement_id: eng.id } },
               from: sender.from,
               replyTo: sender.replyTo,
               renderInput: {

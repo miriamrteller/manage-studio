@@ -99,7 +99,10 @@ export async function runTrialEmails(service: SupabaseClient, deps: TrialEmailDe
   if (error) throw new Error(error.message);
   const ids = (tenants ?? []).map((t) => t.id as string);
   if (!ids.length) return { sent: 0 };
-  const { data: subs } = await service.from("studio_subscriptions").select("tenant_id, card_last4").in("tenant_id", ids);
+  // Bug trial-email-plan-read-ignored (31 Dec 2026): a failed read looked like "nobody has a plan",
+  // so studios that had paid would be told to choose one. Not known is not "no plan": stop.
+  const { data: subs, error: subsError } = await service.from("studio_subscriptions").select("tenant_id, card_last4").in("tenant_id", ids);
+  if (subsError) throw new Error(subsError.message);
   const paid = new Set(((subs ?? []) as Array<{ tenant_id: string; card_last4: string | null }>).filter((s) => s.card_last4).map((s) => s.tenant_id));
   let sent = 0;
   for (const t of (tenants ?? []) as Array<{ id: string; trial_ends_at: string; trial_emails_sent: string[] | null }>) {

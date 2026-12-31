@@ -310,6 +310,23 @@ export const RELEASES: readonly Release[] = [
   // The client's address, phone and business number on their receipts (owner yes, 30 Dec 2026: "build
   // and release"). For every studio at once: receipts can't be changed once made.
   { id: 'receipt_client_details', liveOn: '2026-12-30', gated: false },
+  // Add client for studios that work by appointment only (owner yes, 31 Dec 2026). Nothing studios
+  // rely on changes: a new button beside Import.
+  { id: 'add_client_appointments', liveOn: '2026-12-31' },
+  // Delete a student: an optional tick to delete their parent too, when no other student is linked
+  // to them (owner yes, 31 Dec 2026). Nothing studios rely on changes: the tick starts empty.
+  { id: 'delete_parent_too', liveOn: '2026-12-31' },
+  // Messages › Compose: "Everyone, including past and imported clients" beside "Everyone with a
+  // class or booking now" (owner yes, 31 Dec 2026). Nothing studios rely on changes: a new choice.
+  { id: 'message_everyone', liveOn: '2026-12-31' },
+  // A fix for every studio at once (coordinator, 31 Dec 2026): the existing Compose choices ("All",
+  // a level, a class) now also reach clients booked on it who have no family, who were left out.
+  // Studios rely on these choices, so it is said plainly; nothing for them to do.
+  { id: 'messages_reach_booked', liveOn: '2026-12-31', gated: false },
+  // Ask OpalSwift for every studio, new sign-ups included (owner, 31 Dec 2026), with a help guide on
+  // asking about your own records (that switch stays off until the studio turns it on). Not held to
+  // the 1st: the 1st is tomorrow, and the studios that already have it must keep it.
+  { id: 'ask_opalswift_every_studio', liveOn: '2026-12-31', gated: false, tour: 'ask_about_studio' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

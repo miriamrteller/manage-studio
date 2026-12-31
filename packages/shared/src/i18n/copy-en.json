@@ -377,6 +377,11 @@
     "not_you": "If this wasn't you, you can ignore this email."
   },
   "lead_share": {
+    "first_subject": {
+      "form": "Your form for {item} is ready to sign",
+      "health_declaration": "Your health declaration for {item} is ready to sign",
+      "contract": "Your contract for {item} is ready to sign"
+    },
     "standard": {
       "form_link": "{studio} sent you their enquiry form. Fill it in and they will get back to you.",
       "class_link": "Thank you for contacting {studio}. Here you can see the classes and sign up.",

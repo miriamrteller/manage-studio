@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Nightly backup of every prod Supabase Storage bucket to R2, encrypted.
+# Nightly backup of the important prod Supabase Storage buckets (BUCKETS below)
+# to R2, encrypted.
 #
 #   files/current/<bucket>/<path>          mirror of what is in Storage now
 #   files/history/<YYYY-MM-DD>/<bucket>/…  files deleted or replaced that night
@@ -46,12 +47,32 @@ RCLONE_CONFIG_VAULT_PASSWORD="$(rclone obscure "$FILES_BACKUP_PASSWORD")"
 RCLONE_CONFIG_VAULT_PASSWORD2="$(rclone obscure "$FILES_BACKUP_SALT")"
 export RCLONE_CONFIG_VAULT_PASSWORD RCLONE_CONFIG_VAULT_PASSWORD2
 
+# Only the files that can't be made again (owner, 31 Dec 2026: "only important
+# docs like waivers, not logos, as small as possible"). Signed forms, legal and
+# tax documents, and proof of payment. Left out on purpose: logos and pictures
+# the studio can upload again (tenant-assets, offering-images,
+# shop-product-images, blog-covers, photo-shop-photos), our own feedback
+# screenshots, import sheets (their rows are in the database) and the
+# short-lived email-reply-relays. A NEW bucket is not backed up until it is
+# added here.
+BUCKETS=(
+  waiver-pdfs            # signed waivers and forms
+  legal-documents        # receipt and tax document copies
+  tenant-legal-documents # each studio's own published legal PDFs
+  payment-proofs         # payment screenshots from clients
+  photo-order-proofs     # payment screenshots for photo orders
+  expense-receipts       # expense receipt photos for the accountant
+)
+filters=()
+for b in "${BUCKETS[@]}"; do filters+=(--filter "+ /${b}/**"); done
+filters+=(--filter "- **")
+
 today="$(date -u +%F)"
 common=(--fast-list --transfers 8 --checkers 16 --stats-one-line --stats 30s --log-level NOTICE)
 
 # Safety: if Storage suddenly lists nothing (wrong key, outage) while the mirror
 # has files, stop instead of moving the whole mirror into history.
-src_count="$(rclone size supa: --json --fast-list | jq -r '.count')"
+src_count="$(rclone size supa: "${filters[@]}" --json --fast-list | jq -r '.count')"
 dst_count="$(rclone size vault:current --json --fast-list 2>/dev/null | jq -r '.count // 0' || echo 0)"
 echo "Storage objects: $src_count · in backup: $dst_count"
 if [ "$src_count" -eq 0 ] && [ "$dst_count" -gt 0 ]; then
@@ -61,7 +82,7 @@ fi
 
 # Deleted or replaced files move to history/<today> instead of disappearing.
 # More than 200 deletions in one night is not normal: stop and look.
-rclone sync supa: vault:current --backup-dir "vault:history/${today}" --max-delete 200 "${common[@]}"
+rclone sync supa: vault:current "${filters[@]}" --backup-dir "vault:history/${today}" --max-delete 200 "${common[@]}"
 
 if [ "$(date -u +%d)" = "01" ]; then
   month="$(date -u +%Y-%m)"
