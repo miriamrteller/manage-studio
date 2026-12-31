@@ -26,6 +26,10 @@ export interface DeletionOverview {
 export async function fetchStudioDeletions(): Promise<DeletionOverview> {
   const { data, error } = await supabase.rpc('platform_studio_deletions');
   if (error) throw error;
+  // Never shown as an empty list when the answer is missing.
+  if (!data || typeof data !== 'object' || !Array.isArray((data as DeletionOverview).studios)) {
+    throw new Error('The list of studios due to be deleted could not be read.');
+  }
   return data as DeletionOverview;
 }
 

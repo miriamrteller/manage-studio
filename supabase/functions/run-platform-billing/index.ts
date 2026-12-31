@@ -375,7 +375,9 @@ async function sendDeletionEmail(message: { to: string; subject: string; html: s
 }
 
 function studioDeletionDeps(service: ReturnType<typeof createServiceClient>) {
-  const appUrl = (Deno.env.get("APP_URL") ?? "https://app.opalswift.com").replace(/\/+$/, "");
+  // The files page is on OpalSwift's own address: the studio's own goes when it is deleted,
+  // and the link works for 30 days after closing.
+  const appUrl = tenantBaseUrl("app");
   return {
     async admins(tenantId: string) {
       // ok(no-limit): a studio's admins, a handful at most (the same read as the other emails here).

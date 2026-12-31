@@ -21,6 +21,7 @@ export const JOURNEY_ROUTES: Record<string, JourneyRoute> = {
   'enrol/complete': { notWalked: 'needs a finished enrolment' },
   trial: { walk: ['/trial'] },
   'pay/:token': { walk: ['/pay/not-a-real-link'] },
+  files: { walk: ['/files'] },
   'receipt/:token': { walk: ['/receipt/not-a-real-link'] },
   'photo-order/:token': { walk: ['/photo-order/not-a-real-link'] },
   signin: { walk: ['/signin', '/signin#t=not-a-real-link'] },

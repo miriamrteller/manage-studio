@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PhoneList } from '@/components/shared/table';
@@ -22,11 +22,22 @@ import { STUDIO_TIME_ZONE } from '@shared/studioTime';
  * the day it closes, what has been sent, and why one is held; Keep (never delete), Try again for a
  * held studio, the encrypted copy for HQ, the off switch, and the studios deleted (no names).
  */
+/** One save at a time: a second press while the first is saving does nothing. */
+function useOnePress() {
+  const busy = useRef(false);
+  return (start: (done: () => void) => void) => {
+    if (busy.current) return;
+    busy.current = true;
+    start(() => { busy.current = false; });
+  };
+}
+
 export function StudioDeletions() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const list = useQuery({ queryKey: queryKeys.platformStudioDeletions(), queryFn: fetchStudioDeletions });
   const [error, setError] = useState<string | null>(null);
+  const press = useOnePress();
   const refresh = () => qc.invalidateQueries({ queryKey: queryKeys.platformStudioDeletions() });
   const toggle = useMutation({
     mutationFn: (on: boolean) => setStudioDeletionOn(on),
@@ -50,7 +61,7 @@ export function StudioDeletions() {
         <>
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm" role="status">{t(list.data.switched_on ? 'platform_billing.deletion_on' : 'platform_billing.deletion_off')}</p>
-            <Button type="button" variant="outline" isLoading={toggle.isPending} disabled={toggle.isPending} onClick={() => toggle.mutate(!list.data.switched_on)}>
+            <Button type="button" variant="outline" isLoading={toggle.isPending} disabled={toggle.isPending} onClick={() => press((done) => toggle.mutate(!list.data.switched_on, { onSettled: done }))}>
               {t(list.data.switched_on ? 'platform_billing.deletion_switch_off' : 'platform_billing.deletion_switch_on')}
             </Button>
           </div>
@@ -103,6 +114,7 @@ function Row({ studio: s, onChanged, onError }: { studio: DeletionStudio; onChan
     onSuccess: (url) => window.location.assign(url),
     onError: (e) => onError(friendlyError(e, t)),
   });
+  const press = useOnePress();
   const state = s.hold ? t(`platform_billing.deletion_hold_${s.hold}`) : s.closed_at ? t('platform_billing.deletion_closed') : t('platform_billing.deletion_on_its_way');
   return (
     <tr className="border-b border-border align-top">
@@ -113,17 +125,17 @@ function Row({ studio: s, onChanged, onError }: { studio: DeletionStudio; onChan
       <td className="py-2 pe-4">
         <div className="flex flex-wrap gap-2">
           {s.hold !== 'kept' && (
-            <Button type="button" size="sm" variant="outline" isLoading={keep.isPending} disabled={keep.isPending} onClick={() => keep.mutate()}>
+            <Button type="button" size="sm" variant="outline" isLoading={keep.isPending} disabled={keep.isPending} onClick={() => press((done) => keep.mutate(undefined, { onSettled: done }))}>
               {t('platform_billing.deletion_keep')}
             </Button>
           )}
           {s.hold === 'not_delivered' && !s.closed_at && (
-            <Button type="button" size="sm" variant="outline" isLoading={retry.isPending} disabled={retry.isPending} onClick={() => retry.mutate()}>
+            <Button type="button" size="sm" variant="outline" isLoading={retry.isPending} disabled={retry.isPending} onClick={() => press((done) => retry.mutate(undefined, { onSettled: done }))}>
               {t('platform_billing.deletion_retry')}
             </Button>
           )}
           {copy && (
-            <Button type="button" size="sm" variant="outline" isLoading={openCopy.isPending} disabled={openCopy.isPending} onClick={() => openCopy.mutate()}>
+            <Button type="button" size="sm" variant="outline" isLoading={openCopy.isPending} disabled={openCopy.isPending} onClick={() => press((done) => openCopy.mutate(undefined, { onSettled: done }))}>
               {t('platform_billing.deletion_copy')}
             </Button>
           )}

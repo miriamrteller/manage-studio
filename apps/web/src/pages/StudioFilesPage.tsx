@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,11 +19,16 @@ export default function StudioFilesPage() {
   const [step, setStep] = useState<Step>('start');
   const [code, setCode] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  // One request at a time: a second press while one is on its way does nothing.
+  const busy = useRef(false);
 
   const sendCode = async () => {
+    if (busy.current) return;
+    busy.current = true;
     setStep('sending');
     setMessage(null);
     const { error } = await askStudioFiles('code', { token });
+    busy.current = false;
     if (error) {
       const status = (error as { context?: { status?: number } }).context?.status;
       setMessage(t(status === 429 ? 'studio_files.too_many' : 'studio_files.failed'));
@@ -34,9 +39,12 @@ export default function StudioFilesPage() {
   };
 
   const download = async () => {
+    if (busy.current) return;
+    busy.current = true;
     setStep('checking');
     setMessage(null);
     const { data, error } = await askStudioFiles('get', { token, code });
+    busy.current = false;
     if (error || typeof data?.url !== 'string') {
       const status = (error as { context?: { status?: number } } | null)?.context?.status;
       setMessage(t(status === 403 ? 'studio_files.wrong_code' : status === 429 ? 'studio_files.too_many' : status === 404 ? 'studio_files.not_found' : 'studio_files.failed'));
