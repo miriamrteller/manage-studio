@@ -28,7 +28,7 @@ Privacy contact: OpalSwift, hello@opalswift.com.
 
 You are not legally required to give us this information, but we cannot open an account without your name and email.
 
-We do **not** use advertising trackers, and we do not sell personal information. We count visits to our website and app with Cloudflare Web Analytics, which shows us which pages are visited, from which countries, and how fast they load. According to Cloudflare, it sets no cookies and does not identify individual visitors.
+We do **not** use advertising trackers, and we do not sell personal information. We count visits to our website and app with Cloudflare Web Analytics. It shows us which pages are visited and how fast they load, the page a visitor came from, and their country, type of device, browser and operating system. According to Cloudflare, it uses no cookies or browser storage to do this, and does not fingerprint visitors.
 
 ## 2. Who we share it with
 
