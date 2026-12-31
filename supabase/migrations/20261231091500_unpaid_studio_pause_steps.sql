@@ -25,6 +25,9 @@ SET lock_timeout = '10s';
 ALTER TABLE tenants ADD COLUMN IF NOT EXISTS pause_emails_sent TEXT[] NOT NULL DEFAULT '{}';
 COMMENT ON COLUMN tenants.pause_emails_sent IS
   'Pause emails sent to a studio that stopped paying, as "<day it stopped>:<email>", so each goes once (platform-pause-emails.ts).';
+-- tenants has column-level SELECT grants: every new column must be readable by
+-- authenticated (supabase/tests/security/run.sh). The list holds no personal data.
+GRANT SELECT (pause_emails_sent) ON TABLE public.tenants TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.studio_plan_ended_on(p_tenant_id UUID)
 RETURNS DATE
