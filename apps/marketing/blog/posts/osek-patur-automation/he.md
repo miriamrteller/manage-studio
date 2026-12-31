@@ -3,7 +3,7 @@ title: "אוטומציה לעוסק פטור: מה הופכים לאוטומטי
 description: "חמש משימות שעוסק פטור יכול להפסיק לעשות ידנית, באיזו מתחילים, איך עושים כל אחת, וארבעה דברים שתמיד כדאי לעשות בעצמכם."
 coverAlt: חמישה כרטיסים מחוברים בקו, ארבעה עם סימן וי ואחד עם שעון
 author: yoni
-publish: 2027-01-03 08:00
+publish: 2026-12-31 12:00
 related: client-management-for-freelancers, from-osek-patur-to-osek-murshe, get-paid-on-time-freelancer
 ---
 
