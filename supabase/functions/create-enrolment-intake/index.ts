@@ -15,7 +15,6 @@ interface GuardianInput {
 interface StudentInput {
   name: string;
   dateOfBirth: string;
-  gender?: "male" | "female" | "other";
 }
 
 interface CreateFamilyBody {
@@ -133,7 +132,6 @@ Deno.serve(withMonitoring("create-enrolment-intake", async (req) => {
           tenant_id: tenantId,
           name: student.name.trim(),
           date_of_birth: student.dateOfBirth,
-          gender: student.gender ?? null,
           account_id: accountRow.id,
           status: "active",
         })
