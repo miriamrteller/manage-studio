@@ -12,6 +12,12 @@ export declare const BUNDLED_ONLY_INVOICING: readonly ["grow", "icount", "invoic
  * instead of failing in the queue (payments audit follow-up).
  */
 export declare const NO_DOCUMENTS_YET_INVOICING: readonly ["tranzila", "yesh"];
+/**
+ * A refund not issued because the document it credits isn't known (document_queue.last_error
+ * starts with this). The studio is told so, in its own words, on Finance and in the refund dialog.
+ */
+export declare const REFUND_ORIGINAL_UNKNOWN = "refund_original_unknown";
+export declare function isRefundOriginalUnknown(lastError: string | null | undefined): boolean;
 export type DocumentRoute = {
     route: 'queue';
 } | {
