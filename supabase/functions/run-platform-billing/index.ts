@@ -3,7 +3,8 @@ import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { declineEmail, type DeclineEmail, runPlatformBilling } from "../_shared/payments/takbull/platform-billing-charge.ts";
+import { runPlatformBilling } from "../_shared/payments/takbull/platform-billing-charge.ts";
+import { sendDeclineEmails } from "../_shared/payments/takbull/platform-decline-send.ts";
 import { tenantBaseUrl, tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 import { retryCardCheckRefunds } from "../_shared/payments/takbull/platform-card-check.ts";
 import { alertCardCheckRefundFailed } from "../_shared/payments/takbull/platform-alerts.ts";
@@ -165,35 +166,6 @@ async function inviteFounders(service: ReturnType<typeof createServiceClient>, p
     send: (m) => sendHtmlEmail({ ...m, from, replyTo: OPALSWIFT_CONTACT_EMAIL }),
   });
   return jsonResponse({ ok: true, results });
-}
-
-/** Emails each admin of the studio, from OpalSwift, in their own language. */
-async function sendDeclineEmails(service: ReturnType<typeof createServiceClient>, email: DeclineEmail): Promise<void> {
-  const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
-  if (!from) {
-    console.error("run-platform-billing: NOTIFICATION_FROM_EMAIL is not set; decline email not sent");
-    return;
-  }
-  // The email says "just reply": replies go to a person (hello@), not the support box.
-  const replyTo = OPALSWIFT_CONTACT_EMAIL;
-  const [{ data: tenant }, { data: admins }] = await Promise.all([
-    service.from("tenants").select("name, language_default").eq("id", email.tenantId).single(),
-    service.from("user_profiles").select("email, language").eq("tenant_id", email.tenantId).contains("role", ["tenant_admin"]).eq("is_platform_support", false),
-  ]);
-  const settingsUrl = `${(await tenantBaseUrlFor(service, email.tenantId)).replace(/\/+$/, "")}/admin/setup/payments`;
-  for (const admin of (admins ?? []) as Array<{ email: string | null; language: string | null }>) {
-    if (!admin.email) continue;
-    const language = languageOf(admin.language ?? tenant?.language_default, "he");
-    const message = declineEmail({
-      language,
-      studioName: (tenant?.name as string | undefined) ?? "",
-      amountAgorot: email.amountAgorot,
-      nextTryOn: email.nextTryOn,
-      dueOn: email.dueOn,
-      settingsUrl,
-    });
-    await sendHtmlEmail({ to: admin.email, from, replyTo, subject: message.subject, html: message.html });
-  }
 }
 
 /** Emails each admin of the studio about the end of its free trial, in their own language. */

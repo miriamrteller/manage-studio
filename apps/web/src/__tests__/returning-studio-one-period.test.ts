@@ -38,7 +38,7 @@ describe('a returning studio pays one period at most', () => {
   it('a new card pays what is owed straight away', () => {
     const src = readFileSync(join(TAKBULL, 'platform-card-check.ts'), 'utf8');
     expect(src).toMatch(/owedNow/);
-    expect(src).toMatch(/runPlatformBilling\(service, \{ tenantId: row\.tenant_id, force: true \}/);
+    expect(src).toMatch(/runPlatformBilling\(service, \{ tenantId: row\.tenant_id, owedOnly: true \}, \{ api, now: deps\.now, notifyDeclined \}/);
   });
 });
 
@@ -66,8 +66,8 @@ function seed(sub: Record<string, unknown>) {
   return { ...fake, sub: fake.db.tables.studio_subscriptions[0] };
 }
 // What the new card does (platform-card-check.ts): this studio, now, past its used-up tries.
-const chargeOnNewCard = (client: unknown, api: MockTakbullApi, now = BACK) =>
-  runPlatformBilling(client as never, { tenantId: TENANT, force: true }, { api, now: () => now });
+const chargeOnNewCard = (client: unknown, api: MockTakbullApi, now = BACK, notifyDeclined?: (e: unknown) => Promise<void>) =>
+  runPlatformBilling(client as never, { tenantId: TENANT, owedOnly: true }, { api, now: () => now, notifyDeclined });
 const morningRun = (client: unknown, api: MockTakbullApi, now: Date) => runPlatformBilling(client as never, {}, { api, now: () => now });
 
 describe('returning-studio-one-period: coming back', () => {
@@ -107,6 +107,47 @@ describe('returning-studio-one-period: coming back', () => {
     expect(sub.next_charge_on).toBe('2026-12-29');
   });
 
+  it('race: the period was paid between the card check and its charge: the next period is not charged early', async () => {
+    const { db, client, sub } = seed({ next_charge_on: '2026-09-01', paid_through: '2026-09-01', failed_attempts: 3 });
+    // owedNow was read as true; then the Pay page (or the morning run) paid the period.
+    Object.assign(sub, { next_charge_on: '2027-01-01', paid_through: '2027-01-01', failed_attempts: 0 });
+    const api = new MockTakbullApi();
+    expect(await chargeOnNewCard(client, api)).toMatchObject({ ok: true, studios: [{ result: 'skipped', reason: 'not_due' }] });
+    expect(api.tokenCharges).toHaveLength(0);
+    expect(db.tables.platform_payments).toHaveLength(0);
+  });
+
+  it('race: two card-change notices close together charge once', async () => {
+    const { client, sub } = seed({ next_charge_on: '2026-09-01', paid_through: '2026-09-01', failed_attempts: 3 });
+    const api = new MockTakbullApi();
+    await chargeOnNewCard(client, api);
+    expect(await chargeOnNewCard(client, api, new Date('2026-12-01T09:00:30Z'))).toMatchObject({ studios: [{ result: 'skipped', reason: 'not_due' }] });
+    expect(api.tokenCharges).toHaveLength(1);
+    expect(sub.next_charge_on).toBe('2027-01-01');
+  });
+
+  it('a card that is still in its retry days is not charged a period ahead', async () => {
+    const { client } = seed({ next_charge_on: '2026-12-15', paid_through: '2026-12-15', failed_attempts: 0 });
+    const api = new MockTakbullApi();
+    expect(await chargeOnNewCard(client, api)).toMatchObject({ studios: [{ result: 'skipped', reason: 'not_due' }] });
+    expect(api.tokenCharges).toHaveLength(0);
+  });
+
+  it('Takbull refuses the request on the new card: the morning run does not repeat it every day', async () => {
+    const { client, sub } = seed({
+      next_charge_on: '2026-09-01', paid_through: '2026-09-01', failed_attempts: 3,
+      last_failed_at: '2026-09-08T04:41:00Z', card_saved_at: BACK.toISOString(),
+    });
+    const api = new MockTakbullApi();
+    let tries = 0;
+    api.chargeToken = () => { tries += 1; return Promise.reject(new TakbullApiError('Bad request', { endpoint: 'ChargeToken', httpStatus: 400, retryable: false })); };
+    expect(await chargeOnNewCard(client, api)).toMatchObject({ studios: [{ result: 'error' }] });
+    expect(Date.parse(sub.last_failed_at as string)).toBeGreaterThanOrEqual(Date.parse(sub.card_saved_at as string));
+    await morningRun(client, api, new Date('2026-12-02T04:41:00Z'));
+    await morningRun(client, api, new Date('2026-12-03T04:41:00Z'));
+    expect(tries).toBe(1);
+  });
+
   it('the straight-away charge never ran: the next morning charges the new card once', async () => {
     const { db, client, sub } = seed({
       next_charge_on: '2026-09-01', paid_through: '2026-09-01', failed_attempts: 3,
@@ -141,7 +182,10 @@ describe('returning-studio-one-period: coming back', () => {
     const api = new MockTakbullApi();
     let tries = 0;
     api.chargeToken = () => { tries += 1; return Promise.reject(new TakbullApiError('Card declined', { endpoint: 'ChargeToken', code: 4, retryable: true })); };
-    expect(await chargeOnNewCard(client, api)).toMatchObject({ ok: true, studios: [{ result: 'declined' }] });
+    const emails: unknown[] = [];
+    expect(await chargeOnNewCard(client, api, BACK, async (e) => { emails.push(e); })).toMatchObject({ ok: true, studios: [{ result: 'declined' }] });
+    // The decline email goes, as on any declined try.
+    expect(emails).toHaveLength(1);
     expect(planEndReason(sub as never)).toBe('unpaid');
     await morningRun(client, api, new Date('2026-12-02T04:41:00Z'));
     expect(tries).toBe(1);
