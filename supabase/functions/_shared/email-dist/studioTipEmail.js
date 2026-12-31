@@ -29,13 +29,13 @@ const MAX_STEPS_SHOWN = 5;
 const LINK = /\[([^\]]+)\]\((\w+)\)/g;
 const BOLD = /\*\*([^*]+)\*\*/g;
 /** One line of wording as HTML: escaped, then **bold** and [words](page). */
-function lineHtml(line, links) {
+export function lineHtml(line, links) {
     return escapeHtml(line)
         .replace(LINK, (words, label, page) => links[page] ? `<a href="${escapeHtml(links[page])}" style="color:#4A58E8">${label}</a>` : words)
         .replace(BOLD, '<b>$1</b>');
 }
 /** The same line as plain text, with each address in brackets after its words. */
-function lineText(line, links) {
+export function lineText(line, links) {
     return line
         .replace(LINK, (words, label, page) => (links[page] ? `${label} (${links[page]})` : words))
         .replace(BOLD, '$1');

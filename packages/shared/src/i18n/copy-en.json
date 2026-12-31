@@ -929,5 +929,22 @@
         "first_quote": "Send your first quote"
       }
     }
+  },
+  "osek_patur_email": {
+    "greeting": "Hi,",
+    "greeting_named": "Hi {name},",
+    "subject": "You've reached {percent}% of the osek patur limit",
+    "subject_over": "You've passed the osek patur limit",
+    "received": "By what's recorded in OpalSwift, your studio has received **{total}** this year, before expenses. That's {percent}% of the {limitYear} osek patur limit, {limit}.",
+    "received_over": "By what's recorded in OpalSwift, your studio has received **{total}** this year, before expenses. The {limitYear} osek patur limit is {limit}.",
+    "old_limit": "We don't have the {year} limit yet, so we're using the one for {limitYear}.",
+    "pace": "**At this pace, you'll need to be an osek murshe by {month}.**",
+    "over": "**Contact your accountant and the VAT office now.**",
+    "two_things": "Two things to know before you pass it:",
+    "back": "Going back isn't quick. To be an osek patur again, your turnover has to stay under the limit for two years in a row ([VAT Law, section 59](law)).",
+    "ask_first": "If you expect to pass it, talk to your accountant now, and ask the VAT office for the change before the payment that takes you over.",
+    "button": "See my months",
+    "not_patur": "Not an osek patur? [Update your business status](status).",
+    "stop": "Stop emails about the limit"
   }
 }
