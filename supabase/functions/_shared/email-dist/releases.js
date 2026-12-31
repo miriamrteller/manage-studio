@@ -251,10 +251,6 @@ export const RELEASES = [
     // Receipts in Hebrew or English: one choice for the studio, and one for a client (owner, 29 Dec 2026).
     // Nothing changes until a studio picks another language.
     { id: 'receipt_language', liveOn: '2026-12-29', gated: false },
-    // The enquiry form takes a phone number or an email, not always an email (owner yes, 29 Dec 2026).
-    // For every studio at once: the form and the server that takes it follow one rule, and the lead
-    // forms email (next line) tells studios to send the form to people who only want to give a number.
-    { id: 'lead_form_phone_or_email', liveOn: '2026-12-30', gated: false },
     // Short how-to emails from OpalSwift to its studios (owner yes, 29 Dec 2026): Settings > Features
     // switches them off. Not held to the 1st: a new studio gets its first one 3 days after joining.
     { id: 'studio_tips', liveOn: '2026-12-30', gated: false },
@@ -263,6 +259,9 @@ export const RELEASES = [
     { id: 'setup_first', liveOn: '2026-12-30', gated: false },
     // Two help guides for every kind of business: nothing to switch on, so nothing to hold back.
     { id: 'excel_and_card_guides', liveOn: '2026-12-30', gated: false, tour: 'import' },
+    // The client's address, phone and business number on their receipts (owner yes, 30 Dec 2026: "build
+    // and release"). For every studio at once: receipts can't be changed once made.
+    { id: 'receipt_client_details', liveOn: '2026-12-30', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

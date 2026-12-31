@@ -53,6 +53,10 @@ vi.mock('@/features/finance-admin/import/financeImportService', () => ({
     listWaiting: async () => [...h.waiting],
   },
 }));
+vi.mock('@/features/finance-admin/import/otherWay', async (orig) => ({
+  ...(await orig<typeof import('@/features/finance-admin/import/otherWay')>()),
+  readSavedImports: async () => ({ rows: [], batches: [] }),
+}));
 vi.mock('@/features/students/import/clientImportService', async (orig) => ({
   ...(await orig<typeof import('@/features/students/import/clientImportService')>()),
   ClientImportService: {
@@ -140,6 +144,11 @@ const line = (tab: string) =>
   [...document.querySelectorAll<HTMLButtonElement>('[data-tab-line]')].find((b) => b.textContent === tab)!;
 const row = (tab: string) => within(line(tab).closest('li')!);
 const isOpen = (tab: string) => line(tab).getAttribute('aria-expanded') === 'true';
+/** Import waits for the look at what is in already. */
+const pressImport = async (tab: string, words: string) => {
+  await waitFor(() => expect(button(row(tab), words).disabled).toBe(false));
+  fireEvent.click(button(row(tab), words));
+};
 const names = ['People', 'Money in', 'Costs', 'Totals by month'];
 
 beforeAll(() => loadLanguages(['en', 'he']));
@@ -202,12 +211,12 @@ describe.each(['en', 'he'] as const)('a sheet of many tabs (%s)', (lang) => {
     // The keyboard follows to the next tab.
     expect(document.activeElement).toBe(line('Money in'));
 
-    fireEvent.click(await findButton(row('Money in'), says.import2));
+    await pressImport('Money in', says.import2);
     expect(await row('Money in').findByText(says.already)).toBeTruthy();
     expect(names.map(isOpen)).toEqual([false, false, true, false]);
     expect(await row('Costs').findByText(says.newOne)).toBeTruthy();
 
-    fireEvent.click(button(row('Costs'), says.import2));
+    await pressImport('Costs', says.import2);
     // Every tab is in: one line for the whole file, and one for what is still to do.
     const file = await findButton(screen, 'studio.xlsx');
     expect(file.getAttribute('aria-expanded')).toBe('false');
@@ -244,7 +253,7 @@ describe.each(['en', 'he'] as const)('a sheet of many tabs (%s)', (lang) => {
     expect(names.map(isOpen)).toEqual([false, false, false, false]);
     expect(screen.getByText(says.another)).toBeTruthy();
     fireEvent.click(line('Money in'));
-    fireEvent.click(await findButton(row('Money in'), says.import2));
+    await pressImport('Money in', says.import2);
     expect(await row('Money in').findByText(says.imported2)).toBeTruthy();
   });
 
@@ -253,7 +262,7 @@ describe.each(['en', 'he'] as const)('a sheet of many tabs (%s)', (lang) => {
     open();
     choose();
     fireEvent.click(await screen.findByText('Money in'));
-    fireEvent.click(await findButton(row('Money in'), says.import2));
+    await pressImport('Money in', says.import2);
     expect(await row('Money in').findByText(says.stopped)).toBeTruthy();
     expect(row('Money in').getByRole('alert')).toBeTruthy();
     expect(isOpen('Money in')).toBe(true);
@@ -298,7 +307,7 @@ describe('folding never loses anything', () => {
     fireEvent.change(kind(), { target: { value: 'money' } });
     fireEvent.click(button(row('Money in'), says.columns));
     expect(nameColumn().value).toBe('description');
-    fireEvent.click(button(row('Money in'), says.import2));
+    await pressImport('Money in', says.import2);
     await waitFor(() => expect(h.importRows).toHaveBeenCalled());
     expect(h.importRows.mock.calls[0][0].mapping.Name).toBe('description');
   });
@@ -389,7 +398,7 @@ describe('what needs seeing stays in sight', () => {
     open();
     choose();
     fireEvent.click(await screen.findByText('Money in'));
-    fireEvent.click(await findButton(row('Money in'), says.import2));
+    await pressImport('Money in', says.import2);
     expect(await row('Money in').findByText(says.imported2)).toBeTruthy();
     h.batches = [batch('b1', 'Money in', { undone_at: '2026-12-29T11:00:00Z' })];
     await act(() => client.invalidateQueries());

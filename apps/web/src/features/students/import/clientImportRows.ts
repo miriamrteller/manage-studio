@@ -1,5 +1,6 @@
 import type { Cell } from '@/features/finance-admin/import/readSpreadsheet';
-import { cellText, normalise, parseDate } from '@/features/finance-admin/import/importRows';
+import { readDate, type DateOrder } from '@/features/import/sheetDates';
+import { cellText, normalise } from '@/features/finance-admin/import/importRows';
 import type { LeadChannel } from '@shared/leadChannels';
 import { cleanSourceName, SENT_BY_NAME_MAX } from '@shared/clientSources';
 import { OWN_LABEL_MAX, OWN_VALUE_MAX } from '@shared/ownColumns';
@@ -257,7 +258,10 @@ export interface BuildClientOptions {
   columns: ClientColumn[];
   /** Family studios: rows with a student become a family. */
   families: boolean;
-  dayFirst: boolean;
+  /** 03/04/2025 is 3 April ('day') or 4 March ('month'). */
+  dateOrder: DateOrder;
+  /** Columns whose spreadsheet dates are turned back (SheetDates.turned). */
+  turnedColumns?: ReadonlySet<number>;
   /** The family account name for a parent, e.g. "Dana Cohen family". */
   familyName: (parentName: string) => string;
   /** Studios with Projects: rows with a shoot name or date get a past shoot. */
@@ -292,6 +296,8 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
   const ownColumns = opts.columns.filter((c) => c.field === 'own' && c.header.trim());
   const today = opts.today ?? localToday();
   const text = (row: Cell[], c: number | undefined) => (c === undefined ? '' : cellText(row[c]));
+  const dateIn = (row: Cell[], c: number | undefined) =>
+    c === undefined ? null : readDate(row[c], opts.dateOrder, opts.turnedColumns?.has(c));
 
   const clients: ImportClient[] = [];
   const byKey = new Map<string, ImportClient>();
@@ -329,7 +335,7 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
     let student: ImportStudent | null = null;
     if (studentName) {
       const rawDob = cDob === undefined ? undefined : row[cDob];
-      const dob = rawDob === undefined || cellText(rawDob) === '' ? null : parseDate(rawDob, opts.dayFirst);
+      const dob = rawDob === undefined || cellText(rawDob) === '' ? null : dateIn(row, cDob);
       if (rawDob !== undefined && cellText(rawDob) !== '' && !dob) problems.push({ rowNumber, code: 'bad_dob' });
       student = { name: studentName, date_of_birth: dob };
     }
@@ -341,7 +347,7 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
     const shootName = text(row, cShoot).slice(0, 200);
     const gallery = text(row, cGallery).slice(0, 200);
     if (shootName || ((hasShootDate || gallery) && opts.defaultShootName)) {
-      let date = hasShootDate ? parseDate(rawShootDate, opts.dayFirst) : null;
+      let date = hasShootDate ? dateIn(row, cShootDate) : null;
       if (hasShootDate && (!date || date > today)) {
         problems.push({ rowNumber, code: 'bad_shoot_date' });
         date = null;
@@ -354,7 +360,7 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
     const rawBirthday = cBirthday === undefined ? undefined : row[cBirthday];
     let birthday: string | null = null;
     if (rawBirthday !== undefined && cellText(rawBirthday) !== '') {
-      birthday = parseDate(rawBirthday, opts.dayFirst);
+      birthday = dateIn(row, cBirthday);
       if (!birthday || birthday > today) {
         problems.push({ rowNumber, code: 'bad_birthday' });
         birthday = null;
@@ -461,6 +467,3 @@ function localToday(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-
-/** True when some date in the column reads differently day-first and month-first. */
-export { hasAmbiguousDates } from '@/features/finance-admin/import/importRows';

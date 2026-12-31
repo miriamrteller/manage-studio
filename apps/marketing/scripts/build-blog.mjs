@@ -464,10 +464,16 @@ export function write(due, out = PUBLIC) {
   const when = schedule(due);
   writeFileSync(join(out, "blog/schedule.json"), `${JSON.stringify({ pages: when })}\n`);
   const sitemap = join(out, "sitemap.xml");
+  // An article's line says when it was published or last really changed (`updated`), so Google
+  // knows which pages to read again. Google uses <lastmod> only while it is accurate, so pages
+  // whose last change we don't record (lists, author pages) have none:
+  // https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+  const changed = new Map(due.flatMap((p) => LANGS.map((lang) =>
+    [`${SITE}${postUrl(lang, p.slug)}`, isoIsrael(p.lang[lang].meta.updated ? israelTime(p.lang[lang].meta.updated) : p.at)])));
   if (existsSync(sitemap)) {
     const lines = blogUrls(files).map((u) => {
       const at = when[u.slice(SITE.length)];
-      const line = `  <url><loc>${u}</loc></url>`;
+      const line = `  <url><loc>${u}</loc>${changed.has(u) ? `<lastmod>${changed.get(u)}</lastmod>` : ""}</url>`;
       return at ? fromTime(new Date(at), line) : line;
     }).join("\n");
     writeFileSync(sitemap, readFileSync(sitemap, "utf8").replace("</urlset>", `${lines}\n</urlset>`));

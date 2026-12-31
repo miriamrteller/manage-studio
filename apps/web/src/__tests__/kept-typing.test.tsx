@@ -66,6 +66,25 @@ describe('typing kept until it is saved', () => {
     expect(notice()).toHaveTextContent('Not saved yet. We kept what you typed last time.');
   });
 
+  it('is kept when the device freezes for a moment after a key press', () => {
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    const freeze = () => clock.mockReturnValue(now + 3000);
+    // After the press is heard, and before the form shows the letter.
+    document.addEventListener('change', freeze, true);
+    try {
+      render(<Form saved={{ name: 'Noa', note: '' }} />);
+      type('name', 'Dana');
+      cleanup();
+      render(<Form saved={{ name: 'Noa', note: '' }} />);
+      expect(value('name')).toBe('Dana');
+      expect(notice()).toHaveTextContent('Not saved yet.');
+    } finally {
+      document.removeEventListener('change', freeze, true);
+      clock.mockRestore();
+    }
+  });
+
   it('"Start again" goes back to what the form starts with, for good', () => {
     render(<Form saved={{ name: 'Noa', note: '' }} />);
     type('name', 'Dana');
@@ -114,8 +133,10 @@ describe('typing kept until it is saved', () => {
   });
 
   it('what the page fills in by itself is not typing', () => {
-    vi.useFakeTimers({ now: Date.now() + 60_000 });
+    vi.useFakeTimers();
     render(<Form fills="Filled in" />);
+    // A press somewhere on the page, five seconds before.
+    fireEvent.click(document.body);
     act(() => void vi.advanceTimersByTime(6000));
     expect(value('note')).toBe('Filled in');
     expect(drafts()).toEqual([]);

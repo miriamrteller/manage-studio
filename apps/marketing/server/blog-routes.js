@@ -144,8 +144,9 @@ export async function handleSitemap(context) {
   let lines = [];
   try {
     const rows = await allSlugs(env);
-    lines = rows.map((r) => `${SITE}${blogPath(r.slug)}`).filter((u) => !own.has(u))
-      .map((u, i) => `  <url><loc>${u}</loc><lastmod>${(rows[i]?.updated_at || rows[i]?.published_at || "").slice(0, 10)}</lastmod></url>`);
+    lines = rows.map((r) => ({ url: `${SITE}${blogPath(r.slug)}`, day: (r.updated_at || r.published_at || "").slice(0, 10) }))
+      .filter(({ url }) => !own.has(url))
+      .map(({ url, day }) => `  <url><loc>${url}</loc>${day ? `<lastmod>${day}</lastmod>` : ""}</url>`);
   } catch {
     // The store is down: still serve the site's own sitemap.
   }

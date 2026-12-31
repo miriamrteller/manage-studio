@@ -8,7 +8,7 @@
     "body_next_steps": "Thank you for accepting the quote. Your %client_project% is booked! To finish, please:"
   },
   "shoot_reminder": {
-    "body": "A quick reminder that your %client_project% is coming up in two days."
+    "body": "A quick reminder that your %client_project% is coming up."
   },
   "shoot_thank_you": {
     "body": "Thank you for the %client_project%! We are editing your photos now and will let you know as soon as your gallery is ready."

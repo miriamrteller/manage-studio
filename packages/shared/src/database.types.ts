@@ -1742,6 +1742,48 @@ export type Database = {
           },
         ]
       }
+      client_receipt_details: {
+        Row: {
+          address: string | null
+          person_id: string
+          phone: string | null
+          tax_number: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          person_id: string
+          phone?: string | null
+          tax_number?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          person_id?: string
+          phone?: string | null
+          tax_number?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_receipt_details_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: true
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_receipt_details_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_sign_in_links: {
         Row: {
           created_at: string
@@ -9059,6 +9101,18 @@ export type Database = {
         Args: { p_drafts?: string[]; p_language: string; p_version: string }
         Returns: string
       }
+      add_child_with_parent: {
+        Args: {
+          p_account_id?: string
+          p_came_from?: Json
+          p_child_dob?: string
+          p_child_name: string
+          p_parent_email?: string
+          p_parent_name?: string
+          p_parent_phone?: string
+        }
+        Returns: Json
+      }
       add_health_fund_visit: {
         Args: {
           p_app: string
@@ -9679,6 +9733,10 @@ export type Database = {
       }
       get_client_photo_shop: {
         Args: { p_engagement_id: string }
+        Returns: Json
+      }
+      get_client_receipt_details: {
+        Args: { p_person_id: string }
         Returns: Json
       }
       get_cron_secret: { Args: never; Returns: string }
@@ -10735,6 +10793,10 @@ export type Database = {
       quote_job_offering_id: { Args: { p_quote_id: string }; Returns: string }
       quote_lines_json: { Args: { p_quote_id: string }; Returns: Json }
       quote_recalc_totals: { Args: { p_quote_id: string }; Returns: undefined }
+      receipt_details_of: {
+        Args: { p_person_id: string; p_tenant_id: string }
+        Returns: Json
+      }
       record_consents: {
         Args: {
           p_engagement_id?: string
@@ -10918,6 +10980,10 @@ export type Database = {
         Returns: boolean
       }
       rotate_grow_webhook_key: { Args: never; Returns: string }
+      save_client_receipt_detail: {
+        Args: { p_field: string; p_person_id: string; p_value: string }
+        Returns: Json
+      }
       save_grow_webhook_secret: {
         Args: { p_secret: string }
         Returns: undefined

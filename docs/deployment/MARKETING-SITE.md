@@ -50,7 +50,8 @@ email box in place of the main button (`.hero-cta`). Without JavaScript the plai
    The email travels after the `#`, so it is never in a server log.
 
 One person is one lead (`supabase/functions/_shared/platform-hq-leads.ts`): "left an email", then
-"asked for the sign-up link", then "studio open until …", then won. HQ gets one "New lead" email.
+"asked for the sign-up link", then "studio open until …", then won. HQ gets a "New lead" email for
+someone new and "Lead came back" for someone it already had, once a day at most for each person.
 
 - **The tick** is optional and starts empty. Its words are
   `signup_lead.news_consent` in `packages/shared/src/i18n/copy-en.json` and `copy-he.json`; change
@@ -202,8 +203,9 @@ before and after an article's time and fails if any page shows it early or
 needs a deploy to show it.)
 
 `deploy-marketing` also runs on a schedule (05:23, 06:23, 09:23, 15:23, 16:23,
-19:23 UTC). It is now only a check: it deploys if `/blog/live.json` on the live
-site lacks a due article (only when the last push deploy failed), and after a
+19:23, 22:23 UTC). It is now only a check: it deploys if `/blog/live.json` on the live
+site lacks a due article (only when the last push deploy failed), or if the launch
+offer in the live pages isn't today's (below), and after a
 deploy "Blog articles are live" fails the run unless every due article answers
 in both languages. GitHub can delay scheduled runs under load and drop some
 ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)),
@@ -269,6 +271,13 @@ merge to main touching apps/marketing/**   (or Actions → deploy-marketing → 
 - Every script and stylesheet gets its fingerprint in its address at deploy
   (`scripts/asset-versions.mjs`, not committed), so a returning visitor gets a changed
   file, for example new prices, at once.
+- **The launch offer is written into the pages at deploy** (`scripts/joining-price-pages.mjs`,
+  not committed), because search engines, link previews and browsers that block scripts never
+  run `joining-price.js`. Every date, amount and word still comes from that one file. In a
+  browser it first puts the page's normal words back, then shows the offer of today's date, so
+  visitors change over at midnight in Israel by themselves; the page's own text follows with the
+  22:23 UTC scheduled run, which deploys when the live page's offer isn't today's. The deploy
+  ends by checking the live page's own text.
 - The deploy reads the project's production branch from the Cloudflare API
   and deploys to it (any other branch name would make a preview deployment
   that never reaches opalswift.com). The run summary shows which branch.

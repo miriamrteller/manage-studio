@@ -5,7 +5,7 @@
 Free-tier Supabase has **no PITR and no daily backups**. A nightly GitHub
 Actions job dumps the prod database (schema + data + manifest), encrypts it,
 and uploads it to a private Cloudflare R2 bucket. Retention: 30 nightlies,
-13 monthlies (R2 lifecycle rules, applied by the job itself).
+13 monthlies (R2 lifecycle rules, kept in the R2 dashboard).
 
 **A backup nobody has restored is a hope, not a backup — rehearse §Full
 restore once after setup, and again before the first real tenant.**
@@ -34,9 +34,10 @@ restore once after setup, and again before the first real tenant.**
   manifest.)*
 - Retention lifecycle rules were set by hand in the dashboard on 2026-08-20
   (prefix `nightly/` expire 30 days; prefix `monthly/` expire 400 days),
-  because the Object R&W token lacks bucket-admin rights. The workflow's own
-  lifecycle step stays best-effort and warns instead of failing — ignore the
-  warning; the dashboard rules govern.
+  because the Object R&W token lacks bucket-admin rights. The dashboard is the
+  only place they are kept: the workflow no longer tries to set them (it got
+  AccessDenied every night, and with a stronger token it would have written
+  only these two and dropped the `files/` rules).
 - The dump includes `private.platform_config` (cron secret, and the
   encryption key once set) and all tenant PII — which is *why* it is
   encrypted before upload.

@@ -14,7 +14,7 @@ Deno.test("screenshot thank-you: EN says what, amount and that nothing else is n
   assertEquals(e.subject, "Thank you, we've got your payment screenshot – Studio");
   assertStringIncludes(e.body, "Hi Parent,");
   assertStringIncludes(e.body, "your payment screenshot for Ballet age 4-5 (₪250.00).");
-  assertStringIncludes(e.body, "We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.");
+  assertStringIncludes(e.body, "We'll check it. There's nothing else you need to do.");
 });
 
 Deno.test("screenshot thank-you: HE, and no amount or name", () => {
@@ -22,7 +22,7 @@ Deno.test("screenshot thank-you: HE, and no amount or name", () => {
   assertEquals(e.subject, "תודה, קיבלנו את צילום המסך של התשלום – סטודיו");
   assert(strip(e.body).startsWith("שלום,"));
   assertStringIncludes(strip(e.body), "קיבלנו את צילום המסך של התשלום עבור בלט.");
-  assertStringIncludes(e.body, "נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.");
+  assertStringIncludes(e.body, "נבדוק אותו. אין צורך לעשות שום דבר נוסף.");
 });
 
 const enrol = {

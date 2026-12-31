@@ -108,7 +108,7 @@ export function ReceiptSettings() {
             <TestEmail />
           </fieldset>
 
-          <fieldset className="space-y-2 rounded border p-4" disabled={change.isPending} data-testid="receipt-language">
+          <fieldset className="space-y-2 rounded border p-4" disabled={change.isPending} data-testid="receipt-language" data-tour="receipt-language">
             <legend className="px-1 font-semibold">{t('finance.receipt_settings.language')}</legend>
             {languages.map((l) => (
               <label key={l} className="flex items-center gap-2 text-sm">

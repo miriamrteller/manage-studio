@@ -22,15 +22,22 @@ const PREFIX = 'draft:form:';
 /** Old ones are of no use, and are cleared away. */
 export const KEEP_DAYS = 30;
 
-let lastTouch = 0;
-if (typeof document !== 'undefined') {
-  const touch = () => {
-    lastTouch = Date.now();
-  };
-  // Capture: heard even where a component stops the event.
-  for (const type of ['input', 'change', 'click', 'keydown']) document.addEventListener(type, touch, true);
-}
+/**
+ * A person typed or chose something a moment ago. It ends by a timer, not by comparing clock times: a
+ * timer waits its turn, so when a slow device freezes after a key press the letter still counts as typed.
+ */
+let justTyped = false;
+let endsSoon: ReturnType<typeof setTimeout> | undefined;
 const JUST_NOW_MS = 1000;
+function setJustTyped(typed: boolean): void {
+  clearTimeout(endsSoon);
+  justTyped = typed;
+  if (typed) endsSoon = setTimeout(() => (justTyped = false), JUST_NOW_MS);
+}
+if (typeof document !== 'undefined') {
+  // Capture: heard even where a component stops the event.
+  for (const type of ['input', 'change', 'click', 'keydown']) document.addEventListener(type, () => setJustTyped(true), true);
+}
 
 interface Stored {
   over: string;
@@ -144,7 +151,7 @@ export function useKeptTyping<T>({
       return;
     }
     restoring.current = false;
-    if (!touched.current && Date.now() - lastTouch > JUST_NOW_MS) {
+    if (!touched.current && !justTyped) {
       // Filled in by the page (a price, a default), not by the person: that is where it starts.
       start.current = { name, text };
       return;
@@ -171,7 +178,7 @@ export function useKeptTyping<T>({
         // (an empty form for another one, the values as saved), until the person types again.
         start.current = n === null ? null : { name: n, text: live.current.text };
         touched.current = false;
-        lastTouch = 0;
+        setJustTyped(false);
         setShown(false);
       },
     }),

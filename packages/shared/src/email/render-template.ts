@@ -144,7 +144,6 @@ function buildComponent(
         ...common,
         magicLinkUrl: str(v.magicLinkUrl) || str(v.confirmationUrl),
         otpCode: str(v.otpCode) || str(v.token) || undefined,
-        expiresInMinutes: num(v.expiresInMinutes, 15),
         recipientName: str(v.recipientName) || undefined,
       });
 

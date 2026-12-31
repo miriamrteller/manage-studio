@@ -65,6 +65,6 @@ describe('photographer dead ends', () => {
     h.vertical = 'dance-studio';
     renderIt(<BookingServicesPage />);
     expect(screen.queryByText(/not available on your current plan/)).toBeNull();
-    expect(screen.getByText(/Settings › Business/)).toBeInTheDocument();
+    expect(screen.getByText(/in Settings, under How you work or Extra features/)).toBeInTheDocument();
   });
 });

@@ -181,7 +181,7 @@ describe('studio setup wizard', () => {
     const details = own.closest('details')!;
     expect(details).not.toHaveAttribute('open');
     expect(details).toContainElement(screen.getByLabelText('Main colour'));
-    expect(screen.getByText('The studio owner can add a logo later in Settings → Branding.')).toBeInTheDocument();
+    expect(screen.getByText('The studio owner can add a logo later in Settings → Look & logo.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Logo (optional)')).toBeNull();
   });
 

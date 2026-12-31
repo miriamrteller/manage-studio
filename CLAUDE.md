@@ -25,6 +25,7 @@ After each rule: what stops a change that breaks it. A question is one of the si
 11. **Nothing a person typed is ever lost.** [check: `apps/web/src/__tests__/kept-typing-guard.test.ts`]
 12. **Keep it simple.** Use what exists before adding a function, table or package. No unasked extras.
 13. **Risky changes get a second look.** Money, sign-in, privacy and database changes are read by a fresh session before merging. [question: Second look]
+14. **Only write what is checked and true** (owner, 30 Dec 2026). Before writing any words a person reads (screen, email, guide, website), read the code that makes them true, in English and Hebrew. "You can change this later" or "in Settings" stands only beside something that really can be changed there. What can't be changed (web address, invoicing provider, type of business) is said before the person chooses. [check: `apps/web/src/__tests__/true-words-guard.test.ts`]
 
 ## How we work (owner)
 
