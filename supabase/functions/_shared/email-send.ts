@@ -35,9 +35,11 @@ export interface SendRenderedEmailOptions {
   /** Studio's real inbox — see resolveTenantSender(). */
   replyTo?: string;
   renderInput: RenderEmailTemplateInput;
+  /** Its row in Notifications › History; loggedAs defaults to the template's. */
+  history?: Omit<EmailHistory, "loggedAs"> & { loggedAs?: string };
 }
 
-import { sendHtmlEmail, type SendEmailResult } from "./email-client.ts";
+import { type EmailHistory, sendHtmlEmail, type SendEmailResult } from "./email-client.ts";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 export { sendHtmlEmail };
@@ -268,6 +270,9 @@ export async function sendRenderedEmail(
     subject,
     html,
     replyTo: options.replyTo,
+    history: options.history
+      ? { ...options.history, loggedAs: options.history.loggedAs ?? renderInput.templateName }
+      : undefined,
   });
 }
 

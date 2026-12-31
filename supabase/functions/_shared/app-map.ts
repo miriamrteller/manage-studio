@@ -21361,34 +21361,36 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Job after sign next step",
     "en": [
      "We could not load the next step. The payment link is also in your booking email.",
-     "You are all set. You can see your booking at any time in your client portal.",
-     "Go to your client portal",
      "Next: pay the deposit",
      "The deposit of … secures your date.",
      "Pay deposit",
      "Taking you to the payment…",
+     "You are all set. You can see your booking at any time in your client portal.",
+     "Please sign in first to see it.",
+     "Sign in to my account",
+     "Go to your client portal",
      "Pay the deposit now (you can sign the contract later)"
     ],
     "he": [
      "לא הצלחנו לטעון את הצעד הבא. קישור התשלום נמצא גם במייל אישור ההזמנה.",
-     "הכול מוכן. אפשר לראות את ההזמנה בכל עת באזור האישי.",
-     "לאזור האישי",
      "הצעד הבא: תשלום המקדמה",
      "המקדמה בסך … שומרת לך את התאריך.",
      "לתשלום המקדמה",
      "מעבירים אותך לתשלום…",
+     "הכול מוכן. אפשר לראות את ההזמנה בכל עת באזור האישי.",
+     "כדי לראות אותה, נא להיכנס לחשבון.",
+     "כניסה לחשבון שלי",
+     "לאזור האישי",
      "לתשלום המקדמה עכשיו (אפשר לחתום על החוזה אחר כך)"
     ]
    },
    {
     "part": "Back to portal button",
     "en": [
-     "Back to my account",
-     "Sign in to my account"
+     "Back to my account"
     ],
     "he": [
-     "חזרה לחשבון שלי",
-     "כניסה לחשבון שלי"
+     "חזרה לחשבון שלי"
     ]
    },
    {
@@ -24987,8 +24989,8 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Your form has been signed and your enrolment is now active. See you in class!": "Your contract is signed and your %client_project% is booked. We're looking forward to working with you!",
    "Please read the form carefully and sign below to activate your enrolment.": "Please read the contract carefully and sign below to confirm your booking.",
    "Sign your form": "Sign your contract",
-   "Back to my account": "Back to my bookings",
    "Sign in to my account": "Sign in to see my bookings",
+   "Back to my account": "Back to my bookings",
    "example@studio.com": "you@example.com",
    "Date: …": "%client_Project% date: …"
   },
@@ -25090,8 +25092,8 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "הטופס נחתם וההרשמה שלך פעילה. להתראות בשיעור!": "החוזה נחתם ו%client_the_project% שלכם %client_project:שמור|שמורה%. מחכים לעבוד איתך!",
    "אנא קראו בעיון את הטופס וחתמו למטה כדי להפעיל את ההרשמה.": "אנא קראו בעיון את החוזה וחתמו למטה כדי לאשר את ההזמנה.",
    "חתמו על הטופס": "חתמו על החוזה",
-   "חזרה לחשבון שלי": "חזרה להזמנות שלי",
    "כניסה לחשבון שלי": "התחברות לצפייה בהזמנות שלי",
+   "חזרה לחשבון שלי": "חזרה להזמנות שלי",
    "example@studio.com": "you@example.com",
    "תאריך: …": "תאריך %client_the_project%: …"
   }

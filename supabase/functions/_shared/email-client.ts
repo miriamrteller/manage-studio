@@ -20,6 +20,7 @@
  * Sending from an un-onboarded domain returns "Sender domain not verified".
  */
 import { getEnv } from "./edge-runtime/env.ts";
+import { type HistoryClient, recordSentEmail } from "./sent-email-history.ts";
 import { emailLanguageOf, withPoweredByHtml, withPoweredByText } from "./email-dist/poweredBy.js";
 import type { Language } from "./email-dist/i18n/languages.js";
 
@@ -204,7 +205,49 @@ export function supportsAttachments(): boolean {
   return resolveEmailTransport() === "resend";
 }
 
-export async function sendHtmlEmail(options: {
+/**
+ * Where an email to a client goes in the studio's Notifications › History (#1318). Every email a
+ * studio's client gets passes this (email-history-guard.test.ts); it is written once, sent or
+ * failed, and a refused row never stops the email.
+ */
+export interface EmailHistory {
+  client: HistoryClient;
+  tenantId: string;
+  /** Its key in History (loggedEmailNameKey). */
+  loggedAs: string;
+  personId?: string | null;
+  /** Ids only, never names or contact details. */
+  variables?: Record<string, unknown>;
+}
+
+type HtmlEmailOptions = Parameters<typeof deliverHtmlEmail>[0] & { history?: EmailHistory };
+
+export async function sendHtmlEmail(options: HtmlEmailOptions): Promise<SendEmailResult> {
+  const { history, ...email } = options;
+  if (!history) return deliverHtmlEmail(email);
+  const row = {
+    tenantId: history.tenantId,
+    to: email.to,
+    templateName: history.loggedAs,
+    subject: email.subject,
+    personId: history.personId ?? null,
+    variables: history.variables,
+  };
+  try {
+    const result = await deliverHtmlEmail(email);
+    await recordSentEmail(history.client, { ...row, status: "sent", externalId: result.id });
+    return result;
+  } catch (err) {
+    await recordSentEmail(history.client, {
+      ...row,
+      status: "failed",
+      failureReason: err instanceof Error ? err.message : "Email delivery failed",
+    });
+    throw err;
+  }
+}
+
+async function deliverHtmlEmail(options: {
   to: string;
   from: string;
   subject: string;
