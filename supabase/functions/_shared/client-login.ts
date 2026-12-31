@@ -307,8 +307,14 @@ export async function newClientSignInLink(
   return error ? null : token;
 }
 
+/**
+ * after_sign: the sign-in made right after signing a contract (#1317 follow-up, owner 31 Dec
+ * 2026). It carries no renewal key (refresh_token null), so it ends when the access token does,
+ * about an hour later; the client's own emailed link gives the normal sign-in.
+ */
 export type OpenSignInLinkResult =
-  | { ok: true; access_token: string; refresh_token: string }
+  | { ok: true; access_token: string; refresh_token: string; after_sign?: false }
+  | { ok: true; access_token: string; refresh_token: null; after_sign: true }
   | { ok: false; code: "expired" | "sign_in" };
 
 /**
@@ -367,13 +373,26 @@ export async function openClientSignInLink(
   const session = await sessionForStudioLogin(service, { tenantId: link.tenant_id as string, email: row.email });
   if (!session) return { ok: false, code: "sign_in" };
 
-  if (!oneTime) {
-    await service
-      .from("client_sign_in_links")
-      .update({ last_used_at: new Date().toISOString() })
-      .eq("id", link.id);
-  }
-  return { ok: true, ...session };
+  if (oneTime) return signInLinkSession(session, true);
+
+  await service
+    .from("client_sign_in_links")
+    .update({ last_used_at: new Date().toISOString() })
+    .eq("id", link.id);
+  return signInLinkSession(session, false);
+}
+
+/**
+ * What an opened link hands the browser. The after-sign link (oneTime): the renewal key never
+ * leaves the server, so nothing can keep that sign-in going once its access token runs out.
+ */
+export function signInLinkSession(
+  session: { access_token: string; refresh_token: string },
+  oneTime: boolean,
+): Extract<OpenSignInLinkResult, { ok: true }> {
+  return oneTime
+    ? { ok: true, access_token: session.access_token, refresh_token: null, after_sign: true }
+    : { ok: true, access_token: session.access_token, refresh_token: session.refresh_token };
 }
 
 /**

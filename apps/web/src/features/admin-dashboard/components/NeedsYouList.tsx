@@ -16,6 +16,8 @@ import { useQuoteList } from '@/features/quotes/hooks/useQuotes';
 import type { JobRow } from '@/features/jobs/services/jobService';
 import { GALLERIES_TO_SEND_PATH, isGalleryWaiting } from '@/features/jobs/lib/galleryToSend';
 import { useOwed } from '@/features/finance-admin/hooks/useOwed';
+import { useOsekPatur } from '@/features/finance-admin/osek-patur/useOsekPatur';
+import { useOsekPaturHeading } from '@/features/finance-admin/osek-patur/OsekPaturCard';
 import { owedTotalMinor } from '@shared/owed';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { studioDate } from '@shared/studioTime';
@@ -98,6 +100,9 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
   // Money owed: every client and every kind of sale, opening Finance > Owed to you.
   const owedReleased = useIsReleased()('owed_to_you');
   const { clients: owedClients, isLoading: owedLoading } = useOwed({ enabled: owedReleased });
+  // Close to the osek patur limit: the same line as the warning in Finance, until it is hidden there.
+  const { osekPatur, isLoading: osekPaturLoading } = useOsekPatur();
+  const osekPaturHeading = useOsekPaturHeading();
 
   // Every list the lines come from has loaded, or none is shown: never "Nothing needs you" while
   // money owed is still on its way (bug 30 Dec 2026).
@@ -106,7 +111,8 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
     (projects && jobsLoading) ||
     (quotesOn && quotesLoading) ||
     (shopOn && ordersLoading) ||
-    (owedReleased && owedLoading)
+    (owedReleased && owedLoading) ||
+    osekPaturLoading
   ) {
     return null;
   }
@@ -168,6 +174,10 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
     add('money_owed', owing.length, '/admin/projects', {
       amount: formatCurrency(total, currency, localeFor(i18n.language)),
     });
+  }
+
+  if (osekPatur && osekPatur.state.step !== 'calm' && !osekPatur.hidden) {
+    items.push({ key: 'osek_patur', to: '/admin/finance', text: osekPaturHeading(osekPatur.state) });
   }
 
   return items;

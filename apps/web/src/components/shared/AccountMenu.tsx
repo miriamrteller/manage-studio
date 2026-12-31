@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { SetPasswordDialog } from '@/components/shared/SetPasswordDialog';
 import { ChangeLoginEmailDialog } from '@/components/shared/ChangeLoginEmail';
+import { useAuthSession } from '@/hooks/useAuth';
+import { isAfterSignSession } from '@/features/auth/lib/afterSignSession';
 
 /**
  * One "Account settings" button on the client and parent pages (13 Nov 2026: fewer buttons).
@@ -23,6 +25,9 @@ export function AccountMenu({
   const [open, setOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [loginEmailOpen, setLoginEmailOpen] = useState(false);
+  // The sign-in made after signing a contract offers neither: both would outlast it.
+  const { session } = useAuthSession();
+  const loginChanges = !isAfterSignSession(session);
   const wrapRef = useRef<HTMLDivElement>(null);
   const listId = useId();
 
@@ -83,31 +88,39 @@ export function AccountMenu({
               {t('pages.portal.notification_preferences')}
             </button>
           </li>
-          <li>
-            <button
-              type='button'
-              className='w-full rounded px-3 py-2 text-start text-sm hover:bg-gray-100'
-              onClick={pick(() => setPasswordOpen(true))}
-            >
-              {t('pages.portal.login_password')}
-            </button>
-          </li>
-          <li>
-            <button
-              type='button'
-              className='w-full rounded px-3 py-2 text-start text-sm hover:bg-gray-100'
-              onClick={pick(() => setLoginEmailOpen(true))}
-            >
-              {t('login_email.change_title')}
-            </button>
-          </li>
+          {loginChanges && (
+            <>
+              <li>
+                <button
+                  type='button'
+                  className='w-full rounded px-3 py-2 text-start text-sm hover:bg-gray-100'
+                  onClick={pick(() => setPasswordOpen(true))}
+                >
+                  {t('pages.portal.login_password')}
+                </button>
+              </li>
+              <li>
+                <button
+                  type='button'
+                  className='w-full rounded px-3 py-2 text-start text-sm hover:bg-gray-100'
+                  onClick={pick(() => setLoginEmailOpen(true))}
+                >
+                  {t('login_email.change_title')}
+                </button>
+              </li>
+            </>
+          )}
         </ul>
       )}
-      <SetPasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
-      <ChangeLoginEmailDialog
-        open={loginEmailOpen}
-        onOpenChange={setLoginEmailOpen}
-      />
+      {loginChanges && (
+        <>
+          <SetPasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
+          <ChangeLoginEmailDialog
+            open={loginEmailOpen}
+            onOpenChange={setLoginEmailOpen}
+          />
+        </>
+      )}
     </div>
   );
 }

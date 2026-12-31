@@ -194,7 +194,7 @@ is on `main`.
   Per-tenant restores are in the same runbook.
 - Rehearse a restore without touching any hosted project:
   `scripts/restore-rehearsal.sh <backup.tar.gz.gpg>` (needs Docker and the backup
-  private key). Done on 2026-11-01 with a pipeline-made backup — see the runbook.
+  private key). CI rehearses it on made-up data; dates are in the runbook.
 
 ## DB health
 

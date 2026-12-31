@@ -10,7 +10,8 @@ import { withMonitoring } from "../_shared/monitoring.ts";
  * clears the lead's quick flag. Idempotent: unsubscribing twice is harmless.
  *
  * The link in OpalSwift's own how-to emails to a studio ("Stop tips like this") comes here too: it
- * switches off Settings > Features > "Tips from OpalSwift by email" for that studio.
+ * switches off Settings > Features > "Tips from OpalSwift by email" for that studio. So does the link
+ * in the osek patur limit email, for "Emails about the osek patur limit".
  *
  * Body: { token: string }
  * 200 { ok: true, studio: string, channel } · 400 bad request · 401 invalid token
@@ -33,10 +34,11 @@ Deno.serve(withMonitoring("marketing-unsubscribe", async (req) => {
   const payload = await verifyUnsubscribeToken(service, token);
   if (!payload) return jsonResponse({ error: "Invalid or unknown link" }, 401);
 
-  if (payload.ch === "studio_tips") {
-    const { data, error } = await service.from("tenants").update({ studio_tips: false }).eq("id", payload.tid).select("name").maybeSingle();
+  if (payload.ch === "studio_tips" || payload.ch === "osek_patur") {
+    const off = payload.ch === "studio_tips" ? { studio_tips: false } : { osek_patur_emails: false };
+    const { data, error } = await service.from("tenants").update(off).eq("id", payload.tid).select("name").maybeSingle();
     if (error || !data) {
-      console.error("marketing-unsubscribe: studio tips not switched off", error?.message ?? "no studio");
+      console.error("marketing-unsubscribe: studio emails not switched off", error?.message ?? "no studio");
       return jsonResponse({ error: "Could not unsubscribe. Please try again." }, 500);
     }
     return jsonResponse({ ok: true, studio: data.name, channel: payload.ch }, 200);
