@@ -14,6 +14,7 @@ import type { Tenant } from '@shared/schemas';
 import { resolveGuardianProfile } from './lib/resolveGuardianProfile';
 import { ClientSourceService } from '@/features/client-sources/clientSourceService';
 import type { ClientCameFromColumns } from '@shared/clientSources';
+import type { Json } from '@shared/database.types';
 
 /** Where a new client came from (clientColumnsFor); null or left out: not answered. */
 const CameFromColumnsSchema = z.custom<ClientCameFromColumns>().nullable().optional();
@@ -400,53 +401,21 @@ export class EnrolmentOnboardingService extends BaseService {
         existingFamily = true;
       }
     }
-    if (!accountId) {
-      const { data: guardianData, error: guardianError } = await TenantDB.insert('people', tenant, {
-        name: parentName,
-        email,
-        emergency_contact_phone: phone,
-        status: 'active' as const,
-        ...input.came_from,
-      })
-        .select()
-        .single();
-      if (guardianError) throw new Error(`Failed to create parent: ${guardianError.message}`);
-      const guardian = PersonSchema.parse(guardianData);
-      await this.logAudit(tenant, 'CREATE', 'people', guardian.id);
-
-      const { data: familyData, error: familyError } = await TenantDB.insert('accounts', tenant, {
-        name: `${parentName} family`,
-        person_id: guardian.id,
-      })
-        .select()
-        .single();
-      if (familyError) throw new Error(`Failed to create family: ${familyError.message}`);
-      const family = AccountSchema.parse(familyData);
-      await this.logAudit(tenant, 'CREATE', 'accounts', family.id);
-
-      const { error: memberError } = await TenantDB.insert('account_members', tenant, {
-        account_id: family.id,
-        person_id: guardian.id,
-        role: 'account_holder',
-        user_profile_id: null,
-      })
-        .select()
-        .single();
-      if (memberError) throw new Error(`Failed to create parent record: ${memberError.message}`);
-      accountId = family.id;
-    }
-
-    const { data: childData, error: childError } = await TenantDB.insert('people', tenant, {
-      name: childName,
-      date_of_birth: dob,
-      account_id: accountId,
-      status: 'active' as const,
-    })
-      .select()
-      .single();
-    if (childError) throw new Error(`Failed to create student: ${childError.message}`);
-    const child = PersonSchema.parse(childData);
-    await this.logAudit(tenant, 'CREATE', 'people', child.id);
+    // One save for the parent, the family and the student: half of it is never saved
+    // (bug 31 Dec 2026: leaving mid-save left a parent with no student).
+    const { data, error } = await supabase.rpc('add_child_with_parent', {
+      p_child_name: childName,
+      p_child_dob: dob ?? undefined,
+      p_account_id: accountId ?? undefined,
+      p_parent_name: parentName,
+      p_parent_email: email ?? undefined,
+      p_parent_phone: phone ?? undefined,
+      p_came_from: accountId ? undefined : ((input.came_from ?? undefined) as Json | undefined),
+    });
+    if (error) throw new Error(`Failed to create student: ${error.message}`);
+    const saved = data as { child: unknown; account_id: string };
+    const child = PersonSchema.parse(saved.child);
+    accountId = saved.account_id;
     return { child, accountId, existingFamily };
   }
 
