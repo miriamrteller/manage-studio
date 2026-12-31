@@ -9,6 +9,7 @@ import {
   EMAIL_TEMPLATE_NAMES,
   sendRenderedEmail,
 } from "../_shared/email-send.ts";
+import { firstSendWaiverWords } from "../_shared/render-waiver-reminder-email.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
@@ -178,10 +179,21 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
       emailError = "Sender email is not configured";
     } else {
       try {
+        // The first email for this form, never "A reminder" (#1319).
+        const firstWords = firstSendWaiverWords({
+          language,
+          vertical: (tenant as { skin?: string | null }).skin ?? null,
+          healthDeclarations: (tenant as { health_declaration?: boolean | null }).health_declaration ?? null,
+          studio: tenant.name as string,
+          item: className,
+          ownMessage: own.message,
+        });
         await sendRenderedEmail({
           to: recipientEmail,
+          history: { client: service, tenantId, loggedAs: "waiver_link", personId: engagement.person_id as string, variables: { engagement_id: engagement.id } },
           from: sender.from,
           replyTo: sender.replyTo,
+          subject: firstWords.subject,
           renderInput: {
             templateName: EMAIL_TEMPLATE_NAMES.WAIVER_REMINDER,
             language,
@@ -200,7 +212,7 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
               deadlineDate: deadlineSec > nowSec ? (waiverDeadline ?? undefined) : new Date(expireAt * 1000).toISOString(),
               isUrgent: false,
               // The studio's own words, in the client's language (owner, 17 Dec 2026).
-              ownMessage: own.message,
+              ownMessage: firstWords.message,
               ownSignoff: own.signoff,
             },
           },

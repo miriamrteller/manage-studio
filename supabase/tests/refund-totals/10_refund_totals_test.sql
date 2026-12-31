@@ -87,3 +87,30 @@ BEGIN
 END $$;
 
 
+
+-- A refund settles its part of a class month (bug, 31 Dec 2026): the month's balance keeps every
+-- payment where money moved, so a refunded month is never owed or chased again.
+DO $$
+DECLARE s uuid := (SELECT studio FROM ids); e uuid := gen_random_uuid(); o uuid := gen_random_uuid(); v record;
+BEGIN
+  INSERT INTO offerings (id, tenant_id, name, offering_type, duration_mins) VALUES (o, s, 'Class', 'appointment', 60);
+  INSERT INTO engagements (id, tenant_id, person_id, offering_id, status)
+  VALUES (e, s, (SELECT id FROM people WHERE tenant_id = s LIMIT 1), o, 'active');
+  INSERT INTO payments (tenant_id, person_id, engagement_id, charge_type, provider, payment_method, pretax_amount_minor,
+                        total_amount_minor, status, paid_at, refund_amount_minor, paid_for_period, period_due_minor)
+  SELECT s, (SELECT id FROM people WHERE tenant_id = s LIMIT 1), e, 'renewal', 'manual', 'cash', a, a, st, now(), r, per, 30000
+  FROM (VALUES (30000, 'partially_refunded', 10000, '2026-11'), (30000, 'refunded', 30000, '2026-12'),
+               (10000, 'succeeded', NULL::int, '2027-01')) AS x(a, st, r, per);
+  FOR v IN SELECT period, paid_minor, left_minor FROM enrolment_month_balances WHERE engagement_id = e ORDER BY period LOOP
+    IF v.period IN ('2026-11', '2026-12') AND v.left_minor <> 0 THEN
+      RAISE EXCEPTION 'FAIL % refunded month is owed again: % left', v.period, v.left_minor;
+    END IF;
+    IF v.period = '2027-01' AND v.left_minor <> 20000 THEN
+      RAISE EXCEPTION 'FAIL part-paid month: % left, expected 20000', v.left_minor;
+    END IF;
+  END LOOP;
+  IF (SELECT count(*) FROM enrolment_month_balances WHERE engagement_id = e) <> 3 THEN
+    RAISE EXCEPTION 'FAIL a refunded month dropped out of the balances';
+  END IF;
+  RAISE NOTICE 'ok  a refund settles its part of a month; part payments still show what is left';
+END $$;

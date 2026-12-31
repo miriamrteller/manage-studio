@@ -125,8 +125,20 @@ jobs:
           sparse-checkout: scripts/ci/backup-files-to-r2.sh
           sparse-checkout-cone-mode: false
 
+      # Pinned release, checked against its published SHA256. Ubuntu's package
+      # (1.60.1-DEV) got "501 NotImplemented" on every file on the first run,
+      # 31 Dec 2026.
       - name: Install rclone
-        run: sudo apt-get install -y -qq rclone >/dev/null && rclone version | head -1
+        env:
+          RCLONE_VERSION: v1.68.2
+          RCLONE_SHA256: 0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c
+        run: |
+          zip="rclone-${RCLONE_VERSION}-linux-amd64.zip"
+          curl -fsSL --max-time 120 -o "$RUNNER_TEMP/$zip" "https://github.com/rclone/rclone/releases/download/${RCLONE_VERSION}/${zip}"
+          echo "${RCLONE_SHA256}  $RUNNER_TEMP/$zip" | sha256sum -c -
+          unzip -q -j "$RUNNER_TEMP/$zip" "*/rclone" -d "$RUNNER_TEMP/rclone"
+          sudo install -m 0755 "$RUNNER_TEMP/rclone/rclone" /usr/local/bin/rclone
+          rclone version | head -1
 
       - name: Sync Storage → R2 (encrypted)
         env:

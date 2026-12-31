@@ -18,16 +18,10 @@ const MIGRATIONS = join(ROOT, 'supabase/migrations');
 const MONEY_MOVED = [...ACCOUNTANT_EXPORT_STATUSES].sort();
 
 /** Files that add up payments in code for another reason, with why. */
-const ON_PURPOSE: Record<string, string> = {
-  // Removed by the fix for "a part refund makes a month look unpaid" (31 Dec 2026), which follows.
-  'supabase/functions/_shared/payments/period-paid.ts': 'known bug, fixed in the next PR',
-};
+const ON_PURPOSE: Record<string, string> = {};
 
 /** SQL functions and views that add up payments for another reason, with why. */
-const SQL_ON_PURPOSE: Record<string, string> = {
-  // Removed by the fix for "a part refund makes a month look unpaid" (31 Dec 2026), which follows.
-  enrolment_month_balances: 'known bug, fixed in the next PR',
-};
+const SQL_ON_PURPOSE: Record<string, string> = {};
 
 /** The newest body of every SQL function and view, by name. */
 function latestDefinitions(): Map<string, { file: string; body: string }> {

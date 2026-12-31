@@ -124,6 +124,12 @@ describe('Notifications to leads', () => {
   it('someone who agreed is on the list however many leads agreed before them', async () => {
     h.agreed = [...Array.from({ length: 1000 }, (_, i) => ({ email: `p${i}@example.test` })), { email: 'yes@example.test' }];
     expect((await previewRecipients({ scope: 'leads', purpose: 'marketing' })).map((r) => r.recipient_email)).toEqual(['yes@example.test']);
+    // The leads' answers never narrow a list of clients. (Since 31 Dec 2026 a client advertisement
+    // is narrowed by the client's own answer, as send-notification does; here both clients said yes.)
+    const clients = rows.map((r, i) => ({ ...r, person_id: `p${i}` }));
+    h.rpc.mockImplementation(async (name: string) =>
+      name === 'preview_marketing_optins' ? { data: ['p0', 'p1'], error: null } : { data: clients, error: null },
+    );
     expect(await previewRecipients({ scope: 'all', purpose: 'marketing' })).toHaveLength(2);
   });
 

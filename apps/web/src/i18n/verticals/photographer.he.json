@@ -83,7 +83,6 @@
     "notifications": {
       "account_search_placeholder": "חיפוש לפי שם לקוח, איש קשר או אימייל",
       "class_label": "חבילה",
-      "scope_all": "כל הלקוחות",
       "family_column": "לקוח"
     },
     "people": {
