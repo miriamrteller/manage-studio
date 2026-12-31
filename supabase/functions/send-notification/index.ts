@@ -588,7 +588,7 @@ async function handleAgeReviewRequestedNotification(
   }
 
   try {
-    await service.from("notification_log").insert({
+    const { error: logInsertError } = await service.from("notification_log").insert({
       tenant_id: payload.tenantId,
       recipient_email: adminEmails.join(","),
       channel: "email",
@@ -599,6 +599,7 @@ async function handleAgeReviewRequestedNotification(
       failure_reason: sentCount > 0 ? null : failureReason,
       sent_at: new Date().toISOString(),
     });
+    if (logInsertError) console.error("Failed to log age review notification:", logInsertError.message);
   } catch (logError) {
     console.error("Failed to log age review notification:", logError);
   }
@@ -807,7 +808,7 @@ async function handleAdminAnnouncementBlast(
     }
 
     try {
-      await service.from("notification_log").insert({
+      const { error: logInsertError } = await service.from("notification_log").insert({
         tenant_id: payload.tenantId,
         recipient_person_id: row.person_id,
         recipient_account_member_id: row.account_member_id,
@@ -822,6 +823,7 @@ async function handleAdminAnnouncementBlast(
         failure_reason: failureReason,
         sent_at: new Date().toISOString(),
       });
+      if (logInsertError) console.error("Failed to log notification blast:", logInsertError.message);
     } catch (logError) {
       console.error("Failed to log notification blast:", logError);
     }
