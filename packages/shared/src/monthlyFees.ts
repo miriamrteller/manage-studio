@@ -87,31 +87,55 @@ export function firstClassMonth(termStart: string, dayOfWeek?: number | null): s
   return addStudioDays(start, wait).slice(0, 7);
 }
 
-/** Plans made before this were dated from the month of the first payment, even one before the classes start. */
-const PLANS_COUNT_FIRST_CLASS_MONTH_FROM = '2027-01-01';
-
-/**
- * Pure: the first payment came in before there was a class to pay for, so it pays the classes' first
- * month (as term prices do). A plan made since then already starts the month after it
- * (ensureMonthlyPlan); an older one doesn't know, so that month is counted as paid when we look.
- */
-export function firstMonthPaidBefore(input: {
-  planCreatedAt: string;
-  firstPaidMonth: string | null;
-  firstClassMonth: string | null;
-}): boolean {
-  return (
-    input.planCreatedAt < PLANS_COUNT_FIRST_CLASS_MONTH_FROM &&
-    !!input.firstPaidMonth &&
-    !!input.firstClassMonth &&
-    input.firstPaidMonth < input.firstClassMonth
-  );
-}
-
 /** A term's months: its first with a class, and its last. */
 export interface TermMonths {
   from: string;
   to: string | null;
+}
+
+/** Pure: the month has a class in one of the terms (always, for a class without terms). */
+export function hasClassIn(terms: readonly TermMonths[], month: string): boolean {
+  return terms.length === 0 || terms.some((term) => month >= term.from && (!term.to || month <= term.to));
+}
+
+/** Money kept on one month (enrolment_month_balances, refunds taken off) and what that month cost. */
+export interface MonthMoney {
+  period: string;
+  keptMinor: number;
+  dueMinor: number;
+}
+
+/**
+ * Pure: money that came in and pays months still to come. A payment is always written under the
+ * month the plan stands on, so it is counted by amount, not by that month:
+ *   - above its month's cost: several months paid at once;
+ *   - under a month with no class: paid before the classes started, or for September while the plan
+ *     still stands on July;
+ *   - the first payment, when it came before there was a class: it pays the classes' first month (as
+ *     term prices do). A plan that already starts after that month (ensureMonthlyPlan) counts it.
+ */
+export function paidAhead(input: {
+  money: readonly MonthMoney[];
+  terms: readonly TermMonths[];
+  /** What a usual month costs. */
+  monthCostMinor: number;
+  planMonth: string;
+  /** The first payment: the month it came in, and the one it is written under (null when none is). */
+  first: { month: string; period: string | null } | null;
+  /** The first month with a class of the term they joined. */
+  joinedFrom: string | null;
+}): { minor: number; firstPaysJoinedMonth: boolean } {
+  const { money, terms, monthCostMinor, first, joinedFrom } = input;
+  const madeFor = [input.planMonth, ...money.map((m) => m.period).filter((p) => p !== first?.period)].sort()[0];
+  const firstPaysJoinedMonth = !!first && !!joinedFrom && first.month < joinedFrom && madeFor <= joinedFrom;
+  const whole = (m: MonthMoney) => (m.keptMinor >= m.dueMinor ? monthCostMinor + m.keptMinor - m.dueMinor : Math.max(0, m.keptMinor));
+  const above = (m: MonthMoney) => Math.max(0, m.keptMinor - m.dueMinor);
+  let minor = firstPaysJoinedMonth && !money.some((m) => m.period === first?.period) ? monthCostMinor : 0;
+  for (const m of money) {
+    const counted = m.period === first?.period ? !firstPaysJoinedMonth : hasClassIn(terms, m.period);
+    minor += counted ? above(m) : whole(m);
+  }
+  return { minor, firstPaysJoinedMonth };
 }
 
 export interface MonthlyPlanDates {
@@ -120,8 +144,8 @@ export interface MonthlyPlanDates {
   /** billing_schedules.last_period: the term's last month, when it has one. */
   last_period?: string | null;
   /**
-   * The class's term now and the one the pupil joined. A month in neither (the summer between two
-   * terms) has no class, so it isn't open. None: a class without terms, open every month.
+   * The class's term now and those the pupil was in before. A month in none of them (the summer
+   * between two terms) has no class, so it isn't open. No terms: a class open every month.
    */
   terms?: readonly TermMonths[];
 }
@@ -131,12 +155,9 @@ export function openMonths(plan: MonthlyPlanDates, today: string): string[] {
   const first = dueMonth(plan.next_billing_date);
   if (first < MONTHLY_FEES_FROM) return [];
   const last = [today.slice(0, 7), plan.last_period || null].filter((m): m is string => !!m).sort()[0];
-  const terms = plan.terms ?? [];
-  const hasClasses = (month: string) =>
-    terms.length === 0 || terms.some((term) => month >= term.from && (!term.to || month <= term.to));
   const months: string[] = [];
   for (let month = first; month <= last && months.length < 24; month = nextMonthOf(month)) {
-    if (hasClasses(month)) months.push(month);
+    if (hasClassIn(plan.terms ?? [], month)) months.push(month);
   }
   return months;
 }

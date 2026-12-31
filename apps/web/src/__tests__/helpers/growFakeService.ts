@@ -74,7 +74,8 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
         // notification_log: one row for each template and dunning_key, as in the database.
         const logKey = (r: Row) => {
           const key = (r.variables as Row | null | undefined)?.dunning_key;
-          return key ? `${r.tenant_id}|${r.template_name}|${key}` : null;
+          // The index leaves failed ones out (idx_notification_log_dunning_key).
+          return key && ['sent', 'delivered', 'read', 'pending'].includes(String(r.status)) ? `${r.tenant_id}|${r.template_name}|${key}` : null;
         };
         const sentBefore = table === 'notification_log' && inserted.some((v) => logKey(v) && rows().some((r) => logKey(r) === logKey(v)));
         if (duplicate || sentBefore) {
@@ -138,11 +139,7 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
         filters.push((row) => (row[col] ?? null) === val);
         return builder;
       },
-      not: (col: string, operator: 'is' | 'like', val: unknown) => {
-        if (operator === 'like') {
-          filters.push((row) => typeof row[col] === 'string' && !String(row[col]).startsWith(String(val).replace(/%$/, '')));
-          return builder;
-        }
+      not: (col: string, operator: 'is', val: unknown) => {
         if (operator !== 'is') throw new Error(`fake service: not.${operator} is not supported`);
         filters.push((row) => (row[col] ?? null) !== val);
         return builder;

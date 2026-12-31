@@ -238,6 +238,49 @@ describe('money that already came in', () => {
     });
   });
 
+  it('three months paid before the classes start pay three', async () => {
+    const f = family(1, { plan: { next_billing_date: '2027-01-01' }, place: { season: season('2027-01-05') }, offering: { season: season('2027-01-05') } });
+    Object.assign(f.first, { paid_for_period: '2026-12' });
+    const s = () => studio([structuredClone(f)], { tables: { enrolment_month_balances: [paidIn('2026-12', 3 * 18000)] } }).service;
+    expect(await month(s(), '2027-02-01', '2027-02-28')).toEqual([]);
+    expect(await month(s(), '2027-03-01', '2027-03-31')).toEqual([]);
+    expect((await month(s(), '2027-04-01', '2027-04-30'))[0]).toBe('April class fees: 1 reminder goes out on April 5');
+  });
+
+  describe('after the summer, in next year’s class', () => {
+    const next = { start_date: '2027-09-05', end_date: '2028-06-20' };
+    // Joined in December 2026, paid every month to June, moved to next year's class in August.
+    const moved = (plan: string, extra: Row[] = []) => {
+      const f = family(1, { plan: { next_billing_date: `${plan}-01` }, place: { season: next, created_at: '2026-12-10T08:00:00Z' }, offering: { season: next } });
+      Object.assign(f.first, { paid_for_period: '2026-12' });
+      const paid = ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06'].map((m) => paidIn(m, 18000));
+      return studio([f], {
+        tables: {
+          enrolment_month_balances: [...paid, ...extra],
+          audit_log: [{ id: 'm', tenant_id: T, entity_type: 'engagement', entity_id: 'place-1', action: 'admin.student_moved_class', created_at: '2027-08-01T08:00:00Z', before_state: { offering_id: 'old-class' } }],
+          offerings: [{ id: 'old-class', tenant_id: T, day_of_week: null, season: { start_date: '2026-10-01', end_date: '2027-06-20' } }],
+        },
+      }).service;
+    };
+    it('nobody is asked for the summer, and September is asked for once it comes', async () => {
+      expect(await month(moved('2027-07'), '2027-07-01', '2027-08-31')).toEqual([]);
+      expect((await month(moved('2027-07'), '2027-09-01', '2027-09-30'))[1]).toBe("Child1's Ballet 6 to 8: September is still open");
+    });
+    it('September’s money is written under July, where the plan stands, and still pays September', async () => {
+      expect(await month(moved('2027-08', [paidIn('2027-07', 18000)]), '2027-09-01', '2027-09-30')).toEqual([]);
+      expect(await month(moved('2027-08', [paidIn('2027-07', 18000)]), '2027-10-01', '2027-10-31')).not.toEqual([]);
+      expect(await month(moved('2027-09', [paidIn('2027-07', 18000), paidIn('2027-08', 18000)]), '2027-10-01', '2027-10-31')).toEqual([]);
+    });
+  });
+
+  it('a class given a term later: the months before it were real ones', async () => {
+    const late = { start_date: '2027-03-01', end_date: '2027-06-30', created_at: '2027-02-20T08:00:00Z' };
+    const f = family(1, { plan: { next_billing_date: '2027-02-01' }, place: { season: null, created_at: '2026-12-10T08:00:00Z' }, offering: { season: late } });
+    Object.assign(f.first, { paid_for_period: '2026-12' });
+    const { service } = studio([f], { tables: { enrolment_month_balances: [paidIn('2026-12', 18000), paidIn('2027-01', 18000)] } });
+    expect((await month(service, '2027-03-01', '2027-03-31'))[1]).toBe("Child1's Ballet 6 to 8: February and March are still open");
+  });
+
   it('several months paid at once: nobody is reminded for the ones it covers', async () => {
     const f = () => family(1, { plan: { last_attempt_at: '2027-01-02T08:00:00Z' } });
     const paid = { tables: { enrolment_month_balances: [paidIn('2027-01', 3 * 18000)] } };
@@ -451,9 +494,9 @@ describe('who the reminder goes to', () => {
       { id: 'signed-in', tenant_id: T, name: 'Ori', email: null, account_id: 'h1', user_profile_id: 'u1' },
       { id: 'child', tenant_id: T, name: 'Noa', email: null, account_id: 'h1', user_profile_id: null },
       { id: 'mum', tenant_id: T, name: 'Tal', email: 'tal@example.test', account_id: 'h1', user_profile_id: null },
-      { id: 'child-2', tenant_id: T, name: 'Adi', email: null, account_id: 'h2', user_profile_id: null },
-      { id: 'dad', tenant_id: T, name: 'Gil', email: '', account_id: 'h2', user_profile_id: 'u2' },
-      { id: 'nobody', tenant_id: T, name: 'Lee', email: null, account_id: 'h3', user_profile_id: null },
+      { id: 'child-2', tenant_id: T, name: 'Noa', email: null, account_id: 'h2', user_profile_id: null },
+      { id: 'dad', tenant_id: T, name: 'Dana', email: '', account_id: 'h2', user_profile_id: 'u2' },
+      { id: 'nobody', tenant_id: T, name: 'Ori', email: null, account_id: 'h3', user_profile_id: null },
       { id: 'other-studio', tenant_id: 'else', name: 'X', email: 'x@example.test', account_id: null, user_profile_id: null },
     ];
     const { service } = makeGrowFakeService({

@@ -14,8 +14,6 @@ import { dueMonth, engagementDiscountFromRow, type EngagementDiscountRow, pickMo
 import {
   collectsByHand,
   leftAfterPaidAhead,
-  firstClassMonth,
-  firstMonthPaidBefore,
   MONTHLY_FEES_FROM,
   MONTHLY_NOTICE_TEMPLATE,
   MONTHLY_REMINDER_KEY,
@@ -24,19 +22,22 @@ import {
   type MonthlyFeeStep,
   type MonthlyReminderDays,
   openMonths,
+  paidAhead,
 } from "../email-dist/monthlyFees.js";
+import { loadTerms, type Season } from "./monthly-fee-terms.ts";
 import { studioDate } from "../email-dist/studioTime.js";
 
 type Service = SupabaseClient;
 
 const PLAN_COLUMNS =
-  "id, person_id, offering_id, billing_account_id, discount_minor, first_discount_minor, discount_lines, " +
-  "person:people(name, status), season:seasons(start_date, end_date), " +
-  "offering:offerings!inner(name, price_minor, currency, billing_mode, day_of_week, season:seasons(start_date, end_date)), " +
-  "billing_schedule:billing_schedules!inner(id, status, next_billing_date, last_period, attempt_count, amount_minor, billing_account_id, created_at)";
+  "id, created_at, person_id, offering_id, billing_account_id, discount_minor, first_discount_minor, discount_lines, " +
+  "person:people(name, status), season:seasons(start_date, end_date, created_at), " +
+  "offering:offerings!inner(name, price_minor, currency, billing_mode, day_of_week, season:seasons(start_date, end_date, created_at)), " +
+  "billing_schedule:billing_schedules!inner(id, status, next_billing_date, last_period, attempt_count, amount_minor, billing_account_id)";
 
 interface PlanRow extends EngagementDiscountRow {
   id: string;
+  created_at: string;
   person_id: string;
   offering_id: string;
   billing_account_id: string | null;
@@ -59,10 +60,8 @@ interface PlanRow extends EngagementDiscountRow {
     attempt_count: number;
     amount_minor: number | null;
     billing_account_id: string | null;
-    created_at: string;
   }>;
 }
-type Season = { start_date: string | null; end_date: string | null };
 /** The API gives a linked row by itself or in a list, by how the link is made. */
 type One<T> = T | T[] | null;
 const one = <T>(value: One<T>): T | null => (Array.isArray(value) ? value[0] : value) ?? null;
@@ -136,23 +135,17 @@ export async function loadOpenMonthlyFees(
   const studio = studioCardFacts(mustRead(tenant, "the studio"));
   const studioTakesCards = cardPaymentOffered(studio, { kind: "checkout" });
 
-  const active = plans.flatMap((row) => {
+  const recurring = plans.flatMap((row) => {
     const schedule = one(row.billing_schedule);
     const offering = one(row.offering);
-    if (!schedule || !offering || offering.price_minor == null) return [];
-    const joined = one(row.season);
-    const joinedFrom = joined?.start_date ? firstClassMonth(joined.start_date, offering.day_of_week) : null;
-    // Nothing of it can be open: it stands on an older month, and its classes began before that too.
-    if (dueMonth(schedule.next_billing_date) < MONTHLY_FEES_FROM && (joinedFrom ?? "") < MONTHLY_FEES_FROM) return [];
-    const now = one(offering.season);
-    const terms = now?.start_date
-      ? [
-        { from: firstClassMonth(now.start_date, offering.day_of_week), to: now.end_date?.slice(0, 7) ?? null },
-        ...(joinedFrom ? [{ from: joinedFrom, to: joined?.end_date?.slice(0, 7) ?? null }] : []),
-      ]
-      : [];
-    return [{ row, schedule, offering, joinedFrom, terms, classPriceMinor: offering.price_minor }];
+    return schedule && offering && offering.price_minor != null ? [{ row, schedule, offering, classPriceMinor: offering.price_minor }] : [];
   });
+  const termsFor = await loadTerms(service, tenantId, recurring.map((p) => ({
+    id: p.row.id, joined: one(p.row.season), now: one(p.offering.season), day: p.offering.day_of_week, since: p.row.created_at,
+  })));
+  const active = recurring.map((p) => ({ ...p, ...termsFor(p.row.id) }))
+    // Nothing of it can be open: it stands on an older month, and its classes began before that too.
+    .filter((p) => dueMonth(p.schedule.next_billing_date) >= MONTHLY_FEES_FROM || (p.joinedFrom ?? "") >= MONTHLY_FEES_FROM);
   if (active.length === 0) return [];
 
   const ids = active.map((p) => p.row.id);
@@ -220,25 +213,7 @@ export async function loadOpenMonthlyFees(
   return active.flatMap((p) => {
     const paidIn = balances.filter((b) => b.engagement_id === p.row.id);
     const first = firstPayment.get(p.row.id);
-    // An older plan of someone who paid before the classes started: their first month is paid, and
-    // what was recorded since is kept on the months before it.
-    const early = firstMonthPaidBefore({
-      planCreatedAt: p.schedule.created_at,
-      firstPaidMonth: first ? first.paid_for_period ?? studioDate(new Date(first.paid_at ?? first.created_at)).slice(0, 7) : null,
-      firstClassMonth: p.joinedFrom,
-    })
-      ? p.joinedFrom
-      : null;
     const planMonth = dueMonth(p.schedule.next_billing_date);
-    const months = openMonths(
-      {
-        next_billing_date: early && early > planMonth ? `${early}-01` : p.schedule.next_billing_date,
-        last_period: p.schedule.last_period,
-        terms: p.terms,
-      },
-      today,
-    );
-    if (months.length === 0) return [];
     // The same amounts as everywhere else (month-amount.ts), read once for everybody.
     const costOf = (oneOff: { amount_minor: number; note: string | null } | null) =>
       pickMonthAmount({
@@ -247,16 +222,24 @@ export async function loadOpenMonthlyFees(
         oneOff,
         classDiscountMinor: engagementDiscountFromRow(p.row).discountMinor,
       }).amountMinor;
+    const ahead = paidAhead({
+      money: paidIn.map((b) => ({ period: b.period, keptMinor: kept(b), dueMinor: b.due_minor })),
+      terms: p.terms,
+      monthCostMinor: costOf(null),
+      planMonth,
+      first: first
+        ? { month: first.paid_for_period ?? studioDate(new Date(first.paid_at ?? first.created_at)).slice(0, 7), period: first.paid_for_period }
+        : null,
+      joinedFrom: p.joinedFrom,
+    });
+    const from = ahead.firstPaysJoinedMonth && p.joinedFrom && p.joinedFrom > planMonth ? `${p.joinedFrom}-01` : p.schedule.next_billing_date;
+    const months = openMonths({ next_billing_date: from, last_period: p.schedule.last_period, terms: p.terms }, today);
+    if (months.length === 0) return [];
     const costs = months.map((period) =>
       costOf(oneOffs.find((o) => o.billing_schedule_id === p.schedule.id && o.period === period) ?? null)
     );
     const part = paidIn.find((b) => b.period === months[0] && b.period === planMonth) ?? null;
-    // Several months paid at once are kept on one of them: what is above its cost pays the next.
-    const paidAhead = paidIn.reduce(
-      (sum, b) => sum + Math.max(0, early && b.period < early ? (b.period === first?.paid_for_period ? 0 : kept(b)) : kept(b) - b.due_minor),
-      early ? costOf(null) : 0,
-    );
-    const left = leftAfterPaidAhead(months, part ? [part.left_minor, ...costs.slice(1)] : costs, paidAhead);
+    const left = leftAfterPaidAhead(months, part ? [part.left_minor, ...costs.slice(1)] : costs, ahead.minor);
     const partLeft = part && part.left_minor > 0 ? { period: part.period, leftMinor: left.find((m) => m.month === part.period)?.left ?? 0 } : null;
     if (left.length === 0 && !partLeft) return [];
     const account = accountOf(p);

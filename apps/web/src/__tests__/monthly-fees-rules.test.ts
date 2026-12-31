@@ -8,7 +8,7 @@ import {
   collectsByHand,
   firstDayChoices,
   firstClassMonth,
-  firstMonthPaidBefore,
+  paidAhead,
   leftAfterPaidAhead,
   monthlyReminderDays,
   monthlyReminderDaysOk,
@@ -48,13 +48,18 @@ describe('the months still open', () => {
     expect(firstClassMonth('2027-01-31', 0)).toBe('2027-01');
     expect(firstClassMonth('2027-01-31')).toBe('2027-01');
   });
-  it('counts the first month as paid only for an older plan, paid before there was a class', () => {
-    const early = { planCreatedAt: '2026-12-20T08:00:00Z', firstPaidMonth: '2026-12', firstClassMonth: '2027-01' };
-    expect(firstMonthPaidBefore(early)).toBe(true);
-    expect(firstMonthPaidBefore({ ...early, planCreatedAt: '2027-01-02T08:00:00Z' })).toBe(false);
-    expect(firstMonthPaidBefore({ ...early, firstPaidMonth: '2027-01' })).toBe(false);
-    expect(firstMonthPaidBefore({ ...early, firstClassMonth: null })).toBe(false);
-    expect(firstMonthPaidBefore({ ...early, firstPaidMonth: null })).toBe(false);
+  it('a first payment before there was a class pays the first month, once', () => {
+    const base = { money: [], terms: [{ from: '2027-01', to: '2027-06' }], monthCostMinor: 100, joinedFrom: '2027-01', first: { month: '2026-12', period: null } };
+    // The older plan stands on the month it paid; a newer one, or a term's own plan, starts after it.
+    expect(paidAhead({ ...base, planMonth: '2027-01' })).toEqual({ minor: 100, firstPaysJoinedMonth: true });
+    expect(paidAhead({ ...base, planMonth: '2027-02' })).toEqual({ minor: 0, firstPaysJoinedMonth: false });
+    expect(paidAhead({ ...base, planMonth: '2027-01', first: { month: '2027-01', period: null } }).minor).toBe(0);
+    expect(paidAhead({ ...base, planMonth: '2027-01', joinedFrom: null }).minor).toBe(0);
+    // A first payment at a discount still pays the whole month.
+    const cheaper = { period: '2026-12', keptMinor: 50, dueMinor: 50 };
+    expect(paidAhead({ ...base, planMonth: '2027-01', money: [cheaper], first: { month: '2026-12', period: '2026-12' } }).minor).toBe(100);
+    // Half of it paid: half of it counts.
+    expect(paidAhead({ ...base, planMonth: '2027-01', money: [{ ...cheaper, dueMinor: 100 }], first: { month: '2026-12', period: '2026-12' } }).minor).toBe(50);
   });
   it('money paid above one month pays the next, oldest first', () => {
     expect(leftAfterPaidAhead(['2027-02', '2027-03'], [100, 100], 150)).toEqual([{ month: '2027-03', left: 50 }]);

@@ -18,7 +18,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { reportEdgeError } from "../monitoring.ts";
 import { mustRead } from "../edge-runtime/must-read.ts";
 import { readAll } from "../read-all.ts";
-import { EmailBouncedError, EmailResultUnknownError, sendHtmlEmail } from "../email-client.ts";
+import { sendHtmlEmail } from "../email-client.ts";
 import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../email-send.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSender, type TenantSenderInput } from "../notification-from.ts";
 import { tenantBaseUrl, TENANT_URL_COLUMNS } from "../tenant-url.ts";
@@ -29,6 +29,7 @@ import { getPaymentProviderForTenant } from "../payments/index.ts";
 import { STUDIO_CARD_COLUMNS, studioCardFacts } from "../payments/card-offered.ts";
 import { isEarlyTenant } from "../ideas/flow.ts";
 import { classForChild, ownDunningWords } from "./build-dunning-email-context.ts";
+import { claimEmail, sendClaimed } from "./monthly-fee-log.ts";
 import { loadOpenMonthlyFees, monthlyFeeRecipients, monthlyFeesSent, monthlyReminderSetting, type OpenMonthlyFee, type Recipient } from "./monthly-fees.ts";
 import { cardLinkShown, cardPaymentOffered } from "../email-dist/providerPairing.js";
 import { currencyOf } from "../email-dist/currency.js";
@@ -173,91 +174,6 @@ async function payPageFor(service: Service, tenant: MonthlyFeeTenant, fee: OpenM
 
 const DEPS: MonthlyFeeDeps = { sendHtml: sendHtmlEmail, sendRendered: sendRenderedEmail, payPage: payPageFor, report: reportEdgeError };
 
-/** The start of failure_reason when sending again would be wrong (retryable, below). */
-const NOT_AGAIN = "Not tried again: ";
-
-/**
- * False when the address takes no email, or when a family's email may have gone already (the mail
- * service gave no answer). The studio's own email is tried again then: hearing twice does no harm,
- * and its families wait until it has heard.
- */
-function retryable(err: unknown, toStudio: boolean): boolean {
-  if (err instanceof EmailBouncedError) return false;
-  return toStudio || !(err instanceof EmailResultUnknownError);
-}
-
-/**
- * Takes an email's place in the log, once ever; null when it has gone (or is going) already. One the
- * mail service clearly refused is tried again by the next run.
- */
-async function claim(service: Service, row: {
-  tenantId: string;
-  personId: string | null;
-  email: string;
-  template: string;
-  subject: string;
-  key: string;
-  month: string;
-  /** Kept in the log for the studio's History. */
-  variables: Record<string, unknown>;
-}): Promise<string | null> {
-  const { data, error } = await service
-    .from("notification_log")
-    .insert({
-      tenant_id: row.tenantId,
-      recipient_person_id: row.personId,
-      recipient_email: row.email,
-      channel: "email",
-      template_name: row.template,
-      subject: row.subject,
-      status: "pending",
-      variables: { ...row.variables, dunning_key: row.key, monthly_fee_month: row.month },
-    })
-    .select("id")
-    .single();
-  if (error?.code === "23505") {
-    const { data: again, error: againError } = await service
-      .from("notification_log")
-      .update({ status: "pending", failure_reason: null })
-      .eq("tenant_id", row.tenantId)
-      .eq("template_name", row.template)
-      .eq("status", "failed")
-      .contains("variables", { dunning_key: row.key })
-      .not("failure_reason", "like", `${NOT_AGAIN}%`)
-      .select("id");
-    if (againError) throw new Error(`could not try the email again: ${againError.message}`);
-    return (again?.[0] as { id: string } | undefined)?.id ?? null;
-  }
-  if (error || !data) throw new Error(`could not log the email: ${error?.message ?? "no answer"}`);
-  return (data as { id: string }).id;
-}
-
-/** Sends a claimed email and writes down how it went. False when it failed. */
-async function sendClaimed(
-  service: Service,
-  id: string,
-  toStudio: boolean,
-  send: () => Promise<{ id: string | null }>,
-  deps: MonthlyFeeDeps,
-): Promise<boolean> {
-  try {
-    const sent = await send();
-    const { error } = await service.from("notification_log")
-      .update({ status: "sent", sent_at: new Date().toISOString(), external_msg_id: sent.id })
-      .eq("id", id);
-    if (error) console.error("[monthly-fees] sent, but not marked:", id, error.message);
-    return true;
-  } catch (err) {
-    console.error("[monthly-fees] not sent:", id, err instanceof Error ? err.message : err);
-    await deps.report(err, "monthly-fee-reminders", { notification_id: id });
-    const { error } = await service.from("notification_log")
-      .update({ status: "failed", failure_reason: `${retryable(err, toStudio) ? "" : NOT_AGAIN}${err instanceof Error ? err.message : "Email delivery failed"}`.slice(0, 500) })
-      .eq("id", id);
-    if (error) console.error("[monthly-fees] failure not marked:", id, error.message);
-    return false;
-  }
-}
-
 async function tellStudio(
   service: Service,
   tenant: MonthlyFeeTenant,
@@ -296,7 +212,7 @@ async function tellStudio(
       today: when.today,
       owedUrl: `${tenantBaseUrl(tenant as unknown as Parameters<typeof tenantBaseUrl>[0])}/admin/finance/owed`,
     });
-    const id = await claim(service, {
+    const id = await claimEmail(service, {
       tenantId: tenant.id,
       personId: null,
       email,
@@ -310,7 +226,7 @@ async function tellStudio(
       counts.skipped += 1;
       continue;
     }
-    const ok = await sendClaimed(service, id, true, () => deps.sendHtml({ to: email, from: sender.from, replyTo: sender.replyTo, ...built }), deps);
+    const ok = await sendClaimed(service, id, true, () => deps.sendHtml({ to: email, from: sender.from, replyTo: sender.replyTo, ...built }), deps.report);
     counts[ok ? "notices" : "failed"] += 1;
   }
 }
@@ -365,7 +281,7 @@ async function remindFamily(
     ...(payUrl ? {} : { offlinePayment: true, offlineInstructions: payText.ownWords ?? "", offlineWays: payText.ways }),
     ...(own ?? {}),
   };
-  const id = await claim(service, {
+  const id = await claimEmail(service, {
     tenantId: tenant.id,
     personId: to.personId,
     email: to.email,
@@ -392,7 +308,7 @@ async function remindFamily(
         tenantColors: { primary_color: tenant.primary_color, accent_color: tenant.accent_color },
         variables,
       },
-    }), deps);
+    }), deps.report);
   counts[ok ? "reminders" : "failed"] += 1;
 }
 

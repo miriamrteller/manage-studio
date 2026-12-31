@@ -28,29 +28,53 @@ export declare function firstDayChoices(): number[];
 export declare function nextMonthOf(period: string): string;
 /** The first month (YYYY-MM) with a class in it: a term starting on Sunday 31 January has its first Wednesday class in February. */
 export declare function firstClassMonth(termStart: string, dayOfWeek?: number | null): string;
-/**
- * Pure: the first payment came in before there was a class to pay for, so it pays the classes' first
- * month (as term prices do). A plan made since then already starts the month after it
- * (ensureMonthlyPlan); an older one doesn't know, so that month is counted as paid when we look.
- */
-export declare function firstMonthPaidBefore(input: {
-    planCreatedAt: string;
-    firstPaidMonth: string | null;
-    firstClassMonth: string | null;
-}): boolean;
 /** A term's months: its first with a class, and its last. */
 export interface TermMonths {
     from: string;
     to: string | null;
 }
+/** Pure: the month has a class in one of the terms (always, for a class without terms). */
+export declare function hasClassIn(terms: readonly TermMonths[], month: string): boolean;
+/** Money kept on one month (enrolment_month_balances, refunds taken off) and what that month cost. */
+export interface MonthMoney {
+    period: string;
+    keptMinor: number;
+    dueMinor: number;
+}
+/**
+ * Pure: money that came in and pays months still to come. A payment is always written under the
+ * month the plan stands on, so it is counted by amount, not by that month:
+ *   - above its month's cost: several months paid at once;
+ *   - under a month with no class: paid before the classes started, or for September while the plan
+ *     still stands on July;
+ *   - the first payment, when it came before there was a class: it pays the classes' first month (as
+ *     term prices do). A plan that already starts after that month (ensureMonthlyPlan) counts it.
+ */
+export declare function paidAhead(input: {
+    money: readonly MonthMoney[];
+    terms: readonly TermMonths[];
+    /** What a usual month costs. */
+    monthCostMinor: number;
+    planMonth: string;
+    /** The first payment: the month it came in, and the one it is written under (null when none is). */
+    first: {
+        month: string;
+        period: string | null;
+    } | null;
+    /** The first month with a class of the term they joined. */
+    joinedFrom: string | null;
+}): {
+    minor: number;
+    firstPaysJoinedMonth: boolean;
+};
 export interface MonthlyPlanDates {
     /** billing_schedules.next_billing_date: the first month not paid yet. */
     next_billing_date: string;
     /** billing_schedules.last_period: the term's last month, when it has one. */
     last_period?: string | null;
     /**
-     * The class's term now and the one the pupil joined. A month in neither (the summer between two
-     * terms) has no class, so it isn't open. None: a class without terms, open every month.
+     * The class's term now and those the pupil was in before. A month in none of them (the summer
+     * between two terms) has no class, so it isn't open. No terms: a class open every month.
      */
     terms?: readonly TermMonths[];
 }

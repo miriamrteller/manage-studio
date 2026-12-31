@@ -74,18 +74,31 @@ export function firstClassMonth(termStart, dayOfWeek) {
     const wait = (dayOfWeek - new Date(`${start}T12:00:00Z`).getUTCDay() + 7) % 7;
     return addStudioDays(start, wait).slice(0, 7);
 }
-/** Plans made before this were dated from the month of the first payment, even one before the classes start. */
-const PLANS_COUNT_FIRST_CLASS_MONTH_FROM = '2027-01-01';
+/** Pure: the month has a class in one of the terms (always, for a class without terms). */
+export function hasClassIn(terms, month) {
+    return terms.length === 0 || terms.some((term) => month >= term.from && (!term.to || month <= term.to));
+}
 /**
- * Pure: the first payment came in before there was a class to pay for, so it pays the classes' first
- * month (as term prices do). A plan made since then already starts the month after it
- * (ensureMonthlyPlan); an older one doesn't know, so that month is counted as paid when we look.
+ * Pure: money that came in and pays months still to come. A payment is always written under the
+ * month the plan stands on, so it is counted by amount, not by that month:
+ *   - above its month's cost: several months paid at once;
+ *   - under a month with no class: paid before the classes started, or for September while the plan
+ *     still stands on July;
+ *   - the first payment, when it came before there was a class: it pays the classes' first month (as
+ *     term prices do). A plan that already starts after that month (ensureMonthlyPlan) counts it.
  */
-export function firstMonthPaidBefore(input) {
-    return (input.planCreatedAt < PLANS_COUNT_FIRST_CLASS_MONTH_FROM &&
-        !!input.firstPaidMonth &&
-        !!input.firstClassMonth &&
-        input.firstPaidMonth < input.firstClassMonth);
+export function paidAhead(input) {
+    const { money, terms, monthCostMinor, first, joinedFrom } = input;
+    const madeFor = [input.planMonth, ...money.map((m) => m.period).filter((p) => p !== first?.period)].sort()[0];
+    const firstPaysJoinedMonth = !!first && !!joinedFrom && first.month < joinedFrom && madeFor <= joinedFrom;
+    const whole = (m) => (m.keptMinor >= m.dueMinor ? monthCostMinor + m.keptMinor - m.dueMinor : Math.max(0, m.keptMinor));
+    const above = (m) => Math.max(0, m.keptMinor - m.dueMinor);
+    let minor = firstPaysJoinedMonth && !money.some((m) => m.period === first?.period) ? monthCostMinor : 0;
+    for (const m of money) {
+        const counted = m.period === first?.period ? !firstPaysJoinedMonth : hasClassIn(terms, m.period);
+        minor += counted ? above(m) : whole(m);
+    }
+    return { minor, firstPaysJoinedMonth };
 }
 /** Pure: the months still open on `today` (YYYY-MM-DD), oldest first. */
 export function openMonths(plan, today) {
@@ -93,11 +106,9 @@ export function openMonths(plan, today) {
     if (first < MONTHLY_FEES_FROM)
         return [];
     const last = [today.slice(0, 7), plan.last_period || null].filter((m) => !!m).sort()[0];
-    const terms = plan.terms ?? [];
-    const hasClasses = (month) => terms.length === 0 || terms.some((term) => month >= term.from && (!term.to || month <= term.to));
     const months = [];
     for (let month = first; month <= last && months.length < 24; month = nextMonthOf(month)) {
-        if (hasClasses(month))
+        if (hasClassIn(plan.terms ?? [], month))
             months.push(month);
     }
     return months;
