@@ -3945,6 +3945,7 @@
       "description": "These payments have no receipt or invoice from your invoicing service, and will not get one by themselves. Issue the document yourself for each one.",
       "reason_not_issued": "Not issued: {{provider}} only issues documents with its own card payments. Issue this receipt yourself. For cash receipts in future, use Green Invoice or YPay for documents.",
       "reason_refund": "Not issued: {{provider}} cannot issue a refund document from OpalSwift. Issue the credit document in {{provider}}.",
+      "reason_refund_original_unknown": "We couldn’t tell which document this refund credits, so could you issue the credit in {{provider}} yourself?",
       "details": "Details",
       "refund": "Refund",
       "method_cash": "Cash",
@@ -4338,7 +4339,8 @@
       "manual_submit": "Record refund",
       "manual_success": "Refund recorded.",
       "bundled_note": "The refund is sent to your payment provider. Any provider message is shown below if it fails.",
-      "unsure": "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund."
+      "unsure": "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
+      "credit_unknown": "We couldn’t tell which document it credits, so could you issue the credit in {{provider}} yourself?"
     },
     "payment_history": {
       "empty": "No payments yet.",
@@ -5203,13 +5205,7 @@
       "test": "Test connection",
       "test_ok": "Connected ✓ YPay accepted your details.",
       "test_failed": "We couldn't check the connection. Please try again.",
-      "encryption_missing": "Online payments can't be saved yet: the platform's encryption key isn't set up. Please contact OpalSwift.",
-      "document_title": "Which document does YPay issue?",
-      "document_label": "Document type",
-      "document_108": "Receipt (קבלה)",
-      "document_109": "Tax invoice-receipt (חשבונית מס-קבלה)",
-      "document_hint": "Choose what your YPay account issues. Ask YPay if unsure.",
-      "document_saved": "Saved."
+      "encryption_missing": "Online payments can't be saved yet: the platform's encryption key isn't set up. Please contact OpalSwift."
     },
     "features": {
       "title": "Features",
@@ -5473,12 +5469,6 @@
       }
     },
     "invoicing_toggle": {
-      "gi_document_label": "Which document does Green Invoice issue?",
-      "gi_document_400": "Receipt (קבלה)",
-      "gi_document_320": "Tax invoice-receipt (חשבונית מס קבלה)",
-      "gi_document_hint": "We filled this in from your business status. Change it if your accountant advises otherwise; changing your business status later won’t change it.",
-      "gi_document_differs_400": "Your business status usually issues a receipt. Check with your accountant if you’re unsure.",
-      "gi_document_differs_320": "Your business status usually issues a tax invoice-receipt. Check with your accountant if you’re unsure.",
       "title": "Tax documents",
       "description": "Whether OpalSwift makes your receipts and invoices, through your invoicing service. For payments you record yourself, choose when they are made in Finance › Receipt settings.",
       "enabled_label": "Make receipts and invoices with OpalSwift",
@@ -6097,6 +6087,16 @@
       "paid": "Getting paid",
       "forms": "Forms and legal",
       "signin": "Sign-in"
+    },
+    "sale_document": {
+      "title": "Which document we issue",
+      "issued": "With each payment: {{document}}.",
+      "receipt": "a receipt (קבלה)",
+      "tax_invoice_receipt": "a tax invoice-receipt (חשבונית מס קבלה)",
+      "follows": "This follows your business status: {{status}}. If your status changes, change it in Settings → Legal documents, and your documents change with it. Documents already issued stay as they are.",
+      "no_status": "Choose your business status in Settings → Legal documents, and we’ll issue the right document for it.",
+      "change_status": "Business status",
+      "load_error": "We couldn’t load your business status. Please refresh the page."
     }
   },
   "accessibility": {
@@ -7389,7 +7389,7 @@
           "In Settings, open Online payments. Choose By card online, through my own YPay account and press Save.",
           "Under Connect YPay, enter your YPay client ID and client secret. They're in your YPay account, under the API details.",
           "Press Save YPay details, then Test connection.",
-          "Under Which document does YPay issue?, choose what your YPay account issues."
+          "Under Which document we issue, check the document. It follows your business status in Settings → Legal documents."
         ],
         "notes": [
           "Each client needs an email address to pay by card.",
