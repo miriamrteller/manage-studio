@@ -85,7 +85,7 @@ export function classForChild(className: string, childName: string | null | unde
  */
 export function ownDunningWords(input: {
   emailTexts: unknown;
-  key: "unpaid_reminder" | "card_renewal";
+  key: "unpaid_reminder" | "card_renewal" | "monthly_reminder";
   language: Language;
   /** Locked line, already filled in (or null). */
   locked?: string | null;

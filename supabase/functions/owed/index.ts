@@ -102,7 +102,9 @@ Deno.serve(withMonitoring("owed", async (req) => {
     const each = await Promise.all(
       (asked ? [asked] : mine).map((personId) => loadOwedItems(service, { tenantId, currency, personId })),
     );
-    return jsonResponse({ items: each.flat() });
+    // A month nobody recorded is the studio's to look at first (it may have been paid in cash): the
+    // family hears of it by the studio's reminder, never from a bar in their account.
+    return jsonResponse({ items: each.flat().filter((item) => item.kind !== "month_open") });
   } catch (err) {
     return internalError("owed", err);
   }

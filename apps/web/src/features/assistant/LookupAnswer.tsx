@@ -124,7 +124,7 @@ function PersonMoney({ personId, onLeave }: { personId: string; onLeave: () => v
               <span>
                 {item.name} · {money(item.amountMinor, item.currency)}
               </span>
-              <span className="text-xs text-gray-600">{t('assistant.studio.asked_on', { date: day(item.since) })}</span>
+              <span className="text-xs text-gray-600">{t(item.kind === 'month_open' ? 'owed.since' : 'assistant.studio.asked_on', { date: day(item.since) })}</span>
             </li>
           ))}
         </ul>
