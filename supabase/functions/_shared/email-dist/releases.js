@@ -279,6 +279,9 @@ export const RELEASES = [
     // asking about your own records (that switch stays off until the studio turns it on). Not held to
     // the 1st: the 1st is tomorrow, and the studios that already have it must keep it.
     { id: 'ask_opalswift_every_studio', liveOn: '2026-12-31', gated: false, tour: 'ask_about_studio' },
+    // When the guides don't answer, Ask OpalSwift looks further, in how OpalSwift works (owner yes,
+    // 31 Dec 2026). Held to the 1st like any new feature.
+    { id: 'ask_opalswift_looks_further', liveOn: '2026-12-31' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
