@@ -255,9 +255,14 @@ export async function clientWasImported(
   return Boolean(imported?.person_id);
 }
 
+/** The app path that opens a sign-in link. The token is in the fragment, never sent to a server. */
+export function clientSignInPath(token: string): string {
+  return `/signin#t=${encodeURIComponent(token)}`;
+}
+
 /** The studio page that opens a sign-in link. The token is in the fragment. */
 export function clientSignInUrl(tenantBase: string, token: string): string {
-  return `${tenantBase.replace(/\/$/, "")}/signin#t=${encodeURIComponent(token)}`;
+  return `${tenantBase.replace(/\/$/, "")}${clientSignInPath(token)}`;
 }
 
 /** A token as the sign-in page sends it: base64url, 32–128 characters, else null. */

@@ -86,7 +86,7 @@ function renderSignPage() {
   return renderInApp(<EnrolCompletePage />, {
     path: '/enrol/complete',
     initialEntry: `/enrol/complete?engagementId=${ENG}&wt=token-1`,
-    extraRoutes: { '/pay/:token': <p>PAY PAGE</p>, '/dashboard/portal': <p>PORTAL PAGE</p> },
+    extraRoutes: { '/pay/:token': <p>PAY PAGE</p>, '/dashboard/portal': <p>PORTAL PAGE</p>, '/signin': <p>SIGN IN LINK PAGE</p> },
   });
 }
 
@@ -228,14 +228,15 @@ describe('/enrol/complete — job contract continues to the deposit', () => {
   });
 
   it('deposit already paid / no deposit → client portal link instead', async () => {
+    // A signed-out client opens their own sign-in link, which lands in the portal (#1317).
     mockFunctions({
       'get-waiver-engagement': { body: ready },
-      'job-next-step': { body: { next: 'portal', portalPath: '/dashboard/portal', reason: 'deposit_paid' } },
+      'job-next-step': { body: { next: 'portal', portalPath: '/dashboard/portal', signInPath: `/signin#t=${'a'.repeat(43)}`, reason: 'deposit_paid' } },
     });
     renderSignPage();
     await signContract();
     fireEvent.click(await screen.findByRole('button', { name: 'Go to your client portal' }));
-    expect(await screen.findByText('PORTAL PAGE')).toBeInTheDocument();
+    expect(await screen.findByText('SIGN IN LINK PAGE')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pay deposit' })).not.toBeInTheDocument();
   });
 

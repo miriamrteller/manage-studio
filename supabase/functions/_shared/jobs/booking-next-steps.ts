@@ -102,12 +102,26 @@ export async function resolveQuoteNextSteps(
 // job-next-step (after signing on /enrol/complete)
 // ---------------------------------------------------------------------------
 
+/**
+ * At most this many sign-in links are made for one job in a day (#1317; the booking email's
+ * own link counts too). Reopening an old signed link again and again then falls back to the
+ * sign-in page.
+ */
+export const AFTER_SIGN_SIGN_INS_PER_DAY = 5;
+
 export interface JobNextStepDeps {
-  loadJob(engagementId: string): Promise<{ personId: string } | null>;
+  /** signed: the job's contract is signed (engagements.waiver_evidence_id). */
+  loadJob(engagementId: string): Promise<{ personId: string; signed: boolean } | null>;
   allowedEmails(engagementId: string, personId: string): Promise<Set<string>>;
   /** accepted_result of the job's accepted quote, if any. */
   loadAcceptedQuoteResult(engagementId: string): Promise<{ deposit_minor?: number | null; payment_request_ids?: unknown } | null>;
   loadRequests(engagementId: string): Promise<NextStepRequest[]>;
+  /**
+   * A sign-in link for the client's own login at this studio, made from the verified signing
+   * link (#1317), or null when none may be made (not a client login, sign-in off, the day's
+   * limit reached, any failure). Called only after the contract is signed.
+   */
+  mintSignInPath(engagementId: string, email: string): Promise<string | null>;
 }
 
 export type JobNextStepResult =
@@ -155,5 +169,11 @@ export async function resolveJobNextStep(
   const paid = requests.some(
     (r) => r.id === depositId && r.engagement_id === engagementId && (r.status === "paid" || r.status === "refunded_manual"),
   );
-  return { ok: true, next: "portal", portalPath: CLIENT_PORTAL_PATH, reason: paid ? "deposit_paid" : "no_deposit" };
+  const reason = paid ? "deposit_paid" as const : "no_deposit" as const;
+  // The client came in on the signing link, with no session: open the portal signed in, the
+  // same as "Go to my page" in the booking email. Only once the contract is signed.
+  const signInPath = job.signed ? await deps.mintSignInPath(engagementId, email).catch(() => null) : null;
+  return signInPath
+    ? { ok: true, next: "portal", portalPath: CLIENT_PORTAL_PATH, signInPath, reason }
+    : { ok: true, next: "portal", portalPath: CLIENT_PORTAL_PATH, reason };
 }
