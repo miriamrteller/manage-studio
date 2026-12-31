@@ -11587,6 +11587,10 @@ export type Database = {
                 Args: never;
                 Returns: undefined;
             };
+            platform_studio_copy_test_again: {
+                Args: never;
+                Returns: undefined;
+            };
             platform_studio_deletions: {
                 Args: never;
                 Returns: Json;

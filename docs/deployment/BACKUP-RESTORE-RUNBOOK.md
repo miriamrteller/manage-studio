@@ -305,4 +305,5 @@ nothing breaks: each studio then gets its first email a full 30 days before it c
    **I opened a real copy**. Press it only when step 4 worked: from then on the emails, closing and
    deleting run by themselves. The page shows the day it was recorded.
 
-If the backup key is ever replaced, do steps 1 to 4 again with the new key.
+If the backup key is ever replaced: on the same page press **The backup key changed: test again**
+(every studio is held again), then do steps 1 to 5 with the new key.

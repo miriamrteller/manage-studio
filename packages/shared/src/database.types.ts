@@ -10987,6 +10987,7 @@ export type Database = {
         }[]
       }
       platform_studio_copy_opened: { Args: never; Returns: undefined }
+      platform_studio_copy_test_again: { Args: never; Returns: undefined }
       platform_studio_deletions: { Args: never; Returns: Json }
       platform_studio_emails: { Args: never; Returns: Json }
       platform_studio_nothing_paid: {

@@ -121,6 +121,11 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   BEGIN
+    PERFORM public.platform_studio_copy_test_again();
+    RAISE EXCEPTION 'FAIL anyone can start the copy test again';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
     CREATE OR REPLACE FUNCTION private.platform_owner_only() RETURNS VOID LANGUAGE sql AS 'SELECT NULL::void';
     IF public.platform_studio_deletions() ->> 'copy_opened_at' IS NOT NULL THEN RAISE EXCEPTION 'FAIL the page says a copy was opened'; END IF;
     PERFORM public.platform_studio_copy_opened();
@@ -128,6 +133,12 @@ BEGIN
     UPDATE platform_billing_settings SET studio_copy_opened_at = '2027-01-05';
     PERFORM public.platform_studio_copy_opened();
     IF (SELECT studio_copy_opened_at FROM platform_billing_settings WHERE id) <> '2027-01-05' THEN RAISE EXCEPTION 'FAIL a second press changed the day'; END IF;
+    PERFORM public.platform_studio_copy_test_again();
+    PERFORM public.platform_studio_copy_test_again();
+    IF private.studio_deletion_hold(photo) IS DISTINCT FROM 'copy_not_opened' THEN RAISE EXCEPTION 'FAIL a new key does not hold the studios again'; END IF;
+    IF (SELECT array_agg(action ORDER BY action) FROM audit_log WHERE action LIKE 'studio_copy_%') IS DISTINCT FROM ARRAY['studio_copy_opened', 'studio_copy_test_again'] THEN
+      RAISE EXCEPTION 'FAIL the copy test is not logged once each';
+    END IF;
     RAISE EXCEPTION 'undo';
   EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'undo' THEN RAISE; END IF;
   END;
