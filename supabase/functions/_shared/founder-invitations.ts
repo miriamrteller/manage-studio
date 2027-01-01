@@ -72,6 +72,7 @@ export async function sendFounderInvitations(
         step: { step_agorot: place.step_agorot ?? null, step_months: place.step_months ?? null },
         freeCall: place.coupon_id != null,
         callUrl: founderCallLink(tenantBaseUrl(PLATFORM_HQ_SUBDOMAIN), call, place),
+        callMinutes: call?.duration_mins ?? null,
         lastDay: place.last_day,
         signUpUrl: founderLink(tenantBaseUrl(PLATFORM_APP_SUBDOMAIN), place.code),
         senderDetails: details,
@@ -113,6 +114,6 @@ async function bookableSetupCall(service: SupabaseClient) {
   if (!chosen) return null;
   const { data: list, error: listError } = await service.rpc("get_bookable_offerings_by_subdomain", { p_subdomain: PLATFORM_HQ_SUBDOMAIN });
   if (listError) throw new Error(listError.message);
-  return ((list ?? []) as Array<{ id: string; online_booking: boolean; booking_closed: boolean | null }>)
+  return ((list ?? []) as Array<{ id: string; online_booking: boolean; booking_closed: boolean | null; duration_mins: number | null }>)
     .find((o) => o.id === chosen.offering_id) ?? null;
 }
