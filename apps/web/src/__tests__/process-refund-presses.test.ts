@@ -266,6 +266,25 @@ describe('the daily run: refunds that stopped before they finished', () => {
     expect(h.sent).toEqual([]);
   });
 
+  it('#1435: a late-payment booking\'s unfinished refund is told about too', async () => {
+    const db = world();
+    stuck(db);
+    db.payments[0].engagement_id = 'e1';
+    db.audit_log.push({ id: 'n1', tenant_id: T, action: 'payment_activation_skipped', entity_id: 'e1' });
+    await tellStuckRefunds(fakeDb(db));
+    expect(db.refund_request_claims[0]).toMatchObject({ state: 'unsure' });
+    expect(h.sent).toHaveLength(1);
+  });
+
+  it('#1436: money recorded by hand is never sent to "your payment provider"', async () => {
+    const db = world();
+    stuck(db);
+    Object.assign(db.payments[0], { provider: 'manual', provider_payment_ref: null });
+    await tellStuckRefunds(fakeDb(db));
+    expect(h.sent[0].body).toMatch(/may not have been recorded\.\s+Please look at the payment/);
+    expect(h.sent[0].body).not.toMatch(/payment provider/);
+  });
+
   it('a claim still inside its time is left alone', async () => {
     const db = world();
     db.refund_request_claims.push({ tenant_id: T, request_key: KEY_A, original_payment_id: PAY, state: 'working', created_at: new Date().toISOString() });
