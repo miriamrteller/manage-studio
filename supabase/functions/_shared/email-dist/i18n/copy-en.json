@@ -1024,5 +1024,9 @@
     "refund_check": {
         "subject": "Please check a refund: {client}",
         "body": "A refund of {client}'s {amount} payment didn't finish, so we can't tell whether the money went back.\nPlease check with your payment provider before giving anything back, so it isn't returned twice."
+    },
+    "charge_check": {
+        "subject": "Please check a card payment: {client}",
+        "body": "A card payment of {amount} from {client} got no clear answer from your payment provider, so we can't tell whether it went through.\nPlease check with your payment provider whether the money came in before asking for it again, so it isn't paid twice."
     }
 }
