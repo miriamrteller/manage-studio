@@ -19,7 +19,7 @@ export interface SavedEmailSender {
     phone?: string | null;
 }
 /**
- * A saved email as it goes out (Communications Law §30A): "פרסומת" first in the subject, and who sends
+ * A saved email as it goes out (Communications Law §30A): "פרסומת" in the subject, and who sends
  * it with a stop link under it, in the email's language.
  */
 export declare function savedEmailAd(email: SavedEmailIn, sender: SavedEmailSender, stopUrl: string): {

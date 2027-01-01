@@ -8314,6 +8314,7 @@ export type Database = {
                     expiry_reminder_mins: number | null;
                     hold_expiry_mins: number;
                     is_booking_enabled: boolean;
+                    keep_next_free: boolean;
                     late_cancel_hours: number;
                     max_per_day: number | null;
                     refund_on_client_cancel: boolean;
@@ -8331,6 +8332,7 @@ export type Database = {
                     expiry_reminder_mins?: number | null;
                     hold_expiry_mins?: number;
                     is_booking_enabled?: boolean;
+                    keep_next_free?: boolean;
                     late_cancel_hours?: number;
                     max_per_day?: number | null;
                     refund_on_client_cancel?: boolean;
@@ -8348,6 +8350,7 @@ export type Database = {
                     expiry_reminder_mins?: number | null;
                     hold_expiry_mins?: number;
                     is_booking_enabled?: boolean;
+                    keep_next_free?: boolean;
                     late_cancel_hours?: number;
                     max_per_day?: number | null;
                     refund_on_client_cancel?: boolean;
