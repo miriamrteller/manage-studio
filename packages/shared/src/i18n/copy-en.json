@@ -675,6 +675,7 @@
       "subject": "Your founder place at OpalSwift",
       "title": "You have a founder place at OpalSwift",
       "price": "{price} a month for your first 3 months, then {step} a month for {stepMonths}, then the normal price, {normal} a month. Or {year} for your whole first year, paid in one go, then the normal {yearNormal} a year.",
+      "free_until": "Free until {day}.",
       "call": "A free {minutes}-minute set-up call.",
       "call_any": "A free set-up call.",
       "book_call": "Book my free call",

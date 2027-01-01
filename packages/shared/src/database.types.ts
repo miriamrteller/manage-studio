@@ -5823,6 +5823,7 @@ export type Database = {
           created_at: string
           email: string
           ended_at: string | null
+          free_until: string | null
           id: string
           invited_at: string | null
           last_day: string
@@ -5836,6 +5837,7 @@ export type Database = {
           created_at?: string
           email: string
           ended_at?: string | null
+          free_until?: string | null
           id?: string
           invited_at?: string | null
           last_day: string
@@ -5849,6 +5851,7 @@ export type Database = {
           created_at?: string
           email?: string
           ended_at?: string | null
+          free_until?: string | null
           id?: string
           invited_at?: string | null
           last_day?: string
@@ -5868,6 +5871,7 @@ export type Database = {
       }
       platform_private_offer: {
         Row: {
+          free_until: string | null
           monthly_agorot: number
           places: number
           singleton: boolean
@@ -5876,6 +5880,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          free_until?: string | null
           monthly_agorot: number
           places: number
           singleton?: boolean
@@ -5884,6 +5889,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          free_until?: string | null
           monthly_agorot?: number
           places?: number
           singleton?: boolean
@@ -10994,6 +11000,7 @@ export type Database = {
         Args: never
         Returns: {
           free_call: boolean
+          free_until: string
           monthly_agorot: number
           places: number
           used: number
@@ -11007,6 +11014,7 @@ export type Database = {
           code: string
           email: string
           free_call: boolean
+          free_until: string
           id: string
           invited_at: string
           last_day: string
@@ -11478,6 +11486,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_platform_founder_free_until: {
+        Args: { p_day: string }
+        Returns: undefined
+      }
       save_platform_founder_offer: {
         Args: { p_monthly_agorot: number; p_places: number }
         Returns: undefined
@@ -11735,6 +11747,10 @@ export type Database = {
           p_tenant_id: string
         }
         Returns: string
+      }
+      set_founder_place_free_until: {
+        Args: { p_day: string; p_id: string }
+        Returns: undefined
       }
       set_imported_income_client: {
         Args: { p_income_id: string; p_person_id: string }

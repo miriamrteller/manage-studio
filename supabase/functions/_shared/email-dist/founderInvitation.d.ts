@@ -32,6 +32,8 @@ export interface FounderInvitationInput {
     callMinutes?: number | null;
     /** yyyy-mm-dd: the last day the code can be used. */
     lastDay: string;
+    /** yyyy-mm-dd: free until the end of this day once the code is used (the place's own day); null: not said. */
+    freeUntil?: string | null;
     signUpUrl: string;
     /** The sender's details in the footer, beside its name. */
     senderDetails: string;
