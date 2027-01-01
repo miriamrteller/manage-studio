@@ -28,6 +28,8 @@ export interface FounderInvitationInput {
     freeCall: boolean;
     /** founderCallLink: where they book the free call. Shown only with freeCall. */
     callUrl?: string | null;
+    /** The set-up call's own length, from its HQ package; unknown: the line names no length. */
+    callMinutes?: number | null;
     /** yyyy-mm-dd: the last day the code can be used. */
     lastDay: string;
     signUpUrl: string;

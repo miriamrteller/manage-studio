@@ -45,7 +45,12 @@ export function buildFounderInvitation(input) {
                 year: money(founderYearAgorot(input.monthlyAgorot)),
                 yearNormal: money(PLAN_PRICE_AGOROT.year),
             }),
-            ...(input.freeCall ? [t('platform.founder.call')] : []),
+            // The length comes from the package, so the email can't promise another one (1 Jan 2027).
+            ...(input.freeCall
+                ? [input.callMinutes && input.callMinutes > 0
+                        ? t('platform.founder.call', { minutes: input.callMinutes })
+                        : t('platform.founder.call_any')]
+                : []),
         ];
         const title = t('platform.founder.title');
         const codeLabel = t('platform.founder.code');

@@ -200,13 +200,16 @@ describe.each<FakeTenantKind>(['dance', 'generic', 'none'])(
   (kind) => {
     beforeEach(() => setTenant(kind));
 
-    it('children, Add child, DOB, Enrol new and the parent subtitle', () => {
+    it('children, Add child, DOB, Enrol (per child and someone else) and the parent subtitle', () => {
       renderInApp(<PortalDashboard />, { path: '/dashboard/portal' });
       expect(screen.getByRole('heading', { name: baseValue('pages.portal_dashboard') })).toBeInTheDocument();
       expect(screen.getByText("View your classes, your children's enrolments, and payment history.")).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: baseValue('pages.portal.children_heading') })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: baseValue('pages.portal.add_child') })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: baseValue('pages.portal.enrol_new') })).toBeInTheDocument();
+      // A tidier parent account (1 Jan 2027): one Enrol per person, and Enrol someone else below.
+      expect(screen.queryByRole('button', { name: baseValue('pages.portal.enrol_new') })).toBeNull();
+      expect(screen.getAllByRole('button', { name: baseValue('pages.classes.enrol') }).length).toBeGreaterThan(0);
+      expect(screen.getByRole('button', { name: baseValue('pages.portal.enrol_someone_else') })).toBeInTheDocument();
       expect(screen.getByText('Little Dancer')).toBeInTheDocument();
       expect(screen.getByText('Ballet 1')).toBeInTheDocument();
       // No standing "add your date of birth" note (audit C23): an adult class asks for it.
@@ -216,12 +219,12 @@ describe.each<FakeTenantKind>(['dance', 'generic', 'none'])(
       expect(screen.queryByText(baseValue('pages.client_portal.shoots_heading'))).toBeNull();
     });
 
-    it('"Enrol new" still opens /enrol', () => {
+    it('"Enrol someone else" still opens /enrol', () => {
       renderInApp(<PortalDashboard />, {
         path: '/dashboard/portal',
         extraRoutes: { '/enrol': <EnrolEntryRoute /> },
       });
-      fireEvent.click(screen.getByRole('button', { name: baseValue('pages.portal.enrol_new') }));
+      fireEvent.click(screen.getByRole('button', { name: baseValue('pages.portal.enrol_someone_else') }));
       expect(screen.getByTestId('location').textContent).toBe('/enrol');
       expect(screen.getByText('DANCE ENROL FLOW')).toBeInTheDocument();
     });

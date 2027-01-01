@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { cleanup, configure } from '@testing-library/react';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { localStore, sessionStore } from '@/lib/browserStorage';
 import { BASE_NAMESPACE } from '@/i18n/verticalNamespace';
+import { releaseDay } from '@/features/whats-new/releaseDay';
 
 /**
  * findBy and waitFor wait up to 5 s instead of the library's 1 s. On a busy CI runner a page
@@ -16,24 +17,33 @@ import { BASE_NAMESPACE } from '@/i18n/verticalNamespace';
 configure({ asyncUtilTimeout: 5000 });
 
 /**
- * Tests run on one fixed day, whatever the real date is. On 1 January 2027 the features gated in
- * packages/shared/src/releases.ts reached every studio, and 13 test files written before that day
- * failed overnight with no code change, which blocked every pull request.
- *
- * Only what reads "now" is moved: time still passes, and `new Date(value)` is untouched. A test
- * about another day sets it itself (vi.setSystemTime, or a date passed in).
+ * Every feature in packages/shared/src/releases.ts counts as arrived, whatever the real date is,
+ * so tests cover the screens studios have now and none changes on the 1st of a month (1 Jan 2027:
+ * 13 test files failed overnight with no code change). A test of the screen before a feature
+ * arrives sets an earlier day: `vi.mocked(releaseDay).mockReturnValue('2026-12-01')`.
  */
-const TEST_DAY = Date.parse('2026-12-31T10:00:00Z');
-const clock = globalThis as typeof globalThis & { __realDate?: DateConstructor };
-clock.__realDate ??= Date;
-const RealDate = clock.__realDate;
-const shift = TEST_DAY - RealDate.now();
-globalThis.Date = new Proxy(RealDate, {
-  construct: (target, args, newTarget) =>
-    Reflect.construct(target, args.length === 0 ? [RealDate.now() + shift] : args, newTarget),
-  apply: () => new RealDate(RealDate.now() + shift).toString(),
-  get: (target, key) => (key === 'now' ? () => RealDate.now() + shift : Reflect.get(target, key)),
+const EVERY_FEATURE_ARRIVED = '9999-12-31';
+vi.mock('@/features/whats-new/releaseDay', () => ({ releaseDay: vi.fn(() => '9999-12-31') }));
+// A day one test set is not the next one's.
+afterEach(() => {
+  if (vi.isMockFunction(releaseDay)) releaseDay.mockReturnValue(EVERY_FEATURE_ARRIVED);
 });
+
+/**
+ * TEST_TODAY=YYYY-MM-DD runs every test as if it were that day (the full regression runs them on
+ * the 1st of next month too, so a test that would fail then fails a month early). Only what reads
+ * "now" moves: time still passes, and `new Date(value)` is untouched.
+ */
+if (process.env.TEST_TODAY) {
+  const RealDate = Date;
+  const shift = Date.parse(`${process.env.TEST_TODAY}T10:00:00Z`) - RealDate.now();
+  globalThis.Date = new Proxy(RealDate, {
+    construct: (target, args, newTarget) =>
+      Reflect.construct(target, args.length === 0 ? [RealDate.now() + shift] : args, newTarget),
+    apply: () => new RealDate(RealDate.now() + shift).toString(),
+    get: (target, key) => (key === 'now' ? () => RealDate.now() + shift : Reflect.get(target, key)),
+  });
+}
 
 /**
  * Edge-function modules read `Deno.env` at import time. Vitest runs in Node —

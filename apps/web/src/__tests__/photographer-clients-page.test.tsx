@@ -100,6 +100,18 @@ const SHOOT = {
 
 const jobsRoute = { '/admin/projects': <JobsList /> };
 
+/**
+ * The calmer look (1 Jan 2027) also puts each row's buttons under the name on a phone (hidden on a
+ * computer by CSS, which jsdom doesn't apply): these are the buttons a computer shows.
+ */
+function onComputer(name: string): HTMLElement[] {
+  return screen.getAllByRole('button', { name }).filter((b) => !b.closest('[data-phone="title"]'));
+}
+async function findOnComputer(name: string): Promise<HTMLElement> {
+  await screen.findAllByRole('button', { name });
+  return onComputer(name)[0];
+}
+
 function renderList() {
   return renderInApp(<StudentsList />, { path: '/admin/people', extraRoutes: jobsRoute });
 }
@@ -117,7 +129,7 @@ describe('Clients page (photographer)', () => {
     renderList();
     expect(await screen.findByRole('button', { name: 'Add client' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Clients' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'New shoot' })).toBeInTheDocument();
+    expect(onComputer('New shoot')).toHaveLength(1);
     expect(screen.queryByText(/enrol/i)).toBeNull();
     expect(screen.queryByText(baseValue('pages.students.guardian_column'))).toBeNull();
     expect(screen.getByRole('columnheader', { name: 'Shoots' })).toBeInTheDocument();
@@ -142,7 +154,7 @@ describe('Clients page (photographer)', () => {
 
   it('New shoot opens the create form prefilled with that client (not /enrol)', async () => {
     renderList();
-    fireEvent.click(await screen.findByRole('button', { name: 'New shoot' }));
+    fireEvent.click(await findOnComputer('New shoot'));
     expect(screen.getByTestId('location')).toHaveTextContent('/admin/projects');
     const form = await screen.findByRole('form', { name: 'New shoot' });
     expect(within(form).getByRole('radio', { name: 'Existing client' })).toBeChecked();
@@ -165,7 +177,7 @@ describe('Clients page (photographer)', () => {
     expect(screen.queryByText(baseValue('pages.students.no_classes'))).toBeNull();
     expect(screen.getAllByText('No shoots yet').length).toBeGreaterThan(0);
     // Both the row action and the expanded-row action are "New shoot".
-    expect(screen.getAllByRole('button', { name: 'New shoot' })).toHaveLength(2);
+    expect(onComputer('New shoot')).toHaveLength(2);
   });
 
   it('Hebrew wording', async () => {
@@ -173,7 +185,7 @@ describe('Clients page (photographer)', () => {
     renderList();
     expect(await screen.findByRole('button', { name: 'הוספת לקוח' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'לקוחות' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'צילום חדש' })).toBeInTheDocument();
+    expect(onComputer('צילום חדש')).toHaveLength(1);
     expect(screen.getByRole('columnheader', { name: 'צילומים' })).toBeInTheDocument();
     expect(screen.queryByText(baseValue('pages.students.enrol_button', 'he'))).toBeNull();
     expect(screen.queryByText(baseValue('pages.students.enrol_new_button', 'he'))).toBeNull();
@@ -237,7 +249,7 @@ describe('Students page (dance) is unchanged', () => {
     renderList();
     const enrolNew = await screen.findByRole('button', { name: 'Enrol new student' });
     expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Enrol in class' })).toBeInTheDocument();
+    expect(onComputer('Enrol in class')).toHaveLength(1);
     expect(screen.queryByText('Add client')).toBeNull();
     expect(screen.queryByText('New shoot')).toBeNull();
     expect(screen.getByRole('columnheader', { name: 'Guardian' })).toBeInTheDocument();
@@ -250,7 +262,7 @@ describe('Students page (dance) is unchanged', () => {
 
   it('row Enrol in class opens the class enrolment modal', async () => {
     renderList();
-    fireEvent.click(await screen.findByRole('button', { name: 'Enrol in class' }));
+    fireEvent.click(await findOnComputer('Enrol in class'));
     expect(screen.getByRole('dialog')).toHaveTextContent(`enrol-modal:${PERSON.name}`);
     expect(screen.getByTestId('location')).toHaveTextContent('/admin/people');
   });
@@ -267,14 +279,14 @@ describe('Students page (dance) is unchanged', () => {
     renderList();
     fireEvent.click(await screen.findByRole('button', { name: 'Expand row' }));
     expect(screen.getByText('Not enrolled in any classes')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Enrol in class' })).toHaveLength(2);
+    expect(onComputer('Enrol in class')).toHaveLength(2);
   });
 
   it('slide-over keeps Enrolments and Parent / Guardian', async () => {
     renderInApp(<StudentSlideOver personId={PERSON.id} onClose={() => {}} />, { path: '/admin/people' });
     expect(await screen.findByRole('heading', { name: 'Enrolments' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Parent / guardian' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Enrol in class' })).toBeInTheDocument();
+    expect(onComputer('Enrol in class')).toHaveLength(1);
   });
 });
 
