@@ -14,6 +14,9 @@ export const SERVER_MESSAGES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^payment is not refundable$/i, 'errors.server.payment_not_refundable'],
   [/^invalid refund amount$/i, 'errors.server.refund_amount'],
   [/^provider refund failed$/i, 'errors.server.refund_failed'],
+  // process-refund-request.ts: a part refund from a page open since before 29 Dec, or a payment that just changed.
+  [/^please refresh the page and try again$/i, 'errors.server.refund_refresh'],
+  [/^this payment changed a moment ago/i, 'errors.server.refund_changed'],
   [/^charge failed$/i, 'errors.server.charge_failed'],
   [/^choose who paid$/i, 'errors.server.choose_payer'],
   [/^invalid payment date$/i, 'errors.server.payment_date'],

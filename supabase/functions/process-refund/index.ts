@@ -1,9 +1,9 @@
 import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
-import { refundPayment } from "../_shared/payments/refund-payment.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { alreadyRecorded, claimRefundKey, REQUEST_KEY_SHAPE, settleRefundKey } from "../_shared/payments/record-request-key.ts";
+import { REQUEST_KEY_SHAPE } from "../_shared/payments/record-request-key.ts";
+import { processRefundRequest } from "../_shared/payments/process-refund-request.ts";
 
 const ProcessRefundBodySchema = z.object({
   payment_id: z.string().guid(),
@@ -51,74 +51,7 @@ Deno.serve(withMonitoring("process-refund", async (req) => {
 
   const tenantId = profile.tenant_id as string;
 
-  // The refund button pressed again for the same refund (or a retry): the refund already made,
-  // never a second refund and credit note. Two part refunds started on purpose have their own keys.
-  const earlier = await alreadyRecorded(service, tenantId, body.request_key);
-  if (earlier) return jsonResponse({ ok: true, refundPaymentId: earlier, alreadyRecorded: true });
-
-  const { data: original, error: paymentError } = await service
-    .from("payments")
-    .select("*")
-    .eq("id", body.payment_id)
-    .eq("tenant_id", tenantId)
-    .single();
-
-  if (paymentError || !original) {
-    return jsonResponse({ error: "Payment not found" }, 404);
-  }
-
-  // Claim the key before any money moves: a second press at the same instant finds the claim
-  // and gives nothing back. An unclear answer from the provider is never tried again by itself.
-  const key = body.request_key;
-  if (key) {
-    const claim = await claimRefundKey(service, { tenantId, key, originalPaymentId: original.id as string });
-    if (!claim.claimed) {
-      if (claim.state === "done" && claim.paymentId) {
-        return jsonResponse({ ok: true, refundPaymentId: claim.paymentId, alreadyRecorded: true });
-      }
-      return jsonResponse({ error: "This refund may already have been made", code: "refund_unsure" }, 409);
-    }
-  }
-
-  const result = await refundPayment(service, original, {
-    amountMinor: body.amount_minor,
-    reason: body.reason ?? null,
-    manual: body.manual === true,
-    actorUserId: auth.user.id,
-    requestKey: body.request_key,
-  });
-  if (key) {
-    // A clear "no" moved no money, so the same refund may be pressed again; a provider error or a
-    // refund made but not saved is unclear, and stays claimed.
-    const nothingMoved = !result.ok &&
-      (result.error === "not_refundable" || result.error === "invalid_amount" || result.error === "manual_required");
-    await settleRefundKey(service, {
-      tenantId,
-      key,
-      outcome: result.ok ? "done" : nothingMoved ? "free" : result.error === "already_recorded" ? "done" : "unsure",
-      paymentId: result.ok ? result.refundPaymentId : undefined,
-    });
-  }
-  if (!result.ok) {
-    if (result.error === "already_recorded") {
-      return jsonResponse({ ok: true, refundPaymentId: await alreadyRecorded(service, tenantId, body.request_key), alreadyRecorded: true });
-    }
-    if (result.error === "not_refundable") return jsonResponse({ error: "Payment is not refundable" }, 409);
-    if (result.error === "invalid_amount") return jsonResponse({ error: "Invalid refund amount" }, 400);
-    // No refund API for this provider: tell the modal to offer "record a refund made in the
-    // provider's dashboard" (manual) instead of a dead end.
-    if (result.error === "manual_required") {
-      return jsonResponse({ error: result.message, code: result.code, provider: result.provider }, 422);
-    }
-    // Surface the provider's message (e.g. Grow's same-day full-refund constraint) so the
-    // refund modal can show it instead of a generic 500.
-    if (result.error === "provider") return jsonResponse({ error: result.message }, 422);
-    return internalError("process-refund", "message" in result ? result.message : result.error);
-  }
-
-  return jsonResponse({
-    ok: true,
-    refundPaymentId: result.refundPaymentId,
-    ...(result.documentNotIssued ? { documentNotIssued: result.documentNotIssued } : {}),
-  });
+  const answer = await processRefundRequest(service, { tenantId, userId: auth.user.id }, body);
+  if ("internal" in answer) return internalError("process-refund", answer.internal);
+  return jsonResponse(answer.body, answer.status);
 }));

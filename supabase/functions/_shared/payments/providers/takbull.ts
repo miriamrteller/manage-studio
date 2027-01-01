@@ -6,7 +6,8 @@ import type {
   TakbullOrderRequest,
   TakbullRefundRequest,
 } from "../takbull/client.ts";
-import { ManualRefundRequiredError } from "../refund-errors.ts";
+import { ManualRefundRequiredError, RefundNotMadeError } from "../refund-errors.ts";
+import { takbullRefundRefused } from "./refund-answers.ts";
 import { TakbullApiError, takbullPaymentPageUrl, takbullTokenOutcome } from "../takbull/client.ts";
 
 // One rule for what a saved-card charge answer means, shared by every caller.
@@ -26,6 +27,7 @@ import { chargeKeyPeriod } from "../billing-time.ts";
 import type { ChargeMetadata, ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { loadPayer, type TakbullPayer } from "../takbull/payer.ts";
 import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
+import { findTakbullPaidAnswer, noteTakbullChargeUnclear, saveTakbullPaidAnswer } from "../takbull/charge-unclear-note.ts";
 import { reportEdgeError } from "../../monitoring.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
@@ -324,6 +326,9 @@ export class TakbullPaymentProvider implements PaymentProvider {
       if (existing.status === "succeeded" && metadata.charge_type === "renewal") {
         await this.finalisePaidCharge(existing.payment_id, metadata, takbullChargePeriod(key));
       }
+      // Paid but not saved: save it from Takbull's kept answer (server-only), sending nothing.
+      const paid = existing.status === "pending" && await findTakbullPaidAnswer(this.service, metadata.tenant_id, existing.payment_id);
+      if (paid) await this.settlePaidCharge(existing.payment_id, paid.orderRef, metadata, takbullChargePeriod(key), paid.paidAt);
       throw new TakbullDuplicateChargeError();
     }
 
@@ -377,7 +382,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
         throw err;
       }
       // No answer (network, timeout, server error): it may have gone through. Keep it pending.
-      await this.auditUnclear(metadata.tenant_id, paymentId, err instanceof Error ? err.message : "no answer");
+      await noteTakbullChargeUnclear(this.service, metadata.tenant_id, paymentId, err instanceof Error ? err.message : "no answer");
       return { providerPaymentRef: ref, pendingWebhook: true };
     }
 
@@ -389,11 +394,13 @@ export class TakbullPaymentProvider implements PaymentProvider {
     const orderRef = takbullTokenOrderRef(answer.orderId, ref);
     if (outcome === "unclear") {
       await this.service.from("payments").update({ provider_payment_ref: orderRef }).eq("id", paymentId).eq("status", "pending");
-      await this.auditUnclear(metadata.tenant_id, paymentId, `order status ${answer.orderStatus ?? "missing"}`);
+      await noteTakbullChargeUnclear(this.service, metadata.tenant_id, paymentId, `order status ${answer.orderStatus ?? "missing"}`);
       return { providerPaymentRef: orderRef, pendingWebhook: true };
     }
 
-    await this.settlePaidCharge(paymentId, orderRef, metadata, period);
+    const paidAt = new Date().toISOString();
+    await saveTakbullPaidAnswer(this.service, metadata.tenant_id, paymentId, { orderRef, amountMinor: params.amountMinor, paidAt });
+    await this.settlePaidCharge(paymentId, orderRef, metadata, period, paidAt);
     return { providerPaymentRef: orderRef };
   }
 
@@ -402,13 +409,20 @@ export class TakbullPaymentProvider implements PaymentProvider {
    * family it failed and charge them again. A failure is reported and written down, and the next
    * run finds this attempt by its key and finishes it instead of charging.
    */
-  private async settlePaidCharge(paymentId: string, orderRef: string, metadata: ChargeMetadata, period: string | null): Promise<void> {
+  private async settlePaidCharge(
+    paymentId: string,
+    orderRef: string,
+    metadata: ChargeMetadata,
+    period: string | null,
+    paidAt = new Date().toISOString(),
+  ): Promise<void> {
     try {
       const save = () =>
         this.service
           .from("payments")
-          .update({ provider_payment_ref: orderRef, status: "succeeded", paid_at: new Date().toISOString(), payment_method: "card" })
+          .update({ provider_payment_ref: orderRef, status: "succeeded", paid_at: paidAt, payment_method: "card" })
           .eq("id", paymentId)
+          .eq("tenant_id", metadata.tenant_id)
           .eq("status", "pending")
           .select("id")
           .maybeSingle();
@@ -421,7 +435,8 @@ export class TakbullPaymentProvider implements PaymentProvider {
       const reason = err instanceof Error ? err.message : "Unknown error";
       console.error("[takbull] paid, but not finished:", paymentId, reason);
       await reportEdgeError(err, "takbull-charge", { payment_id: paymentId, step: "after_paid" });
-      await this.auditUnclear(metadata.tenant_id, paymentId, `Paid (${orderRef}), but not finished: ${reason}`);
+      // Takbull said paid: the card WAS charged (charged: true), only our record is unfinished.
+      await noteTakbullChargeUnclear(this.service, metadata.tenant_id, paymentId, `Paid (${orderRef}), but not finished: ${reason}`, true);
     }
   }
 
@@ -438,28 +453,20 @@ export class TakbullPaymentProvider implements PaymentProvider {
     });
   }
 
-  private async auditUnclear(tenantId: string, paymentId: string, reason: string): Promise<void> {
-    await this.service.from("audit_log").insert({
-      tenant_id: tenantId,
-      action: "payment.charge_unclear",
-      entity_type: "payment",
-      entity_id: paymentId,
-      after_state: { provider: "takbull", reason: reason.slice(0, 200) },
-    });
-  }
-
   /**
    * Refund through Takbull (Refund), with Takbull's credit document. It needs Takbull's
    * transactionInternalNumber, which takbull-ipn stores as provider_payment_ref on settle.
    */
   async refundCharge(params: { providerPaymentRef: string; amountMinor: number }): Promise<{ providerRefundRef: string }> {
-    const { data: payment } = await this.service
+    const { data: payment, error: paymentErr } = await this.service
       .from("payments")
       .select("id, tenant_id, total_amount_minor, refund_amount_minor")
       .eq("provider_payment_ref", params.providerPaymentRef)
       .eq("provider", "takbull")
       .maybeSingle();
-    if (!payment?.tenant_id) throw new Error("Payment not found for refund");
+    // Nothing was asked of Takbull yet, so no money moved.
+    if (paymentErr) throw new RefundNotMadeError("takbull", `Could not read the payment: ${paymentErr.message}`);
+    if (!payment?.tenant_id) throw new RefundNotMadeError("takbull", "Payment not found for refund");
     if (!isTakbullTransactionNumber(params.providerPaymentRef)) {
       throw new ManualRefundRequiredError(
         "takbull",
@@ -474,7 +481,13 @@ export class TakbullPaymentProvider implements PaymentProvider {
       amountMinor: params.amountMinor,
       totalMinor: Number(payment.total_amount_minor),
       alreadyRefundedMinor: Number(payment.refund_amount_minor ?? 0),
-    }));
+    })).catch(async (err) => {
+      // A "no" only when Takbull's own GetTransaction confirms nothing moved (takbullRefundRefused).
+      if (await takbullRefundRefused(err, api, params.providerPaymentRef, Number(payment.refund_amount_minor ?? 0))) {
+        throw new RefundNotMadeError("takbull", err.message);
+      }
+      throw err;
+    });
     const ref = result.documentId ? `takbull_doc_${result.documentId}` : `takbull_refund_${params.providerPaymentRef}_${Date.now()}`;
     return { providerRefundRef: ref };
   }
@@ -484,3 +497,4 @@ export class TakbullPaymentProvider implements PaymentProvider {
     return Promise.reject(new Error("Takbull notices are handled by takbull-ipn"));
   }
 }
+

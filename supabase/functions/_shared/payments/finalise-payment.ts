@@ -305,24 +305,30 @@ export async function activateInitialEngagement(
 
   // Late payment after hold expiry (or withdraw) must not revive the booking.
   if (engagement?.status === "cancelled" || engagement?.status === "withdrawn") {
+    // Set aside by an earlier notice for this payment because its time was taken: the note the
+    // daily run finds it by (tellLatePayments), so the studio is told even if that notice stopped
+    // half way. Nothing is refunded from here.
+    const timeTaken = engagement.status === "cancelled" && engagement.cancellation_reason === "slot_taken_on_payment";
     if (!(await auditExists(service, tenantId, "payment_activation_skipped", engagementId))) {
-      await service.from("audit_log").insert({
+      const { error: auditErr } = await service.from("audit_log").insert({
         tenant_id: tenantId,
         action: "payment_activation_skipped",
         entity_type: "engagement",
         entity_id: engagementId,
-        after_state: {
-          reason: "terminal_status",
-          status: engagement.status,
-        },
+        after_state: timeTaken
+          ? { reason: "slot_taken", conflicting_engagement_id: null }
+          : { reason: "terminal_status", status: engagement.status },
       });
+      // The daily run finds a late payment by this note: without it, try again with the notice.
+      if (auditErr && timeTaken) throw new Error(`Could not note the paid booking whose time went: ${auditErr.message}`);
+      if (auditErr) console.error("[finalise-payment] activation note:", auditErr.message, engagementId);
     }
     return { status: engagement.status as string, waiverDeadline: null, skipped: true };
   }
 
   if (engagement?.status !== "pending_payment") {
     if (!(await auditExists(service, tenantId, "payment_activation_skipped", engagementId))) {
-      await service.from("audit_log").insert({
+      const { error: auditErr } = await service.from("audit_log").insert({
         tenant_id: tenantId,
         action: "payment_activation_skipped",
         entity_type: "engagement",
@@ -332,6 +338,7 @@ export async function activateInitialEngagement(
           status: engagement?.status ?? null,
         },
       });
+      if (auditErr) console.error("[finalise-payment] activation note:", auditErr.message, engagementId);
     }
     return {
       status: (engagement?.status as string) ?? "unknown",
@@ -356,7 +363,7 @@ export async function activateInitialEngagement(
     if (conflictsErr) throw new Error(`Could not check the paid booking's time: ${conflictsErr.message}`);
 
     if (conflicts && conflicts.length > 0) {
-      await service
+      const { data: cancelledRows, error: cancelErr } = await service
         .from("engagements")
         .update({
           status: "cancelled",
@@ -364,10 +371,22 @@ export async function activateInitialEngagement(
           cancellation_reason: "slot_taken_on_payment",
         })
         .eq("id", engagementId)
-        .eq("status", "pending_payment");
+        .eq("status", "pending_payment")
+        .select("id");
+      // Never "the time is gone" unless this booking really was let go here: a booking another
+      // notice finished a moment ago is kept, and its money is never given back.
+      if (cancelErr) throw new Error(`Could not set aside the paid booking whose time was taken: ${cancelErr.message}`);
+      if ((cancelledRows ?? []).length === 0) {
+        const now = await readEngagement();
+        return {
+          status: (now?.status as string) ?? "unknown",
+          waiverDeadline: null,
+          skipped: !(now?.status === "active" || now?.status === "pending_waiver"),
+        };
+      }
 
       if (!(await auditExists(service, tenantId, "payment_activation_skipped", engagementId))) {
-        await service.from("audit_log").insert({
+        const { error: auditErr } = await service.from("audit_log").insert({
           tenant_id: tenantId,
           action: "payment_activation_skipped",
           entity_type: "engagement",
@@ -377,6 +396,9 @@ export async function activateInitialEngagement(
             conflicting_engagement_id: conflicts?.[0]?.id ?? null,
           },
         });
+        // The daily run finds a late payment by this note. Without it the notice is tried again,
+        // and the booking, now set aside, writes it then (above).
+        if (auditErr) throw new Error(`Could not note the paid booking whose time went: ${auditErr.message}`);
       }
       return { status: "cancelled", waiverDeadline: null, skipped: true, timeGone: true };
     }
@@ -463,11 +485,14 @@ export async function finalisePayment(
     );
 
     // Paid for a time that went to someone else, at a package that lets unpaid time go: the money
-    // goes back by itself and both sides are told. Other packages: the studio decides, as before.
+    // goes back by itself and both sides are told. Other packages: the payment is kept and the
+    // studio is told clearly, to offer another time or give it back.
     if (timeGone) {
-      await returnLatePayment(service, { tenantId: params.tenantId, engagementId: params.engagementId }).catch((err) =>
-        console.error("[finalise-payment] late payment:", err instanceof Error ? err.message : err)
-      );
+      // Never in the way of the payment that just came in. The note above is already saved, so the
+      // daily run tells the studio whatever happens here (tellLatePayments).
+      await returnLatePayment(service, { tenantId: params.tenantId, engagementId: params.engagementId }).catch((err) => {
+        console.error("[finalise-payment] late payment:", err instanceof Error ? err.message : err, params.engagementId);
+      });
     }
 
     if (!skipped) {
