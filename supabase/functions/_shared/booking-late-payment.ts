@@ -104,7 +104,7 @@ export async function tellLatePayments(
   let failed = 0;
   const unread: string[] = [];
   for (const tenantId of await allStudios(service)) {
-    let notes: string[];
+    let notes: Array<{ engagementId: string; at: string }>;
     try {
       notes = await lateNotes(service, tenantId, since, settled);
     } catch (err) {
