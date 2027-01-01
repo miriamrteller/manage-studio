@@ -178,10 +178,24 @@ export function studioHandoffUrl(
 /** /auth/session-handoff?next=: the page to open once the session is taken over. */
 export const HANDOFF_NEXT_PARAM = 'next';
 
-/** Only a path on the same address: never another site (//host, /\\host or a full URL). */
+/**
+ * Only a path on this same address, never another site. Browsers drop tabs and
+ * new lines from a URL (so "/\t/evil" reads as "//evil"), so any control
+ * character or backslash, typed or %-encoded, is refused, then the value is read as a URL against
+ * this address and kept only if it stays here. Returns path, query and hash.
+ */
 export function safeNextPath(next: string | null | undefined): string | null {
-  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return null;
-  return next;
+  // eslint-disable-next-line no-control-regex -- refusing control characters is the point
+  if (!next || !next.startsWith('/') || /[\u0000-\u001F\u007F\\]|%(?:[01][0-9a-f]|7f|5c)/i.test(next)) return null;
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://example.invalid';
+  let url: URL;
+  try {
+    url = new URL(next, origin);
+  } catch {
+    return null;
+  }
+  if (url.origin !== origin) return null;
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 /**

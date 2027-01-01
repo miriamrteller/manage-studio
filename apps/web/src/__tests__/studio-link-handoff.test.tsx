@@ -105,7 +105,7 @@ describe('opening a studio from app.opalswift.com', () => {
   });
 
   it('refuses a next page on another site', () => {
-    for (const bad of ['//evil.example', 'https://evil.example', '/\\evil.example', '', null]) expect(safeNextPath(bad)).toBeNull();
+    for (const bad of ['//evil.example', 'https://evil.example', '/\\evil.example', '/\t/evil.example', '/\n/evil.example', '/\r/evil.example', '/%09/evil.example', '', null]) expect(safeNextPath(bad)).toBeNull();
     expect(studioHandoffUrl('creativeballet', null, '//evil.example')).toBe('https://creativeballet.opalswift.com/login');
   });
 
