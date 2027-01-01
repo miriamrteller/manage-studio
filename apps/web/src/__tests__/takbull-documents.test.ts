@@ -92,6 +92,18 @@ describe('issueDocument', () => {
       .rejects.toMatchObject({ retryable: true });
   });
 
+  it('a Takbull "success" with no document number is unclear: never made again by itself, a person checks', async () => {
+    const { client } = makeFakeSupabase({ tenants: [{ id: TENANT, takbull_document_type: 400 }] });
+    const { TakbullClient } = await import('../../../../supabase/functions/_shared/payments/takbull/client');
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ responseCode: 0, isOk: true }), { status: 200 }));
+    const live = new TakbullClient({ credentials: { apiKey: 'k', apiSecret: 's' }, baseUrl: 'https://tb.test/', fetch: fetchImpl as unknown as typeof fetch });
+    const provider = new TakbullInvoicingProvider(async () => live);
+    await expect(provider.issueDocument(client as never, input())).rejects.toMatchObject({ retryable: false, outcomeUnknown: true });
+    // A clear refusal (an error code) stays a refusal, not unclear.
+    fetchImpl.mockImplementation(async () => new Response(JSON.stringify({ responseCode: 1, isOk: false, errorList: ['no items'] }), { status: 200 }));
+    await expect(provider.issueDocument(client as never, input())).rejects.toMatchObject({ retryable: false, outcomeUnknown: false });
+  });
+
   it('is the invoicing provider for the takbull slug', () => {
     expect(getInvoicingProvider('takbull').slug).toBe('takbull');
   });

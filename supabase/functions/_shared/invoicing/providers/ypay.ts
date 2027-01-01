@@ -7,6 +7,7 @@ import { isManualPaymentMethod } from "../../email-dist/paymentMethods.js";
 import {
   buildYpayDocumentPayload,
   isRetryableYpayDocumentError,
+  isUnclearYpayDocumentError,
   isYpayTokenError,
   parseYpayDocumentResponse,
   ypayDocTypeFor,
@@ -232,6 +233,7 @@ async function mapDocumentError(
 
   return new InvoicingProviderError(error.message, {
     retryable: isRetryableYpayDocumentError({ code: error.code, httpStatus: error.httpStatus }),
-    outcomeUnknown: invoicingOutcomeUnknown({ code: error.code, httpStatus: error.httpStatus }),
+    outcomeUnknown: isUnclearYpayDocumentError(error.code) ||
+      invoicingOutcomeUnknown({ code: error.code, httpStatus: error.httpStatus }),
   });
 }

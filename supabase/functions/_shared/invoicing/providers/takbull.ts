@@ -193,7 +193,8 @@ export class TakbullInvoicingProvider implements InvoicingProvider {
       if (err instanceof TakbullApiError) {
         throw new InvoicingProviderError(err.message, {
           retryable: err.details.retryable,
-          outcomeUnknown: invoicingOutcomeUnknown({ code: err.details.code, httpStatus: err.details.httpStatus }),
+          outcomeUnknown: err.details.outcomeUnknown ??
+            invoicingOutcomeUnknown({ code: err.details.code, httpStatus: err.details.httpStatus }),
         });
       }
       throw new InvoicingProviderError(err instanceof Error ? err.message : String(err), {

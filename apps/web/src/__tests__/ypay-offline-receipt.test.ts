@@ -32,6 +32,7 @@ import {
 } from '../../../../supabase/functions/_shared/payments/send-payment-document-client-email.ts';
 import {
   isRetryableYpayDocumentError,
+  isUnclearYpayDocumentError,
   ypayDocTypeFor,
 } from '../../../../supabase/functions/_shared/payments/ypay/document.ts';
 import { YpayPaymentProvider } from '../../../../supabase/functions/_shared/payments/providers/ypay.ts';
@@ -128,10 +129,12 @@ describe('ypay docType is the studio\'s explicit choice', () => {
 });
 
 describe('ypay /document retry policy (mirrors the Deno helper test)', () => {
-  it('token, token-race and general errors retry; rejected payloads go dead', () => {
+  it('token and token-race errors retry; rejected payloads go dead; 3006 is never retried (unclear)', () => {
     expect(isRetryableYpayDocumentError({ code: 1004 })).toBe(true);
     expect(isRetryableYpayDocumentError({ code: 2002 })).toBe(true);
-    expect(isRetryableYpayDocumentError({ code: 3006 })).toBe(true);
+    expect(isRetryableYpayDocumentError({ code: 3006 })).toBe(false);
+    expect(isUnclearYpayDocumentError(3006)).toBe(true);
+    expect(isUnclearYpayDocumentError(3022)).toBe(false);
     expect(isRetryableYpayDocumentError({ httpStatus: 503 })).toBe(true);
     expect(isRetryableYpayDocumentError({})).toBe(true);
     // 3001 on /document is "document type missing or invalid" (v2.1), never a token race.
@@ -375,9 +378,20 @@ describe('document queue — offline receipt end to end', () => {
     expect(db.tables.payments[0].external_document_id).toBeNull();
   });
 
-  it('a YPay error code that means "try again" schedules a retry; a rejected payload goes dead with an admin alert', async () => {
+  it('YPay 3006 "document, general error" is unclear: never made again by itself, the studio checks once', async () => {
     const { db, client } = seed();
     vi.stubGlobal('fetch', vi.fn(async () => ypayResponse({ responseCode: 3006 })));
+    expect(await processQueueRow(client as never, queueRow(db))).toBe('unsure');
+    expect(db.tables.document_queue[0].status).toBe('unsure');
+    expect(db.tables.payments[0].external_document_id).toBeNull();
+    // A second run doesn't make it again.
+    expect(await processQueueRow(client as never, db.tables.document_queue[0] as never)).not.toBe('done');
+    expect(db.tables.payments[0].external_document_id).toBeNull();
+  });
+
+  it('a YPay error code that means "try again" schedules a retry; a rejected payload goes dead with an admin alert', async () => {
+    const { db, client } = seed();
+    vi.stubGlobal('fetch', vi.fn(async () => ypayResponse({ responseCode: 2002 })));
 
     const first = await processQueueRow(client as never, queueRow(db));
     expect(first).toBe('retry');
