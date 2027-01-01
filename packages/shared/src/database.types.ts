@@ -6457,6 +6457,7 @@ export type Database = {
       }
       refund_request_claims: {
         Row: {
+          by_hand: boolean
           created_at: string
           original_payment_id: string
           payment_id: string | null
@@ -6466,6 +6467,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          by_hand?: boolean
           created_at?: string
           original_payment_id: string
           payment_id?: string | null
@@ -6475,6 +6477,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          by_hand?: boolean
           created_at?: string
           original_payment_id?: string
           payment_id?: string | null

@@ -285,6 +285,29 @@ describe('the daily run: refunds that stopped before they finished', () => {
     expect(h.sent[0].body).not.toMatch(/payment provider/);
   });
 
+  it('names the refund it asked about, so a late payment\'s email leaves that amount out', async () => {
+    const db = world();
+    stuck(db);
+    await tellStuckRefunds(fakeDb(db));
+    expect((h.sent[0] as unknown as { variables: { refund_key: string } }).variables).toEqual({ refund_key: KEY_A });
+  });
+
+  it('a refund recorded by hand on a card payment is kept as by hand, asks no provider, and is never sent to "your payment provider"', async () => {
+    const db = world();
+    const r = await processRefundRequest(fakeDb(db), ctx, { payment_id: PAY, amount_minor: 3000, request_key: KEY_A, manual: true });
+    expect(r).toMatchObject({ status: 200, body: { ok: true } });
+    expect(h.asked).toEqual([]);
+    expect(db.refund_request_claims[0]).toMatchObject({ by_hand: true, state: 'done' });
+
+    // The same record stopped before it finished: the studio looks at the payment.
+    const stuckDb = world();
+    stuckDb.refund_request_claims.push({ tenant_id: T, request_key: KEY_A, original_payment_id: PAY, state: 'working', by_hand: true,
+      created_at: new Date(Date.now() - 60 * 60_000).toISOString() });
+    await tellStuckRefunds(fakeDb(stuckDb));
+    expect(h.sent[0].body).toMatch(/may not have been recorded/);
+    expect(h.sent[0].body).not.toMatch(/payment provider/);
+  });
+
   it('a claim still inside its time is left alone', async () => {
     const db = world();
     db.refund_request_claims.push({ tenant_id: T, request_key: KEY_A, original_payment_id: PAY, state: 'working', created_at: new Date().toISOString() });

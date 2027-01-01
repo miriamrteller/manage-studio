@@ -411,3 +411,24 @@ it('#1437: the email to the client failed: the studio is never told "we emailed 
   expect(text('studio@x.test')).toMatch(/but our email to them didn't go through, so please let them know/);
   expect(text('studio@x.test')).not.toMatch(/we emailed them/);
 });
+
+it('an unfinished refund the studio was already asked to check is not said again: one email per amount', async () => {
+  const db = world('clash');
+  db.refund_request_claims.push({ tenant_id: T, request_key: PAY, original_payment_id: PAY, state: 'unsure' });
+  // The unfinished-refund run already asked the studio to check this payment's refund.
+  db.notification_log.push({ id: 'n1', tenant_id: T, template_name: 'refund_check_studio', status: 'sent',
+    variables: { dunning_key: `refund_check_studio:${PAY}:studio@x.test`, refund_key: PAY } });
+  await tellLatePayments(fakeDb(db));
+  expect(to('studio@x.test')).toHaveLength(1);
+  expect(text('studio@x.test')).not.toMatch(/₪49/);
+  expect(text('studio@x.test')).not.toMatch(/couldn't confirm/);
+});
+
+it('an unfinished refund the studio was NOT asked to check yet is still said, with its amount', async () => {
+  const db = world('clash');
+  db.refund_request_claims.push({ tenant_id: T, request_key: PAY, original_payment_id: PAY, state: 'unsure' });
+  db.notification_log.push({ id: 'n1', tenant_id: T, template_name: 'refund_check_studio', status: 'failed',
+    variables: { dunning_key: `refund_check_studio:${PAY}:studio@x.test`, refund_key: PAY } });
+  await tellLatePayments(fakeDb(db));
+  expect(text('studio@x.test')).toMatch(/₪49/);
+});

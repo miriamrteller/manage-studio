@@ -272,9 +272,22 @@ async function moneyNow(service: SupabaseClient, params: Ids): Promise<Money | n
     .in("request_key", ids);
   if (claimErr) throw new Error(`Could not read the refund claims: ${claimErr.message}`);
   const claimOf = new Map((claims ?? []).map((c) => [c.request_key as string, c.state as string]));
+  // An unfinished refund the studio was already asked to check (stuck-refunds.ts) isn't said again.
+  // ok(no-limit): at most one sent email per admin for each of this booking's payments.
+  const { data: checked, error: checkedErr } = await service
+    .from("notification_log")
+    .select("variables")
+    .eq("tenant_id", params.tenantId)
+    .eq("template_name", "refund_check_studio")
+    .in("status", ["sent", "delivered", "read", "pending"])
+    .in("variables->>refund_key", ids);
+  if (checkedErr) throw new Error(`Could not read which refunds the studio was asked to check: ${checkedErr.message}`);
+  const toldToCheck = new Set((checked ?? []).map((r) => (r.variables as { refund_key?: string } | null)?.refund_key));
 
   const out: Money = { returnedMinor: 0, uncertainMinor: 0, keptMinor: 0, currency: null };
   let byStudioMinor = 0;
+  // Already asked to check (stuck-refunds): the studio still hears what happened, without that line.
+  let toldMinor = 0;
   for (const row of paid ?? []) {
     const id = row.id as string;
     if (usedForPlan.has(id)) continue;
@@ -287,10 +300,11 @@ async function moneyNow(service: SupabaseClient, params: Ids): Promise<Money | n
       else out.returnedMinor += back;
     }
     const left = Math.max(0, Number(row.total_amount_minor ?? 0) - Number(row.refund_amount_minor ?? 0));
-    if (claimOf.get(id) === "unsure") out.uncertainMinor += left;
-    else out.keptMinor += left;
+    if (claimOf.get(id) !== "unsure") out.keptMinor += left;
+    else if (toldToCheck.has(id)) toldMinor += left;
+    else out.uncertainMinor += left;
   }
-  if (out.returnedMinor === 0 && out.uncertainMinor === 0 && (byStudioMinor > 0 || out.keptMinor === 0)) return null;
+  if (out.returnedMinor === 0 && out.uncertainMinor === 0 && toldMinor === 0 && (byStudioMinor > 0 || out.keptMinor === 0)) return null;
   return out;
 }
 
