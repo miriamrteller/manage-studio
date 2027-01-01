@@ -8,11 +8,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Row = Record<string, unknown>;
-const h = vi.hoisted(() => ({ sent: [] as Array<{ key: string; to: string; subject: string; body: string }>, sendFails: false }));
+const h = vi.hoisted(() => ({ sent: [] as Array<{ key: string; to: string; subject: string; body: string }>, sendFails: false, adminsFail: false }));
 
 vi.mock('../../../../supabase/functions/_shared/enrolment-recipient.ts', () => ({
-  resolveEnrolmentNotificationRecipient: async () => ({ email: 'client@example.test', name: 'Client A', personId: 'p1' }),
-  resolveTenantAdminNotificationEmails: async () => ['studio@example.test'],
+  readTenantAdminNotificationEmails: async () => {
+    if (h.adminsFail) throw new Error("Could not read the studio's admins: broken");
+    return ['studio@example.test'];
+  },
 }));
 vi.mock('../../../../supabase/functions/_shared/logged-announcement.ts', () => ({
   sendLoggedAnnouncementOnce: async (_s: unknown, p: { key: string; to: string; subject: string; body: string }) => {
@@ -54,6 +56,7 @@ function world(status = 'pending', noted = at(UNCLEAR_CHARGE_WAIT_MS + 60_000)):
   return {
     audit_log: [{ id: 'a1', tenant_id: 't1', action: 'payment.charge_unclear', entity_id: 'pay1', created_at: noted }],
     payments: [{ id: 'pay1', tenant_id: 't1', person_id: 'p1', status, total_amount_minor: 4900, currency: 'ILS' }],
+    people: [{ id: 'p1', tenant_id: 't1', name: 'Client A' }],
     tenants: [{ id: 't1', name: 'Studio', currency: 'ILS', language_default: 'en' }],
   };
 }
@@ -61,6 +64,7 @@ function world(status = 'pending', noted = at(UNCLEAR_CHARGE_WAIT_MS + 60_000)):
 beforeEach(() => {
   h.sent.length = 0;
   h.sendFails = false;
+  h.adminsFail = false;
 });
 
 describe('a card payment with no clear answer', () => {
@@ -99,5 +103,40 @@ describe('a card payment with no clear answer', () => {
   it('a failed email fails the run, so the next run tries again', async () => {
     h.sendFails = true;
     await expect(tellUnclearCharges(fakeDb(world()), now)).rejects.toThrow(/1 of 1/);
+  });
+
+  it('Takbull said paid but we could not save it: never "can\'t tell whether it went through"', async () => {
+    const db = world();
+    db.audit_log[0].after_state = { provider: 'takbull', charged: true };
+    await tellUnclearCharges(fakeDb(db), now);
+    expect(h.sent[0].subject).toBe("A card payment wasn't saved: Client A");
+    expect(h.sent[0].body).toMatch(/card was charged ₪49, and your payment provider confirmed it/);
+    expect(h.sent[0].body).toMatch(/won't be sent to the card again/);
+    expect(h.sent[0].body).not.toMatch(/can't tell whether/);
+  });
+
+  for (const table of ['payments', 'people']) {
+    it(`a ${table} read that fails is never "nothing to tell": the run fails and tries again`, async () => {
+      await expect(tellUnclearCharges(fakeDb(world(), table), now)).rejects.toThrow(/1 of 1/);
+      expect(h.sent).toEqual([]);
+    });
+  }
+
+  it('a failed read of the studio\'s admins is never "told": the run fails and tries again', async () => {
+    h.adminsFail = true;
+    await expect(tellUnclearCharges(fakeDb(world()), now)).rejects.toThrow(/1 of 1/);
+  });
+});
+
+describe('Takbull marks a paid charge it could not save as charged', () => {
+  it('settlePaidCharge writes charged: true; a charge with no answer does not', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const src = readFileSync(resolve(__dirname, '../../../../supabase/functions/_shared/payments/providers/takbull.ts'), 'utf8');
+    const settle = src.slice(src.indexOf('private async settlePaidCharge('), src.indexOf('private async finalisePaidCharge('));
+    const charged = (text: string) => text.split('\n').filter((l) => /this\.auditUnclear\(.*, true\);$/.test(l.trim()));
+    expect(charged(settle)).toHaveLength(1);
+    // Every other note (no answer, a status that isn't final) stays "unclear".
+    expect(charged(src)).toHaveLength(1);
   });
 });

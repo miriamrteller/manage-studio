@@ -199,16 +199,16 @@ export function refundCheckStudioEmail(input: { lang: Language; clientName: stri
 }
 
 /**
- * To the studio: a card payment got no clear answer from the payment provider, and is still
- * waiting a day later. Sent once by the daily run, which never charges.
+ * To the studio: a card payment got no clear answer from the payment provider (or was charged but
+ * couldn't be saved: charged), and is still waiting a day later. Sent once by the daily run.
  */
-export function chargeCheckStudioEmail(input: { lang: Language; clientName: string | null; amount: string }): EmailText {
+export function chargeCheckStudioEmail(input: { lang: Language; clientName: string | null; amount: string; charged?: boolean }): EmailText {
   const t = copyIn(input.lang);
   const client = input.clientName?.trim() || "";
   const who = client ? isolateIn(input.lang, client) : t("booking_change.a_client");
   return {
-    subject: t("charge_check.subject", { client: who }),
-    body: t("charge_check.body", { client: who, amount: input.amount }),
+    subject: t(input.charged ? "charge_check.subject_charged" : "charge_check.subject", { client: who }),
+    body: t(input.charged ? "charge_check.body_charged" : "charge_check.body", { client: who, amount: input.amount }),
   };
 }
 
