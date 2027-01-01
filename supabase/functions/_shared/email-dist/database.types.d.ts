@@ -12870,6 +12870,13 @@ export type Database = {
                 };
                 Returns: boolean;
             };
+            take_back_released_booking: {
+                Args: {
+                    p_engagement_id: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
+            };
             tenant_early_features: {
                 Args: {
                     p_tenant_id: string;
