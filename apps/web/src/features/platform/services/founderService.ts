@@ -1,8 +1,9 @@
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { supabase } from '@/lib/supabase';
 import { newBookingCode } from '@shared/bookingLink';
+import { BookingService, type BookableOffering } from '@/features/scheduling/bookingService';
 import { founderLink, type InvitationResult } from '@shared/founderInvitation';
-import { FOUNDER_CODE_PREFIX } from '@shared/platformPlan';
+import { FOUNDER_CODE_PREFIX, PLATFORM_HQ_SUBDOMAIN } from '@shared/platformPlan';
 
 /** Founder places and the set-up call, as the platform owner sees them (Platform → Billing). */
 export type FounderOffer = { monthly_agorot: number; places: number; used: number; free_call: boolean };
@@ -83,6 +84,17 @@ export async function fetchSetupCallChoices(): Promise<SetupCallChoice[]> {
   const { data, error } = await supabase.rpc('platform_setup_call_choices');
   if (error) throw error;
   return (data as SetupCallChoice[] | null) ?? [];
+}
+
+/**
+ * The chosen set-up call as HQ's public booking list shows it (null: none chosen, or not listed), so
+ * "See the email first" shows the booking link exactly when the sent email has it.
+ */
+export async function fetchBookableSetupCall(): Promise<BookableOffering | null> {
+  const chosen = (await fetchSetupCallChoices()).find((c) => c.chosen);
+  if (!chosen) return null;
+  const list = await BookingService.listBookableOfferings(PLATFORM_HQ_SUBDOMAIN);
+  return list.find((o) => o.id === chosen.offering_id) ?? null;
 }
 
 export async function saveSetupCall(offeringId: string | null): Promise<void> {

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   addFounderPlace,
+  fetchBookableSetupCall,
   endFounderPlace,
   fetchFounderOffer,
   fetchFounderPlaces,
@@ -24,9 +25,10 @@ import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
 import { fetchFounderStep } from '@/features/platform/services/founderPriceService';
 import { formatCurrency, formatDate, formatCalendarDay, localeFor } from '@shared/format';
-import { buildFounderInvitation } from '@shared/founderInvitation';
+import { tenantOrigin } from '@/lib/tenantUrl';
+import { buildFounderInvitation, founderCallLink } from '@shared/founderInvitation';
 import { majorToMinor, minorToMajor } from '@shared/money';
-import { addDaysToDay, FOUNDER_CODE_DAYS, FOUNDER_CODE_PREFIX, founderYearAgorot } from '@shared/platformPlan';
+import { addDaysToDay, FOUNDER_CODE_DAYS, FOUNDER_CODE_PREFIX, founderYearAgorot, PLATFORM_HQ_SUBDOMAIN } from '@shared/platformPlan';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
 
 /**
@@ -266,17 +268,25 @@ function Invite({ offer }: { offer: FounderOffer }) {
   );
 }
 
+/** Stands in for the founder's own address in "See the email first". */
+const PREVIEW_EMAIL = 'you@example.com';
+
 /** "See the email first": the very email that is sent, with an example code. */
 function InvitationPreview({ offer, lastDay, onClose }: { offer: FounderOffer; lastDay: string; onClose: () => void }) {
   const { t } = useTranslation();
   const code = `${FOUNDER_CODE_PREFIX}-7K2M9Q`;
   // A new place is given with the soft step saved on Founders (founder_place_keeps_step).
   const step = useQuery({ queryKey: queryKeys.platformFounderStep(), queryFn: fetchFounderStep });
+  const call = useQuery({ queryKey: queryKeys.platformSetupCallBookable(), queryFn: fetchBookableSetupCall });
   const email = buildFounderInvitation({
     code,
     monthlyAgorot: offer.monthly_agorot,
     step: step.data ?? null,
     freeCall: offer.free_call,
+    callUrl: founderCallLink(tenantOrigin(PLATFORM_HQ_SUBDOMAIN), call.data, {
+      email: PREVIEW_EMAIL,
+      code,
+    }),
     lastDay,
     signUpUrl: founderPlaceLink(code),
     senderDetails: 'OpalSwift',

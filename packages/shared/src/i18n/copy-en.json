@@ -676,6 +676,7 @@
       "title": "You have a founder place at OpalSwift",
       "price": "{price} a month for your first 3 months, then {step} a month for {stepMonths}, then the normal price, {normal} a month. Or {year} for your whole first year, paid in one go, then the normal {yearNormal} a year.",
       "call": "A free 20-minute set-up call.",
+      "book_call": "Book my free call",
       "code": "Your code",
       "use_by": "Use it by {day}, with this email address. No card is needed to start.",
       "button": "Open my studio",

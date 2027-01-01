@@ -290,6 +290,9 @@ export const RELEASES = [
     // How close an osek patur studio is to the yearly limit, in Finance and on Home, and an email at 70%
     // (owner yes, 31 Dec 2026: "Build it"). Not held to the 1st: a warning only helps in time.
     { id: 'osek_patur_limit', liveOn: '2026-12-31', gated: false },
+    // Keep the times next to a booking free (owner, 1 Jan 2027: "once one is booked, remove the one
+    // before and after as well"). One tick in Booking settings, off for every studio until ticked.
+    { id: 'keep_next_free', liveOn: '2027-01-01' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

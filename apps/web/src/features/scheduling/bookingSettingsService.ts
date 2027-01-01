@@ -22,6 +22,8 @@ export interface BookingSettings {
   bookable_until: string | null;
   /** A client who cancels in time gets the money back on the card they paid with. */
   refund_on_client_cancel: boolean;
+  /** A booking also keeps the time of one appointment before it and one after it free. */
+  keep_next_free: boolean;
 }
 
 export interface BookingHours {
@@ -46,6 +48,7 @@ export const DEFAULT_BOOKING_SETTINGS: BookingSettings = {
   bookable_from: null,
   bookable_until: null,
   refund_on_client_cancel: false,
+  keep_next_free: false,
 };
 
 /**
