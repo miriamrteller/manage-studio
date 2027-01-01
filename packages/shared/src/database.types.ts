@@ -10039,6 +10039,7 @@ export type Database = {
         Args: { p_name: string; p_phone: string; p_tenant_id: string }
         Returns: string
       }
+      founder_invitation_free_until: { Args: { p_id: string }; Returns: string }
       founder_places_left: { Args: never; Returns: number }
       get_admin_dashboard_overview: { Args: never; Returns: Json }
       get_admin_quote: { Args: { p_quote_id: string }; Returns: Json }
@@ -11017,6 +11018,7 @@ export type Database = {
           last_day: string
           running: boolean
           studio: string
+          studio_free_until: string
           studio_name: string
         }[]
       }

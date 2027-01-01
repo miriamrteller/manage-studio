@@ -88,7 +88,9 @@ function Offer({ offer }: { offer: FounderOffer | null }) {
   const [open, setOpen] = useState(!offer);
   const [monthly, setMonthly] = useState(offer ? String(minorToMajor(offer.monthly_agorot)) : '');
   const [places, setPlaces] = useState(offer ? String(offer.places) : '');
-  const [freeUntil, setFreeUntil] = useState(offer?.free_until ?? '');
+  // A day that has passed no longer applies to new places, so it isn't brought back to block Save.
+  const savedFreeUntil = offer?.free_until && offer.free_until > studioDate() ? offer.free_until : '';
+  const [freeUntil, setFreeUntil] = useState(savedFreeUntil);
   const kept = useKeptTyping({
     key: 'founder-offer',
     values: { monthly, places, freeUntil },
@@ -105,7 +107,7 @@ function Offer({ offer }: { offer: FounderOffer | null }) {
   const save = useMutation({
     mutationFn: async () => {
       await saveFounderOffer({ monthly_agorot: majorToMinor(Number(monthly)), places: Number(places) });
-      if ((offer?.free_until ?? '') !== freeUntil) await saveFounderFreeUntil(freeUntil || null);
+      if (savedFreeUntil !== freeUntil) await saveFounderFreeUntil(freeUntil || null);
     },
     onSuccess: () => {
       kept.done();
@@ -136,7 +138,7 @@ function Offer({ offer }: { offer: FounderOffer | null }) {
             price: money(offer.monthly_agorot),
             year: money(founderYearAgorot(offer.monthly_agorot)),
           })}{' '}
-          {offer.free_until && <>{t('platform_billing.founder_summary_free', { day: formatCalendarDay(offer.free_until, localeFor(i18n.language)) })} </>}
+          {savedFreeUntil && <>{t('platform_billing.founder_summary_free', { day: formatCalendarDay(savedFreeUntil, localeFor(i18n.language)) })} </>}
           {!open && (
             <button type="button" className="underline" onClick={() => setOpen(true)}>{t('platform_billing.founder_change')}</button>
           )}
@@ -316,7 +318,7 @@ function InvitationPreview({ offer, lastDay, onClose }: { offer: FounderOffer; l
     }),
     callMinutes: call.data?.duration_mins ?? null,
     lastDay,
-    freeUntil: offer.free_until,
+    freeUntil: offer.free_until && offer.free_until > studioDate() ? offer.free_until : null,
     signUpUrl: founderPlaceLink(code),
     senderDetails: 'OpalSwift',
     unsubscribeUrl: '#',
@@ -457,6 +459,8 @@ function FreeUntilCell({ place: p }: { place: FounderPlace }) {
     },
   });
   const id = `founder-free-until-${p.id}`;
+  // A used place shows the day its studio is really free until, which Clear never shortens.
+  const shown = p.studio === 'none' ? p.free_until : p.studio_free_until;
   if (editing) {
     return (
       <form
@@ -479,14 +483,14 @@ function FreeUntilCell({ place: p }: { place: FounderPlace }) {
   }
   return (
     <div>
-      <span>{p.free_until ? formatCalendarDay(p.free_until, localeFor(i18n.language)) : '–'}</span>
+      <span>{shown ? formatCalendarDay(shown, localeFor(i18n.language)) : '–'}</span>
       <span className="block space-x-2 text-xs rtl:space-x-reverse">
         <button type="button" className="underline" onClick={() => setEditing(true)}>{t('platform_billing.founder_change')}</button>
         {p.free_until && (
           <button type="button" className="underline" disabled={save.isPending} onClick={() => save.mutate(null)}>{t('platform_billing.founder_free_until_clear')}</button>
         )}
       </span>
-      {p.studio !== 'none' && p.free_until && <span className="block text-xs text-muted-foreground">{t('platform_billing.founder_free_until_later')}</span>}
+      {p.studio !== 'none' && (p.free_until || shown) && <span className="block text-xs text-muted-foreground">{t('platform_billing.founder_free_until_later')}</span>}
       {save.isError && <p role="alert" className="text-xs text-destructive">{t('platform_features.free_until.save_failed')}</p>}
     </div>
   );

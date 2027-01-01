@@ -491,6 +491,26 @@ describe('Platform → Billing', () => {
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_founder_place_free_until', { p_id: 'c1', p_day: '2027-02-14' }));
   });
 
+  it('a saved day that has passed is not brought back, so it never blocks saving the price', async () => {
+    h.founderOffer = { ...h.founderOffer, free_until: '2026-12-20' };
+    show(<FounderPlaces />);
+    expect(await screen.findByRole('button', { name: 'Change' })).toBeInTheDocument();
+    expect(screen.queryByText(/Free until 20 Dec/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    expect(screen.getByLabelText('Free until (optional)')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Save price and places' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Save price and places' }));
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('save_platform_founder_offer', expect.anything()));
+  });
+
+  it('a used place shows the day its studio is really free until, also after Clear', async () => {
+    h.places = [place({ studio: 'open', studio_name: 'Studio', free_until: null, studio_free_until: '2027-02-14' })];
+    show(<FounderPlaces />);
+    expect(await screen.findByText(/^14 Feb(ruary)? 2027$/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+    expect(screen.getByText("A studio's free time never gets shorter.")).toBeInTheDocument();
+  });
+
   it('saves which HQ package is the set-up call as soon as it is picked', async () => {
     h.choices = [{ offering_id: 'off-1', name: 'Set-up call', booking_texts: { name: { he: 'שיחת הקמה' } }, price_minor: 4_900, currency: 'ILS', chosen: false }];
     await i18n.changeLanguage('he');

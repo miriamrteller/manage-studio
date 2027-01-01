@@ -61,6 +61,13 @@ export async function sendFounderInvitations(
         out[place.id] = "no_consent";
         continue;
       }
+      // "Free until" only when it is true now: not passed, and no studio of theirs is on a plan.
+      let freeUntil: string | null = null;
+      if (place.free_until) {
+        const { data: day, error: dayError } = await service.rpc("founder_invitation_free_until", { p_id: place.id });
+        if (dayError) throw new Error(dayError.message);
+        freeUntil = (day as string | null) ?? null;
+      }
       const token = await (deps.signToken ?? signUnsubscribeToken)(service, {
         v: 1,
         tid: hq.id as string,
@@ -75,7 +82,7 @@ export async function sendFounderInvitations(
         callUrl: founderCallLink(tenantBaseUrl(PLATFORM_HQ_SUBDOMAIN), call, place),
         callMinutes: call?.duration_mins ?? null,
         lastDay: place.last_day,
-        freeUntil: place.free_until ?? null,
+        freeUntil,
         signUpUrl: founderLink(tenantBaseUrl(PLATFORM_APP_SUBDOMAIN), place.code),
         senderDetails: details,
         unsubscribeUrl: `${tenantBaseUrl(footer)}/unsubscribe/${token}`,

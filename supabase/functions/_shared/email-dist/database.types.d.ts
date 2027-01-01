@@ -10248,6 +10248,12 @@ export type Database = {
                 };
                 Returns: string;
             };
+            founder_invitation_free_until: {
+                Args: {
+                    p_id: string;
+                };
+                Returns: string;
+            };
             founder_places_left: {
                 Args: never;
                 Returns: number;
@@ -11610,6 +11616,7 @@ export type Database = {
                     last_day: string;
                     running: boolean;
                     studio: string;
+                    studio_free_until: string;
                     studio_name: string;
                 }[];
             };

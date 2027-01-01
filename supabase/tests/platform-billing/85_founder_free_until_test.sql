@@ -107,8 +107,53 @@ BEGIN
   IF ((SELECT trial_ends_at FROM tenants WHERE id = f1) AT TIME ZONE 'Asia/Jerusalem')::date <> today + 10 THEN RAISE EXCEPTION 'FAIL the owner can no longer set an earlier day'; END IF;
   RAISE NOTICE 'ok  the owner''s own free-until still works both ways';
 
+  -- Founder places shows what is true for a used place's studio, also after Clear (second read, 1 Jan).
+  PERFORM set_founder_place_free_until(k3, NULL);
+  IF (SELECT studio_free_until FROM platform_founder_places() x WHERE x.id = k3) IS DISTINCT FROM day + 10
+     OR (SELECT free_until FROM platform_founder_places() x WHERE x.id = k3) IS NOT NULL
+     OR (SELECT studio_free_until FROM platform_founder_places() x WHERE x.id = k1) IS DISTINCT FROM today + 10 THEN
+    RAISE EXCEPTION 'FAIL a used place does not show its studio''s real day';
+  END IF;
+  RAISE NOTICE 'ok  a used place shows the day its studio is really free until';
+
+  -- The invitation says "Free until" only when it is true as it is sent.
+  IF founder_invitation_free_until(k1) IS DISTINCT FROM day THEN RAISE EXCEPTION 'FAIL a true day not offered'; END IF;
+  INSERT INTO studio_subscriptions (tenant_id, card_token_enc) VALUES (f1, 'x'::bytea)
+    ON CONFLICT (tenant_id) DO UPDATE SET card_token_enc = EXCLUDED.card_token_enc;
+  IF founder_invitation_free_until(k1) IS NOT NULL THEN RAISE EXCEPTION 'FAIL promised to a studio with a saved card'; END IF;
+  DELETE FROM studio_subscriptions WHERE tenant_id = f1;
+  UPDATE platform_private_codes SET free_until = today - 1 WHERE id = k1;
+  IF founder_invitation_free_until(k1) IS NOT NULL THEN RAISE EXCEPTION 'FAIL promised a day that has passed'; END IF;
+  IF founder_invitation_free_until(k3) IS NOT NULL THEN RAISE EXCEPTION 'FAIL promised a cleared day'; END IF;
+  RAISE NOTICE 'ok  the invitation promises free time only when it would be given';
+
   DELETE FROM platform_private_claims WHERE tenant_id IN (f1, f2, f3);
   DELETE FROM platform_private_codes WHERE id IN (k1, k2, k3);
+END $$;
+
+-- Changing a place's day takes the lock that using a code holds, so the two never cross. Checked in
+-- a transaction of its own, after the place is added (adding takes the lock too).
+DO $$
+BEGIN
+  PERFORM set_config('request.jwt.claims', '{"role":"authenticated"}', false);
+  PERFORM set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-0000000000f1', false);
+  PERFORM add_platform_founder_place('lock@x.test', 'FREE-DD44', (now() AT TIME ZONE 'Asia/Jerusalem')::date + 7);
+END $$;
+DO $$
+BEGIN
+  PERFORM set_config('request.jwt.claims', '{"role":"authenticated"}', false);
+  PERFORM set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-0000000000f1', false);
+  IF EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND pid = pg_backend_pid()) THEN
+    RAISE EXCEPTION 'FAIL the lock check starts with a lock already held';
+  END IF;
+  PERFORM set_founder_place_free_until((SELECT id FROM platform_private_codes WHERE code = 'FREE-DD44'),
+                                       (now() AT TIME ZONE 'Asia/Jerusalem')::date + 30);
+  IF NOT EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND pid = pg_backend_pid()
+                  AND objid = (hashtext('platform_private_offer')::bigint & 4294967295)::oid) THEN
+    RAISE EXCEPTION 'FAIL changing a place''s day does not take the founder lock';
+  END IF;
+  DELETE FROM platform_private_codes WHERE code = 'FREE-DD44';
+  RAISE NOTICE 'ok  changing a place''s day waits for a code being used, and the other way round';
 END $$;
 \o /dev/null
 SET session_replication_role = replica;

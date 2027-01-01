@@ -14,6 +14,8 @@ interface CallState {
   /** HQ's public booking list for the chosen package; null: not on it. */
   listed?: { online_booking: boolean; booking_closed: boolean } | null;
   listFails?: boolean;
+  /** founder_invitation_free_until's answer for every place; "fail": the read fails. */
+  freeUntil?: string | null | "fail";
 }
 
 function world(agreed: Record<string, { person_id: string | null; lead_id: string | null }>, call: CallState = {}) {
@@ -21,7 +23,7 @@ function world(agreed: Record<string, { person_id: string | null; lead_id: strin
     id, code: `FOUNDER-${id.toUpperCase()}`, email: `${id}@example.test`, monthly_agorot: 5100, last_day: "2027-01-14", coupon_id: "c", ended_at: null, invited_at: null, ...over,
   });
   const tables: Record<string, Row[]> = {
-    platform_private_codes: [place("dana"), place("tal"), place("gal", { ended_at: "2026-12-29" }), place("noa")],
+    platform_private_codes: [place("dana", { free_until: call.freeUntil === undefined ? null : "2027-01-31" }), place("tal"), place("gal", { ended_at: "2026-12-29" }), place("noa")],
     platform_private_offer: [{ places: 5 }],
     tenants: [{ id: "hq", name: "OpalSwift", subdomain: "hq", custom_domain: null, legal_profile: { address: "1 Example St" } }],
     notification_log: [],
@@ -43,6 +45,10 @@ function world(agreed: Record<string, { person_id: string | null; lead_id: strin
     return q;
   };
   const rpc = (name: string, args: { p_email: string }) => {
+    if (name === "founder_invitation_free_until") {
+      if (call.freeUntil === "fail") return Promise.resolve({ data: null, error: { message: "read failed" } });
+      return Promise.resolve({ data: call.freeUntil ?? null, error: null });
+    }
     if (name === "get_bookable_offerings_by_subdomain") {
       if (call.listFails) return Promise.resolve({ data: null, error: { message: "read failed" } });
       return Promise.resolve({ data: call.listed ? [{ id: "call-1", duration_mins: 15, ...call.listed }] : [], error: null });
@@ -119,4 +125,24 @@ Deno.test("a failed read of the call sends nothing, rather than an email without
   await assertRejects(() => sendFounderInvitations(service, ["dana"], { send: (m) => (sent.push(m), Promise.resolve({ id: "m1" })), signToken: () => Promise.resolve("tok") }));
   assertEquals(sent.length, 0);
   assertEquals(tables.platform_private_codes.every((p) => p.invited_at === null), true);
+});
+
+Deno.test("\"Free until\" only when it is true as the email goes: the day is still ahead and no studio of theirs is on a plan", async () => {
+  const yes = await emailFor({ freeUntil: "2027-01-31" });
+  assertStringIncludes(yes.text, "Free until");
+  assertStringIncludes(yes.text, "בחינם עד");
+  // The place has a day, but the database says it wouldn't hold (passed, or a saved card).
+  const no = await emailFor({ freeUntil: null });
+  assertEquals(no.text.includes("Free until"), false);
+  assertEquals(no.text.includes("בחינם עד"), false);
+});
+
+Deno.test("a failed read of the free-until day sends nothing for that place", async () => {
+  Deno.env.set("APP_ROOT_DOMAIN", "example.test");
+  const { service, tables } = world(DANA, { freeUntil: "fail" });
+  const sent: unknown[] = [];
+  const results = await sendFounderInvitations(service, ["dana"], { send: (m) => (sent.push(m), Promise.resolve({ id: "m1" })), signToken: () => Promise.resolve("tok") });
+  assertEquals(results, { dana: "failed" });
+  assertEquals(sent.length, 0);
+  assertEquals(tables.platform_private_codes.find((p) => p.id === "dana")?.invited_at, null);
 });
