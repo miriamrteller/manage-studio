@@ -3,7 +3,7 @@ import { localeFor } from '@shared/format';
 import { formatDuration } from '@/lib/formatDuration';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
@@ -139,6 +139,7 @@ export default function BookingPage() {
     () => offerings.find((o) => o.id === selectedOffering) ?? null,
     [offerings, selectedOffering],
   );
+  const queryClient = useQueryClient();
   const slot = picked && picked.offeringId === selectedOffering ? picked.slot : null;
   const setSlot = (next: AvailableSlot | null) =>
     setPicked(next ? { offeringId: selectedOffering, slot: next } : null);
@@ -229,6 +230,13 @@ export default function BookingPage() {
     } catch (e) {
       setError(friendlyError(e, t));
       setSubmitting(false);
+      // The time went (taken, or past the notice while they typed): show today's times again, and
+      // keep everything they typed.
+      if (/slot no longer available/i.test(String((e as { message?: unknown })?.message ?? ''))) {
+        setSlot(null);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.availableSlots() });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.nextAvailableSlot() });
+      }
     }
   }
 

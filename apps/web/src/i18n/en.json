@@ -3507,7 +3507,9 @@
       "dates_wrong_order": "The last day is before the first day.",
       "cancel_until_hours": "Clients can cancel or move until (hours before)",
       "refund_on_cancel": "Give the money back when they cancel in time",
-      "refund_on_cancel_hint": "The refund goes to the card they paid with. You get an email."
+      "refund_on_cancel_hint": "The refund goes to the card they paid with. You get an email.",
+      "keep_next_free": "Keep the times next to each booking free",
+      "keep_next_free_hint": "Once a time is booked, the times just before and just after it are no longer offered."
     },
     "services": {
       "photographer_note": "Photographers don’t use bookable services. Your clients enquire, you send a quote, and they accept it online.",
@@ -8582,6 +8584,10 @@
       "osek_patur_limit": {
         "title": "How close you are to the osek patur limit",
         "body": "If you're an osek patur, Finance now shows your year month by month against the limit, and warns you before you pass it. We also email you when you reach 70%."
+      },
+      "keep_next_free": {
+        "title": "Keep the times next to a booking free",
+        "body": "Once a time is booked, the times just before and just after it can stay free. It is off until you tick it."
       }
     }
   },

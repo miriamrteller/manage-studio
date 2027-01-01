@@ -156,6 +156,24 @@ describe('booking page', () => {
     await waitFor(() => expect(screen.getByLabelText('Email')).toHaveValue('dana@example.test'));
   });
 
+  it('a time that went while they typed asks politely for another, shows the times again, and keeps what was typed', async () => {
+    h.createHold.mockRejectedValueOnce({ message: 'slot no longer available' });
+    book();
+    fireEvent.change(await screen.findByLabelText('Full name'), { target: { value: 'Dana' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'dana@example.test' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^\d\d:30$/ }));
+    const asked = h.getAvailableSlots.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to payment' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('That time has just been taken. Please pick another one.');
+    await waitFor(() => expect(h.getAvailableSlots.mock.calls.length).toBeGreaterThan(asked));
+    expect(h.prepareCheckout).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Email')).toHaveValue('dana@example.test');
+    // Picking a time again goes through.
+    fireEvent.click(await screen.findByRole('button', { name: /^\d\d:30$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to payment' }));
+    expect(await screen.findByText('pay page')).toBeInTheDocument();
+  });
+
   it('on a phone the details come after a time is picked', async () => {
     h.narrow = true;
     Element.prototype.scrollIntoView = vi.fn();
@@ -269,6 +287,47 @@ describe('booking settings', () => {
     settingsPage();
     expect(await screen.findByLabelText('Late cancellation window (hours before start)')).toBeInTheDocument();
     expect(screen.queryByLabelText('First day clients can book')).toBeNull();
+  });
+});
+
+// Owner, 1 Jan 2027: "once one is booked, remove the one before and after as well".
+describe('keep the times next to a booking free', () => {
+  const label = 'Keep the times next to each booking free';
+  const settingsPage = () => renderInApp(<BookingHoursSection />);
+
+  it('is off for every studio, and the tick is saved', async () => {
+    settingsPage();
+    const tick = await screen.findByLabelText(label);
+    expect(tick).not.toBeChecked();
+    expect(screen.getByText('Once a time is booked, the times just before and just after it are no longer offered.')).toBeInTheDocument();
+    fireEvent.click(tick);
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    await waitFor(() => expect(h.saveSettings).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ keep_next_free: true })));
+    // A second press saves the same thing again (one row per studio).
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    await waitFor(() => expect(h.saveSettings).toHaveBeenCalledTimes(2));
+    expect(h.saveSettings.mock.calls[1][1]).toMatchObject({ keep_next_free: true });
+  });
+
+  it('a failed save says so and keeps the tick', async () => {
+    h.saveSettings.mockRejectedValue(new Error('network down'));
+    settingsPage();
+    fireEvent.click(await screen.findByLabelText(label));
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByLabelText(label)).toBeChecked();
+  });
+
+  it('is in Hebrew, and not there until the release reaches a studio', async () => {
+    await setLanguage('he');
+    const { unmount } = settingsPage();
+    expect(await screen.findByLabelText('להשאיר פנויים את הזמנים שליד כל הזמנה')).toBeInTheDocument();
+    unmount();
+    await setLanguage('en');
+    h.released = (id) => id !== 'keep_next_free';
+    settingsPage();
+    expect(await screen.findByLabelText('First day clients can book')).toBeInTheDocument();
+    expect(screen.queryByLabelText(label)).toBeNull();
   });
 });
 

@@ -1,5 +1,7 @@
 /** English messages from the server (Edge Functions, database), shown in the person's language. */
 export const SERVER_MESSAGES: ReadonlyArray<readonly [RegExp, string]> = [
+  // A time someone just took, or one no longer offered (create_scheduling_hold).
+  [/^slot no longer available$/i, 'scheduling.move.problem_taken'],
   [/^(job|shoot) is cancelled$/i, 'errors.server.shoot_cancelled'],
   [/^shoot is already cancelled$/i, 'errors.server.shoot_already_cancelled'],
   [/^contract already signed$/i, 'errors.server.contract_already_signed'],
