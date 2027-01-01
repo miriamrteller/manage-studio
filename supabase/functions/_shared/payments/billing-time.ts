@@ -17,6 +17,15 @@ export function renewalIdempotencyKey(engagementId: string, periodYm: string): s
   return `renewal-${engagementId}-${periodYm}`;
 }
 
+/**
+ * The month (YYYY-MM) a charge key names: a renewal (`renewal-<id>-YYYY-MM`, with `-a<n>` per
+ * Takbull attempt) or a card link (`cardlink_<id>_YYYY-MM`). Null for any other key.
+ */
+export function chargeKeyPeriod(key: string | null | undefined): string | null {
+  const match = /^(?:renewal-[0-9a-f-]{36}-|cardlink_[0-9a-f-]{36}_)(\d{4}-(?:0[1-9]|1[0-2]))(?:-a\d+)?$/.exec(key ?? "");
+  return match ? match[1] : null;
+}
+
 export function currentPeriodYmJerusalem(): string {
   return studioMonth();
 }

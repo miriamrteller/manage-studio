@@ -191,6 +191,8 @@ export function buildChargeMetadata(input: {
   totalMinor: number;
   chargeType?: "initial" | "renewal";
   billingScheduleId?: string;
+  /** Renewals: the month this charge pays (#1388). */
+  paidForPeriod?: string;
 }): ChargeMetadata {
   return {
     tenant_id: input.tenantId,
@@ -198,6 +200,7 @@ export function buildChargeMetadata(input: {
     billing_account_id: input.billingAccountId,
     charge_type: input.chargeType ?? "initial",
     billing_schedule_id: input.billingScheduleId,
+    ...(input.paidForPeriod ? { paid_for_period: input.paidForPeriod } : {}),
     offering_id: input.offeringId,
     person_id: input.personId,
     vat_rate: "0",
