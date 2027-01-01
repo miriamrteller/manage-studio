@@ -7,6 +7,7 @@ import { useAvailableSlots, type MovingBooking } from '../hooks/useAvailableSlot
 import { NEXT_SLOT_SEARCH_DAYS, useNextAvailableSlot } from '../hooks/useNextAvailableSlot';
 import type { AvailableSlot } from '../bookingService';
 import { NoTimesLeft } from './NoTimesLeft';
+import { ScrollBox } from '@/components/ui/scroll-box';
 
 /** Days shown at once: two weeks, fetched in one call. */
 export const SLOT_PICKER_DAYS = 14;
@@ -144,11 +145,13 @@ export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot, 
             )}
           </div>
         </div>
-        <ul
-          className="flex gap-2 overflow-x-auto overscroll-x-contain pb-1"
+        {/* The keyboard reaches the row even when every day in it is full (all its buttons off). */}
+        <ScrollBox
+          label={t('scheduling.book.pick_day')}
+          className="overflow-x-auto overscroll-x-contain pb-1"
           style={{ scrollbarWidth: 'thin' }}
-          aria-label={t('scheduling.book.pick_day')}
         >
+        <ul className="flex gap-2" aria-label={t('scheduling.book.pick_day')}>
           {days.map((d, i) => {
             const count = byDay.get(d)?.length ?? 0;
             const selected = d === activeDay;
@@ -187,6 +190,7 @@ export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot, 
             );
           })}
         </ul>
+        </ScrollBox>
       </section>
 
       {isLoading && <p className="text-sm text-gray-500">{t('common.loading')}</p>}
