@@ -26,7 +26,10 @@ function jsonResponse(payload: unknown, status = 200): Response {
 }
 
 /** Minimal Supabase stub for the token cache table. */
-function makeTokenCacheService(cached: { token: string; expires_at: string } | null) {
+function makeTokenCacheService(
+  cached: { token: string; expires_at: string } | null,
+  fail: { read?: boolean; save?: boolean } = {},
+) {
   const upserts: Record<string, unknown>[] = [];
   const service = {
     from(table: string) {
@@ -34,12 +37,14 @@ function makeTokenCacheService(cached: { token: string; expires_at: string } | n
       return {
         select: () => ({
           eq: () => ({
-            eq: () => ({ maybeSingle: async () => ({ data: cached, error: null }) }),
+            eq: () => ({ maybeSingle: async () =>
+              fail.read ? { data: null, error: { message: 'read failed' } } : { data: cached, error: null },
+          }),
           }),
         }),
         upsert: async (row: Record<string, unknown>) => {
           upserts.push(row);
-          return { error: null };
+          return { error: fail.save ? { message: 'save failed' } : null };
         },
       };
     },
@@ -130,6 +135,25 @@ describe('ypay client — token cache (error 3001 constraint)', () => {
 
     const token = await getYpayAccessToken(service, 'tenant-1', creds);
     expect(token).toBe('fresh');
+  });
+
+  it('YPay token cache read fails: stops before asking YPay for a new token', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const { service } = makeTokenCacheService(null, { read: true });
+
+    await expect(getYpayAccessToken(service, 'tenant-1', creds)).rejects.toThrow(/token cache could not be read/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('YPay token cache save fails: the new token is still used and the failure is logged', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ access_token: 'new-token', lifetime: 3_600_000 })));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { service } = makeTokenCacheService(null, { save: true });
+
+    await expect(getYpayAccessToken(service, 'tenant-1', creds)).resolves.toBe('new-token');
+    expect(logged).toHaveBeenCalledWith('ypay: token cache save failed', expect.objectContaining({ message: 'save failed' }));
+    logged.mockRestore();
   });
 });
 

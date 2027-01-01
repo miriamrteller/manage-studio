@@ -409,6 +409,33 @@ describe('document queue — offline receipt end to end', () => {
     expect(db.tables.audit_log.some((a) => a.action === 'document_queue_dead_alert')).toBe(true);
   });
 
+  it('document queue status save fails: logged, and the row is left for the stale sweep (never sent again)', async () => {
+    process.env.YPAY_MOCK = 'true';
+    const { db, client } = seed();
+    const row = queueRow(db);
+    const realFrom = client.from;
+    // Taking the row works; every status save after that fails.
+    (client as { from: unknown }).from = (table: string) => {
+      const q = realFrom(table) as { update: (f: unknown) => unknown };
+      if (table !== 'document_queue') return q;
+      const realUpdate = q.update.bind(q);
+      q.update = (f: unknown) => {
+        if ((f as { status?: string }).status === 'processing') return realUpdate(f);
+        const failing = { eq: () => failing, then: (ok: (v: unknown) => unknown) => ok({ data: null, error: { message: 'save failed' } }) };
+        return failing;
+      };
+      return q;
+    };
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(await processQueueRow(client as never, row)).toBe('succeeded');
+    expect(logged).toHaveBeenCalledWith('[issue-document] status save failed:', expect.objectContaining({ status: 'succeeded' }));
+    expect(db.tables.document_queue[0].status).toBe('processing');
+    // A second run can't take it, so the provider is never asked again.
+    expect(await processQueueRow(client as never, row)).toBe('taken');
+    logged.mockRestore();
+  });
+
   it('card payments documented by YPay itself do not get the app email', async () => {
     process.env.YPAY_MOCK = 'true';
     const { db, client } = seed({ provider: 'ypay', paymentMethod: 'card' });

@@ -1,5 +1,6 @@
 import { documentWordFor, type IssuedDocumentKind } from './documentKind.js';
 import { documentRouteFor } from './documentRoute.js';
+import { isFoundInProvider, RECEIPT_FOUND_IN_PROVIDER } from './paymentDocuments.js';
 import { isManualPaymentMethod } from './paymentMethods.js';
 import { receiptProblemFrom, type ReceiptProblem } from './receiptProblems.js';
 import { studioDate } from './studioTime.js';
@@ -36,11 +37,7 @@ export function receiptNeedsClientEmail(invoicingProvider: string | null | undef
  */
 export const CARD_SERVICE_MAY_EMAIL_RECEIPT: readonly string[] = ['grow', 'icount', 'invoice4u', 'takbull'];
 
-/**
- * document_queue.last_error when the studio told us the receipt is in their invoicing service
- * after it didn't answer in time ("It's there"). Nothing is issued again for that payment.
- */
-export const RECEIPT_FOUND_IN_PROVIDER = 'studio_found_it_in_invoicing_service';
+export { RECEIPT_FOUND_IN_PROVIDER };
 
 /** document_queue statuses that hold the one receipt a payment may get. */
 export const RECEIPT_QUEUE_HOLDS = ['pending', 'processing', 'unsure'] as const;
@@ -129,10 +126,11 @@ export type ReceiptBox =
     }
   /** Asked for; the invoicing service hasn't answered yet. retrying: it had trouble, and is asked again on its own. */
   | { state: 'making'; retrying?: boolean }
-  /** The invoicing service didn't answer in time: it may or may not have made it. Never retried on its own. */
-  | { state: 'unsure' }
-  /** The studio found it in their invoicing service; send it from there. */
-  | { state: 'made_in_provider' }
+  /** The invoicing service didn't answer in time: it may or may not have made it. Never retried on its own.
+   *  refund: it is a refund's credit document, not a receipt. */
+  | { state: 'unsure'; refund?: true }
+  /** The studio found it in their invoicing service; send it from there. refund: a refund's credit document. */
+  | { state: 'made_in_provider'; refund?: true }
   | {
       state: 'made';
       number: string | null;
@@ -152,9 +150,18 @@ export function receiptForManualPaymentPossible(invoicingProvider: string | null
   return documentRouteFor({ invoicingProvider, paymentProvider: 'manual', documentKind: 'sale' }).route === 'queue';
 }
 
-function latestSaleRow(rows: ReceiptQueueRow[] | null | undefined): ReceiptQueueRow | null {
-  const sale = (rows ?? []).filter((r) => r.document_kind === 'sale');
-  return sale.sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
+function latestRow(rows: ReceiptQueueRow[] | null | undefined, kind: 'sale' | 'refund'): ReceiptQueueRow | null {
+  const mine = (rows ?? []).filter((r) => r.document_kind === kind);
+  return mine.sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
+}
+
+/**
+ * The box is a refund's credit-document check ("did you find it?" or "it's there"). It belongs on
+ * the refund itself, not in the lists of receipts to make or send. A refund whose credit document
+ * was made is an ordinary "made" box and stays in those lists.
+ */
+export function isRefundDocumentCheck(box: ReceiptBox): boolean {
+  return 'refund' in box && box.refund === true;
 }
 
 /** Pure: what the receipt box shows for this payment. */
@@ -173,15 +180,23 @@ export function receiptBox(
       sentVia: via === 'email' || via === 'whatsapp' ? via : null,
     };
   }
-  if (payment.charge_type === 'refund') return { state: 'hidden' };
+  if (payment.charge_type === 'refund') {
+    // A refund's credit document: only the "did you find it?" check, in the same place as a receipt's.
+    const refundRow = latestRow(payment.document_queue, 'refund');
+    if (refundRow?.status === 'unsure') return { state: 'unsure', refund: true };
+    if (isFoundInProvider(refundRow)) {
+      return { state: 'made_in_provider', refund: true };
+    }
+    return { state: 'hidden' };
+  }
   if (payment.status !== 'succeeded' && payment.status !== 'partially_refunded') return { state: 'hidden' };
 
-  const latest = latestSaleRow(payment.document_queue);
+  const latest = latestRow(payment.document_queue, 'sale');
   if (latest?.status === 'pending' || latest?.status === 'processing') {
     return { state: 'making', ...(latest.last_error ? { retrying: true } : {}) };
   }
   if (latest?.status === 'unsure') return { state: 'unsure' };
-  if (latest?.status === 'not_issued' && latest.last_error === RECEIPT_FOUND_IN_PROVIDER) {
+  if (isFoundInProvider(latest)) {
     return { state: 'made_in_provider' };
   }
 
