@@ -101,3 +101,68 @@ BEGIN
   IF v THEN RAISE EXCEPTION 'FAIL a changed number kept, or got, a verified mark'; END IF;
   RAISE NOTICE 'ok  a changed number is no longer verified, and a client can''t mark it';
 END $$;
+
+-- A person's sign-in link and status; an enrolment's age snapshot and term.
+SET session_replication_role = replica;
+INSERT INTO seasons (id, tenant_id, name, start_date, end_date)
+VALUES ('5a000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Term', '2027-01-10', '2027-06-30');
+INSERT INTO offerings (id, tenant_id, name, offering_type, duration_mins, season_id)
+VALUES ('e2000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Class', 'appointment', 60,
+        '5a000000-0000-4000-8000-000000000001');
+SET session_replication_role = origin;
+
+DO $$
+DECLARE
+  alice uuid := 'b0000000-0000-4000-8000-00000000000a';
+  admin uuid := 'b0000000-0000-4000-8000-00000000000e';
+  bob   uuid := 'b0000000-0000-4000-8000-00000000000b';
+  e record;
+BEGIN
+  -- A client can't point a sign-in at a row, nor change a status, on update or insert.
+  PERFORM pg_temp.as_user(alice, 'authenticated');
+  UPDATE people SET user_profile_id = bob, status = 'inactive', name = 'Ari B' WHERE id = 'c0000000-0000-4000-8000-00000000000c';
+  INSERT INTO people (id, tenant_id, name, account_id, status, user_profile_id)
+  VALUES ('c0000000-0000-4000-8000-0000000000ac', 'a0000000-0000-4000-8000-000000000001', 'Child 3',
+          'd0000000-0000-4000-8000-00000000000a', 'active', bob);
+  RESET ROLE;
+  IF (SELECT user_profile_id FROM people WHERE id = 'c0000000-0000-4000-8000-00000000000c') IS DISTINCT FROM 'b0000000-0000-4000-8000-00000000000c'
+     OR (SELECT status FROM people WHERE id = 'c0000000-0000-4000-8000-00000000000c') <> 'active'
+     OR (SELECT name FROM people WHERE id = 'c0000000-0000-4000-8000-00000000000c') <> 'Ari B' THEN
+    RAISE EXCEPTION 'FAIL a client changed a sign-in link or status, or lost their own change';
+  END IF;
+  IF (SELECT user_profile_id FROM people WHERE id = 'c0000000-0000-4000-8000-0000000000ac') IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL a client added a person linked to someone''s sign-in';
+  END IF;
+  RAISE NOTICE 'ok  a client can''t set a sign-in link or a status; their own changes are kept';
+
+  -- The studio's admin still links a sign-in and sets a status.
+  PERFORM pg_temp.as_user(admin, 'authenticated');
+  UPDATE people SET user_profile_id = bob, status = 'inactive' WHERE id = 'c0000000-0000-4000-8000-0000000000ac';
+  RESET ROLE;
+  IF (SELECT user_profile_id FROM people WHERE id = 'c0000000-0000-4000-8000-0000000000ac') IS DISTINCT FROM bob
+     OR (SELECT status FROM people WHERE id = 'c0000000-0000-4000-8000-0000000000ac') <> 'inactive' THEN
+    RAISE EXCEPTION 'FAIL the studio''s admin can no longer link a sign-in or set a status';
+  END IF;
+  RAISE NOTICE 'ok  the studio''s admin still links a sign-in and sets a status';
+
+  -- A client's enrolment: no age snapshot of their own, and the class's own term.
+  PERFORM pg_temp.as_user(alice, 'authenticated');
+  INSERT INTO engagements (id, tenant_id, person_id, offering_id, season_id, status, age_at_season_start)
+  VALUES ('30000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-00000000000a',
+          'e2000000-0000-4000-8000-000000000001', gen_random_uuid(), 'pending_payment', 7);
+  RESET ROLE;
+  SELECT * INTO e FROM engagements WHERE id = '30000000-0000-4000-8000-0000000000a1';
+  IF e.id IS NULL OR e.age_at_season_start IS NOT NULL OR e.season_id IS DISTINCT FROM '5a000000-0000-4000-8000-000000000001' THEN
+    RAISE EXCEPTION 'FAIL a client''s enrolment kept their own age or term: %', row_to_json(e);
+  END IF;
+  RAISE NOTICE 'ok  a client''s enrolment takes the class''s term and no age of their own';
+
+  -- The admin check answers only about the caller's own studio.
+  PERFORM pg_temp.as_user(admin, 'authenticated');
+  IF public.is_client_direct_write('a0000000-0000-4000-8000-000000000001') OR NOT public.is_client_direct_write('a0000000-0000-4000-8000-000000000002') THEN
+    RESET ROLE;
+    RAISE EXCEPTION 'FAIL the admin check answered about another studio';
+  END IF;
+  RESET ROLE;
+  RAISE NOTICE 'ok  the admin check answers only about the caller''s own studio';
+END $$;

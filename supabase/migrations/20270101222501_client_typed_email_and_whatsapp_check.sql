@@ -6,9 +6,14 @@
 --    as before, so no family's discount changes today. The email itself is always saved as typed.
 -- 2. whatsapp_verified is set only by the code check (the server). A client's own write can't set it,
 --    and a client changing the number clears it, so a mark always belongs to the number that was checked.
--- Both use public.is_client_direct_write from 20270101204833: a write straight through the API by
+-- 3. A person's sign-in link (user_profile_id) and status are the studio's or the server's: a client's own
+--    write keeps them as they were (a new row starts unlinked), like the signed-form date.
+-- 4. An enrolment a client adds: the age snapshot is the studio's, and the term follows the class.
+-- 5. is_client_direct_write answers only about the caller's own studio.
+-- All use public.is_client_direct_write from 20270101204833: a write straight through the API by
 -- someone who is not the studio's admin. The app's own database functions and the server are untouched.
--- Undo: drop the two triggers and restore person_contact_emails from 20261229150000.
+-- Undo: drop the new triggers, restore person_contact_emails from 20261229150000 and the two functions
+-- from 20270101204833.
 SET lock_timeout = '10s';
 
 -- safe: a new column with a default; nothing reads it until the function below.
@@ -110,3 +115,87 @@ CREATE TRIGGER contact_preferences_client_keeps_whatsapp_check
   BEFORE INSERT OR UPDATE OF whatsapp_verified, whatsapp_number ON public.contact_preferences
   FOR EACH ROW
   EXECUTE FUNCTION private.client_keeps_whatsapp_check();
+
+-- 5. Only about the caller's own studio: another studio's id is "not an admin" (a client, for the triggers).
+CREATE OR REPLACE FUNCTION public.is_client_direct_write(p_tenant_id uuid)
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  IF is_super_admin() THEN
+    RETURN false;
+  END IF;
+  RETURN NOT EXISTS (
+    SELECT 1 FROM user_profiles up
+    WHERE up.id = auth.uid() AND up.tenant_id = p_tenant_id AND up.tenant_id = get_my_tenant_id()
+      AND 'tenant_admin' = ANY(up.role)
+  );
+END;
+$$;
+
+-- 3. The sign-in link and status on a person.
+CREATE OR REPLACE FUNCTION private.client_person_keeps_signed_form()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+  IF NOT public.is_client_direct_write(NEW.tenant_id) THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' THEN
+    NEW.waiver_accepted_at := OLD.waiver_accepted_at;
+    NEW.waiver_version := OLD.waiver_version;
+    NEW.user_profile_id := OLD.user_profile_id;
+    NEW.status := OLD.status;
+  ELSE
+    NEW.waiver_accepted_at := NULL;
+    NEW.waiver_version := NULL;
+    NEW.user_profile_id := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS people_client_keeps_signed_form ON public.people;
+CREATE TRIGGER people_client_keeps_signed_form
+  BEFORE INSERT OR UPDATE OF waiver_accepted_at, waiver_version, user_profile_id, status ON public.people
+  FOR EACH ROW
+  EXECUTE FUNCTION private.client_person_keeps_signed_form();
+
+-- 4. An enrolment a client adds: no age snapshot of their own, and the class's own term.
+CREATE OR REPLACE FUNCTION private.client_enrolment_age_and_term()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_season uuid;
+BEGIN
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+  IF NOT public.is_client_direct_write(NEW.tenant_id) THEN
+    RETURN NEW;
+  END IF;
+  NEW.age_at_season_start := NULL;
+  SELECT o.season_id INTO v_season FROM offerings o WHERE o.id = NEW.offering_id AND o.tenant_id = NEW.tenant_id;
+  IF v_season IS NOT NULL THEN
+    NEW.season_id := v_season;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+-- Named to run right after engagements_aa_client_keeps_studio_fields, before the discount triggers.
+DROP TRIGGER IF EXISTS engagements_ab_client_age_and_term ON public.engagements;
+CREATE TRIGGER engagements_ab_client_age_and_term
+  BEFORE INSERT ON public.engagements
+  FOR EACH ROW
+  EXECUTE FUNCTION private.client_enrolment_age_and_term();
