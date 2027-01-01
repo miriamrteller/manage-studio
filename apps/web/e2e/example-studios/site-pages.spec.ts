@@ -88,6 +88,14 @@ test('every top bar link is in view on a phone, with no menu to open', async ({ 
   // A link lands on its section, below the bar and not behind it.
   await page.setViewportSize({ width: 375, height: 844 });
   await page.goto('/?lang=en');
+  // The price line and the example's picture are added once they load. Anything added above while the
+  // page is moving leaves it short of the section, so wait until the page has stopped growing.
+  let height = -1;
+  await expect.poll(async () => {
+    const before = height;
+    height = await page.evaluate(() => document.documentElement.scrollHeight);
+    return height === before;
+  }, { intervals: [1000], timeout: 20_000 }).toBe(true);
   await page.locator('.nav-links a[href="#faq"]').click();
   const gap = () => page.evaluate(() =>
     document.querySelector('#faq')!.getBoundingClientRect().top - document.querySelector('nav')!.getBoundingClientRect().bottom);
