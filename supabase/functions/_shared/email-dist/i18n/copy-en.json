@@ -7,7 +7,7 @@
             "cash_subject": "New photo order, paying {how}: {client} ({count})",
             "cash_body": "{client} ordered {count} photos, {total} in total, and will pay you {how}.\n\nThe photos:\n{list}\n\nWhen you have the money, press \"Record cash payment\" on the order:\n{url}",
             "subject": "New photo order: {client} ({count})",
-            "body": "{client} bought {count} photos, {total} in total.\n\nThe photos:\n{list}\n\nMake a download gallery on SmugMug with these photos, paste its link into the order and press Send:\n{url}"
+            "body": "{client} bought {count} photos, {total} in total.\n\nThe photos:\n{list}\n\nPut the finished photos in a download folder (for example Google Drive, WeTransfer or SmugMug), paste its link into the order and press Send:\n{url}"
         },
         "pay_direct": {
             "subject": "Your photo order from {studio}: how to pay",
