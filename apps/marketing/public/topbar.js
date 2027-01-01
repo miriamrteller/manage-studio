@@ -148,6 +148,11 @@
   ].join('\n');
   document.head.appendChild(styleTag);
 
+  /* ── where the visitor came from (visit-tag.js) ─────────── */
+  var visitTag = document.createElement('script');
+  visitTag.src = '/visit-tag.js';
+  document.head.appendChild(visitTag);
+
   /* ── inject ─────────────────────────────────────────────── */
   function inject() {
     var nav = document.getElementById('opal-nav');

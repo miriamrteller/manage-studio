@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { buildFounderInvitation, founderLink, type InvitationResult } from "./email-dist/founderInvitation.js";
+import { buildFounderInvitation, founderCallLink, founderLink, type InvitationResult } from "./email-dist/founderInvitation.js";
 import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
 import { loadMarketingFooterContext } from "./marketing.ts";
 import { tenantBaseUrl } from "./tenant-url.ts";
@@ -44,6 +44,7 @@ export async function sendFounderInvitations(
   if (error) throw new Error(error.message);
   if (!offer || !hq?.id) throw new Error("founder places are not set up");
   const footer = await loadMarketingFooterContext(service, hq.id as string);
+  const call = await bookableSetupCall(service);
   const details = ["OpalSwift", footer.address, footer.phone].filter(Boolean).join(", ");
 
   for (const place of (places ?? []) as Place[]) {
@@ -70,6 +71,7 @@ export async function sendFounderInvitations(
         monthlyAgorot: place.monthly_agorot,
         step: { step_agorot: place.step_agorot ?? null, step_months: place.step_months ?? null },
         freeCall: place.coupon_id != null,
+        callUrl: founderCallLink(tenantBaseUrl(PLATFORM_HQ_SUBDOMAIN), call, place),
         lastDay: place.last_day,
         signUpUrl: founderLink(tenantBaseUrl(PLATFORM_APP_SUBDOMAIN), place.code),
         senderDetails: details,
@@ -99,4 +101,18 @@ export async function sendFounderInvitations(
     }
   }
   return out;
+}
+
+/**
+ * The current set-up call, as HQ's public booking list shows it: null when none is chosen or it
+ * isn't on the list. A failed read stops the sending, so no email goes without its link.
+ */
+async function bookableSetupCall(service: SupabaseClient) {
+  const { data: chosen, error } = await service.from("platform_setup_calls").select("offering_id").eq("current", true).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!chosen) return null;
+  const { data: list, error: listError } = await service.rpc("get_bookable_offerings_by_subdomain", { p_subdomain: PLATFORM_HQ_SUBDOMAIN });
+  if (listError) throw new Error(listError.message);
+  return ((list ?? []) as Array<{ id: string; online_booking: boolean; booking_closed: boolean | null }>)
+    .find((o) => o.id === chosen.offering_id) ?? null;
 }
