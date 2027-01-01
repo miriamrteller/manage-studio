@@ -10,7 +10,7 @@ const LANG = "he";
 // The site's main call to action, in the blog's language. Must stay the same
 // as the home page's header button (test/blog-pages.test.mjs checks it), so
 // it changes with the site, e.g. when paid plans open.
-export const SITE_CTA = { text: "נסו בחינם", url: "https://app.opalswift.com/signup" };
+export const SITE_CTA = { text: "נסו בחינם", url: "https://app.opalswift.com/create-studio" };
 
 export const T = {
   blog: "בלוג", title: "הבלוג של OpalSwift", home: "דף הבית",

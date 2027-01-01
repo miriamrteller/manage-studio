@@ -287,6 +287,7 @@ function InvitationPreview({ offer, lastDay, onClose }: { offer: FounderOffer; l
       email: PREVIEW_EMAIL,
       code,
     }),
+    callMinutes: call.data?.duration_mins ?? null,
     lastDay,
     signUpUrl: founderPlaceLink(code),
     senderDetails: 'OpalSwift',

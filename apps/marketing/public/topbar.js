@@ -96,7 +96,7 @@
     '    </div>' +
     '    <a href="/blog" class="nav-signin nav-blog" data-he-href="/blog" data-en-href="/en/blog" data-he="בלוג" data-en="Blog">בלוג</a>' +
     '    <a href="https://app.opalswift.com" class="nav-signin" data-he="כניסה" data-en="Sign in">כניסה</a>' +
-    '    <a href="https://app.opalswift.com/signup?from=' + page + '" class="btn btn-primary" style="padding:10px 20px"' +
+    '    <a href="https://app.opalswift.com/create-studio?from=' + page + '" class="btn btn-primary" style="padding:10px 20px"' +
     '       data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>' +
     '  </div>' +
     '</div>';

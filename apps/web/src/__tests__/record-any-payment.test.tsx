@@ -137,7 +137,9 @@ describe('an amount typed first', () => {
     fireEvent.change(screen.getByRole('textbox', { name: /record_payment.amount/ }), { target: { value: '100' } });
     fireEvent.click(screen.getByRole('button', { name: /^pick:/ }));
     await screen.findByRole('option', { name: /Jazz/ });
-    expect(screen.getByRole('textbox', { name: /record_payment.amount/ })).toHaveValue('100');
+    // What Jazz costs is known, so it asks how much they paid: Part of it, with the 100 typed.
+    expect(await screen.findByRole('radio', { name: /finance.record_payment.choice.part/ })).toBeChecked();
+    expect(screen.getByRole('textbox', { name: /record_payment.choice.amount/ })).toHaveValue('100');
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() => expect(h.invoke).toHaveBeenCalled());
     expect(h.invoke.mock.calls[0][1].body).toMatchObject({ engagement_id: 'e2', amount_minor: 10000 });
@@ -193,7 +195,7 @@ describe('the form', () => {
     );
   });
 
-  it("a client's open items come first; picking one prefills its amount (editable) and records it there", async () => {
+  it("a client's open items come first; picking one starts on All of it, Part of it records less there", async () => {
     h.chosen = { id: 'p1', name: 'Dana' };
     h.tables.engagements = [
       { id: 'e1', status: 'pending_payment', offering: { id: 'o1', name: 'Ballet', price_minor: 30000, billing_mode: 'one_time' } },
@@ -203,12 +205,16 @@ describe('the form', () => {
     wrap();
     fireEvent.click(screen.getByRole('button', { name: 'pick:finance.record_payment.any.client' }));
     await waitFor(() => expect(screen.getByLabelText('finance.record_payment.any.for')).toHaveValue('first:e1'));
-    expect(screen.getByLabelText(/finance.record_payment.amount/)).toHaveValue('300');
+    // Something owed: All of it, at its price.
+    expect(screen.getByRole('radio', { name: /finance.record_payment.choice.all/ })).toBeChecked();
+    expect(screen.getByTestId('paid-amount-choice')).toHaveTextContent('300');
+    // A sale with nothing owed keeps the plain amount, prefilled.
     fireEvent.change(screen.getByLabelText('finance.record_payment.any.for'), { target: { value: 'offering:o9' } });
     expect(screen.getByLabelText(/finance.record_payment.amount/)).toHaveValue('90');
     fireEvent.change(screen.getByLabelText('finance.record_payment.any.for'), { target: { value: 'first:e1' } });
-    // Prefilled, always editable: a partial payment or a discount.
-    fireEvent.change(screen.getByLabelText(/finance.record_payment.amount/), { target: { value: '250' } });
+    // Always changeable: a part payment.
+    fireEvent.click(screen.getByRole('radio', { name: /finance.record_payment.choice.part/ }));
+    fireEvent.change(screen.getByLabelText(/finance.record_payment.choice.amount/), { target: { value: '250' } });
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() =>
       expect(h.invoke).toHaveBeenCalledWith('record-payment', {
