@@ -49,6 +49,7 @@ vi.mock('../../../../supabase/functions/_shared/resolve-email-language.ts', () =
 import { activateInitialEngagement } from '../../../../supabase/functions/_shared/payments/finalise-payment';
 import {
   LATE_PAYMENT_SETTLE_MS,
+  LATE_PAYMENT_UNFINISHED_WAIT_MS,
   returnLatePayment,
   tellLatePayments,
 } from '../../../../supabase/functions/_shared/booking-late-payment';
@@ -118,7 +119,8 @@ const T = 't1';
 const E = 'e1';
 const PAY = '00000000-0000-4000-8000-0000000000a1';
 const ids = { tenantId: T, engagementId: E };
-const longAgo = () => new Date(Date.now() - LATE_PAYMENT_SETTLE_MS - 60_000).toISOString();
+const longAgo = () => new Date(Date.now() - LATE_PAYMENT_UNFINISHED_WAIT_MS - 60_000).toISOString();
+const aDayAgo = () => new Date(Date.now() - LATE_PAYMENT_SETTLE_MS - 60_000).toISOString();
 
 /** A paid booking whose time went: let go (release) or held when someone else booked (clash). */
 function world(kind: 'release' | 'clash', opts: { reason?: 'slot_taken' | 'time_passed' } = {}): Record<string, Row[]> {
@@ -219,7 +221,7 @@ it('the Refund button while the run goes: the run waits for it and never refunds
   expect(h.sent).toEqual([]);
 });
 
-it('after a refusal the run never asks again: the studio is told the payment is kept', async () => {
+it('after a refusal the run never asks again: the studio is told to give it back, the client that it will come', async () => {
   const db = world('release');
   h.answer = 'refused';
   h.emailDown = true;
@@ -229,13 +231,14 @@ it('after a refusal the run never asks again: the studio is told the payment is 
   h.emailDown = false;
   await tellLatePayments(fakeDb(db));
   expect(h.asked).toEqual(['card-1']);
-  expect(to('client@x.test')).toHaveLength(0);
-  expect(text('studio@x.test')).toMatch(/has been kept/);
+  expect(text('studio@x.test')).toMatch(/We couldn't return ₪49 by ourselves/);
+  expect(text('client@x.test')).toMatch(/Studio will send your ₪49 back/);
 });
 
 it('the studio gave some back by hand: the run leaves it alone and never refunds the rest', async () => {
   const db = world('release');
   Object.assign(db.payments[0], { status: 'partially_refunded', refund_amount_minor: 1000 });
+  db.payments.push({ id: 'r1', tenant_id: T, charge_type: 'refund', refunds_payment_id: PAY, total_amount_minor: -1000, created_by: 'admin-1', status: 'succeeded' });
   db.refund_request_claims.push({ tenant_id: T, request_key: '11111111-1111-4111-8111-111111111111', original_payment_id: PAY, state: 'done' });
   await tellLatePayments(fakeDb(db));
   expect(h.asked).toEqual([]);
@@ -265,14 +268,14 @@ it('an unclear refund: the run never asks again, and the studio is told to check
 
 it('a set-up call that came off a plan payment is not counted as kept', async () => {
   const db = world('clash');
-  db.platform_payments.push({ setup_call_payment_id: PAY, status: 'succeeded' });
+  db.platform_payments.push({ tenant_id: T, setup_call_payment_id: PAY, status: 'succeeded' });
   await tellLatePayments(fakeDb(db));
   expect(h.sent).toEqual([]);
 });
 
 it('a note this fresh is left to its payment notice; another studio\'s notes are never read as this one\'s', async () => {
   const db = world('clash');
-  db.audit_log[0].created_at = new Date().toISOString();
+  db.audit_log[0].created_at = new Date(Date.now() - 60 * 60_000).toISOString();
   expect(await tellLatePayments(fakeDb(db))).toEqual({ looked: 0, failed: 0 });
   db.audit_log[0].created_at = longAgo();
   db.audit_log[0].tenant_id = 'other';
@@ -304,4 +307,74 @@ it('a second payment notice for a booking already set aside writes the note the 
   expect(r).toMatchObject({ status: 'cancelled', skipped: true });
   expect(r.timeGone).toBeUndefined();
   expect(db.audit_log).toMatchObject([{ action: 'payment_activation_skipped', after_state: { reason: 'slot_taken' } }]);
+});
+
+it('a notice that has not finished is waited for (it may still give the money back); once it has, the studio is told', async () => {
+  const db = world('clash');
+  db.audit_log[0].created_at = aDayAgo();
+  await tellLatePayments(fakeDb(db));
+  expect(h.sent).toEqual([]);
+  db.audit_log.push({ id: 'a2', tenant_id: T, action: 'late_payment_notice_done', entity_id: E, created_at: aDayAgo() });
+  await tellLatePayments(fakeDb(db));
+  expect(to('studio@x.test')).toHaveLength(1);
+});
+
+it('two payments that ended differently: each line names its own amount', async () => {
+  const db = world('release');
+  const PAY2 = '00000000-0000-4000-8000-0000000000a2';
+  db.payments.push({ id: PAY2, tenant_id: T, engagement_id: E, status: 'succeeded', charge_type: 'initial', provider: 'takbull',
+    provider_payment_ref: 'card-2', total_amount_minor: 2000, refund_amount_minor: 0, currency: 'ILS' });
+  // The first went back by itself; the second got an unclear answer.
+  Object.assign(db.payments[0], { status: 'refunded', refund_amount_minor: 4900 });
+  db.payments.push({ id: 'r1', tenant_id: T, charge_type: 'refund', refunds_payment_id: PAY, total_amount_minor: -4900, created_by: null, status: 'succeeded' });
+  db.refund_request_claims.push({ tenant_id: T, request_key: PAY, original_payment_id: PAY, state: 'done' },
+    { tenant_id: T, request_key: PAY2, original_payment_id: PAY2, state: 'unsure' });
+  db.audit_log.push({ id: 'a2', tenant_id: T, action: 'late_payment_refund_tried', entity_id: E, created_at: longAgo() });
+  await tellLatePayments(fakeDb(db));
+  expect(text('studio@x.test')).toMatch(/₪49 went back to them by itself/);
+  expect(text('studio@x.test')).toMatch(/return ₪20, but couldn't confirm/);
+  expect(text('client@x.test')).toMatch(/sent your ₪49 back/);
+  expect(text('client@x.test')).toMatch(/be in touch about your ₪20/);
+});
+
+it('part went back by itself and the rest is held: the rest is said as the rest', async () => {
+  const db = world('clash');
+  Object.assign(db.payments[0], { status: 'partially_refunded', refund_amount_minor: 900 });
+  db.payments.push({ id: 'r1', tenant_id: T, charge_type: 'refund', refunds_payment_id: PAY, total_amount_minor: -900, created_by: null, status: 'succeeded' });
+  await tellLatePayments(fakeDb(db));
+  expect(text('studio@x.test')).toMatch(/₪9 went back to them by itself/);
+  expect(text('studio@x.test')).toMatch(/The other ₪40 has been kept/);
+});
+
+it("a refund the studio made with its own Refund button is never called 'by itself', and it isn't told again", async () => {
+  const db = world('clash');
+  Object.assign(db.payments[0], { status: 'refunded', refund_amount_minor: 4900 });
+  db.payments.push({ id: 'r1', tenant_id: T, charge_type: 'refund', refunds_payment_id: PAY, total_amount_minor: -4900, created_by: 'admin-1', status: 'succeeded' });
+  db.refund_request_claims.push({ tenant_id: T, request_key: PAY, original_payment_id: PAY, state: 'done' });
+  await tellLatePayments(fakeDb(db));
+  expect(h.sent).toEqual([]);
+});
+
+it('a booking that could not be read is a failed run, never a quiet success', async () => {
+  const db = world('clash');
+  const svc = fakeDb(db) as unknown as { from: (t: string) => unknown };
+  const real = svc.from;
+  svc.from = (t: string) => (t === 'engagements'
+    ? { select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: { message: 'down' } }) }) }) }) }
+    : real(t));
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  await expect(tellLatePayments(svc as unknown as SupabaseClient)).rejects.toThrow(/Could not tell about 1 of 1/);
+  log.mockRestore();
+});
+
+it('in Hebrew too: what happened and the amount', async () => {
+  const db = world('release', { reason: 'time_passed' });
+  db.tenants[0].language_default = 'he';
+  h.answer = 'refused';
+  await returnLatePayment(fakeDb(db), ids);
+  const he = text('studio@x.test');
+  expect(h.sent.find((m) => m.to === 'studio@x.test')!.subject).toMatch(/הזמנה ששולמה לא אושרה/);
+  expect(he).toMatch(/אחרי שהשעה כבר עברה/);
+  expect(he).toMatch(/לא הצלחנו להחזיר/);
+  expect(he).not.toMatch(/תפס|תפוסה/);
 });

@@ -38,14 +38,54 @@ export async function returnLatePayment(service: SupabaseClient, params: Ids): P
   if (!booking) return;
   // The package's setting now, as the payment comes in: the setting at the time.
   const letsTimeGo = booking.offering?.release_unpaid === true;
-  if (letsTimeGo) await refundBooking(service, { ...params, reason: "Paid after the time was let go" });
-  await tellLatePayment(service, params, { tried: letsTimeGo });
+  if (letsTimeGo) {
+    // Saved first, as a fact of the time: OpalSwift asked for this money back by itself, so what
+    // is left is the studio's to give back ("yours"), and the client was promised it.
+    await noteOnce(service, params, TRIED_NOTE);
+    await refundBooking(service, { ...params, reason: "Paid after the time was let go" });
+  }
+  await tellLatePayment(service, params);
+  await noteOnce(service, params, DONE_NOTE);
+}
+
+/** OpalSwift asked for the money back by itself, at the payment notice. */
+const TRIED_NOTE = "late_payment_refund_tried";
+/** The payment notice finished: refund (if any) asked and people told. */
+const DONE_NOTE = "late_payment_notice_done";
+
+async function hasNote(service: SupabaseClient, params: Ids, action: string): Promise<boolean> {
+  const { data, error } = await service
+    .from("audit_log")
+    .select("id")
+    .eq("tenant_id", params.tenantId)
+    .eq("action", action)
+    .eq("entity_id", params.engagementId)
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`Could not read the booking's notes: ${error.message}`);
+  return Boolean(data);
+}
+
+async function noteOnce(service: SupabaseClient, params: Ids, action: string): Promise<void> {
+  if (await hasNote(service, params, action)) return;
+  const { error } = await service.from("audit_log").insert({
+    tenant_id: params.tenantId,
+    action,
+    entity_type: "engagement",
+    entity_id: params.engagementId,
+  });
+  if (error) throw new Error(`Could not note the late payment: ${error.message}`);
 }
 
 /** How far back the daily run looks. */
 export const LATE_PAYMENT_TELL_DAYS = 30;
-/** A note this fresh may still be being worked on by its payment notice: left to the next run. */
-export const LATE_PAYMENT_SETTLE_MS = 60 * 60_000;
+/**
+ * A day to let the payment notice finish (and its provider's retries come in) before the daily
+ * run tells anyone. A notice that still hasn't finished is waited for up to three days, so nobody
+ * is told "kept" about money the notice is about to give back; after that the studio is told anyway.
+ */
+export const LATE_PAYMENT_SETTLE_MS = 24 * 60 * 60_000;
+export const LATE_PAYMENT_UNFINISHED_WAIT_MS = 3 * 24 * 60 * 60_000;
 const PAGE = 500;
 
 /**
@@ -59,6 +99,7 @@ export async function tellLatePayments(
 ): Promise<{ looked: number; failed: number }> {
   const since = new Date(now.getTime() - LATE_PAYMENT_TELL_DAYS * 86_400_000).toISOString();
   const settled = new Date(now.getTime() - LATE_PAYMENT_SETTLE_MS).toISOString();
+  const waitedLongEnough = new Date(now.getTime() - LATE_PAYMENT_UNFINISHED_WAIT_MS).toISOString();
   let looked = 0;
   let failed = 0;
   const unread: string[] = [];
@@ -70,10 +111,13 @@ export async function tellLatePayments(
       unread.push(err instanceof Error ? err.message : String(err));
       continue;
     }
-    for (const engagementId of notes) {
+    for (const { engagementId, at } of notes) {
       looked += 1;
       try {
-        await tellLatePayment(service, { tenantId, engagementId }, { tried: false });
+        const ids = { tenantId, engagementId };
+        // Its payment notice may still finish (and give the money back): not told "kept" meanwhile.
+        if (at > waitedLongEnough && !(await hasNote(service, ids, DONE_NOTE))) continue;
+        await tellLatePayment(service, ids);
       } catch (err) {
         failed += 1;
         console.error("[late-payment] could not tell:", err instanceof Error ? err.message : err, { engagementId });
@@ -81,6 +125,8 @@ export async function tellLatePayments(
     }
   }
   if (unread.length) throw new Error(`Could not list the late payments (${unread.length} studios): ${unread[0]}`);
+  // A booking that couldn't be looked at is a failed run too, never a quiet success.
+  if (failed) throw new Error(`Could not tell about ${failed} of ${looked} late payments`);
   return { looked, failed };
 }
 
@@ -100,12 +146,17 @@ async function allStudios(service: SupabaseClient): Promise<string[]> {
 }
 
 /** One studio's late payments, oldest first, in pages that new notes can't shift. */
-async function lateNotes(service: SupabaseClient, tenantId: string, since: string, settled: string): Promise<string[]> {
-  const found = new Set<string>();
+async function lateNotes(
+  service: SupabaseClient,
+  tenantId: string,
+  since: string,
+  settled: string,
+): Promise<Array<{ engagementId: string; at: string }>> {
+  const found = new Map<string, string>();
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await service
       .from("audit_log")
-      .select("entity_id")
+      .select("entity_id, created_at")
       .eq("tenant_id", tenantId)
       .eq("action", LATE_NOTE)
       .in("after_state->>reason", LATE_NOTE_REASONS)
@@ -115,8 +166,10 @@ async function lateNotes(service: SupabaseClient, tenantId: string, since: strin
       .order("id")
       .range(from, from + PAGE - 1);
     if (error) throw new Error(`Could not list the late payments: ${error.message}`);
-    for (const row of data ?? []) if (row.entity_id) found.add(row.entity_id as string);
-    if ((data ?? []).length < PAGE) return [...found];
+    for (const row of data ?? []) {
+      if (row.entity_id && !found.has(row.entity_id as string)) found.set(row.entity_id as string, row.created_at as string);
+    }
+    if ((data ?? []).length < PAGE) return [...found].map(([engagementId, at]) => ({ engagementId, at }));
   }
 }
 
@@ -163,12 +216,21 @@ async function readLateBooking(service: SupabaseClient, params: Ids): Promise<La
   return { engagement, offering, happened };
 }
 
-type Money = { paidMinor: number; returnedMinor: number; uncertainMinor: number; keptMinor: number; currency: string | null };
+type Money = {
+  /** Given back by OpalSwift itself (a refund row with nobody's name on it). */
+  returnedMinor: number;
+  /** Asked for, but the provider's answer was unclear: it may have gone back. */
+  uncertainMinor: number;
+  /** Still held: nothing went back. */
+  keptMinor: number;
+  currency: string | null;
+};
 
 /**
- * What became of the money, from the payments and their refund claims as they are now (never from
- * the package's settings). null: not settled yet (a refund is being made right now), or the studio
- * has already given some back itself, so it knows.
+ * What became of the money, from the payments, their refunds and refund claims as they are now
+ * (never from the package's settings). null: nothing to tell yet (a refund is being made right now),
+ * or nothing to tell at all (the studio gave money back itself and nothing went back by itself, so
+ * it knows).
  */
 async function moneyNow(service: SupabaseClient, params: Ids): Promise<Money | null> {
   // ok(no-limit): one booking's own payments, a few at most; every one must count.
@@ -187,10 +249,20 @@ async function moneyNow(service: SupabaseClient, params: Ids): Promise<Money | n
   const { data: cameOff, error: cameOffErr } = await service
     .from("platform_payments")
     .select("setup_call_payment_id")
+    .eq("tenant_id", params.tenantId)
     .in("setup_call_payment_id", ids)
     .eq("status", "succeeded");
   if (cameOffErr) throw new Error(`Could not read the plan payments: ${cameOffErr.message}`);
   const usedForPlan = new Set((cameOff ?? []).map((r) => r.setup_call_payment_id as string));
+  // Who gave money back: OpalSwift by itself (no name on the refund) or the studio (its name).
+  // ok(no-limit): the refunds of this one booking's payments, a few at most; every one must count.
+  const { data: refunds, error: refundsErr } = await service
+    .from("payments")
+    .select("refunds_payment_id, total_amount_minor, created_by")
+    .eq("tenant_id", params.tenantId)
+    .eq("charge_type", "refund")
+    .in("refunds_payment_id", ids);
+  if (refundsErr) throw new Error(`Could not read the refunds: ${refundsErr.message}`);
   // The automatic refund's claim is the payment's own id (refund-booking.ts).
   // ok(no-limit): one claim per key at most (primary key), keys are this booking's payments.
   const { data: claims, error: claimErr } = await service
@@ -201,42 +273,38 @@ async function moneyNow(service: SupabaseClient, params: Ids): Promise<Money | n
   if (claimErr) throw new Error(`Could not read the refund claims: ${claimErr.message}`);
   const claimOf = new Map((claims ?? []).map((c) => [c.request_key as string, c.state as string]));
 
-  const out: Money = { paidMinor: 0, returnedMinor: 0, uncertainMinor: 0, keptMinor: 0, currency: null };
+  const out: Money = { returnedMinor: 0, uncertainMinor: 0, keptMinor: 0, currency: null };
+  let byStudioMinor = 0;
   for (const row of paid ?? []) {
     const id = row.id as string;
     if (usedForPlan.has(id)) continue;
-    const total = Number(row.total_amount_minor ?? 0);
-    const refunded = Number(row.refund_amount_minor ?? 0);
-    const claim = claimOf.get(id);
+    if (claimOf.get(id) === "working") return null;
     out.currency = (row.currency as string | null) ?? out.currency;
-    if (claim === "working") return null;
-    if (claim === "done") {
-      out.paidMinor += total;
-      out.returnedMinor += refunded;
-      out.keptMinor += Math.max(0, total - refunded);
-    } else if (claim === "unsure") {
-      out.paidMinor += total;
-      out.uncertainMinor += Math.max(0, total - refunded);
-    } else if (refunded > 0) {
-      // Given back (some or all) by the studio itself: it already knows.
-      return null;
-    } else {
-      out.paidMinor += total;
-      out.keptMinor += total;
+    for (const r of refunds ?? []) {
+      if (r.refunds_payment_id !== id) continue;
+      const back = Math.abs(Number(r.total_amount_minor ?? 0));
+      if (r.created_by) byStudioMinor += back;
+      else out.returnedMinor += back;
     }
+    const left = Math.max(0, Number(row.total_amount_minor ?? 0) - Number(row.refund_amount_minor ?? 0));
+    if (claimOf.get(id) === "unsure") out.uncertainMinor += left;
+    else out.keptMinor += left;
   }
-  return out.paidMinor > 0 ? out : null;
+  if (out.returnedMinor === 0 && out.uncertainMinor === 0 && (byStudioMinor > 0 || out.keptMinor === 0)) return null;
+  return out;
 }
 
 /**
  * Tells whoever wasn't told yet, once each (claimed keys): the studio always, the client only when
- * money went back by itself or may have. tried: OpalSwift asked for the money back just now.
+ * OpalSwift gave the money back or asked to. Each line names the amount it is about.
  */
-async function tellLatePayment(service: SupabaseClient, params: Ids, opts: { tried: boolean }): Promise<void> {
+async function tellLatePayment(service: SupabaseClient, params: Ids): Promise<void> {
   const booking = await readLateBooking(service, params);
   if (!booking) return;
   const money = await moneyNow(service, params);
   if (!money) return;
+  // Saved when the payment came in: OpalSwift asked for the money back by itself.
+  const tried = await hasNote(service, params, TRIED_NOTE);
   const { engagement, offering, happened } = booking;
 
   const { data: tenant, error: tenantErr } = await service
@@ -249,14 +317,13 @@ async function tellLatePayment(service: SupabaseClient, params: Ids, opts: { tri
   const pkg = { name: (offering?.name as string | null) ?? "", booking_texts: offering?.booking_texts };
   const starts = engagement.booked_starts_at as string;
   const ends = engagement.booked_ends_at as string;
-  const amount = (language: Language) =>
-    formatCurrency(money.paidMinor, currencyOf(money.currency, row.currency as string | null), language);
-  const checking = money.uncertainMinor > 0;
-  const returned = money.returnedMinor > 0 && money.keptMinor === 0 && !checking;
+  const currency = currencyOf(money.currency, row.currency as string | null);
+  const shown = (minor: number, language: Language) => formatCurrency(minor, currency, language);
 
   const recipient = await resolveEnrolmentNotificationRecipient(service, params.tenantId, engagement.person_id as string);
-  // When nothing went back by itself the client hears from the studio, which decides what to offer.
-  if ((money.returnedMinor > 0 || checking) && recipient?.email) {
+  // The client hears from us only when OpalSwift gave the money back, or asked to. Otherwise the
+  // studio decides what to offer, and tells them.
+  if ((tried || money.returnedMinor > 0 || money.uncertainMinor > 0) && recipient?.email) {
     const lang = await resolveEmailLanguage(service, {
       tenantId: params.tenantId,
       personId: recipient.personId,
@@ -268,10 +335,13 @@ async function tellLatePayment(service: SupabaseClient, params: Ids, opts: { tri
       service: packageNameIn(pkg, lang),
       studio: row.name as string,
       when: bookingWhen(starts, ends, lang),
-      amount: amount(lang),
       happened,
-      returned,
-      checking,
+      lines: [
+        ...(money.returnedMinor > 0 ? [{ kind: "returned" as const, amount: shown(money.returnedMinor, lang) }] : []),
+        ...(money.uncertainMinor > 0 ? [{ kind: "checking" as const, amount: shown(money.uncertainMinor, lang) }] : []),
+        // Asked for by itself and not made: the studio sends it back (it is told "yours").
+        ...(tried && money.keptMinor > 0 ? [{ kind: "coming" as const, amount: shown(money.keptMinor, lang) }] : []),
+      ],
       bookUrl: `${tenantBaseUrl(row)}/book`,
     });
     await sendLoggedAnnouncementOnce(service, {
@@ -294,9 +364,12 @@ async function tellLatePayment(service: SupabaseClient, params: Ids, opts: { tri
     clientName: recipient?.name ?? null,
     service: packageNameIn(pkg, studioLang),
     when: bookingWhen(starts, ends, studioLang),
-    amount: amount(studioLang),
     happened,
-    money: checking ? "check" : returned ? "returned" : opts.tried ? "yours" : "kept",
+    lines: [
+      ...(money.returnedMinor > 0 ? [{ kind: "returned" as const, amount: shown(money.returnedMinor, studioLang) }] : []),
+      ...(money.uncertainMinor > 0 ? [{ kind: "check" as const, amount: shown(money.uncertainMinor, studioLang) }] : []),
+      ...(money.keptMinor > 0 ? [{ kind: tried ? "yours" as const : "kept" as const, amount: shown(money.keptMinor, studioLang) }] : []),
+    ],
   });
   for (const to of await resolveTenantAdminNotificationEmails(service, params.tenantId)) {
     // One key per booking and person, whatever the wording: the studio is told once.

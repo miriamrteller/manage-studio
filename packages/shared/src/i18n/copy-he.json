@@ -158,6 +158,7 @@
     "late_payment_studio_yours": "לא הצלחנו להחזיר {amount} אוטומטית. אפשר להחזיר מהתשלום.",
     "late_payment_studio_check": "ביקשנו מחברת הסליקה להחזיר {amount}, אבל לא הצלחנו לוודא שזה עבר. כדאי לבדוק איתם לפני שמחזירים משהו, כדי שזה לא יוחזר פעמיים.",
     "late_payment_studio_kept": "התשלום של {amount} נשמר. כדאי ליצור קשר ולהציע שעה אחרת, או להחזיר מהתשלום.",
+    "late_payment_studio_kept_rest": "שאר התשלום, {amount}, נשמר. כדאי ליצור קשר ולהציע שעה אחרת, או להחזיר מהתשלום.",
     "late_payment_return_checking": "{studio} ייצרו איתכם קשר לגבי התשלום של {amount}.",
     "free_again_subject": "אפשר לקבוע שעה חדשה ב{studio}, בחינם",
     "free_again_body": "הנה קוד להזמנה אחת בחינם של {service}: {code}\nהקוד עובד פעם אחת, עם כתובת המייל הזו.",

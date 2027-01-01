@@ -115,36 +115,32 @@ export function bookingChangedStudioEmail(input: {
  */
 export type LatePaymentHappened = "taken" | "passed" | "clash";
 
-/** To the client: their payment came after the booking's time went. */
+/** To the client: their payment came after the booking's time went. One line per amount. */
 export function latePaymentClientEmail(input: {
   lang: Language;
   clientName: string | null;
   service: string | null;
   studio: string;
   when: string;
-  amount: string;
   happened: LatePaymentHappened;
-  /** False: the studio still has to give it back itself. */
-  returned: boolean;
-  /** It may have gone back already, and the studio is checking: nothing promised either way. */
-  checking?: boolean;
+  /**
+   * returned: went back by itself; checking: may have gone back, and the studio is checking
+   * (nothing promised either way); coming: the studio will send it back.
+   */
+  lines: Array<{ kind: "returned" | "checking" | "coming"; amount: string }>;
   bookUrl: string;
 }): EmailText {
   const { lang } = input;
   const t = copyIn(lang);
   const name = firstName(input.clientName);
+  const key = { returned: "late_payment_returned", checking: "late_payment_return_checking", coming: "late_payment_return_coming" };
   return {
     subject: t("booking_change.late_payment_subject", { studio: input.studio }),
     body: [
       name ? t("booking_change.greeting_named", { name: isolateIn(lang, name) }) : t("booking_change.greeting"),
       "",
       t(`booking_change.late_payment_body_${input.happened}`, { when: input.when }),
-      t(input.checking
-        ? "booking_change.late_payment_return_checking"
-        : input.returned ? "booking_change.late_payment_returned" : "booking_change.late_payment_return_coming", {
-        amount: input.amount,
-        studio: isolateIn(lang, input.studio),
-      }),
+      ...input.lines.map((line) => t(`booking_change.${key[line.kind]}`, { amount: line.amount, studio: isolateIn(lang, input.studio) })),
       "",
       t("booking_change.late_payment_pick", { url: input.bookUrl }),
       "",
@@ -154,9 +150,10 @@ export function latePaymentClientEmail(input: {
 }
 
 /**
- * To the studio: what happened, and what became of the money:
+ * To the studio: what happened, then one line for each thing that became of the money, with its
+ * own amount:
  *  - returned: it went back by itself;
- *  - yours: OpalSwift tried and couldn't, so the studio gives it back;
+ *  - yours: OpalSwift asked and it didn't go back, so the studio gives it back;
  *  - check: the provider's answer was unclear, so the studio checks before giving anything back;
  *  - kept: nothing went back by itself; the studio decides.
  */
@@ -165,9 +162,8 @@ export function latePaymentStudioEmail(input: {
   clientName: string | null;
   service: string | null;
   when: string;
-  amount: string;
   happened: LatePaymentHappened;
-  money: "returned" | "yours" | "check" | "kept";
+  lines: Array<{ kind: "returned" | "yours" | "check" | "kept"; amount: string }>;
 }): EmailText {
   const t = copyIn(input.lang);
   const client = input.clientName?.trim() || "";
@@ -182,7 +178,8 @@ export function latePaymentStudioEmail(input: {
       }),
       t("booking_change.late_payment_studio_when", { when: input.when }),
       "",
-      t(`booking_change.late_payment_studio_${input.money}`, { amount: input.amount }),
+      // "Kept" after another line is the rest of the money, said as such.
+      ...input.lines.map((line) => t(`booking_change.late_payment_studio_${line.kind === "kept" && input.lines.length > 1 ? "kept_rest" : line.kind}`, { amount: line.amount })),
     ].join("\n"),
   };
 }
