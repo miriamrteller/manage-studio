@@ -83,7 +83,8 @@ describe('a refund pressed twice at the same instant gives back once', () => {
   });
 
   it('process-refund claims the key before the refund, and only a clear "no" frees it', () => {
-    const src = readFileSync(resolve(__dirname, '../../../../supabase/functions/process-refund/index.ts'), 'utf8');
+    // The press is handled in process-refund-request.ts (moved there 1 Jan 2027 to be run for real).
+    const src = readFileSync(resolve(__dirname, '../../../../supabase/functions/_shared/payments/process-refund-request.ts'), 'utf8');
     const claim = src.indexOf('claimRefundKey(service');
     expect(claim).toBeGreaterThan(-1);
     expect(claim).toBeLessThan(src.indexOf('refundPayment(service'));

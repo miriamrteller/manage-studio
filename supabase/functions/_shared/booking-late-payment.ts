@@ -53,6 +53,11 @@ const TRIED_NOTE = "late_payment_refund_tried";
 /** The payment notice finished: refund (if any) asked and people told. */
 const DONE_NOTE = "late_payment_notice_done";
 
+/** A booking paid after its time went: the daily run tells about its money (tellLatePayments). */
+export function isLatePaymentBooking(service: SupabaseClient, params: Ids): Promise<boolean> {
+  return hasNote(service, params, LATE_NOTE);
+}
+
 async function hasNote(service: SupabaseClient, params: Ids, action: string): Promise<boolean> {
   const { data, error } = await service
     .from("audit_log")
@@ -323,7 +328,9 @@ async function tellLatePayment(service: SupabaseClient, params: Ids): Promise<vo
   const recipient = await resolveEnrolmentNotificationRecipient(service, params.tenantId, engagement.person_id as string);
   // The client hears from us only when OpalSwift gave the money back, or asked to. Otherwise the
   // studio decides what to offer, and tells them.
-  if ((tried || money.returnedMinor > 0 || money.uncertainMinor > 0) && recipient?.email) {
+  // A refund the studio started itself (no "asked" note) is the studio's to tell about.
+  const told = (tried || money.returnedMinor > 0) && Boolean(recipient?.email);
+  if (told && recipient?.email) {
     const lang = await resolveEmailLanguage(service, {
       tenantId: params.tenantId,
       personId: recipient.personId,
@@ -338,7 +345,7 @@ async function tellLatePayment(service: SupabaseClient, params: Ids): Promise<vo
       happened,
       lines: [
         ...(money.returnedMinor > 0 ? [{ kind: "returned" as const, amount: shown(money.returnedMinor, lang) }] : []),
-        ...(money.uncertainMinor > 0 ? [{ kind: "checking" as const, amount: shown(money.uncertainMinor, lang) }] : []),
+        ...(tried && money.uncertainMinor > 0 ? [{ kind: "checking" as const, amount: shown(money.uncertainMinor, lang) }] : []),
         // Asked for by itself and not made: the studio sends it back (it is told "yours").
         ...(tried && money.keptMinor > 0 ? [{ kind: "coming" as const, amount: shown(money.keptMinor, lang) }] : []),
       ],
@@ -366,8 +373,10 @@ async function tellLatePayment(service: SupabaseClient, params: Ids): Promise<vo
     when: bookingWhen(starts, ends, studioLang),
     happened,
     lines: [
-      ...(money.returnedMinor > 0 ? [{ kind: "returned" as const, amount: shown(money.returnedMinor, studioLang) }] : []),
-      ...(money.uncertainMinor > 0 ? [{ kind: "check" as const, amount: shown(money.uncertainMinor, studioLang) }] : []),
+      // "We emailed them" only when they were emailed.
+      ...(money.returnedMinor > 0 ? [{ kind: told ? "returned" as const : "returned_unemailed" as const, amount: shown(money.returnedMinor, studioLang) }] : []),
+      // "We asked" only when OpalSwift asked; otherwise it was the studio's own press.
+      ...(money.uncertainMinor > 0 ? [{ kind: tried ? "check" as const : "check_yours" as const, amount: shown(money.uncertainMinor, studioLang) }] : []),
       ...(money.keptMinor > 0 ? [{ kind: tried ? "yours" as const : "kept" as const, amount: shown(money.keptMinor, studioLang) }] : []),
     ],
   });

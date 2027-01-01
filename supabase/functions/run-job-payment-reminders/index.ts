@@ -19,6 +19,7 @@ import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../_shared/email-dist/jobPayme
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { retryFailedBookingBalances } from "../_shared/payments/booking-balance.ts";
 import { tellLatePayments } from "../_shared/booking-late-payment.ts";
+import { tellStuckRefunds } from "../_shared/payments/stuck-refunds.ts";
 
 const BATCH_LIMIT = 200;
 
@@ -32,6 +33,13 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
   // A booking's rest that could not be saved when its deposit was paid: try again first, so
   // it is in Owed to you and gets its reminder in this same run.
   const balances = await retryFailedBookingBalances(service);
+  // A refund that stopped before it finished becomes "unsure", and the studio is told once to check.
+  // First, so a late payment's refund stuck this way is told about below. Nothing is refunded here.
+  const stuckRefunds = await tellStuckRefunds(service).catch((err) => {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[run-job-payment-reminders] unfinished refunds:", message);
+    return { looked: 0, failed: 0, error: message };
+  });
   // A paid booking whose time went: whoever wasn't told yet is told, once. Nothing is refunded
   // here. Not being able to list them never stops the reminders; this run then answers 500.
   const latePayments = await tellLatePayments(service).catch((err) => {
@@ -70,8 +78,11 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
     }
   }
 
-  console.log("[run-job-payment-reminders] done:", { processed: rows?.length ?? 0, balances, latePayments, ...results });
-  // The reminders went out; a late-payment list that couldn't be read is still a failed run.
-  const lateFailed = "error" in latePayments;
-  return jsonResponse({ ok: !lateFailed, today: todayIso, processed: rows?.length ?? 0, balances, latePayments, results }, lateFailed ? 500 : 200);
+  console.log("[run-job-payment-reminders] done:", { processed: rows?.length ?? 0, balances, latePayments, stuckRefunds, ...results });
+  // The reminders went out; a list that couldn't be read or told about is still a failed run.
+  const lateFailed = "error" in latePayments || "error" in stuckRefunds;
+  return jsonResponse(
+    { ok: !lateFailed, today: todayIso, processed: rows?.length ?? 0, balances, latePayments, stuckRefunds, results },
+    lateFailed ? 500 : 200,
+  );
 }));

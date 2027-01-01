@@ -103,9 +103,16 @@ export async function refundBooking(
       throw new Error(`Could not read the payment again: ${nowErr?.message ?? "not found"}`);
     }
     const leftNow = Number(now.total_amount_minor ?? 0) - Number(now.refund_amount_minor ?? 0);
-    if (leftNow <= 0 || !(REFUNDABLE_PAYMENT_STATUSES as readonly string[]).includes(now.status as string)) {
+    if (leftNow <= 0) {
       // Given back meanwhile, by someone else: nothing to do, and nothing was asked.
       await settleRefundKey(service, { tenantId: params.tenantId, key, outcome: "free" });
+      continue;
+    }
+    if (!(REFUNDABLE_PAYMENT_STATUSES as readonly string[]).includes(now.status as string)) {
+      // Money is still there but the payment is no longer refundable: never "nothing to give back".
+      // Nothing was asked of the provider; the studio is told it is still to sort out.
+      await settleRefundKey(service, { tenantId: params.tenantId, key, outcome: "free" });
+      out.leftForStudioMinor += leftNow;
       continue;
     }
     const result = await refundPayment(service, now, { reason: params.reason, actorUserId: null, requestKey: key });

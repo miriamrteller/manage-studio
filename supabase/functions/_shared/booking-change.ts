@@ -163,7 +163,7 @@ export function latePaymentStudioEmail(input: {
   service: string | null;
   when: string;
   happened: LatePaymentHappened;
-  lines: Array<{ kind: "returned" | "yours" | "check" | "kept"; amount: string }>;
+  lines: Array<{ kind: "returned" | "returned_unemailed" | "yours" | "check" | "check_yours" | "kept"; amount: string }>;
 }): EmailText {
   const t = copyIn(input.lang);
   const client = input.clientName?.trim() || "";
@@ -181,6 +181,20 @@ export function latePaymentStudioEmail(input: {
       // "Kept" after another line is the rest of the money, said as such.
       ...input.lines.map((line) => t(`booking_change.late_payment_studio_${line.kind === "kept" && input.lines.length > 1 ? "kept_rest" : line.kind}`, { amount: line.amount })),
     ].join("\n"),
+  };
+}
+
+/**
+ * To the studio: a refund stopped before it finished (its claim stayed "working"), so whether the
+ * money went back is unknown. Sent once by the daily run, which never refunds.
+ */
+export function refundCheckStudioEmail(input: { lang: Language; clientName: string | null; amount: string }): EmailText {
+  const t = copyIn(input.lang);
+  const client = input.clientName?.trim() || "";
+  const who = client ? isolateIn(input.lang, client) : t("booking_change.a_client");
+  return {
+    subject: t("refund_check.subject", { client: who }),
+    body: t("refund_check.body", { client: who, amount: input.amount }),
   };
 }
 

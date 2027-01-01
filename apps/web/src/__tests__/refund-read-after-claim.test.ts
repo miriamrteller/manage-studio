@@ -3,7 +3,8 @@
  * Both ways of refunding read the payment before the claim, so a refund that finished in between
  * (the studio's own, say) left an old "given back so far" to work from. And a part refund sent with
  * no key of its own was never claimed: now the server makes one from the payment, the amount and
- * what had gone back before.
+ * what had gone back before. Since then (1 Jan, later) such a part refund is refused with "please
+ * refresh the page": process-refund-presses.test.ts.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -124,6 +125,15 @@ it('the automatic refund: a part given back just before the claim, only the rest
   expect(r.refundedMinor).toBe(3900);
 });
 
+it('the automatic refund: a payment no longer refundable with money left is the studio\'s to sort, never "nothing"', async () => {
+  const db = world();
+  hooks.onClaim = () => Object.assign(db.payments[0], { status: 'failed' });
+  const r = await refundBooking(fakeDb(db), ids);
+  expect(h.asked).toEqual([]);
+  expect(r).toMatchObject({ refundedMinor: 0, leftForStudioMinor: 4900, uncertainMinor: 0 });
+  expect(db.refund_request_claims).toEqual([]);
+});
+
 it('the automatic refund: after an unsure refund it never asks the card company again', async () => {
   const db = world();
   db.refund_request_claims.push({ tenant_id: T, request_key: PAY, original_payment_id: PAY, state: 'unsure' });
@@ -146,10 +156,15 @@ describe('a part refund sent without a key', () => {
 });
 
 describe('process-refund', () => {
-  const src = readFileSync(resolve(__dirname, '../../../../supabase/functions/process-refund/index.ts'), 'utf8');
+  // The press moved to process-refund-request.ts (1 Jan 2027), where it is also run for real
+  // (process-refund-presses.test.ts).
+  const src = readFileSync(resolve(__dirname, '../../../../supabase/functions/_shared/payments/process-refund-request.ts'), 'utf8');
 
   it('every refund has a key and is claimed: never a refund without one', () => {
-    expect(src).toMatch(/derivedRefundKey\(/);
+    // A part refund without its own key is refused before anything is claimed or asked (stricter
+    // than a made-up key, which couldn't tell a repeated press from a second part refund).
+    expect(src).toMatch(/body\.amount_minor != null && !body\.request_key\) \{\s*return \{ status: 400/);
+    expect(src).toMatch(/const key = body\.request_key \?\? \(first\.id as string\)/);
     expect(src).not.toMatch(/if \(key\)/);
   });
 
