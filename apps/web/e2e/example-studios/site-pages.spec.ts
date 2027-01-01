@@ -95,6 +95,27 @@ test('every top bar link is in view on a phone, with no menu to open', async ({ 
   expect(await gap()).toBeGreaterThanOrEqual(0);
 });
 
+test('when the top bar links do not fit, their row scrolls sideways and the page does not', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  for (const lang of ['en', 'he']) {
+    await page.goto(`/?lang=${lang}`);
+    await page.addStyleTag({ content: '.nav-links a{font-size:22px!important}' }); // a visitor's larger text
+    const links = page.locator('.nav-links a');
+    await expect(links.first()).toBeInViewport({ ratio: 1 });
+    await expect(links.last()).not.toBeInViewport();
+    // One row: nothing wrapped.
+    expect(new Set(await links.evaluateAll((all) => all.map((a) => Math.round(a.getBoundingClientRect().top)))).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    // Hebrew scrolls the other way.
+    await page.locator('.nav-links').evaluate((row, by) => row.scrollBy({ left: by, behavior: 'instant' }), lang === 'he' ? -2000 : 2000);
+    await expect(links.last()).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollX)).toBe(0);
+    // The keyboard brings a hidden link back into view.
+    await links.first().focus();
+    await expect(links.first()).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('changing the language keeps the keyboard on the language button', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ['/', '/photographer']) {

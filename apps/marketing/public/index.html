@@ -131,11 +131,19 @@
 
   /* TWO FLOWS */
   .flows{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;max-width:1100px;margin:0 auto}
-  /* Phones and tablets: every top bar link stays in view, on a second row (no hidden menu). */
+  /* Phones and tablets: every top bar link stays in view, on a second row (no hidden menu).
+     Too narrow for them all, or larger text: the row alone scrolls sideways. The shading at an edge says
+     there is more that way; the two plain layers move with the links and cover it at the end. */
   @media(max-width:900px){html:root{scroll-padding-top:100px}
     nav .nav-in{flex-wrap:wrap;height:auto;padding-top:9px;row-gap:3px}
-    .nav-links{order:3;flex-basis:100%;gap:0 26px;flex-wrap:wrap}
-    .nav-links a{font-size:14px;white-space:nowrap;padding:8px 0}}
+    .nav-links{order:3;flex:0 0 100%;min-width:0;gap:0 26px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+      background:linear-gradient(90deg,#F7F8FC 50%,transparent) 0 -2px/48px calc(100% + 4px) no-repeat local,linear-gradient(270deg,#F7F8FC 50%,transparent) 100% -2px/48px calc(100% + 4px) no-repeat local,
+        linear-gradient(90deg,rgba(11,20,55,.24),transparent) 0 0/18px 100% no-repeat scroll,linear-gradient(270deg,rgba(11,20,55,.24),transparent) 100% 0/18px 100% no-repeat scroll}
+    .nav-cta{position:relative;z-index:1} /* the button's shadow falls over the row */
+    .nav-links::-webkit-scrollbar{display:none}
+    .nav-links a{flex:none;font-size:14px;white-space:nowrap;padding:8px 0}
+    .nav-links a:focus-visible{outline-offset:-2px}}
+  @media(max-width:600px){.nav-links{flex-basis:calc(100% + 36px);margin-inline:-18px;padding-inline:18px}}
   @media(max-width:480px){.nav-links{justify-content:space-between;gap:0 10px}nav .logo{font-size:18px;gap:6px}nav .logo .gem{width:24px;height:24px}}
   @media(max-width:340px){nav .logo .gem{display:none}nav .logo{font-size:17px}nav .nav-cta{gap:6px}nav .lang-toggle button{padding:7px 9px}}
   @media(max-width:400px){.editions{grid-template-columns:1fr 1fr!important}.edition{display:flex!important;flex-direction:column;align-items:center;text-align:center!important;padding:10px 6px!important}}
