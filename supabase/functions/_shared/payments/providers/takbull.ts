@@ -27,6 +27,7 @@ import { chargeKeyPeriod } from "../billing-time.ts";
 import type { ChargeMetadata, ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { loadPayer, type TakbullPayer } from "../takbull/payer.ts";
 import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
+import { findTakbullPaidAnswer, noteTakbullChargeUnclear, saveTakbullPaidAnswer } from "../takbull/charge-unclear-note.ts";
 import { reportEdgeError } from "../../monitoring.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
@@ -325,6 +326,9 @@ export class TakbullPaymentProvider implements PaymentProvider {
       if (existing.status === "succeeded" && metadata.charge_type === "renewal") {
         await this.finalisePaidCharge(existing.payment_id, metadata, takbullChargePeriod(key));
       }
+      // Paid but not saved: save it from Takbull's kept answer (server-only), sending nothing.
+      const paid = existing.status === "pending" && await findTakbullPaidAnswer(this.service, metadata.tenant_id, existing.payment_id);
+      if (paid) await this.settlePaidCharge(existing.payment_id, paid.orderRef, metadata, takbullChargePeriod(key), paid.paidAt);
       throw new TakbullDuplicateChargeError();
     }
 
@@ -378,7 +382,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
         throw err;
       }
       // No answer (network, timeout, server error): it may have gone through. Keep it pending.
-      await this.auditUnclear(metadata.tenant_id, paymentId, err instanceof Error ? err.message : "no answer");
+      await noteTakbullChargeUnclear(this.service, metadata.tenant_id, paymentId, err instanceof Error ? err.message : "no answer");
       return { providerPaymentRef: ref, pendingWebhook: true };
     }
 
@@ -390,11 +394,13 @@ export class TakbullPaymentProvider implements PaymentProvider {
     const orderRef = takbullTokenOrderRef(answer.orderId, ref);
     if (outcome === "unclear") {
       await this.service.from("payments").update({ provider_payment_ref: orderRef }).eq("id", paymentId).eq("status", "pending");
-      await this.auditUnclear(metadata.tenant_id, paymentId, `order status ${answer.orderStatus ?? "missing"}`);
+      await noteTakbullChargeUnclear(this.service, metadata.tenant_id, paymentId, `order status ${answer.orderStatus ?? "missing"}`);
       return { providerPaymentRef: orderRef, pendingWebhook: true };
     }
 
-    await this.settlePaidCharge(paymentId, orderRef, metadata, period);
+    const paidAt = new Date().toISOString();
+    await saveTakbullPaidAnswer(this.service, metadata.tenant_id, paymentId, { orderRef, amountMinor: params.amountMinor, paidAt });
+    await this.settlePaidCharge(paymentId, orderRef, metadata, period, paidAt);
     return { providerPaymentRef: orderRef };
   }
 
@@ -403,13 +409,20 @@ export class TakbullPaymentProvider implements PaymentProvider {
    * family it failed and charge them again. A failure is reported and written down, and the next
    * run finds this attempt by its key and finishes it instead of charging.
    */
-  private async settlePaidCharge(paymentId: string, orderRef: string, metadata: ChargeMetadata, period: string | null): Promise<void> {
+  private async settlePaidCharge(
+    paymentId: string,
+    orderRef: string,
+    metadata: ChargeMetadata,
+    period: string | null,
+    paidAt = new Date().toISOString(),
+  ): Promise<void> {
     try {
       const save = () =>
         this.service
           .from("payments")
-          .update({ provider_payment_ref: orderRef, status: "succeeded", paid_at: new Date().toISOString(), payment_method: "card" })
+          .update({ provider_payment_ref: orderRef, status: "succeeded", paid_at: paidAt, payment_method: "card" })
           .eq("id", paymentId)
+          .eq("tenant_id", metadata.tenant_id)
           .eq("status", "pending")
           .select("id")
           .maybeSingle();
@@ -423,7 +436,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       console.error("[takbull] paid, but not finished:", paymentId, reason);
       await reportEdgeError(err, "takbull-charge", { payment_id: paymentId, step: "after_paid" });
       // Takbull said paid: the card WAS charged (charged: true), only our record is unfinished.
-      await this.auditUnclear(metadata.tenant_id, paymentId, `Paid (${orderRef}), but not finished: ${reason}`, true);
+      await noteTakbullChargeUnclear(this.service, metadata.tenant_id, paymentId, `Paid (${orderRef}), but not finished: ${reason}`, true);
     }
   }
 
@@ -437,16 +450,6 @@ export class TakbullPaymentProvider implements PaymentProvider {
       ...(period ? { paidForPeriod: period } : {}),
       // Takbull issues the document with the charge (CreateDocument): nothing to queue.
       skipDocumentEnqueue: true,
-    });
-  }
-
-  private async auditUnclear(tenantId: string, paymentId: string, reason: string, charged = false): Promise<void> {
-    await this.service.from("audit_log").insert({
-      tenant_id: tenantId,
-      action: "payment.charge_unclear",
-      entity_type: "payment",
-      entity_id: paymentId,
-      after_state: { provider: "takbull", reason: reason.slice(0, 200), ...(charged ? { charged: true } : {}) },
     });
   }
 

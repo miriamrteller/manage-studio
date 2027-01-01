@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { alreadyRecorded, STALE_REFUND_CLAIM_MS } from "./record-request-key.ts";
-import { resolveEnrolmentNotificationRecipient, resolveTenantAdminNotificationEmails } from "../enrolment-recipient.ts";
+import { resolveEnrolmentNotificationRecipient, readTenantAdminNotificationEmails } from "../enrolment-recipient.ts";
 import { sendLoggedAnnouncementOnce } from "../logged-announcement.ts";
 import { TENANT_SENDER_COLUMNS } from "../notification-from.ts";
 import { refundCheckStudioEmail } from "../booking-change.ts";
@@ -107,7 +107,9 @@ async function tellStuckRefund(
     // provider: there is no payment provider to ask.
     const byHand = claim.by_hand === true || payment.provider === "manual" || !payment.provider_payment_ref;
     const email = refundCheckStudioEmail({ lang, clientName: person?.name ?? null, amount, byHand });
-    for (const to of await resolveTenantAdminNotificationEmails(service, tenantId)) {
+    // A failed read of the admins throws: the claim stays stuck and the next run tries again,
+    // rather than being marked unsure with nobody told.
+    for (const to of await readTenantAdminNotificationEmails(service, tenantId)) {
       // Once per refund and person. A failed send frees its key: the claim stays stuck, and the
       // next run tries again.
       const sent = await sendLoggedAnnouncementOnce(service, {
