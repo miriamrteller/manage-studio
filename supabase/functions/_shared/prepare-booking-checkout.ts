@@ -73,7 +73,7 @@ export async function prepareBookingCheckout(
   }
 
   // Load and validate the hold
-  const { data: hold } = await service
+  const { data: hold, error: holdErr } = await service
     .from("scheduling_holds")
     .select(
       "id, tenant_id, offering_id, starts_at, ends_at, expires_at, released_at, engagement_id, client_email",
@@ -81,6 +81,7 @@ export async function prepareBookingCheckout(
     .eq("id", body.hold_id)
     .maybeSingle();
 
+  if (holdErr) return { ok: false, error: holdErr.message, status: 500 };
   if (!hold || hold.tenant_id !== tenantId) return { ok: false, error: "Hold not found", status: 404 };
   if (hold.released_at) return { ok: false, error: "Hold released", status: 410 };
   if (new Date(hold.expires_at as string).getTime() <= Date.now()) {
@@ -163,15 +164,39 @@ export async function prepareBookingCheckout(
     .select("id")
     .single();
 
+  // One hold makes one booking (a unique rule in the database): a second press at the same
+  // moment gets the booking the first one made.
+  if (engErr?.code === "23505") {
+    const { data: made, error: madeErr } = await service
+      .from("engagements")
+      .select("id")
+      .eq("tenant_id", tenantId)
+      .eq("scheduling_hold_id", hold.id)
+      .maybeSingle();
+    if (madeErr || !made?.id) {
+      return { ok: false, error: madeErr?.message ?? "Failed to create booking", status: 500 };
+    }
+    const token = await mintToken(service, made.id as string, tenantId, body.client_email, hold.expires_at as string);
+    return {
+      ok: true,
+      response: {
+        engagement_id: made.id as string,
+        hold_id: hold.id as string,
+        token,
+        redirect_path: buildRedirect(made.id as string, token),
+      },
+    };
+  }
   if (engErr || !engagement?.id) {
     return { ok: false, error: engErr?.message ?? "Failed to create booking", status: 500 };
   }
   const engagementId = engagement.id as string;
 
-  await service
+  const { error: linkErr } = await service
     .from("scheduling_holds")
     .update({ engagement_id: engagementId })
     .eq("id", hold.id);
+  if (linkErr) return { ok: false, error: linkErr.message, status: 500 };
 
   // Every booked client gets a login, so they can sign in to their page. Never in the way
   // of the booking: any failure just means no login yet (the login page makes it later).
