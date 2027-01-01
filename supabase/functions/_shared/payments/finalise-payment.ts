@@ -29,14 +29,17 @@ async function auditExists(
   action: string,
   entityId: string,
 ): Promise<boolean> {
-  const { data } = await service
-    .from("audit_log")
-    .select("id")
-    .eq("tenant_id", tenantId)
-    .eq("action", action)
-    .eq("entity_id", entityId)
-    .limit(1)
-    .maybeSingle();
+  const data = mustRead(
+    await service
+      .from("audit_log")
+      .select("id")
+      .eq("tenant_id", tenantId)
+      .eq("action", action)
+      .eq("entity_id", entityId)
+      .limit(1)
+      .maybeSingle(),
+    "whether this payment was finished before",
+  );
   return Boolean(data);
 }
 
@@ -398,8 +401,19 @@ export async function finalisePayment(
   const paymentId = params.paymentRow.id;
   const auditAction =
     params.chargeType === "renewal" ? "renewal_payment_succeeded" : "payment_succeeded";
+  const firstTime = !(await auditExists(service, params.tenantId, auditAction, paymentId));
 
-  if (!(await auditExists(service, params.tenantId, auditAction, paymentId))) {
+  // A renewal's month is settled before anything else, so a delivery cut short here is finished by
+  // the next one with the same month (#1388).
+  let paidForPeriod = params.paidForPeriod;
+  if (params.chargeType === "renewal") {
+    if (!params.billingScheduleId) {
+      throw new Error("billingScheduleId required for renewal finalise");
+    }
+    paidForPeriod ??= (await renewalMonth(service, paymentId, params.billingScheduleId, firstTime)) ?? undefined;
+  }
+
+  if (firstTime) {
     await service.from("audit_log").insert({
       tenant_id: params.tenantId,
       action: auditAction,
@@ -411,13 +425,12 @@ export async function finalisePayment(
   }
 
   if (params.chargeType === "renewal") {
-    if (!params.billingScheduleId) {
-      throw new Error("billingScheduleId required for renewal finalise");
-    }
-    const paidForPeriod = params.paidForPeriod ??
-      (await renewalMonth(service, paymentId, params.billingScheduleId));
-    if (!params.monthNotYetPaid) {
-      await advanceBillingSchedule(service, params.billingScheduleId, new Date(), { paidForPeriod });
+    if (!paidForPeriod) {
+      // Finalised before, with no month saved: the plan was moved on (or not) then. Moving it now
+      // would pay a month this payment was never for.
+      console.warn("[finalisePayment] renewal delivered again with no month saved; plan left as it is", paymentId);
+    } else if (!params.monthNotYetPaid) {
+      await advanceBillingSchedule(service, params.billingScheduleId!, new Date(), { paidForPeriod });
     }
   } else {
     const { status, waiverDeadline, skipped, timeGone } = await activateInitialEngagement(
@@ -526,16 +539,23 @@ export async function finalisePayment(
 }
 
 /**
- * The month a renewal pays when its provider doesn't say (#1388): the month saved on the payment,
- * else the month the plan is on now, saved on the payment so a second delivery of the same payment
- * finds it there and never moves the plan on again. Never today's date.
+ * The month a renewal pays when the caller doesn't say (#1388). Every charge now carries its own
+ * month, so this is for one started before that: the month saved on the payment, else, the first
+ * time it is finished, the month the plan is on, saved on the payment so a second delivery finds it.
+ * A payment finished before with no month saved gets none (null). Never today's date.
  */
-async function renewalMonth(service: SupabaseClient, paymentId: string, scheduleId: string): Promise<string> {
+async function renewalMonth(
+  service: SupabaseClient,
+  paymentId: string,
+  scheduleId: string,
+  firstTime: boolean,
+): Promise<string | null> {
   const row = mustRead(
     await service.from("payments").select("paid_for_period").eq("id", paymentId).maybeSingle(),
     "the month this payment is for",
   ) as { paid_for_period?: string | null } | null;
   if (row?.paid_for_period && /^\d{4}-\d{2}$/.test(row.paid_for_period)) return row.paid_for_period;
+  if (!firstTime) return null;
   const plan = mustRead(
     await service.from("billing_schedules").select("next_billing_date").eq("id", scheduleId).maybeSingle(),
     "the plan's due month",

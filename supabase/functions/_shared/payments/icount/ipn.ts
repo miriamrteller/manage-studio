@@ -30,6 +30,7 @@ function metadataFromIpnParams(params: URLSearchParams, sum: number): ChargeMeta
     billing_account_id: params.get("billing_account_id") ?? "",
     charge_type: chargeTypeRaw === "renewal" ? "renewal" : "initial",
     billing_schedule_id: params.get("billing_schedule_id") || undefined,
+    paid_for_period: params.get("paid_for_period") || undefined,
     offering_id: params.get("offering_id") || undefined,
     person_id: params.get("person_id") || undefined,
     vat_rate: params.get("vat_rate") ?? "0",

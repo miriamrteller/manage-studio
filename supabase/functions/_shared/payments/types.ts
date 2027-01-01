@@ -12,6 +12,8 @@ export const ChargeMetadataSchema = z.object({
   pretax_amount_minor: z.string().optional(),
   vat_amount_minor: z.string().optional(),
   total_amount_minor: z.string().optional(),
+  /** Renewals: the month (YYYY-MM) this charge pays, set when it is made (#1388). */
+  paid_for_period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
   /** "1": save the card used for this charge for later renewals (card link, payments B b). */
   save_card: z.literal("1").optional(),
 });

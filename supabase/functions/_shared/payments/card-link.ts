@@ -145,6 +145,7 @@ export async function createCardLinkCharge(
       totalMinor: amountMinor,
       chargeType: "renewal",
       billingScheduleId: schedule.id as string,
+      paidForPeriod: period,
     }),
     save_card: "1" as const,
   };
