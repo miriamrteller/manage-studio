@@ -5883,7 +5883,7 @@
       "disconnect": "Disconnect",
       "disconnected": "Disconnected. Your API Key and Secret are still saved.",
       "connected_since": "Connected to SmugMug since {{date}}.",
-      "not_connected": "Connect SmugMug to open your shop.",
+      "not_connected": "SmugMug isn't connected. Your shop works without it: you can upload the photos to OpalSwift instead.",
       "result": {
         "keys": "Your API Key and Secret work. Press Connect SmugMug to finish.",
         "account": "Connected and working.",
@@ -6573,7 +6573,7 @@
       },
       "photo_shop": {
         "label": "Photo shop",
-        "hint": "Clients buy photo downloads from the studio's SmugMug gallery."
+        "hint": "Clients buy photo downloads from photos the studio uploads, or from its SmugMug gallery. On by itself for new photographers."
       },
       "studio_shop": {
         "label": "Shop",

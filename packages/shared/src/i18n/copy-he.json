@@ -8,7 +8,7 @@
       "cash_subject": "הזמנת תמונות חדשה, תשלום {how}: {client} ({count})",
       "cash_body": "{client} הזמין/ה {count} תמונות, בסך {total}, וישלם/תשלם {how}.\n\nהתמונות:\n{list}\n\nכשמקבלים את הכסף, יש ללחוץ על \"רישום תשלום במזומן\" בהזמנה:\n{url}",
       "subject": "הזמנת תמונות חדשה: {client} ({count})",
-      "body": "{client} קנה/תה {count} תמונות, בסך {total}.\n\nהתמונות:\n{list}\n\nיש ליצור ב-SmugMug גלריית הורדה עם התמונות האלה, להדביק את הקישור בהזמנה וללחוץ על שליחה:\n{url}"
+      "body": "{client} קנה/תה {count} תמונות, בסך {total}.\n\nהתמונות:\n{list}\n\nיש לשים את התמונות המוכנות בתיקיית הורדה (למשל ב-Google Drive, ב-WeTransfer או ב-SmugMug), להדביק את הקישור בהזמנה וללחוץ על שליחה:\n{url}"
     },
     "pay_direct": {
       "subject": "הזמנת התמונות שלך מ{studio}: איך משלמים",

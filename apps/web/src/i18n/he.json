@@ -6001,7 +6001,7 @@
       "disconnect": "ניתוק",
       "disconnected": "החיבור נותק. ה-API Key וה-API Secret עדיין שמורים.",
       "connected_since": "מחובר ל-SmugMug מאז {{date}}.",
-      "not_connected": "כדי לפתוח את החנות, צריך לחבר את SmugMug.",
+      "not_connected": "SmugMug לא מחובר. החנות עובדת גם בלעדיו: אפשר להעלות את התמונות ישירות ל-OpalSwift.",
       "result": {
         "keys": "ה-API Key וה-API Secret תקינים. כדי לסיים, לוחצים על חיבור SmugMug.",
         "account": "מחובר ועובד.",
@@ -6703,7 +6703,7 @@
       },
       "photo_shop": {
         "label": "חנות תמונות",
-        "hint": "לקוחות קונים הורדות של תמונות מהגלריה של הסטודיו ב-SmugMug."
+        "hint": "לקוחות קונים הורדות של תמונות שהסטודיו העלה, או מהגלריה שלו ב-SmugMug. מופעל מעצמו לצלמים חדשים."
       },
       "studio_shop": {
         "label": "חנות",

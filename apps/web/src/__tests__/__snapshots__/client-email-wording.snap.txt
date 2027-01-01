@@ -8,7 +8,7 @@ The photos:
 • IMG_1.jpg (a1)
 • IMG_2.jpg (b2)
 
-Make a download gallery on SmugMug with these photos, paste its link into the order and press Send:
+Put the finished photos in a download folder (for example Google Drive, WeTransfer or SmugMug), paste its link into the order and press Send:
 https://x.test/shoot
 
 ===== photo shop: studio order, cash false, payHow null [he]
@@ -21,7 +21,7 @@ Noa Levi קנה/תה 2 תמונות, בסך ₪120.
 • IMG_1.jpg (a1)
 • IMG_2.jpg (b2)
 
-יש ליצור ב-SmugMug גלריית הורדה עם התמונות האלה, להדביק את הקישור בהזמנה וללחוץ על שליחה:
+יש לשים את התמונות המוכנות בתיקיית הורדה (למשל ב-Google Drive, ב-WeTransfer או ב-SmugMug), להדביק את הקישור בהזמנה וללחוץ על שליחה:
 https://x.test/shoot
 
 ===== photo shop: studio order, cash false, payHow by Bit [en]
@@ -34,7 +34,7 @@ The photos:
 • IMG_1.jpg (a1)
 • IMG_2.jpg (b2)
 
-Make a download gallery on SmugMug with these photos, paste its link into the order and press Send:
+Put the finished photos in a download folder (for example Google Drive, WeTransfer or SmugMug), paste its link into the order and press Send:
 https://x.test/shoot
 
 ===== photo shop: studio order, cash false, payHow by Bit [he]
@@ -47,7 +47,7 @@ Noa Levi קנה/תה 2 תמונות, בסך ₪120.
 • IMG_1.jpg (a1)
 • IMG_2.jpg (b2)
 
-יש ליצור ב-SmugMug גלריית הורדה עם התמונות האלה, להדביק את הקישור בהזמנה וללחוץ על שליחה:
+יש לשים את התמונות המוכנות בתיקיית הורדה (למשל ב-Google Drive, ב-WeTransfer או ב-SmugMug), להדביק את הקישור בהזמנה וללחוץ על שליחה:
 https://x.test/shoot
 
 ===== photo shop: studio order, cash true, payHow null [en]
