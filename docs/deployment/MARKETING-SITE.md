@@ -38,6 +38,14 @@ Every "Try it free" / "נסו בחינם" button goes to `https://app.opalswift.
 
 The contact form below stays on the home page for questions.
 
+## Where a visitor came from
+
+A shared link can land on any page with a tag: `https://opalswift.com/?from=status` (small letters,
+digits and hyphens, 40 at most). `public/visit-tag.js` remembers it in that browser for 30 days and
+puts it on every way into sign-up, so it reaches the new studio (`tenants.signup_from`) and its HQ
+lead even when the visitor looks around first. On a field page the page's own name moves to
+`field=`, so the set-up still opens on that kind of business. A newer tag replaces an older one.
+
 ## The email box
 
 On the first screen of the home page and of the 18 business pages, `public/start-box.js` puts an
