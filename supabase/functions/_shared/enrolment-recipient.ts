@@ -99,16 +99,21 @@ export async function resolveAdminLinkRecipientEmail(
 }
 
 /** Tenant admin inboxes for operational notifications (e.g. new appointment bookings). */
-export async function resolveTenantAdminNotificationEmails(
+/**
+ * The studio admins' emails. A failed read throws: use this where "nobody to tell" must never be
+ * taken for "told" (the daily runs, which try again next time).
+ */
+export async function readTenantAdminNotificationEmails(
   service: SupabaseClient,
   tenantId: string,
 ): Promise<string[]> {
-  const { data: rows } = await service
+  const { data: rows, error } = await service
     .from("user_profiles")
     .select("email")
     .eq("tenant_id", tenantId)
     .contains("role", ["tenant_admin"])
     .eq("is_platform_support", false);
+  if (error) throw new Error(`Could not read the studio's admins: ${error.message}`);
 
   const emails = new Set<string>();
   for (const row of rows ?? []) {
@@ -116,4 +121,17 @@ export async function resolveTenantAdminNotificationEmails(
     if (email) emails.add(email);
   }
   return [...emails];
+}
+
+/** The same, for a notice that must never stop the work around it: a failed read is logged, and nobody is emailed. */
+export async function resolveTenantAdminNotificationEmails(
+  service: SupabaseClient,
+  tenantId: string,
+): Promise<string[]> {
+  try {
+    return await readTenantAdminNotificationEmails(service, tenantId);
+  } catch (err) {
+    console.error("[notify] could not read the studio's admins:", err instanceof Error ? err.message : err, { tenantId });
+    return [];
+  }
 }

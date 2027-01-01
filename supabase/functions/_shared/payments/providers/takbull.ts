@@ -422,7 +422,8 @@ export class TakbullPaymentProvider implements PaymentProvider {
       const reason = err instanceof Error ? err.message : "Unknown error";
       console.error("[takbull] paid, but not finished:", paymentId, reason);
       await reportEdgeError(err, "takbull-charge", { payment_id: paymentId, step: "after_paid" });
-      await this.auditUnclear(metadata.tenant_id, paymentId, `Paid (${orderRef}), but not finished: ${reason}`);
+      // Takbull said paid: the card WAS charged (charged: true), only our record is unfinished.
+      await this.auditUnclear(metadata.tenant_id, paymentId, `Paid (${orderRef}), but not finished: ${reason}`, true);
     }
   }
 
@@ -439,13 +440,13 @@ export class TakbullPaymentProvider implements PaymentProvider {
     });
   }
 
-  private async auditUnclear(tenantId: string, paymentId: string, reason: string): Promise<void> {
+  private async auditUnclear(tenantId: string, paymentId: string, reason: string, charged = false): Promise<void> {
     await this.service.from("audit_log").insert({
       tenant_id: tenantId,
       action: "payment.charge_unclear",
       entity_type: "payment",
       entity_id: paymentId,
-      after_state: { provider: "takbull", reason: reason.slice(0, 200) },
+      after_state: { provider: "takbull", reason: reason.slice(0, 200), ...(charged ? { charged: true } : {}) },
     });
   }
 
