@@ -86,6 +86,7 @@ Deno.serve(withMonitoring("verify-whatsapp-otp", async (req: Request) => {
       const verifyResponse = await fetch(
         `https://verify.twilio.com/v2/Services/VA${twilioAccountSid.substring(2)}/VerificationCheck`,
         {
+          signal: AbortSignal.timeout(15_000), // No answer in time: not verified; the person can try again.
           method: "POST",
           headers: {
             "Authorization": `Basic ${authString}`,

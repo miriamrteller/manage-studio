@@ -10,7 +10,7 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatCurrency } from "../email-dist/format.js";
-import { announcementAlreadySent, sendLoggedAnnouncement } from "../logged-announcement.ts";
+import { announcementAlreadySent, sendLoggedAnnouncementOnce } from "../logged-announcement.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { TENANT_SENDER_COLUMNS } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
@@ -142,7 +142,7 @@ export async function remindClientPaymentProofs(service: SupabaseClient, now = n
         words: ownWordsFor(tenant.email_texts, "payment_proof_reminder", language),
       });
       if (
-        await sendLoggedAnnouncement(service, {
+        (await sendLoggedAnnouncementOnce(service, {
           tenant,
           tenantId: r.tenant_id,
           to: recipient.email,
@@ -153,7 +153,7 @@ export async function remindClientPaymentProofs(service: SupabaseClient, now = n
           ...email,
           variables: { payment_proof_id: r.id },
           replyFor: r.payment_request_id ? { payment_request_id: r.payment_request_id } : { engagement_id: r.engagement_id as string },
-        })
+        })) === "sent"
       ) sent += 1;
     } catch (e) {
       console.error("[payment-proof-reminders] reminder failed", r.id, String(e));

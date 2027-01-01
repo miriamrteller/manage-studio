@@ -4,7 +4,7 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatCurrency } from "../email-dist/format.js";
-import { announcementAlreadySent, sendLoggedAnnouncement } from "../logged-announcement.ts";
+import { announcementAlreadySent, sendLoggedAnnouncementOnce } from "../logged-announcement.ts";
 import { TENANT_SENDER_COLUMNS } from "../notification-from.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
@@ -79,7 +79,7 @@ export async function thankClientForProof(service: SupabaseClient, p: {
       what: p.what(language),
       totalFormatted: money(p.amountMinor, p.currency, language),
     });
-    return await sendLoggedAnnouncement(service, {
+    return (await sendLoggedAnnouncementOnce(service, {
       tenant,
       tenantId: p.tenantId,
       to: recipient.email,
@@ -89,7 +89,7 @@ export async function thankClientForProof(service: SupabaseClient, p: {
       templateName: PROOF_THANKS_TEMPLATE,
       ...email,
       variables: p.variables,
-    });
+    })) === "sent";
   } catch (e) {
     console.error("[client-thanks] screenshot thank-you failed", String(e));
     return false;
@@ -170,7 +170,7 @@ export async function thankClientForEnrolment(service: SupabaseClient, p: {
       classDetails: { day: details.day, time: details.time, startDate: details.startDate },
       payUrl: pay.paymentUrl,
     });
-    return await sendLoggedAnnouncement(service, {
+    return (await sendLoggedAnnouncementOnce(service, {
       tenant,
       tenantId: p.tenantId,
       to: recipient.email,
@@ -182,7 +182,7 @@ export async function thankClientForEnrolment(service: SupabaseClient, p: {
       variables: { engagement_id: p.engagementId },
       // Still to pay: a reply with a payment screenshot is saved on the place (owner, 24 Dec 2026).
       ...(stage === "proof_sent" ? {} : { replyFor: { engagement_id: p.engagementId } }),
-    });
+    })) === "sent";
   } catch (e) {
     console.error("[client-thanks] enrolment thank-you failed", String(e));
     return false;
@@ -233,7 +233,7 @@ export async function thankClientForSignedForm(service: SupabaseClient, p: {
       studentName,
       healthDeclaration,
     });
-    return await sendLoggedAnnouncement(service, {
+    return (await sendLoggedAnnouncementOnce(service, {
       tenant,
       tenantId: p.tenantId,
       to,
@@ -243,7 +243,7 @@ export async function thankClientForSignedForm(service: SupabaseClient, p: {
       templateName: FORM_SIGNED_TEMPLATE,
       ...email,
       variables: { waiver_evidence_id: p.evidenceId },
-    });
+    })) === "sent";
   } catch (e) {
     console.error("[client-thanks] signed form thank-you failed", String(e));
     return false;
