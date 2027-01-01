@@ -10167,6 +10167,10 @@ export type Database = {
                 };
                 Returns: string;
             };
+            founder_places_left: {
+                Args: never;
+                Returns: number;
+            };
             get_admin_dashboard_overview: {
                 Args: never;
                 Returns: Json;
