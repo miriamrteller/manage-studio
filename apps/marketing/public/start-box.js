@@ -1,6 +1,6 @@
 /**
  * The email box beside "Try it free" (owner, 29 Dec 2026), on the first screen of the home page
- * and every page for a kind of business. It takes the place of the main button in .hero-cta:
+ * and every page for a kind of business, and at the end of every blog article. It takes the place of the main button in .hero-cta:
  *
  *   type an email, press Try it free: the email goes to HQ's Leads (POST /api/start) and
  *   sign-up opens on app.opalswift.com with it filled in. An empty box just opens sign-up.
@@ -68,6 +68,8 @@
 
   var page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'home';
   if (page === 'index') page = 'home';
+  /* Every blog article is one place, "blog" (SIGNUP_PAGES). */
+  if (/^\/(en\/)?blog(\/|$)/.test(location.pathname)) page = 'blog';
 
   var form = el('form', 'start');
   form.noValidate = true;

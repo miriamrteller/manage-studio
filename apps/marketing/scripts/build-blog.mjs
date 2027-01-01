@@ -79,7 +79,7 @@ const T = {
     authors: "הכותבים", moreBy: (n) => `כל המאמרים של ${n}`,
     disclosure: (n) => `${n} הוא שם עט של צוות OpalSwift. המאמר נכתב בעזרת בינה מלאכותית, ואז נבדק עובדתית ונערך לפני הפרסום.`,
     disclosureF: (n) => `${n} היא שם עט של צוות OpalSwift. המאמר נכתב בעזרת בינה מלאכותית, ואז נבדק עובדתית ונערך לפני הפרסום.`,
-    mistake: "מצאתם טעות? כתבו לנו ל־", cta: "רוצים לראות איך OpalSwift עובד בתחום שלכם?", ctaLink: "בחרו את התחום שלכם",
+    mistake: "מצאתם טעות? כתבו לנו ל־", cta: "רוצים לנסות את OpalSwift בעסק שלכם?", ctaText: "הצעות מחיר, הרשמות, מקדמות ותזכורות תשלום במקום אחד. 14 יום בחינם, בלי כרטיס אשראי.", ctaButton: "נסו בחינם", ctaLink: "איך זה עובד בתחום שלכם",
     updated: "עודכן", related: "עוד מאמרים",
     signin: "כניסה", terms: "תנאי שימוש", privacy: "פרטיות", access: "הצהרת נגישות", skip: "דילוג לתוכן הראשי", navLabel: "ראשי", shortcuts: "קיצורי דרך", about: "אודות ויצירת קשר",
   },
@@ -90,7 +90,7 @@ const T = {
     authors: "The writers", moreBy: (n) => `All articles by ${n}`,
     disclosure: (n) => `${n} is a pen name of the OpalSwift team. This article was drafted with AI's help, then fact-checked and edited before publishing.`,
     disclosureF: null,
-    mistake: "Spotted a mistake? Tell us at ", cta: "Want to see how OpalSwift works in your field?", ctaLink: "Choose your field",
+    mistake: "Spotted a mistake? Tell us at ", cta: "Want to try OpalSwift in your business?", ctaText: "Quotes, sign-ups, deposits and payment reminders in one place. 14 days free, no card needed.", ctaButton: "Try it free", ctaLink: "See how it works in your field",
     updated: "Updated", related: "More articles",
     signin: "Sign in", terms: "Terms", privacy: "Privacy", access: "Accessibility statement", skip: "Skip to main content", navLabel: "Main", shortcuts: "Shortcuts", about: "About and contact",
   },
@@ -355,7 +355,13 @@ function articlePage(lang, p, related = []) {
 <h1>${esc(meta.title)}</h1>
 <p class="byline">${t.by} <a href="${authorUrl(lang, id)}">${esc(name)}</a> · <time datetime="${isoIsrael(p.at)}">${longDate(p.at, lang)}</time>${updated ? ` · ${t.updated} <time datetime="${isoIsrael(updated)}">${longDate(updated, lang)}</time>` : ""} · ${t.minutes(minutes(body))}</p>
 ${html}
-<aside class="cta"><b>${t.cta}</b> <a href="/skins">${t.ctaLink}</a></aside>
+<section class="join" aria-labelledby="join-title">
+<h2 id="join-title">${t.cta}</h2>
+<p>${t.ctaText}</p>
+<div class="hero-cta"><a class="btn btn-primary" href="https://app.opalswift.com/signup?from=blog&amp;lang=${lang}">${t.ctaButton}</a></div>
+<p class="join-more"><a href="/skins">${t.ctaLink}</a></p>
+</section>
+<script src="/start-box.js" defer></script>
 <p class="how">${esc(disclosure(lang, id))} ${t.mistake}<a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
 </article>
 ${related.length ? `<section class="related"><h2>${t.related}</h2><div class="grid">${related.map((o) => cardHtml(lang, o)).join("\n")}</div></section>` : ""}`,

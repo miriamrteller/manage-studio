@@ -846,7 +846,8 @@
             "translator": "Translators page",
             "workshops": "Workshops page",
             "signup": "Sign-up page",
-            "contact": "Contact form"
+            "contact": "Contact form",
+            "blog": "Blog article"
         }
     },
     "waiver_reminder": {

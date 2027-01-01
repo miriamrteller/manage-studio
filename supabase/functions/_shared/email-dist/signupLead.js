@@ -59,7 +59,7 @@ export const SIGNUP_PAGES = [
     'dance-teacher', 'designer', 'driving-instructor', 'event-planner', 'interior',
     'music-teacher', 'personal-trainer', 'photographer', 'private-tutor', 'swim-coach',
     'therapist', 'trades', 'translator', 'workshops', 'signup',
-    'contact',
+    'contact', 'blog',
 ];
 const SITE_PREFIX = 'site:';
 /** leads.campaign for a website page; a page we don't know is left out, never guessed. */
