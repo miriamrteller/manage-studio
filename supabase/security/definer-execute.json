@@ -336,6 +336,7 @@
       "finance_summary_for_tenant",
       "claim_private_offer_for",
       "founder_places_left",
+      "founder_invitation_free_until",
       "private_offer_for_studio",
       "setup_call_credit_for",
       "marketing_optin_by_email",

@@ -29,6 +29,8 @@ export type FounderPlace = {
   free_call: boolean;
   /** yyyy-mm-dd: this place's studio is free until the end of this day once it uses the code. */
   free_until: string | null;
+  /** yyyy-mm-dd: for a used place, the day its studio is really free until; null: the usual trial or a plan. */
+  studio_free_until: string | null;
 };
 export type SetupCallChoice = { offering_id: string; name: string; booking_texts: unknown; price_minor: number; currency: string; chosen: boolean };
 
