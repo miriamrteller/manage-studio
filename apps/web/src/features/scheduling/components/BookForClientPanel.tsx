@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { SlotPicker } from './SlotPicker';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { BookingCalendar } from './BookingCalendar';
+import { isSlotGone, refreshOfferedTimes } from '@/features/scheduling/lib/slotGone';
 import { BookingService, type AvailableSlot } from '../bookingService';
 import { formatAppointmentWhen } from '../lib/formatAppointmentWhen';
 import { friendlyError } from '@/lib/userError';
@@ -187,6 +188,11 @@ export function BookForClientPanel({ onBooked, startFor = null }: { onBooked: ()
       onBooked();
     } catch (e) {
       setError(friendlyError(e, t));
+      // The time is no longer offered: show the times again; what was typed stays.
+      if (isSlotGone(e)) {
+        setSlot(null);
+        refreshOfferedTimes(queryClient);
+      }
     } finally {
       setSubmitting(false);
     }

@@ -53,7 +53,9 @@ export function BookingHoursSection() {
 
   const penaltiesEnabled = hasFeature(FEATURES.scheduling.penalties);
   // A limited run of dates, and money back on a cancel in time (owner, 29 Dec 2026).
-  const bookingMore = useIsReleased()('booking_more');
+  const isReleased = useIsReleased();
+  const bookingMore = isReleased('booking_more');
+  const keepNextFree = isReleased('keep_next_free');
 
   const settingsQuery = useQuery({
     // Not ['bookingSettings', id]: BookingServicesPage and useBookingEnabled cache
@@ -190,6 +192,18 @@ export function BookingHoursSection() {
               onChange={(e) => update('buffer_mins', Number(e.target.value))}
             />
           </Field>
+          {keepNextFree && (
+            <div className="space-y-1 sm:col-span-2">
+              <label className="flex items-center gap-2">
+                <Checkbox
+                  checked={settings.keep_next_free}
+                  onCheckedChange={(c) => update('keep_next_free', c)}
+                />
+                <span className="text-sm font-medium text-gray-700">{t('scheduling.booking.keep_next_free')}</span>
+              </label>
+              <p className="text-sm text-gray-500">{t('scheduling.booking.keep_next_free_hint')}</p>
+            </div>
+          )}
           <Field label={t('scheduling.booking.max_per_day')}>
             <Input
               type="number"
