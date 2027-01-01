@@ -27,12 +27,14 @@ export async function alreadyRecorded(
   key: string | undefined,
 ): Promise<string | null> {
   if (!key) return null;
-  const { data } = await service
+  const { data, error } = await service
     .from("payments")
     .select("id")
     .eq("tenant_id", tenantId)
     .eq("record_request_key", key)
     .maybeSingle();
+  // Not being able to look is never "not recorded yet": that could record or refund it twice.
+  if (error) throw new Error(`Could not check whether this was recorded before: ${error.message}`);
   return (data?.id as string | undefined) ?? null;
 }
 
@@ -48,25 +50,58 @@ export function isRequestKeyClash(error: { code?: string; message?: string } | n
  */
 export type RefundClaim =
   | { claimed: true }
-  | { claimed: false; state: "working" | "done" | "unsure"; paymentId: string | null };
+  | { claimed: false; state: "working" | "done" | "unsure"; paymentId: string | null }
+  /** Another refund of the same payment (another key) is being made right now. */
+  | { claimed: false; state: "busy"; paymentId: null };
+
+/**
+ * Longer than any Edge Function can run: a 'working' claim this old was never finished (the
+ * function stopped), so whether its money moved is unclear.
+ */
+export const STALE_REFUND_CLAIM_MS = 10 * 60_000;
+
+function isOneWorkingClash(error: { code?: string; message?: string }): boolean {
+  return error.code === "23505" && /one_working_per_payment/.test(error.message ?? "");
+}
 
 export async function claimRefundKey(
   service: SupabaseClient,
   params: { tenantId: string; key: string; originalPaymentId: string },
+  now: Date = new Date(),
 ): Promise<RefundClaim> {
-  const { error } = await service.from("refund_request_claims").insert({
-    tenant_id: params.tenantId,
-    request_key: params.key,
-    original_payment_id: params.originalPaymentId,
-  });
+  const insert = () =>
+    service.from("refund_request_claims").insert({
+      tenant_id: params.tenantId,
+      request_key: params.key,
+      original_payment_id: params.originalPaymentId,
+    });
+  let { error } = await insert();
+  if (error && isOneWorkingClash(error)) {
+    // One refund of a payment at a time. A claim left 'working' by a run that stopped is marked
+    // unsure (its money may have moved, so the studio checks), and then this refund may start.
+    const { data: stale, error: staleErr } = await service
+      .from("refund_request_claims")
+      .update({ state: "unsure", updated_at: now.toISOString() })
+      .eq("tenant_id", params.tenantId)
+      .eq("original_payment_id", params.originalPaymentId)
+      .eq("state", "working")
+      .lt("created_at", new Date(now.getTime() - STALE_REFUND_CLAIM_MS).toISOString())
+      .select("request_key");
+    if (staleErr) throw new Error(`refund claim failed: ${staleErr.message}`);
+    if ((stale ?? []).length === 0) return { claimed: false, state: "busy", paymentId: null };
+    ({ error } = await insert());
+    if (error && isOneWorkingClash(error)) return { claimed: false, state: "busy", paymentId: null };
+  }
   if (!error) return { claimed: true };
   if (error.code !== "23505") throw new Error(`refund claim failed: ${error.message}`);
-  const { data } = await service
+  const { data, error: readErr } = await service
     .from("refund_request_claims")
     .select("state, payment_id")
     .eq("tenant_id", params.tenantId)
     .eq("request_key", params.key)
     .maybeSingle();
+  // Not being able to look is never "free to refund": it counts as being made.
+  if (readErr) throw new Error(`refund claim failed: ${readErr.message}`);
   return {
     claimed: false,
     state: ((data?.state as string | undefined) ?? "working") as "working" | "done" | "unsure",
@@ -78,14 +113,16 @@ export async function claimRefundKey(
 export async function settleRefundKey(
   service: SupabaseClient,
   params: { tenantId: string; key: string; outcome: "done" | "unsure" | "free"; paymentId?: string },
-): Promise<void> {
+): Promise<boolean> {
   const q = service.from("refund_request_claims");
-  if (params.outcome === "free") {
-    await q.delete().eq("tenant_id", params.tenantId).eq("request_key", params.key);
-    return;
-  }
-  await q
-    .update({ state: params.outcome, payment_id: params.paymentId ?? null, updated_at: new Date().toISOString() })
-    .eq("tenant_id", params.tenantId)
-    .eq("request_key", params.key);
+  const { error } = params.outcome === "free"
+    ? await q.delete().eq("tenant_id", params.tenantId).eq("request_key", params.key)
+    : await q
+      .update({ state: params.outcome, payment_id: params.paymentId ?? null, updated_at: new Date().toISOString() })
+      .eq("tenant_id", params.tenantId)
+      .eq("request_key", params.key);
+  // Never silent. The claim stays 'working', so nothing is refunded twice: the same key is never
+  // asked again, and after STALE_REFUND_CLAIM_MS it counts as unsure (the studio checks).
+  if (error) console.error("[refund-claim] could not save the refund's outcome:", error.message, params.outcome);
+  return !error;
 }
