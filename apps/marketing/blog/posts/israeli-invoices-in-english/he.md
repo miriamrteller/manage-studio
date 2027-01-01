@@ -3,7 +3,7 @@ title: "חשבונית מס, חשבונית עסקה וקבלה באנגלית: 
 description: "איך אומרים באנגלית חשבונית מס, חשבונית עסקה וקבלה, מה חייב להופיע בחשבונית מס, מהו מספר הקצאה, ומה לכתוב ללקוח דובר אנגלית."
 coverAlt: שלושה מסמכים בשורה, מחוברים בקו, ועל האחרון תווית עם מספר
 author: yoni
-publish: 2027-01-04 12:00
+publish: 2027-01-01 08:00
 taxOrLegal: true
 related: osek-patur-receipt-or-invoice, from-osek-patur-to-osek-murshe, get-paid-on-time-freelancer
 ---

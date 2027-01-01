@@ -3,7 +3,7 @@ title: "Driving instructor software in Israel: accounting, bookings and payments
 description: "What driving instructor software should do in Israel: lessons, payments, receipts and the books you must keep. Six checks and a 20-minute test."
 coverAlt: A steering wheel beside a week of lesson slots, most of them ticked
 author: yoni
-publish: 2027-01-03 16:00
+publish: 2027-01-01 08:00
 taxOrLegal: true
 related: get-paid-on-time-freelancer, client-management-for-freelancers, from-osek-patur-to-osek-murshe
 ---

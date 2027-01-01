@@ -3,7 +3,7 @@ title: "Osek patur expenses: what you can claim, and when 30% is enough"
 description: "Which expenses an osek patur can claim against income tax, what counts only in part, and how to tell if the automatic 30% is better for you."
 coverAlt: A pile of receipts beside a circle divided into thirty and seventy percent
 author: yoni
-publish: 2027-01-03 12:00
+publish: 2027-01-01 08:00
 taxOrLegal: true
 related: osek-patur-or-osek-zair, osek-patur-receipt-or-invoice, how-to-open-an-osek-patur
 ---
