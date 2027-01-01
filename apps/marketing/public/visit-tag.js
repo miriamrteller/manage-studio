@@ -1,10 +1,11 @@
 /**
- * Where a visitor came from, kept until they sign up (owner, 1 Jan 2027). A shared link lands on a
- * page with ?from=<tag> (https://opalswift.com/?from=status). The tag is remembered in this browser
- * and put on every link to sign-up, so a visitor who first looks around, or comes back another day,
- * still signs up with it. Sign-up keeps it with the studio (tenants.signup_from).
+ * Where a visitor came from, until they sign up (owner, 1 Jan 2027). A shared link lands on a page
+ * with ?from=<tag> (https://opalswift.com/?from=status). The tag goes on every link to sign-up, so
+ * a visitor who looks around first still signs up with it. Sign-up keeps it with the studio
+ * (tenants.signup_from).
  *
- * - Only the tag is kept, never anything about the person, and for KEEP_DAYS at most.
+ * - Nothing is kept on the visitor's device: links to our own pages carry the tag as ?visit=<tag>.
+ *   Someone who comes back another day without the link has no tag.
  * - A field page's own from=photographer moves to field=photographer, which still opens the set-up
  *   on that kind of business (wizardFields.ts).
  * - start=1 says the visitor pressed a sign-up button here, so the app opens the form and never
@@ -13,8 +14,6 @@
  *   sign-up by themselves and ask window.opalVisitTag first.
  */
 (function () {
-  var KEY = 'os_visit_from';
-  var KEEP_DAYS = 30;
   var SIGNUP = /^https:\/\/app\.opalswift\.com\/(signup|create-studio)(?=[?#]|$)/;
 
   /* The same rule as normaliseSignupFrom (packages/shared/src/selfServeSignup.ts). */
@@ -23,28 +22,27 @@
     return /^[a-z0-9-]{1,40}$/.test(value) ? value : '';
   }
 
-  var tag = '';
+  var here = new URLSearchParams(location.search);
   /* The field pages link to the contact form as /?from=<page>#contact: that is a page, not a visit. */
-  if (location.hash !== '#contact') tag = clean(new URLSearchParams(location.search).get('from'));
-  try {
-    if (tag) {
-      localStorage.setItem(KEY, JSON.stringify({ tag: tag, at: Date.now() }));
-    } else {
-      var kept = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (kept && Date.now() - kept.at < KEEP_DAYS * 86400000) tag = clean(kept.tag);
-      else localStorage.removeItem(KEY);
-    }
-  } catch (e) { /* Storage blocked: the tag still works on this page. */ }
+  var tag = clean(here.get('visit')) || (location.hash === '#contact' ? '' : clean(here.get('from')));
 
-  /** A sign-up address with the visit's tag on it; any other address comes back as it was. */
+  /** A sign-up or own-page address with the visit's tag on it; any other address comes back as it was. */
   window.opalVisitTag = function (href) {
-    if (!tag || !SIGNUP.test(href)) return href;
-    var url = new URL(href);
-    var page = url.searchParams.get('from');
-    if (page === tag) return href;
-    if (page && !url.searchParams.get('field')) url.searchParams.set('field', page);
-    url.searchParams.set('from', tag);
-    url.searchParams.set('start', '1');
+    if (!tag) return href;
+    var url;
+    try { url = new URL(href); } catch (e) { return href; }
+    if (SIGNUP.test(href)) {
+      var page = url.searchParams.get('from');
+      if (page === tag) return href;
+      if (page && !url.searchParams.get('field')) url.searchParams.set('field', page);
+      url.searchParams.set('from', tag);
+      url.searchParams.set('start', '1');
+      return url.toString();
+    }
+    if (url.origin !== location.origin || url.searchParams.get('visit')) return href;
+    /* A jump within this page stays one. */
+    if (url.pathname === location.pathname && (url.hash || url.search === location.search)) return href;
+    url.searchParams.set('visit', tag);
     return url.toString();
   };
 

@@ -41,10 +41,11 @@ The contact form below stays on the home page for questions.
 ## Where a visitor came from
 
 A shared link can land on any page with a tag: `https://opalswift.com/?from=status` (small letters,
-digits and hyphens, 40 at most). `public/visit-tag.js` remembers it in that browser for 30 days and
-puts it on every way into sign-up, so it reaches the new studio (`tenants.signup_from`) and its HQ
-lead even when the visitor looks around first. On a field page the page's own name moves to
-`field=`, so the set-up still opens on that kind of business. A newer tag replaces an older one.
+digits and hyphens, 40 at most). `public/visit-tag.js` passes it from page to page in our own
+links (`?visit=status`) and puts it on every way into sign-up, so it reaches the new studio
+(`tenants.signup_from`) and its HQ lead even when the visitor looks around first. Nothing is kept on
+the visitor's device, so someone who comes back another day without the link has no tag. On a field page the page's own name moves to
+`field=`, so the set-up still opens on that kind of business.
 
 ## The email box
 
