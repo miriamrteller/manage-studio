@@ -243,28 +243,63 @@ it("a second call after the booking came back finishes it once", async () => {
   same([again.status, again.skipped], ["active", false]);
 });
 
+// refundBooking only gives back a booking cancelled for a reason that gives money back by itself.
+const CANCELLED = { status: "cancelled", cancellation_reason: "client_cancelled" };
+
+it("a booking that is still on, or was cancelled for another reason, is never given back (1 Jan 2027)", async () => {
+  const paid = { payments: [{ id: "pay", tenant_id: T, engagement_id: E, status: "succeeded", charge_type: "initial", provider: "manual", provider_payment_ref: null, total_amount_minor: 4900, refund_amount_minor: 0, currency: "ILS" }] };
+  for (const booking of [{ status: "active" }, { status: "pending_payment" }, { status: "cancelled", cancellation_reason: "studio_cancelled" }]) {
+    const r = await refundBooking(fakeService(world(booking, {}, paid)), { ...ids, reason: "x" });
+    same(r.refundedMinor + r.leftForStudioMinor, 0);
+  }
+});
+
+it("a booking another notice finished a moment ago is kept, never called gone (1 Jan 2027)", async () => {
+  // This notice read it as waiting for payment; by the time it looked for clashes, another notice
+  // had finished it. The clash check sees a second booking on the time, but nothing is let go.
+  const w = world({ status: "active", payment_received_at: "2027-01-01T12:00:00Z" });
+  w.engagements.push({ id: "e2", tenant_id: T, status: "active", booked_starts_at: START, booked_ends_at: END });
+  const svc = fakeService(w) as unknown as { from: (t: string) => unknown };
+  const realFrom = svc.from;
+  let stale = true;
+  svc.from = (t: string) => {
+    const q = realFrom(t) as Record<string, unknown>;
+    if (t !== "engagements" || !stale) return q;
+    stale = false;
+    const single = () => Promise.resolve({ data: { ...w.engagements[0], status: "pending_payment", payment_received_at: null }, error: null });
+    const wrap: Record<string, unknown> = new Proxy(q, {
+      get: (target, k) => (k === "single" ? single : typeof target[k as string] === "function"
+        ? (...a: unknown[]) => ((target[k as string] as (...x: unknown[]) => unknown)(...a), wrap) : target[k as string]),
+    });
+    return wrap;
+  };
+  const r = await activateInitialEngagement(svc as unknown as SupabaseClient, T, E);
+  same([r.status, r.skipped, r.timeGone ?? false], ["active", false, false]);
+  same(w.engagements[0].status, "active");
+});
+
 it("what can't go back by itself is left for the studio, never called returned", async () => {
-  const db = world({}, {}, {
+  const db = world(CANCELLED, {}, {
     payments: [
       { id: "cash", tenant_id: T, engagement_id: E, status: "succeeded", charge_type: "initial", provider: "manual", provider_payment_ref: null, total_amount_minor: 4900, refund_amount_minor: 0, currency: "ILS" },
       { id: "back", tenant_id: T, engagement_id: E, status: "refunded", charge_type: "initial", provider: "takbull", provider_payment_ref: "r", total_amount_minor: 1000, refund_amount_minor: 1000, currency: "ILS" },
     ],
   });
   const refund = await refundBooking(fakeService(db), { ...ids, reason: "Client cancelled in time" });
-  same(refund, { refundedMinor: 0, currency: "ILS", leftForStudioMinor: 4900 });
+  same(refund, { refundedMinor: 0, currency: "ILS", leftForStudioMinor: 4900, uncertainMinor: 0 });
   same(db.payments.length, 2);
-  const none = await refundBooking(fakeService(world()), { ...ids, reason: "x" });
+  const none = await refundBooking(fakeService(world(CANCELLED)), { ...ids, reason: "x" });
   same(none.refundedMinor + none.leftForStudioMinor, 0);
 });
 
 it("a set-up call that came off a plan payment isn't given back a second time", async () => {
-  const db = world({}, {}, {
+  const db = world(CANCELLED, {}, {
     payments: [{ id: "call", tenant_id: T, engagement_id: E, status: "succeeded", charge_type: "initial", provider: "manual", provider_payment_ref: null, total_amount_minor: 4900, refund_amount_minor: 0, currency: "ILS" }],
     platform_payments: [{ id: "plan", setup_call_payment_id: "call", status: "pending" }],
   });
   same((await refundBooking(fakeService(db), { ...ids, reason: "x" })).leftForStudioMinor, 4900);
   db.platform_payments[0].status = "succeeded";
-  same(await refundBooking(fakeService(db), { ...ids, reason: "x" }), { refundedMinor: 0, currency: null, leftForStudioMinor: 0 });
+  same(await refundBooking(fakeService(db), { ...ids, reason: "x" }), { refundedMinor: 0, currency: null, leftForStudioMinor: 0, uncertainMinor: 0 });
 });
 
 it("a refund is written once, and never for more than was paid", async () => {

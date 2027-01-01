@@ -1,5 +1,5 @@
 import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
-import { ManualRefundRequiredError } from "../refund-errors.ts";
+import { ManualRefundRequiredError, RefundNotMadeError } from "../refund-errors.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { getEnv } from "../../edge-runtime/env.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
@@ -466,7 +466,7 @@ export class GrowPaymentProvider implements PaymentProvider {
       .eq("provider_payment_ref", params.providerPaymentRef)
       .maybeSingle();
     if (!payment?.tenant_id) {
-      throw new Error("Payment not found for refund");
+      throw new RefundNotMadeError("grow", "Payment not found for refund");
     }
     // Grow refunds by ITS transaction id and token, both stored when the payment notice
     // settled. A payment settled before they were stored cannot be refunded from here:
@@ -495,9 +495,10 @@ export class GrowPaymentProvider implements PaymentProvider {
       }),
     });
     const json = (await res.json()) as { status?: number; data?: { refundId?: string | number } };
-    if (!res.ok || json.status !== 1) {
-      throw new Error("Grow refundTransaction failed");
-    }
+    // Grow answered, and not with status 1: it said no, so no money moved. An answer that can't be
+    // read (or none) is unclear and throws as it is.
+    if (res.ok && json.status !== 1) throw new RefundNotMadeError("grow", "Grow refundTransaction failed");
+    if (!res.ok) throw new Error("Grow refundTransaction failed");
     return { providerRefundRef: String(json.data?.refundId ?? `grow_ref_${params.providerPaymentRef}`) };
   }
 }

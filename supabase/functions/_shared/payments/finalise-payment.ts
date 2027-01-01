@@ -356,7 +356,7 @@ export async function activateInitialEngagement(
     if (conflictsErr) throw new Error(`Could not check the paid booking's time: ${conflictsErr.message}`);
 
     if (conflicts && conflicts.length > 0) {
-      await service
+      const { data: cancelledRows, error: cancelErr } = await service
         .from("engagements")
         .update({
           status: "cancelled",
@@ -364,7 +364,19 @@ export async function activateInitialEngagement(
           cancellation_reason: "slot_taken_on_payment",
         })
         .eq("id", engagementId)
-        .eq("status", "pending_payment");
+        .eq("status", "pending_payment")
+        .select("id");
+      // Never "the time is gone" unless this booking really was let go here: a booking another
+      // notice finished a moment ago is kept, and its money is never given back.
+      if (cancelErr) throw new Error(`Could not set aside the paid booking whose time was taken: ${cancelErr.message}`);
+      if ((cancelledRows ?? []).length === 0) {
+        const now = await readEngagement();
+        return {
+          status: (now?.status as string) ?? "unknown",
+          waiverDeadline: null,
+          skipped: !(now?.status === "active" || now?.status === "pending_waiver"),
+        };
+      }
 
       if (!(await auditExists(service, tenantId, "payment_activation_skipped", engagementId))) {
         await service.from("audit_log").insert({

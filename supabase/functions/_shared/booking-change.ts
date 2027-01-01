@@ -118,6 +118,8 @@ export function latePaymentClientEmail(input: {
   amount: string;
   /** False: the studio still has to give it back itself. */
   returned: boolean;
+  /** It may have gone back already, and the studio is checking: nothing promised either way. */
+  checking?: boolean;
   bookUrl: string;
 }): EmailText {
   const { lang } = input;
@@ -129,7 +131,9 @@ export function latePaymentClientEmail(input: {
       name ? t("booking_change.greeting_named", { name: isolateIn(lang, name) }) : t("booking_change.greeting"),
       "",
       t("booking_change.late_payment_body", { when: input.when }),
-      t(input.returned ? "booking_change.late_payment_returned" : "booking_change.late_payment_return_coming", {
+      t(input.checking
+        ? "booking_change.late_payment_return_checking"
+        : input.returned ? "booking_change.late_payment_returned" : "booking_change.late_payment_return_coming", {
         amount: input.amount,
         studio: isolateIn(lang, input.studio),
       }),
@@ -149,6 +153,8 @@ export function latePaymentStudioEmail(input: {
   when: string;
   amount: string;
   returned: boolean;
+  /** It may have gone back already: the studio checks with its payment provider before giving it back. */
+  checking?: boolean;
 }): EmailText {
   const t = copyIn(input.lang);
   const client = input.clientName?.trim() || "";
@@ -156,7 +162,9 @@ export function latePaymentStudioEmail(input: {
   const anyone = t("booking_change.a_client");
   return {
     subject: t("booking_change.late_payment_studio_subject", { client: client || anyone }),
-    body: t(input.returned ? "booking_change.late_payment_studio_body" : "booking_change.late_payment_studio_body_yours", {
+    body: t(input.checking
+      ? "booking_change.late_payment_studio_body_check"
+      : input.returned ? "booking_change.late_payment_studio_body" : "booking_change.late_payment_studio_body_yours", {
       client: client ? isolateIn(input.lang, client) : anyone,
       what: service ? ` (${isolateIn(input.lang, service)})` : "",
       when: input.when,
