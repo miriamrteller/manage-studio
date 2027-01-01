@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * Recording a payment at the studio: the admin can enter a different amount (it starts at the
- * class price), sent to record-payment as amount_minor and audited against the class price.
+ * Recording a payment at the studio: All of it (the class price) or Part of it (an amount the
+ * admin types; owner, 22 Dec 2026), sent to record-payment as amount_minor and audited against the class price.
  * Fakes only.
  * Run: pnpm -C apps/web test record-payment-amount.test.tsx
  */
@@ -31,16 +31,26 @@ afterEach(() => {
 const wrap = (ui: ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 describe('RecordPaymentModal amount', () => {
-  it('starts at the class price and sends it', async () => {
+  it('starts on All of it, at the class price, and sends it', async () => {
     invoke.mockResolvedValue({ data: { ok: true, paymentId: 'p1' }, error: null });
     wrap(<RecordPaymentModal engagementId="eng-1" onRecorded={vi.fn()} defaultAmountMinor={35000} currency="ILS" />);
-    const box = screen.getByLabelText(/finance.record_payment.amount/);
-    expect(box).toHaveValue('350');
+    expect(screen.getByRole('radio', { name: /finance.record_payment.choice.all/ })).toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
     await waitFor(() =>
       expect(invoke).toHaveBeenCalledWith('record-payment', {
         body: expect.objectContaining({ engagement_id: 'eng-1', method: 'cash', amount_minor: 35000 }),
       }),
+    );
+  });
+
+  it('with no price to start from, the amount is typed in its own box', async () => {
+    invoke.mockResolvedValue({ data: { ok: true, paymentId: 'p1' }, error: null });
+    wrap(<RecordPaymentModal engagementId="eng-1" onRecorded={vi.fn()} currency="ILS" />);
+    expect(screen.queryByTestId('paid-amount-choice')).toBeNull();
+    fireEvent.change(screen.getByLabelText(/finance.record_payment.amount/), { target: { value: '120' } });
+    fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.submit' }));
+    await waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith('record-payment', { body: expect.objectContaining({ amount_minor: 12000 }) }),
     );
   });
 
@@ -58,17 +68,16 @@ describe('RecordPaymentModal amount', () => {
     );
   });
 
-  it('sends a different amount the admin typed, and blocks an invalid one', async () => {
+  it('Part of it sends the amount the admin typed, and blocks an invalid one', async () => {
     invoke.mockResolvedValue({ data: { ok: true, paymentId: 'p1', period: '2026-12' }, error: null });
     wrap(<RecordPaymentModal kind="monthly" engagementId="eng-1" onRecorded={vi.fn()} defaultAmountMinor={35000} currency="ILS" />);
-    const box = screen.getByLabelText(/finance.record_payment.amount/);
+    fireEvent.click(screen.getByRole('radio', { name: /finance.record_payment.choice.part/ }));
+    const box = screen.getByLabelText(/finance.record_payment.choice.amount/);
     const submit = screen.getByRole('button', { name: 'finance.record_payment.submit' });
-
     fireEvent.change(box, { target: { value: '0' } });
     expect(submit).toBeDisabled();
     expect(box).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText('finance.record_payment.amount_invalid')).toBeTruthy();
-
     fireEvent.change(box, { target: { value: '175.50' } });
     expect(submit).toBeEnabled();
     fireEvent.click(submit);

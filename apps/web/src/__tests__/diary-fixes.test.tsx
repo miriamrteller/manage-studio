@@ -1,13 +1,17 @@
 // @vitest-environment jsdom
 /**
- * Diary fixes from the Diary and bookings audit (21 Dec 2026): bookings show as cards on a
- * phone (the table ran off the screen), no greyed "Add to Google Calendar" on every row when
- * Google isn't connected, the page line isn't repeated, booking hours follow the ticks (not
- * the business type), and the days-off hint fits studios that take requests. EN + HE.
+ * Diary fixes from the Diary and bookings audit (21 Dec 2026), on the week and day Diary every
+ * studio has had since 1 Jan 2027: a booking opens with its buttons on a phone, no greyed
+ * "Add to Google Calendar" when Google isn't connected, the page line isn't repeated, and in
+ * Booking settings the hours follow the ticks (not the business type) and the days-off hint fits
+ * studios that take requests. EN + HE.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import { fireEvent } from '@testing-library/react';
 import AdminAppointmentsPage from '@/pages/AdminAppointmentsPage';
+import BookingSettingsPage from '@/pages/BookingSettingsPage';
+import { studioDate } from '@shared/studioTime';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
 import { useTenant } from '@/hooks/useTenant';
 
@@ -17,6 +21,7 @@ vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantStat
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 vi.mock('@/lib/supabase', () => ({ supabase: { from: vi.fn(), rpc: vi.fn(), functions: { invoke: vi.fn() } } }));
 vi.mock('@/hooks/useFeatureGate', () => ({ useFeatureGate: () => ({ hasFeature: () => true, isLoading: false }) }));
+vi.mock('@/features/scheduling/components/BookingHoursSection', () => ({ BookingHoursSection: () => <p>hours-card</p> }));
 vi.mock('@/features/scheduling/components/GoogleCalendarSettings', () => ({ GoogleCalendarSettings: () => null }));
 vi.mock('@/features/scheduling/googleCalendarService', () => ({
   GoogleCalendarService: { getConnection: async () => ({ connected: false }), syncAppointment: vi.fn() },
@@ -38,7 +43,9 @@ vi.mock('@/features/scheduling/appointmentsService', () => ({
     list: async () => [
       {
         id: 'a1',
-        booked_starts_at: '2099-11-15T08:00:00.000Z',
+        booked_starts_at: `${studioDate()}T08:00:00.000Z`,
+        booked_ends_at: `${studioDate()}T09:00:00.000Z`,
+        payment_received_at: null,
         offering_name: 'Facial',
         client_name: 'Sample Client',
         client_email: 'client@example.test',
@@ -55,7 +62,13 @@ vi.mock('@/features/scheduling/appointmentsService', () => ({
 }));
 vi.mock('@/features/crm/hooks/useLeads', () => ({ useLeads: () => ({ leads: [] }) }));
 vi.mock('@/features/scheduling/service', () => ({
-  ScheduleService: { listUpcomingBlocks: async () => [], createBlock: vi.fn(), deleteBlock: vi.fn() },
+  ScheduleService: { listUpcomingBlocks: async () => [], createBlock: vi.fn(),
+    deleteBlock: vi.fn(),
+    // Today, so the booking is always in the Diary's week and day.
+    listEvents: async () => [
+      { id: 'appt-a1', event_type: 'appointment', title: 'Facial — Sample Client', starts_at: `${studioDate()}T08:00:00.000Z`, ends_at: `${studioDate()}T09:00:00.000Z`, ref_id: 'a1', offering_id: 'o1' },
+    ],
+  },
 }));
 
 function narrow(on: boolean) {
@@ -68,12 +81,13 @@ describe('Diary fixes', () => {
     await setLanguage('en');
   });
 
-  it('shows each booking as a card with its buttons, for phones', async () => {
+  it('on a phone, a booking opens from the day list with its buttons', async () => {
     narrow(true);
     setTenant('beautician');
     renderInApp(<AdminAppointmentsPage />, { path: '/admin/bookings/diary' });
-    const cards = await screen.findByTestId('diary-cards');
-    const card = within(cards).getByText('Facial').closest('li') as HTMLElement;
+    expect(await screen.findByRole('list', { name: 'Pick a day' })).toBeTruthy();
+    fireEvent.click(await screen.findByText('Facial — Sample Client'));
+    const card = await screen.findByTestId('diary-selected');
     expect(within(card).getByRole('button', { name: 'Cancel' })).toBeTruthy();
     expect(within(card).getByRole('button', { name: /Record a payment/ })).toBeTruthy();
     expect(within(card).getByText('Awaiting payment')).toBeTruthy();
@@ -82,9 +96,9 @@ describe('Diary fixes', () => {
   it('shows no Add to Google Calendar button while Google is not connected', async () => {
     setTenant('beautician');
     renderInApp(<AdminAppointmentsPage />, { path: '/admin/bookings/diary' });
-    await screen.findByText('Facial');
+    fireEvent.click(await screen.findByText('Facial — Sample Client'));
+    await screen.findByRole('button', { name: 'Cancel' });
     expect(screen.queryByRole('button', { name: 'Add to Google Calendar' })).toBeNull();
-    expect(screen.queryByTestId('diary-cards')).toBeNull(); // desktop keeps the table
   });
 
   it('says what the Diary is for once, not twice', async () => {
@@ -99,21 +113,20 @@ describe('Diary fixes', () => {
     setTenant('dance');
     const tenant = useTenant() as unknown as { profile: Record<string, unknown> };
     tenant.profile = { paymentFlow: 'recurring', teachesClasses: true, familyAccounts: true, clientBooking: true };
-    renderInApp(<AdminAppointmentsPage />, { path: '/admin/bookings/diary' });
-    expect(await screen.findByText('Booking hours')).toBeTruthy();
+    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/diary/settings' });
+    expect(await screen.findByText('hours-card')).toBeTruthy();
   });
 
   it('a studio that takes requests gets the days hint, in EN and HE', async () => {
     setTenant('photographer');
-    renderInApp(<AdminAppointmentsPage />, { path: '/admin/bookings/diary' });
+    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/diary/settings' });
     expect(await screen.findByText("Add the days you can't work. Clients sending a request won't be able to pick them.")).toBeTruthy();
-    expect(screen.queryByText('Booking hours')).toBeNull();
   });
 
   it('has the days hint in Hebrew', async () => {
     await setLanguage('he');
     setTenant('photographer');
-    renderInApp(<AdminAppointmentsPage />, { path: '/admin/bookings/diary' });
+    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/diary/settings' });
     expect(await screen.findByText(/לקוחות ששולחים בקשה לא יוכלו לבחור אותם/)).toBeTruthy();
   });
 });
