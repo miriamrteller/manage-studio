@@ -235,6 +235,11 @@
       "set_studio_tips",
       "platform_studio_emails",
       "save_platform_studio_email",
+      "platform_saved_emails",
+      "platform_save_saved_email",
+      "platform_saved_email_people",
+      "platform_send_saved_email",
+      "platform_stop_saved_email",
       "set_setup_first",
       "set_setup_step_skipped",
       "platform_studio_deletions",
@@ -337,7 +342,8 @@
       "studio_deletion_close",
       "studio_deletion_purge",
       "studio_deletion_files_left",
-      "osek_patur_email_facts"
+      "osek_patur_email_facts",
+      "claim_saved_email_send"
     ]
   },
   "internal": {
@@ -421,6 +427,8 @@
       "studio_emails",
       "sync_founder_coupons",
       "studio_email_rows",
+      "news_answer",
+      "saved_email_people",
       "studio_setup_facts",
       "studio_stopped",
       "studio_deletion_hold",

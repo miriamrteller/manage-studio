@@ -10,7 +10,8 @@
  * same daily limit, nothing made. Receipt emails have their own test in Receipt settings.
  *
  * And "Send me a test" in Platform > Emails to studios: with `studio_tip`, one of OpalSwift's how-to
- * emails, for the platform owner only and only to the owner's own address.
+ * emails, for the platform owner only and only to the owner's own address. With `saved_email`, one of
+ * OpalSwift's saved emails from the same page, in the same way.
  */
 import { z } from "npm:zod@4.6.7";
 import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
@@ -32,6 +33,7 @@ import { emailTextTestEmail } from "../_shared/email-dist/leadShare.js";
 import { STUDIO_TIPS } from "../_shared/email-dist/studioTips.js";
 import { EXAMPLE_STEPS_LEFT } from "../_shared/email-dist/studioTipEmail.js";
 import { sendStudioTip } from "../_shared/studio-tips.ts";
+import { sendSavedEmailTest } from "../_shared/saved-email-send.ts";
 import { SUPPORTED_LANGUAGES, type Language } from "../_shared/email-dist/i18n/languages.js";
 import { studioWordsOf } from "../_shared/email-dist/config/studio-words.js";
 import { addStudioDays, studioDate } from "../_shared/email-dist/studioTime.js";
@@ -59,7 +61,12 @@ const studioTipSchema = z.object({
   lang: z.enum(SUPPORTED_LANGUAGES),
 });
 
-const requestSchema = z.union([studioTipSchema, emailTextSchema, autoEmailSchema]);
+const savedEmailSchema = z.object({
+  saved_email: z.string().uuid(),
+  lang: z.enum(SUPPORTED_LANGUAGES),
+});
+
+const requestSchema = z.union([studioTipSchema, savedEmailSchema, emailTextSchema, autoEmailSchema]);
 
 function startOfUtcDay(now: Date): string {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
@@ -89,9 +96,10 @@ Deno.serve(withMonitoring("send-auto-email-test", async (req) => {
     return jsonResponse({ error: "Invalid payload" }, 400);
   }
   const tip = "studio_tip" in body ? body : null;
-  if (tip && !roles.includes("super_admin")) return jsonResponse({ error: "Forbidden" }, 403);
+  const saved = "saved_email" in body ? body : null;
+  if ((tip || saved) && !roles.includes("super_admin")) return jsonResponse({ error: "Forbidden" }, 403);
   const textTest = "email_key" in body ? body : null;
-  const own = "email_key" in body || "studio_tip" in body ? null : body;
+  const own = "email_key" in body || "studio_tip" in body || "saved_email" in body ? null : body;
   const words = own ? parseAutoEmailWords(own.words) : null;
   if (own && !autoEmailWordsReady(words!)) return jsonResponse({ error: "empty" }, 400);
   const gift = own?.kind === "marketing" ? parseAutoEmailGift(own.gift) : null;
@@ -131,6 +139,18 @@ Deno.serve(withMonitoring("send-auto-email-test", async (req) => {
       return jsonResponse({ error: "send_failed" }, 502);
     }
     await logTest("studio_tip", { tip: tip.studio_tip });
+    return jsonResponse({ ok: true, to: user.email });
+  }
+
+  if (saved) {
+    try {
+      const found = await sendSavedEmailTest(service, { emailId: saved.saved_email, lang: saved.lang, to: user.email });
+      if (!found) return jsonResponse({ error: "Not found" }, 404);
+    } catch (err) {
+      console.error("send-auto-email-test: saved email not sent", err instanceof Error ? err.message : err);
+      return jsonResponse({ error: "send_failed" }, 502);
+    }
+    await logTest("saved_email", { saved_email: saved.saved_email });
     return jsonResponse({ ok: true, to: user.email });
   }
 
