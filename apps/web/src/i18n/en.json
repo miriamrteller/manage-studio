@@ -320,7 +320,8 @@
       "contract_open_failed": "We couldn't open the contract. Please try again.",
       "receipts_send_failed": "We couldn't send the receipts. Please try again.",
       "save_failed": "We couldn't save this. Please try again.",
-      "not_found": "We couldn't find this. It may have been deleted."
+      "not_found": "We couldn't find this. It may have been deleted.",
+      "slot_unavailable": "That time isn't available any more. Please pick another one."
     }
   },
   "validation": {

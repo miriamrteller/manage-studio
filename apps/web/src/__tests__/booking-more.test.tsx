@@ -164,7 +164,7 @@ describe('booking page', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^\d\d:30$/ }));
     const asked = h.getAvailableSlots.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: 'Continue to payment' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('That time has just been taken. Please pick another one.');
+    expect(await screen.findByRole('alert')).toHaveTextContent("That time isn't available any more. Please pick another one.");
     await waitFor(() => expect(h.getAvailableSlots.mock.calls.length).toBeGreaterThan(asked));
     expect(h.prepareCheckout).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Email')).toHaveValue('dana@example.test');

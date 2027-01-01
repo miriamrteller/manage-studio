@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { BookingCalendar } from '@/features/scheduling/components/BookingCalendar';
 import { NoTimesLeft } from '@/features/scheduling/components/NoTimesLeft';
 import { SlotPicker } from '@/features/scheduling/components/SlotPicker';
+import { isSlotGone, refreshOfferedTimes } from '@/features/scheduling/lib/slotGone';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { enquirePath } from '@/lib/enquirePath';
 import { packageBookingMode } from '@shared/packageBooking';
@@ -230,12 +231,11 @@ export default function BookingPage() {
     } catch (e) {
       setError(friendlyError(e, t));
       setSubmitting(false);
-      // The time went (taken, or past the notice while they typed): show today's times again, and
-      // keep everything they typed.
-      if (/slot no longer available/i.test(String((e as { message?: unknown })?.message ?? ''))) {
+      // The time went (taken, or past the notice while they typed): show the times again, and keep
+      // everything they typed.
+      if (isSlotGone(e)) {
         setSlot(null);
-        void queryClient.invalidateQueries({ queryKey: queryKeys.availableSlots() });
-        void queryClient.invalidateQueries({ queryKey: queryKeys.nextAvailableSlot() });
+        refreshOfferedTimes(queryClient);
       }
     }
   }
