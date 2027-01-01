@@ -116,20 +116,34 @@ Deno.serve(withMonitoring("verify-whatsapp-otp", async (req: Request) => {
 
     // Save the verified number on the person's contact preferences (one row per person).
     // There is no people.contact_preferences_id or family_members table: the row is keyed by person_id.
-    // Written as the caller, so RLS lets only that person (or their studio's admin) change it:
-    // a verified phone must never be attached to somebody else's record.
+    // The number is written as the caller, so RLS lets only that person (or their studio's admin) change
+    // it: a verified phone must never be attached to somebody else's record. The "verified" mark is the
+    // server's alone (a client's own write can't set it), so it is then set with the server key, on the
+    // rows the caller's write reached and only while they still hold the number that was checked.
     const authHeader = req.headers.get("Authorization");
     if (verificationValid && payload.personId && authHeader) {
       try {
-        const { error: saveError } = await createUserClient(authHeader)
+        const { data: own, error: saveError } = await createUserClient(authHeader)
           .from("contact_preferences")
           .update({
             whatsapp_number: payload.phone,
-            whatsapp_verified: true,
             updated_at: new Date().toISOString(),
           })
-          .eq("person_id", payload.personId);
+          .eq("person_id", payload.personId)
+          .select("id, tenant_id");
         if (saveError) throw saveError;
+        const ownIds = (own ?? []).map((row) => row.id as string);
+        const ownStudios = [...new Set((own ?? []).map((row) => row.tenant_id as string))];
+        if (ownIds.length > 0) {
+          const { error: markError } = await supabase
+            .from("contact_preferences")
+            .update({ whatsapp_verified: true })
+            .in("id", ownIds)
+            .in("tenant_id", ownStudios)
+            .eq("person_id", payload.personId)
+            .eq("whatsapp_number", payload.phone);
+          if (markError) throw markError;
+        }
       } catch (error) {
         console.error("Failed to update contact preferences:", error);
         // Don't fail verification if update fails - at least verification happened
