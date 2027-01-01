@@ -120,12 +120,15 @@ export async function getYpayAccessToken(
 ): Promise<string> {
   const now = Date.now();
 
-  const { data: cached } = await service
+  const { data: cached, error: readError } = await service
     .from("payment_provider_token_cache")
     .select("token, expires_at")
     .eq("tenant_id", tenantId)
     .eq("provider", "ypay")
     .maybeSingle();
+  // A failed read is not an empty cache: asking YPay for a new token while one is
+  // still active is refused, so stop here before any call to YPay.
+  if (readError) throw new Error(`YPay token cache could not be read: ${readError.message}`);
 
   if (
     cached?.token &&
@@ -155,13 +158,15 @@ export async function getYpayAccessToken(
   const lifetimeMs = Number(json.lifetime);
   const expiresAt = new Date(now + (Number.isFinite(lifetimeMs) && lifetimeMs > 0 ? lifetimeMs : 3_600_000));
 
-  await service.from("payment_provider_token_cache").upsert({
+  const { error: saveError } = await service.from("payment_provider_token_cache").upsert({
     tenant_id: tenantId,
     provider: "ypay",
     token,
     expires_at: expiresAt.toISOString(),
     updated_at: new Date(now).toISOString(),
   });
+  // The token still works for this call, so go on; the next call may have to ask again.
+  if (saveError) console.error("ypay: token cache save failed", { tenantId, message: saveError.message });
 
   return token;
 }
