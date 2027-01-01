@@ -42,6 +42,8 @@
       "platform_founder_prices",
       "platform_founder_step",
       "save_platform_founder_step",
+      "save_platform_founder_free_until",
+      "set_founder_place_free_until",
       "set_founder_next_price",
       "platform_billing_overview",
       "platform_billing_status",

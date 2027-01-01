@@ -45,6 +45,7 @@ export function buildFounderInvitation(input) {
                 year: money(founderYearAgorot(input.monthlyAgorot)),
                 yearNormal: money(PLAN_PRICE_AGOROT.year),
             }),
+            ...(input.freeUntil ? [t('platform.founder.free_until', { day: formatCalendarDay(input.freeUntil, localeFor(lang)) })] : []),
             // The length comes from the package, so the email can't promise another one (1 Jan 2027).
             ...(input.freeCall
                 ? [input.callMinutes && input.callMinutes > 0
