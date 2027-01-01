@@ -13,7 +13,6 @@ import {
   DEFAULT_LATE_CANCEL_HOURS,
   movedEndsAt,
 } from "../_shared/email-dist/bookingChange.js";
-import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { type Language, languageOf } from "../_shared/email-dist/i18n/languages.js";
 import { packageNameIn } from "../_shared/email-dist/bookingTexts.js";
 import { formatCurrency } from "../_shared/email-dist/format.js";
@@ -277,52 +276,24 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
   if (new Date(newStart).getTime() <= Date.now()) return jsonResponse({ error: "taken" }, 409);
   if (newStart === oldStart) return jsonResponse({ ok: true, unchanged: true });
 
-  if (!isAdmin) {
-    // A client can only pick a time the Book page offers, leaving this booking itself out (so it
-    // can move next to where it is now when the studio keeps the times next to a booking free).
-    const { data: slots, error: slotError } = await service.rpc("get_available_slots_moving", {
-      p_subdomain: tenant.subdomain,
-      p_offering_id: engagement.offering_id,
-      p_date: studioDate(new Date(newStart)),
-      p_moving: engagement.id,
-    });
-    if (slotError) return jsonResponse({ error: "Could not check the time" }, 500);
-    const free = ((slots ?? []) as Array<{ starts_at: string }>).some(
-      (s) => new Date(s.starts_at).getTime() === new Date(newStart).getTime(),
-    );
-    if (!free) return jsonResponse({ error: "taken" }, 409);
+  // Check and save in one go, under the studio's lock (the same one new holds take), so two moves,
+  // or a move and a new hold, can't take the same time. A client can only pick a time the Book page
+  // offers, leaving this booking itself out (so never next to another booking when the studio keeps
+  // those times free); nobody can move onto another booking or hold.
+  const { data: moved, error: moveError } = await service.rpc("move_booking", {
+    p_tenant_id: tenantId,
+    p_engagement_id: engagement.id,
+    p_old_start: oldStart,
+    p_new_start: newStart,
+    p_new_end: newEnd,
+    p_offered_only: !isAdmin,
+  });
+  if (moveError) {
+    console.error("[change-booking] move", moveError.message);
+    return jsonResponse({ error: "Could not move the booking" }, 500);
   }
-
-  // No other booking or hold may share the time.
-  const [{ data: clash }, { data: hold }] = await Promise.all([
-    service
-      .from("engagements")
-      .select("id")
-      .eq("tenant_id", tenantId)
-      .neq("id", engagement.id)
-      .in("status", HOLDING)
-      .lt("booked_starts_at", newEnd)
-      .gt("booked_ends_at", newStart)
-      .limit(1),
-    service
-      .from("scheduling_holds")
-      .select("id")
-      .eq("tenant_id", tenantId)
-      .is("released_at", null)
-      .gt("expires_at", now)
-      .lt("starts_at", newEnd)
-      .gt("ends_at", newStart)
-      .limit(1),
-  ]);
-  if ((clash ?? []).length > 0 || (hold ?? []).length > 0) return jsonResponse({ error: "taken" }, 409);
-
-  const { error: moveError } = await service
-    .from("engagements")
-    .update({ booked_starts_at: newStart, booked_ends_at: newEnd, updated_at: now })
-    .eq("id", engagement.id)
-    .eq("tenant_id", tenantId)
-    .eq("booked_starts_at", oldStart);
-  if (moveError) return jsonResponse({ error: "Could not move the booking" }, 500);
+  if (moved === "taken") return jsonResponse({ error: "taken" }, 409);
+  if (moved !== "ok") return jsonResponse({ error: "not_changeable" }, 409);
 
   // Google: the old event goes, the new one is added (best effort inside the helpers).
   await syncBookingEventDelete(service, tenantId, engagement.id as string);

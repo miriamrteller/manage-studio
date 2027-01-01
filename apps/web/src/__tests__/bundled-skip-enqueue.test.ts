@@ -31,6 +31,7 @@ function makeService(externalDocumentId: string | null) {
       update: () => chain,
       insert: async () => ({ data: null, error: null }),
       eq: () => chain,
+      is: () => chain,
       in: () => chain,
       lt: () => chain,
       order: () => chain,
@@ -38,6 +39,8 @@ function makeService(externalDocumentId: string | null) {
       maybeSingle: async () => {
         if (table === 'audit_log') return { data: { id: 'audit-1' }, error: null };
         if (table === 'payments') return { data: { external_document_id: externalDocumentId }, error: null };
+        // A renewal that doesn't say its month pays the month the plan is on (#1388).
+        if (table === 'billing_schedules') return { data: { next_billing_date: '2027-01-01' }, error: null };
         return { data: null, error: null };
       },
       single: async () => ({ data: null, error: null }),

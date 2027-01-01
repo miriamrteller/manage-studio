@@ -53,6 +53,7 @@ const BUILD_ACCENT = '#d4e5f6';
 const { renderEmailTemplate } = await import(
   pathToFileURL(join(root, 'packages/shared/dist/email/render-template.js')).href,
 );
+const { EMAIL_YEAR_PLACEHOLDER } = await import(pathToFileURL(join(root, 'packages/shared/dist/email/emailYear.js')).href);
 
 const readStrings = (name) => JSON.parse(readFileSync(join(root, `packages/shared/src/i18n/${name}.json`), 'utf8'));
 const strings = { en: readStrings('email-templates-en'), he: readStrings('email-templates-he') };
@@ -71,6 +72,7 @@ async function renderShell(templateName, language, include = [], vertical = null
       .map((name) => [name, placeholder(name)]),
   );
   const { html } = await renderEmailTemplate({
+    year: EMAIL_YEAR_PLACEHOLDER,
     templateName,
     language,
     schoolName: SCHOOL,

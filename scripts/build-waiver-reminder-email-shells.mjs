@@ -32,6 +32,7 @@ const BUILD_DEADLINE_ISO = '2027-01-04T12:00:00.000Z';
 const { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } = await import(
   pathToFileURL(join(root, 'packages/shared/dist/email/render-template.js')).href,
 );
+const { EMAIL_YEAR_PLACEHOLDER } = await import(pathToFileURL(join(root, 'packages/shared/dist/email/emailYear.js')).href);
 const { getEmailStringsForDocument } = await import(
   pathToFileURL(join(root, 'packages/shared/dist/i18n/email.js')).href,
 );
@@ -54,6 +55,7 @@ const VERTICAL_FOR_KIND = {
 
 async function renderShell(language, kind, isUrgent) {
   const { html } = await renderEmailTemplate({
+    year: EMAIL_YEAR_PLACEHOLDER,
     templateName: EMAIL_TEMPLATE_NAMES.WAIVER_REMINDER,
     language,
     vertical: VERTICAL_FOR_KIND[kind],

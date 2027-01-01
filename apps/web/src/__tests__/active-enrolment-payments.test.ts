@@ -53,7 +53,7 @@ const deps = {
   finalise: vi.fn(async (service: never, params: { billingScheduleId?: string; paidForPeriod?: string; monthNotYetPaid?: boolean }) => {
     if (params.monthNotYetPaid) return;
     await advanceBillingSchedule(service, params.billingScheduleId!, new Date('2026-11-15T10:00:00Z'), {
-      paidForPeriod: params.paidForPeriod,
+      paidForPeriod: params.paidForPeriod!,
     });
   }),
   priceMinor: (price: number) => price,

@@ -3,6 +3,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Body, Container, Head, Hr, Html, Img, Preview, Section, Text, } from '@react-email/components';
 import { deriveEmailBrand, emailGradient, OPALSWIFT_EMAIL_ANCHOR, OPALSWIFT_EMAIL_FILL } from '../email/brand.js';
 import { EmailBrandContext } from './primitives/brand.js';
+import { emailYear } from '../email/emailYear.js';
 import { directionOf } from '../i18n/languages.js';
 /**
  * Default email colors
@@ -50,7 +51,7 @@ export default function BaseEmailTemplate({ previewText, children, schoolName, s
         ? deriveEmailBrand(emailColors.primary, gradientAnchor ?? (colors ? emailColors.accent : OPALSWIFT_EMAIL_ANCHOR))
         : null;
     const footer = { ...DEFAULT_FOOTER, ...footerStrings };
-    const year = new Date().getFullYear();
+    const year = footer.year ?? emailYear();
     const displayCopyright = footer.copyright?.replace('{year}', String(year)).replace('{schoolName}', schoolName) ??
         `© ${year} ${schoolName}. All rights reserved.`;
     // Replies reach the studio (reply-to is its contact email), so the footer says so.

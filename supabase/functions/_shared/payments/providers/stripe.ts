@@ -54,6 +54,7 @@ export class StripePaymentProvider implements PaymentProvider {
           ...(params.metadata.billing_schedule_id
             ? { billing_schedule_id: params.metadata.billing_schedule_id }
             : {}),
+          ...(params.metadata.paid_for_period ? { paid_for_period: params.metadata.paid_for_period } : {}),
           ...(params.metadata.offering_id ? { offering_id: params.metadata.offering_id } : {}),
           ...(params.metadata.person_id ? { person_id: params.metadata.person_id } : {}),
           vat_rate: params.metadata.vat_rate ?? "0",
@@ -114,6 +115,7 @@ export class StripePaymentProvider implements PaymentProvider {
       billing_account_id: intent.metadata.billing_account_id,
       charge_type: intent.metadata.charge_type ?? "initial",
       billing_schedule_id: intent.metadata.billing_schedule_id,
+      paid_for_period: intent.metadata.paid_for_period || undefined,
       offering_id: intent.metadata.offering_id,
       person_id: intent.metadata.person_id,
       vat_rate: intent.metadata.vat_rate,

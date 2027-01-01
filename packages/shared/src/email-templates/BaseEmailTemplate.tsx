@@ -12,6 +12,7 @@ import {
 } from '@react-email/components';
 import { deriveEmailBrand, emailGradient, OPALSWIFT_EMAIL_ANCHOR, OPALSWIFT_EMAIL_FILL } from '../email/brand.js';
 import { EmailBrandContext } from './primitives/brand.js';
+import { emailYear } from '../email/emailYear.js';
 import type { Language } from '../i18n/languages.js';
 import { directionOf } from '../i18n/languages.js';
 
@@ -30,6 +31,8 @@ export interface EmailColorConfig {
 
 export interface EmailFooterStrings {
   copyright?: string;
+  /** The © year; shells pass EMAIL_YEAR_PLACEHOLDER so it is filled in when sent. */
+  year?: string;
   automated_notice?: string;
 }
 
@@ -135,7 +138,7 @@ export default function BaseEmailTemplate({
     : null;
 
   const footer = { ...DEFAULT_FOOTER, ...footerStrings };
-  const year = new Date().getFullYear();
+  const year = footer.year ?? emailYear();
   const displayCopyright =
     footer.copyright?.replace('{year}', String(year)).replace('{schoolName}', schoolName) ??
     `© ${year} ${schoolName}. All rights reserved.`;
