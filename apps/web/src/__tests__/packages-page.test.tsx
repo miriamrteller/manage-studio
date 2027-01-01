@@ -72,7 +72,7 @@ describe('Packages page', () => {
     await openAdd();
     expect(screen.getByLabelText(/^Deposit \(%\)/)).toHaveValue(30);
     expect(screen.queryByRole('checkbox', { name: 'Clients can book a time online' })).toBeNull();
-    fireEvent.change(screen.getByLabelText(/^Name|name$/i), { target: { value: 'Mini session' } });
+    fireEvent.change(screen.getByLabelText(i18n.t('scheduling.services.name')), { target: { value: 'Mini session' } });
     fireEvent.change(screen.getByLabelText('Price'), { target: { value: '1000' } });
     fireEvent.change(screen.getByLabelText(/^Deposit \(%\)/), { target: { value: '50' } });
     fireEvent.change(screen.getByLabelText('How the price shows'), { target: { value: 'on_request' } });
@@ -87,7 +87,7 @@ describe('Packages page', () => {
     h.profile = { paymentFlow: 'recurring', teachesClasses: false, familyAccounts: false, clientBooking: true };
     await openAdd();
     expect(screen.queryByLabelText(/^Deposit \(%\)/)).toBeNull();
-    fireEvent.change(screen.getByLabelText(/^Name|name$/i), { target: { value: 'Facial' } });
+    fireEvent.change(screen.getByLabelText(i18n.t('scheduling.services.name')), { target: { value: 'Facial' } });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Clients can book a time online' }));
     fireEvent.click(screen.getByRole('button', { name: /^Save/ }));
     await waitFor(() => expect(h.create).toHaveBeenCalledTimes(1));

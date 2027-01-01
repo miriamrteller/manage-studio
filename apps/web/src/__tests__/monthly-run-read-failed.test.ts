@@ -34,18 +34,20 @@ import { getTakbullCredentials } from '../../../../supabase/functions/_shared/pa
 import { DatabaseFailedError, isDatabaseFailure, mustRead } from '../../../../supabase/functions/_shared/edge-runtime/must-read.ts';
 
 const TENANT = 't-1';
-const PLAN = { id: 'plan-1', tenant_id: TENANT, engagement_id: 'eng-1', billing_account_id: 'ba-1', attempt_count: 0 };
+// A real id, as in the database: a Takbull charge key names its month only after one (renewal-<uuid>-YYYY-MM).
+const ENG = '0b7c4a52-3d1e-4f6a-9b8c-2e5d7f1a3c90';
+const PLAN = { id: 'plan-1', tenant_id: TENANT, engagement_id: ENG, billing_account_id: 'ba-1', attempt_count: 0 };
 const CLASS_PRICE = 35000;
 const DISCOUNT = 5000;
 
 const studio = (extra: Record<string, Array<Record<string, unknown>>> = {}) =>
   makeFakeSupabase({
     tenants: [{ id: TENANT, currency: 'ILS', payment_provider: 'takbull', takes_cards: true }],
-    engagements: [{ id: 'eng-1', person_id: 'p-1', offering_id: 'off-1', billing_account_id: 'ba-1', provider_customer_ref: null, discount_minor: DISCOUNT, first_discount_minor: 0, discount_lines: [] }],
+    engagements: [{ id: ENG, person_id: 'p-1', offering_id: 'off-1', billing_account_id: 'ba-1', provider_customer_ref: null, discount_minor: DISCOUNT, first_discount_minor: 0, discount_lines: [] }],
     offerings: [{ id: 'off-1', name: 'Ballet', price_minor: CLASS_PRICE, currency: 'ILS', billing_mode: 'recurring' }],
     billing_schedules: [{ ...PLAN, next_billing_date: '2026-12-01', next_attempt_at: null, last_error: null, status: 'active', amount_minor: null, amount_note: null }],
     billing_month_adjustments: [],
-    payments: [{ id: 'pay-0', engagement_id: 'eng-1', charge_type: 'initial', status: 'succeeded', provider: 'takbull', created_at: '2026-11-01' }],
+    payments: [{ id: 'pay-0', engagement_id: ENG, charge_type: 'initial', status: 'succeeded', provider: 'takbull', created_at: '2026-11-01' }],
     payment_method_tokens: [{ id: 'tok-1', billing_account_id: 'ba-1', provider: 'takbull', provider_token: 'tok', revoked_at: null, is_default: true }],
     ...extra,
   });
@@ -118,7 +120,7 @@ describe('the nightly run when the database can’t be read', () => {
   });
 
   it('a family who pays at the studio gets no "payment failed" when the first payment can’t be read', async () => {
-    const atStudio = { payment_method_tokens: [], payments: [{ id: 'pay-0', engagement_id: 'eng-1', charge_type: 'initial', status: 'succeeded', provider: 'manual', created_at: '2026-11-01' }] };
+    const atStudio = { payment_method_tokens: [], payments: [{ id: 'pay-0', engagement_id: ENG, charge_type: 'initial', status: 'succeeded', provider: 'manual', created_at: '2026-11-01' }] };
     const all = failing(studio(atStudio).client, 0);
     expect(await run(all.client)).toEqual({ outcome: 'skipped' });
     const n = all.seen.indexOf('payments') + 1;
@@ -196,7 +198,7 @@ describe('with the real Takbull code and a pretend Takbull', () => {
   ])('a month paid %s, whose plan never moved on, is finished and not charged', async (_how, payment, orders) => {
     const { db, client } = studio({
       ...people,
-      payments: [{ id: 'pay-1', engagement_id: 'eng-1', charge_type: 'renewal', status: 'succeeded', created_at: '2026-12-01', ...payment }],
+      payments: [{ id: 'pay-1', engagement_id: ENG, charge_type: 'renewal', status: 'succeeded', created_at: '2026-12-01', ...payment }],
       takbull_orders: orders,
     });
     const api = new MockTakbullApi();
@@ -220,8 +222,8 @@ describe('with the real Takbull code and a pretend Takbull', () => {
   it('a month already paid under an earlier attempt is finished, not charged again', async () => {
     const { db, client } = studio({
       ...people,
-      payments: [{ id: 'pay-1', engagement_id: 'eng-1', charge_type: 'renewal', status: 'succeeded', provider: 'takbull', created_at: '2026-12-01' }],
-      takbull_orders: [{ payment_id: 'pay-1', tenant_id: TENANT, charge_key: 'renewal-eng-1-2026-12-a0', paid_for_period: '2026-12' }],
+      payments: [{ id: 'pay-1', engagement_id: ENG, charge_type: 'renewal', status: 'succeeded', provider: 'takbull', created_at: '2026-12-01' }],
+      takbull_orders: [{ payment_id: 'pay-1', tenant_id: TENANT, charge_key: `renewal-${ENG}-2026-12-a0`, paid_for_period: '2026-12' }],
       billing_schedules: [{ ...PLAN, attempt_count: 1, next_billing_date: '2026-12-01', next_attempt_at: null, last_error: null, status: 'active', amount_minor: null, amount_note: null }],
     });
     const api = new MockTakbullApi();
@@ -234,7 +236,7 @@ describe('with the real Takbull code and a pretend Takbull', () => {
 
 describe('the plan made after a first payment', () => {
   const paid = () => studio({ billing_schedules: [], audit_log: [] });
-  const params = { tenantId: TENANT, engagementId: 'eng-1' };
+  const params = { tenantId: TENANT, engagementId: ENG };
   const day = new Date('2026-12-10T10:00:00Z');
 
   it('one failure is tried again at once', async () => {
@@ -249,7 +251,7 @@ describe('the plan made after a first payment', () => {
     const down = { from: (t: string) => (t === 'audit_log' ? client.from(t) : (failing(client, 1).client as typeof client).from(t)) };
     await expect(makeMonthlyPlan(down as never, params, day)).resolves.toBeUndefined();
     expect(db.tables.billing_schedules).toHaveLength(0);
-    expect(db.tables.audit_log[0]).toMatchObject({ action: 'monthly_plan_not_made', entity_id: 'eng-1' });
+    expect(db.tables.audit_log[0]).toMatchObject({ action: 'monthly_plan_not_made', entity_id: ENG });
 
     db.tables.audit_log[0].created_at = day.toISOString();
     await retryMonthlyPlans(client as never, new Date('2027-01-02T01:00:00Z'));
@@ -261,7 +263,7 @@ describe('the plan made after a first payment', () => {
   it('someone who left before the nightly run gets no plan', async () => {
     const { db, client } = paid();
     db.tables.engagements[0].status = 'cancelled';
-    db.tables.audit_log.push({ id: 'a-1', tenant_id: TENANT, action: 'monthly_plan_not_made', entity_id: 'eng-1', created_at: day.toISOString() });
+    db.tables.audit_log.push({ id: 'a-1', tenant_id: TENANT, action: 'monthly_plan_not_made', entity_id: ENG, created_at: day.toISOString() });
     await retryMonthlyPlans(client as never, new Date('2026-12-11T01:00:00Z'));
     expect(db.tables.billing_schedules).toHaveLength(0);
   });
@@ -289,10 +291,10 @@ describe('the plan made after a first payment', () => {
 
 describe('a paid family', () => {
   it('is never left without a place because we couldn’t look', async () => {
-    const { client } = studio({ engagements: [{ id: 'eng-1', tenant_id: TENANT, status: 'active', offering_id: 'off-1' }], audit_log: [] });
-    expect(await activateInitialEngagement(failing(client, 1).client as never, TENANT, 'eng-1')).toMatchObject({ status: 'active', skipped: false });
+    const { client } = studio({ engagements: [{ id: ENG, tenant_id: TENANT, status: 'active', offering_id: 'off-1' }], audit_log: [] });
+    expect(await activateInitialEngagement(failing(client, 1).client as never, TENANT, ENG)).toMatchObject({ status: 'active', skipped: false });
     const down = { from: () => (failing(client, 1).client as typeof client).from('engagements') };
-    await expect(activateInitialEngagement(down as never, TENANT, 'eng-1')).rejects.toBeInstanceOf(DatabaseFailedError);
+    await expect(activateInitialEngagement(down as never, TENANT, ENG)).rejects.toBeInstanceOf(DatabaseFailedError);
   });
 });
 
@@ -300,17 +302,17 @@ describe('reads that decide money', () => {
   it('no payment starts when the price shown couldn’t be saved', async () => {
     const { client } = studio();
     const loaded = { price: {}, trialPaymentId: null };
-    await expect(saveTermPlan(failing(client, 1, 'save').client as never, 'eng-1', loaded as never, 'monthly')).rejects.toBeInstanceOf(DatabaseFailedError);
+    await expect(saveTermPlan(failing(client, 1, 'save').client as never, ENG, loaded as never, 'monthly')).rejects.toBeInstanceOf(DatabaseFailedError);
   });
 
   it('a Grow month already paid is not a failed payment', async () => {
     const { client } = studio({
-      payments: [{ id: 'pay-1', provider: 'grow', tenant_id: TENANT, engagement_id: 'eng-1', total_amount_minor: 100, status: 'succeeded', provider_payment_ref: 'ref-1' }],
+      payments: [{ id: 'pay-1', provider: 'grow', tenant_id: TENANT, engagement_id: ENG, total_amount_minor: 100, status: 'succeeded', provider_payment_ref: 'ref-1' }],
     });
     chargeWithToken.mockImplementationOnce(async () => {
       await insertPendingGrowPayment(client as never, {
         transactionUniqueIdentifier: 'ref-1', amountMinor: 100, currency: 'ILS',
-        metadata: { tenant_id: TENANT, engagement_id: 'eng-1' } as never,
+        metadata: { tenant_id: TENANT, engagement_id: ENG } as never,
       });
       return { providerPaymentRef: 'never' };
     });
@@ -322,7 +324,7 @@ describe('reads that decide money', () => {
   it('a term price is never worked out with something missing', async () => {
     const term = () => studio({
       engagements: [{
-        id: 'eng-1', tenant_id: TENANT, person_id: 'p-1', offering_id: 'off-1', season_id: 's-1', created_at: '2026-12-01T10:00:00Z', status: 'pending_payment', term_price: null,
+        id: ENG, tenant_id: TENANT, person_id: 'p-1', offering_id: 'off-1', season_id: 's-1', created_at: '2026-12-01T10:00:00Z', status: 'pending_payment', term_price: null,
         offering: { price_per_class_minor: 5000, early_price_per_class_minor: null, min_price_per_class_minor: null, day_of_week: 3, season_id: 's-1' },
       }],
       seasons: [{ id: 's-1', start_date: '2026-12-01', end_date: '2027-03-31' }],
@@ -334,10 +336,10 @@ describe('reads that decide money', () => {
     }).client;
     const now = new Date('2026-12-02T10:00:00Z');
     const all = failing(term(), 0);
-    expect(await loadTermPrice(all.client as never, 'eng-1', now)).toMatchObject({ trialPaymentId: 'trial-1' });
+    expect(await loadTermPrice(all.client as never, ENG, now)).toMatchObject({ trialPaymentId: 'trial-1' });
     expect(all.seen.length).toBeGreaterThanOrEqual(9);
     for (let n = 1; n <= all.seen.length; n += 1) {
-      await expect(loadTermPrice(failing(term(), n).client as never, 'eng-1', now), `read ${n} (${all.seen[n - 1]})`).rejects.toBeInstanceOf(DatabaseFailedError);
+      await expect(loadTermPrice(failing(term(), n).client as never, ENG, now), `read ${n} (${all.seen[n - 1]})`).rejects.toBeInstanceOf(DatabaseFailedError);
     }
   });
 

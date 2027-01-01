@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Record a payment, PR 3: a booking waiting for payment can be recorded as paid directly
- * (cash / transfer / Bit), through the same dialog as the other flows. record-payment already
+ * (cash / transfer / Bit), through the same dialog as the other flows, from the booking in the Diary. record-payment already
  * confirms the booking (finalise-payment checks the slot and activates it). Fakes only.
  * Run: pnpm -C apps/web test record-booking-payment.test.tsx
  */
@@ -17,8 +17,8 @@ const { rows, modalProps } = vi.hoisted(() => ({
 
 vi.mock('@/features/scheduling/hooks/useIsNarrowViewport', () => ({ useIsNarrowViewport: () => false }));
 vi.mock('@/hooks/useTenant', () => ({
-  // Appointments not ticked: no booking hours on the page (they follow the ticks).
-  useTenant: () => ({ id: 't1', currency: 'ILS', profile: { paymentFlow: 'recurring', teachesClasses: false, familyAccounts: false, clientBooking: false } }),
+  // Projects, Appointments not ticked: bookings in the Diary, no booking hours (they follow the ticks).
+  useTenant: () => ({ id: 't1', currency: 'ILS', profile: { paymentFlow: 'project', teachesClasses: false, familyAccounts: false, clientBooking: false } }),
   useTenantQuery: () => ({ tenant: { id: 't1', currency: 'ILS' }, isLoading: false }),
 }));
 vi.mock('@/hooks/useEntityLabels', () => ({
@@ -28,6 +28,14 @@ vi.mock('@/features/crm/hooks/useLeads', () => ({ useLeads: () => ({ leads: [] }
 vi.mock('@/features/scheduling/components/BlockedTimesEditor', () => ({ BlockedTimesEditor: () => null }));
 vi.mock('@/features/scheduling/components/GoogleCalendarSettings', () => ({ GoogleCalendarSettings: () => null }));
 vi.mock('@/hooks/useFeatureGate', () => ({ useFeatureGate: () => ({ hasFeature: () => true, isLoading: false }) }));
+vi.mock('@/features/scheduling/service', () => ({
+  ScheduleService: {
+    listUpcomingBlocks: async () => [],
+    // The Diary draws the week from these; each booking opens from its own entry.
+    listEvents: async () =>
+      rows.map((r) => ({ id: `appt-${r.id}`, event_type: 'appointment', title: `${r.offering_name} ${r.id}`, starts_at: r.booked_starts_at, ends_at: r.booked_ends_at, ref_id: r.id, offering_id: 'o1' })),
+  },
+}));
 vi.mock('@/features/scheduling/appointmentsService', () => ({ AppointmentsService: { list: async () => rows, close: vi.fn() } }));
 vi.mock('@/features/scheduling/bookingSettingsService', () => ({ BookingSettingsService: { getSettings: async () => null } }));
 vi.mock('@/features/scheduling/googleCalendarService', () => ({ GoogleCalendarService: { getConnection: async () => ({ connected: false }) } }));
@@ -42,6 +50,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 import AdminAppointmentsPage from '../pages/AdminAppointmentsPage';
+import { studioDate } from '@shared/studioTime';
 
 afterEach(() => {
   cleanup();
@@ -50,7 +59,8 @@ afterEach(() => {
 });
 
 const row = (id: string, status: string) => ({
-  id, status, booked_starts_at: '2026-11-10T09:00:00Z', booked_ends_at: '2026-11-10T10:00:00Z',
+  // Today, so the booking is in the Diary's week.
+  id, status, booked_starts_at: `${studioDate()}T09:00:00Z`, booked_ends_at: `${studioDate()}T10:00:00Z`,
   google_event_id: null, payment_received_at: null, cancellation_reason: null, penalty_applied_at: null,
   offering_name: 'Portrait session', price_minor: 45000, currency: 'ILS', client_name: 'Dana', client_email: 'd@x.test',
 });
@@ -65,9 +75,13 @@ describe('bookings: Record a payment', () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    const buttons = await screen.findAllByRole('button', { name: 'finance.record_payment.open' });
-    expect(buttons).toHaveLength(1); // only the booking waiting for payment
-    fireEvent.click(buttons[0]);
+    // A confirmed booking has no Record a payment.
+    fireEvent.click(await screen.findByText('Portrait session e2'));
+    await screen.findByRole('button', { name: 'scheduling.appointments.cancel' });
+    expect(screen.queryByRole('button', { name: 'finance.record_payment.open' })).toBeNull();
+    // Only the booking waiting for payment offers it.
+    fireEvent.click(screen.getByText('Portrait session e1'));
+    fireEvent.click(await screen.findByRole('button', { name: 'finance.record_payment.open' }));
     expect(screen.getByText('record-payment-dialog')).toBeTruthy();
     expect(modalProps.current).toMatchObject({ engagementId: 'e1', defaultAmountMinor: 45000, currency: 'ILS' });
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
