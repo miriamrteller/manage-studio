@@ -89,7 +89,26 @@ export async function refundBooking(
       out.uncertainMinor += left;
       continue;
     }
-    const result = await refundPayment(service, row, { reason: params.reason, actorUserId: null, requestKey: key });
+    // Read again now the claim is held, so a refund that finished since the first read (the
+    // studio's own) is counted, and the amount comes from now.
+    const { data: now, error: nowErr } = await service
+      .from("payments")
+      .select("*")
+      .eq("id", key)
+      .eq("tenant_id", params.tenantId)
+      .maybeSingle();
+    if (nowErr || !now) {
+      // Nothing was asked of the provider: the claim is freed for a later try, and it throws.
+      await settleRefundKey(service, { tenantId: params.tenantId, key, outcome: "free" });
+      throw new Error(`Could not read the payment again: ${nowErr?.message ?? "not found"}`);
+    }
+    const leftNow = Number(now.total_amount_minor ?? 0) - Number(now.refund_amount_minor ?? 0);
+    if (leftNow <= 0 || !(REFUNDABLE_PAYMENT_STATUSES as readonly string[]).includes(now.status as string)) {
+      // Given back meanwhile, by someone else: nothing to do, and nothing was asked.
+      await settleRefundKey(service, { tenantId: params.tenantId, key, outcome: "free" });
+      continue;
+    }
+    const result = await refundPayment(service, now, { reason: params.reason, actorUserId: null, requestKey: key });
     const nothingMoved = refundMovedNoMoney(result);
     await settleRefundKey(service, {
       tenantId: params.tenantId,
@@ -100,11 +119,11 @@ export async function refundBooking(
     if (result.ok) {
       out.refundedMinor += result.amountMinor;
     } else if (result.error === "already_recorded") {
-      out.refundedMinor += left;
+      out.refundedMinor += leftNow;
     } else {
       console.error("[refund-booking]", params.engagementId, row.id, "message" in result ? result.message : result.error);
-      out.leftForStudioMinor += left;
-      if (!nothingMoved) out.uncertainMinor += left;
+      out.leftForStudioMinor += leftNow;
+      if (!nothingMoved) out.uncertainMinor += leftNow;
     }
   }
   return out;

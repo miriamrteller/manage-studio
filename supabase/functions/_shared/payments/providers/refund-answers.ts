@@ -11,11 +11,18 @@ import { TakbullApiError } from "../takbull/client.ts";
 export const GROW_REFUND_TIMEOUT_MS = 20_000;
 
 /**
- * Grow's error list (https://developers.grow.business/reference/errors, read 1 Jan 2027): the
- * codes that say the refund itself was refused for its amount or the payment's state, so nothing
- * was given back. Not here on purpose: 10 and 107 ("refund failed", "an error while refunding",
- * which don't say nothing moved), 110 (sent for approval, so it may still happen) and 210 (already
- * refunded). Those, and any code not listed, are unclear.
+ * Grow's own error page: https://developers.grow.business/reference/errors (read 1 Jan 2027). Only
+ * the codes it describes as the refund itself being refused, so nothing was given back:
+ *   105  the refund is more than the original amount
+ *   115  not enough credit to make the refund
+ *   130  no part refund of a payment made today
+ *   190  the refund is more than the amount charged
+ *   207  no part refund before the payment has been sent on
+ *   215  the refund amount is not valid
+ *   218  the refund is more than the payment
+ * Not here on purpose: 10 and 107 ("refund failed", "an error while refunding", which don't say
+ * nothing moved), 110 (sent for approval, so it may still happen) and 210 (already refunded). Those,
+ * and any code the page doesn't clearly describe as refused, are unclear.
  */
 export const GROW_REFUND_REFUSED_CODES: ReadonlySet<number> = new Set([105, 115, 130, 190, 207, 215, 218]);
 
