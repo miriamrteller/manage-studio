@@ -87,7 +87,7 @@ export const TABLE_DEFAULTS: Readonly<Record<string, Readonly<Record<string, unk
   quotes: {"accepted_at":null,"accepted_result":null,"account_id":null,"balance_max_installments":1,"balance_minor":0,"created_by":null,"currency":"ILS","decline_reason":null,"declined_at":null,"deposit_minor":0,"deposit_percent":30,"engagement_id":null,"lead_id":null,"notes":null,"optional_selected_minor":0,"required_minor":0,"send_contract_on_accept":false,"sent_at":null,"sent_via":null,"shoot_date":null,"status":"draft","title":null,"total_minor":0,"valid_until":null},
   receipt_copies_held: {"attempts":0},
   receipt_copy_addresses: {"forward_to":null},
-  refund_request_claims: {"payment_id":null,"state":"working"},
+  refund_request_claims: {"by_hand":false,"payment_id":null,"state":"working"},
   requirement_overrides: {"admin_notes":null,"request_reason":null,"status":"pending"},
   requirement_templates: {"display_text":null,"is_hard_block":true},
   scheduling_blocks: {"created_by":null,"summary":"חסום"},
