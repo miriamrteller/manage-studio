@@ -6,7 +6,7 @@ import { RELEASES } from './releases';
 import { isEarlyStudio, isOwnStudio } from './earlyFeatures';
 import { isReleasedFor } from './availability';
 import { reachesProvider } from '@shared/releases';
-import { studioDate } from '@shared/studioTime';
+import { releaseDay } from './releaseDay';
 
 export const EARLY_FEATURES_QUERY = 'early-features';
 
@@ -50,7 +50,7 @@ export function useIsReleased(): (id: string) => boolean {
       const release = RELEASES.find((r) => r.id === id);
       // Unknown ids are not held back: a typo must never hide a live feature.
       if (!release) return true;
-      return reachesProvider(release, provider) && isReleasedFor(release, studioDate(), early, own);
+      return reachesProvider(release, provider) && isReleasedFor(release, releaseDay(), early, own);
     },
     [early, own, provider],
   );

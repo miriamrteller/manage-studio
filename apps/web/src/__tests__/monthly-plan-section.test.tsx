@@ -110,9 +110,11 @@ describe('MonthlyPlanSection', () => {
     expect(await screen.findByText(/Two lessons/)).toBeTruthy();
     expect(screen.getByText('Sibling')).toBeTruthy();
 
-    // Recording the due month starts at its one-off amount.
+    // Recording the due month starts on All of it, at its one-off amount.
     fireEvent.click(screen.getByRole('button', { name: 'finance.record_payment.open' }));
-    expect(screen.getByLabelText(/finance.record_payment.amount/)).toHaveValue('100');
+    expect(screen.getByRole('radio', { name: /finance.record_payment.choice.all/ })).toBeChecked();
+    expect(screen.getByTestId('paid-amount-choice')).toHaveTextContent('100');
+    expect(screen.getByTestId('paid-amount-choice')).not.toHaveTextContent('300');
   });
 
   it('removes a one-off amount', async () => {

@@ -27,6 +27,8 @@ vi.mock('@shared/studioTime', async (orig) => ({
   ...(await orig<typeof import('@shared/studioTime')>()),
   studioDate: () => '2027-01-05',
 }));
+// What's new counts from the day features are checked against (releaseDay), here 5 Jan 2027.
+vi.mock('@/features/whats-new/releaseDay', () => ({ releaseDay: () => '2027-01-05' }));
 vi.mock('@/lib/monitoring/sendFeedback', () => ({ sendFeedback: vi.fn() }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({

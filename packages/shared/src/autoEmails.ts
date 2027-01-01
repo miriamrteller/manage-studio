@@ -358,9 +358,13 @@ export function autoEmailKey(ruleId: string, subjectId: string, eventDay: string
 /** The template name automatic emails are logged under (Notifications › History). */
 export const AUTO_EMAIL_TEMPLATE = 'auto_email';
 
-/** Marketing subject must say it is an advertisement (Communications Law §30A). */
+/**
+ * Marketing subject must say it is an advertisement (Communications Law §30A). Left alone when it
+ * already says so: the word first, in brackets, or last after a dash or the like. Inside a sentence ("how to write a פרסומת")
+ * it is only a word, so the label is still added.
+ */
 export function withAdvertisementPrefix(subject: string): string {
-  return /^\s*פרסומת/.test(subject) ? subject : `פרסומת: ${subject}`;
+  return /^\s*פרסומת(?!\p{L})|[([]\s*פרסומת\s*[)\]]|[|:,-]\s*פרסומת\s*$/u.test(subject) ? subject : `פרסומת: ${subject}`;
 }
 
 /**

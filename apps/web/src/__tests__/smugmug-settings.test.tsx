@@ -72,7 +72,7 @@ describe('SmugMug settings', () => {
     );
     expect(screen.getByRole('link', { name: 'smugmug.com' }).getAttribute('href')).toBe('https://www.smugmug.com');
     expect(screen.getAllByRole('button', { name: /^Copy / })).toHaveLength(2);
-    expect(screen.getByText('Connect SmugMug to open your shop.')).toBeTruthy();
+    expect(screen.getByText(/Your shop works without it/)).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Connect SmugMug' }) as HTMLButtonElement).disabled).toBe(true);
   });
 

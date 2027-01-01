@@ -29,16 +29,21 @@ export async function saveStudioEmail(tip: StudioTip, setting: StudioEmailSettin
   if (error) throw error;
 }
 
-export type StudioTipTestResult = { ok: true; to: string } | { ok: false; reason: 'daily_limit' | 'failed' };
+export type OwnerTestResult = { ok: true; to: string } | { ok: false; reason: 'daily_limit' | 'failed' };
 
-/** "Send me a test": the email as studios get it, to the signed-in owner only. */
-export async function sendStudioTipTest(tip: StudioTip, lang: Language): Promise<StudioTipTestResult> {
+/** One of OpalSwift's own emails as it goes out, to the signed-in owner only. */
+export async function sendOwnerTest(email: Record<string, string>): Promise<OwnerTestResult> {
   try {
-    const { data, error } = await supabase.functions.invoke('send-auto-email-test', { body: { studio_tip: tip, lang } });
+    const { data, error } = await supabase.functions.invoke('send-auto-email-test', { body: email });
     const body = await parseFunctionInvokeBody(data, error);
     if (!error && body && typeof body.to === 'string') return { ok: true, to: body.to };
     return { ok: false, reason: body?.error === 'daily_limit' ? 'daily_limit' : 'failed' };
   } catch {
     return { ok: false, reason: 'failed' };
   }
+}
+
+/** "Send me a test": the email as studios get it. */
+export function sendStudioTipTest(tip: StudioTip, lang: Language): Promise<OwnerTestResult> {
+  return sendOwnerTest({ studio_tip: tip, lang });
 }
