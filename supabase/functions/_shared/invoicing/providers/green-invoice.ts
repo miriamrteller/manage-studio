@@ -162,11 +162,13 @@ export class GreenInvoiceProvider implements InvoicingProvider {
   ): Promise<AuthHealthResult> {
     try {
       await refreshInvoicingToken(service, tenantId, this);
-      const { data } = await service
+      const { data, error } = await service
         .from("tenants")
         .select("invoicing_auth_valid_until")
         .eq("id", tenantId)
         .single();
+      // The connection works (the token came back); only its end date couldn't be read.
+      if (error) console.error("[green-invoice] connection date read failed:", { tenantId, message: error.message });
       return {
         valid: true,
         validUntil: (data?.invoicing_auth_valid_until as string | null) ?? undefined,

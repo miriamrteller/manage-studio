@@ -42,11 +42,13 @@ export async function resolveYpayCustomer(
 
   let personId = billingAccount.person_id as string | null;
   if (!personId && billingAccount.account_id) {
-    const { data: account } = await service
+    const { data: account, error: accountError } = await service
       .from("accounts")
       .select("person_id")
       .eq("id", billingAccount.account_id as string)
+      .eq("tenant_id", billingAccount.tenant_id as string)
       .single();
+    if (accountError) throw new Error(`YPay: account for billing account ${billingAccountId} could not be read: ${accountError.message}`);
     personId = (account?.person_id as string | null) ?? null;
   }
 

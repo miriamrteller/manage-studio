@@ -117,7 +117,14 @@ export async function processYpayPaymentCallback(
 
   if (parsed.event.type === "payment.failed") {
     if (pending.status === "pending") {
-      await service.from("payments").update({ status: "failed" }).eq("id", pending.id).eq("status", "pending");
+      const { error: failError } = await service
+        .from("payments")
+        .update({ status: "failed" })
+        .eq("id", pending.id)
+        .eq("tenant_id", pending.tenant_id)
+        .eq("status", "pending");
+      // Not saved: answer with an error, so the payment isn't left looking as if it were still on its way.
+      if (failError) throw new Error(`YPay callback: failed payment could not be saved: ${failError.message}`);
     }
     await auditPaymentFailed(service, {
       tenantId: pending.tenant_id,
@@ -170,7 +177,7 @@ export async function processYpayPaymentCallback(
       expectedAmountMinor: pending.total_amount_minor,
     });
     if (!outcome.verified) {
-      await service.from("audit_log").insert({
+      await saveNote(service, {
         tenant_id: pending.tenant_id,
         action: "payment.unverified_callback",
         entity_type: "payment",
@@ -182,7 +189,7 @@ export async function processYpayPaymentCallback(
   }
 
   if (parsed.event.amountMinor !== pending.total_amount_minor) {
-    await service.from("audit_log").insert({
+    await saveNote(service, {
       tenant_id: pending.tenant_id,
       action: "payment.amount_mismatch",
       entity_type: "payment",
@@ -247,14 +254,27 @@ async function ypayCardDocumentKind(
   if (reported) return reported;
   if (asked === "receipt" || asked === "tax_invoice_receipt") return asked;
   try {
-    const { data } = await service
+    const { data, error } = await service
       .from("tenants")
       .select("ypay_document_type")
       .eq("id", tenantId)
       .maybeSingle();
+    if (error) {
+      console.error("[ypay callback] document type read failed:", error.message);
+      return null;
+    }
     // Same default as createCharge: anything but 108 is sent as 109.
     return Number(data?.ypay_document_type) === 108 ? "receipt" : "tax_invoice_receipt";
   } catch {
     return null;
   }
+}
+
+/**
+ * The studio's record of a callback that was not taken (unverified, or a different amount). Nothing
+ * was changed before it, so a failed save answers with an error and the same callback can come again.
+ */
+async function saveNote(service: SupabaseClient, note: Record<string, unknown>): Promise<void> {
+  const { error } = await service.from("audit_log").insert(note);
+  if (error) throw new Error(`YPay callback: note ${String(note.action)} could not be saved: ${error.message}`);
 }
