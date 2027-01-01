@@ -8,7 +8,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
 import { TakbullPaymentProvider } from '../../../../supabase/functions/_shared/payments/providers/takbull';
-import { GrowPaymentProvider, GROW_REFUND_TIMEOUT_MS } from '../../../../supabase/functions/_shared/payments/providers/grow';
+import { GrowPaymentProvider } from '../../../../supabase/functions/_shared/payments/providers/grow';
+import { GROW_REFUND_TIMEOUT_MS } from '../../../../supabase/functions/_shared/payments/providers/refund-answers';
 import { StripePaymentProvider } from '../../../../supabase/functions/_shared/payments/providers/stripe';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 import { TakbullApiError } from '../../../../supabase/functions/_shared/payments/takbull/client';

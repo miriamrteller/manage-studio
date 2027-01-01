@@ -7,6 +7,7 @@ import type {
   TakbullRefundRequest,
 } from "../takbull/client.ts";
 import { ManualRefundRequiredError, RefundNotMadeError } from "../refund-errors.ts";
+import { takbullRefundRefused } from "./refund-answers.ts";
 import { TakbullApiError, takbullPaymentPageUrl, takbullTokenOutcome } from "../takbull/client.ts";
 
 // One rule for what a saved-card charge answer means, shared by every caller.
@@ -477,16 +478,8 @@ export class TakbullPaymentProvider implements PaymentProvider {
       totalMinor: Number(payment.total_amount_minor),
       alreadyRefundedMinor: Number(payment.refund_amount_minor ?? 0),
     })).catch(async (err) => {
-      // Takbull's docs don't say that a Refund answer other than internalCode 0 means nothing was
-      // given back, so that alone is never a "no". It counts as one only when GetTransaction (docs:
-      // statusCode 0 is an answer; status 1 approved, 3 partly refunded, 5 refunded) then says the
-      // payment is still approved and untouched, and nothing had been given back before. A
-      // timeout, no answer, an HTTP error or anything else stays unclear.
-      if (
-        err instanceof TakbullApiError && typeof err.details.code === "number" && err.details.code !== 0 &&
-        err.details.httpStatus === undefined && Number(payment.refund_amount_minor ?? 0) === 0 &&
-        await takbullStillUntouched(api, params.providerPaymentRef)
-      ) {
+      // A "no" only when Takbull's own GetTransaction confirms nothing moved (takbullRefundRefused).
+      if (await takbullRefundRefused(err, api, params.providerPaymentRef, Number(payment.refund_amount_minor ?? 0))) {
         throw new RefundNotMadeError("takbull", err.message);
       }
       throw err;
@@ -501,18 +494,3 @@ export class TakbullPaymentProvider implements PaymentProvider {
   }
 }
 
-/** Status 1 in GetTransaction's own answer: approved, with nothing refunded. */
-export const TAKBULL_TRANSACTION_APPROVED = 1;
-
-/** True only when Takbull answers clearly that the payment is approved and nothing was refunded. */
-export async function takbullStillUntouched(
-  api: { getTransaction(ref: string): Promise<{ statusCode: number; status?: number }> },
-  transactionInternalNumber: string,
-): Promise<boolean> {
-  try {
-    const t = await api.getTransaction(transactionInternalNumber);
-    return t.statusCode === 0 && t.status === TAKBULL_TRANSACTION_APPROVED;
-  } catch {
-    return false;
-  }
-}
