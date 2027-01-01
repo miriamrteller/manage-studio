@@ -7,6 +7,7 @@ import type {
   TakbullRefundRequest,
 } from "../takbull/client.ts";
 import { ManualRefundRequiredError, RefundNotMadeError } from "../refund-errors.ts";
+import { takbullRefundRefused } from "./refund-answers.ts";
 import { TakbullApiError, takbullPaymentPageUrl, takbullTokenOutcome } from "../takbull/client.ts";
 
 // One rule for what a saved-card charge answer means, shared by every caller.
@@ -453,12 +454,14 @@ export class TakbullPaymentProvider implements PaymentProvider {
    * transactionInternalNumber, which takbull-ipn stores as provider_payment_ref on settle.
    */
   async refundCharge(params: { providerPaymentRef: string; amountMinor: number }): Promise<{ providerRefundRef: string }> {
-    const { data: payment } = await this.service
+    const { data: payment, error: paymentErr } = await this.service
       .from("payments")
       .select("id, tenant_id, total_amount_minor, refund_amount_minor")
       .eq("provider_payment_ref", params.providerPaymentRef)
       .eq("provider", "takbull")
       .maybeSingle();
+    // Nothing was asked of Takbull yet, so no money moved.
+    if (paymentErr) throw new RefundNotMadeError("takbull", `Could not read the payment: ${paymentErr.message}`);
     if (!payment?.tenant_id) throw new RefundNotMadeError("takbull", "Payment not found for refund");
     if (!isTakbullTransactionNumber(params.providerPaymentRef)) {
       throw new ManualRefundRequiredError(
@@ -474,10 +477,9 @@ export class TakbullPaymentProvider implements PaymentProvider {
       amountMinor: params.amountMinor,
       totalMinor: Number(payment.total_amount_minor),
       alreadyRefundedMinor: Number(payment.refund_amount_minor ?? 0),
-    })).catch((err) => {
-      // Takbull answered with its own code (not 0): it said no, so no money moved. A timeout, no
-      // answer or an HTTP error is unclear and stays that way.
-      if (err instanceof TakbullApiError && err.details.code !== undefined && err.details.httpStatus === undefined) {
+    })).catch(async (err) => {
+      // A "no" only when Takbull's own GetTransaction confirms nothing moved (takbullRefundRefused).
+      if (await takbullRefundRefused(err, api, params.providerPaymentRef, Number(payment.refund_amount_minor ?? 0))) {
         throw new RefundNotMadeError("takbull", err.message);
       }
       throw err;
@@ -491,3 +493,4 @@ export class TakbullPaymentProvider implements PaymentProvider {
     return Promise.reject(new Error("Takbull notices are handled by takbull-ipn"));
   }
 }
+

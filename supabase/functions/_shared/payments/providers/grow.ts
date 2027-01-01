@@ -1,5 +1,6 @@
 import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
 import { ManualRefundRequiredError, RefundNotMadeError } from "../refund-errors.ts";
+import { GROW_REFUND_TIMEOUT_MS, readGrowRefundAnswer } from "./refund-answers.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { getEnv } from "../../edge-runtime/env.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
@@ -460,11 +461,12 @@ export class GrowPaymentProvider implements PaymentProvider {
     providerPaymentRef: string;
     amountMinor: number;
   }): Promise<{ providerRefundRef: string }> {
-    const { data: payment } = await this.service
+    const { data: payment, error: paymentErr } = await this.service
       .from("payments")
       .select("tenant_id, provider_transaction_id, provider_transaction_token")
       .eq("provider_payment_ref", params.providerPaymentRef)
       .maybeSingle();
+    if (paymentErr) throw new RefundNotMadeError("grow", `Could not read the payment: ${paymentErr.message}`); // Grow not asked yet.
     if (!payment?.tenant_id) {
       throw new RefundNotMadeError("grow", "Payment not found for refund");
     }
@@ -482,6 +484,7 @@ export class GrowPaymentProvider implements PaymentProvider {
     }
     const creds = await this.getCredentials(payment.tenant_id as string);
     const res = await fetch(`${growApiBase()}/refundTransaction`, {
+      signal: AbortSignal.timeout(GROW_REFUND_TIMEOUT_MS), // No answer in time: unclear, never a "no".
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -494,11 +497,7 @@ export class GrowPaymentProvider implements PaymentProvider {
         refundSum: Number(growAmountFromMinor(params.amountMinor)),
       }),
     });
-    const json = (await res.json()) as { status?: number; data?: { refundId?: string | number } };
-    // Grow answered, and not with status 1: it said no, so no money moved. An answer that can't be
-    // read (or none) is unclear and throws as it is.
-    if (res.ok && json.status !== 1) throw new RefundNotMadeError("grow", "Grow refundTransaction failed");
-    if (!res.ok) throw new Error("Grow refundTransaction failed");
-    return { providerRefundRef: String(json.data?.refundId ?? `grow_ref_${params.providerPaymentRef}`) };
+    return await readGrowRefundAnswer(res, params.providerPaymentRef);
   }
 }
+
