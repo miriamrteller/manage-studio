@@ -34,7 +34,12 @@ function statusLists(body: string): string[][] {
 describe('a booking takes its time by one rule', () => {
   const expected = [...BOOKING_HOLDS_TIME_STATUSES].sort();
 
-  for (const fn of ['get_available_slots', 'list_due_appointment_reminders']) {
+  it('the booking page reads the same rule as moving a booking', () => {
+    expect(latestDefinition('get_available_slots')).toMatch(/get_available_slots_moving\(/);
+  });
+
+  // get_available_slots reads get_available_slots_moving (1 Jan 2027), where the statuses are.
+  for (const fn of ['get_available_slots_moving', 'list_due_appointment_reminders']) {
     it(`${fn} counts the same statuses as Google Calendar`, () => {
       const lists = statusLists(latestDefinition(fn));
       expect(lists.length).toBeGreaterThan(0);

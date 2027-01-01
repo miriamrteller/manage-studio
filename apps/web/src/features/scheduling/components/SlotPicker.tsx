@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE, addStudioDays, studioDate } from '@shared/studioTime';
-import { useAvailableSlots } from '../hooks/useAvailableSlots';
+import { useAvailableSlots, type MovingBooking } from '../hooks/useAvailableSlots';
 import { NEXT_SLOT_SEARCH_DAYS, useNextAvailableSlot } from '../hooks/useNextAvailableSlot';
 import type { AvailableSlot } from '../bookingService';
 import { NoTimesLeft } from './NoTimesLeft';
@@ -19,6 +19,8 @@ export interface SlotPickerProps {
   /** The studio's first and last bookable day: the days start and stop there. */
   firstDay?: string | null;
   lastDay?: string | null;
+  /** Moving a booking: the times it can move to, as if it weren't there. */
+  moving?: MovingBooking | null;
 }
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', {
@@ -39,7 +41,7 @@ function noonOf(isoDate: string): Date {
  * day's times. One call per two weeks, no calendar library. With nothing free in these two
  * weeks, it offers the first free time further on. Times are Israel time; works right to left.
  */
-export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot, firstDay, lastDay }: SlotPickerProps) {
+export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot, firstDay, lastDay, moving }: SlotPickerProps) {
   const { t, i18n } = useTranslation();
   const locale = localeFor(i18n.language);
   const now = studioDate();
@@ -66,7 +68,7 @@ export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot, 
   const { data: slots = [], isLoading, isError, refetch } = useAvailableSlots(subdomain, offeringId, {
     startDate: days[0],
     endDate: days[days.length - 1],
-  });
+  }, moving);
 
   const byDay = useMemo(() => {
     const map = new Map<string, AvailableSlot[]>();
@@ -80,7 +82,7 @@ export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot, 
   const firstFreeDay = days.find((d) => (byDay.get(d)?.length ?? 0) > 0) ?? null;
   // Nothing free in these two weeks: look further ahead, once.
   const lookAhead = !isLoading && !isError && firstFreeDay === null;
-  const { data: nextSlot, isLoading: nextLoading, isError: nextError } = useNextAvailableSlot(subdomain, offeringId, lookAhead);
+  const { data: nextSlot, isLoading: nextLoading, isError: nextError } = useNextAvailableSlot(subdomain, offeringId, lookAhead, moving);
   const nextDay = nextSlot ? studioDate(new Date(nextSlot.starts_at)) : null;
 
   // The chosen day, or the first day with free times.
