@@ -100,8 +100,8 @@ async function checkPage(context, path, lang, screen) {
     await page.click('.start button');
     check(await page.isVisible('#start-error'), where, 'a mistyped email is not said so');
     await page.fill('#start-email', 'new@studio.example');
-    await Promise.all([page.waitForURL(/app\.opalswift\.com\/signup/, { timeout: 8000 }), page.click('.start button')]).catch(() => {});
-    check(page.url() === `https://app.opalswift.com/signup?lang=${lang}#email=new%40studio.example`, where, `Try it free opened ${page.url()}`);
+    await Promise.all([page.waitForURL(/app\.opalswift\.com\/create-studio/, { timeout: 8000 }), page.click('.start button')]).catch(() => {});
+    check(page.url() === `https://app.opalswift.com/create-studio?lang=${lang}#email=new%40studio.example`, where, `Try it free opened ${page.url()}`);
   }
   await page.close();
 }

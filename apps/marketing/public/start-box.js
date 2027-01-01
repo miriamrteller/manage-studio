@@ -14,7 +14,7 @@
  * - The mark that shows where the keyboard is comes from /base.css, as on the rest of the page.
  */
 (function () {
-  var SIGNUP = 'https://app.opalswift.com/signup';
+  var SIGNUP = 'https://app.opalswift.com/create-studio';
   var SAVE_WAIT_MS = 2500;
   var WORDS = {
     label: { en: 'Your email', he: 'האימייל שלכם' },
