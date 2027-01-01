@@ -22,7 +22,9 @@ export const NEEDS_RECEIPT_PAYMENT_SELECT = 'id, status, charge_type, provider, 
 const NEEDS_RECEIPT_STATES = new Set(['can_create', 'unsure']);
 /** Pure: the payments that still need a receipt, by the receipt box's own rule. */
 export function paymentsNeedingReceipt(payments, invoicingProvider) {
-    return payments.filter((p) => NEEDS_RECEIPT_STATES.has(receiptBox(p, { invoicingProvider, clientEmail: p.person?.email }).state));
+    // A refund's unclear credit document is checked on the refund itself, not in this list of receipts.
+    return payments.filter((p) => p.charge_type !== 'refund' &&
+        NEEDS_RECEIPT_STATES.has(receiptBox(p, { invoicingProvider, clientEmail: p.person?.email }).state));
 }
 /** Pure: imported sheet rows that can still get a receipt. */
 export function importedNeedingReceipt(rows) {

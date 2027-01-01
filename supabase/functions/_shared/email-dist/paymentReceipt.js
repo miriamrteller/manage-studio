@@ -71,9 +71,9 @@ export function receiptForManualPaymentPossible(invoicingProvider) {
         return false;
     return documentRouteFor({ invoicingProvider, paymentProvider: 'manual', documentKind: 'sale' }).route === 'queue';
 }
-function latestSaleRow(rows) {
-    const sale = (rows ?? []).filter((r) => r.document_kind === 'sale');
-    return sale.sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
+function latestRow(rows, kind) {
+    const mine = (rows ?? []).filter((r) => r.document_kind === kind);
+    return mine.sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
 }
 /** Pure: what the receipt box shows for this payment. */
 export function receiptBox(payment, ctx) {
@@ -88,11 +88,19 @@ export function receiptBox(payment, ctx) {
             sentVia: via === 'email' || via === 'whatsapp' ? via : null,
         };
     }
-    if (payment.charge_type === 'refund')
+    if (payment.charge_type === 'refund') {
+        // A refund's credit document: only the "did you find it?" check, in the same place as a receipt's.
+        const refundRow = latestRow(payment.document_queue, 'refund');
+        if (refundRow?.status === 'unsure')
+            return { state: 'unsure', refund: true };
+        if (refundRow?.status === 'not_issued' && refundRow.last_error === RECEIPT_FOUND_IN_PROVIDER) {
+            return { state: 'made_in_provider', refund: true };
+        }
         return { state: 'hidden' };
+    }
     if (payment.status !== 'succeeded' && payment.status !== 'partially_refunded')
         return { state: 'hidden' };
-    const latest = latestSaleRow(payment.document_queue);
+    const latest = latestRow(payment.document_queue, 'sale');
     if (latest?.status === 'pending' || latest?.status === 'processing') {
         return { state: 'making', ...(latest.last_error ? { retrying: true } : {}) };
     }

@@ -31,7 +31,9 @@ export function paymentsNeedingReceipt<P extends ReceiptPaymentFacts & { person?
   payments: P[],
   invoicingProvider: string | null | undefined,
 ): P[] {
+  // A refund's unclear credit document is checked on the refund itself, not in this list of receipts.
   return payments.filter((p) =>
+    p.charge_type !== 'refund' &&
     NEEDS_RECEIPT_STATES.has(receiptBox(p, { invoicingProvider, clientEmail: p.person?.email }).state),
   );
 }

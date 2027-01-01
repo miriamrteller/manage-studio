@@ -366,16 +366,17 @@ export async function handleStudioReceiptAction(
 
   // resolve_unsure
   if (box.state !== "unsure") return { ok: false, reason: "not_unsure", box };
+  // A receipt that wasn't made goes back to Make receipt. A refund's credit document has no such
+  // button, so "try again" asks the queue to make it, once (the studio looked: there is none).
+  const notMade = box.refund
+    ? { status: "pending", attempts: 0, scheduled_for: new Date().toISOString(), last_error: "The studio looked: it wasn't made" }
+    : { status: "dropped", last_error: "The studio looked: it wasn't made" };
   const { error } = await service
     .from("document_queue")
-    .update(
-      request.found
-        ? { status: "not_issued", last_error: RECEIPT_FOUND_IN_PROVIDER }
-        : { status: "dropped", last_error: "The studio looked: it wasn't made" },
-    )
+    .update(request.found ? { status: "not_issued", last_error: RECEIPT_FOUND_IN_PROVIDER } : notMade)
     .eq("payment_id", payment.id)
     .eq("tenant_id", tenantId)
-    .eq("document_kind", "sale")
+    .eq("document_kind", box.refund ? "refund" : "sale")
     .eq("status", "unsure");
   if (error) throw error;
   await audit(service, tenantId, actorId, "receipt_unsure_resolved", payment.id, { found: request.found });

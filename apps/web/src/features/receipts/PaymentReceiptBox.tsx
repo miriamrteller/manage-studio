@@ -318,7 +318,7 @@ export function PaymentReceiptBox({
 
       {box.state === 'unsure' && (
         <>
-          <p>{t('finance.receipt_box.unsure', { provider })}</p>
+          <p>{t(box.refund ? 'finance.receipt_box.refund_unsure' : 'finance.receipt_box.unsure', { provider })}</p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void press({ kind: 'resolve', found: true })}>
               {t('finance.receipt_box.unsure_found', { provider })}
@@ -331,7 +331,9 @@ export function PaymentReceiptBox({
       )}
 
       {box.state === 'made_in_provider' && (
-        <p className="text-muted-foreground">{t('finance.receipt_box.made_in_provider', { provider })}</p>
+        <p className="text-muted-foreground">
+          {t(box.refund ? 'finance.receipt_box.refund_made_in_provider' : 'finance.receipt_box.made_in_provider', { provider })}
+        </p>
       )}
 
       {box.state === 'made' && (

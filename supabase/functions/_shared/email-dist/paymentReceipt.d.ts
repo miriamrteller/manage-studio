@@ -95,13 +95,16 @@ export type ReceiptBox =
     state: 'making';
     retrying?: boolean;
 }
-/** The invoicing service didn't answer in time: it may or may not have made it. Never retried on its own. */
+/** The invoicing service didn't answer in time: it may or may not have made it. Never retried on its own.
+ *  refund: it is a refund's credit document, not a receipt. */
  | {
     state: 'unsure';
+    refund?: true;
 }
-/** The studio found it in their invoicing service; send it from there. */
+/** The studio found it in their invoicing service; send it from there. refund: a refund's credit document. */
  | {
     state: 'made_in_provider';
+    refund?: true;
 } | {
     state: 'made';
     number: string | null;
