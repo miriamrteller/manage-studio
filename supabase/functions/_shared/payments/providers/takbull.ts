@@ -27,7 +27,7 @@ import { chargeKeyPeriod } from "../billing-time.ts";
 import type { ChargeMetadata, ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { loadPayer, type TakbullPayer } from "../takbull/payer.ts";
 import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
-import { findTakbullPaidAnswer, noteTakbullChargeUnclear } from "../takbull/charge-unclear-note.ts";
+import { findTakbullPaidAnswer, noteTakbullChargeUnclear, saveTakbullPaidAnswer } from "../takbull/charge-unclear-note.ts";
 import { reportEdgeError } from "../../monitoring.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
@@ -326,12 +326,9 @@ export class TakbullPaymentProvider implements PaymentProvider {
       if (existing.status === "succeeded" && metadata.charge_type === "renewal") {
         await this.finalisePaidCharge(existing.payment_id, metadata, takbullChargePeriod(key));
       }
-      // Takbull answered "paid" but we couldn't save it (see settlePaidCharge): save it now, from
-      // that recorded answer. Nothing is sent to Takbull, and any other pending attempt waits.
-      if (existing.status === "pending") {
-        const paid = await findTakbullPaidAnswer(this.service, metadata.tenant_id, existing.payment_id);
-        if (paid) await this.settlePaidCharge(existing.payment_id, paid.orderRef, metadata, takbullChargePeriod(key), paid.paidAt);
-      }
+      // Paid but not saved: save it from Takbull's kept answer (server-only), sending nothing.
+      const paid = existing.status === "pending" && await findTakbullPaidAnswer(this.service, metadata.tenant_id, existing.payment_id);
+      if (paid) await this.settlePaidCharge(existing.payment_id, paid.orderRef, metadata, takbullChargePeriod(key), paid.paidAt);
       throw new TakbullDuplicateChargeError();
     }
 
@@ -401,7 +398,9 @@ export class TakbullPaymentProvider implements PaymentProvider {
       return { providerPaymentRef: orderRef, pendingWebhook: true };
     }
 
-    await this.settlePaidCharge(paymentId, orderRef, metadata, period);
+    const paidAt = new Date().toISOString();
+    await saveTakbullPaidAnswer(this.service, metadata.tenant_id, paymentId, { orderRef, amountMinor: params.amountMinor, paidAt });
+    await this.settlePaidCharge(paymentId, orderRef, metadata, period, paidAt);
     return { providerPaymentRef: orderRef };
   }
 
@@ -423,6 +422,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
           .from("payments")
           .update({ provider_payment_ref: orderRef, status: "succeeded", paid_at: paidAt, payment_method: "card" })
           .eq("id", paymentId)
+          .eq("tenant_id", metadata.tenant_id)
           .eq("status", "pending")
           .select("id")
           .maybeSingle();
@@ -436,7 +436,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       console.error("[takbull] paid, but not finished:", paymentId, reason);
       await reportEdgeError(err, "takbull-charge", { payment_id: paymentId, step: "after_paid" });
       // Takbull said paid: the card WAS charged (charged: true), only our record is unfinished.
-      await noteTakbullChargeUnclear(this.service, metadata.tenant_id, paymentId, `Paid (${orderRef}), but not finished: ${reason}`, { orderRef, paidAt });
+      await noteTakbullChargeUnclear(this.service, metadata.tenant_id, paymentId, `Paid (${orderRef}), but not finished: ${reason}`, true);
     }
   }
 

@@ -1,8 +1,9 @@
 /**
  * A saved-card month that Takbull answered "paid", but that we couldn't save, is saved by the
- * next monthly run from that recorded answer (the payment.charge_unclear note with charged: true).
- * It never charges again, saves the payment once, makes no second document (Takbull made it with
- * the charge), and leaves alone any attempt whose answer wasn't clearly paid.
+ * next monthly run from Takbull's answer kept with the attempt (takbull_orders, server-only), and
+ * only while the amount charged is still the payment's. Never from a note: a note anyone could add
+ * is never trusted. It never charges again, saves the payment once, makes no second document
+ * (Takbull made it with the charge), and leaves alone any attempt whose answer wasn't clearly paid.
  *
  * Every Takbull answer here is MOCKED (MockTakbullApi).
  */
@@ -41,13 +42,13 @@ function brokenQuery(): unknown {
   q.then = (ok: (v: unknown) => unknown) => Promise.resolve(answer).then(ok);
   return q;
 }
-/** The database refuses: the next `saves` saves of a paid payment, and reads of the notes while `notesDown`. */
-function flaky(client: Client, opts: { saves?: number; notesDown?: () => boolean }) {
+/** The database refuses: the next `saves` saves of a paid payment, and reads of the kept answer while `answersDown`. */
+function flaky(client: Client, opts: { saves?: number; answersDown?: () => boolean }) {
   let saves = opts.saves ?? 0;
   return {
     ...client,
     from(table: string) {
-      if (table === 'audit_log' && opts.notesDown?.()) {
+      if (table === 'takbull_orders' && opts.answersDown?.()) {
         const q = client.from(table);
         return Object.assign(q, { select: () => brokenQuery() });
       }
@@ -96,8 +97,9 @@ describe('a month Takbull charged but we could not save', () => {
     await charge(flaky(client, { saves: 2 }), api, finalise);
     expect(db.tables.payments[0].status).toBe('pending');
     const note = db.tables.audit_log.find((r) => r.action === 'payment.charge_unclear');
-    expect(note?.after_state).toMatchObject({ charged: true, order_ref: 'takbull_order_700001' });
-    const paidAt = (note?.after_state as { paid_at: string }).paid_at;
+    expect(note?.after_state).toMatchObject({ charged: true });
+    expect(db.tables.takbull_orders[0]).toMatchObject({ paid_order_ref: 'takbull_order_700001', paid_amount_minor: 30000 });
+    const paidAt = db.tables.takbull_orders[0].paid_at as string;
     expect(finalise).not.toHaveBeenCalled();
 
     // The next run: nothing is sent to Takbull, the payment is saved as paid when Takbull said.
@@ -132,8 +134,8 @@ describe('a month Takbull charged but we could not save', () => {
     const api = new MockTakbullApi();
     const finalise = vi.fn(async () => undefined);
     await charge(flaky(client, { saves: 2 }), api, finalise);
-    await expect(charge(flaky(client, { notesDown: () => true }), api, finalise)).rejects.toThrow(/Takbull's answer/);
-    await expect(charge(flaky(client, { notesDown: () => true }), api, finalise)).rejects.not.toBeInstanceOf(TakbullDuplicateChargeError);
+    await expect(charge(flaky(client, { answersDown: () => true }), api, finalise)).rejects.toThrow(/Takbull's answer|earlier tries/);
+    await expect(charge(flaky(client, { answersDown: () => true }), api, finalise)).rejects.not.toBeInstanceOf(TakbullDuplicateChargeError);
     expect(api.tokenCharges).toHaveLength(1);
     expect(db.tables.payments[0].status).toBe('pending');
     expect(finalise).not.toHaveBeenCalled();
@@ -154,5 +156,56 @@ describe('a month Takbull charged but we could not save', () => {
     await expect(charge(client, api, finalise)).rejects.toBeInstanceOf(TakbullDuplicateChargeError);
     expect(api.tokenCharges).toHaveLength(1);
     expect(db.tables.payments).toHaveLength(1);
+  });
+
+  it('a forged note is never trusted: with no kept answer from Takbull, nothing is saved', async () => {
+    const { db, client } = seed();
+    const api = new MockTakbullApi();
+    api.nextTokenAnswer = new TakbullApiError('timed out', { endpoint: 'ChargeToken', retryable: true });
+    const finalise = vi.fn(async () => undefined);
+    await charge(client, api, finalise);
+    const paymentId = db.tables.payments[0].id;
+    db.tables.audit_log.push({ tenant_id: TENANT, action: 'payment.charge_unclear', entity_type: 'payment', entity_id: paymentId,
+      after_state: { provider: 'takbull', charged: true, order_ref: 'forged', paid_at: '2026-12-01T00:00:00Z' }, created_at: new Date().toISOString() });
+    await expect(charge(client, api, finalise)).rejects.toBeInstanceOf(TakbullDuplicateChargeError);
+    expect(db.tables.payments[0].status).toBe('pending');
+    expect(finalise).not.toHaveBeenCalled();
+  });
+
+  it('an amount that no longer matches is never saved as paid', async () => {
+    const { db, client } = seed();
+    const api = new MockTakbullApi();
+    const finalise = vi.fn(async () => undefined);
+    await charge(flaky(client, { saves: 2 }), api, finalise);
+    db.tables.takbull_orders[0].paid_amount_minor = 1;
+    await expect(charge(client, api, finalise)).rejects.toBeInstanceOf(TakbullDuplicateChargeError);
+    expect(db.tables.payments[0].status).toBe('pending');
+    expect(finalise).not.toHaveBeenCalled();
+  });
+
+  it('settled meanwhile by Takbull\'s notice: saved once, never again', async () => {
+    const { db, client } = seed();
+    const api = new MockTakbullApi();
+    const finalise = vi.fn(async () => undefined);
+    await charge(flaky(client, { saves: 2 }), api, finalise);
+    Object.assign(db.tables.payments[0], { status: 'succeeded', paid_at: '2026-12-02T10:00:00Z', provider_payment_ref: 'from-notice' });
+    await expect(charge(client, api, finalise)).rejects.toBeInstanceOf(TakbullDuplicateChargeError);
+    expect(db.tables.payments[0]).toMatchObject({ paid_at: '2026-12-02T10:00:00Z', provider_payment_ref: 'from-notice' });
+    expect(api.tokenCharges).toHaveLength(1);
+  });
+
+  it('a recovery save that fails again stays waiting, is noted for the studio, and the run after saves it', async () => {
+    const { db, client } = seed();
+    const api = new MockTakbullApi();
+    const finalise = vi.fn(async () => undefined);
+    await charge(flaky(client, { saves: 2 }), api, finalise);
+    await expect(charge(flaky(client, { saves: 2 }), api, finalise)).rejects.toBeInstanceOf(TakbullDuplicateChargeError);
+    expect(db.tables.payments[0].status).toBe('pending');
+    expect(db.tables.audit_log.filter((r) => (r.after_state as { charged?: boolean })?.charged)).toHaveLength(2);
+    expect(finalise).not.toHaveBeenCalled();
+    await expect(charge(client, api, finalise)).rejects.toBeInstanceOf(TakbullDuplicateChargeError);
+    expect(db.tables.payments[0].status).toBe('succeeded');
+    expect(finalise).toHaveBeenCalledTimes(1);
+    expect(api.tokenCharges).toHaveLength(1);
   });
 });
