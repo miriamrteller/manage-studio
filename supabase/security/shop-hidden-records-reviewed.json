@@ -6,6 +6,7 @@
     "private.can_take_register",
     "private.class_card_take",
     "private.class_card_type_offering_check",
+    "private.client_enrolment_age_and_term",
     "private.class_session_places_taken",
     "private.class_session_starts_at",
     "private.coupon_uses",
