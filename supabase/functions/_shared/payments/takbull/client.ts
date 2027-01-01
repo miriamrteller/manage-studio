@@ -419,7 +419,7 @@ export class TakbullClient implements TakbullApi {
       // whether a document was made, so it is unclear: never made again by itself, a person checks.
       const unclear = r.responseCode === 0 && r.isOk !== false;
       const msg = unclear ? "answered success without a document number" : `failed (${r.responseCode}): ${JSON.stringify(r.errorList ?? [])}`;
-      throw new TakbullApiError(`Takbull ${endpoint} ${msg}`, { endpoint, code: r.responseCode, retryable: false, outcomeUnknown: unclear });
+      throw new TakbullApiError(`Takbull ${endpoint} ${msg}`, { endpoint, code: r.responseCode, retryable: false, outcomeUnknown: unclear || undefined });
     }
     return { documentNumber: r.documentNumber, documentVM: r.documentVM };
   }

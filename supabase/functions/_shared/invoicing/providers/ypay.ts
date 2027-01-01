@@ -176,8 +176,10 @@ async function tokenOrThrow(
     if (error instanceof YpayApiError) {
       // Bad client id/secret is permanent; anything else (2002 token race — 3001 on an
       // older YPay build — 5xx, network) is transient.
+      // A 3006 here is on the token call, which makes no document, so trying again is safe.
       const retryable =
         error.code === YPAY_ERROR.TOKEN_ALREADY_ACTIVE_LEGACY ||
+        error.code === YPAY_ERROR.DOCUMENT_GENERAL_ERROR ||
         isRetryableYpayDocumentError({ code: error.code, httpStatus: error.httpStatus });
       throw new InvoicingProviderError(error.message, { retryable });
     }

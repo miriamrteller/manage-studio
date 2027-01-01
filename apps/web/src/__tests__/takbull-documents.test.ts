@@ -99,6 +99,9 @@ describe('issueDocument', () => {
     const live = new TakbullClient({ credentials: { apiKey: 'k', apiSecret: 's' }, baseUrl: 'https://tb.test/', fetch: fetchImpl as unknown as typeof fetch });
     const provider = new TakbullInvoicingProvider(async () => live);
     await expect(provider.issueDocument(client as never, input())).rejects.toMatchObject({ retryable: false, outcomeUnknown: true });
+    // An empty answer (no code at all) is unclear too, by the shared rule.
+    fetchImpl.mockImplementation(async () => new Response('{}', { status: 200 }));
+    await expect(provider.issueDocument(client as never, input())).rejects.toMatchObject({ retryable: false, outcomeUnknown: true });
     // A clear refusal (an error code) stays a refusal, not unclear.
     fetchImpl.mockImplementation(async () => new Response(JSON.stringify({ responseCode: 1, isOk: false, errorList: ['no items'] }), { status: 200 }));
     await expect(provider.issueDocument(client as never, input())).rejects.toMatchObject({ retryable: false, outcomeUnknown: false });

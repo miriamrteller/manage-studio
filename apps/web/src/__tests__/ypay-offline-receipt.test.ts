@@ -385,7 +385,7 @@ describe('document queue — offline receipt end to end', () => {
     expect(db.tables.document_queue[0].status).toBe('unsure');
     expect(db.tables.payments[0].external_document_id).toBeNull();
     // A second run doesn't make it again.
-    expect(await processQueueRow(client as never, db.tables.document_queue[0] as never)).not.toBe('done');
+    expect(await processQueueRow(client as never, db.tables.document_queue[0] as never)).toBe('taken');
     expect(db.tables.payments[0].external_document_id).toBeNull();
   });
 
