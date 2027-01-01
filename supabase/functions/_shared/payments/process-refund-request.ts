@@ -60,7 +60,7 @@ export async function processRefundRequest(
 
   // Claim the key before any money moves: a second press at the same instant finds the claim
   // and gives nothing back. An unclear answer from the provider is never tried again by itself.
-  const claim = await claimRefundKey(service, { tenantId, key, originalPaymentId: first.id as string });
+  const claim = await claimRefundKey(service, { tenantId, key, originalPaymentId: first.id as string, byHand: body.manual === true });
   if (!claim.claimed) {
     // Another refund of this payment (OpalSwift's own, or another window) is being made now.
     if (claim.state === "busy") {

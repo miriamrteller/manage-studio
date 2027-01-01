@@ -221,6 +221,8 @@ type Money = {
   returnedMinor: number;
   /** Asked for, but the provider's answer was unclear: it may have gone back. */
   uncertainMinor: number;
+  /** Unclear too, and the studio was already asked to check it (stuck-refunds): the client still hears. */
+  toldMinor: number;
   /** Still held: nothing went back. */
   keptMinor: number;
   currency: string | null;
@@ -272,8 +274,19 @@ async function moneyNow(service: SupabaseClient, params: Ids): Promise<Money | n
     .in("request_key", ids);
   if (claimErr) throw new Error(`Could not read the refund claims: ${claimErr.message}`);
   const claimOf = new Map((claims ?? []).map((c) => [c.request_key as string, c.state as string]));
+  // An unfinished refund the studio was already asked to check (stuck-refunds.ts) isn't said again.
+  // ok(no-limit): at most one sent email per admin for each of this booking's payments.
+  const { data: checked, error: checkedErr } = await service
+    .from("notification_log")
+    .select("variables")
+    .eq("tenant_id", params.tenantId)
+    .eq("template_name", "refund_check_studio")
+    .in("status", ["sent", "delivered", "read", "pending"])
+    .in("variables->>refund_key", ids);
+  if (checkedErr) throw new Error(`Could not read which refunds the studio was asked to check: ${checkedErr.message}`);
+  const toldToCheck = new Set((checked ?? []).map((r) => (r.variables as { refund_key?: string } | null)?.refund_key));
 
-  const out: Money = { returnedMinor: 0, uncertainMinor: 0, keptMinor: 0, currency: null };
+  const out: Money = { returnedMinor: 0, uncertainMinor: 0, toldMinor: 0, keptMinor: 0, currency: null };
   let byStudioMinor = 0;
   for (const row of paid ?? []) {
     const id = row.id as string;
@@ -287,10 +300,11 @@ async function moneyNow(service: SupabaseClient, params: Ids): Promise<Money | n
       else out.returnedMinor += back;
     }
     const left = Math.max(0, Number(row.total_amount_minor ?? 0) - Number(row.refund_amount_minor ?? 0));
-    if (claimOf.get(id) === "unsure") out.uncertainMinor += left;
-    else out.keptMinor += left;
+    if (claimOf.get(id) !== "unsure") out.keptMinor += left;
+    else if (toldToCheck.has(id)) out.toldMinor += left;
+    else out.uncertainMinor += left;
   }
-  if (out.returnedMinor === 0 && out.uncertainMinor === 0 && (byStudioMinor > 0 || out.keptMinor === 0)) return null;
+  if (out.returnedMinor === 0 && out.uncertainMinor === 0 && out.toldMinor === 0 && (byStudioMinor > 0 || out.keptMinor === 0)) return null;
   return out;
 }
 
@@ -341,7 +355,8 @@ async function tellLatePayment(service: SupabaseClient, params: Ids): Promise<vo
       happened,
       lines: [
         ...(money.returnedMinor > 0 ? [{ kind: "returned" as const, amount: shown(money.returnedMinor, lang) }] : []),
-        ...(tried && money.uncertainMinor > 0 ? [{ kind: "checking" as const, amount: shown(money.uncertainMinor, lang) }] : []),
+        // The client hears about all of it; only the studio's email leaves out what it was already asked.
+        ...(tried && money.uncertainMinor + money.toldMinor > 0 ? [{ kind: "checking" as const, amount: shown(money.uncertainMinor + money.toldMinor, lang) }] : []),
         // Asked for by itself and not made: the studio sends it back (it is told "yours").
         ...(tried && money.keptMinor > 0 ? [{ kind: "coming" as const, amount: shown(money.keptMinor, lang) }] : []),
       ],
@@ -372,7 +387,8 @@ async function tellLatePayment(service: SupabaseClient, params: Ids): Promise<vo
     lines: [
       // "We emailed them" only when they were emailed.
       ...(money.returnedMinor > 0 ? [{ kind: told === "yes" ? "returned" as const : told === "failed" ? "returned_email_failed" as const : "returned_unemailed" as const, amount: shown(money.returnedMinor, studioLang) }] : []),
-      // "We asked" only when OpalSwift asked; otherwise it was the studio's own press.
+      // "We asked" only when OpalSwift asked; otherwise it was the studio's own press. An amount it was
+      // already asked to check (stuck-refunds) isn't said again.
       ...(money.uncertainMinor > 0 ? [{ kind: tried ? "check" as const : "check_yours" as const, amount: shown(money.uncertainMinor, studioLang) }] : []),
       ...(money.keptMinor > 0 ? [{ kind: tried ? "yours" as const : "kept" as const, amount: shown(money.keptMinor, studioLang) }] : []),
     ],

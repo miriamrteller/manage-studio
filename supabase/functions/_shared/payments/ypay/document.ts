@@ -189,8 +189,17 @@ export function isYpayTokenError(code: number | undefined): boolean {
 }
 
 /**
- * Transient outcomes: a token is already active (reuse it), YPay's token service
- * hiccuped, or the document service reported a general error. On /document a
+ * 3006 "Document, general error": YPay's docs (https://ypay.co.il/assets/files/api/ypay_api_documentation.pdf,
+ * error codes) don't say whether a document was made, so it is unclear: never made again by itself, and a
+ * person checks it, the same as a server error with no code (invoicingOutcomeUnknown).
+ */
+export function isUnclearYpayDocumentError(code: number | undefined): boolean {
+  return code === YPAY_ERROR.DOCUMENT_GENERAL_ERROR;
+}
+
+/**
+ * Transient outcomes: a token is already active (reuse it), or YPay's token service
+ * hiccuped. On /document a
  * 3001 means "document type missing or invalid" (v2.1), so the legacy v1.9
  * "already active token" reading of 3001 is NOT applied here — only the token
  * request (client.ts) still honours it.
@@ -198,7 +207,6 @@ export function isYpayTokenError(code: number | undefined): boolean {
 const TRANSIENT_CODES: ReadonlySet<number> = new Set([
   YPAY_ERROR.TOKEN_ALREADY_ACTIVE,
   YPAY_ERROR.ACCESS_TOKEN_GENERAL_ERROR,
-  YPAY_ERROR.DOCUMENT_GENERAL_ERROR,
 ]);
 
 /**

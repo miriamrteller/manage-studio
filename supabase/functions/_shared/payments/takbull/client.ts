@@ -33,6 +33,7 @@ export class TakbullApiError extends Error {
       code?: number;
       /** False when Takbull says not to retry, or the request itself was wrong. */
       retryable: boolean;
+      outcomeUnknown?: boolean; // the answer can't tell whether Takbull made it: never retried, a person checks
     },
   ) {
     super(message);
@@ -414,11 +415,11 @@ export class TakbullClient implements TakbullApi {
       documentVM?: TakbullDocumentResult["documentVM"];
     }>(endpoint, { method: "POST", body: request });
     if (r.responseCode !== 0 || r.isOk === false || r.documentNumber == null) {
-      throw new TakbullApiError(`Takbull ${endpoint} failed (${r.responseCode}): ${JSON.stringify(r.errorList ?? [])}`, {
-        endpoint,
-        code: r.responseCode,
-        retryable: false,
-      });
+      // "Success" with no number: the docs (https://api.takbull.co.il/ApiDocs, DocumentApi/Create) don't say
+      // whether a document was made, so it is unclear: never made again by itself, a person checks.
+      const unclear = r.responseCode === 0 && r.isOk !== false;
+      const msg = unclear ? "answered success without a document number" : `failed (${r.responseCode}): ${JSON.stringify(r.errorList ?? [])}`;
+      throw new TakbullApiError(`Takbull ${endpoint} ${msg}`, { endpoint, code: r.responseCode, retryable: false, outcomeUnknown: unclear || undefined });
     }
     return { documentNumber: r.documentNumber, documentVM: r.documentVM };
   }
