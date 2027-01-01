@@ -6,6 +6,9 @@ const MAGIC_LINK_TEMPLATE = "magic_link";
 import {
   composeAuthEmail,
   composeLoginEmailChangedNotice,
+  composeSecurityNotice,
+  isSecurityNoticeAction,
+  SECURITY_NOTICE_ACTIONS,
   composeOtherStudioSignInNotice,
   composeSignupEmailInUseNotice,
 } from "./compose.ts";
@@ -66,6 +69,7 @@ const AUTH_EMAIL_ACTIONS = new Set([
   "invite",
   "email_change",
   "email_changed_notification",
+  ...Object.keys(SECURITY_NOTICE_ACTIONS),
 ]);
 
 /**
@@ -95,6 +99,20 @@ function shouldIncludeOtpInEmail(emailData: AuthEmailHookData): boolean {
 }
 
 /** The studio's address for the welcome email; null falls back to the plain invite. */
+/** The studio's sign-in page, or null (the notice then names the page without a link). */
+async function signInPageFor(
+  supabase: ReturnType<typeof createServiceClient>,
+  tenantId: string | null | undefined,
+): Promise<string | null> {
+  if (!tenantId) return null;
+  try {
+    return `${await tenantBaseUrlFor(supabase, tenantId)}/login`;
+  } catch (error) {
+    console.warn("send-auth-email: cannot build the sign-in page address:", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
 function studioUrlFor(subdomain: string): string | null {
   if (!subdomain) return null;
   try {
@@ -331,9 +349,14 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
 
     // One email for most actions; an email change can need two (both addresses confirm),
     // and the "login email changed" notice goes to the old address.
+    // A security notice links to the studio's own sign-in page (custom domain included).
+    const signInUrl = isSecurityNoticeAction(action) ? await signInPageFor(supabase, tenant.id) : null;
+
     for (const planned of authEmailRecipients(user, emailData)) {
       const message = action === "email_changed_notification"
         ? composeLoginEmailChangedNotice({ tenant, newEmail: user.email })
+        : isSecurityNoticeAction(action)
+        ? composeSecurityNotice({ action, tenant, signInUrl })
         : composeAuthEmail({
           action,
           tenant,

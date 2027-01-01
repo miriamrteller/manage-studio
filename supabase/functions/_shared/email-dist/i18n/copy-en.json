@@ -384,6 +384,17 @@
         "there": "there",
         "client": "client"
     },
+    "security_notice": {
+        "password_subject": "Your password was changed — {studio}",
+        "password_changed": "The password for your {studio} login was just changed.",
+        "two_step_on_subject": "Two-step sign-in was turned on — {studio}",
+        "two_step_on": "Two-step sign-in was just turned on for your {studio} login.",
+        "two_step_off_subject": "Two-step sign-in was removed — {studio}",
+        "two_step_off": "Two-step sign-in was just removed from your {studio} login.",
+        "was_you": "If this was you, there's nothing to do.",
+        "not_you": "If it wasn't you, press \"Forgot password?\" on {signin} to choose a new password, then tell OpalSwift: {help}.",
+        "signin_page": "the {studio} sign-in page"
+    },
     "login_email_changed": {
         "subject": "Your login email was changed — {studio}",
         "changed": "Your login email for {studio} was changed to <strong>{email}</strong>.",
