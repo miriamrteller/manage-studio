@@ -1,4 +1,5 @@
 import { appRootHostname } from '@/lib/tenantUrl';
+import { parseLanguage } from '@shared/i18n/languages';
 import { OPALSWIFT_SITE_URL } from '@shared/poweredBy';
 import { normaliseSignupFrom, SELF_SERVE_PATH } from '@shared/selfServeSignup';
 
@@ -44,8 +45,8 @@ export function sharedLinkHome({ pathname, search, hash, referrer }: Visit): str
   if (isOurs(referrer, pathname)) return null;
 
   const home = new URL('/', OPALSWIFT_SITE_URL);
-  const lang = params.get('lang');
-  if (lang === 'he' || lang === 'en') home.searchParams.set('lang', lang);
+  const lang = parseLanguage(params.get('lang'));
+  if (lang) home.searchParams.set('lang', lang);
   if (from) home.searchParams.set('from', from);
   return home.toString();
 }
