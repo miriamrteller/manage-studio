@@ -22,8 +22,12 @@ LANGUAGE plpgsql
 SET search_path = public, pg_temp
 AS $$
 DECLARE
-  v_client boolean := current_user IN ('authenticated', 'anon') AND public.is_client_direct_write(NEW.tenant_id);
+  v_client boolean := false;
 BEGIN
+  -- Two steps: SQL doesn't promise to stop at the first part of an AND, and other roles need no check.
+  IF current_user IN ('authenticated', 'anon') THEN
+    v_client := public.is_client_direct_write(NEW.tenant_id);
+  END IF;
   IF TG_OP = 'INSERT' THEN
     NEW.email_typed_by_client := v_client AND NEW.email IS NOT NULL;
   ELSIF lower(btrim(COALESCE(NEW.email, ''))) IS DISTINCT FROM lower(btrim(COALESCE(OLD.email, ''))) THEN
@@ -84,7 +88,10 @@ LANGUAGE plpgsql
 SET search_path = public, pg_temp
 AS $$
 BEGIN
-  IF current_user NOT IN ('authenticated', 'anon') OR NOT public.is_client_direct_write(NEW.tenant_id) THEN
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+  IF NOT public.is_client_direct_write(NEW.tenant_id) THEN
     RETURN NEW;
   END IF;
   IF TG_OP = 'INSERT' THEN
