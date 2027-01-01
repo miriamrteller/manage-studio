@@ -21,6 +21,7 @@ async function invokeIssueDocument(payload: Record<string, unknown>): Promise<vo
   if (!ISSUE_DOCUMENT_URL) return;
   try {
     await fetch(ISSUE_DOCUMENT_URL, {
+      signal: AbortSignal.timeout(60_000), // Only a nudge: the queue's own run makes the document if this gives up.
       method: "POST",
       headers: {
         "Content-Type": "application/json",

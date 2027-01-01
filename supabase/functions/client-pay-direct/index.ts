@@ -4,7 +4,7 @@ import { resolveCheckoutSession } from "../_shared/checkout-session.ts";
 import { loadJobPaymentRequestByToken } from "../_shared/jobs/load-request.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { formatCurrency } from "../_shared/email-dist/format.js";
-import { announcementAlreadySent, sendLoggedAnnouncement } from "../_shared/logged-announcement.ts";
+import { announcementAlreadySent, sendLoggedAnnouncementOnce } from "../_shared/logged-announcement.ts";
 import { TENANT_SENDER_COLUMNS } from "../_shared/notification-from.ts";
 import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { decodeProof, detectProofImageType, PROOF_EXTENSION } from "../_shared/photo-shop/payment-proof.ts";
@@ -198,7 +198,7 @@ async function notifyStudio(
     payHow: method ? payDirectHow(language, [method], pay?.ways) : "",
     proofsUrl: `${tenantBaseUrl(tenant as unknown as { subdomain: string; custom_domain?: string | null })}/admin/finance/payments`,
   });
-  await sendLoggedAnnouncement(service, {
+  await sendLoggedAnnouncementOnce(service, {
     tenant,
     tenantId: s.tenantId,
     to,

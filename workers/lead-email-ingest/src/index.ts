@@ -130,6 +130,7 @@ async function paymentEmail(message: EmailMessageLike, env: Env): Promise<void> 
     files.push({ filename: name, contentType: a.mimeType || "application/octet-stream", base64: bytesToBase64(bytes) });
   }
   const response = await fetch(payDirectUrl(env), {
+    signal: AbortSignal.timeout(30_000), // No answer in time throws, as a failed call does (the email is not lost).
     method: "POST",
     headers: { Authorization: `Bearer ${env.CRM_INGEST_SECRET}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -188,6 +189,7 @@ export default {
         `no-message-id:${message.from}:${Date.now()}`;
 
       const response = await fetch(env.CRM_INGEST_URL, {
+        signal: AbortSignal.timeout(30_000), // No answer in time throws, as a failed call does (the email is not lost).
         method: "POST",
         headers: {
           Authorization: `Bearer ${env.CRM_INGEST_SECRET}`,

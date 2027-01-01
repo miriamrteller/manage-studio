@@ -83,3 +83,15 @@ test('tests, generated files and the examples are left out', () => {
   assert.ok(isChecked('packages/shared/src/money.ts'));
   for (const f of ['apps/web/src/a.test.ts', 'apps/web/src/__tests__/a.ts', 'apps/web/src/test/a.ts', 'packages/shared/src/database.types.ts', 'supabase/functions/_shared/email-dist/a.ts', 'apps/web/src/demo/seed.ts', 'docs/a.md']) assert.ok(!isChecked(f), f);
 });
+
+// 1 Jan 2027, after the refund fixes: every outside call on the server has a time limit, the old
+// ones too (CLAUDE.md rule 4). The ratchet alone only stopped new ones, so 22 older calls (Grow's
+// saved-card charge among them) could wait for ever. Now none may exist anywhere.
+test('no call to another service anywhere on the server is left without a time limit', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { readFileSync } = await import('node:fs');
+  const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(isChecked);
+  const missing = files.flatMap((f) =>
+    findIn(f, readFileSync(f, 'utf8')).filter((x) => x.rule === 'no-time-limit').map((x) => `${f}:${x.line}`));
+  assert.deepEqual(missing, [], 'Give each a signal: AbortSignal.timeout(ms), and say what happens when it runs out.');
+});

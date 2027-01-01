@@ -9,7 +9,7 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatCurrency } from "../email-dist/format.js";
-import { announcementAlreadySent, sendLoggedAnnouncement } from "../logged-announcement.ts";
+import { announcementAlreadySent, sendLoggedAnnouncementOnce } from "../logged-announcement.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { TENANT_SENDER_COLUMNS } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
@@ -96,7 +96,7 @@ export async function notifyStudioShopOrderPaid(service: SupabaseClient, orderId
     lines: l.lines,
     shopUrl: `${baseUrl(l.tenant)}/admin/shop`,
   });
-  return sendLoggedAnnouncement(service, {
+  return (await sendLoggedAnnouncementOnce(service, {
     tenant: l.tenant,
     tenantId: l.order.tenant_id,
     to,
@@ -105,7 +105,7 @@ export async function notifyStudioShopOrderPaid(service: SupabaseClient, orderId
     templateName: "shop_order_paid",
     variables: { shop_order_id: orderId },
     ...email,
-  });
+  })) === "sent";
 }
 
 /** Tell the family their order is ready to collect: the person who ordered, else the child's guardian. */
@@ -132,7 +132,7 @@ export async function notifyFamilyShopOrderReady(service: SupabaseClient, orderI
     lines: l.lines,
     portalUrl: `${baseUrl(l.tenant)}${CLIENT_PORTAL_PATH}`,
   });
-  return sendLoggedAnnouncement(service, {
+  return (await sendLoggedAnnouncementOnce(service, {
     tenant: l.tenant,
     tenantId: l.order.tenant_id,
     to: recipient.email,
@@ -142,7 +142,7 @@ export async function notifyFamilyShopOrderReady(service: SupabaseClient, orderI
     templateName: "shop_order_ready",
     variables: { shop_order_id: orderId },
     ...email,
-  });
+  })) === "sent";
 }
 
 /** Called once a job payment request is paid: emails the studio if it was a shop order. Never throws. */
@@ -187,7 +187,7 @@ export async function notifyBuyerShopOrderPlaced(
     payByCash: l.order.pay_by_cash,
     payUrl: !l.order.pay_by_cash && payToken ? `${baseUrl(l.tenant)}/pay/${payToken}` : null,
   });
-  return sendLoggedAnnouncement(service, {
+  return (await sendLoggedAnnouncementOnce(service, {
     tenant: l.tenant,
     tenantId: l.order.tenant_id,
     to: l.order.contact_email,
@@ -197,7 +197,7 @@ export async function notifyBuyerShopOrderPlaced(
     templateName: "shop_order_placed",
     variables: { shop_order_id: orderId },
     ...email,
-  });
+  })) === "sent";
 }
 
 /** Public Shop page: tell the studio about an order the buyer will pay directly. Safe to call more than once. */
@@ -217,7 +217,7 @@ export async function notifyStudioShopOrderSentIn(service: SupabaseClient, order
     lines: l.lines,
     shopUrl: `${baseUrl(l.tenant)}/admin/shop/studio`,
   });
-  return sendLoggedAnnouncement(service, {
+  return (await sendLoggedAnnouncementOnce(service, {
     tenant: l.tenant,
     tenantId: l.order.tenant_id,
     to,
@@ -226,5 +226,5 @@ export async function notifyStudioShopOrderSentIn(service: SupabaseClient, order
     templateName: "shop_order_sent_in",
     variables: { shop_order_id: orderId },
     ...email,
-  });
+  })) === "sent";
 }

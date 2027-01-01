@@ -12,6 +12,8 @@ const CLIENT_ID = Deno.env.get("GOOGLE_CALENDAR_CLIENT_ID") ?? "";
 const CLIENT_SECRET = Deno.env.get("GOOGLE_CALENDAR_CLIENT_SECRET") ?? "";
 const MOCK = (Deno.env.get("GOOGLE_CALENDAR_MOCK") ?? "").toLowerCase() === "true";
 const REFRESH_SKEW_MS = 5 * 60 * 1000;
+/** Every call to Google: no answer in this time throws, as a failed call does. */
+const GOOGLE_TIMEOUT_MS = 15_000;
 
 /**
  * The narrowest scopes that cover what we call (Google asks for this at verification):
@@ -63,6 +65,7 @@ export async function exchangeCode(
     };
   }
   const res = await fetch("https://oauth2.googleapis.com/token", {
+    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -88,6 +91,7 @@ export async function exchangeCode(
 export async function fetchGoogleEmail(accessToken: string): Promise<string | null> {
   if (MOCK) return "mock@example.com";
   const res = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   if (!res.ok) return null;
@@ -99,6 +103,7 @@ async function refreshAccessToken(
   refreshToken: string,
 ): Promise<{ accessToken: string; expiresAt: string }> {
   const res = await fetch("https://oauth2.googleapis.com/token", {
+    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -164,6 +169,7 @@ export async function freeBusy(
 ): Promise<BusyInterval[]> {
   if (MOCK) return [];
   const res = await fetch("https://www.googleapis.com/calendar/v3/freeBusy", {
+    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     method: "POST",
     headers: {
       Authorization: `Bearer ${conn.accessToken}`,
@@ -189,6 +195,7 @@ export async function insertEvent(
   const res = await fetch(
     `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(conn.calendarId)}/events`,
     {
+      signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
       method: "POST",
       headers: {
         Authorization: `Bearer ${conn.accessToken}`,
@@ -215,6 +222,7 @@ export async function patchEventSummary(conn: GoogleConnection, eventId: string,
   const res = await fetch(
     `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(conn.calendarId)}/events/${encodeURIComponent(eventId)}`,
     {
+      signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
       method: "PATCH",
       headers: { Authorization: `Bearer ${conn.accessToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({ summary }),
@@ -230,7 +238,11 @@ export async function deleteEvent(conn: GoogleConnection, eventId: string): Prom
   if (MOCK) return;
   const res = await fetch(
     `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(conn.calendarId)}/events/${encodeURIComponent(eventId)}`,
-    { method: "DELETE", headers: { Authorization: `Bearer ${conn.accessToken}` } },
+    {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${conn.accessToken}` },
+      signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
+    },
   );
   if (!res.ok && res.status !== 404 && res.status !== 410) {
     const data = await res.json().catch(() => ({}));
@@ -241,6 +253,7 @@ export async function deleteEvent(conn: GoogleConnection, eventId: string): Prom
 export async function revokeToken(token: string): Promise<void> {
   if (MOCK) return;
   await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)}`, {
+    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
   }).catch(() => {});
