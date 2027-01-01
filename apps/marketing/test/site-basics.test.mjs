@@ -95,3 +95,16 @@ test("field pages: words with quote marks are the founder's own, never an unname
   }
   assert.equal(seen, 16);
 });
+
+// It works, but OpalSwift switches it on for each studio (feature billing:photo_shop, 'opt_in').
+// When studios get it by themselves, drop the "ask us" here and on both pages.
+test("the private photo shop is offered as live, and says how to get it (1 Jan 2027)", () => {
+  const offers = [...new Map(pages).get("index.html").matchAll(/<h3[^>]*data-en="Private photo shop"[\s\S]*?<\/div><\/div>/g)].map(([m]) => m);
+  offers.push(...[...new Map(pages).get("photographer.html").matchAll(/<li>.*Private photo shop.*<\/li>/g)].map(([m]) => m));
+  assert.equal(offers.length, 2);
+  for (const offer of offers) {
+    assert.doesNotMatch(offer, /coming soon|בקרוב/i);
+    assert.match(offer, /ask us to switch it on/i);
+    assert.match(offer, /ונפעיל לכם/);
+  }
+});

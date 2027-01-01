@@ -1890,14 +1890,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Booking is currently disabled. Clients will not see any services on the booking page until you enable booking and save these settings.",
      "Enable %appointment% booking",
      "When enabled, clients can book through your public booking page.",
+     "Leave empty for no limit.",
      "%Appointment% length (minutes)",
      "Buffer between %appointments% (minutes)",
+     "Keep the times next to each booking free",
+     "Once a time is booked, the times just before and just after it are no longer offered.",
      "Max %appointments% per day",
      "Minimum advance notice (hours)",
      "Booking window (days ahead)",
      "Payment hold expiry (minutes)",
      "Pre-expiry reminder",
      "Off",
+     "Clients can cancel or move until (hours before)",
+     "Give the money back when they cancel in time",
+     "The refund goes to the card they paid with. You get an email.",
      "No hours saved yet, so clients can book Sunday to Thursday, 9:00 to 18:00. We filled these in for you. Change them if you like.",
      "Save settings"
     ],
@@ -1907,32 +1913,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ההזמנה כבויה כרגע. לקוחות לא יראו שירותים בעמוד ההזמנה עד שתפעיל/י הזמנה ותשמור/י את ההגדרות.",
      "אפשר הזמנת %appointments%",
      "כאשר מופעל, לקוחות יכולים להזמין דרך עמוד ההזמנה הציבורי.",
+     "להשאיר ריק אם אין הגבלה.",
      "משך %appointment% (דקות)",
      "זמן מרווח בין %appointments% (דקות)",
+     "להשאיר פנויים את הזמנים שליד כל הזמנה",
+     "כשזמן נקבע, הזמנים שממש לפניו ואחריו כבר לא מוצעים.",
      "מקסימום %appointments% ביום",
      "התראה מוקדמת מינימלית (שעות)",
      "חלון הזמנה (ימים קדימה)",
      "פקיעת שריון תשלום (דקות)",
      "תזכורת לפני פקיעה",
      "כבוי",
-     "עדיין לא נשמרו שעות, ולכן לקוחות יכולים להזמין בימים ראשון עד חמישי, 9:00–18:00. מילאנו את השעות בשבילכם, ואפשר לשנות אותן.",
-     "שמירת ההגדרות"
-    ]
-   },
-   {
-    "part": "Booking hours section",
-    "gate": "release:booking_more",
-    "en": [
-     "Leave empty for no limit.",
-     "Clients can cancel or move until (hours before)",
-     "Give the money back when they cancel in time",
-     "The refund goes to the card they paid with. You get an email."
-    ],
-    "he": [
-     "להשאיר ריק אם אין הגבלה.",
      "לקוחות יכולים לבטל או לשנות עד (שעות לפני)",
      "להחזיר את הכסף כשמבטלים בזמן",
-     "ההחזר הולך לכרטיס שבו שילמו. תקבלו על כך מייל."
+     "ההחזר הולך לכרטיס שבו שילמו. תקבלו על כך מייל.",
+     "עדיין לא נשמרו שעות, ולכן לקוחות יכולים להזמין בימים ראשון עד חמישי, 9:00–18:00. מילאנו את השעות בשבילכם, ואפשר לשנות אותן.",
+     "שמירת ההגדרות"
     ]
    },
    {
@@ -3208,14 +3204,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Booking is currently disabled. Clients will not see any services on the booking page until you enable booking and save these settings.",
      "Enable %appointment% booking",
      "When enabled, clients can book through your public booking page.",
+     "Leave empty for no limit.",
      "%Appointment% length (minutes)",
      "Buffer between %appointments% (minutes)",
+     "Keep the times next to each booking free",
+     "Once a time is booked, the times just before and just after it are no longer offered.",
      "Max %appointments% per day",
      "Minimum advance notice (hours)",
      "Booking window (days ahead)",
      "Payment hold expiry (minutes)",
      "Pre-expiry reminder",
      "Off",
+     "Clients can cancel or move until (hours before)",
+     "Give the money back when they cancel in time",
+     "The refund goes to the card they paid with. You get an email.",
      "No hours saved yet, so clients can book Sunday to Thursday, 9:00 to 18:00. We filled these in for you. Change them if you like.",
      "Save settings"
     ],
@@ -3225,32 +3227,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ההזמנה כבויה כרגע. לקוחות לא יראו שירותים בעמוד ההזמנה עד שתפעיל/י הזמנה ותשמור/י את ההגדרות.",
      "אפשר הזמנת %appointments%",
      "כאשר מופעל, לקוחות יכולים להזמין דרך עמוד ההזמנה הציבורי.",
+     "להשאיר ריק אם אין הגבלה.",
      "משך %appointment% (דקות)",
      "זמן מרווח בין %appointments% (דקות)",
+     "להשאיר פנויים את הזמנים שליד כל הזמנה",
+     "כשזמן נקבע, הזמנים שממש לפניו ואחריו כבר לא מוצעים.",
      "מקסימום %appointments% ביום",
      "התראה מוקדמת מינימלית (שעות)",
      "חלון הזמנה (ימים קדימה)",
      "פקיעת שריון תשלום (דקות)",
      "תזכורת לפני פקיעה",
      "כבוי",
-     "עדיין לא נשמרו שעות, ולכן לקוחות יכולים להזמין בימים ראשון עד חמישי, 9:00–18:00. מילאנו את השעות בשבילכם, ואפשר לשנות אותן.",
-     "שמירת ההגדרות"
-    ]
-   },
-   {
-    "part": "Booking hours section",
-    "gate": "release:booking_more",
-    "en": [
-     "Leave empty for no limit.",
-     "Clients can cancel or move until (hours before)",
-     "Give the money back when they cancel in time",
-     "The refund goes to the card they paid with. You get an email."
-    ],
-    "he": [
-     "להשאיר ריק אם אין הגבלה.",
      "לקוחות יכולים לבטל או לשנות עד (שעות לפני)",
      "להחזיר את הכסף כשמבטלים בזמן",
-     "ההחזר הולך לכרטיס שבו שילמו. תקבלו על כך מייל."
+     "ההחזר הולך לכרטיס שבו שילמו. תקבלו על כך מייל.",
+     "עדיין לא נשמרו שעות, ולכן לקוחות יכולים להזמין בימים ראשון עד חמישי, 9:00–18:00. מילאנו את השעות בשבילכם, ואפשר לשנות אותן.",
+     "שמירת ההגדרות"
     ]
    },
    {

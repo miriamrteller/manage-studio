@@ -29,14 +29,20 @@ function settingsFor(ctx: DemoContext, tenantId: unknown): Row | undefined {
 const overlaps = (aStart: unknown, aEnd: unknown, bStart: unknown, bEnd: unknown) =>
   Date.parse(String(aStart)) < Date.parse(String(bEnd)) && Date.parse(String(aEnd)) > Date.parse(String(bStart));
 
-/** Is this time taken by a live hold, a booking or a blocked time? */
-function taken(ctx: DemoContext, tenantId: unknown, startsAt: string, endsAt: string, now: number): boolean {
+/**
+ * Is this time taken by a live hold, a booking or a blocked time? `padMins`: how far each booking
+ * and hold reaches on either side (keep_next_free, 20270101075500_keep_next_times_free.sql).
+ */
+function taken(ctx: DemoContext, tenantId: unknown, startsAt: string, endsAt: string, now: number, padMins = 0): boolean {
+  const pad = padMins * 60_000;
+  const from = new Date(Date.parse(startsAt) - pad).toISOString();
+  const to = new Date(Date.parse(endsAt) + pad).toISOString();
   return (
     rows(ctx, 'scheduling_holds').some(
-      (h) => h.tenant_id === tenantId && !h.released_at && Date.parse(String(h.expires_at)) > now && overlaps(h.starts_at, h.ends_at, startsAt, endsAt),
+      (h) => h.tenant_id === tenantId && !h.released_at && Date.parse(String(h.expires_at)) > now && overlaps(h.starts_at, h.ends_at, from, to),
     ) ||
     rows(ctx, 'engagements').some(
-      (e) => e.tenant_id === tenantId && e.booked_starts_at && ACTIVE.has(String(e.status)) && overlaps(e.booked_starts_at, e.booked_ends_at, startsAt, endsAt),
+      (e) => e.tenant_id === tenantId && e.booked_starts_at && ACTIVE.has(String(e.status)) && overlaps(e.booked_starts_at, e.booked_ends_at, from, to),
     ) ||
     rows(ctx, 'scheduling_blocks').some((b) => b.tenant_id === tenantId && overlaps(b.start_time, b.end_time, startsAt, endsAt))
   );
@@ -82,7 +88,7 @@ function slotsOn(ctx: DemoContext, tenant: Row, settings: Row, offering: Row, da
     for (let t = dayStart + minutes(h.start_time) * 60_000; t <= last; t += step * 60_000) {
       const startsAt = new Date(t).toISOString();
       const endsAt = new Date(t + duration * 60_000).toISOString();
-      if (t >= minStart && !taken(ctx, tenant.id, startsAt, endsAt, now)) out.push({ starts_at: startsAt, ends_at: endsAt });
+      if (t >= minStart && !taken(ctx, tenant.id, startsAt, endsAt, now, settings.keep_next_free === true ? step : 0)) out.push({ starts_at: startsAt, ends_at: endsAt });
     }
   }
   return out;
@@ -120,7 +126,12 @@ export const bookingRpcs: Record<string, RpcHandler> = {
     const settings = settingsFor(ctx, tenant.id);
     if (settings?.is_booking_enabled !== true) throw new DemoRpcError('booking not enabled');
     if (!bookable(ctx, tenant.id, args.p_offering_id)) throw new DemoRpcError('offering not bookable');
-    if (taken(ctx, tenant.id, startsAt, endsAt, Date.now())) throw new DemoRpcError('slot no longer available');
+    // Only a time the booking page offers (20270101075500_keep_next_times_free.sql).
+    const offering = bookable(ctx, tenant.id, args.p_offering_id) as Row;
+    const offered = slotsOn(ctx, tenant, settings, offering, studioDate(new Date(startsAt))).some(
+      (slot) => Date.parse(String(slot.starts_at)) === Date.parse(startsAt) && Date.parse(String(slot.ends_at)) === Date.parse(endsAt),
+    );
+    if (!offered) throw new DemoRpcError('slot no longer available');
     const expiresAt = new Date(Date.now() + Number(settings.hold_expiry_mins ?? 15) * 60_000).toISOString();
     const hold = {
       id: ctx.uuid(), tenant_id: tenant.id, offering_id: args.p_offering_id, starts_at: startsAt, ends_at: endsAt,

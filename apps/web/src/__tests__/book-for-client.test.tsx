@@ -33,6 +33,7 @@ vi.mock('@/lib/supabase', () => {
 
 import { ClientSourceService } from '@/features/client-sources/clientSourceService';
 import { BookForClientPanel } from '@/features/scheduling/components/BookForClientPanel';
+import { queryKeys } from '@/lib/queryKeys';
 
 afterEach(() => {
   cleanup();
@@ -75,6 +76,32 @@ describe('Diary: Book for a client', () => {
     expect(svc.prepareCheckout).toHaveBeenCalledWith(expect.objectContaining({ holdId: 'h-1' }));
     expect(screen.getByRole('status').textContent).toContain('scheduling.diary.booked_for_client');
     expect(screen.getByRole('button', { name: 'scheduling.diary.copy_pay_link' })).toBeTruthy();
+  });
+
+  // A time the booking page no longer offers is refused by the server (1 Jan 2027): the admin is
+  // told in words that are true whatever the reason, the times are read again, and the typing stays.
+  it('a refused time asks for another, reads the times again, and keeps what was typed', async () => {
+    svc.createHold.mockRejectedValueOnce({ message: 'slot no longer available' });
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    render(
+      <QueryClientProvider client={client}>
+        <BookForClientPanel onBooked={() => {}} />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'scheduling.diary.book_for_client' }));
+    fireEvent.change(screen.getByLabelText('scheduling.book.name'), { target: { value: 'New Person' } });
+    fireEvent.change(screen.getByLabelText('scheduling.book.email'), { target: { value: 'new@example.test' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'slot' }));
+    fireEvent.click(screen.getByRole('button', { name: 'scheduling.diary.book_at' }));
+    expect(await screen.findByText('errors.server.slot_unavailable')).toBeTruthy();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.availableSlots() });
+    expect(svc.prepareCheckout).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('scheduling.book.email') as HTMLInputElement).value).toBe('new@example.test');
+    // Another time goes through.
+    fireEvent.click(screen.getByRole('button', { name: 'slot' }));
+    fireEvent.click(screen.getByRole('button', { name: 'scheduling.diary.book_at' }));
+    await screen.findByText('scheduling.diary.booked_for_client');
   });
 
   // "new client form is missing where it came from" (owner, 29 Dec 2026).

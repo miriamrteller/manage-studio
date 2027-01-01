@@ -174,6 +174,7 @@ export const queryKeys = {
   platformFounderPlaces: key('platform-founder-places'),
   platformStudioDeletions: key('platform-studio-deletions'),
   platformSetupCall: key('platform-setup-call'),
+  platformSetupCallBookable: key('platform-setup-call-bookable'),
   platformFounderPrices: key('platform-founder-prices'),
   platformFounderStep: key('platform-founder-step'),
   platformStudioEmails: key('platform-studio-emails'),
