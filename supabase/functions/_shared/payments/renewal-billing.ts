@@ -363,6 +363,8 @@ export async function processBillingSchedule(
 
     billingScheduleId: schedule.id,
 
+    paidForPeriod: periodYm,
+
   });
 
 
