@@ -11334,6 +11334,17 @@ export type Database = {
                 };
                 Returns: string;
             };
+            move_booking: {
+                Args: {
+                    p_engagement_id: string;
+                    p_new_end: string;
+                    p_new_start: string;
+                    p_offered_only: boolean;
+                    p_old_start: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
+            };
             my_login_has_password: {
                 Args: never;
                 Returns: boolean;
