@@ -6,7 +6,14 @@ import { founderLink, type InvitationResult } from '@shared/founderInvitation';
 import { FOUNDER_CODE_PREFIX, PLATFORM_HQ_SUBDOMAIN } from '@shared/platformPlan';
 
 /** Founder places and the set-up call, as the platform owner sees them (Platform → Billing). */
-export type FounderOffer = { monthly_agorot: number; places: number; used: number; free_call: boolean };
+export type FounderOffer = {
+  monthly_agorot: number;
+  places: number;
+  used: number;
+  free_call: boolean;
+  /** yyyy-mm-dd: places given from now on are free until the end of this day; null: the usual trial. */
+  free_until: string | null;
+};
 export type FounderPlace = {
   id: string;
   email: string;
@@ -20,6 +27,8 @@ export type FounderPlace = {
   call: 'none' | 'booked' | 'done' | 'missed';
   call_at: string | null;
   free_call: boolean;
+  /** yyyy-mm-dd: this place's studio is free until the end of this day once it uses the code. */
+  free_until: string | null;
 };
 export type SetupCallChoice = { offering_id: string; name: string; booking_texts: unknown; price_minor: number; currency: string; chosen: boolean };
 
@@ -43,6 +52,18 @@ export async function fetchFounderOffer(): Promise<FounderOffer | null> {
 
 export async function saveFounderOffer(offer: Pick<FounderOffer, 'monthly_agorot' | 'places'>): Promise<void> {
   const { error } = await supabase.rpc('save_platform_founder_offer', { p_monthly_agorot: offer.monthly_agorot, p_places: offer.places });
+  if (error) throw error;
+}
+
+/** The free-until day places given from now on copy; null clears it. */
+export async function saveFounderFreeUntil(day: string | null): Promise<void> {
+  const { error } = await supabase.rpc('save_platform_founder_free_until', { p_day: day });
+  if (error) throw error;
+}
+
+/** One place's free-until day. A used place moves its studio's trial end too, only ever later. */
+export async function setFounderPlaceFreeUntil(id: string, day: string | null): Promise<void> {
+  const { error } = await supabase.rpc('set_founder_place_free_until', { p_id: id, p_day: day });
   if (error) throw error;
 }
 
