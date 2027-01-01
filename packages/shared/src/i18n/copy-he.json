@@ -805,6 +805,8 @@
   },
   "signup_lead": {
     "came_from": "מקור",
+    "founder_offer": "מקומות פנויים למייסדים: {count}. רוצה להציע מקום לסטודיו הזה?",
+    "founder_offer_button": "להציע מקום למייסדים",
     "came_back": {
       "subject": "ליד חזר: {name}",
       "intro": "ליד שכבר נמצא ברשימה חזר בעניין הניסיון החינם ({studio})."

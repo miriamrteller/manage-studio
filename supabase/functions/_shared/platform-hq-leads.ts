@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
+import { FOUNDER_EMAIL_PARAM, PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
 import {
   NEWS_CONSENT_VERSION,
   NEWS_CONSENT_WORDING,
@@ -17,9 +17,11 @@ import {
   LEAD_TENANT_COLUMNS,
   type LeadFields,
   type LeadTenant,
+  type FounderOfferPrompt,
   notifyTenantOfLead,
   writeInboundLead,
 } from "./crm-contract/lead-ingest-core.ts";
+import { tenantBaseUrl } from "./tenant-url.ts";
 import { leadEmailNewsAnswers, recordLeadMarketingConsent } from "./crm-contract/lead-marketing-consent.ts";
 import { assessLeadSpam } from "./crm-contract/lead-spam.ts";
 import { enquiryUsesStudioEmail } from "./crm-contract/studio-own-email.ts";
@@ -45,6 +47,8 @@ export interface TrialLeadInput {
   trialEndsAt: string;
   /** The ?from= tag from the sign-up link, saved as the lead's campaign so HQ can see it. */
   campaign?: string | null;
+  /** One of OpalSwift's own test sign-ups (the private list): never asked about a founder place. */
+  testSignup?: boolean;
 }
 
 async function hqTenant(service: SupabaseClient): Promise<LeadTenant | null> {
@@ -63,6 +67,28 @@ function studioAnswer(input: TrialLeadInput) {
 
 function trialNote(input: TrialLeadInput): string {
   return `Free trial: ${input.subdomain}.opalswift.com, ends ${input.trialEndsAt.slice(0, 10)}`;
+}
+
+/**
+ * While founder places are left, HQ's alert asks whether to offer this studio one (owner, 1 Jan
+ * 2027: "I want me to be in charge of the number, but I need to manually choose who's a founder").
+ * The number is the one in Platform → Billing (founder_places_left). Nothing is offered to the
+ * studio. A failed count leaves the question out and the alert still goes.
+ */
+export async function founderOfferFor(service: SupabaseClient, input: TrialLeadInput): Promise<FounderOfferPrompt | null> {
+  const email = input.email?.trim();
+  if (!email || input.testSignup) return null;
+  try {
+    const { data, error } = await service.rpc("founder_places_left");
+    if (error) throw error;
+    const placesLeft = typeof data === "number" ? data : 0;
+    if (placesLeft <= 0) return null;
+    const base = tenantBaseUrl(PLATFORM_HQ_SUBDOMAIN).replace(/\/+$/, "");
+    return { placesLeft, url: `${base}/platform/billing?${FOUNDER_EMAIL_PARAM}=${encodeURIComponent(email)}` };
+  } catch (err) {
+    console.error("HQ leads: founder places not counted", err);
+    return null;
+  }
 }
 
 /** Pure: the lead's row in HQ. */
@@ -142,14 +168,16 @@ export async function addTrialLead(service: SupabaseClient, input: TrialLeadInpu
     const row = trialLeadRow(hqId, input);
     // Never throws: a failed alert is logged and the sign-up stands.
     const tellHq = (outcome: "created" | "studio_opened", campaign: string | null) =>
-      notifyTenantOfLead(service, hq, {
-        name: row.name,
-        email: row.email,
-        phone: null,
-        interest: null,
-        lastCommunicationNote: trialNote(input),
-        campaign,
-      }, outcome);
+      founderOfferFor(service, input).then((founderOffer) =>
+        notifyTenantOfLead(service, hq, {
+          name: row.name,
+          email: row.email,
+          phone: null,
+          interest: null,
+          lastCommunicationNote: trialNote(input),
+          campaign,
+        }, outcome, null, null, founderOffer)
+      );
 
     const known = await leadToMoveOn(service, hqId, input.email);
     if (known) {

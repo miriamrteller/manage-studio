@@ -157,15 +157,31 @@ export async function createSelfServeStudio(request: SelfServeStudioRequest): Pr
  * host, so the tokens travel in the URL fragment (never sent to a server) to
  * /auth/session-handoff there. Without a session, the studio's sign-in page.
  */
-export function studioHandoffUrl(subdomain: string, session: Pick<Session, 'access_token' | 'refresh_token'> | null): string {
+export function studioHandoffUrl(
+  subdomain: string,
+  session: Pick<Session, 'access_token' | 'refresh_token'> | null,
+  /** A page on the studio's address to open instead of its home; signed out, it asks to sign in first. */
+  next: string | null = null,
+): string {
   const origin = tenantOrigin(subdomain);
-  if (!session) return `${origin}/login`;
+  const page = safeNextPath(next);
+  if (!session) return `${origin}${page ?? '/login'}`;
   const hash = new URLSearchParams({
     access_token: session.access_token,
     refresh_token: session.refresh_token,
     token_type: 'bearer',
   });
-  return `${origin}/auth/session-handoff#${hash.toString()}`;
+  const query = page ? `?${HANDOFF_NEXT_PARAM}=${encodeURIComponent(page)}` : '';
+  return `${origin}/auth/session-handoff${query}#${hash.toString()}`;
+}
+
+/** /auth/session-handoff?next=: the page to open once the session is taken over. */
+export const HANDOFF_NEXT_PARAM = 'next';
+
+/** Only a path on the same address: never another site (//host, /\\host or a full URL). */
+export function safeNextPath(next: string | null | undefined): string | null {
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return null;
+  return next;
 }
 
 /**
@@ -179,15 +195,15 @@ export function studioHandoffUrl(subdomain: string, session: Pick<Session, 'acce
  * session. It then fails with "Session not found" and the person is sent back to
  * sign in, again and again. Without a session, the studio's sign-in page opens.
  */
-export async function openStudioSignedIn(subdomain: string): Promise<void> {
+export async function openStudioSignedIn(subdomain: string, next: string | null = null): Promise<void> {
   if (isDevPickerActive()) {
     // Dev website: every studio shares one address and one session, so open the studio in this
     // tab instead (a studio's own sub-address does not exist there).
-    chooseDevStudio(subdomain, '/dashboard');
+    chooseDevStudio(subdomain, safeNextPath(next) ?? '/dashboard');
     return;
   }
   const { data } = await supabase.auth.getSession();
-  const url = studioHandoffUrl(subdomain, data.session);
+  const url = studioHandoffUrl(subdomain, data.session, next);
   if (data.session) {
     try {
       await supabase.auth.stopAutoRefresh();

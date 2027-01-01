@@ -797,6 +797,8 @@
     },
     "signup_lead": {
         "came_from": "Came from",
+        "founder_offer": "Founder places left: {count}. Would you like to offer this studio one?",
+        "founder_offer_button": "Offer a founder place",
         "came_back": {
             "subject": "Lead came back: {name}",
             "intro": "Someone already in your leads came back about the free trial ({studio})."

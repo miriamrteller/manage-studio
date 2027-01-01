@@ -6,11 +6,13 @@ import {
   captureAuthCallbackUrl,
   clearAuthCallbackUrl,
 } from '@/lib/authCallback';
+import { HANDOFF_NEXT_PARAM, safeNextPath } from '@/features/self-serve/selfServeSignup';
 
 /**
  * /auth/session-handoff: a studio's own address takes over the session that
  * app.<root> handed it in the URL fragment ("Go to your studio", the studio
- * cards on the welcome page), then opens the right home for the role.
+ * cards on the welcome page), then opens the right home for the role, or the page named in
+ * ?next= (a founder link opened by a studio already on its trial: its plan page).
  */
 export default function SessionHandoffPage() {
   const { t } = useTranslation();
@@ -22,6 +24,7 @@ export default function SessionHandoffPage() {
 
     async function run() {
       // Capture URL parts before anything can strip them
+      const next = safeNextPath(new URLSearchParams(window.location.search).get(HANDOFF_NEXT_PARAM));
       const url = captureAuthCallbackUrl();
       const result = await establishSessionFromAuthCallback(url);
 
@@ -29,7 +32,7 @@ export default function SessionHandoffPage() {
 
       if (result.ok) {
         clearAuthCallbackUrl();
-        navigate('/dashboard', { replace: true });
+        void navigate(next ?? '/dashboard', { replace: true });
       } else {
         // The tokens may be in the address: never keep them around.
         clearAuthCallbackUrl();
