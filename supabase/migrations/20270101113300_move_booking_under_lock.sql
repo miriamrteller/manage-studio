@@ -10,8 +10,9 @@
 -- the same lock create_scheduling_hold takes, so moves and holds for a studio take turns:
 --   * the booking must still be changeable and still at the time the caller saw;
 --   * a client may only pick a time the booking page offers (get_available_slots_moving);
---   * nobody (studio or client) may move onto another booking or a live hold, nor, when the studio
---     keeps the times next to a booking free, onto the time next to one.
+--   * nobody (studio or client) may move onto another booking or a live hold;
+--   * a client may not move onto the time next to one when the studio keeps those times free. The
+--     studio itself still can, as before (a place an action can be done now is never taken away).
 -- It returns 'ok', 'taken' or 'not_changeable'. For Edge Functions only: change-booking checks
 -- who may change the booking first.
 --
@@ -69,11 +70,12 @@ BEGIN
     END IF;
   END IF;
 
-  -- The times next to every other booking and hold, when the studio keeps them free: one more
-  -- appointment of this length plus the studio's gap, as the booking page works it out.
+  -- For a client, the times next to every other booking and hold, when the studio keeps them free:
+  -- one more appointment of this length plus the studio's gap, as the booking page works it out.
+  -- The studio's own moves may still sit right next to another booking.
   SELECT s.keep_next_free, s.buffer_mins INTO v_keep_free, v_buffer
   FROM tenant_scheduling_settings s WHERE s.tenant_id = p_tenant_id;
-  v_pad := CASE WHEN COALESCE(v_keep_free, false)
+  v_pad := CASE WHEN p_offered_only AND COALESCE(v_keep_free, false)
     THEN (p_new_end - p_new_start) + make_interval(mins => COALESCE(v_buffer, 0))
     ELSE interval '0' END;
 
@@ -102,7 +104,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION public.move_booking(UUID, UUID, TIMESTAMPTZ, TIMESTAMPTZ, TIMESTAMPTZ, BOOLEAN) IS
-  'Moves a booking under the studio''s lock: still changeable, free of other bookings and holds (and the times next to them when kept free), and for a client a time the booking page offers. ok / taken / not_changeable. Edge Functions only.';
+  'Moves a booking under the studio''s lock: still changeable, free of other bookings and holds, and for a client a time the booking page offers (so not next to another booking when those times are kept free). ok / taken / not_changeable. Edge Functions only.';
 
 REVOKE ALL ON FUNCTION public.move_booking(UUID, UUID, TIMESTAMPTZ, TIMESTAMPTZ, TIMESTAMPTZ, BOOLEAN) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.move_booking(UUID, UUID, TIMESTAMPTZ, TIMESTAMPTZ, TIMESTAMPTZ, BOOLEAN) TO service_role;

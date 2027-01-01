@@ -278,8 +278,8 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
 
   // Check and save in one go, under the studio's lock (the same one new holds take), so two moves,
   // or a move and a new hold, can't take the same time. A client can only pick a time the Book page
-  // offers, leaving this booking itself out; nobody can move onto another booking or hold, nor
-  // next to one when the studio keeps those times free.
+  // offers, leaving this booking itself out (so never next to another booking when the studio keeps
+  // those times free); nobody can move onto another booking or hold.
   const { data: moved, error: moveError } = await service.rpc("move_booking", {
     p_tenant_id: tenantId,
     p_engagement_id: engagement.id,

@@ -42,11 +42,11 @@ BEGIN
   IF v_result <> 'taken' THEN RAISE EXCEPTION 'FAIL moved onto a live hold: %', v_result; END IF;
   UPDATE scheduling_holds SET expires_at = now() - interval '1 min' WHERE tenant_id = v_studio AND client_email = 'h@x.test';
 
-  -- Next to another booking with the tick off: fine. With it on: refused, for the studio too.
+  -- With the times next to a booking kept free, a client can't move next to another booking.
   UPDATE tenant_scheduling_settings SET keep_next_free = true WHERE tenant_id = v_studio;
   at := (v_day + time '11:15') AT TIME ZONE 'Asia/Jerusalem';
-  v_result := move_booking(v_studio, v_mine, (v_day + time '10:00') AT TIME ZONE 'Asia/Jerusalem', at, at + interval '15 min', false);
-  IF v_result <> 'taken' THEN RAISE EXCEPTION 'FAIL moved next to a booking with the times next to it kept free: %', v_result; END IF;
+  v_result := move_booking(v_studio, v_mine, (v_day + time '10:00') AT TIME ZONE 'Asia/Jerusalem', at, at + interval '15 min', true);
+  IF v_result <> 'taken' THEN RAISE EXCEPTION 'FAIL a client moved next to a booking with the times next to it kept free: %', v_result; END IF;
   -- ... but next to itself is fine (its own time is left out).
   at := (v_day + time '10:15') AT TIME ZONE 'Asia/Jerusalem';
   v_result := move_booking(v_studio, v_mine, (v_day + time '10:00') AT TIME ZONE 'Asia/Jerusalem', at, at + interval '15 min', true);
@@ -63,7 +63,18 @@ BEGIN
     RAISE EXCEPTION 'FAIL a second press moved the booking again: %', v_result;
   END IF;
 
-  -- A client may only take a time the booking page offers (10:05 is between appointments).
+  -- The studio itself still can, as before (checked here, then moved back): the tick limits clients.
+  v_result := move_booking(v_studio, v_mine, at, (v_day + time '11:15') AT TIME ZONE 'Asia/Jerusalem',
+    (v_day + time '11:30') AT TIME ZONE 'Asia/Jerusalem', false);
+  IF v_result <> 'ok' THEN RAISE EXCEPTION 'FAIL the studio could not move a booking next to another one: %', v_result; END IF;
+  -- ... but never onto it.
+  v_result := move_booking(v_studio, v_mine, (v_day + time '11:15') AT TIME ZONE 'Asia/Jerusalem',
+    (v_day + time '11:05') AT TIME ZONE 'Asia/Jerusalem', (v_day + time '11:20') AT TIME ZONE 'Asia/Jerusalem', false);
+  IF v_result <> 'taken' THEN RAISE EXCEPTION 'FAIL the studio moved onto another booking: %', v_result; END IF;
+  v_result := move_booking(v_studio, v_mine, (v_day + time '11:15') AT TIME ZONE 'Asia/Jerusalem', at, at + interval '15 min', false);
+  IF v_result <> 'ok' THEN RAISE EXCEPTION 'FAIL moving back: %', v_result; END IF;
+
+  -- A client may only take a time the booking page offers (10:20 is between appointments).
   UPDATE tenant_scheduling_settings SET keep_next_free = false WHERE tenant_id = v_studio;
   at := (v_day + time '10:20') AT TIME ZONE 'Asia/Jerusalem';
   v_result := move_booking(v_studio, v_mine, (v_day + time '10:15') AT TIME ZONE 'Asia/Jerusalem', at, at + interval '15 min', true);
@@ -81,7 +92,7 @@ BEGIN
   DELETE FROM scheduling_holds WHERE tenant_id = v_studio AND client_email = 'h@x.test';
   UPDATE engagements SET status = 'cancelled' WHERE person_id = v_person;
   UPDATE offerings SET duration_mins = 20 WHERE id = v_pkg;
-  RAISE NOTICE 'ok  a move is checked and saved in one go: no clash, no neighbour when kept free, no second move';
+  RAISE NOTICE 'ok  a move is checked and saved in one go: no clash, no second move, a client never next to a booking when kept free, the studio still can';
 END $$;
 
 -- Only Edge Functions (after checking who is moving) may move a booking this way.
