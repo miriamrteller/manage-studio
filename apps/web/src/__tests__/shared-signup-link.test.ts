@@ -55,7 +55,7 @@ describe('the form still opens', () => {
   it.each([
     '/create-studio',
     '/create-studio?from=photographer',
-    '/create-studio?from=founders',
+    '/create-studio?from=newsletter',
     '/create-studio?from=status&start=1',
     '/create-studio?offer=ABC',
     '/signup?offer=ABC',
