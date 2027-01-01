@@ -44,7 +44,7 @@
     "public.export_tenant_data",
     "public.finance_summary_for_tenant",
     "public.get_admin_dashboard_overview",
-    "public.get_available_slots",
+    "public.get_available_slots_moving",
     "public.get_bookable_offerings_by_subdomain",
     "public.get_cash_to_confirm",
     "public.get_class_card_register",
