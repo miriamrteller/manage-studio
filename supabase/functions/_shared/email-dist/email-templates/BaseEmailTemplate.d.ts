@@ -14,6 +14,8 @@ export interface EmailColorConfig {
 }
 export interface EmailFooterStrings {
     copyright?: string;
+    /** The © year; shells pass EMAIL_YEAR_PLACEHOLDER so it is filled in when sent. */
+    year?: string;
     automated_notice?: string;
 }
 /**

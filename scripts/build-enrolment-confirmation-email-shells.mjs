@@ -45,9 +45,11 @@ const BUILD_PAYMENT_METHOD = 'Visa ending in 4242';
 const { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } = await import(
   pathToFileURL(join(root, 'packages/shared/dist/email/render-template.js')).href,
 );
+const { EMAIL_YEAR_PLACEHOLDER } = await import(pathToFileURL(join(root, 'packages/shared/dist/email/emailYear.js')).href);
 
 async function renderShell(language, pendingWaiver, vertical) {
   const { html } = await renderEmailTemplate({
+    year: EMAIL_YEAR_PLACEHOLDER,
     templateName: EMAIL_TEMPLATE_NAMES.ENROLMENT_CONFIRMATION,
     language,
     vertical,

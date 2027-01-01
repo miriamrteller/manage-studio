@@ -30,9 +30,11 @@ const BUILD_ACCENT = '#d4e5f6';
 const { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } = await import(
   pathToFileURL(join(root, 'packages/shared/dist/email/render-template.js')).href,
 );
+const { EMAIL_YEAR_PLACEHOLDER } = await import(pathToFileURL(join(root, 'packages/shared/dist/email/emailYear.js')).href);
 
 async function renderShell(language) {
   const { html } = await renderEmailTemplate({
+    year: EMAIL_YEAR_PLACEHOLDER,
     templateName: EMAIL_TEMPLATE_NAMES.PAYMENT_REMINDER,
     language,
     schoolName: PLACEHOLDER.schoolName,

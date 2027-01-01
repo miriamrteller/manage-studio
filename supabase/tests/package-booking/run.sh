@@ -2,7 +2,8 @@
 # Replays the full migration chain into a scratch DB and checks package booking options:
 # online booking switch, price display and deposit on the public booking list, free times and holds.
 # Then booking dates, free codes, one-email codes and the video link (30_), and keeping the times
-# next to a booking free (40_), and moving a booking right next to itself (41_).
+# next to a booking free (40_), moving a booking right next to itself (41_), and moving a booking
+# under the studio's lock (42_).
 #   PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/package-booking/run.sh
 set -euo pipefail
 
@@ -19,6 +20,7 @@ bash "$ROOT/supabase/tests/migrated-db.sh" "$DB"
 "${PSQL[@]}" -f "$HERE/30_booking_dates_free_codes_test.sql"
 "${PSQL[@]}" -f "$HERE/40_keep_next_free_test.sql"
 "${PSQL[@]}" -f "$HERE/41_move_next_to_itself_test.sql"
+"${PSQL[@]}" -f "$HERE/42_move_booking_under_lock_test.sql"
 
 # Two people asking for the same time at the same moment (two connections): the second waits for
 # the studio's lock, then sees the first hold and is refused.
@@ -35,6 +37,35 @@ wait "$FIRST"
 grep -q "slot no longer available" /tmp/second_hold_$$ || { cat /tmp/second_hold_$$ >&2; exit 1; }
 rm -f /tmp/second_hold_$$
 echo "ok  two people at the same moment: one hold, the second refused"
+
+# Two moves onto the same time at the same moment (two connections), and a move while someone holds
+# that time: the second waits for the studio's lock, then sees the first and is refused (1 Jan 2027).
+DAY="((now() AT TIME ZONE 'Asia/Jerusalem')::date + 17)"
+T() { echo "(($DAY + time '$1') AT TIME ZONE 'Asia/Jerusalem')"; }
+IDS=$("${PSQL[@]}" -tA -c "
+  UPDATE offerings SET duration_mins = 20 WHERE id = 'e0000000-0000-4000-8000-000000000001';
+  WITH p AS (INSERT INTO people (tenant_id, name, email) VALUES ('a0000000-0000-4000-8000-000000000001', 'Two', 'two@x.test') RETURNING id)
+  INSERT INTO engagements (tenant_id, person_id, offering_id, status, booked_starts_at, booked_ends_at)
+  SELECT 'a0000000-0000-4000-8000-000000000001', p.id, 'e0000000-0000-4000-8000-000000000001', 'active', s, s + interval '20 min'
+  FROM p, (VALUES ($(T 10:00)), ($(T 10:20))) v(s) RETURNING id" | tr '\n' ' ')
+read -r ONE TWO <<<"$IDS"
+MOVE() { echo "SELECT move_booking('a0000000-0000-4000-8000-000000000001', '$1', $(T "$2"), $(T 11:00), $(T 11:20), false)"; }
+"${PSQL[@]}" -tA -c "BEGIN; $(MOVE "$ONE" 10:00); SELECT pg_sleep(2); COMMIT;" >/tmp/first_move_$$ &
+FIRST=$!
+sleep 0.5
+SECOND_RESULT=$("${PSQL[@]}" -tA -c "$(MOVE "$TWO" 10:20)")
+wait "$FIRST"
+grep -qx ok /tmp/first_move_$$ || { echo "FAIL the first move: $(cat /tmp/first_move_$$)" >&2; exit 1; }
+[ "$SECOND_RESULT" = taken ] || { echo "FAIL two moves took the same time at once: $SECOND_RESULT" >&2; exit 1; }
+rm -f /tmp/first_move_$$
+HOLD2="SELECT create_scheduling_hold('photo', 'e0000000-0000-4000-8000-000000000001', $(T 11:40), $(T 12:00), 'T', 't@x.test')"
+"${PSQL[@]}" -c "BEGIN; $HOLD2; SELECT pg_sleep(2); COMMIT;" >/dev/null &
+FIRST=$!
+sleep 0.5
+SECOND_RESULT=$("${PSQL[@]}" -tA -c "SELECT move_booking('a0000000-0000-4000-8000-000000000001', '$TWO', $(T 10:20), $(T 11:40), $(T 12:00), false)")
+wait "$FIRST"
+[ "$SECOND_RESULT" = taken ] || { echo "FAIL a move took a time being held at that moment: $SECOND_RESULT" >&2; exit 1; }
+echo "ok  two moves, or a move and a hold, at the same moment: one wins, the other is refused"
 
 # A late payment bringing its booking back, and checks (43_).
 "${PSQL[@]}" -f "$HERE/43_take_back_released_booking_test.sql"
