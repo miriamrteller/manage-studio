@@ -90,7 +90,7 @@ export async function availableSlots(
     if (error) throw error;
   }
 
-  let slots = dayResults.flatMap(({ data }) => (data ?? []) as Slot[]);
+  const slots = dayResults.flatMap(({ data }) => (data ?? []) as Slot[]);
   slots.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   if (slots.length === 0) return { slots: [] };
 
