@@ -5,7 +5,7 @@
  * a lost connection, a gateway error, an answer we can't read) keeps it waiting for Grow's notice.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { chargeGrowSavedCard } from '../../../../supabase/functions/_shared/payments/grow/token-charge';
+import { chargeGrowSavedCard, GrowChargeUnclearError, noteGrowChargeUnclear } from '../../../../supabase/functions/_shared/payments/grow/token-charge';
 import { AlreadyChargedError } from '../../../../supabase/functions/_shared/payments/already-charged';
 
 const creds = { pageCode: 'p', userId: 'u', apiKey: 'k', invoiceLicenseNumber: null };
@@ -56,6 +56,25 @@ describe('GrowPaymentProvider.createCharge', () => {
     const refuse = src.indexOf('if (params.savedToken && alreadyWaiting)');
     expect(refuse).toBeGreaterThan(-1);
     expect(refuse).toBeLessThan(src.indexOf('return await this.chargeWithSavedToken('));
-    expect(src).toMatch(/if \(err instanceof AlreadyChargedError\) throw err;\s*(\/\/[^\n]*\n\s*)?if \(params\.savedToken \|\| !alreadyWaiting\) await markPendingGrowPaymentFailed/);
+    expect(src).toMatch(/if \(err instanceof AlreadyChargedError\) throw err;\s*(\/\/[^\n]*\n\s*)*if \(params\.savedToken \|\| !alreadyWaiting\) await markPendingGrowPaymentFailed/);
+  });
+});
+
+describe('an unclear charge is written down', () => {
+  it('as payment.charge_unclear, the same note Takbull writes, so the studio can be told', async () => {
+    const rows: Array<Record<string, unknown>> = [];
+    const service = { from: () => ({ insert: async (r: Record<string, unknown>) => (rows.push(r), { error: null }) }) } as never;
+    answer(async () => { throw new DOMException('timed out', 'TimeoutError'); });
+    const err = await chargeGrowSavedCard('https://grow.test', creds, params).catch((e) => e);
+    expect(err).toBeInstanceOf(GrowChargeUnclearError);
+    await noteGrowChargeUnclear(service, 't1', 'pay1', err);
+    expect(rows).toEqual([expect.objectContaining({ tenant_id: 't1', action: 'payment.charge_unclear', entity_id: 'pay1' })]);
+  });
+
+  it('createCharge writes it before the payment is left waiting', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const src = readFileSync(resolve(__dirname, '../../../../supabase/functions/_shared/payments/providers/grow.ts'), 'utf8');
+    expect(src).toMatch(/if \(err instanceof GrowChargeUnclearError\) await noteGrowChargeUnclear\(/);
   });
 });

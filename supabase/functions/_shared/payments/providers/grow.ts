@@ -8,7 +8,7 @@ import { growAmountFromMinor, minorFromGrowAmount } from "../grow/amount.ts";
 import { fromGrowCustomFields, peekGrowTenantId, toGrowCustomFields } from "../grow/metadata.ts";
 import { insertPendingGrowPayment, markPendingGrowPaymentFailed } from "../grow/pending-charge.ts";
 import { AlreadyChargedError } from "../already-charged.ts";
-import { chargeGrowSavedCard } from "../grow/token-charge.ts";
+import { chargeGrowSavedCard, GrowChargeUnclearError, noteGrowChargeUnclear } from "../grow/token-charge.ts";
 
 interface GrowCredentials {
   userId: string;
@@ -307,6 +307,8 @@ export class GrowPaymentProvider implements PaymentProvider {
       // A page made before (a link in an earlier email) can still be paid: its payment keeps waiting,
       // or that money would come in with nothing to match it.
       // A charge with no clear answer keeps waiting for Grow's notice: never marked failed and tried again.
+      // Written down, as Takbull does, so the studio can be told to check.
+      if (err instanceof GrowChargeUnclearError) await noteGrowChargeUnclear(this.service, tenantId, paymentId, err);
       if (err instanceof AlreadyChargedError) throw err;
       if (params.savedToken || !alreadyWaiting) await markPendingGrowPaymentFailed(this.service, paymentId);
       throw err;

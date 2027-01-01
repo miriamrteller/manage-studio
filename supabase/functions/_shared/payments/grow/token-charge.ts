@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { AlreadyChargedError } from "../already-charged.ts";
 import type { ChargeParams, ChargeResult } from "../types.ts";
 import { GROW_TIMEOUT_MS } from "../providers/refund-answers.ts";
@@ -11,13 +12,21 @@ import { toGrowCustomFields } from "./metadata.ts";
  * read): the card may have been charged. That is never a failed payment to try again: it throws
  * AlreadyChargedError, and the payment stays waiting for Grow's notice (GrowPaymentProvider.createCharge).
  */
+/** No clear answer from Grow: the card may have been charged (an AlreadyChargedError, never tried again). */
+export class GrowChargeUnclearError extends AlreadyChargedError {
+  constructor(message: string) {
+    super(message);
+    this.name = "GrowChargeUnclearError";
+  }
+}
+
 export async function chargeGrowSavedCard(
   base: string,
   creds: { pageCode: string; userId: string; apiKey: string; invoiceLicenseNumber: string | null },
   params: ChargeParams,
 ): Promise<ChargeResult> {
   const unclear = (why: string) =>
-    new AlreadyChargedError(`Grow gave no clear answer (${why}): payment ${params.idempotencyKey} waits for Grow's notice`);
+    new GrowChargeUnclearError(`Grow gave no clear answer (${why}): payment ${params.idempotencyKey} waits for Grow's notice`);
   let res: Response;
   try {
     res = await fetch(`${base}/createTransactionWithToken`, {
@@ -49,4 +58,21 @@ export async function chargeGrowSavedCard(
   }
   if (!res.ok || json.status !== 1) throw new Error(json.err?.message ?? "Grow token charge failed");
   return { providerPaymentRef: params.idempotencyKey, pendingWebhook: true };
+}
+
+/** The same note Takbull writes for a charge with no clear answer (payment.charge_unclear). */
+export async function noteGrowChargeUnclear(
+  service: SupabaseClient,
+  tenantId: string,
+  paymentId: string,
+  err: GrowChargeUnclearError,
+): Promise<void> {
+  const { error } = await service.from("audit_log").insert({
+    tenant_id: tenantId,
+    action: "payment.charge_unclear",
+    entity_type: "payment",
+    entity_id: paymentId,
+    after_state: { provider: "grow", reason: err.message.slice(0, 200) },
+  });
+  if (error) console.error("[grow] could not note an unclear charge:", error.message, paymentId);
 }
