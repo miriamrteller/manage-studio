@@ -10,6 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 type Row = Record<string, unknown>;
 const h = vi.hoisted(() => ({
   noClientEmail: false,
+  downFor: null as null | string,
   asked: [] as string[],
   answer: 'ok' as 'ok' | 'timeout' | 'refused',
   emailDown: false,
@@ -34,7 +35,7 @@ vi.mock('../../../../supabase/functions/_shared/enqueue-document.ts', () => ({
 }));
 vi.mock('../../../../supabase/functions/_shared/email-client.ts', () => ({
   sendHtmlEmail: async (m: { to: string; subject: string; html: string }) => {
-    if (h.emailDown) throw new Error('email down');
+    if (h.emailDown || h.downFor === m.to) throw new Error('email down');
     h.sent.push({ to: m.to, subject: m.subject, html: m.html });
     return { id: `msg-${h.sent.length}` };
   },
@@ -152,6 +153,7 @@ beforeEach(() => {
   h.emailDown = false;
   h.failList = null;
   h.noClientEmail = false;
+  h.downFor = null;
 });
 
 it('a package that keeps unpaid times: the payment is kept, and only the studio is told what happened', async () => {
@@ -399,5 +401,13 @@ it('money went back but the client has no email address: the studio is never tol
   await returnLatePayment(fakeDb(world('release')), ids);
   expect(h.sent.map((m) => m.to)).toEqual(['studio@x.test']);
   expect(text('studio@x.test')).toMatch(/We have no email address for them, so please let them know/);
+  expect(text('studio@x.test')).not.toMatch(/we emailed them/);
+});
+
+it('#1437: the email to the client failed: the studio is never told "we emailed them"', async () => {
+  h.downFor = 'client@x.test';
+  await returnLatePayment(fakeDb(world('release')), ids);
+  expect(to('client@x.test')).toEqual([]);
+  expect(text('studio@x.test')).toMatch(/but our email to them didn't go through, so please let them know/);
   expect(text('studio@x.test')).not.toMatch(/we emailed them/);
 });
