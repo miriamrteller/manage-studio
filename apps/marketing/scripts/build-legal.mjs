@@ -22,14 +22,22 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
 import { markdownEmailLinks } from "../../../packages/shared/src/markdownEmailLinks.ts";
+import { legalDateWords } from "../../../packages/shared/src/legal/legal-shown-text.ts";
+import { localeOf } from "../../../packages/shared/src/i18n/languages.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../../..");
 const legal = join(repo, "docs/legal");
 const out = resolve(here, "../public");
 
-// Publication date shown as "Last updated". Change it when the text changes.
-export const PUBLISHED = { iso: "2026-11-02", en: "2 November 2026", he: "2 בנובמבר 2026" };
+// "Last updated": the day each document's text last really changed, kept in one place
+// (packages/shared/src/legal/last-changed.json, stamped by scripts/legal-last-changed.mjs).
+const LAST_CHANGED = JSON.parse(readFileSync(join(repo, "packages/shared/src/legal/last-changed.json"), "utf8"));
+export function lastUpdated(src, lang) {
+  const day = LAST_CHANGED[src]?.date;
+  if (!day) throw new Error(`no "Last updated" date for ${src}: run node scripts/legal-last-changed.mjs`);
+  return legalDateWords(day, localeOf(lang));
+}
 const CONTACT = "hello@opalswift.com";
 
 export const PAGES = [
@@ -54,7 +62,7 @@ const marked = new Marked({ gfm: true, async: false }, markdownEmailLinks);
 const escapeHtml = (s) =>
   s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-export function convert(md, lang) {
+export function convert(md, lang, src) {
   let text = md.replace(/\r\n/g, "\n");
   // Internal header: the leading quote block.
   text = text.replace(/^(?:>.*\n)+\s*/, "");
@@ -62,7 +70,7 @@ export function convert(md, lang) {
   const hr = text.lastIndexOf("\n---\n");
   if (hr !== -1) text = text.slice(0, hr) + "\n";
   // "Last updated" date.
-  text = text.replace(LAST_UPDATED[lang], `$1${PUBLISHED[lang]}`);
+  if (src) text = text.replace(LAST_UPDATED[lang], `$1${lastUpdated(src, lang)}`);
   // Placeholders.
   const todo = [];
   text = text.replace(/\[\[([^\]]+)\]\]/g, (_, key) => {
@@ -132,7 +140,7 @@ export function build() {
     for (const lang of ["he", "en"]) {
       const file = join(legal, `${p.src}.${lang}.md`);
       if (!existsSync(file)) throw new Error(`missing ${file}`);
-      docs[lang] = convert(readFileSync(file, "utf8"), lang);
+      docs[lang] = convert(readFileSync(file, "utf8"), lang, p.src);
     }
     result[p.slug] = { html: page(p, docs), todo: docs };
   }

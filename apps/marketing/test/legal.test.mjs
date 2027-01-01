@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { convert, build, PAGES, PUBLISHED } from "../scripts/build-legal.mjs";
+import { convert, build, PAGES, lastUpdated } from "../scripts/build-legal.mjs";
 
 const sample = `> **Draft, not legal advice. Have an Israeli lawyer review before publishing.**
 > Hebrew version: [x.he.md](x.he.md).
@@ -30,8 +30,8 @@ test("drops the draft header and the drafting notes", () => {
 });
 
 test("fills the contact email and the Last updated date only", () => {
-  const { html, todo } = convert(sample, "en");
-  assert.ok(html.includes(`Last updated: ${PUBLISHED.en}`));
+  const { html, todo } = convert(sample, "en", "04-opalswift-privacy-policy");
+  assert.ok(html.includes(`Last updated: ${lastUpdated("04-opalswift-privacy-policy", "en")}`));
   assert.equal((html.match(/mailto:hello@opalswift\.com/g) || []).length, 2);
   // The second [[DATE]] (not on the Last updated line) stays open.
   assert.deepEqual(todo, ["VERSION", "OPALSWIFT LEGAL NAME", "DATE"]);
@@ -48,8 +48,8 @@ test("links: published docs become site links, the rest plain text", () => {
 
 test("Hebrew: fills the Hebrew email placeholders and date", () => {
   const he = `# כותרת\n\nעדכון אחרון: [[תאריך]]\n\nכתבו ל-[[דוא"ל תמיכה]]. שם: [[השם המשפטי של OpalSwift]].\n`;
-  const { html, todo } = convert(he, "he");
-  assert.ok(html.includes(`עדכון אחרון: ${PUBLISHED.he}`));
+  const { html, todo } = convert(he, "he", "04-opalswift-privacy-policy");
+  assert.ok(html.includes(`עדכון אחרון: ${lastUpdated("04-opalswift-privacy-policy", "he")}`));
   assert.ok(html.includes("mailto:hello@opalswift.com"));
   assert.deepEqual(todo, ["השם המשפטי של OpalSwift"]);
 });

@@ -3,7 +3,7 @@
 
 # OpalSwift Privacy Policy
 
-Last updated: 31 December 2026
+Last updated: [[DATE]]
 
 This policy covers personal information that **OpalSwift** (a registered business), Jerusalem, Israel ("**OpalSwift**", "we") handles **for itself**: about studio owners, admins and staff who use the platform, people who sign up or contact us, and visitors to `opalswift.com`.
 

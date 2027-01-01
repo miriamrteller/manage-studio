@@ -3,7 +3,7 @@
 
 # Accessibility Statement
 
-Last updated: 31 December 2026 · This covers opalswift.com and the OpalSwift app
+Last updated: [[DATE]] · This covers opalswift.com and the OpalSwift app
 
 We want everyone, including people with disabilities, to be able to enrol, book, sign and pay here on their own. We work to Israeli Standard 5568 at level AA. Some pages may not fully meet it yet.
 
