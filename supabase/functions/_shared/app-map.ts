@@ -18663,7 +18663,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Disconnect",
      "That didn't work. Please try again.",
      "Connected to SmugMug since ….",
-     "Connect SmugMug to open your shop."
+     "SmugMug isn't connected. Your shop works without it: you can upload the photos to OpalSwift instead."
     ],
     "he": [
      "העתקת …",
@@ -18696,7 +18696,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ניתוק",
      "זה לא הצליח. כדאי לנסות שוב.",
      "מחובר ל-SmugMug מאז ….",
-     "כדי לפתוח את החנות, צריך לחבר את SmugMug."
+     "SmugMug לא מחובר. החנות עובדת גם בלעדיו: אפשר להעלות את התמונות ישירות ל-OpalSwift."
     ]
    },
    {

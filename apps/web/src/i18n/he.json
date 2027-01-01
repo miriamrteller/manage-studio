@@ -5998,7 +5998,7 @@
       "disconnect": "ניתוק",
       "disconnected": "החיבור נותק. ה-API Key וה-API Secret עדיין שמורים.",
       "connected_since": "מחובר ל-SmugMug מאז {{date}}.",
-      "not_connected": "SmugMug לא מחובר. החנות עובדת גם בלעדיו: אפשר להעלות תמונות בלשונית „חנות תמונות” של כל %project%.",
+      "not_connected": "SmugMug לא מחובר. החנות עובדת גם בלעדיו: אפשר להעלות את התמונות ישירות ל-OpalSwift.",
       "result": {
         "keys": "ה-API Key וה-API Secret תקינים. כדי לסיים, לוחצים על חיבור SmugMug.",
         "account": "מחובר ועובד.",
