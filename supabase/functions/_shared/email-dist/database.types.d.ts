@@ -7648,7 +7648,10 @@ export type Database = {
                     charge_key: string | null;
                     created_at: string;
                     metadata: Json;
+                    paid_amount_minor: number | null;
+                    paid_at: string | null;
                     paid_for_period: string | null;
+                    paid_order_ref: string | null;
                     payment_id: string;
                     save_card: boolean;
                     tenant_id: string;
@@ -7658,7 +7661,10 @@ export type Database = {
                     charge_key?: string | null;
                     created_at?: string;
                     metadata: Json;
+                    paid_amount_minor?: number | null;
+                    paid_at?: string | null;
                     paid_for_period?: string | null;
+                    paid_order_ref?: string | null;
                     payment_id: string;
                     save_card?: boolean;
                     tenant_id: string;
@@ -7668,7 +7674,10 @@ export type Database = {
                     charge_key?: string | null;
                     created_at?: string;
                     metadata?: Json;
+                    paid_amount_minor?: number | null;
+                    paid_at?: string | null;
                     paid_for_period?: string | null;
+                    paid_order_ref?: string | null;
                     payment_id?: string;
                     save_card?: boolean;
                     tenant_id?: string;
