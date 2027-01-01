@@ -1,3 +1,4 @@
+import { leavingForWebsite } from './lib/openSharedLink' // first: before the language set-up reads the address
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
@@ -54,7 +55,7 @@ const renderApp = () =>
 // Safety net: whatever the check does, the app is on screen within a few seconds.
 let rendered = false
 const renderOnce = () => {
-  if (rendered) return
+  if (rendered || leavingForWebsite) return
   rendered = true
   renderApp()
 }
