@@ -9,6 +9,8 @@ import { TakbullApiError } from "../takbull/client.ts";
 
 /** Grow's refund call: no answer in this time is unclear. */
 export const GROW_REFUND_TIMEOUT_MS = 20_000;
+/** Grow's other calls (payment page, saved-card charge, approval, key check). */
+export const GROW_TIMEOUT_MS = 20_000;
 
 /**
  * Grow's own error page: https://developers.grow.business/reference/errors (read 1 Jan 2027). Only

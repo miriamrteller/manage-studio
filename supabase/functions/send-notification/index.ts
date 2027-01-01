@@ -324,6 +324,7 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
             const whatsappResponse = await fetch(
               `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`,
               {
+                signal: AbortSignal.timeout(20_000), // No answer in time: saved as failed, like any failed send.
                 method: "POST",
                 headers: {
                   "Authorization": `Basic ${authString}`,

@@ -59,6 +59,7 @@ async function callTwilioVerifyAPI(
 
   try {
     const response = await fetch(url, {
+      signal: AbortSignal.timeout(15_000), // No answer in time: a network error; the person can ask for a new code.
       method: 'POST',
       headers: {
         'Authorization': `Basic ${authString}`,
