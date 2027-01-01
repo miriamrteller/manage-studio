@@ -45,6 +45,13 @@ describe('sign-up ?from= tag', () => {
     expect(signupFromTag('')).toBeNull();
   });
 
+  it('/signup keeps both a field page and the shared link that brought the visitor', () => {
+    const url = platformSignupUrl('?from=status&field=photographer&start=1');
+    expect(new URLSearchParams(url.split('?')[1]).get('field')).toBe('photographer');
+    rememberSignupFrom(url.slice(url.indexOf('?')));
+    expect(signupFromTag('')).toBe('status');
+  });
+
   it('/signup keeps status and swap, and still opens create-studio with no tag', () => {
     expect(platformSignupUrl('?from=status')).toBe('/create-studio?from=status');
     expect(platformSignupUrl('?from=swap')).toBe('/create-studio?from=swap');
