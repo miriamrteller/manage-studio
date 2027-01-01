@@ -45,7 +45,7 @@ digits and hyphens, 40 at most). `public/visit-tag.js` passes it from page to pa
 links (`?visit=status`) and puts it on every way into sign-up, so it reaches the new studio
 (`tenants.signup_from`) and its HQ lead even when the visitor looks around first. Nothing is kept on
 the visitor's device, so someone who comes back another day without the link has no tag. On a field page the page's own name moves to
-`field=`, so the set-up still opens on that kind of business.
+`field=`, so the set-up still opens on that kind of business. Tagged links open the app's `/create-studio`, which keeps both.
 
 ## The email box
 

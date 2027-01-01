@@ -13,17 +13,19 @@ export function platformSignupUrl(search = typeof window === 'undefined' ? '' : 
 }
 
 /**
- * Keeps the marketing page's ?field= or ?from= (for example opalswift.com's
- * photographer page links to /signup?from=photographer), so the setup wizard
- * starts with that studio type already chosen.
+ * Keeps the website's ?field= and ?from=. A field page sends /signup?from=photographer, or, for a
+ * visitor who came by a shared link, both: /signup?from=<the link's tag>&field=photographer. The
+ * set-up wizard starts from the field, and the studio keeps the tag (tenants.signup_from).
  */
 function signupFieldQuery(search: string): string {
   const params = new URLSearchParams(search);
+  const kept = new URLSearchParams();
   for (const key of ['field', 'from']) {
     const value = normaliseSignupFrom(params.get(key));
-    if (value) return `?${key}=${value}`;
+    if (value) kept.set(key, value);
   }
-  return '';
+  const query = kept.toString();
+  return query ? `?${query}` : '';
 }
 
 /**
