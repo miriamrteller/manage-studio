@@ -20,6 +20,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      give_welcome_spots: { Args: never; Returns: number }
       graphql: {
         Args: {
           extensions?: Json
@@ -5890,6 +5891,30 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_saved_emails: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          words: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          words: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          words?: Json
+        }
+        Relationships: []
+      }
       platform_setup_calls: {
         Row: {
           chosen_at: string
@@ -6111,6 +6136,67 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      platform_welcome_offer: {
+        Row: {
+          email_id: string
+          enabled: boolean
+          free_until: string
+          places: number
+          signup_tag: string
+          singleton: boolean
+          updated_at: string
+        }
+        Insert: {
+          email_id: string
+          enabled?: boolean
+          free_until: string
+          places: number
+          signup_tag: string
+          singleton?: boolean
+          updated_at?: string
+        }
+        Update: {
+          email_id?: string
+          enabled?: boolean
+          free_until?: string
+          places?: number
+          signup_tag?: string
+          singleton?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_welcome_offer_email_id_fkey"
+            columns: ["email_id"]
+            isOneToOne: false
+            referencedRelation: "platform_saved_emails"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_welcome_spots: {
+        Row: {
+          given_at: string
+          tenant_id: string
+        }
+        Insert: {
+          given_at?: string
+          tenant_id: string
+        }
+        Update: {
+          given_at?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_welcome_spots_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quote_lines: {
         Row: {
@@ -10963,6 +11049,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      platform_saved_emails: { Args: never; Returns: Json }
       platform_set_free_until: {
         Args: { p_day: string; p_tenant_id: string }
         Returns: string
