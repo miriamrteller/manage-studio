@@ -90,7 +90,12 @@ describe('no clear answer from the invoicing service is never retried on its own
     expect(invoicingOutcomeUnknown({ httpStatus: 200 })).toBe(true);
     expect(invoicingOutcomeUnknown({ httpStatus: 200, code: 3011 })).toBe(false);
     expect(invoicingOutcomeUnknown({ httpStatus: 400 })).toBe(false);
-    expect(invoicingOutcomeUnknown({ httpStatus: 503 })).toBe(false);
+    expect(invoicingOutcomeUnknown({ httpStatus: 503, code: 12 })).toBe(false);
+  });
+
+  // #1443: no invoicing service's own documents say a server error means nothing was made.
+  it('#1443: every server error with no error code is unknown, for every invoicing service', () => {
+    for (const httpStatus of [500, 502, 503, 504, 599]) expect(invoicingOutcomeUnknown({ httpStatus })).toBe(true);
   });
 });
 

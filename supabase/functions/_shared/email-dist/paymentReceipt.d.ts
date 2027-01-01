@@ -123,10 +123,11 @@ export declare function receiptBox(payment: ReceiptPaymentFacts, ctx: {
 }): ReceiptBox;
 /**
  * Pure: an invoicing service's call ended without a clear answer, so it may have made the
- * document. True when there is no HTTP status and no error code (timed out, connection dropped),
- * a gateway timeout (504: the service may still have finished), or a success status with nothing
- * we can read. A clear refusal (an error code, a 4xx) or the service saying it is down (500, 502,
- * 503) means nothing was made, so trying again later is safe.
+ * document. The one rule for every invoicing service. True when there is no HTTP status and no
+ * error code (timed out, connection dropped), any server error with no error code (500, 502, 503,
+ * 504: no service's own documents say nothing is made then, #1443), or a success status with
+ * nothing we can read. Only a clear refusal (the service's own error code, or a 4xx) is safe to
+ * try again, because a second numbered document is worse than asking the studio to check once.
  */
 export declare function invoicingOutcomeUnknown(input: {
     httpStatus?: number | null;
