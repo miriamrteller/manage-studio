@@ -292,7 +292,7 @@ export async function renderEmailTemplate(input) {
         ? getEmailColors(input.tenantColors)
         : getEmailColors();
     const colors = normalizeEmailColors(rawColors);
-    const footerStrings = getFooterStrings(input.language);
+    const footerStrings = { ...getFooterStrings(input.language), ...(input.year ? { year: input.year } : {}) };
     const element = buildComponent(input, strings, colors, footerStrings);
     const html = await render(element);
     const subject = input.subject ??

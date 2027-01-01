@@ -22,6 +22,7 @@ import {
   TakbullDuplicateChargeError,
 } from "../takbull/pending-charge.ts";
 import { finalisePayment } from "../finalise-payment.ts";
+import { chargeKeyPeriod } from "../billing-time.ts";
 import type { ChargeMetadata, ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { loadPayer, type TakbullPayer } from "../takbull/payer.ts";
 import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
@@ -78,8 +79,7 @@ function isTakbullTransactionNumber(ref: string): boolean {
  * `-a<attempt>` for Takbull); card links: `cardlink_<plan>_<YYYY-MM>`. Null for anything else.
  */
 export function takbullChargePeriod(key: string | null | undefined): string | null {
-  const match = /^(?:renewal-[0-9a-f-]{36}-|cardlink_[0-9a-f-]{36}_)(\d{4}-(?:0[1-9]|1[0-2]))(?:-a\d+)?$/.exec(key ?? "");
-  return match ? match[1] : null;
+  return chargeKeyPeriod(key);
 }
 
 /**

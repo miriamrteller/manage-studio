@@ -1,6 +1,7 @@
 import { applyMagicLinkShell, applyStudioOwnerWelcomeShell, MAGIC_LINK_SHELLS, STUDIO_OWNER_WELCOME_SHELLS } from "./auth-email-shells/generated.ts";
 import { deriveEmailBrand, OPALSWIFT_EMAIL_ANCHOR } from "./email-dist/email/brand.js";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
+import { fillEmailYear } from "./email-dist/email/emailYear.js";
 
 export { OPALSWIFT_EMAIL_ANCHOR };
 
@@ -24,7 +25,7 @@ export function renderAuthMagicLinkHtml(input: RenderAuthMagicLinkInput): string
   const shellSet = MAGIC_LINK_SHELLS[lang];
   const shell = input.otpCode ? shellSet.withOtp : shellSet.linkOnly;
   const brand = deriveEmailBrand(input.primaryColor, input.gradientAnchor ?? input.accentColor);
-  return applyMagicLinkShell(shell, {
+  return fillEmailYear(applyMagicLinkShell(shell, {
     magicLinkUrl: input.magicLinkUrl,
     schoolName: input.schoolName,
     otpCode: input.otpCode,
@@ -32,7 +33,7 @@ export function renderAuthMagicLinkHtml(input: RenderAuthMagicLinkInput): string
     accentColor: input.accentColor,
     brandFill: brand.fill,
     brandEnd: brand.end,
-  });
+  }));
 }
 
 /** Where the welcome email's questions go (the "Reply-To" header). */
@@ -64,5 +65,5 @@ export function renderStudioOwnerWelcome(
     inviteUrl: input.inviteUrl,
     logoUrl: `${input.studioUrl}${OPALSWIFT_LOGO_PATH}`,
   });
-  return { subject, html, replyTo: STUDIO_OWNER_WELCOME_REPLY_TO };
+  return { subject, html: fillEmailYear(html), replyTo: STUDIO_OWNER_WELCOME_REPLY_TO };
 }

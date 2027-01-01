@@ -51,6 +51,8 @@ export interface RenderEmailTemplateInput {
     accent_color?: string | null;
   };
   stringOverrides?: Record<string, unknown> | null;
+  /** The © year in the footer. Shell builders pass EMAIL_YEAR_PLACEHOLDER (email/emailYear.ts). */
+  year?: string;
   /**
    * The studio's vertical (tenants.skin). With healthDeclarations, names the document a client
    * signs (formDocumentForStudio): health declaration, contract or form.
@@ -409,7 +411,7 @@ export async function renderEmailTemplate(
     ? getEmailColors(input.tenantColors)
     : getEmailColors();
   const colors = normalizeEmailColors(rawColors);
-  const footerStrings = getFooterStrings(input.language);
+  const footerStrings = { ...getFooterStrings(input.language), ...(input.year ? { year: input.year } : {}) };
 
   const element = buildComponent(input, strings, colors, footerStrings);
   const html = await render(element);

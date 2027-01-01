@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { finalisePayment } from "./finalise-payment.ts";
+import { chargeKeyPeriod } from "./billing-time.ts";
 import { auditPaymentFailed } from "./payment-audit.ts";
 import { ChargeMetadataSchema, type PaymentEvent } from "./types.ts";
 
@@ -36,11 +37,18 @@ export async function handlePaymentEventInternal(
     return { paymentId: "", duplicate: false };
   }
 
-  const { data: existing } = await service
+  const { data: existing, error: existingError } = await service
     .from("payments")
-    .select("id, engagement_id, charge_type")
+    .select("id, engagement_id, charge_type, paid_for_period")
     .eq("provider_payment_ref", event.providerPaymentRef)
     .maybeSingle();
+  if (existingError) throw existingError;
+
+  // A renewal pays the month it was charged for, carried with the charge (#1388).
+  const paidForPeriod = metadata.charge_type === "renewal"
+    ? ((existing?.paid_for_period as string | null) ?? metadata.paid_for_period ??
+      chargeKeyPeriod(event.providerPaymentRef) ?? undefined)
+    : undefined;
 
   let paymentRow: { id: string; engagement_id: string | null; charge_type: string };
 
@@ -84,6 +92,7 @@ export async function handlePaymentEventInternal(
         status: "succeeded",
         paid_at: new Date().toISOString(),
         description: `${metadata.charge_type} payment ${metadata.engagement_id}`,
+        ...(paidForPeriod ? { paid_for_period: paidForPeriod } : {}),
       })
       .select("id, engagement_id, charge_type")
       .single();
@@ -100,6 +109,7 @@ export async function handlePaymentEventInternal(
     engagementId: metadata.engagement_id,
     chargeType: metadata.charge_type,
     billingScheduleId: metadata.billing_schedule_id,
+    ...(paidForPeriod ? { paidForPeriod } : {}),
   });
 
   return { paymentId: paymentRow.id, duplicate: Boolean(existing) };

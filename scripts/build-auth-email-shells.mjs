@@ -32,6 +32,7 @@ const { deriveEmailBrand } = await import(pathToFileURL(join(root, 'packages/sha
 const { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } = await import(
   pathToFileURL(join(root, 'packages/shared/dist/email/render-template.js')).href,
 );
+const { EMAIL_YEAR_PLACEHOLDER } = await import(pathToFileURL(join(root, 'packages/shared/dist/email/emailYear.js')).href);
 
 async function renderShell(language, withOtp) {
   const variables = {
@@ -44,6 +45,7 @@ async function renderShell(language, withOtp) {
   }
 
   const { html } = await renderEmailTemplate({
+    year: EMAIL_YEAR_PLACEHOLDER,
     templateName: EMAIL_TEMPLATE_NAMES.MAGIC_LINK,
     language,
     schoolName: PLACEHOLDER.schoolName,
@@ -87,6 +89,7 @@ const OPALSWIFT_ACCENT = '#21D1C2';
 
 async function renderWelcomeShell(language) {
   const { html, subject } = await renderEmailTemplate({
+    year: EMAIL_YEAR_PLACEHOLDER,
     templateName: EMAIL_TEMPLATE_NAMES.STUDIO_OWNER_WELCOME,
     language,
     schoolName: WELCOME_PLACEHOLDER.studioName,
