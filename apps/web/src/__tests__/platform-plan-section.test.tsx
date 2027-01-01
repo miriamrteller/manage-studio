@@ -20,6 +20,7 @@ const h = vi.hoisted(() => ({
   assign: vi.fn(),
 }));
 
+import { addStudioDays, studioDate } from '@shared/studioTime';
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1' }) }));
 vi.mock('@/lib/devStudioPicker', () => ({ isDevSite: () => h.devSite }));
 // The set-up and help tests run with set-up on sale; "set-up off sale" below runs it as it ships.
@@ -151,7 +152,8 @@ describe('after paying', () => {
   });
 
   it('a cancelled plan says when it ends, and can be kept', async () => {
-    h.sub = { ...EMPTY, card_last4: '4242', next_charge_on: '2027-01-23', billing_interval: 'month', cancel_at_period_end: true, has_subscription: true };
+    // Still to come whatever today is: a plan that has already ended says something else.
+    h.sub = { ...EMPTY, card_last4: '4242', next_charge_on: addStudioDays(studioDate(), 20), billing_interval: 'month', cancel_at_period_end: true, has_subscription: true };
     renderIt();
     expect(await screen.findByText(/^Cancelled\. Your plan runs until .* and won't renew\. 90 days after that, we close the studio and delete it/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Keep my plan' }));
