@@ -28,6 +28,7 @@ interface Place {
   ended_at: string | null;
   step_agorot?: number | null;
   step_months?: number | null;
+  free_until?: string | null;
 }
 
 export async function sendFounderInvitations(
@@ -37,7 +38,7 @@ export async function sendFounderInvitations(
 ): Promise<Record<string, InvitationResult>> {
   const out: Record<string, InvitationResult> = {};
   const [{ data: places, error }, { data: offer }, { data: hq }] = await Promise.all([
-    service.from("platform_private_codes").select("id, code, email, monthly_agorot, last_day, coupon_id, ended_at, step_agorot, step_months").in("id", [...placeIds]),
+    service.from("platform_private_codes").select("id, code, email, monthly_agorot, last_day, coupon_id, ended_at, step_agorot, step_months, free_until").in("id", [...placeIds]),
     service.from("platform_private_offer").select("places").maybeSingle(),
     service.from("tenants").select("id, name").eq("subdomain", PLATFORM_HQ_SUBDOMAIN).maybeSingle(),
   ]);
@@ -72,7 +73,9 @@ export async function sendFounderInvitations(
         step: { step_agorot: place.step_agorot ?? null, step_months: place.step_months ?? null },
         freeCall: place.coupon_id != null,
         callUrl: founderCallLink(tenantBaseUrl(PLATFORM_HQ_SUBDOMAIN), call, place),
+        callMinutes: call?.duration_mins ?? null,
         lastDay: place.last_day,
+        freeUntil: place.free_until ?? null,
         signUpUrl: founderLink(tenantBaseUrl(PLATFORM_APP_SUBDOMAIN), place.code),
         senderDetails: details,
         unsubscribeUrl: `${tenantBaseUrl(footer)}/unsubscribe/${token}`,
@@ -113,6 +116,6 @@ async function bookableSetupCall(service: SupabaseClient) {
   if (!chosen) return null;
   const { data: list, error: listError } = await service.rpc("get_bookable_offerings_by_subdomain", { p_subdomain: PLATFORM_HQ_SUBDOMAIN });
   if (listError) throw new Error(listError.message);
-  return ((list ?? []) as Array<{ id: string; online_booking: boolean; booking_closed: boolean | null }>)
+  return ((list ?? []) as Array<{ id: string; online_booking: boolean; booking_closed: boolean | null; duration_mins: number | null }>)
     .find((o) => o.id === chosen.offering_id) ?? null;
 }

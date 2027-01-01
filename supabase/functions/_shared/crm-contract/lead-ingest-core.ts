@@ -328,6 +328,21 @@ export function howToAnswer(fields: Pick<LeadFields, "email" | "phone">, he: boo
   return `<p>${he ? "הושאר מספר טלפון בלי מייל, לכן תשובה למייל הזה לא תגיע אליהם." : "They left a phone number and no email, so a reply to this email won't reach them."}${link}</p>`;
 }
 
+/** "Founder places left: 3. Offer this studio one?" in HQ's alert about a new trial studio. */
+export interface FounderOfferPrompt {
+  placesLeft: number;
+  url: string;
+}
+
+/** Nothing when no place is left: the owner chooses every founder, so it is only ever a question. */
+export function founderOfferHtml(offer: FounderOfferPrompt | null, t: (key: string, vars?: Record<string, string | number>) => string): string {
+  if (!offer || offer.placesLeft <= 0) return "";
+  return `<p>${esc(t("signup_lead.founder_offer", { count: offer.placesLeft }))}</p>` +
+    `<p><a href="${esc(offer.url)}" ` +
+    `style="display:inline-block;padding:10px 18px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">` +
+    `${esc(t("signup_lead.founder_offer_button"))}</a></p>`;
+}
+
 export async function notifyTenantOfLead(
   service: ServiceClient,
   tenant: LeadTenant,
@@ -340,6 +355,11 @@ export async function notifyTenantOfLead(
   shootRequest: ShootRequestAlert | null = null,
   /** At most one alert for this key, however often this runs. Left out: every enquiry is its own alert. */
   once: string | null = null,
+  /**
+   * OpalSwift's own alert about a new trial studio, while founder places are left (owner, 1 Jan
+   * 2027): how many, and the link that opens Founder places with this studio's email filled in.
+   */
+  founderOffer: FounderOfferPrompt | null = null,
 ): Promise<void> {
   try {
     const t = copyIn(languageOf(tenant.language_default));
@@ -404,6 +424,7 @@ export async function notifyTenantOfLead(
         .join("") +
       `</table>` +
       confirmButton +
+      founderOfferHtml(founderOffer, t) +
       howToAnswer(fields, he) +
       `</body></html>`;
 

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { renderInApp, setLanguage, setTenant, type FakeTenantKind } from './helpers/verticalHarness';
 
+import { releaseDay } from '@/features/whats-new/releaseDay';
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 
@@ -171,8 +172,9 @@ describe('tabs along the top of an area', () => {
   it('Classes: classes, levels, seasons, teachers, class cards', async () => {
     await setLanguage('en');
     renderTabs('dance', '/admin/classes/seasons');
-    expect(tabLabels()).toHaveLength(5);
-    expect(tabLabels()[0]).toBe('Classes');
+    // Every feature is on here (useFeatureGate above), so Health fund apps shows too; a real
+    // studio sees it only after answering "Sports or fitness" (its profile gate).
+    expect(tabLabels()).toEqual(['Classes', 'Levels', 'Seasons', 'Teachers', 'Class cards', 'Health fund apps']);
     expect(tabLabels()).toContain('Class cards');
     expect(tabLabels()).not.toContain('Discounts');
   });
@@ -196,8 +198,16 @@ describe('tabs along the top of an area', () => {
   it('the tabs stay in view while the page scrolls (owner, 13 Dec 2026)', async () => {
     await setLanguage('en');
     renderTabs('dance', '/admin/people');
-    expect(tabLabels()).toEqual(['Students', 'Families', 'Notifications', 'Import sheets']);
+    expect(tabLabels()).toEqual(['Students', 'Families', 'Messages', 'Import sheets']);
     expect(screen.getByRole('navigation').parentElement).toHaveClass('sticky', 'top-14');
+  });
+
+  it('before the tidier menus reached a studio (27 Dec 2026 release), the same tab said Notifications', async () => {
+    vi.mocked(releaseDay).mockReturnValue('2026-12-26');
+    await setLanguage('en');
+    renderTabs('dance', '/admin/people');
+    expect(tabLabels()).toContain('Notifications');
+    expect(tabLabels()).not.toContain('Messages');
   });
 
   it('no tabs for an area with one page (Home)', async () => {

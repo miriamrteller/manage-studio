@@ -39,8 +39,12 @@ export interface FounderInvitationInput {
   freeCall: boolean;
   /** founderCallLink: where they book the free call. Shown only with freeCall. */
   callUrl?: string | null;
+  /** The set-up call's own length, from its HQ package; unknown: the line names no length. */
+  callMinutes?: number | null;
   /** yyyy-mm-dd: the last day the code can be used. */
   lastDay: string;
+  /** yyyy-mm-dd: free until the end of this day once the code is used (the place's own day); null: not said. */
+  freeUntil?: string | null;
   signUpUrl: string;
   /** The sender's details in the footer, beside its name. */
   senderDetails: string;
@@ -70,7 +74,13 @@ export function buildFounderInvitation(input: FounderInvitationInput): BuiltEmai
         year: money(founderYearAgorot(input.monthlyAgorot)),
         yearNormal: money(PLAN_PRICE_AGOROT.year),
       }),
-      ...(input.freeCall ? [t('platform.founder.call')] : []),
+      ...(input.freeUntil ? [t('platform.founder.free_until', { day: formatCalendarDay(input.freeUntil, localeFor(lang)) })] : []),
+      // The length comes from the package, so the email can't promise another one (1 Jan 2027).
+      ...(input.freeCall
+        ? [input.callMinutes && input.callMinutes > 0
+          ? t('platform.founder.call', { minutes: input.callMinutes })
+          : t('platform.founder.call_any')]
+        : []),
     ];
     const title = t('platform.founder.title');
     const codeLabel = t('platform.founder.code');

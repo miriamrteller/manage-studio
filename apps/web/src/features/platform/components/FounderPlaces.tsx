@@ -16,7 +16,9 @@ import {
   founderPlaceLink,
   inviteFounders,
   placeRefusal,
+  saveFounderFreeUntil,
   saveFounderOffer,
+  setFounderPlaceFreeUntil,
   type FounderOffer,
   type FounderPlace,
 } from '@/features/platform/services/founderService';
@@ -28,7 +30,7 @@ import { formatCurrency, formatDate, formatCalendarDay, localeFor } from '@share
 import { tenantOrigin } from '@/lib/tenantUrl';
 import { buildFounderInvitation, founderCallLink } from '@shared/founderInvitation';
 import { majorToMinor, minorToMajor } from '@shared/money';
-import { addDaysToDay, FOUNDER_CODE_DAYS, FOUNDER_CODE_PREFIX, founderYearAgorot, PLATFORM_HQ_SUBDOMAIN } from '@shared/platformPlan';
+import { addDaysToDay, FOUNDER_CODE_DAYS, FOUNDER_CODE_PREFIX, FOUNDER_EMAIL_PARAM, founderYearAgorot, PLATFORM_HQ_SUBDOMAIN } from '@shared/platformPlan';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
 
 /**
@@ -80,24 +82,31 @@ function usePlaceError() {
 
 /** The price and the number of places: one line, with a small form behind "Change". */
 function Offer({ offer }: { offer: FounderOffer | null }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const money = useMoney();
   const refresh = useRefresh();
   const [open, setOpen] = useState(!offer);
   const [monthly, setMonthly] = useState(offer ? String(minorToMajor(offer.monthly_agorot)) : '');
   const [places, setPlaces] = useState(offer ? String(offer.places) : '');
+  const [freeUntil, setFreeUntil] = useState(offer?.free_until ?? '');
   const kept = useKeptTyping({
     key: 'founder-offer',
-    values: { monthly, places },
+    values: { monthly, places, freeUntil },
     restore: (v) => {
       setMonthly(v.monthly);
       setPlaces(v.places);
+      setFreeUntil(v.freeUntil ?? '');
       setOpen(true);
     },
   });
-  const ready = Number(monthly) > 1 && /^\d+$/.test(places);
+  const today = studioDate();
+  const freeUntilOk = freeUntil === '' || freeUntil > today;
+  const ready = Number(monthly) > 1 && /^\d+$/.test(places) && freeUntilOk;
   const save = useMutation({
-    mutationFn: () => saveFounderOffer({ monthly_agorot: majorToMinor(Number(monthly)), places: Number(places) }),
+    mutationFn: async () => {
+      await saveFounderOffer({ monthly_agorot: majorToMinor(Number(monthly)), places: Number(places) });
+      if ((offer?.free_until ?? '') !== freeUntil) await saveFounderFreeUntil(freeUntil || null);
+    },
     onSuccess: () => {
       kept.done();
       return refresh();
@@ -127,6 +136,7 @@ function Offer({ offer }: { offer: FounderOffer | null }) {
             price: money(offer.monthly_agorot),
             year: money(founderYearAgorot(offer.monthly_agorot)),
           })}{' '}
+          {offer.free_until && <>{t('platform_billing.founder_summary_free', { day: formatCalendarDay(offer.free_until, localeFor(i18n.language)) })} </>}
           {!open && (
             <button type="button" className="underline" onClick={() => setOpen(true)}>{t('platform_billing.founder_change')}</button>
           )}
@@ -148,6 +158,22 @@ function Offer({ offer }: { offer: FounderOffer | null }) {
             {field('places', places, setPlaces)}
           </div>
           <p className="text-sm text-muted-foreground">{t('platform_billing.founder_price_hint')}</p>
+          <div>
+            <label className="block text-sm font-medium" htmlFor="founder-free-until">
+              {t('platform_billing.founder_free_until')}
+            </label>
+            <input
+              id="founder-free-until"
+              type="date"
+              min={addDaysToDay(today, 1)}
+              className="mt-1 w-44 border border-border rounded px-3 py-2"
+              value={freeUntil}
+              aria-describedby="founder-free-until-hint"
+              onChange={(e) => setFreeUntil(e.target.value)}
+            />
+            <p id="founder-free-until-hint" className="text-sm text-muted-foreground">{t('platform_billing.founder_free_until_hint')}</p>
+            {!freeUntilOk && <p role="alert" className="text-sm text-destructive">{t('platform_features.free_until.later_day')}</p>}
+          </div>
           {save.isError && <p role="alert" className="text-sm text-destructive">{friendlyError(save.error, t)}</p>}
           <Button type="submit" variant="outline" disabled={!ready || save.isPending} isLoading={save.isPending}>
             {t('platform_billing.founder_save')}
@@ -168,7 +194,8 @@ function Invite({ offer }: { offer: FounderOffer }) {
   const { t } = useTranslation();
   const refresh = useRefresh();
   const placeError = usePlaceError();
-  const [text, setText] = useState('');
+  // HQ's email about a new studio links here with its address (?founder_email=), filled in for the owner.
+  const [text, setText] = useState(() => new URLSearchParams(window.location.search).get(FOUNDER_EMAIL_PARAM)?.trim() ?? '');
   const [lastDay, setLastDay] = useState(() => addDaysToDay(studioDate(), FOUNDER_CODE_DAYS));
   const [preview, setPreview] = useState(false);
   const { emails, bad } = parseEmails(text);
@@ -287,7 +314,9 @@ function InvitationPreview({ offer, lastDay, onClose }: { offer: FounderOffer; l
       email: PREVIEW_EMAIL,
       code,
     }),
+    callMinutes: call.data?.duration_mins ?? null,
     lastDay,
+    freeUntil: offer.free_until,
     signUpUrl: founderPlaceLink(code),
     senderDetails: 'OpalSwift',
     unsubscribeUrl: '#',
@@ -315,7 +344,7 @@ function Places() {
       <table className="min-w-full text-sm">
         <thead>
           <tr className="border-b border-border">
-            {(['email', 'code', 'invitation', 'studio', 'call', 'actions'] as const).map((c) => (
+            {(['email', 'code', 'invitation', 'studio', 'free_until', 'call', 'actions'] as const).map((c) => (
               <th key={c} scope="col" className="py-2 pe-4 text-start">
                 {c === 'actions' ? <span className="sr-only">{t('platform_billing.founder_col_actions')}</span> : t(`platform_billing.founder_col_${c}`)}
               </th>
@@ -373,6 +402,7 @@ function PlaceRow({ place: p }: { place: FounderPlace }) {
           </>
         )}
       </td>
+      <td className="py-2 pe-4">{p.running ? <FreeUntilCell place={p} /> : '–'}</td>
       <td className="py-2 pe-4">
         {p.call === 'booked' && p.call_at ? (
           <Badge>{formatDate(p.call_at, locale, { weekday: 'short', day: 'numeric', month: 'short', year: undefined, hour: '2-digit', minute: '2-digit', timeZone: STUDIO_TIME_ZONE })}</Badge>
@@ -406,5 +436,58 @@ function PlaceRow({ place: p }: { place: FounderPlace }) {
         {error && <p role="alert" className="text-xs text-destructive">{placeError(error)}</p>}
       </td>
     </tr>
+  );
+}
+
+/**
+ * One place's free-until day, with Change and Clear (owner, 1 Jan 2027). For a studio that already
+ * used the code, a later day moves its trial end; an earlier day or Clear never takes time back.
+ */
+function FreeUntilCell({ place: p }: { place: FounderPlace }) {
+  const { t, i18n } = useTranslation();
+  const refresh = useRefresh();
+  const [editing, setEditing] = useState(false);
+  const [day, setDay] = useState(p.free_until ?? '');
+  const today = studioDate();
+  const save = useMutation({
+    mutationFn: (value: string | null) => setFounderPlaceFreeUntil(p.id, value),
+    onSuccess: async () => {
+      setEditing(false);
+      await refresh();
+    },
+  });
+  const id = `founder-free-until-${p.id}`;
+  if (editing) {
+    return (
+      <form
+        className="space-y-1"
+        noValidate
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault();
+          if (day > today) save.mutate(day);
+        }}
+      >
+        <label className="sr-only" htmlFor={id}>{t('platform_billing.founder_col_free_until')}</label>
+        <input id={id} type="date" min={addDaysToDay(today, 1)} className="w-40 border border-border rounded px-2 py-1" value={day} onChange={(e) => setDay(e.target.value)} />
+        <div className="flex gap-2">
+          <Button type="submit" size="sm" disabled={!(day > today) || save.isPending} isLoading={save.isPending}>{t('common.save')}</Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => setEditing(false)}>{t('common.cancel')}</Button>
+        </div>
+        {save.isError && <p role="alert" className="text-xs text-destructive">{t('platform_features.free_until.save_failed')}</p>}
+      </form>
+    );
+  }
+  return (
+    <div>
+      <span>{p.free_until ? formatCalendarDay(p.free_until, localeFor(i18n.language)) : '–'}</span>
+      <span className="block space-x-2 text-xs rtl:space-x-reverse">
+        <button type="button" className="underline" onClick={() => setEditing(true)}>{t('platform_billing.founder_change')}</button>
+        {p.free_until && (
+          <button type="button" className="underline" disabled={save.isPending} onClick={() => save.mutate(null)}>{t('platform_billing.founder_free_until_clear')}</button>
+        )}
+      </span>
+      {p.studio !== 'none' && p.free_until && <span className="block text-xs text-muted-foreground">{t('platform_billing.founder_free_until_later')}</span>}
+      {save.isError && <p role="alert" className="text-xs text-destructive">{t('platform_features.free_until.save_failed')}</p>}
+    </div>
   );
 }

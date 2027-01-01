@@ -235,7 +235,8 @@ function shell({ lang, title, description, path, other, head = "", body }) {
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&family=Heebo:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/blog.css">
 <link rel="stylesheet" href="/base.css">
-${head}</head>
+${head}<script src="/visit-tag.js" defer></script>
+</head>
 <body>
 <div class="skip-links" role="navigation" aria-label="${t.shortcuts}"><a href="#main">${t.skip}</a><a href="/accessibility">${t.access}</a></div>
 <header class="bar"><nav class="in" aria-label="${t.navLabel}">

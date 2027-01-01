@@ -131,15 +131,21 @@
 
   /* TWO FLOWS */
   .flows{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;max-width:1100px;margin:0 auto}
-  /* Phone menu: one button with the same links as the top bar (built from .nav-links, so they stay one list). */
-  .menu-btn{display:none;border:1px solid rgba(11,20,55,.15);background:#fff;border-radius:10px;width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer;padding:0}
-  .menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px;position:relative;content:''}
-  .menu-btn span::before{position:absolute;top:-6px}.menu-btn span::after{position:absolute;top:6px}
-  .menu-panel{display:none}
-  @media(max-width:900px){.menu-btn{display:inline-flex}.nav-cta .nav-signin{display:none}
-    body.menu-open .menu-panel{display:block;position:fixed;top:64px;inset-inline:0;background:#fff;box-shadow:0 20px 40px -20px rgba(11,20,55,.35);z-index:60;padding:8px 20px 20px}
-    .menu-panel a{display:block;padding:14px 4px;border-bottom:1px solid rgba(11,20,55,.07);color:var(--ink);text-decoration:none;font-size:17px;font-weight:500}
-    .menu-panel a.btn{margin-top:14px;border:0;text-align:center;justify-content:center;color:#fff}}
+  /* Phones and tablets: every top bar link stays in view, on a second row (no hidden menu).
+     Too narrow for them all, or larger text: the row alone scrolls sideways. The shading at an edge says
+     there is more that way; the two plain layers move with the links and cover it at the end. */
+  @media(max-width:900px){html:root{scroll-padding-top:100px}
+    nav .nav-in{flex-wrap:wrap;height:auto;padding-top:9px;row-gap:3px}
+    .nav-links{order:3;flex:0 0 100%;min-width:0;gap:0 26px;overflow-x:auto;scroll-padding-inline:18px;overscroll-behavior-x:contain;scrollbar-width:none;
+      background:linear-gradient(90deg,#F7F8FC 50%,transparent) 0 -2px/48px calc(100% + 4px) no-repeat local,linear-gradient(270deg,#F7F8FC 50%,transparent) 100% -2px/48px calc(100% + 4px) no-repeat local,
+        linear-gradient(90deg,rgba(11,20,55,.24),transparent) 0 3px/18px calc(100% - 7px) no-repeat scroll,linear-gradient(270deg,rgba(11,20,55,.24),transparent) 100% 3px/18px calc(100% - 7px) no-repeat scroll}
+    .nav-cta{position:relative;z-index:1} /* the button's shadow falls over the row */
+    .nav-links::-webkit-scrollbar{display:none}
+    .nav-links a{flex:none;font-size:14px;white-space:nowrap;padding:8px 0}
+    .nav-links a:focus-visible{outline-offset:-2px}}
+  @media(max-width:600px){.nav-links{flex-basis:calc(100% + 36px);margin-inline:-18px;padding-inline:18px}}
+  @media(max-width:480px){.nav-links{justify-content:space-between;gap:0 10px}nav .logo{font-size:18px;gap:6px}nav .logo .gem{width:24px;height:24px}}
+  @media(max-width:340px){nav .logo .gem{display:none}nav .logo{font-size:17px}nav .nav-cta{gap:6px}nav .lang-toggle button{padding:7px 9px}}
   @media(max-width:400px){.editions{grid-template-columns:1fr 1fr!important}.edition{display:flex!important;flex-direction:column;align-items:center;text-align:center!important;padding:10px 6px!important}}
   .flow{background:#fff;border:1px solid rgba(11,20,55,.06);border-radius:var(--radius);padding:28px;box-shadow:0 8px 30px -20px rgba(11,20,55,.3);display:flex;flex-direction:column}
   .flow-cta{margin-top:auto;padding-top:18px;font-size:14px;font-weight:600;color:var(--indigo-text);text-decoration:none;display:inline-block}
@@ -248,7 +254,7 @@
     .cards3,.why-grid,.steps,.price-grid,.stats{grid-template-columns:1fr 1fr}
     .editions-wrap{grid-template-columns:1fr}.editions{grid-template-columns:repeat(3,1fr)}
     .hero h1{font-size:40px}.sec-head h2{font-size:30px}
-    .nav-links{display:none}.why{padding:36px 24px}
+    .why{padding:36px 24px}
     .hero{padding:54px 0 40px}
     .founder{padding:30px}.founder .ava{aspect-ratio:auto;min-height:150px;font-size:40px}
   }
@@ -306,8 +312,7 @@
   .nav-signin{color:var(--slate);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
   .nav-signin:hover{color:var(--ink)}
   @media(max-width:640px){.nav-signin{font-size:13px}}
-  @media(max-width:360px){.nav-cta .btn-primary{display:none!important}} /* it is in the menu, and in the first screen */
-  @media(max-width:480px){.nav-cta{gap:8px}.nav-cta .btn{padding:8px 12px!important;font-size:13px;white-space:nowrap}.nav-signin{font-size:12px}}
+  @media(max-width:480px){.nav-cta{gap:8px}.nav-cta .btn{padding:8px 10px!important;font-size:12px;white-space:nowrap}.nav-signin{font-size:12px}}
 </style>
 <script src="/price-switch.js" defer></script>
 <script src="/joining-price.js" defer></script>
@@ -369,7 +374,6 @@
       <a href="/blog" data-he-href="/blog" data-en-href="/en/blog" data-he="בלוג" data-en="Blog">בלוג</a>
     </div>
     <div class="nav-cta">
-      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-panel" data-he-label="תפריט" data-en-label="Menu" aria-label="תפריט"><span></span></button>
       <div class="lang-toggle" role="group" data-he-label="שפה" data-en-label="Language" aria-label="שפה">
         <button type="button" id="btn-he" lang="he" class="active" aria-pressed="true" onclick="setLang('he', true)">עברית</button>
         <button type="button" id="btn-en" lang="en" aria-label="EN, English" aria-pressed="false" onclick="setLang('en', true)">EN</button>
@@ -379,22 +383,9 @@
     </div>
   </div>
 </nav>
-<div class="menu-panel" id="menu-panel"></div>
 <script>
-/* The phone menu copies the top bar's links, sign-in and main button, so there is one list to keep up to date. */
-(function () {
-  var panel = document.getElementById('menu-panel');
-  var btn = document.querySelector('.menu-btn');
-  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a, .nav-cta .nav-signin, .nav-cta .btn-primary'));
-  links.forEach(function (a) { var c = a.cloneNode(true); c.removeAttribute('style'); c.classList.remove('nav-signin'); panel.appendChild(c); });
-  function isOpen() { return document.body.classList.contains('menu-open'); }
-  function setOpen(open) { document.body.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-  // Keyboard: opening goes to the first link, Esc returns to the button, and moving on past the menu closes it.
-  btn.addEventListener('click', function () { setOpen(!isOpen()); if (isOpen()) panel.querySelector('a').focus(); });
-  panel.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
-  panel.addEventListener('focusout', function (e) { if (e.relatedTarget && e.relatedTarget !== btn && !panel.contains(e.relatedTarget)) setOpen(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) { setOpen(false); btn.focus(); } });
-})();
+/* Keyboard: a link half hidden at the edge of the sideways row comes fully into view (browsers leave it cut). */
+document.querySelector('.nav-links').addEventListener('focusin', function (e) { e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
 </script>
 
 <main id="main" tabindex="-1">
@@ -550,7 +541,7 @@
         </div></div>
         <div class="feat"><span class="feat-ic"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></span><div>
           <h3 data-he="חנות תמונות פרטית" data-en="Private photo shop">חנות תמונות פרטית</h3>
-          <small data-he="הלקוחות בוחרים וקונים תמונות מגלריה פרטית משלהם. בקשו מאיתנו ונפעיל לכם." data-en="Clients choose and buy photos from their own private gallery. Ask us to switch it on.">הלקוחות בוחרים וקונים תמונות מגלריה פרטית משלהם. בקשו מאיתנו ונפעיל לכם.</small>
+          <small data-he="לצלמים: הלקוחות בוחרים וקונים תמונות מגלריה פרטית משלהם." data-en="For photographers: clients choose and buy photos from their own private gallery.">לצלמים: הלקוחות בוחרים וקונים תמונות מגלריה פרטית משלהם.</small>
         </div></div>
     </div>
   </div>

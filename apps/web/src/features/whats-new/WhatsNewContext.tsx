@@ -8,7 +8,7 @@ import { historyByMonth, popupItems } from './availability';
 import { useEarlyFeatures } from './useEarlyFeatures';
 import { markSeen, readSeen } from './seen';
 import { WhatsNewDialog } from './WhatsNewDialog';
-import { studioDate } from '@shared/studioTime';
+import { releaseDay } from './releaseDay';
 
 type WhatsNewValue = {
   /** Studio admins only. */
@@ -52,7 +52,7 @@ export function WhatsNewProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!canSeeWhatsNew || isLoading || !onAdminPage) return;
     if (firstRunActive || isFirstRunStepActive()) return;
-    setNewItems(popupItems(RELEASES, studioDate(), early, readSeen(userId!), provider));
+    setNewItems(popupItems(RELEASES, releaseDay(), early, readSeen(userId!), provider));
     // Only checks again when the person, studio setting or area changes, not on every page.
   }, [canSeeWhatsNew, isLoading, onAdminPage, early, userId, firstRunActive, provider]);
 
@@ -77,7 +77,7 @@ export function WhatsNewProvider({ children }: { children: ReactNode }) {
         <WhatsNewDialog
           open
           onClose={() => setOpen(false)}
-          months={historyByMonth(RELEASES, studioDate(), early, provider)}
+          months={historyByMonth(RELEASES, releaseDay(), early, provider)}
           mode="history"
           tenantId={tenantId!}
           onShowMe={startTour}

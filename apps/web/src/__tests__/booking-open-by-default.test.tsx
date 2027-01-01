@@ -2,12 +2,12 @@
 /**
  * Bookings → Diary (owner, 13 Nov 2026). Online booking is open by default: with no hours saved,
  * the booking hours show Sunday to Thursday 09:00-18:00 prefilled with a note, and the owner can
- * block off times she can't do (saved straight away). The booking hours sit folded at the bottom
- * of the Diary, for Appointments businesses only. EN + HE.
+ * block off times she can't do (saved straight away). Since 1 Jan 2027 the booking hours are in
+ * Diary > Booking settings, for studios whose clients book a time. EN + HE.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import AdminAppointmentsPage from '@/pages/AdminAppointmentsPage';
+import BookingSettingsPage from '@/pages/BookingSettingsPage';
 import { BookingHoursSection } from '@/features/scheduling/components/BookingHoursSection';
 import { BlockedTimesEditor } from '@/features/scheduling/components/BlockedTimesEditor';
 import { useTenant } from '@/hooks/useTenant';
@@ -118,20 +118,21 @@ describe('Diary: booking hours only for Appointments businesses', () => {
     await setLanguage('en');
   });
 
-  it('photographers see no booking hours; days off stay in view', async () => {
+  it('a studio that only takes requests sees no booking hours; days off stay in view', async () => {
     setTenant('photographer');
-    renderInApp(<AdminAppointmentsPage />, { path: '/admin/bookings/diary' });
-    expect(await screen.findByRole('heading', { name: 'Diary' })).toBeTruthy();
+    const tenant = useTenant() as unknown as { profile: Record<string, unknown> };
+    tenant.profile = { ...tenant.profile, clientBooking: false };
+    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/diary/settings' });
+    expect(await screen.findByRole('heading', { name: 'Booking settings' })).toBeTruthy();
     expect(await screen.findByText('No blocked times yet.')).toBeTruthy();
     expect(screen.queryByText('Booking hours')).toBeNull();
     expect(screen.queryAllByLabelText('From')).toHaveLength(0);
   });
 
-  it('appointment businesses get the booking hours folded at the bottom, prefilled', async () => {
+  it('appointment businesses get the booking hours in Booking settings, prefilled', async () => {
     setTenant('beautician');
-    renderInApp(<AdminAppointmentsPage />, { path: '/admin/bookings/diary' });
-    const summary = await screen.findByText('Booking hours');
-    expect(summary.closest('details')).not.toHaveAttribute('open');
-    await waitFor(() => expect(summary.closest('details')).toContainElement(screen.getAllByLabelText('From')[0]));
+    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/diary/settings' });
+    expect(await screen.findByRole('heading', { name: 'Booking hours' })).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByLabelText('From')[0]).toHaveValue('09:00'));
   });
 });

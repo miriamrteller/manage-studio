@@ -29,7 +29,8 @@ describe('Branding labels in Hebrew', () => {
   });
 
   it('renders the page title, colour, font and save labels in Hebrew', () => {
-    renderInApp(<TenantSettingsPage />);
+    // Settings opens on All settings (tidier menus, 1 Jan 2027); the look has its own tab.
+    renderInApp(<TenantSettingsPage />, { path: '/admin/settings', initialEntry: '/admin/settings?tab=branding' });
     const he = heBase.settings;
     for (const text of [
       he.title,

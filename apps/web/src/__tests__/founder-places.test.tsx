@@ -204,6 +204,50 @@ describe('plan page', () => {
     expect(h.rpc).toHaveBeenCalledWith('claim_private_offer', { p_code: 'STREET-AB12' });
   });
 
+  // founder-link-trial-studio (1 Jan 2027): a founder link opened by a studio already on its trial.
+  it('a founder link opens the box with its code filled in and its whole price shown, then uses it', async () => {
+    window.history.replaceState(null, '', '/admin/settings?tab=plan&offer=founder-ab12');
+    h.rpc.mockImplementation(async (name: string) => {
+      if (name === 'my_studio_subscription') return { data: [h.sub], error: null };
+      if (name === 'private_offer_by_code') return { data: [OFFER], error: null };
+      if (name === 'my_private_offer') return { data: h.offer ? [h.offer] : [], error: null };
+      if (name === 'claim_private_offer') {
+        h.offer = OFFER;
+        return { data: 'ok', error: null };
+      }
+      return { data: 0, error: null };
+    });
+    const { container } = show(<PlatformPlanSection />);
+    expect(await screen.findByLabelText('Your code')).toHaveValue('FOUNDER-AB12');
+    await waitFor(() => expect(container.textContent).toMatch(/With this code: ₪51.*₪139 a month for 3 months.*₪229 a month.*₪612.*Your set-up call is free/));
+    fireEvent.click(screen.getByRole('button', { name: 'Use code' }));
+    expect(await screen.findByText('Founder price')).toBeInTheDocument();
+    expect(h.rpc).toHaveBeenCalledWith('claim_private_offer', { p_code: 'FOUNDER-AB12' });
+    expect(window.location.search).toBe('?tab=plan');
+    expect(rememberedPrivateCode()).toBeNull();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('a founder link whose offer has ended says so before anything is pressed', async () => {
+    window.history.replaceState(null, '', '/admin/settings?tab=plan&offer=founder-ab12');
+    show(<PlatformPlanSection />);
+    expect(await screen.findByLabelText('Your code')).toHaveValue('FOUNDER-AB12');
+    expect(await screen.findByText('This offer has ended.')).toBeInTheDocument();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('a founder link for another email: the claim is refused in friendly words, and a second press asks again', async () => {
+    window.history.replaceState(null, '', '/admin/settings?tab=plan&offer=founder-ab12');
+    h.claim = 'other_email';
+    show(<PlatformPlanSection />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Use code' }));
+    expect(await screen.findByText(/given to another email address/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Use code' }));
+    await waitFor(() => expect(h.rpc.mock.calls.filter(([n]) => n === 'claim_private_offer')).toHaveLength(2));
+    expect(rememberedPrivateCode()).toBe('FOUNDER-AB12');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('says when a code belongs to another email', async () => {
     h.claim = 'other_email';
     show(<PlatformPlanSection />);
@@ -331,6 +375,13 @@ describe('the set-up call in the set-up steps', () => {
 });
 
 describe('Platform → Billing', () => {
+  it('the link in HQ\'s new-studio email opens Founder places with that studio\'s email filled in', async () => {
+    window.history.replaceState(null, '', '/platform/billing?founder_email=new%40example.test');
+    show(<FounderPlaces />);
+    expect(await screen.findByLabelText('Email addresses, one on each line')).toHaveValue('new@example.test');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('reads addresses however they are typed, and says which one is wrong', () => {
     expect(parseEmails(' Dana@Example.test, tal@example.test\ndana@example.test ')).toEqual({ emails: ['dana@example.test', 'tal@example.test'], bad: null });
     expect(parseEmails('dana@example.test\nnot-an-email').bad).toBe('not-an-email');
@@ -403,6 +454,43 @@ describe('Platform → Billing', () => {
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('save_platform_founder_offer', { p_monthly_agorot: 5_200, p_places: 5 }));
   });
 
+  // Founder free-until (owner, 1 Jan 2027): a day the owner sets, copied by each place, never fixed in code.
+  it('saves a free-until day with the price and places, and says it in the summary', async () => {
+    show(<FounderPlaces />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Change' }));
+    fireEvent.change(screen.getByLabelText('Free until (optional)'), { target: { value: '2027-01-31' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save price and places' }));
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('save_platform_founder_free_until', { p_day: '2027-01-31' }));
+    h.founderOffer = { ...h.founderOffer, free_until: '2027-01-31' };
+    cleanup();
+    show(<FounderPlaces />);
+    expect(await screen.findByText(/Free until 31 Jan(uary)? 2027\./)).toBeInTheDocument();
+  });
+
+  it('refuses a free-until day that is today or past, and saves nothing', async () => {
+    show(<FounderPlaces />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Change' }));
+    fireEvent.change(screen.getByLabelText('Free until (optional)'), { target: { value: '2026-12-29' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a day after today.');
+    expect(screen.getByRole('button', { name: 'Save price and places' })).toBeDisabled();
+  });
+
+  it('each place shows its own day; Change and Clear save it, and a failure says so', async () => {
+    h.places = [place({ free_until: '2027-01-31' })];
+    show(<FounderPlaces />);
+    expect(await screen.findByText(/^31 Jan(uary)? 2027$/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_founder_place_free_until', { p_id: 'c1', p_day: null }));
+    const changes = screen.getAllByRole('button', { name: 'Change' });
+    fireEvent.click(changes[changes.length - 1]);
+    fireEvent.change(screen.getByLabelText('Free until'), { target: { value: '2027-02-14' } });
+    h.rpc.mockImplementationOnce(async () => ({ data: null, error: { message: 'boom' } }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/wasn't saved/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_founder_place_free_until', { p_id: 'c1', p_day: '2027-02-14' }));
+  });
+
   it('saves which HQ package is the set-up call as soon as it is picked', async () => {
     h.choices = [{ offering_id: 'off-1', name: 'Set-up call', booking_texts: { name: { he: 'שיחת הקמה' } }, price_minor: 4_900, currency: 'ILS', chosen: false }];
     await i18n.changeLanguage('he');
@@ -431,5 +519,13 @@ describe('the invitation email', () => {
       expect(body).toContain('1 Example St');
     }
     expect(buildFounderInvitation({ code: 'FOUNDER-7K2M9Q', monthlyAgorot: 5_100, freeCall: false, lastDay: '2027-01-14', signUpUrl: 'https://x', senderDetails: 'OpalSwift', unsubscribeUrl: 'https://y' }).text).not.toMatch(/call|שיחת הקמה/);
+  });
+
+  it('says the place\'s free-until day in both languages, and nothing when it has none', () => {
+    const base = { code: 'FOUNDER-7K2M9Q', monthlyAgorot: 5_100, freeCall: false, lastDay: '2027-01-14', signUpUrl: 'https://x', senderDetails: 'OpalSwift', unsubscribeUrl: 'https://y' };
+    const text = buildFounderInvitation({ ...base, freeUntil: '2027-01-31' }).text;
+    expect(text).toMatch(/Free until 31 Jan(uary)? 2027\./);
+    expect(text).toMatch(/בחינם עד 31 ב?ינו(אר)?׳? 2027\./);
+    expect(buildFounderInvitation(base).text).not.toMatch(/Free until|בחינם עד/);
   });
 });
