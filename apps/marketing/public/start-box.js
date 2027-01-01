@@ -150,6 +150,7 @@
 
   function signupUrl(email, lang, ticked) {
     var url = SIGNUP + '?' + (page === 'home' ? '' : 'from=' + page + '&') + 'lang=' + lang;
+    if (window.opalVisitTag) url = window.opalVisitTag(url);
     return email ? url + '#email=' + encodeURIComponent(email) + (ticked ? '&news=' + lang : '') : url;
   }
 

@@ -271,7 +271,10 @@
   var dlg, frame, stepsEls, current, field, state, opener, pushed = false;
 
   /** The free trial's sign-up page, for the field whose example is open (as the field pages' own "Try it free" links). */
-  function signupUrl() { return 'https://app.opalswift.com/create-studio' + (field ? '?from=' + encodeURIComponent(field) : ''); }
+  function signupUrl() {
+    var url = 'https://app.opalswift.com/create-studio' + (field ? '?from=' + encodeURIComponent(field) : '');
+    return window.opalVisitTag ? window.opalVisitTag(url) : url;
+  }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
