@@ -11023,15 +11023,6 @@ export type Database = {
         Args: { p_tenant_id: string }
         Returns: undefined
       }
-      platform_set_feature_override: {
-        Args: {
-          p_enabled: boolean
-          p_feature_key: string
-          p_note?: string
-          p_tenant_id: string
-        }
-        Returns: undefined
-      }
       platform_save_saved_email: {
         Args: {
           p_html: string
@@ -11055,6 +11046,15 @@ export type Database = {
           p_people?: Json
         }
         Returns: number
+      }
+      platform_set_feature_override: {
+        Args: {
+          p_enabled: boolean
+          p_feature_key: string
+          p_note?: string
+          p_tenant_id: string
+        }
+        Returns: undefined
       }
       platform_set_free_until: {
         Args: { p_day: string; p_tenant_id: string }
