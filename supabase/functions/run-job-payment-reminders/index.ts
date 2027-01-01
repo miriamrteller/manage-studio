@@ -18,7 +18,7 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { retryFailedBookingBalances } from "../_shared/payments/booking-balance.ts";
-import { retryFailedLatePayments } from "../_shared/booking-late-payment.ts";
+import { tellLatePayments } from "../_shared/booking-late-payment.ts";
 
 const BATCH_LIMIT = 200;
 
@@ -32,12 +32,12 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
   // A booking's rest that could not be saved when its deposit was paid: try again first, so
   // it is in Owed to you and gets its reminder in this same run.
   const balances = await retryFailedBookingBalances(service);
-  // A late payment whose refund or notice could not be finished: tried again every day. Not
-  // being able to list them never stops the reminders; it is logged and shown in the answer.
-  const latePayments = await retryFailedLatePayments(service).catch((err) => {
+  // A paid booking whose time went: whoever wasn't told yet is told, once. Nothing is refunded
+  // here. Not being able to list them never stops the reminders; this run then answers 500.
+  const latePayments = await tellLatePayments(service).catch((err) => {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[run-job-payment-reminders] late payments:", message);
-    return { tried: 0, failed: 0, error: message };
+    return { looked: 0, failed: 0, error: message };
   });
   const todayIso = studioDate();
   const horizon = new Date(`${todayIso}T00:00:00Z`);
@@ -71,5 +71,7 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
   }
 
   console.log("[run-job-payment-reminders] done:", { processed: rows?.length ?? 0, balances, latePayments, ...results });
-  return jsonResponse({ ok: true, today: todayIso, processed: rows?.length ?? 0, balances, latePayments, results });
+  // The reminders went out; a late-payment list that couldn't be read is still a failed run.
+  const lateFailed = "error" in latePayments;
+  return jsonResponse({ ok: !lateFailed, today: todayIso, processed: rows?.length ?? 0, balances, latePayments, results }, lateFailed ? 500 : 200);
 }));

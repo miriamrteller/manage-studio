@@ -108,7 +108,14 @@ export function bookingChangedStudioEmail(input: {
   };
 }
 
-/** To the client: their payment came after the time was let go and taken. */
+/**
+ * What happened to a paid booking that wasn't confirmed, as saved when its payment came in:
+ * let go and then taken by someone else, let go and its time passed, or another booking already
+ * had the time.
+ */
+export type LatePaymentHappened = "taken" | "passed" | "clash";
+
+/** To the client: their payment came after the booking's time went. */
 export function latePaymentClientEmail(input: {
   lang: Language;
   clientName: string | null;
@@ -116,6 +123,7 @@ export function latePaymentClientEmail(input: {
   studio: string;
   when: string;
   amount: string;
+  happened: LatePaymentHappened;
   /** False: the studio still has to give it back itself. */
   returned: boolean;
   /** It may have gone back already, and the studio is checking: nothing promised either way. */
@@ -130,7 +138,7 @@ export function latePaymentClientEmail(input: {
     body: [
       name ? t("booking_change.greeting_named", { name: isolateIn(lang, name) }) : t("booking_change.greeting"),
       "",
-      t("booking_change.late_payment_body", { when: input.when }),
+      t(`booking_change.late_payment_body_${input.happened}`, { when: input.when }),
       t(input.checking
         ? "booking_change.late_payment_return_checking"
         : input.returned ? "booking_change.late_payment_returned" : "booking_change.late_payment_return_coming", {
@@ -145,18 +153,21 @@ export function latePaymentClientEmail(input: {
   };
 }
 
-/** To the studio: the same, and whether it still has to give the money back. */
+/**
+ * To the studio: what happened, and what became of the money:
+ *  - returned: it went back by itself;
+ *  - yours: OpalSwift tried and couldn't, so the studio gives it back;
+ *  - check: the provider's answer was unclear, so the studio checks before giving anything back;
+ *  - kept: nothing went back by itself; the studio decides.
+ */
 export function latePaymentStudioEmail(input: {
   lang: Language;
   clientName: string | null;
   service: string | null;
   when: string;
   amount: string;
-  returned: boolean;
-  /** It may have gone back already: the studio checks with its payment provider before giving it back. */
-  checking?: boolean;
-  /** A package that doesn't let unpaid times go: nothing went back, the booking wasn't confirmed. */
-  kept?: boolean;
+  happened: LatePaymentHappened;
+  money: "returned" | "yours" | "check" | "kept";
 }): EmailText {
   const t = copyIn(input.lang);
   const client = input.clientName?.trim() || "";
@@ -164,15 +175,15 @@ export function latePaymentStudioEmail(input: {
   const anyone = t("booking_change.a_client");
   return {
     subject: t("booking_change.late_payment_studio_subject", { client: client || anyone }),
-    body: t(input.kept
-      ? "booking_change.late_payment_studio_body_kept"
-      : input.checking ? "booking_change.late_payment_studio_body_check"
-      : input.returned ? "booking_change.late_payment_studio_body" : "booking_change.late_payment_studio_body_yours", {
-      client: client ? isolateIn(input.lang, client) : anyone,
-      what: service ? ` (${isolateIn(input.lang, service)})` : "",
-      when: input.when,
-      amount: input.amount,
-    }),
+    body: [
+      t(`booking_change.late_payment_studio_${input.happened}`, {
+        client: client ? isolateIn(input.lang, client) : anyone,
+        what: service ? ` (${isolateIn(input.lang, service)})` : "",
+      }),
+      t("booking_change.late_payment_studio_when", { when: input.when }),
+      "",
+      t(`booking_change.late_payment_studio_${input.money}`, { amount: input.amount }),
+    ].join("\n"),
   };
 }
 

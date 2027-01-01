@@ -21,7 +21,7 @@ import { tenantBaseUrlFor } from "../tenant-url.ts";
 import { clientSignInUrlFor } from "../client-login.ts";
 import type { FinalisePaymentParams } from "./types.ts";
 import { UNPAID_RELEASED } from "../email-dist/bookingChange.js";
-import { recordLatePaymentFailure, returnLatePayment } from "../booking-late-payment.ts";
+import { returnLatePayment } from "../booking-late-payment.ts";
 
 async function auditExists(
   service: SupabaseClient,
@@ -305,9 +305,9 @@ export async function activateInitialEngagement(
 
   // Late payment after hold expiry (or withdraw) must not revive the booking.
   if (engagement?.status === "cancelled" || engagement?.status === "withdrawn") {
-    // Set aside by an earlier notice for this payment because its time was taken: that is still
-    // true, so the money is sorted out again from here (returnLatePayment is safe to run again),
-    // never lost because the first notice stopped half way.
+    // Set aside by an earlier notice for this payment because its time was taken: the note the
+    // daily run finds it by (tellLatePayments), so the studio is told even if that notice stopped
+    // half way. Nothing is refunded from here.
     const timeTaken = engagement.status === "cancelled" && engagement.cancellation_reason === "slot_taken_on_payment";
     if (!(await auditExists(service, tenantId, "payment_activation_skipped", engagementId))) {
       const { error: auditErr } = await service.from("audit_log").insert({
@@ -319,11 +319,11 @@ export async function activateInitialEngagement(
           ? { reason: "slot_taken", conflicting_engagement_id: null }
           : { reason: "terminal_status", status: engagement.status },
       });
-      // The daily retry finds a late payment by this note: without it, try again with the notice.
+      // The daily run finds a late payment by this note: without it, try again with the notice.
       if (auditErr && timeTaken) throw new Error(`Could not note the paid booking whose time went: ${auditErr.message}`);
       if (auditErr) console.error("[finalise-payment] activation note:", auditErr.message, engagementId);
     }
-    return { status: engagement.status as string, waiverDeadline: null, skipped: true, ...(timeTaken ? { timeGone: true } : {}) };
+    return { status: engagement.status as string, waiverDeadline: null, skipped: true };
   }
 
   if (engagement?.status !== "pending_payment") {
@@ -396,8 +396,8 @@ export async function activateInitialEngagement(
             conflicting_engagement_id: conflicts?.[0]?.id ?? null,
           },
         });
-        // The daily retry finds a late payment by this note. Without it the notice is tried again,
-        // and the booking, now set aside, comes back as a time that was taken (above).
+        // The daily run finds a late payment by this note. Without it the notice is tried again,
+        // and the booking, now set aside, writes it then (above).
         if (auditErr) throw new Error(`Could not note the paid booking whose time went: ${auditErr.message}`);
       }
       return { status: "cancelled", waiverDeadline: null, skipped: true, timeGone: true };
@@ -488,15 +488,11 @@ export async function finalisePayment(
     // goes back by itself and both sides are told. Other packages: the payment is kept and the
     // studio is told clearly, to offer another time or give it back.
     if (timeGone) {
-      // Never in the way of the payment that just came in: a failure is saved and the daily
-      // payment reminders run tries again, so the money still goes back or the studio is told.
-      await returnLatePayment(service, { tenantId: params.tenantId, engagementId: params.engagementId }).catch(
-        async (err) => {
-          const message = err instanceof Error ? err.message : String(err);
-          console.error("[finalise-payment] late payment:", message);
-          await recordLatePaymentFailure(service, { tenantId: params.tenantId, engagementId: params.engagementId, message });
-        },
-      );
+      // Never in the way of the payment that just came in. The note above is already saved, so the
+      // daily run tells the studio whatever happens here (tellLatePayments).
+      await returnLatePayment(service, { tenantId: params.tenantId, engagementId: params.engagementId }).catch((err) => {
+        console.error("[finalise-payment] late payment:", err instanceof Error ? err.message : err, params.engagementId);
+      });
     }
 
     if (!skipped) {

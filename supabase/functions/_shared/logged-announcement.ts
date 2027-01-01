@@ -44,15 +44,11 @@ export interface LoggedAnnouncement {
   replyFor?: ReplySubject;
 }
 
-/** Sends the email and logs it. Returns true when it was sent. */
-export async function sendLoggedAnnouncement(service: SupabaseClient, p: LoggedAnnouncement): Promise<boolean> {
-  const sender = resolveTenantSender(p.tenant as unknown as TenantSenderInput);
-  const language = p.language ?? languageOf(p.tenant.language_default, "he");
-  const variables = { dunning_key: p.key, ...(p.variables ?? {}), subject: p.subject, body: p.body };
-  let status = "sent";
-  let failure: string | null = null;
-  let externalId: string | null = null;
+/** Renders and sends it. Never throws: a failure comes back as its reason. */
+async function deliver(service: SupabaseClient, p: LoggedAnnouncement): Promise<{ failure: string | null; externalId: string | null }> {
   try {
+    const sender = resolveTenantSender(p.tenant as unknown as TenantSenderInput);
+    const language = p.language ?? languageOf(p.tenant.language_default, "he");
     const html = renderAdminAnnouncementHtml({
       language,
       schoolName: p.tenant.name as string,
@@ -63,11 +59,17 @@ export async function sendLoggedAnnouncement(service: SupabaseClient, p: LoggedA
     });
     const replyTo = p.replyFor ? await paymentReplyTo(service, p.tenantId, p.replyFor, sender.replyTo) : sender.replyTo;
     const result = await sendHtmlEmail({ to: p.to, from: sender.from, replyTo, subject: p.subject, html });
-    externalId = result.id ?? null;
+    return { failure: null, externalId: result.id ?? null };
   } catch (err) {
-    status = "failed";
-    failure = err instanceof Error ? err.message : "Email delivery failed";
+    return { failure: err instanceof Error ? err.message : "Email delivery failed", externalId: null };
   }
+}
+
+/** Sends the email and logs it. Returns true when it was sent. */
+export async function sendLoggedAnnouncement(service: SupabaseClient, p: LoggedAnnouncement): Promise<boolean> {
+  const variables = { dunning_key: p.key, ...(p.variables ?? {}), subject: p.subject, body: p.body };
+  const { failure, externalId } = await deliver(service, p);
+  const status = failure ? "failed" : "sent";
   try {
     await service.from("notification_log").insert({
       tenant_id: p.tenantId,
@@ -82,7 +84,49 @@ export async function sendLoggedAnnouncement(service: SupabaseClient, p: LoggedA
       sent_at: status === "sent" ? new Date().toISOString() : null,
     });
   } catch {
-    // Logging must never mask the outcome.
+    // The email itself went (or failed) already; a missing log row only loses the record.
   }
   return status === "sent";
+}
+
+/**
+ * Sends it once ever per key, even from two runs at the same moment: the key is claimed first in
+ * notification_log (its unique dunning_key index), then the email goes. A send that fails frees
+ * the key (status failed), so a later run tells whoever wasn't told; a key already claimed is never
+ * sent again. Throws only when it can't claim (so the caller tries again later).
+ */
+export async function sendLoggedAnnouncementOnce(
+  service: SupabaseClient,
+  p: LoggedAnnouncement,
+): Promise<"sent" | "already" | "failed"> {
+  const variables = { dunning_key: p.key, ...(p.variables ?? {}), subject: p.subject, body: p.body };
+  const { data: claim, error: claimErr } = await service
+    .from("notification_log")
+    .insert({
+      tenant_id: p.tenantId,
+      recipient_person_id: p.personId,
+      recipient_email: p.to,
+      channel: "email",
+      template_name: p.templateName,
+      variables,
+      status: "pending",
+    })
+    .select("id")
+    .single();
+  if (claimErr?.code === "23505") return "already";
+  if (claimErr || !claim) throw new Error(`Could not claim the email: ${claimErr?.message ?? "no row"}`);
+  const { failure, externalId } = await deliver(service, p);
+  const { error: saveErr } = await service
+    .from("notification_log")
+    .update({
+      status: failure ? "failed" : "sent",
+      failure_reason: failure,
+      external_msg_id: externalId,
+      sent_at: failure ? null : new Date().toISOString(),
+    })
+    .eq("tenant_id", p.tenantId)
+    .eq("id", (claim as { id: string }).id);
+  // Left 'pending' it is never sent again: never twice, at worst not retried.
+  if (saveErr) console.error("[announcement] could not save the outcome:", saveErr.message, p.templateName);
+  return failure ? "failed" : "sent";
 }
