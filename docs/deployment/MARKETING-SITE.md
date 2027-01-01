@@ -66,6 +66,20 @@ someone new and "Lead came back" for someone it already had, once a day at most 
 - **A new business page** needs `<script src="/start-box.js" defer></script>` and its place in
   `SIGNUP_PAGES` (`signupLead.ts`) with a name in both `signup_lead.page` lists. `test/start.test.mjs` fails until both are there.
 
+## The founders page
+
+`opalswift.com/founders` (`public/founders.html`, `founders.js`) is for people who were sent its
+link: no page links to it, it is not in the sitemap and it says `noindex` (`UNLISTED` in
+`scripts/seo-source.mjs`). Add `?lang=en` or `?lang=he` to the link to fix its language.
+
+It posts to `/api/start` twice: the email as soon as it is typed (the page says so beside the
+field), then the name, phone and ticks with the button. Both are one lead in HQ, "Founders page:
+left an email, didn't finish", then "signed up and agreed to the privacy policy", each with its own
+alert email. News goes only to people who ticked that box. The automatic free-trial reminder leaves
+these people out, because it states the public price.
+The page promises no place: places are confirmed by email, and a studio's free days are set by hand
+in Platform.
+
 ## The contact form
 
 The beta signup form on the home page (`#contact-form`) sends `name`,

@@ -83,13 +83,15 @@ Deno.serve(withMonitoring("crm-lead-ingest", async (req) => {
     const service = createServiceClient();
 
     if ("signup" in payload) {
-      const { email, page, language, news, ip, userAgent } = payload.signup;
+      const { email, page, language, news, ip, userAgent, founder } = payload.signup;
       const outcome = await recordSignupLead(service, {
         email,
         step: "email",
         page,
         language,
         consent: news ? { language, ip, userAgent } : null,
+        name: founder?.name || null,
+        founder: founder ? { phone: founder.phone || null, finished: founder.agreed } : null,
       });
       return json({ outcome }, outcome === "created" ? 201 : 200);
     }

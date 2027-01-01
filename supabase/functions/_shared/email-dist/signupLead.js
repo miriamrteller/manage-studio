@@ -39,6 +39,23 @@ export function signupLeadMovesOn(answers, step) {
  */
 export const NEWS_CONSENT_VERSION = 'opalswift-news-2026-12-29';
 export const NEWS_CONSENT_WORDING = words('news_consent');
+/**
+ * The founders page (opalswift.com/founders, owner, 1 Jan 2027): the email is saved as soon as it
+ * is typed, and again with the name and phone once they agree to the privacy policy and press the
+ * button. Kept beside the free-trial step, which only starts when they ask for the sign-up link.
+ */
+export const FOUNDER_LEAD_KEY = 'opalswift_founder';
+export const FOUNDER_NEWS_CONSENT_VERSION = 'opalswift-founder-news-2027-01-01';
+export const FOUNDER_NEWS_CONSENT_WORDING = words('founder.news_consent');
+export function founderLeadAnswer(finished) {
+    const value = finished ? 'finished' : 'typed';
+    return { label: words('founder.label'), value, display: [words(`founder.${value}`)] };
+}
+/** How far a lead got on the founders page, or null when it never was there. */
+export function founderLeadStep(answers) {
+    const value = answers?.[FOUNDER_LEAD_KEY]?.value;
+    return value === 'typed' || value === 'finished' ? value : null;
+}
 /** ?news=<language> on the sign-up link: they ticked it, in that language's words. */
 export const NEWS_CONSENT_PARAM = 'news';
 /** The language of the ticked words in a link's address, or null when there was no tick. */
@@ -59,7 +76,7 @@ export const SIGNUP_PAGES = [
     'dance-teacher', 'designer', 'driving-instructor', 'event-planner', 'interior',
     'music-teacher', 'personal-trainer', 'photographer', 'private-tutor', 'swim-coach',
     'therapist', 'trades', 'translator', 'workshops', 'signup',
-    'contact',
+    'contact', 'founders',
 ];
 const SITE_PREFIX = 'site:';
 /** leads.campaign for a website page; a page we don't know is left out, never guessed. */

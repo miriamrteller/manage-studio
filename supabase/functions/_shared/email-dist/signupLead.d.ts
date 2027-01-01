@@ -24,6 +24,17 @@ export declare function signupLeadMovesOn(answers: Answers, step: SignupLeadStep
  */
 export declare const NEWS_CONSENT_VERSION = "opalswift-news-2026-12-29";
 export declare const NEWS_CONSENT_WORDING: Bilingual;
+/**
+ * The founders page (opalswift.com/founders, owner, 1 Jan 2027): the email is saved as soon as it
+ * is typed, and again with the name and phone once they agree to the privacy policy and press the
+ * button. Kept beside the free-trial step, which only starts when they ask for the sign-up link.
+ */
+export declare const FOUNDER_LEAD_KEY = "opalswift_founder";
+export declare const FOUNDER_NEWS_CONSENT_VERSION = "opalswift-founder-news-2027-01-01";
+export declare const FOUNDER_NEWS_CONSENT_WORDING: Bilingual;
+export declare function founderLeadAnswer(finished: boolean): StoredAnswer;
+/** How far a lead got on the founders page, or null when it never was there. */
+export declare function founderLeadStep(answers: Answers): 'typed' | 'finished' | null;
 /** ?news=<language> on the sign-up link: they ticked it, in that language's words. */
 export declare const NEWS_CONSENT_PARAM = "news";
 /** The language of the ticked words in a link's address, or null when there was no tick. */

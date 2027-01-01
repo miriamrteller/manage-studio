@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
 import { continueSignupUrl, REMINDERS_PER_RUN, runSignupReminders, signupReminderEmail } from '../../../../supabase/functions/_shared/signup-reminder';
-import { signupLeadAnswer } from '@shared/signupLead';
+import { founderLeadAnswer, signupLeadAnswer } from '@shared/signupLead';
 
 const HQ = '00000000-0000-4000-8000-0000000000f0';
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
@@ -56,6 +56,11 @@ describe('who gets it', () => {
     expect(JSON.stringify(fake.db.tables.notification_log)).not.toContain('unsubscribe');
     expect((await run(fake)).sent).toEqual([]);
     expect((await run(fake, new Date('2026-12-31T04:41:00Z'))).sent).toEqual([]);
+  });
+
+  it('not someone from the founders page: the reminder states the public price', async () => {
+    const answers = { opalswift_trial: signupLeadAnswer('link'), opalswift_founder: founderLeadAnswer(true) };
+    expect((await run(seed([lead(1, { answers })], [tick(1, '2026-12-29T10:00:00Z')]))).sent).toEqual([]);
   });
 
   it('nobody else', async () => {

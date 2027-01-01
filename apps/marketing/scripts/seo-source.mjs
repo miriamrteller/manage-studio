@@ -25,7 +25,17 @@ const field = (en, he, kind) => ({
 });
 
 // file name → { title: {en, he}, description: {en, he} }
+/** Pages for people who were sent the link: not in the sitemap, and search engines are told to leave them out. */
+export const UNLISTED = ["founders.html"];
+
 export const PAGES = {
+  "founders.html": {
+    title: { en: "Your OpalSwift founder spot", he: "מקום המייסדים שלכם ב־OpalSwift" },
+    description: {
+      en: "Leave your email to claim a founder spot with OpalSwift.",
+      he: "השאירו אימייל כדי לתפוס מקום של מייסדים ב־OpalSwift.",
+    },
+  },
   "index.html": {
     title: {
       en: "OpalSwift: CRM for osek patur and small business in Israel",

@@ -75,3 +75,12 @@ Deno.test("a sign-up email needs a real address, a language and a plain yes or n
     assertEquals(payloadSchema.safeParse({ signup: { ...SIGNUP, ...change } }).success, false);
   }
 });
+
+Deno.test("the founders page adds a name, a phone and whether they agreed", () => {
+  const founder = { name: " Maya ", phone: "050-0000000", agreed: true };
+  const payload = payloadSchema.parse({ signup: { ...SIGNUP, founder } });
+  assertEquals("signup" in payload && payload.signup.founder, { ...founder, name: "Maya" });
+  for (const change of [{ agreed: "true" }, { phone: "1".repeat(41) }, { name: "x".repeat(101) }]) {
+    assertEquals(payloadSchema.safeParse({ signup: { ...SIGNUP, founder: { ...founder, ...change } } }).success, false);
+  }
+});

@@ -730,6 +730,8 @@ export function answerText(answer: StoredAnswer, lang: Language): string {
 export const INTEREST_ANSWER_KEYS: readonly PresetKey[] = ['event_type', 'service_interest', 'class_interest'];
 /** OpalSwift's own sign-up leads: how far they got (signupLead.ts SIGNUP_LEAD_KEY). */
 const SIGNUP_ANSWER_KEY = 'opalswift_trial';
+/** The same for the founders page (signupLead.ts FOUNDER_LEAD_KEY). */
+const FOUNDER_ANSWER_KEY = 'opalswift_founder';
 
 /**
  * What a lead is interested in: what was typed in (leads.interest), else the answer to the form's
@@ -742,7 +744,7 @@ export function leadInterestText(
 ): string | null {
   const typed = lead.interest?.trim();
   if (typed) return typed;
-  for (const key of [SIGNUP_ANSWER_KEY, ...INTEREST_ANSWER_KEYS]) {
+  for (const key of [SIGNUP_ANSWER_KEY, FOUNDER_ANSWER_KEY, ...INTEREST_ANSWER_KEYS]) {
     const answer = lead.answers?.[key];
     if (answer) {
       const text = answerText(answer, lang).trim();

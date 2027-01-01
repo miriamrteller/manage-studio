@@ -40,6 +40,12 @@ const signupPayload = z.object({
     /** Kept with their yes; anything that isn't an address is left out, never refused. */
     ip: z.union([z.ipv4(), z.ipv6()]).nullable().catch(null),
     userAgent: z.string().max(512).nullable(),
+    /** The founders page only (opalswift.com/founders). `agreed`: they ticked the privacy policy and pressed the button. */
+    founder: z.object({
+      name: z.string().trim().max(100),
+      phone: z.string().trim().max(40),
+      agreed: z.boolean(),
+    }).optional(),
   }),
 });
 

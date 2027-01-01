@@ -807,6 +807,12 @@
             "studio": "Free trial: studio open until {day}"
         },
         "news_consent": "Email me a reminder, tips and offers from OpalSwift. I can stop at any time.",
+        "founder": {
+            "label": "Founders page",
+            "typed": "Founders page: left an email, didn't finish",
+            "finished": "Founders page: signed up and agreed to the privacy policy",
+            "news_consent": "Send me OpalSwift updates and offers by email. I can stop at any time."
+        },
         "page": {
             "home": "Home page",
             "adviser": "Advisers page",
@@ -828,7 +834,8 @@
             "translator": "Translators page",
             "workshops": "Workshops page",
             "signup": "Sign-up page",
-            "contact": "Contact form"
+            "contact": "Contact form",
+            "founders": "Founders page"
         }
     },
     "waiver_reminder": {

@@ -9,10 +9,13 @@
 // quick too, so the timer only stops what no person can do. crm-lead-ingest runs the shared
 // spam check, skips the OpalSwift team's own addresses and stops a flood.
 //
+// The founders page (public/founders.js) posts here too, with page "founders": once as soon as the
+// email is typed, and again with `name`, `phone` and `agreed: true` when its button is pressed.
+//
 // Settings: HQ_LEAD_INGEST_URL and CRM_INGEST_SECRET, the same two as functions/api/contact.js.
 // Docs: docs/deployment/MARKETING-SITE.md#the-email-box
 
-export const LIMITS = { body: 4 * 1024, email: 254 };
+export const LIMITS = { body: 4 * 1024, email: 254, name: 100, phone: 40 };
 export const MIN_OPEN_MS = 800;
 const TIMEOUT_MS = 8000;
 const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
@@ -23,6 +26,7 @@ function json(status, body) {
     headers: { "content-type": "application/json", "cache-control": "no-store" },
   });
 }
+const typed = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 const fail = (status, error) => json(status, { ok: false, error });
 
 /**
@@ -77,6 +81,9 @@ export async function handleStart({ request, env }) {
           news: body.news === true,
           ip: request.headers.get("cf-connecting-ip"),
           userAgent: request.headers.get("user-agent")?.slice(0, 512) ?? null,
+          ...(body.page === "founders"
+            ? { founder: { name: typed(body.name, LIMITS.name), phone: typed(body.phone, LIMITS.phone), agreed: body.agreed === true } }
+            : {}),
         },
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),

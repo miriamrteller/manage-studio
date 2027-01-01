@@ -96,6 +96,21 @@ test("a failed save says so, and never logs the email or the secret", async () =
   assert.doesNotMatch(logged.join(" "), /maya|shh/);
 });
 
+test("the founders page: the email as typed, then the name, phone and agreement", async () => {
+  const founders = { ...good, page: "founders", news: false };
+  await call(post({ ...founders, agreed: false }));
+  assert.deepEqual(calls[0].body.signup.founder, { name: "", phone: "", agreed: false });
+  await call(post({ ...founders, name: ` Maya ${"x".repeat(200)}`, phone: " 050-0000000 ", agreed: true }));
+  const { founder } = calls[1].body.signup;
+  assert.equal(founder.name.length, LIMITS.name);
+  assert.deepEqual([founder.phone, founder.agreed], ["050-0000000", true]);
+  // Only a real tick is a yes, and other pages never send these.
+  await call(post({ ...founders, agreed: "true", name: 7 }));
+  assert.deepEqual(calls[2].body.signup.founder, { name: "", phone: "", agreed: false });
+  await call(post({ ...good, name: "Maya", agreed: true }));
+  assert.equal("founder" in calls[3].body.signup, false);
+});
+
 const publicDir = new URL("../public/", import.meta.url);
 const box = readFileSync(new URL("start-box.js", publicDir), "utf8");
 const shared = new URL("../../../packages/shared/src/", import.meta.url);
@@ -133,4 +148,18 @@ test("the email is saved before and whatever happens to the sign-up page's secur
   for (const file of ["../functions/api/start.js", "../public/start-box.js", "../../../supabase/functions/crm-lead-ingest/index.ts", "../../../supabase/functions/_shared/platform-hq-leads.ts"]) {
     assert.doesNotMatch(readFileSync(new URL(file, import.meta.url), "utf8"), /captcha|turnstile/i, file);
   }
+});
+
+test("the founders page: HQ knows it by name, the ticks start empty, and its words are the ones kept as their yes", () => {
+  const html = readFileSync(new URL("founders.html", publicDir), "utf8");
+  const script = readFileSync(new URL("founders.js", publicDir), "utf8");
+  assert.ok(signupPages.includes("'founders'"));
+  for (const lang of ["en", "he"]) {
+    assert.ok(copy(lang).page.founders);
+    assert.ok(html.includes(`data-${lang}="${copy(lang).founder.news_consent}"`), lang);
+  }
+  assert.doesNotMatch(html, /\bchecked\b/);
+  assert.match(html, /id="f-agree"[^>]* required/);
+  const re = (s) => s.match(/EMAIL_RE = (\/.+\/);/)[1];
+  assert.equal(re(script), re(box));
 });

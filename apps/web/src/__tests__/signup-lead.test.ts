@@ -8,7 +8,7 @@ import { makeFakeSupabase } from '../test/fakeSupabase';
 import { addTrialLead, markTrialLeadWon, recordSignupLead, SIGNUP_LEADS_PER_HOUR, type SignupLeadInput } from '../../../../supabase/functions/_shared/platform-hq-leads';
 import { leadsWhoAgreedToNews } from '../../../../supabase/functions/_shared/crm-contract/lead-marketing-consent';
 import { leadInterestText } from '@shared/leadForm';
-import { campaignText, NEWS_CONSENT_VERSION, NEWS_CONSENT_WORDING, newsConsentInUrl, signupLeadAnswer, signupLeadMovesOn, siteCampaign } from '@shared/signupLead';
+import { campaignText, FOUNDER_NEWS_CONSENT_VERSION, FOUNDER_NEWS_CONSENT_WORDING, NEWS_CONSENT_VERSION, NEWS_CONSENT_WORDING, newsConsentInUrl, signupLeadAnswer, signupLeadMovesOn, siteCampaign } from '@shared/signupLead';
 
 const HQ = '00000000-0000-4000-8000-0000000000f0';
 const STUDIO = '00000000-0000-4000-8000-0000000000aa';
@@ -218,6 +218,40 @@ describe('the tick for news', () => {
     });
     const agreed = await leadsWhoAgreedToNews(client as never, HQ, ['Yes@Example.com', 'stopped@example.com', 'Twice@example.com', 'never@example.com']);
     expect([...agreed]).toEqual([['yes@example.com', 'a']]);
+  });
+});
+
+describe('the founders page', () => {
+  const typed: SignupLeadInput = { ...visitor, page: 'founders', founder: { phone: null, finished: false } };
+  const finished: SignupLeadInput = { ...typed, name: 'Maya Marlow', founder: { phone: '050-0000000', finished: true } };
+
+  it('the typed email is saved at once; finishing adds the name and phone to the same lead and tells HQ', async () => {
+    const { client, db } = seed();
+    await recordSignupLead(client as never, typed);
+    const row = db.tables.leads[0];
+    expect(row).toMatchObject({ name: 'maya', phone: null, campaign: 'site:founders', marketing_consent: false });
+    expect(interest(row)).toBe("Founders page: left an email, didn't finish");
+    expect(db.tables.consent_records).toEqual([]);
+
+    await recordSignupLead(client as never, { ...finished, consent: ticked });
+    expect(db.tables.leads).toHaveLength(1);
+    expect(row).toMatchObject({ name: 'Maya Marlow', phone: '050-0000000' });
+    expect(interest(row)).toBe('Founders page: signed up and agreed to the privacy policy');
+    expect(db.tables.consent_records).toEqual([expect.objectContaining({ wording: FOUNDER_NEWS_CONSENT_WORDING.en, wording_version: FOUNDER_NEWS_CONSENT_VERSION })]);
+    expect(alerts.map((a) => a.subject)).toEqual(['New lead: maya', 'New lead: Maya Marlow']);
+    expect(lastAlert).toContain('050-0000000');
+  });
+
+  it('a second press, or typing the email again, changes nothing and sends no more alerts', async () => {
+    const { client, db } = seed();
+    await recordSignupLead(client as never, typed);
+    await recordSignupLead(client as never, finished);
+    await recordSignupLead(client as never, finished);
+    await recordSignupLead(client as never, typed);
+    expect(db.tables.leads).toHaveLength(1);
+    expect(interest(db.tables.leads[0])).toContain('signed up');
+    expect(db.tables.leads[0].phone).toBe('050-0000000');
+    expect(alerts).toHaveLength(2);
   });
 });
 

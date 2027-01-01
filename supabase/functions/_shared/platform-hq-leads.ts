@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
 import {
+  FOUNDER_LEAD_KEY,
+  FOUNDER_NEWS_CONSENT_VERSION,
+  FOUNDER_NEWS_CONSENT_WORDING,
+  founderLeadAnswer,
+  founderLeadStep,
   NEWS_CONSENT_VERSION,
   NEWS_CONSENT_WORDING,
   SIGNUP_LEAD_KEY,
@@ -193,6 +198,8 @@ export interface SignupLeadInput {
   language: Language;
   /** They ticked news and offers, in this language's words. Null: not ticked, never a "no". */
   consent: { language: Language; ip: string | null; userAgent: string | null } | null;
+  /** The founders page (opalswift.com/founders): still typing, or finished with the privacy policy agreed. */
+  founder?: { phone: string | null; finished: boolean } | null;
 }
 
 export type SignupLeadOutcome = "created" | "updated" | "spam" | "own_email" | "busy" | "no_hq";
@@ -242,13 +249,17 @@ export async function recordSignupLead(service: SupabaseClient, input: SignupLea
     }
   }
 
-  const answer = signupLeadAnswer(input.step);
+  const founder = input.founder ?? null;
+  const answer = founder ? founderLeadAnswer(founder.finished) : signupLeadAnswer(input.step);
+  const movesOn = founder
+    ? founder.finished || founderLeadStep(known?.answers) === null
+    : signupLeadMovesOn(known?.answers, input.step);
   const fields: LeadFields = {
     // Until they say their name, the part before the @ stands in for it.
     name: typedName ?? email.split("@")[0],
     nameIsGuess: !typedName,
     email,
-    phone: null,
+    phone: founder?.phone ?? null,
     interest: null,
     lastCommunicationNote: null,
   };
@@ -258,8 +269,8 @@ export async function recordSignupLead(service: SupabaseClient, input: SignupLea
     receivedAt: new Date().toISOString(),
     campaign: siteCampaign(input.page),
     language: input.language,
-    form: signupLeadMovesOn(known?.answers, input.step)
-      ? { columns: {}, answers: { [SIGNUP_LEAD_KEY]: answer } }
+    form: movesOn
+      ? { columns: {}, answers: { [founder ? FOUNDER_LEAD_KEY : SIGNUP_LEAD_KEY]: answer } }
       : null,
   });
 
@@ -271,8 +282,8 @@ export async function recordSignupLead(service: SupabaseClient, input: SignupLea
       await recordLeadMarketingConsent(service, {
         tenantId: tenant.id,
         leadId: result.leadId,
-        version: NEWS_CONSENT_VERSION,
-        items: [{ kind: "marketing_email", wording: NEWS_CONSENT_WORDING[input.consent.language] }],
+        version: founder ? FOUNDER_NEWS_CONSENT_VERSION : NEWS_CONSENT_VERSION,
+        items: [{ kind: "marketing_email", wording: (founder ? FOUNDER_NEWS_CONSENT_WORDING : NEWS_CONSENT_WORDING)[input.consent.language] }],
         source: "signup",
         ip: input.consent.ip,
         userAgent: input.consent.userAgent,
@@ -282,15 +293,16 @@ export async function recordSignupLead(service: SupabaseClient, input: SignupLea
 
   // HQ hears about a new person, and about someone it knows who comes back, once a day at most: the
   // box and then the sign-up link are one visit (known-lead-came-back-no-alert, 30 Dec 2026).
+  // A finished founder sign-up is its own alert, once: it brings the name and phone to call.
   if (result.leadId && result.outcome !== "duplicate") {
     const lang = languageOf(tenant.language_default);
     await notifyTenantOfLead(
       service,
       tenant,
       { ...fields, name: known && !typedName ? known.name : fields.name, interest: answer.display?.[0]?.[lang] ?? null },
-      result.outcome === "created" ? "created" : "came_back",
+      result.outcome === "created" || founder?.finished ? "created" : "came_back",
       null,
-      `signup-lead:${result.leadId}:${studioDate(new Date())}`,
+      founder?.finished ? `founder-lead:${result.leadId}` : `signup-lead:${result.leadId}:${studioDate(new Date())}`,
     );
   }
   return result.outcome === "created" ? "created" : "updated";

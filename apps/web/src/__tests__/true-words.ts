@@ -115,6 +115,8 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'shared:platform.pause.stopped_body': { checked: 'f0a8592a', true_because: ['pause_steps', 'pause_new_work'] },
   'website:index.html: With the Tax Authority, you add VAT and ': { checked: '60fb4c02', true_because: ['legal_details', 'receipt_type'] },
   'shared:signup_lead.news_consent': { checked: '2fb36049', true_because: ['stop_our_emails'] },
+  'shared:signup_lead.founder.news_consent': { checked: '1858f3f6', true_because: ['stop_our_emails'] },
+  'website:founders.html: Send me OpalSwift updates and offers by ': { checked: '1858f3f6', true_because: ['stop_our_emails'] },
 };
 
 /** Lines another open build is replacing. Take a line off this list as soon as that build is in. */

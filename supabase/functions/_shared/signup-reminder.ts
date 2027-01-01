@@ -12,7 +12,7 @@ import {
   PLAN_YEARLY_PER_MONTH_AGOROT,
   PLATFORM_HQ_SUBDOMAIN,
 } from "./email-dist/platformPlan.js";
-import { NEWS_CONSENT_PARAM, signupLeadStep } from "./email-dist/signupLead.js";
+import { founderLeadStep, NEWS_CONSENT_PARAM, signupLeadStep } from "./email-dist/signupLead.js";
 import { studioDate } from "./email-dist/studioTime.js";
 import { trialLeadIds } from "./platform-hq-leads.ts";
 import { readAllFor } from "./read-all.ts";
@@ -177,6 +177,8 @@ export async function runSignupReminders(service: SupabaseClient, deps: SignupRe
     service.from("leads").select("id, email, stage, language, answers").eq("tenant_id", hq.id).in("id", some).order("id").range(from, to));
   const open = leads.filter((l) => {
     const step = signupLeadStep(l.answers);
+    // From the founders page: their price is a personal one, so the public price would be wrong.
+    if (founderLeadStep(l.answers)) return false;
     return !!l.email && !withStudio.has(l.id) && !["won", "lost", "trial_booked"].includes(l.stage ?? "") && (step === "email" || step === "link");
   });
   if (open.length === 0) return counts;

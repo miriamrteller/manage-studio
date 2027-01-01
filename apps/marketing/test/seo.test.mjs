@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { PAGES, SITE, SHARE_IMAGE } from '../scripts/seo-source.mjs';
+import { PAGES, SITE, SHARE_IMAGE, UNLISTED } from '../scripts/seo-source.mjs';
 import { START, END, headBlock, applyHead, sitemap, pageUrl } from '../scripts/build-seo.mjs';
 
 const pub = new URL('../public/', import.meta.url);
@@ -38,7 +38,10 @@ test('every marketing page except the generated legal pages has tags', () => {
 
 test('sitemap lists every page at its served address; robots.txt points to it', () => {
   assert.equal(read('sitemap.xml'), sitemap(htmlFiles));
-  for (const f of htmlFiles) assert.ok(read('sitemap.xml').includes(`<loc>${pageUrl(f)}</loc>`));
+  for (const f of htmlFiles) {
+    assert.equal(read('sitemap.xml').includes(`<loc>${pageUrl(f)}</loc>`), !UNLISTED.includes(f), f);
+    assert.equal(read(f).includes('<meta name="robots" content="noindex"/>'), UNLISTED.includes(f), f);
+  }
   assert.equal(pageUrl('index.html'), `${SITE}/`);
   assert.equal(pageUrl('photographer.html'), `${SITE}/photographer`);
   assert.match(read('robots.txt'), new RegExp(`^Sitemap: ${SITE}/sitemap\\.xml$`, 'm'));
