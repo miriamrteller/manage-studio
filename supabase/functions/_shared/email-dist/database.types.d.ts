@@ -10297,6 +10297,18 @@ export type Database = {
                     starts_at: string;
                 }[];
             };
+            get_available_slots_moving: {
+                Args: {
+                    p_date: string;
+                    p_moving: string;
+                    p_offering_id: string;
+                    p_subdomain: string;
+                };
+                Returns: {
+                    ends_at: string;
+                    starts_at: string;
+                }[];
+            };
             get_billing_account_payment_method: {
                 Args: {
                     p_billing_account_id: string;
