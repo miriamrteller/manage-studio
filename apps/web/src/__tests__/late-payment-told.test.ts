@@ -9,6 +9,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Row = Record<string, unknown>;
 const h = vi.hoisted(() => ({
+  noClientEmail: false,
   asked: [] as string[],
   answer: 'ok' as 'ok' | 'timeout' | 'refused',
   emailDown: false,
@@ -39,7 +40,7 @@ vi.mock('../../../../supabase/functions/_shared/email-client.ts', () => ({
   },
 }));
 vi.mock('../../../../supabase/functions/_shared/enrolment-recipient.ts', () => ({
-  resolveEnrolmentNotificationRecipient: async () => ({ email: 'client@x.test', name: 'Client', personId: 'p1' }),
+  resolveEnrolmentNotificationRecipient: async () => (h.noClientEmail ? null : { email: 'client@x.test', name: 'Client', personId: 'p1' }),
   resolveTenantAdminNotificationEmails: async () => ['studio@x.test'],
 }));
 vi.mock('../../../../supabase/functions/_shared/resolve-email-language.ts', () => ({
@@ -150,6 +151,7 @@ beforeEach(() => {
   h.answer = 'ok';
   h.emailDown = false;
   h.failList = null;
+  h.noClientEmail = false;
 });
 
 it('a package that keeps unpaid times: the payment is kept, and only the studio is told what happened', async () => {
@@ -377,4 +379,25 @@ it('in Hebrew too: what happened and the amount', async () => {
   expect(he).toMatch(/אחרי שהשעה כבר עברה/);
   expect(he).toMatch(/לא הצלחנו להחזיר/);
   expect(he).not.toMatch(/תפס|תפוסה/);
+});
+
+it("the studio's own refund came back unclear: never 'we asked', and the client isn't emailed by us", async () => {
+  const db = world('clash');
+  await returnLatePayment(fakeDb(db), ids);
+  h.sent.length = 0;
+  db.notification_log.length = 0;
+  db.refund_request_claims.push({ tenant_id: T, request_key: PAY, original_payment_id: PAY, state: 'unsure' });
+  await tellLatePayments(fakeDb(db));
+  expect(h.asked).toEqual([]);
+  expect(to('client@x.test')).toEqual([]);
+  expect(text('studio@x.test')).toMatch(/The refund of ₪49 you started couldn't be confirmed/);
+  expect(text('studio@x.test')).not.toMatch(/We asked your payment provider/);
+});
+
+it('money went back but the client has no email address: the studio is never told "we emailed them"', async () => {
+  h.noClientEmail = true;
+  await returnLatePayment(fakeDb(world('release')), ids);
+  expect(h.sent.map((m) => m.to)).toEqual(['studio@x.test']);
+  expect(text('studio@x.test')).toMatch(/We have no email address for them, so please let them know/);
+  expect(text('studio@x.test')).not.toMatch(/we emailed them/);
 });

@@ -56,6 +56,7 @@ it('every refundPayment call claims a key first and passes it on', () => {
 
 it('sees the callers it must (the check is not blind)', () => {
   const files = callers().map((c) => c.file);
-  expect(files).toContain('supabase/functions/process-refund/index.ts');
+  // process-refund's press is handled in process-refund-request.ts (moved there to be tested for real).
+  expect(files).toContain('supabase/functions/_shared/payments/process-refund-request.ts');
   expect(files).toContain('supabase/functions/_shared/payments/refund-booking.ts');
 });

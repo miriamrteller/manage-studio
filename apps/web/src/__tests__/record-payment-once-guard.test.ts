@@ -113,9 +113,12 @@ describe('one Save records one payment (bug 29 Dec 2026), for every way of recor
 
     const entry = read('supabase/functions/process-refund/index.ts');
     expect(entry).toMatch(/REQUEST_KEY_SHAPE/);
-    const check = entry.indexOf('alreadyRecorded(service, tenantId');
+    expect(entry).toMatch(/processRefundRequest\(service/);
+    // The press itself, moved to process-refund-request.ts (1 Jan 2027).
+    const press = read('supabase/functions/_shared/payments/process-refund-request.ts');
+    const check = press.indexOf('alreadyRecorded(service, tenantId');
     expect(check).toBeGreaterThan(-1);
-    expect(check).toBeLessThan(entry.indexOf('refundPayment(service'));
+    expect(check).toBeLessThan(press.indexOf('refundPayment(service'));
 
     // A full refund only: a second press finds nothing left to give back.
     const FULL_REFUND_ONLY = ['apps/web/src/features/scheduling/appointmentsService.ts'];
