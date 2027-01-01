@@ -47,6 +47,14 @@ describe('a Green Invoice document', () => {
     });
   }
 
+  // #1443: Green Invoice's documents don't say a 5xx means nothing was made, so none is retried.
+  for (const status of [500, 502, 503]) {
+    it(`#1443: a ${status} is unclear, never made again by itself`, async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => new Response('busy', { status })));
+      expect(await issue()).toMatchObject({ outcomeUnknown: true, retryable: false });
+    });
+  }
+
   it('a clear refusal (4xx) is not unclear', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('bad', { status: 400 })));
     expect(await issue()).toMatchObject({ outcomeUnknown: false, retryable: false });

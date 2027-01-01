@@ -154,6 +154,7 @@
         "late_payment_studio_when": "Their time was: {when}",
         "late_payment_studio_returned": "{amount} went back to them by itself, and we emailed them a link to pick another time.",
         "late_payment_studio_returned_unemailed": "{amount} went back to them by itself. We have no email address for them, so please let them know.",
+        "late_payment_studio_returned_email_failed": "{amount} went back to them by itself, but our email to them didn't go through, so please let them know.",
         "late_payment_studio_yours": "We couldn't return {amount} by ourselves. Please give it back from the payment.",
         "late_payment_studio_check": "We asked your payment provider to return {amount}, but couldn't confirm it went through. Please check with them before giving anything back, so it isn't returned twice.",
         "late_payment_studio_check_yours": "The refund of {amount} you started couldn't be confirmed. Please check with your payment provider before giving anything back, so it isn't returned twice.",
@@ -1023,12 +1024,13 @@
     },
     "refund_check": {
         "subject": "Please check a refund: {client}",
-        "body": "A refund of {client}'s {amount} payment didn't finish, so we can't tell whether the money went back.\nPlease check with your payment provider before giving anything back, so it isn't returned twice."
+        "body": "A refund of {client}'s {amount} payment didn't finish, so we can't tell whether the money went back.\nPlease check with your payment provider before giving anything back, so it isn't returned twice.",
+        "body_by_hand": "A refund of {client}'s {amount} payment didn't finish, so it may not have been recorded.\nPlease look at the payment, and record the refund again only if it isn't there."
     },
     "charge_check": {
         "subject": "Please check a card payment: {client}",
         "body": "A card payment of {amount} from {client} got no clear answer from your payment provider, so we can't tell whether it went through.\nPlease check with your payment provider whether the money came in before asking for it again, so it isn't paid twice.",
         "subject_charged": "A card payment wasn't saved: {client}",
-        "body_charged": "{client}'s card was charged {amount}, and your payment provider confirmed it, but we couldn't save it in OpalSwift, so it may still show as waiting.\nThis payment won't be sent to the card again. Please don't record it again by hand, so it isn't counted twice."
+        "body_charged": "{client}'s card was charged {amount}, and your payment provider confirmed it, but we couldn't save it in OpalSwift, so it may still show as waiting.\nThis payment won't be sent to the card again. Please don't record it by hand, so it isn't counted twice."
     }
 }

@@ -13,6 +13,7 @@ import { documentKindFromGreenInvoiceType } from "../../email-dist/documentKind.
 import { copy } from "../../email-dist/i18n/copy.js";
 import { minorToMajor } from "../../email-dist/money.js";
 import { isManualPaymentMethod } from "../../email-dist/paymentMethods.js";
+import { invoicingOutcomeUnknown } from "../../email-dist/paymentReceipt.js";
 
 /** Every call to Green Invoice. */
 const GREEN_INVOICE_TIMEOUT_MS = 20_000;
@@ -125,21 +126,14 @@ export class GreenInvoiceProvider implements InvoicingProvider {
         outcomeUnknown: true,
       });
     }
-    if (res.status === 504) {
-      throw new InvoicingProviderError("GI documents 504: no clear answer", { retryable: false, outcomeUnknown: true });
-    }
-
-    if (res.status >= 400 && res.status < 500) {
-      const text = await res.text();
-      throw new InvoicingProviderError(`GI documents ${res.status}: ${text}`, {
-        retryable: false,
-      });
-    }
-
+    // A 4xx is a clear refusal; any other answer that isn't a success (500, 502, 503, 504...) may
+    // have made it, so it is never made again by itself (the shared rule, #1443).
     if (!res.ok) {
-      const text = await res.text();
-      throw new InvoicingProviderError(`GI documents ${res.status}: ${text}`, {
-        retryable: true,
+      const text = await res.text().catch(() => "");
+      const outcomeUnknown = invoicingOutcomeUnknown({ httpStatus: res.status });
+      throw new InvoicingProviderError(`GI documents ${res.status}: ${outcomeUnknown ? "no clear answer " : ""}${text.slice(0, 200)}`.trim(), {
+        retryable: false,
+        outcomeUnknown,
       });
     }
 

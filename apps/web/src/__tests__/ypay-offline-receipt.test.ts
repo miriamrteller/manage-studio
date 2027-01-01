@@ -366,9 +366,18 @@ describe('document queue — offline receipt end to end', () => {
     expect(db.tables.payments[0].external_document_id).toBe('DOC-EXISTING');
   });
 
-  it('a transient YPay failure schedules a retry; a rejected payload goes dead with an admin alert', async () => {
+  // #1443: YPay's documents don't say a server error means nothing was made.
+  it('#1443: a 503 from YPay is unclear: never made again by itself, the studio checks once', async () => {
     const { db, client } = seed();
     vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })));
+    expect(await processQueueRow(client as never, queueRow(db))).toBe('unsure');
+    expect(db.tables.document_queue[0].status).toBe('unsure');
+    expect(db.tables.payments[0].external_document_id).toBeNull();
+  });
+
+  it('a YPay error code that means "try again" schedules a retry; a rejected payload goes dead with an admin alert', async () => {
+    const { db, client } = seed();
+    vi.stubGlobal('fetch', vi.fn(async () => ypayResponse({ responseCode: 3006 })));
 
     const first = await processQueueRow(client as never, queueRow(db));
     expect(first).toBe('retry');
@@ -376,7 +385,6 @@ describe('document queue — offline receipt end to end', () => {
     expect(row.status).toBe('pending');
     expect(row.attempts).toBe(1);
     expect(new Date(row.scheduled_for as string).getTime()).toBeGreaterThan(Date.now());
-    expect(String(row.last_error)).toMatch(/503/);
     expect(db.tables.payments[0].external_document_id).toBeNull();
     expect(sendHtmlEmail).not.toHaveBeenCalled();
 

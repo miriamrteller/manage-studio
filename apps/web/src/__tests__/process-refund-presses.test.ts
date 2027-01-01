@@ -10,6 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Row = Record<string, unknown>;
 const h = vi.hoisted(() => ({
+  adminsFail: false,
   asked: [] as number[],
   answer: 'ok' as 'ok' | 'timeout',
   gate: null as null | Promise<void>,
@@ -31,7 +32,10 @@ vi.mock('../../../../supabase/functions/_shared/enqueue-document.ts', () => ({
 }));
 vi.mock('../../../../supabase/functions/_shared/enrolment-recipient.ts', () => ({
   resolveEnrolmentNotificationRecipient: async () => ({ email: 'client@example.test', name: 'Client A', personId: 'p1' }),
-  resolveTenantAdminNotificationEmails: async () => ['studio@example.test'],
+  readTenantAdminNotificationEmails: async () => {
+    if (h.adminsFail) throw new Error("Could not read the studio's admins: broken");
+    return ['studio@example.test'];
+  },
 }));
 vi.mock('../../../../supabase/functions/_shared/logged-announcement.ts', () => ({
   sendLoggedAnnouncementOnce: async (_s: unknown, p: { key: string; to: string; subject: string; body: string }) => {
@@ -134,6 +138,7 @@ beforeEach(() => {
   h.failRefundRow = false;
   h.sent.length = 0;
   h.sendFails = false;
+  h.adminsFail = false;
   hooks.afterFirstRead = undefined;
 });
 
@@ -266,12 +271,44 @@ describe('the daily run: refunds that stopped before they finished', () => {
     expect(h.sent).toEqual([]);
   });
 
+  it('#1435: a late-payment booking\'s unfinished refund is told about too', async () => {
+    const db = world();
+    stuck(db);
+    db.payments[0].engagement_id = 'e1';
+    db.audit_log.push({ id: 'n1', tenant_id: T, action: 'payment_activation_skipped', entity_id: 'e1' });
+    await tellStuckRefunds(fakeDb(db));
+    expect(db.refund_request_claims[0]).toMatchObject({ state: 'unsure' });
+    expect(h.sent).toHaveLength(1);
+  });
+
+  it('#1436: money recorded by hand is never sent to "your payment provider"', async () => {
+    const db = world();
+    stuck(db);
+    Object.assign(db.payments[0], { provider: 'manual', provider_payment_ref: null });
+    await tellStuckRefunds(fakeDb(db));
+    expect(h.sent[0].body).toMatch(/may not have been recorded\.\s+Please look at the payment/);
+    expect(h.sent[0].body).not.toMatch(/payment provider/);
+  });
+
   it('a claim still inside its time is left alone', async () => {
     const db = world();
     db.refund_request_claims.push({ tenant_id: T, request_key: KEY_A, original_payment_id: PAY, state: 'working', created_at: new Date().toISOString() });
     await tellStuckRefunds(fakeDb(db));
     expect(db.refund_request_claims[0]).toMatchObject({ state: 'working' });
     expect(h.sent).toEqual([]);
+  });
+
+  it('a failed read of the studio\'s admins leaves it stuck for the next run, never "unsure" with nobody told', async () => {
+    const db = world();
+    stuck(db);
+    h.adminsFail = true;
+    await expect(tellStuckRefunds(fakeDb(db))).rejects.toThrow(/1 of 1/);
+    expect(db.refund_request_claims[0]).toMatchObject({ state: 'working' });
+    expect(h.sent).toEqual([]);
+    h.adminsFail = false;
+    await tellStuckRefunds(fakeDb(db));
+    expect(db.refund_request_claims[0]).toMatchObject({ state: 'unsure' });
+    expect(h.sent).toHaveLength(1);
   });
 
   it('a failed email leaves it stuck for the next run, and the run fails', async () => {
