@@ -379,7 +379,7 @@ describe('never pays for the same studio twice', () => {
   });
 
   it('a plan whose card was declined at every try can’t open one: the database counts the same tries', () => {
-    const sql = readFileSync(resolve(process.cwd(), '../../supabase/migrations/20270101210530_card_accounts_paying_studios.sql'), 'utf8');
+    const sql = readFileSync(resolve(process.cwd(), '../../supabase/migrations/20270101220847_card_accounts_paying_studios.sql'), 'utf8');
     expect(sql).toContain(`s.failed_attempts >= ${RETRY_DAYS.length})`);
   });
 

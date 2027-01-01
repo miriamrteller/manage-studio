@@ -9967,6 +9967,18 @@ export type Database = {
                 };
                 Returns: string;
             };
+            client_links_are_own: {
+                Args: {
+                    p_billing_account_id: string;
+                    p_person_id: string;
+                    p_tenant_id: string;
+                    p_waiver_evidence_id: string;
+                };
+                Returns: {
+                    billing_ok: boolean;
+                    waiver_ok: boolean;
+                }[];
+            };
             complete_automatic_email: {
                 Args: {
                     p_external_msg_id?: string;
@@ -11039,6 +11051,12 @@ export type Database = {
             is_automatic_email_enabled: {
                 Args: {
                     p_email_key: string;
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
+            };
+            is_client_direct_write: {
+                Args: {
                     p_tenant_id: string;
                 };
                 Returns: boolean;

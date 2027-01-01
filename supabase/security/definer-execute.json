@@ -40,7 +40,9 @@
       "studio_taking_new_bookings",
       "tenant_early_features",
       "private_offer_by_code",
-      "studio_purge_running"
+      "studio_purge_running",
+      "client_links_are_own",
+      "is_client_direct_write"
     ]
   },
   "authenticated": {
