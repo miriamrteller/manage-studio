@@ -51,6 +51,8 @@ export function StudioEmailRow({ tip, setting }: { tip: StudioTip; setting: Stud
   });
   const shown = save.isPending ? { ...setting, ...save.variables } : setting;
   const name = t(`platform_emails.tip.${tip}`);
+  // Card payments counts from the studio's first plan payment, the others from the day it joined.
+  const paying = tip === 'card_payments' ? '_paying' : '';
   const daysWrong = days.status === 'incomplete' || days.status === 'refused';
 
   return (
@@ -63,7 +65,7 @@ export function StudioEmailRow({ tip, setting }: { tip: StudioTip; setting: Stud
             inputMode="numeric"
             dir="ltr"
             className="w-14 rounded border border-border bg-background px-2 py-1 text-center"
-            aria-label={t('platform_emails.days_label', { email: name })}
+            aria-label={t(`platform_emails.days_label${paying}`, { email: name })}
             aria-invalid={daysWrong || undefined}
             aria-describedby={daysWrong ? `studio-email-days-error-${tip}` : undefined}
             value={days.text}
@@ -71,7 +73,7 @@ export function StudioEmailRow({ tip, setting }: { tip: StudioTip; setting: Stud
             onBlur={() => void days.save()}
             onKeyDown={(e) => e.key === 'Enter' && void days.save()}
           />
-          <span>{t('platform_emails.days_after')}</span>
+          <span>{t(`platform_emails.days_after${paying}`)}</span>
           <select
             className="rounded border border-border bg-background px-2 py-1"
             aria-label={t('platform_emails.hour_label', { email: name })}

@@ -75,7 +75,7 @@ export const TABLE_DEFAULTS: Readonly<Record<string, Readonly<Record<string, unk
   platform_card_checks: {"refund_attempts":0,"refund_error":null,"refund_status":"none","refunded_at":null,"status":"pending","takbull_order_ref":null,"takbull_transaction_id":null},
   platform_help_purchases: {"error_message":null,"live_price":false,"status":"pending","takbull_order_ref":null},
   platform_owner_emails: {"note":null},
-  platform_payments: {"attempt":1,"billing_interval":null,"document_url":null,"error_code":null,"error_message":null,"help_agorot":0,"help_parts":[],"joining_price_agorot":null,"live_price":false,"period_start":null,"private_offer":false,"setup_agorot":0,"setup_call_agorot":0,"setup_call_payment_id":null,"status":"pending","takbull_order_ref":null,"takbull_transaction_id":null},
+  platform_payments: {"attempt":1,"billing_interval":null,"document_url":null,"error_code":null,"error_message":null,"help_agorot":0,"help_parts":[],"joining_price_agorot":null,"live_price":false,"paid_at":null,"period_start":null,"private_offer":false,"setup_agorot":0,"setup_call_agorot":0,"setup_call_payment_id":null,"status":"pending","takbull_order_ref":null,"takbull_transaction_id":null},
   platform_private_codes: {"coupon_id":null,"ended_at":null,"free_until":null,"invited_at":null,"step_agorot":null,"step_months":null},
   platform_private_offer: {"free_until":null,"singleton":true,"step_agorot":null,"step_months":null},
   platform_saved_email_sends: {"attempts":0,"queued_by":null,"status":"waiting","tried_at":null},

@@ -1,9 +1,12 @@
 import { type SetupRowId } from './setupChecklist.js';
-/** In the order they go when two are due: one email a day at most. */
-export declare const STUDIO_TIPS: readonly ["excel_import", "lead_forms", "setup_left"];
+/** In the order they go when two are due (studioTipsInOrder): one email a day at most. */
+export declare const STUDIO_TIPS: readonly ["excel_import", "lead_forms", "setup_left", "card_payments"];
 export type StudioTip = (typeof STUDIO_TIPS)[number];
 export declare function isStudioTip(value: unknown): value is StudioTip;
-/** When an email goes: this many days after the studio joined, from this hour (Israel time). */
+/**
+ * When an email goes: this many days after the studio joined (Card payments: after its first payment
+ * for a plan), from this hour (Israel time).
+ */
 export interface StudioEmailSetting {
     enabled: boolean;
     days: number;
@@ -18,10 +21,13 @@ export declare const STUDIO_EMAIL_LIMITS: {
 };
 /**
  * Studios that were already open when the emails started (owner, 29 Dec 2026) get them on these
- * days instead: one email a week, starting with Lead forms.
+ * days instead: one email a week, starting with Lead forms. Card payments started on its day, so no
+ * studio gets it earlier.
  */
 export declare const OPEN_STUDIOS_JOINED_BEFORE = "2027-01-01";
 export declare const OPEN_STUDIOS_DAYS: Record<StudioTip, string>;
+/** Pure: the order one studio gets the emails in when several are due: the ones its answer brings forward go first. */
+export declare function studioTipsInOrder(first: string | null): StudioTip[];
 /** What the owner saved (platform_studio_emails) over the defaults. */
 export declare function studioEmailSettings(rows: ReadonlyArray<{
     tip: string;
@@ -71,6 +77,10 @@ export interface StudioSetupRow {
     /** The studio wrote how clients pay it. */
     pay_words: boolean;
     payments_connected: boolean;
+    /** Card payments through Takbull are asked for, on the way or on. */
+    cards_asked: boolean;
+    /** When its first payment for an OpalSwift plan went through. */
+    plan_first_paid_at: string | null;
 }
 /** The setup guide's steps still to do, exactly as the studio sees them, with their wording's name. */
 export declare function setupStepsLeft(setup: StudioSetupRow): Array<{
@@ -87,11 +97,12 @@ export declare function setupStepsLeft(setup: StudioSetupRow): Array<{
  * not_open     the studio's trial or plan ended
  * already_done it already does what the email shows
  * late         its day passed over a week ago
+ * not_paying   it goes once the studio pays for a plan (Card payments)
  * waiting      it goes on `day`
  * due          it goes now
  */
 export type StudioEmailState = {
-    state: 'off' | 'studio_off' | 'no_admin' | 'not_open' | 'already_done' | 'late';
+    state: 'off' | 'studio_off' | 'no_admin' | 'not_open' | 'already_done' | 'late' | 'not_paying';
 } | {
     state: 'sent' | 'bounced' | 'unsure' | 'waiting' | 'due';
     day: string;

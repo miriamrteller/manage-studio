@@ -22,6 +22,8 @@ function tipLinks(base) {
         import: `${base}/admin/import`,
         import_guide: `${base}/admin/help#help-import`,
         setup_guide: `${base}/admin?guide=open`,
+        online_payments: `${base}${setupRowPath('payments')}`,
+        card_guide: `${base}/admin/help#help-card_payments`,
     };
 }
 /** "What's left to set up" names this many steps; the rest wait in the guide. */

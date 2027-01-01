@@ -1003,6 +1003,19 @@
                 "test_enrolment": "Try it as a parent",
                 "first_quote": "Send your first quote"
             }
+        },
+        "card_payments": {
+            "subject": "Let clients pay you by card",
+            "intro": "Clients can pay you by card online, through your own YPay account. Monthly fees can't be charged by card yet.",
+            "steps": {
+                "1": "Ask YPay for an account that takes cards, with API access. YPay charges for this, so ask for the price.",
+                "2": "In [Online payments](online_payments), choose **By card online, through my own YPay account** and save.",
+                "3": "Under **Connect YPay**, paste your client ID and client secret. Save, then press **Test connection**."
+            },
+            "after": {
+                "1": "Every step is in [this guide](card_guide).",
+                "2": "No YPay account? Clients can still pay you by Bit, bank transfer or cash."
+            }
         }
     },
     "osek_patur_email": {

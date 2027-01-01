@@ -25,6 +25,7 @@ vi.mock('@/lib/supabase', () => ({
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't-1', name: 'Lens', subdomain: 'lens' }) }));
 
 import i18n from '@/i18n/i18n';
+import { STUDIO_TIPS } from '@shared/studioTips';
 import { StudioEmails } from '@/features/platform/components/StudioEmails';
 import { StudioTipsSetting } from '@/features/settings/components/StudioTipsSetting';
 import UnsubscribePage from '@/pages/UnsubscribePage';
@@ -34,7 +35,7 @@ const STUDIO = {
   admin_email: 'dana@lens.test', admin_name: 'Dana', language: 'en', tips_on: true, is_open: true, shared_lead: true, sent: {}, not_delivered: {},
   setup: {
     skin: 'photographer', payment_flow: 'project', teaches_classes: false, client_booking: false, first: null, skipped: [], has_logo: false, clients: 0, money_imports: 0,
-    levels: 0, seasons: 0, offerings: 0, enrolments: 0, leads: 0, quotes: 0, legal_published: false, online_payments: false, pay_words: false, payments_connected: false,
+    levels: 0, seasons: 0, offerings: 0, enrolments: 0, leads: 0, quotes: 0, legal_published: false, online_payments: false, pay_words: false, payments_connected: false, cards_asked: false, plan_first_paid_at: null,
   },
 };
 const show = (ui: ReactNode, url = '/') =>
@@ -76,7 +77,10 @@ describe('Emails to studios', () => {
     expect(lens.getByText('dana@lens.test')).toBeInTheDocument();
     expect(lens.getByText('English')).toBeInTheDocument();
     expect(lens.getAllByText(/^Goes Mon/)).toHaveLength(3);
-    expect(within(screen.getByRole('row', { name: /Two/ })).getAllByText('Studio switched tips off')).toHaveLength(3);
+    // Card payments counts from the first payment for a plan.
+    expect(lens.getByText('Once they pay for a plan')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Card payments: days after the first plan payment' })).toHaveValue('1');
+    expect(within(screen.getByRole('row', { name: /Two/ })).getAllByText('Studio switched tips off')).toHaveLength(STUDIO_TIPS.length);
   });
 
   it('saves each change by itself, and keeps the others', async () => {

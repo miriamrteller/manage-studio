@@ -11,6 +11,8 @@ import { OPEN_STUDIOS_DAYS, STUDIO_TIPS, studioEmailState, type StudioTip } from
 import { SavedEmails } from './SavedEmails';
 import { StudioEmailRow } from './StudioEmailRow';
 
+/** What every studio already open gets. Card payments goes once a studio pays for a plan, so it isn't one of them. */
+const OPEN_STUDIOS_TIPS = STUDIO_TIPS.filter((tip) => tip !== 'card_payments');
 const atNoon = (day: string) => `${day}T12:00:00Z`;
 
 /**
@@ -21,8 +23,8 @@ const atNoon = (day: string) => `${day}T12:00:00Z`;
 export function StudioEmails() {
   const { t, i18n } = useTranslation();
   const emails = useQuery({ queryKey: queryKeys.platformStudioEmails(), queryFn: fetchStudioEmails });
-  const lastOpenDay = Object.values(OPEN_STUDIOS_DAYS).sort().reverse()[0];
-  const openList = [...STUDIO_TIPS]
+  const lastOpenDay = OPEN_STUDIOS_TIPS.map((tip) => OPEN_STUDIOS_DAYS[tip]).sort().reverse()[0];
+  const openList = [...OPEN_STUDIOS_TIPS]
     .sort((a, b) => OPEN_STUDIOS_DAYS[a].localeCompare(OPEN_STUDIOS_DAYS[b]))
     .map((tip) =>
       t('platform_emails.open_item', {

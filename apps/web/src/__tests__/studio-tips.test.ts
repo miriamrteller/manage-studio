@@ -13,6 +13,7 @@ import {
   studioEmailState,
   setupStepsLeft,
   STUDIO_TIPS,
+  studioTipsInOrder,
   type StudioEmailFacts,
   type StudioSetupRow,
   type StudioTip,
@@ -32,7 +33,7 @@ import { isUnsubscribePayload } from '../../../../supabase/functions/_shared/uns
 
 const SETUP: StudioSetupRow = {
   skin: 'photographer', payment_flow: 'project', teaches_classes: false, client_booking: false, first: null, skipped: [], has_logo: false, clients: 0, money_imports: 0,
-  levels: 0, seasons: 0, offerings: 0, enrolments: 0, leads: 0, quotes: 0, legal_published: false, online_payments: false, pay_words: false, payments_connected: false,
+  levels: 0, seasons: 0, offerings: 0, enrolments: 0, leads: 0, quotes: 0, legal_published: false, online_payments: false, pay_words: false, payments_connected: false, cards_asked: false, plan_first_paid_at: null,
 };
 const studio = (over: Partial<StudioEmailFacts> = {}): StudioEmailFacts => ({
   tenant_id: 't-1',
@@ -100,7 +101,7 @@ describe('when a studio gets the lead forms email', () => {
 
   it('the set: Excel on day 1, lead forms on day 3, what is left on day 7; each skipped once done', () => {
     const joined = { joined_at: '2027-01-11T10:00:00Z' }; // a Monday
-    const days = STUDIO_TIPS.map((tip) => state(joined, at('2027-01-11', 12), tip));
+    const days = (['excel_import', 'lead_forms', 'setup_left'] as const).map((tip) => state(joined, at('2027-01-11', 12), tip));
     expect(days).toEqual(['2027-01-12', '2027-01-14', '2027-01-18'].map((day) => ({ state: 'waiting', day })));
     expect(state({ ...joined, setup: { ...SETUP, clients: 3 } }, at('2027-01-12', 9), 'excel_import').state).toBe('already_done');
     const all = { ...SETUP, has_logo: true, clients: 1, offerings: 1, pay_words: true, legal_published: true, leads: 1, quotes: 1 };
@@ -112,7 +113,7 @@ describe('when a studio gets the lead forms email', () => {
   it('studios already open get one a week, and after lead forms only what they have not done', () => {
     const open = { joined_at: '2026-10-01T10:00:00Z' };
     const week = Object.values(OPEN_STUDIOS_DAYS).sort();
-    expect(week).toEqual(['2027-01-04', '2027-01-11', '2027-01-18']);
+    expect(week).toEqual(['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25']);
     expect(week.map((d) => nextStudioEmailDay(d))).toEqual(week);
     expect(state(open, at('2027-01-04', 9), 'excel_import')).toEqual({ state: 'waiting', day: '2027-01-11' });
     expect(state({ ...open, setup: { ...SETUP, clients: 40 } }, at('2027-01-11', 9), 'excel_import').state).toBe('already_done');
@@ -124,11 +125,47 @@ describe('when a studio gets the lead forms email', () => {
     expect(state(asked, at('2027-01-11', 12), 'excel_import')).toEqual({ state: 'waiting', day: '2027-01-14' });
   });
 
+  it('card payments: the day after the first plan payment, skipped once connected, never before it starts', () => {
+    const joined = { joined_at: '2027-02-01T10:00:00Z' };
+    const card = (setup: Partial<StudioSetupRow>, now: Date, over: Partial<StudioEmailFacts> = {}) =>
+      state({ ...joined, ...over, setup: { ...SETUP, ...setup } }, now, 'card_payments');
+    expect(card({}, at('2027-02-10', 9)).state).toBe('not_paying');
+    const paid = { plan_first_paid_at: '2027-02-15T08:00:00Z' }; // a Monday
+    expect(card(paid, at('2027-02-15', 10))).toEqual({ state: 'waiting', day: '2027-02-16' });
+    expect(card(paid, at('2027-02-16', 9)).state).toBe('due');
+    expect(card({ ...paid, online_payments: true }, at('2027-02-16', 9)).state).toBe('due');
+    expect(card({ ...paid, online_payments: true, payments_connected: true }, at('2027-02-16', 9)).state).toBe('already_done');
+    // Cards through Takbull, on or on the way: the email is about YPay.
+    expect(card({ ...paid, cards_asked: true }, at('2027-02-16', 9)).state).toBe('already_done');
+    expect(card({ first: 'paid', cards_asked: true }, at('2027-02-02', 9)).state).toBe('already_done');
+    // Paid before the email started: on its first day.
+    expect(card({ plan_first_paid_at: '2026-12-20T08:00:00Z' }, at('2027-01-20', 9), { joined_at: '2026-10-01T10:00:00Z' })).toEqual({ state: 'waiting', day: '2027-01-25' });
+  });
+
+  it('"Get paid" brings card payments to day 1, Excel to day 3 and lead forms to day 5', () => {
+    const asked = { joined_at: '2027-02-01T10:00:00Z', setup: { ...SETUP, first: 'paid' } }; // a Monday
+    const now = at('2027-02-01', 12);
+    expect(state(asked, now, 'card_payments')).toEqual({ state: 'waiting', day: '2027-02-02' });
+    expect(state(asked, now, 'excel_import')).toEqual({ state: 'waiting', day: '2027-02-04' });
+    // Day 5 is Shabbat.
+    expect(state(asked, now)).toEqual({ state: 'waiting', day: '2027-02-07' });
+    // Answered too late for day 1: it goes after the first plan payment instead.
+    const later = { ...asked, setup: { ...asked.setup, plan_first_paid_at: '2027-03-01T08:00:00Z' } };
+    expect(state(asked, at('2027-03-01', 12), 'card_payments').state).toBe('not_paying');
+    expect(state(later, at('2027-03-01', 12), 'card_payments')).toEqual({ state: 'waiting', day: '2027-03-02' });
+  });
+
+  it('when several are due on one day, the ones its answer brings forward go first', () => {
+    expect(studioTipsInOrder(null)).toEqual(['excel_import', 'lead_forms', 'setup_left', 'card_payments']);
+    expect(studioTipsInOrder('leads')).toEqual(['lead_forms', 'excel_import', 'setup_left', 'card_payments']);
+    expect(studioTipsInOrder('paid')).toEqual(['card_payments', 'excel_import', 'lead_forms', 'setup_left']);
+  });
+
   it('an answer given after its own day still brings the email, by the usual day', () => {
     // Lead forms moved to day 14; the studio answers "Get more leads" on day 11.
     const asked = studio({ joined_at: '2027-01-11T10:00:00Z', setup: { ...SETUP, first: 'leads' } });
     const setting = { ...STUDIO_EMAIL_DEFAULTS.lead_forms, days: 14 };
-    expect(studioEmailState('lead_forms', setting, asked, at('2027-01-24', 9)).state).toBe('due');
+    expect(studioEmailState('lead_forms', setting, asked, at('2027-01-22', 9))).toEqual({ state: 'waiting', day: '2027-01-25' });
     expect(studioEmailState('lead_forms', setting, asked, at('2027-02-03', 9)).state).toBe('late');
   });
 
@@ -181,7 +218,8 @@ describe('the email', () => {
 
   it('the Excel email opens the guide on the Help page', () => {
     expect(email('en', null, 'excel_import').html).toContain('/admin/help#help-import"');
-    expect(HELP_TOPICS.map((x) => x.id)).toContain('import');
+    expect(email('en', null, 'card_payments').html).toContain('/admin/help#help-card_payments"');
+    expect(HELP_TOPICS.map((x) => x.id)).toEqual(expect.arrayContaining(['import', 'card_payments']));
   });
 
   it('"What\'s left" lists the studio\'s own steps as its setup guide has them, five at most', () => {

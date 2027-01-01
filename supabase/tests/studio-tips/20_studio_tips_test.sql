@@ -108,6 +108,27 @@ BEGIN
     PERFORM set_setup_step_skipped('a0000000-0000-4000-8000-0000000007a5', 'branding', true);
     RAISE EXCEPTION 'FAIL another studio''s skipped steps';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  -- When it first paid for its plan: payments that went through only.
+  IF f.setup->'plan_first_paid_at' <> 'null'::jsonb THEN RAISE EXCEPTION 'FAIL paid before paying: %', f.setup; END IF;
+  INSERT INTO platform_payments (tenant_id, period_month, amount_agorot, live_price, status, created_at, paid_at) VALUES
+    (t1, '2026-09-01', 100, false, 'succeeded', '2026-09-01T06:00:00Z', '2026-09-01T06:00:00Z'), -- a test payment
+    (t1, '2026-10-01', 9900, true, 'failed', '2026-10-01T06:00:00Z', NULL),
+    (t1, '2026-11-01', 9900, true, 'succeeded', '2026-10-20T06:00:00Z', '2026-11-01T06:00:00Z'), -- the page opened days before
+    (t1, '2026-12-01', 9900, true, 'succeeded', '2026-12-01T06:00:00Z', '2026-12-01T06:00:00Z');
+  SELECT * INTO f FROM studio_email_facts() WHERE tenant_id = t1;
+  IF (f.setup->>'plan_first_paid_at')::timestamptz IS DISTINCT FROM '2026-11-01T06:00:00Z' THEN RAISE EXCEPTION 'FAIL first payment: %', f.setup; END IF;
+  -- The day is written down as a payment goes through, and a later note on it doesn't move it.
+  UPDATE platform_payments SET status = 'succeeded' WHERE tenant_id = t1 AND period_month = '2026-10-01';
+  IF (SELECT paid_at FROM platform_payments WHERE tenant_id = t1 AND period_month = '2026-10-01') IS DISTINCT FROM now() THEN RAISE EXCEPTION 'FAIL paid_at not written'; END IF;
+  UPDATE platform_payments SET status = 'succeeded', error_message = 'late notice' WHERE tenant_id = t1 AND period_month = '2026-11-01';
+  IF (SELECT paid_at FROM platform_payments WHERE tenant_id = t1 AND period_month = '2026-11-01') <> '2026-11-01T06:00:00Z' THEN RAISE EXCEPTION 'FAIL paid_at moved'; END IF;
+  -- Takbull's keys count as connected, and cards on the way are known.
+  IF (f.setup->>'payments_connected')::boolean OR (f.setup->>'cards_asked')::boolean THEN RAISE EXCEPTION 'FAIL connected before it is: %', f.setup; END IF;
+  UPDATE tenants SET payment_provider = 'takbull', takbull_api_key_enc = 'x', takbull_api_secret_enc = 'y', card_payments_state = 'waiting' WHERE id = t1;
+  SELECT * INTO f FROM studio_email_facts() WHERE tenant_id = t1;
+  IF NOT (f.setup->>'payments_connected')::boolean OR NOT (f.setup->>'cards_asked')::boolean THEN RAISE EXCEPTION 'FAIL Takbull not seen: %', f.setup; END IF;
+  UPDATE tenants SET payment_provider = 'offline', takbull_api_key_enc = NULL, takbull_api_secret_enc = NULL, card_payments_state = NULL WHERE id = t1;
+  SELECT * INTO f FROM studio_email_facts() WHERE tenant_id = t1;
   -- The studio shop's hidden class and order are not steps the studio finished.
   j := f.setup;
   PERFORM private.shop_engagement_id(t1, (SELECT id FROM people WHERE tenant_id = t1 LIMIT 1));

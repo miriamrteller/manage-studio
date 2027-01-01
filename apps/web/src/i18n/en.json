@@ -6763,14 +6763,18 @@
     "tip": {
       "excel_import": "Bring in your Excel sheets",
       "lead_forms": "Lead forms",
-      "setup_left": "What's left to set up"
+      "setup_left": "What's left to set up",
+      "card_payments": "Card payments"
     },
     "skipped": {
       "excel_import": "They already have clients",
       "lead_forms": "A lead already came from a shared link",
-      "setup_left": "Their setup guide is finished"
+      "setup_left": "Their setup guide is finished",
+      "card_payments": "Card payments are connected, or on the way"
     },
     "days_after": "days after joining, at",
+    "days_after_paying": "days after they first pay for a plan, at",
+    "days_label_paying": "{{email}}: days after the first plan payment",
     "days_label": "{{email}}: days after joining",
     "hour_label": "{{email}}: time",
     "on_label": "{{email}}: on or off",
@@ -6796,11 +6800,12 @@
       "not_open": "Trial or plan ended",
       "already_done": "Skipped: already done",
       "late": "Not sent: too late",
+      "not_paying": "Once they pay for a plan",
       "waiting": "Goes {{day}}",
       "due": "Goes within the hour"
     },
     "open_item": "{{email}} on {{day}}",
-    "answer_note": "A studio that taps \"Get more leads\" in its setup guide gets Lead forms on day 1 and Excel on day 3."
+    "answer_note": "A studio that taps \"Get more leads\" in its setup guide gets Lead forms on day 1 and Excel on day 3. One that taps \"Get paid\" gets Card payments on day 1, Excel on day 3 and Lead forms on day 5."
   },
   "skins": {
     "title": "Skins",
