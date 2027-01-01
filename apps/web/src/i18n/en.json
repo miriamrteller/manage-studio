@@ -6692,6 +6692,17 @@
     "search": "Search by studio or words"
   },
   "platform_emails": {
+    "saved": {
+      "title": "Saved emails",
+      "intro": "Your own emails, ready to copy into a new message. Nothing is sent from here.",
+      "none": "No saved emails yet.",
+      "load_failed": "The saved emails couldn't be loaded.",
+      "welcome_on": "Goes by itself to the first studios from your link: {{given}} of {{places}} places given.",
+      "welcome_off": "Will go by itself to the first studios from your link. Not switched on yet.",
+      "copy": "Copy email",
+      "copied": "Copied. Paste it into a new message.",
+      "copy_failed": "This browser didn't let us copy. Try again on a computer."
+    },
     "title": "Emails to studios",
     "intro": "Short how-to emails from hello@opalswift.com, sent by themselves after a studio joins. Each studio gets each email once. Nothing goes out on Shabbat or holidays: it waits for the next working day.",
     "load_failed": "This page couldn't be loaded.",

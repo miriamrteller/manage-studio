@@ -235,6 +235,7 @@
       "set_studio_tips",
       "platform_studio_emails",
       "save_platform_studio_email",
+      "platform_saved_emails",
       "set_setup_first",
       "set_setup_step_skipped",
       "platform_studio_deletions",
@@ -336,7 +337,8 @@
       "studio_deletion_close",
       "studio_deletion_purge",
       "studio_deletion_files_left",
-      "osek_patur_email_facts"
+      "osek_patur_email_facts",
+      "give_welcome_spots"
     ]
   },
   "internal": {
@@ -420,6 +422,7 @@
       "studio_emails",
       "sync_founder_coupons",
       "studio_email_rows",
+      "set_free_until",
       "studio_setup_facts",
       "studio_stopped",
       "studio_deletion_hold",

@@ -35,6 +35,7 @@ const NOT_TO_CLIENTS: Record<string, string> = {
   'supabase/functions/_shared/payments/takbull/platform-alerts.ts': 'alerts to OpalSwift',
   'supabase/functions/_shared/payments/takbull/platform-setup-offer-send.ts': "OpalSwift's own offer to studios",
   'supabase/functions/_shared/studio-tips.ts': 'tips from OpalSwift to studios',
+  'supabase/functions/_shared/welcome-email.ts': 'a welcome from OpalSwift to studios',
 };
 
 /** A file writes its History rows itself. */
