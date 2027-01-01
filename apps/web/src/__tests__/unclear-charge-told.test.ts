@@ -129,12 +129,12 @@ describe('a card payment with no clear answer', () => {
 });
 
 describe('Takbull marks a paid charge it could not save as charged', () => {
-  it('settlePaidCharge writes charged: true; a charge with no answer does not', async () => {
+  it('settlePaidCharge writes charged: true with Takbull\'s order; a charge with no answer does not', async () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');
     const src = readFileSync(resolve(__dirname, '../../../../supabase/functions/_shared/payments/providers/takbull.ts'), 'utf8');
     const settle = src.slice(src.indexOf('private async settlePaidCharge('), src.indexOf('private async finalisePaidCharge('));
-    const charged = (text: string) => text.split('\n').filter((l) => /this\.auditUnclear\(.*, true\);$/.test(l.trim()));
+    const charged = (text: string) => text.split('\n').filter((l) => /noteTakbullChargeUnclear\(this\.service, .*, \{ orderRef, paidAt \}\);$/.test(l.trim()));
     expect(charged(settle)).toHaveLength(1);
     // Every other note (no answer, a status that isn't final) stays "unclear".
     expect(charged(src)).toHaveLength(1);
