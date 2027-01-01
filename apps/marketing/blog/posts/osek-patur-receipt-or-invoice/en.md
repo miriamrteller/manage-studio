@@ -3,7 +3,7 @@ title: "Osek patur: receipt or invoice? What to give your client, and when"
 description: "An osek patur gives a receipt, never a tax invoice. Which document fits each moment, what goes on it, and what to check before you use digital receipts."
 coverAlt: Two documents side by side, one with a tick and one with a line through it
 author: yoni
-publish: 2027-01-04 08:00
+publish: 2027-01-03 08:00
 taxOrLegal: true
 related: osek-patur-annual-declaration, from-osek-patur-to-osek-murshe, osek-patur-automation
 ---

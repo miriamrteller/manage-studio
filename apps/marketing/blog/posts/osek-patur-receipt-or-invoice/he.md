@@ -3,7 +3,7 @@ title: "עוסק פטור: קבלה או חשבונית? מה מוציאים ל�
 description: "עוסק פטור מוציא קבלה, אף פעם לא חשבונית מס. איזה מסמך מתאים לכל שלב, מה חייב להופיע בקבלה, ומה בודקים לפני שעוברים לקבלה דיגיטלית."
 coverAlt: שני מסמכים זה לצד זה, אחד עם סימן וי ואחד עם קו חוצה
 author: yoni
-publish: 2027-01-04 08:00
+publish: 2027-01-03 08:00
 taxOrLegal: true
 related: osek-patur-annual-declaration, from-osek-patur-to-osek-murshe, osek-patur-automation
 ---

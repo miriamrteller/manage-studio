@@ -13,6 +13,9 @@ import {
 } from "./platform-billing.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import { recordHqPayment, recordHqRefund } from "./platform-hq-ledger.ts";
+import { type DeclineEmail, runPlatformBilling } from "./platform-billing-charge.ts";
+import { sendDeclineEmails } from "./platform-decline-send.ts";
+import { studioDate } from "../../email-dist/studioTime.js";
 
 /**
  * "Change card" for a studio's OpalSwift plan (coordinator, 23 Dec 2026): Takbull's docs only
@@ -147,7 +150,7 @@ export async function refundCardCheck(
 export async function processCardCheckIpn(
   service: SupabaseClient,
   ipn: TakbullIpn,
-  deps: { api?: TakbullApi; now?: () => Date; alert?: RefundAlert } = {},
+  deps: { api?: TakbullApi; now?: () => Date; alert?: RefundAlert; notifyDeclined?: (email: DeclineEmail) => Promise<void> } = {},
 ): Promise<PlatformIpnResult> {
   const row = await loadCardCheck(service, ipn);
   if (!row) return { status: "unknown_order" };
@@ -190,7 +193,20 @@ export async function processCardCheckIpn(
     documentNumber: tx.documentNumber != null ? String(tx.documentNumber) : null,
     paidAt: nowIso,
   });
+  // A payment already due (a declined card, or a studio paused for not paying) is charged on the
+  // new card straight away, so the studio opens at once (owner, 31 Dec 2026: "the outstanding bill
+  // needs to be paid right away to unlock the studio"). Read before the save, which resets the tries.
+  const { data: dueSub, error: dueError } = await service
+    .from("studio_subscriptions")
+    .select("next_charge_on")
+    .eq("tenant_id", row.tenant_id)
+    .maybeSingle();
+  // Not known is not "nothing owed": the card is saved, and the next daily run charges it once (newCardSinceLastTry).
+  if (dueError) console.error("platform card check: could not read what is owed", row.tenant_id, dueError.message);
+  const today = studioDate((deps.now ?? (() => new Date()))());
+  const owedNow = !dueError && typeof dueSub?.next_charge_on === "string" && dueSub.next_charge_on <= today;
   // The new card replaces the old one only now; dates, plan and a cancellation stay as they are.
+  let saved = false;
   if (tx.cardToken) {
     const { error: saveError } = await service.rpc("save_studio_card_token", {
       p_tenant_id: row.tenant_id,
@@ -202,8 +218,19 @@ export async function processCardCheckIpn(
       p_setup_included: null,
     });
     if (saveError) console.error("platform card check: card not saved", row.id, saveError.message);
+    else saved = true;
   }
   await refundCardCheck(service, api, { ...row, takbull_transaction_id: ipn.transactionInternalNumber ?? null }, deps.alert);
+  if (saved && owedNow) {
+    // One period at most (nextChargeAfterPayment). owedOnly: past the retry days (a plan that ended
+    // unpaid has used its tries, and the new card is a new try), but only a period due now, read
+    // again in the run. Safe twice: a period with a payment that went through,
+    // or one with no answer yet, is never charged again (chargeStudio). Only a payment opens it.
+    const notifyDeclined = deps.notifyDeclined ?? ((email: DeclineEmail) => sendDeclineEmails(service, email));
+    await runPlatformBilling(service, { tenantId: row.tenant_id, owedOnly: true }, { api, now: deps.now, notifyDeclined }).catch((e) =>
+      console.error("platform card check: charge after the new card failed", row.tenant_id, e instanceof Error ? e.message : e)
+    );
+  }
   return { status: "succeeded", paymentId: row.id, duplicate: false };
 }
 

@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { supabase } from '@/lib/supabase';
 import { sendAuthEmailWithoutCheck } from '@/lib/loginEmailOtp';
 import { resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';

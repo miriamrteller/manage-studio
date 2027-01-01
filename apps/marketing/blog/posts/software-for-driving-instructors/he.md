@@ -3,7 +3,7 @@ title: "תוכנה למורה נהיגה: יומן שיעורים, תשלומי�
 description: "מה תוכנה למורי נהיגה צריכה לעשות בישראל: קביעת שיעורים, תשלומים, חשבוניות והספרים שחייבים לנהל. שש בדיקות ומבחן של 20 דקות."
 coverAlt: הגה ולידו שבוע של שיעורים, רובם מסומנים בסימן וי
 author: yoni
-publish: 2027-01-04 16:00
+publish: 2027-01-03 16:00
 taxOrLegal: true
 related: get-paid-on-time-freelancer, client-management-for-freelancers, from-osek-patur-to-osek-murshe
 ---

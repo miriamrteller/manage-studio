@@ -37,6 +37,7 @@ import type { BlastAccountSearchResult } from '../lib/notificationBlastSchema';
 import { normalizeRecipientEmail } from '../lib/recipientHumanSearch';
 import type { AccountExclusion } from '../lib/accountExclusion';
 import { friendlyError } from '@/lib/userError';
+import { NewWorkPausedNote, useNewWorkPaused } from '@/components/billing/planPause';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -73,6 +74,8 @@ interface NotificationBlastFormProps {
 
 export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormProps = {}) {
   const { t } = useTranslation();
+  // The first pause step (31 Dec 2026): no new work, said kindly, while the studio isn't paying.
+  const newWorkPaused = useNewWorkPaused();
   // Who a message can go to follows how the studio works (packages/shared/src/notifications.ts):
   // levels and classes with Classes, one package or service with Appointments or Projects.
   // No "one family" here (owner, 2 Dec 2026): one family, or any clients, are emailed from
@@ -334,6 +337,8 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
     }
     setConfirmOpen(true);
   };
+
+  if (newWorkPaused) return <NewWorkPausedNote className="max-w-2xl" />;
 
   return (
     <div className="space-y-4">

@@ -3,7 +3,7 @@ title: "הוצאות מוכרות לעוסק פטור: מה מוכר, כמה, ו
 description: "אילו הוצאות עוסק פטור יכול לדרוש במס הכנסה, מה מוכר רק בחלקו, ואיך יודעים אם 30% אוטומטיים של עוסק זעיר עדיפים. עם דוגמה במספרים."
 coverAlt: ערימת קבלות ליד עיגול שמחולק לשלושים ולשבעים אחוז
 author: yoni
-publish: 2027-01-04 12:00
+publish: 2027-01-03 12:00
 taxOrLegal: true
 related: osek-patur-or-osek-zair, osek-patur-receipt-or-invoice, how-to-open-an-osek-patur
 ---

@@ -3,7 +3,7 @@ title: "Photography contract template for Israel: what to write, clause by claus
 description: "A short photography contract to fill in and take to a lawyer, with the point many Israeli photographers miss: who owns the photos of a private event."
 coverAlt: A contract page with ticked lines and a signature, beside a camera lens
 author: yoni
-publish: 2027-01-05 12:00
+publish: 2027-01-04 08:00
 taxOrLegal: true
 related: photography-quote-template, photographer-deposits-and-receipts, freelance-contract-checklist
 ---

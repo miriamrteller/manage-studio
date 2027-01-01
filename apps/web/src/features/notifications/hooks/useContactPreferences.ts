@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { supabase } from '@/lib/supabase';
 import { ContactPreferencesSchema, ContactPreferencesUpdate } from '@shared/schemas';
 import { useCurrentUser } from '@/hooks/useCurrentUser';

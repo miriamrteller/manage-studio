@@ -5380,6 +5380,9 @@ export type Database = {
         Row: {
           charging_enabled: boolean
           id: boolean
+          studio_copy_opened_at: string | null
+          studio_deletion_from: string
+          studio_deletion_on: boolean
           takbull_api_key_enc: string | null
           takbull_api_secret_enc: string | null
           takbull_child_package_id: string | null
@@ -5391,6 +5394,9 @@ export type Database = {
         Insert: {
           charging_enabled?: boolean
           id?: boolean
+          studio_copy_opened_at?: string | null
+          studio_deletion_from?: string
+          studio_deletion_on?: boolean
           takbull_api_key_enc?: string | null
           takbull_api_secret_enc?: string | null
           takbull_child_package_id?: string | null
@@ -5402,6 +5408,9 @@ export type Database = {
         Update: {
           charging_enabled?: boolean
           id?: boolean
+          studio_copy_opened_at?: string | null
+          studio_deletion_from?: string
+          studio_deletion_on?: boolean
           takbull_api_key_enc?: string | null
           takbull_api_secret_enc?: string | null
           takbull_child_package_id?: string | null
@@ -7132,6 +7141,117 @@ export type Database = {
           },
         ]
       }
+      studio_deletion_keep: {
+        Row: {
+          kept_at: string
+          kept_by: string | null
+          tenant_id: string
+        }
+        Insert: {
+          kept_at?: string
+          kept_by?: string | null
+          tenant_id: string
+        }
+        Update: {
+          kept_at?: string
+          kept_by?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_deletion_keep_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_deletion_steps: {
+        Row: {
+          closed_at: string | null
+          held: string | null
+          held_told_at: string | null
+          payment_checked_at: string | null
+          sent: Json
+          stopped_at: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          closed_at?: string | null
+          held?: string | null
+          held_told_at?: string | null
+          payment_checked_at?: string | null
+          sent?: Json
+          stopped_at: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          held?: string | null
+          held_told_at?: string | null
+          payment_checked_at?: string | null
+          sent?: Json
+          stopped_at?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_deletion_steps_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_deletions: {
+        Row: {
+          custom_domain_ids: string[]
+          deleted_at: string
+          files_deleted_at: string | null
+          files_to_delete: number
+          reason: string
+          rows_deleted: number
+          stopped_at: string
+          subdomain: string
+          tenant_id: string
+        }
+        Insert: {
+          custom_domain_ids?: string[]
+          deleted_at?: string
+          files_deleted_at?: string | null
+          files_to_delete: number
+          reason: string
+          rows_deleted: number
+          stopped_at: string
+          subdomain: string
+          tenant_id: string
+        }
+        Update: {
+          custom_domain_ids?: string[]
+          deleted_at?: string
+          files_deleted_at?: string | null
+          files_to_delete?: number
+          reason?: string
+          rows_deleted?: number
+          stopped_at?: string
+          subdomain?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_deletions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       studio_feedback: {
         Row: {
           created_at: string
@@ -7230,6 +7350,118 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_files: {
+        Row: {
+          copy_checked: boolean
+          copy_deleted_at: string | null
+          copy_path: string
+          copy_sha256: string
+          delivered: boolean | null
+          file_deleted_at: string | null
+          id: string
+          kind: string
+          link_ends_at: string
+          link_token_hash: string
+          made_at: string
+          manifest: Json
+          password_enc: string
+          sent_at: string | null
+          sent_to: string[] | null
+          stopped_at: string
+          tenant_id: string
+          zip_bytes: number
+          zip_path: string
+          zip_sha256: string
+        }
+        Insert: {
+          copy_checked: boolean
+          copy_deleted_at?: string | null
+          copy_path: string
+          copy_sha256: string
+          delivered?: boolean | null
+          file_deleted_at?: string | null
+          id?: string
+          kind: string
+          link_ends_at: string
+          link_token_hash: string
+          made_at?: string
+          manifest: Json
+          password_enc: string
+          sent_at?: string | null
+          sent_to?: string[] | null
+          stopped_at: string
+          tenant_id: string
+          zip_bytes: number
+          zip_path: string
+          zip_sha256: string
+        }
+        Update: {
+          copy_checked?: boolean
+          copy_deleted_at?: string | null
+          copy_path?: string
+          copy_sha256?: string
+          delivered?: boolean | null
+          file_deleted_at?: string | null
+          id?: string
+          kind?: string
+          link_ends_at?: string
+          link_token_hash?: string
+          made_at?: string
+          manifest?: Json
+          password_enc?: string
+          sent_at?: string | null
+          sent_to?: string[] | null
+          stopped_at?: string
+          tenant_id?: string
+          zip_bytes?: number
+          zip_path?: string
+          zip_sha256?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_files_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_files_events: {
+        Row: {
+          at: string
+          code_ends_at: string | null
+          code_hash: string | null
+          files_id: string
+          id: number
+          kind: string
+        }
+        Insert: {
+          at?: string
+          code_ends_at?: string | null
+          code_hash?: string | null
+          files_id: string
+          id?: number
+          kind: string
+        }
+        Update: {
+          at?: string
+          code_ends_at?: string | null
+          code_hash?: string | null
+          files_id?: string
+          id?: number
+          kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_files_events_files_id_fkey"
+            columns: ["files_id"]
+            isOneToOne: false
+            referencedRelation: "studio_files"
             referencedColumns: ["id"]
           },
         ]
@@ -7396,6 +7628,7 @@ export type Database = {
         Row: {
           email_key: string
           enabled: boolean
+          month_days: number[] | null
           tenant_id: string
           updated_at: string
           updated_by: string | null
@@ -7403,6 +7636,7 @@ export type Database = {
         Insert: {
           email_key: string
           enabled: boolean
+          month_days?: number[] | null
           tenant_id: string
           updated_at?: string
           updated_by?: string | null
@@ -7410,6 +7644,7 @@ export type Database = {
         Update: {
           email_key?: string
           enabled?: boolean
+          month_days?: number[] | null
           tenant_id?: string
           updated_at?: string
           updated_by?: string | null
@@ -8140,6 +8375,7 @@ export type Database = {
           created_at: string
           currency: string
           custom_domain: string | null
+          deleted_at: string | null
           early_features: boolean
           email_every_receipt: boolean
           email_texts: Json
@@ -8184,6 +8420,7 @@ export type Database = {
           offline_payment_instructions: string | null
           onboarding_status: string
           osek_patur_emails: boolean
+          pause_emails_sent: string[]
           payment_flow: string
           payment_provider: string
           payment_provider_account_id: string | null
@@ -8261,6 +8498,7 @@ export type Database = {
           created_at?: string
           currency?: string
           custom_domain?: string | null
+          deleted_at?: string | null
           early_features?: boolean
           email_every_receipt?: boolean
           email_texts?: Json
@@ -8305,6 +8543,7 @@ export type Database = {
           offline_payment_instructions?: string | null
           onboarding_status?: string
           osek_patur_emails?: boolean
+          pause_emails_sent?: string[]
           payment_flow?: string
           payment_provider?: string
           payment_provider_account_id?: string | null
@@ -8382,6 +8621,7 @@ export type Database = {
           created_at?: string
           currency?: string
           custom_domain?: string | null
+          deleted_at?: string | null
           early_features?: boolean
           email_every_receipt?: boolean
           email_texts?: Json
@@ -8426,6 +8666,7 @@ export type Database = {
           offline_payment_instructions?: string | null
           onboarding_status?: string
           osek_patur_emails?: boolean
+          pause_emails_sent?: string[]
           payment_flow?: string
           payment_provider?: string
           payment_provider_account_id?: string | null
@@ -10502,6 +10743,7 @@ export type Database = {
           status: string
         }[]
       }
+      my_studio_deletion: { Args: never; Returns: Json }
       my_studio_subscription: {
         Args: never
         Returns: {
@@ -10708,6 +10950,10 @@ export type Database = {
           step_months: number
         }[]
       }
+      platform_retry_studio_deletion: {
+        Args: { p_tenant_id: string }
+        Returns: undefined
+      }
       platform_set_feature_override: {
         Args: {
           p_enabled: boolean
@@ -10721,6 +10967,14 @@ export type Database = {
         Args: { p_day: string; p_tenant_id: string }
         Returns: string
       }
+      platform_set_studio_deletion: {
+        Args: { p_on: boolean }
+        Returns: undefined
+      }
+      platform_set_studio_deletion_keep: {
+        Args: { p_keep: boolean; p_tenant_id: string }
+        Returns: undefined
+      }
       platform_setup_call_choices: {
         Args: never
         Returns: {
@@ -10732,7 +10986,14 @@ export type Database = {
           price_minor: number
         }[]
       }
+      platform_studio_copy_opened: { Args: never; Returns: undefined }
+      platform_studio_copy_test_again: { Args: never; Returns: undefined }
+      platform_studio_deletions: { Args: never; Returns: Json }
       platform_studio_emails: { Args: never; Returns: Json }
+      platform_studio_nothing_paid: {
+        Args: { p_tenant_id: string }
+        Returns: undefined
+      }
       platform_support_auth_user_id: {
         Args: { p_email: string }
         Returns: string
@@ -11468,6 +11729,24 @@ export type Database = {
         Args: { p_card_type_id: string; p_person_id?: string }
         Returns: Json
       }
+      studio_deletion_close: { Args: { p_tenant_id: string }; Returns: boolean }
+      studio_deletion_due: {
+        Args: never
+        Returns: {
+          files: Json
+          hold: string
+          language: string
+          name: string
+          paid_before: boolean
+          reason: string
+          steps: Json
+          stopped_at: string
+          switched_on: boolean
+          tenant_id: string
+        }[]
+      }
+      studio_deletion_files_left: { Args: never; Returns: Json }
+      studio_deletion_purge: { Args: { p_tenant_id: string }; Returns: Json }
       studio_email_facts: {
         Args: never
         Returns: {
@@ -11496,6 +11775,7 @@ export type Database = {
           is_on: boolean
         }[]
       }
+      studio_files_password: { Args: { p_files_id: string }; Returns: string }
       studio_help_paid_agorot: {
         Args: { p_tenant_id: string }
         Returns: number
@@ -11505,6 +11785,7 @@ export type Database = {
         Args: { p_from: string; p_tenant_id: string; p_to: string }
         Returns: number
       }
+      studio_purge_running: { Args: { p_tenant_id: string }; Returns: boolean }
       studio_taking_new_bookings: {
         Args: { p_tenant_id: string }
         Returns: boolean

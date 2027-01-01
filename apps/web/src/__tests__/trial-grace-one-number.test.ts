@@ -1,16 +1,17 @@
 /**
  * The booking grace after an unpaid trial is one number, TRIAL_GRACE_DAYS in
- * packages/shared/src/platformPlan.ts (owner, 26 Dec 2026: 5 days, was 14).
+ * packages/shared/src/platformPlan.ts (owner, 31 Dec 2026: 28 days, the last pause step; it was 5
+ * from 26 Dec, and 14 before).
  *
  * - The app, the trial emails and the database all get the date from bookingsCloseAfterTrial:
  *   provision-studio passes it to the database, which stores it in tenants.bookings_close_at.
  * - Texts say the date, not the number. Where a text does give a number of days after the
- *   trial ends (terms, website, help, docs), it must be TRIAL_GRACE_DAYS.
+ *   trial ends (terms, website, help, docs), it must be one of PAUSE_STEP_DAYS.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { TRIAL_GRACE_DAYS, PLATFORM_TRIAL_DAYS } from '@shared/platformPlan';
+import { PAUSE_STEP_DAYS, TRIAL_GRACE_DAYS, PLATFORM_TRIAL_DAYS } from '@shared/platformPlan';
 
 const ROOT = join(__dirname, '../../../..');
 
@@ -36,8 +37,8 @@ const EN = /(\d+)\s*(?:-|\s)?days?\s+after\s+(?:the|your|its)?\s*(?:free\s+)?tri
 const HE = /(\d+)\s*(?:ימים|יום)\s+אחרי\s+(?:סוף\s+)?(?:תקופת\s+)?(?:ה)?ניסיון/g;
 
 describe('one booking grace number (trial-grace-one-number)', () => {
-  it('the grace is the owner’s 5 days, and the trial stays 14', () => {
-    expect(TRIAL_GRACE_DAYS).toBe(5);
+  it('the grace is the owner’s 28 days (the last pause step), and the trial stays 14', () => {
+    expect(TRIAL_GRACE_DAYS).toBe(28);
     expect(PLATFORM_TRIAL_DAYS).toBe(14);
   });
 
@@ -53,7 +54,8 @@ describe('one booking grace number (trial-grace-one-number)', () => {
     }
   });
 
-  it('every text that names the number of days after the trial uses TRIAL_GRACE_DAYS', () => {
+  // The pause steps (7, 14, 28 days) are the only numbers a text may give after the trial.
+  it('every text that names the number of days after the trial uses PAUSE_STEP_DAYS', () => {
     const scanned = [
       ...files(join(ROOT, 'apps/web/src/i18n'), ['.json']),
       ...files(join(ROOT, 'packages/shared/src/i18n'), ['.json']),
@@ -67,7 +69,7 @@ describe('one booking grace number (trial-grace-one-number)', () => {
       for (const re of [EN, HE]) {
         for (const m of text.matchAll(re)) {
           const n = Number(m[1]);
-          if (n !== TRIAL_GRACE_DAYS) wrong.push(`${relative(ROOT, f)}: "${m[0]}"`);
+          if (!(Object.values(PAUSE_STEP_DAYS) as number[]).includes(n)) wrong.push(`${relative(ROOT, f)}: "${m[0]}"`);
         }
       }
     }

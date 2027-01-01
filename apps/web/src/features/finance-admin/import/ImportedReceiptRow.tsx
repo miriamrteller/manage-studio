@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { receiptNeedsClientEmail } from '@shared/paymentReceipt';
 import { Button } from '@/components/ui/button';

@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import { PayPalReferenceField } from '@/features/finance/components/PayPalReferenceField';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { formatCurrency, formatDate } from '@shared/format';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';

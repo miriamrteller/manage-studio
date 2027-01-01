@@ -176,8 +176,15 @@ Every green merge to `main` already deploys. Use this only to re-run a release.
    The summary ends with a table of results. Green = done. Red = read which
    row failed; a failed database check means the app was not deployed.
 
-Alternative trigger: push a tag `prod-2026-11-05` (any `prod-*`) on a commit that
-is on `main`.
+Alternative trigger: push a tag `prod-2026-11-05` (any `prod-*` except `prod-web-*`)
+on a commit that is on `main`.
+
+A release by hand or by tag is refused, with the reason in the run, when:
+- the commit's push CI on `main` hasn't passed, or is still running (start it again once it is green);
+- the commit is older than what is live (prod never goes backwards: revert on `main` and release that).
+
+The commit that is live may always be released again, to redeploy it when part of a release failed.
+A *dry_run* only warns in both cases.
 
 ## Rollback
 

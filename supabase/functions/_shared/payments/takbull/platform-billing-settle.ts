@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { recordHqPayment } from "./platform-hq-ledger.ts";
-import { founderPriceAtCharge, nextPaymentDay, savedPlanCharge, type PlanInterval } from "../../email-dist/platformPlan.js";
+import { founderPriceAtCharge, nextChargeAfterPayment, nextPaymentDay, savedPlanCharge, type PlanInterval } from "../../email-dist/platformPlan.js";
+import { studioDate } from "../../email-dist/studioTime.js";
 
 /** Our order reference for a platform payment (pb_<platform_payments.id>). */
 export const PLATFORM_ORDER_PREFIX = "pb_";
@@ -129,11 +130,13 @@ export async function settleSavedPlanCharge(
   if (!settled) return false;
 
   // Only from the period this charge paid for: a later run may already have moved it on.
+  // Never a second overdue period: back from a pause, the next charge is a period after today.
+  const next = nextChargeAfterPayment(p.plan.next, studioDate(new Date(p.nowIso)), p.plan.interval);
   const { error: subError } = await service
     .from("studio_subscriptions")
     .update({
-      next_charge_on: p.plan.next,
-      paid_through: p.plan.next,
+      next_charge_on: next,
+      paid_through: next,
       failed_attempts: 0,
       last_failed_at: null,
       ...p.plan.switched,

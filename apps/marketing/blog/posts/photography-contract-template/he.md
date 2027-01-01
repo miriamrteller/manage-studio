@@ -3,7 +3,7 @@ title: "חוזה צילום: דוגמה להעתקה, סעיף אחרי סעיף
 description: "חוזה צילום קצר למילוי ולהצגה לעורך דין, עם הנקודה שהרבה צלמים מפספסים: למי שייכות התמונות מאירוע פרטי."
 coverAlt: דף חוזה עם שורות מסומנות וחתימה, ולידו עדשת מצלמה
 author: yoni
-publish: 2027-01-05 12:00
+publish: 2027-01-04 08:00
 taxOrLegal: true
 related: photography-quote-template, photographer-deposits-and-receipts, freelance-contract-checklist
 ---

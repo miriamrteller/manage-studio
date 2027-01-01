@@ -3,7 +3,7 @@ title: "Israeli invoices explained in English: which one you need, and what's on
 description: "Heshbonit mas, heshbonit iska, kabala: what each Israeli invoice is, what a tax invoice must show, the 14-day rule and the allocation number."
 coverAlt: Three documents in a row, joined by a line, the last one with a number tag
 author: yoni
-publish: 2027-01-05 16:00
+publish: 2027-01-04 12:00
 taxOrLegal: true
 related: osek-patur-receipt-or-invoice, from-osek-patur-to-osek-murshe, get-paid-on-time-freelancer
 ---
