@@ -1,5 +1,5 @@
 /* @ts-self-types="./paymentsTodo.d.ts" */
-import { receiptBox } from './paymentReceipt.js';
+import { isRefundDocumentCheck, receiptBox } from './paymentReceipt.js';
 import { rowState } from './importedReceipts.js';
 /**
  * Finance > Payments "To do" rules (owner, 28 Dec 2026), kept here so the Payments page and
@@ -22,9 +22,11 @@ export const NEEDS_RECEIPT_PAYMENT_SELECT = 'id, status, charge_type, provider, 
 const NEEDS_RECEIPT_STATES = new Set(['can_create', 'unsure']);
 /** Pure: the payments that still need a receipt, by the receipt box's own rule. */
 export function paymentsNeedingReceipt(payments, invoicingProvider) {
-    // A refund's unclear credit document is checked on the refund itself, not in this list of receipts.
-    return payments.filter((p) => p.charge_type !== 'refund' &&
-        NEEDS_RECEIPT_STATES.has(receiptBox(p, { invoicingProvider, clientEmail: p.person?.email }).state));
+    return payments.filter((p) => {
+        const box = receiptBox(p, { invoicingProvider, clientEmail: p.person?.email });
+        // A refund's unclear credit document is checked on the refund itself, not in this list of receipts.
+        return NEEDS_RECEIPT_STATES.has(box.state) && !isRefundDocumentCheck(box);
+    });
 }
 /** Pure: imported sheet rows that can still get a receipt. */
 export function importedNeedingReceipt(rows) {

@@ -6,7 +6,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
-import { receiptBox } from '@shared/paymentReceipt';
+import { isRefundDocumentCheck, receiptBox } from '@shared/paymentReceipt';
+import { isFoundInProvider, paymentDocumentStatus, RECEIPT_FOUND_IN_PROVIDER } from '@shared/paymentDocuments';
 import { paymentsNeedingReceipt } from '@shared/paymentsTodo';
 import { handleStudioReceiptAction, PaymentReceiptRequestSchema } from '../../../../supabase/functions/_shared/payments/payment-receipt.ts';
 import en from '../i18n/en.json';
@@ -86,5 +87,63 @@ describe('an unclear refund document', () => {
     fake.db.tables.payments[0].document_queue = [fake.db.tables.document_queue[0]];
     expect(await press(fake, true)).toMatchObject({ ok: false, reason: 'not_unsure' });
     expect(fake.db.tables.document_queue[0]).toMatchObject({ status: 'pending' });
+  });
+
+  it('two presses at once: the row changes once and one note is saved', async () => {
+    const fake = seed();
+    const [a, b] = await Promise.all([press(fake, true), press(fake, true)]);
+    expect([a, b].filter((r) => r.ok)).toHaveLength(1);
+    expect([a, b].find((r) => !r.ok)).toMatchObject({ reason: 'not_unsure' });
+    expect(fake.db.tables.audit_log.filter((x) => x.action === 'receipt_unsure_resolved')).toHaveLength(1);
+  });
+
+  it('refuses an answer that is not yes or no', () => {
+    expect(PaymentReceiptRequestSchema.safeParse({ action: 'resolve_unsure', payment_id: REFUND, found: 'yes' }).success).toBe(false);
+  });
+
+  it('a failed save is not taken as done: it throws and saves no note', async () => {
+    const fake = seed();
+    const realFrom = fake.client.from;
+    (fake.client as { from: unknown }).from = (table: string) => {
+      const q = realFrom(table) as { update: (f: unknown) => unknown };
+      if (table === 'document_queue') {
+        const failing = { eq: () => failing, select: () => failing,
+          then: (ok: (v: unknown) => unknown) => ok({ data: null, error: { message: 'save failed' } }) };
+        q.update = () => failing;
+      }
+      return q;
+    };
+    await expect(press(fake, true)).rejects.toMatchObject({ message: 'save failed' });
+    expect(fake.db.tables.audit_log).toHaveLength(0);
+  });
+});
+
+describe('a document the studio found in their invoicing service (sales and refunds, one rule)', () => {
+  const found = { ...unsureRow, status: 'not_issued', last_error: RECEIPT_FOUND_IN_PROVIDER };
+
+  it('is never called "not issued": the payments log and accountant export say it was made there', () => {
+    expect(isFoundInProvider(found)).toBe(true);
+    expect(isFoundInProvider({ ...found, last_error: null })).toBe(false);
+    expect(paymentDocumentStatus(refundPayment([found]) as never, { invoicing_provider: 'ypay' }))
+      .toEqual({ issued: false, reason: 'made_in_provider' });
+    const sale = { ...refundPayment([{ ...found, document_kind: 'sale' }]), charge_type: 'initial', total_amount_minor: 5000 };
+    expect(paymentDocumentStatus(sale as never, { invoicing_provider: 'ypay' })).toEqual({ issued: false, reason: 'made_in_provider' });
+    expect(en.finance.accountant_export.no_document.made_in_provider).toBeTruthy();
+    expect(he.finance.accountant_export.no_document.made_in_provider).toBeTruthy();
+  });
+
+  it('the "Not issued" card leaves out found rows, by the same rule', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const card = readFileSync(resolve(__dirname, '../features/finance-admin/components/DocumentsNotIssuedCard.tsx'), 'utf8');
+    expect(card).toMatch(/last_error\.neq\.\$\{RECEIPT_FOUND_IN_PROVIDER\}/);
+    expect(card).not.toMatch(/\.in\('status', \['not_issued', 'dead'\]\)/);
+  });
+
+  it('a refund whose credit document was made stays in the receipt lists; only the check is kept off them', () => {
+    const made = { ...refundPayment([]), external_document_id: 'D1', external_document_number: '17' };
+    expect(isRefundDocumentCheck(receiptBox(made as never, { invoicingProvider: 'ypay', clientEmail: null }))).toBe(false);
+    expect(isRefundDocumentCheck(receiptBox(refundPayment([unsureRow]) as never, { invoicingProvider: 'ypay', clientEmail: null }))).toBe(true);
+    expect(isRefundDocumentCheck(receiptBox(refundPayment([found]) as never, { invoicingProvider: 'ypay', clientEmail: null }))).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { receiptBox, receiptForManualPaymentPossible, receiptNotSentIsKnown } from '@shared/paymentReceipt';
+import { isRefundDocumentCheck, receiptBox, receiptForManualPaymentPossible, receiptNotSentIsKnown } from '@shared/paymentReceipt';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import {
@@ -52,9 +52,10 @@ export function receiptLists(input: {
 }): { open: ReceiptLine[]; notSent: ReceiptLine[]; done: ReceiptLine[]; old: ReceiptLine[]; never: ReceiptLine[]; shown: number; total: number } {
   const { imported, invoicingProvider, madeNow } = input;
   const fromSheet = new Set(imported.map((r) => r.payment_id).filter(Boolean));
+  const boxOf = (p: PaymentToReceipt) => receiptBox(p, { invoicingProvider, clientEmail: p.person?.email });
   // A refund's unclear credit document is checked on the refund itself, not in these receipt lists.
-  const here = (list: PaymentToReceipt[]) => list.filter((p) => !fromSheet.has(p.id) && p.charge_type !== 'refund');
-  const stateOf = (p: PaymentToReceipt) => receiptBox(p, { invoicingProvider, clientEmail: p.person?.email }).state;
+  const here = (list: PaymentToReceipt[]) => list.filter((p) => !fromSheet.has(p.id) && !isRefundDocumentCheck(boxOf(p)));
+  const stateOf = (p: PaymentToReceipt) => boxOf(p).state;
 
   const sheetRows = input.source === 'here' ? [] : imported;
   const without = input.source === 'imported' ? [] : here(input.withoutReceipt);

@@ -1,6 +1,7 @@
 /* @ts-self-types="./paymentReceipt.d.ts" */
 import { documentWordFor } from './documentKind.js';
 import { documentRouteFor } from './documentRoute.js';
+import { isFoundInProvider, RECEIPT_FOUND_IN_PROVIDER } from './paymentDocuments.js';
 import { isManualPaymentMethod } from './paymentMethods.js';
 import { receiptProblemFrom } from './receiptProblems.js';
 import { studioDate } from './studioTime.js';
@@ -30,11 +31,7 @@ export function receiptNeedsClientEmail(invoicingProvider) {
  * YPay isn't here: it is told not to email.
  */
 export const CARD_SERVICE_MAY_EMAIL_RECEIPT = ['grow', 'icount', 'invoice4u', 'takbull'];
-/**
- * document_queue.last_error when the studio told us the receipt is in their invoicing service
- * after it didn't answer in time ("It's there"). Nothing is issued again for that payment.
- */
-export const RECEIPT_FOUND_IN_PROVIDER = 'studio_found_it_in_invoicing_service';
+export { RECEIPT_FOUND_IN_PROVIDER };
 /** document_queue statuses that hold the one receipt a payment may get. */
 export const RECEIPT_QUEUE_HOLDS = ['pending', 'processing', 'unsure'];
 /**
@@ -75,6 +72,14 @@ function latestRow(rows, kind) {
     const mine = (rows ?? []).filter((r) => r.document_kind === kind);
     return mine.sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
 }
+/**
+ * The box is a refund's credit-document check ("did you find it?" or "it's there"). It belongs on
+ * the refund itself, not in the lists of receipts to make or send. A refund whose credit document
+ * was made is an ordinary "made" box and stays in those lists.
+ */
+export function isRefundDocumentCheck(box) {
+    return 'refund' in box && box.refund === true;
+}
 /** Pure: what the receipt box shows for this payment. */
 export function receiptBox(payment, ctx) {
     if (payment.external_document_id || payment.external_document_number) {
@@ -93,7 +98,7 @@ export function receiptBox(payment, ctx) {
         const refundRow = latestRow(payment.document_queue, 'refund');
         if (refundRow?.status === 'unsure')
             return { state: 'unsure', refund: true };
-        if (refundRow?.status === 'not_issued' && refundRow.last_error === RECEIPT_FOUND_IN_PROVIDER) {
+        if (isFoundInProvider(refundRow)) {
             return { state: 'made_in_provider', refund: true };
         }
         return { state: 'hidden' };
@@ -106,7 +111,7 @@ export function receiptBox(payment, ctx) {
     }
     if (latest?.status === 'unsure')
         return { state: 'unsure' };
-    if (latest?.status === 'not_issued' && latest.last_error === RECEIPT_FOUND_IN_PROVIDER) {
+    if (isFoundInProvider(latest)) {
         return { state: 'made_in_provider' };
     }
     // Only money the studio recorded (cash, bank transfer, Bit): a card payment's document comes

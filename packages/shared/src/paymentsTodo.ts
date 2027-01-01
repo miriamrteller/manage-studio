@@ -1,4 +1,4 @@
-import { receiptBox, type ReceiptPaymentFacts } from './paymentReceipt.js';
+import { isRefundDocumentCheck, receiptBox, type ReceiptPaymentFacts } from './paymentReceipt.js';
 import { rowState, type ImportedRowFacts } from './importedReceipts.js';
 import type { OwedItem } from './owed.js';
 
@@ -31,11 +31,11 @@ export function paymentsNeedingReceipt<P extends ReceiptPaymentFacts & { person?
   payments: P[],
   invoicingProvider: string | null | undefined,
 ): P[] {
-  // A refund's unclear credit document is checked on the refund itself, not in this list of receipts.
-  return payments.filter((p) =>
-    p.charge_type !== 'refund' &&
-    NEEDS_RECEIPT_STATES.has(receiptBox(p, { invoicingProvider, clientEmail: p.person?.email }).state),
-  );
+  return payments.filter((p) => {
+    const box = receiptBox(p, { invoicingProvider, clientEmail: p.person?.email });
+    // A refund's unclear credit document is checked on the refund itself, not in this list of receipts.
+    return NEEDS_RECEIPT_STATES.has(box.state) && !isRefundDocumentCheck(box);
+  });
 }
 
 /** Pure: imported sheet rows that can still get a receipt. */
