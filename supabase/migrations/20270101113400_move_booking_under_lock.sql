@@ -16,7 +16,7 @@
 -- It returns 'ok', 'taken' or 'not_changeable'. For Edge Functions only: change-booking checks
 -- who may change the booking first.
 --
--- DEPENDENCIES: 20270101113100_move_booking_next_to_itself.sql (after 20270101113200_founder_places_left.sql)
+-- DEPENDENCIES: 20270101113100_move_booking_next_to_itself.sql (after 20270101113300_founder_free_until.sql)
 -- =============================================================================
 
 SET lock_timeout = '10s';
