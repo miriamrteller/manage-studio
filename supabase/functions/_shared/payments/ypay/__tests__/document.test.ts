@@ -106,7 +106,7 @@ Deno.test("response parser reads the v2.1 shape and the callback spelling", () =
 Deno.test("retry policy: transient vs permanent YPay failures", () => {
   assertEquals(isRetryableYpayDocumentError({ code: 1004 }), true); // token expired
   assertEquals(isRetryableYpayDocumentError({ code: 2002 }), true); // token already active
-  assertEquals(isRetryableYpayDocumentError({ code: 3006 }), true); // document general error
+  assertEquals(isRetryableYpayDocumentError({ code: 3006 }), false); // document general error: unclear, never retried
   assertEquals(isRetryableYpayDocumentError({ httpStatus: 503 }), true);
   assertEquals(isRetryableYpayDocumentError({}), true); // network / timeout
   assertEquals(isRetryableYpayDocumentError({ code: 3011 }), false); // payment methods missing

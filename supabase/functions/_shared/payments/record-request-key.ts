@@ -82,7 +82,7 @@ function isOneWorkingClash(error: { code?: string; message?: string }): boolean 
 
 export async function claimRefundKey(
   service: SupabaseClient,
-  params: { tenantId: string; key: string; originalPaymentId: string },
+  params: { tenantId: string; key: string; originalPaymentId: string; byHand?: boolean },
   now: Date = new Date(),
 ): Promise<RefundClaim> {
   const insert = () =>
@@ -90,6 +90,8 @@ export async function claimRefundKey(
       tenant_id: params.tenantId,
       request_key: params.key,
       original_payment_id: params.originalPaymentId,
+      // Recorded by hand: no provider is asked (stuck-refunds words its email to fit).
+      by_hand: params.byHand === true,
     });
   let { error } = await insert();
   if (error && isOneWorkingClash(error)) {
