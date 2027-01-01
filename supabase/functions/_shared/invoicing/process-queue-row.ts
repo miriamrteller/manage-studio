@@ -87,10 +87,7 @@ export async function processQueueRow(
     // payment (bundled callback landed first, or a replayed/duplicate queue row) must
     // never be issued twice — the provider would number a second legal document.
     if (row.document_kind === "sale" && paymentRow.external_document_id) {
-      await service
-        .from("document_queue")
-        .update({ status: "succeeded", succeeded_at: now, last_error: null })
-        .eq("id", row.id);
+      await setRowStatus(service, row, { status: "succeeded", succeeded_at: now, last_error: null });
       await deliverClientDocumentEmail(service, row.tenant_id, row.payment_id, paymentRow);
       return "succeeded";
     }
@@ -119,10 +116,7 @@ export async function processQueueRow(
       skipIfPresent: true,
     });
 
-    await service
-      .from("document_queue")
-      .update({ status: "succeeded", succeeded_at: now, last_error: null })
-      .eq("id", row.id);
+    await setRowStatus(service, row, { status: "succeeded", succeeded_at: now, last_error: null });
 
     if (row.document_kind === "sale") {
       await deliverClientDocumentEmail(service, row.tenant_id, row.payment_id, paymentRow);
@@ -138,31 +132,25 @@ export async function processQueueRow(
 
     // No clear answer: it may have been made. Never retried on its own (owner, 24 Dec 2026).
     if (err instanceof InvoicingProviderError && err.outcomeUnknown) {
-      await service
-        .from("document_queue")
-        .update({
-          status: "unsure",
-          attempts: nextAttempts,
-          last_error: message,
-          processing_started_at: null,
-        })
-        .eq("id", row.id);
-      return "unsure";
-    }
-
-    await service
-      .from("document_queue")
-      .update({
-        status: isDead ? "dead" : "pending",
+      await setRowStatus(service, row, {
+        status: "unsure",
         attempts: nextAttempts,
         last_error: message,
         processing_started_at: null,
-        scheduled_for: isDead ? now : backoffScheduledFor(nextAttempts),
-      })
-      .eq("id", row.id);
+      });
+      return "unsure";
+    }
+
+    await setRowStatus(service, row, {
+      status: isDead ? "dead" : "pending",
+      attempts: nextAttempts,
+      last_error: message,
+      processing_started_at: null,
+      scheduled_for: isDead ? now : backoffScheduledFor(nextAttempts),
+    });
 
     if (isDead) {
-      const { data: existingAlert } = await service
+      const { data: existingAlert, error: alertReadError } = await service
         .from("audit_log")
         .select("id")
         .eq("tenant_id", row.tenant_id)
@@ -170,7 +158,10 @@ export async function processQueueRow(
         .eq("entity_id", row.id)
         .maybeSingle();
 
-      if (!existingAlert) {
+      // A failed read is not "no alert yet": add none rather than a second one. The row stays dead.
+      if (alertReadError) {
+        console.error("[issue-document] dead alert check failed:", alertReadError.message);
+      } else if (!existingAlert) {
         await service.from("audit_log").insert({
           tenant_id: row.tenant_id,
           action: "document_queue_dead_alert",
@@ -183,6 +174,24 @@ export async function processQueueRow(
 
     return isDead ? "dead" : "retry";
   }
+}
+
+/**
+ * Saves the row's new status, for this studio only. If the save fails the row stays
+ * 'processing', and the stale sweep later makes it 'unsure' (the studio checks once), so it
+ * is never sent again on its own; the failure is logged.
+ */
+async function setRowStatus(
+  service: SupabaseClient,
+  row: QueueRow,
+  fields: Record<string, unknown>,
+): Promise<void> {
+  const { error } = await service
+    .from("document_queue")
+    .update(fields)
+    .eq("id", row.id)
+    .eq("tenant_id", row.tenant_id);
+  if (error) console.error("[issue-document] status save failed:", { rowId: row.id, status: fields.status, message: error.message });
 }
 
 /**

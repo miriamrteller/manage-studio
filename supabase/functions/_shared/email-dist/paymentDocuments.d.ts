@@ -1,5 +1,16 @@
 import type { IssuedDocumentKind } from './documentKind.js';
 /**
+ * document_queue.last_error when the studio told us a document (a receipt or a refund's credit
+ * document) is in their invoicing service after it didn't answer in time ("It's there").
+ * Nothing is issued again for that payment.
+ */
+export declare const RECEIPT_FOUND_IN_PROVIDER = "studio_found_it_in_invoicing_service";
+/** The one rule for "the studio found it in their invoicing service", for sales and refunds alike. */
+export declare function isFoundInProvider(row: {
+    status: string;
+    last_error?: string | null;
+} | null | undefined): boolean;
+/**
  * Per-payment tax document facts for the payments log and the accountant export.
  *
  * Owner rule: VAT is shown from the document actually issued, never from business
@@ -16,6 +27,8 @@ export type NoDocumentReason =
  | 'failed'
 /** The studio's invoicing service can't issue a standalone document for this money. */
  | 'not_issued'
+/** The studio found the document in their invoicing service (it was made there). */
+ | 'made_in_provider'
 /** The studio doesn't issue documents through OpalSwift (invoicing: none). */
  | 'no_invoicing'
 /** YPay has no credit-document API: the refund document is made in YPay itself. */
@@ -48,6 +61,7 @@ export interface PaymentDocumentFacts {
         status: string;
         document_kind?: string;
         created_at: string;
+        last_error?: string | null;
     }>;
 }
 export declare function paymentDocumentStatus(row: PaymentDocumentFacts, tenant: {

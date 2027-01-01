@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { receiptProblemFrom } from '@shared/receiptProblems';
 import { isRefundOriginalUnknown } from '@shared/documentRoute';
+import { RECEIPT_FOUND_IN_PROVIDER } from '@shared/paymentDocuments';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 
@@ -23,13 +24,16 @@ export interface DocumentNotIssuedRow {
 
 const LIMIT = 20;
 
-/** Queue rows whose document will not come by itself: not issued (no standalone API) or failed. */
+/**
+ * Queue rows whose document will not come by itself: not issued (no standalone API) or failed.
+ * A row the studio found in their invoicing service is left out (isFoundInProvider): it was made.
+ */
 export async function fetchDocumentsNotIssued(tenantId: string): Promise<DocumentNotIssuedRow[]> {
   const { data, error } = await supabase
     .from('document_queue')
     .select('id, status, document_kind, last_error, created_at, payments(total_amount_minor, currency, paid_at, payment_method)')
     .eq('tenant_id', tenantId)
-    .in('status', ['not_issued', 'dead'])
+    .or(`status.eq.dead,and(status.eq.not_issued,or(last_error.is.null,last_error.neq.${RECEIPT_FOUND_IN_PROVIDER}))`)
     .order('created_at', { ascending: false })
     .limit(LIMIT);
   if (error) throw error;

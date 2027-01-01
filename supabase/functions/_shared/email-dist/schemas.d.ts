@@ -588,6 +588,7 @@ export declare const PaymentLogDocumentQueueSchema: z.ZodObject<{
     status: z.ZodString;
     document_kind: z.ZodString;
     created_at: z.ZodString;
+    last_error: z.ZodOptional<z.ZodNullable<z.ZodString>>;
 }, z.core.$strip>;
 export declare const PaymentLogRowSchema: z.ZodObject<{
     id: z.ZodString;
@@ -645,6 +646,7 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
         status: z.ZodString;
         document_kind: z.ZodString;
         created_at: z.ZodString;
+        last_error: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     }, z.core.$strip>>>;
     billing_account: z.ZodPreprocess<z.ZodOptional<z.ZodNullable<z.ZodObject<{
         business_name: z.ZodNullable<z.ZodString>;
