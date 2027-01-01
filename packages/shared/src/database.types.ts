@@ -5174,6 +5174,7 @@ export type Database = {
           created_at: string
           date_of_birth: string | null
           email: string | null
+          email_typed_by_client: boolean
           emergency_contact_name: string | null
           emergency_contact_phone: string | null
           id: string
@@ -5202,6 +5203,7 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           email?: string | null
+          email_typed_by_client?: boolean
           emergency_contact_name?: string | null
           emergency_contact_phone?: string | null
           id?: string
@@ -5230,6 +5232,7 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           email?: string | null
+          email_typed_by_client?: boolean
           emergency_contact_name?: string | null
           emergency_contact_phone?: string | null
           id?: string
