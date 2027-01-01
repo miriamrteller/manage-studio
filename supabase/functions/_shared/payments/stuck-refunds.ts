@@ -27,11 +27,11 @@ export async function tellStuckRefunds(
 ): Promise<{ looked: number; failed: number }> {
   const before = new Date(now.getTime() - STALE_REFUND_CLAIM_MS).toISOString();
   // Listed in full first: each one handled leaves the list, which would shift later pages.
-  const stuck: Array<{ tenant_id: string; request_key: string; original_payment_id: string }> = [];
+  const stuck: Array<{ tenant_id: string; request_key: string; original_payment_id: string; by_hand?: boolean }> = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await service
       .from("refund_request_claims")
-      .select("tenant_id, request_key, original_payment_id")
+      .select("tenant_id, request_key, original_payment_id, by_hand")
       .eq("state", "working")
       .lt("created_at", before)
       .order("created_at")
@@ -58,7 +58,7 @@ export async function tellStuckRefunds(
 
 async function tellStuckRefund(
   service: SupabaseClient,
-  claim: { tenant_id: string; request_key: string; original_payment_id: string },
+  claim: { tenant_id: string; request_key: string; original_payment_id: string; by_hand?: boolean },
   before: string,
 ): Promise<void> {
   const tenantId = claim.tenant_id;
@@ -103,7 +103,9 @@ async function tellStuckRefund(
       lang,
     );
     // Money recorded by hand has no payment provider to ask (#1436).
-    const byHand = payment.provider === "manual" || !payment.provider_payment_ref;
+    // Recorded by hand, on any payment (the claim says so), or money that was never with a
+    // provider: there is no payment provider to ask.
+    const byHand = claim.by_hand === true || payment.provider === "manual" || !payment.provider_payment_ref;
     const email = refundCheckStudioEmail({ lang, clientName: person?.name ?? null, amount, byHand });
     // A failed read of the admins throws: the claim stays stuck and the next run tries again,
     // rather than being marked unsure with nobody told.
@@ -117,6 +119,8 @@ async function tellStuckRefund(
         personId: null,
         key: `refund_check_studio:${claim.request_key}:${to}`,
         templateName: "refund_check_studio",
+        // Which refund this told about: a late payment's own email then leaves that amount out.
+        variables: { refund_key: claim.request_key },
         subject: email.subject,
         body: email.body,
       });

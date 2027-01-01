@@ -74,6 +74,16 @@ describe('SlotPicker', () => {
     await waitFor(() => expect(screen.getAllByRole('button', { name: /^\d\d:\d\d$/ })).toHaveLength(2));
   });
 
+  it('the row of days is reached by the keyboard even when every day in it is full', async () => {
+    svc.getAvailableSlots.mockResolvedValue([]);
+    renderPicker();
+    await screen.findByText('There are no free times in the next two months.');
+    const row = screen.getAllByRole('region', { name: 'Pick a day' }).find((r) => r.tabIndex === 0);
+    expect(row).toBeTruthy();
+    expect(row!.querySelector('ul[aria-label="Pick a day"]')).toBeTruthy();
+    expect(row!.className).toMatch(/overflow-x-auto/);
+  });
+
   it('says so when nothing is free for two months', async () => {
     svc.getAvailableSlots.mockResolvedValue([]);
     renderPicker();
