@@ -11931,6 +11931,10 @@ export type Database = {
         Returns: boolean
       }
       switch_off_agent_link: { Args: { p_id: string }; Returns: boolean }
+      take_back_released_booking: {
+        Args: { p_engagement_id: string; p_tenant_id: string }
+        Returns: string
+      }
       tenant_early_features: { Args: { p_tenant_id: string }; Returns: boolean }
       tenant_has_succeeded_payment: {
         Args: { p_tenant_id: string }

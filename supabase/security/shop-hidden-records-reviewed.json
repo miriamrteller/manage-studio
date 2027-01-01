@@ -100,10 +100,12 @@
     "public.set_cash_collected",
     "public.set_class_attendance",
     "public.set_own_monthly_price",
-    "public.start_class_card_purchase"
+    "public.start_class_card_purchase",
+    "public.take_back_released_booking"
   ],
   "edge_function_exceptions": {
     "$comment": "Edge Function queries with no id, status or type filter, reviewed by hand (file: what it does with shop records).",
-    "supabase/functions/crm-contacts/index.ts": "CRM contact list. A shop buyer is a contact; the 'shop' status is not active or open, so it never makes them Won or Proposal."
+    "supabase/functions/crm-contacts/index.ts": "CRM contact list. A shop buyer is a contact; the 'shop' status is not active or open, so it never makes them Won or Proposal.",
+    "supabase/functions/_shared/prepare-booking-checkout.ts": "Finds the booking a hold already made, by the hold's id (a second press of Continue). A hold is only for a bookable appointment, never a shop order."
   }
 }
