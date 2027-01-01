@@ -204,6 +204,50 @@ describe('plan page', () => {
     expect(h.rpc).toHaveBeenCalledWith('claim_private_offer', { p_code: 'STREET-AB12' });
   });
 
+  // founder-link-trial-studio (1 Jan 2027): a founder link opened by a studio already on its trial.
+  it('a founder link opens the box with its code filled in and its whole price shown, then uses it', async () => {
+    window.history.replaceState(null, '', '/admin/settings?tab=plan&offer=founder-ab12');
+    h.rpc.mockImplementation(async (name: string) => {
+      if (name === 'my_studio_subscription') return { data: [h.sub], error: null };
+      if (name === 'private_offer_by_code') return { data: [OFFER], error: null };
+      if (name === 'my_private_offer') return { data: h.offer ? [h.offer] : [], error: null };
+      if (name === 'claim_private_offer') {
+        h.offer = OFFER;
+        return { data: 'ok', error: null };
+      }
+      return { data: 0, error: null };
+    });
+    const { container } = show(<PlatformPlanSection />);
+    expect(await screen.findByLabelText('Your code')).toHaveValue('FOUNDER-AB12');
+    await waitFor(() => expect(container.textContent).toMatch(/With this code: ₪51.*₪139 a month for 3 months.*₪229 a month.*₪612.*Your set-up call is free/));
+    fireEvent.click(screen.getByRole('button', { name: 'Use code' }));
+    expect(await screen.findByText('Founder price')).toBeInTheDocument();
+    expect(h.rpc).toHaveBeenCalledWith('claim_private_offer', { p_code: 'FOUNDER-AB12' });
+    expect(window.location.search).toBe('?tab=plan');
+    expect(rememberedPrivateCode()).toBeNull();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('a founder link whose offer has ended says so before anything is pressed', async () => {
+    window.history.replaceState(null, '', '/admin/settings?tab=plan&offer=founder-ab12');
+    show(<PlatformPlanSection />);
+    expect(await screen.findByLabelText('Your code')).toHaveValue('FOUNDER-AB12');
+    expect(await screen.findByText('This offer has ended.')).toBeInTheDocument();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('a founder link for another email: the claim is refused in friendly words, and a second press asks again', async () => {
+    window.history.replaceState(null, '', '/admin/settings?tab=plan&offer=founder-ab12');
+    h.claim = 'other_email';
+    show(<PlatformPlanSection />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Use code' }));
+    expect(await screen.findByText(/given to another email address/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Use code' }));
+    await waitFor(() => expect(h.rpc.mock.calls.filter(([n]) => n === 'claim_private_offer')).toHaveLength(2));
+    expect(rememberedPrivateCode()).toBe('FOUNDER-AB12');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('says when a code belongs to another email', async () => {
     h.claim = 'other_email';
     show(<PlatformPlanSection />);
@@ -331,6 +375,13 @@ describe('the set-up call in the set-up steps', () => {
 });
 
 describe('Platform → Billing', () => {
+  it('the link in HQ\'s new-studio email opens Founder places with that studio\'s email filled in', async () => {
+    window.history.replaceState(null, '', '/platform/billing?founder_email=new%40example.test');
+    show(<FounderPlaces />);
+    expect(await screen.findByLabelText('Email addresses, one on each line')).toHaveValue('new@example.test');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('reads addresses however they are typed, and says which one is wrong', () => {
     expect(parseEmails(' Dana@Example.test, tal@example.test\ndana@example.test ')).toEqual({ emails: ['dana@example.test', 'tal@example.test'], bad: null });
     expect(parseEmails('dana@example.test\nnot-an-email').bad).toBe('not-an-email');

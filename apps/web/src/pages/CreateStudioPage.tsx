@@ -18,7 +18,15 @@ import {
 } from '@/lib/authCallback';
 import { rememberSignupField } from '@/features/skins/wizardFields';
 import { rememberSignupFrom } from '@/features/self-serve/signupFrom';
-import { rememberAccountPrivateCode, rememberPrivateCode } from '@/features/self-serve/privateOfferCode';
+import {
+  forgetPrivateCode,
+  rememberAccountPrivateCode,
+  rememberedPrivateCode,
+  rememberPrivateCode,
+} from '@/features/self-serve/privateOfferCode';
+import { useMyStudios } from '@/features/platform-shell/useMyStudios';
+import { settingsTabPath } from '@/components/Navigation/navigationConfig';
+import { PRIVATE_OFFER_PARAM } from '@shared/platformPlan';
 import { OperatorOnboardingWizard } from '@/features/platform/components/OperatorOnboardingWizard';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
@@ -101,6 +109,7 @@ function SelfServeSignup() {
 
   // Any profile means the account already has a studio (or is the platform owner).
   if (user) {
+    if (user.role.includes('tenant_admin') && rememberedPrivateCode()) return <OpenPlanWithCode user={user} />;
     return (
       <>
         <h1 className="mb-6 text-3xl font-bold">{t('self_serve.has_studio_title')}</h1>
@@ -124,6 +133,44 @@ function SelfServeSignup() {
       />
     </div>
   );
+}
+
+/** The studio's plan page, with a founder code filled in. */
+export function founderPlanPath(code: string): string {
+  const path = settingsTabPath('plan');
+  return `${path}${path.includes('?') ? '&' : '?'}${PRIVATE_OFFER_PARAM}=${encodeURIComponent(code)}`;
+}
+
+/**
+ * A founder link opened by someone whose studio is already open (founder-link-trial-studio, 1 Jan
+ * 2027): the code goes to their own studio's plan page, filled in, never into a second studio.
+ */
+function OpenPlanWithCode({ user }: { user: Parameters<typeof useMyStudios>[0] }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const studios = useMyStudios(user);
+  const studio = studios.data?.length === 1 ? studios.data[0] : null;
+  const started = useRef(false);
+  useEffect(() => {
+    const code = rememberedPrivateCode();
+    if (!studio || !code || started.current) return;
+    started.current = true;
+    forgetPrivateCode();
+    void openStudioSignedIn(studio.subdomain, founderPlanPath(code));
+  }, [studio]);
+  if (studios.isError || (studios.isSuccess && !studio)) {
+    return (
+      <>
+        <h1 className="mb-6 text-3xl font-bold">{t('self_serve.has_studio_title')}</h1>
+        <div>
+          <Button variant="primary" onClick={() => navigate('/')}>
+            {t('platform_welcome.your_studio')}
+          </Button>
+        </div>
+      </>
+    );
+  }
+  return <p role="status">{t('auth.handoff_opening')}</p>;
 }
 
 function StartForm({ linkFailed, fromWebsite }: { linkFailed: boolean; fromWebsite: WebsiteStart | null }) {
