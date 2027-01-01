@@ -92,9 +92,20 @@ describe('unsubscribe token', () => {
 });
 
 describe('marketing subject', () => {
-  it('starts every marketing subject with פרסומת, once', () => {
+  it('puts פרסומת in every marketing subject, once', () => {
     expect(withAdvertisementPrefix('Summer workshop')).toBe('פרסומת: Summer workshop');
     expect(withAdvertisementPrefix('פרסומת: סדנת קיץ')).toBe('פרסומת: סדנת קיץ');
+  });
+
+  it('adds nothing when the subject already carries the label, wherever it stands', () => {
+    for (const subject of ['Too much paperwork?? (פרסומת)', 'סדנת קיץ [פרסומת]', 'Summer workshop - פרסומת', 'פרסומת Summer workshop']) {
+      expect(withAdvertisementPrefix(subject)).toBe(subject);
+    }
+  });
+
+  it('still adds it when the word is only part of the sentence', () => {
+    expect(withAdvertisementPrefix('איך כותבים פרסומת טובה')).toBe('פרסומת: איך כותבים פרסומת טובה');
+    expect(withAdvertisementPrefix('איך כותבים פרסומת')).toBe('פרסומת: איך כותבים פרסומת');
   });
 });
 

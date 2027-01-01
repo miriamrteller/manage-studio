@@ -25,6 +25,7 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { directionOf } from "../_shared/email-dist/i18n/languages.js";
 import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
+import { runSavedEmailSends } from "../_shared/saved-email-send.ts";
 
 interface NotificationPayload {
   tenantId: string;
@@ -139,6 +140,10 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
         rawBody as AdminBlastPayload,
         req,
       );
+    }
+
+    if (rawBody?.mode === "saved_emails") {
+      return await handleSavedEmails(createServiceClient(), req);
     }
 
     const payload: NotificationPayload = rawBody;
@@ -614,6 +619,18 @@ async function handleAgeReviewRequestedNotification(
     externalMsgId: lastExternalId,
     sentCount,
   });
+}
+
+/**
+ * Platform > Emails to studios: the owner pressed Send, so what is waiting starts now rather than with
+ * the next hourly run. Who gets it was settled in the database by platform_send_saved_email.
+ */
+async function handleSavedEmails(service: SupabaseClient, req: Request): Promise<Response> {
+  const auth = await requireAuthUser(req);
+  if ("error" in auth) return jsonResponse({ error: auth.error }, auth.status);
+  const { data: profile, error } = await service.from("user_profiles").select("role").eq("id", auth.user.id).single();
+  if (error || !((profile?.role ?? []) as string[]).includes("super_admin")) return jsonResponse({ error: "Forbidden" }, 403);
+  return jsonResponse(await runSavedEmailSends(service));
 }
 
 async function handleAdminAnnouncementBlast(

@@ -163,7 +163,11 @@ export declare function birthdayIn(dateOfBirth: string, year: number): string | 
 export declare function autoEmailKey(ruleId: string, subjectId: string, eventDay: string): string;
 /** The template name automatic emails are logged under (Notifications › History). */
 export declare const AUTO_EMAIL_TEMPLATE = "auto_email";
-/** Marketing subject must say it is an advertisement (Communications Law §30A). */
+/**
+ * Marketing subject must say it is an advertisement (Communications Law §30A). Left alone when it
+ * already says so: the word first, in brackets, or last after a dash or the like. Inside a sentence ("how to write a פרסומת")
+ * it is only a word, so the label is still added.
+ */
 export declare function withAdvertisementPrefix(subject: string): string;
 /**
  * The footer of every news-and-offers email: who is sending, how to reach them, and a one-click
