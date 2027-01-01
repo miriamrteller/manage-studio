@@ -218,8 +218,22 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
     if (error) return jsonResponse({ error: "Could not cancel the booking" }, 500);
     // Pressed twice, or the studio cancelled it a moment ago: cancelled once, refunded once.
     if ((cancelled ?? []).length === 0) return jsonResponse({ error: "not_changeable" }, 409);
+    // The cancel is saved: a refund that can't be worked out now never undoes it. It is noted, and
+    // nothing is given back by guesswork.
     const refund = refunds
       ? await refundBooking(service, { tenantId, engagementId: engagement.id as string, reason: "Client cancelled in time" })
+        .catch(async (err) => {
+          const message = err instanceof Error ? err.message : String(err);
+          console.error("[change-booking] refund:", message);
+          await service.from("audit_log").insert({
+            tenant_id: tenantId,
+            action: "booking_refund_failed",
+            entity_type: "engagement",
+            entity_id: engagement.id,
+            after_state: { error: message.slice(0, 500) },
+          });
+          return null;
+        })
       : null;
     const refundMinor = refund ? refund.refundedMinor + refund.leftForStudioMinor : 0;
     await syncBookingEventDelete(service, tenantId, engagement.id as string);

@@ -74,7 +74,7 @@ export async function refundPayment(
     }
   }
 
-  await service
+  const { error: savedErr } = await service
     .from("payments")
     .update({
       status: plan.newStatus,
@@ -83,6 +83,8 @@ export async function refundPayment(
       approved_by: input.actorUserId,
     })
     .eq("id", original.id);
+  // The money has moved but isn't saved: unclear, so never tried again by itself (the claim stays).
+  if (savedErr) return { ok: false, error: "failed", message: `Refund made but not saved: ${savedErr.message}` };
 
   const { data: refundRow, error: refundInsertError } = await service
     .from("payments")

@@ -20,36 +20,46 @@ export async function returnLatePayment(
   service: SupabaseClient,
   params: { tenantId: string; engagementId: string },
 ): Promise<void> {
-  const { data: engagement } = await service
+  // A failed read is never "nothing to do": it throws, and nothing is given back or sent.
+  const { data: engagement, error: engErr } = await service
     .from("engagements")
-    .select("id, person_id, offering_id, booked_starts_at, booked_ends_at")
+    .select("id, person_id, offering_id, booked_starts_at, booked_ends_at, status, cancellation_reason")
     .eq("id", params.engagementId)
     .eq("tenant_id", params.tenantId)
     .maybeSingle();
+  if (engErr) throw new Error(`Could not read the paid booking: ${engErr.message}`);
   if (!engagement?.booked_starts_at) return;
-  const { data: offering } = await service
+  // Only a booking whose time really went: one that was kept or brought back is never refunded.
+  if (
+    engagement.status !== "cancelled" ||
+    !["unpaid_released", "slot_taken_on_payment"].includes(engagement.cancellation_reason as string)
+  ) return;
+  const { data: offering, error: offErr } = await service
     .from("offerings")
     .select("name, booking_texts, release_unpaid")
     .eq("id", engagement.offering_id)
     .maybeSingle();
+  if (offErr) throw new Error(`Could not read the paid booking's package: ${offErr.message}`);
   if (offering?.release_unpaid !== true) return;
 
-  const refund = await refundBooking(service, { ...params, reason: "Paid after the time was let go" });
-  const amountMinor = refund.refundedMinor + refund.leftForStudioMinor;
-  if (amountMinor <= 0) return;
-
-  const { data: tenant } = await service
+  const { data: tenant, error: tenantErr } = await service
     .from("tenants")
     .select(`id, name, currency, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", params.tenantId)
     .single();
-  if (!tenant) return;
+  if (tenantErr || !tenant) throw new Error(`Could not read the studio: ${tenantErr?.message ?? "not found"}`);
+
+  const refund = await refundBooking(service, { ...params, reason: "Paid after the time was let go" });
+  const amountMinor = refund.refundedMinor + refund.leftForStudioMinor;
+  if (amountMinor <= 0) return;
   const row = tenant as unknown as Record<string, unknown> & { subdomain: string; custom_domain?: string | null };
   const pkg = { name: (offering.name as string | null) ?? "", booking_texts: offering.booking_texts };
   const starts = engagement.booked_starts_at as string;
   const ends = engagement.booked_ends_at as string;
   const money = (language: Language) => formatCurrency(amountMinor, currencyOf(refund.currency, row.currency as string | null), language);
   const returned = refund.leftForStudioMinor === 0;
+  // Asked before, or the provider's answer was unclear: it may already have gone back.
+  const checking = refund.uncertainMinor > 0;
 
   const recipient = await resolveEnrolmentNotificationRecipient(service, params.tenantId, engagement.person_id as string);
   if (recipient?.email) {
@@ -66,6 +76,7 @@ export async function returnLatePayment(
       when: bookingWhen(starts, ends, lang),
       amount: money(lang),
       returned,
+      checking,
       bookUrl: `${tenantBaseUrl(row)}/book`,
     });
     await sendLoggedAnnouncement(service, {
@@ -90,6 +101,7 @@ export async function returnLatePayment(
     when: bookingWhen(starts, ends, studioLang),
     amount: money(studioLang),
     returned,
+    checking,
   });
   for (const to of await resolveTenantAdminNotificationEmails(service, params.tenantId)) {
     await sendLoggedAnnouncement(service, {
