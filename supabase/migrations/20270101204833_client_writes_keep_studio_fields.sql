@@ -33,7 +33,7 @@ BEGIN
 END;
 $$;
 REVOKE ALL ON FUNCTION public.is_client_direct_write(uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.is_client_direct_write(uuid) TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.is_client_direct_write(uuid) TO authenticated, anon, service_role;
 
 -- Whether a billing account and a signed form belong to this person (or their family account). It
 -- answers only about the caller's own people, so it tells nobody anything about another family.
@@ -71,7 +71,7 @@ AS $$
     ));
 $$;
 REVOKE ALL ON FUNCTION public.client_links_are_own(uuid, uuid, uuid, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.client_links_are_own(uuid, uuid, uuid, uuid) TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.client_links_are_own(uuid, uuid, uuid, uuid) TO authenticated, anon, service_role;
 
 -- Enrolments a client adds: only who, which class and term, the booking answer and (when their own)
 -- the billing account and signed form are theirs to give. Prices, plans, payment state, times,
@@ -85,7 +85,11 @@ AS $$
 DECLARE
   v_links record;
 BEGIN
-  IF current_user NOT IN ('authenticated', 'anon') OR NOT public.is_client_direct_write(NEW.tenant_id) THEN
+  -- Two steps: SQL doesn't promise to stop at the first part of an OR, and other roles need no check.
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+  IF NOT public.is_client_direct_write(NEW.tenant_id) THEN
     RETURN NEW;
   END IF;
 
@@ -145,7 +149,11 @@ LANGUAGE plpgsql
 SET search_path = public, pg_temp
 AS $$
 BEGIN
-  IF current_user NOT IN ('authenticated', 'anon') OR NOT public.is_client_direct_write(NEW.tenant_id) THEN
+  -- Two steps: SQL doesn't promise to stop at the first part of an OR, and other roles need no check.
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+  IF NOT public.is_client_direct_write(NEW.tenant_id) THEN
     RETURN NEW;
   END IF;
   IF TG_OP = 'UPDATE' THEN
