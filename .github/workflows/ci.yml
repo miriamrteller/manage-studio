@@ -272,6 +272,14 @@ jobs:
       # 11-14 minutes on every push to main (31 Dec 2026).
       - name: Run unit tests
         run: pnpm --filter web test ${{ github.event_name == 'push' && '--coverage' || '' }}
+      # The full regression (a manual run) runs them again as if it were the 1st of next month, so a
+      # test that would fail then fails a month early (1 Jan 2027: 13 files failed overnight).
+      - name: Run unit tests on the 1st of next month
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          TEST_TODAY="$(date -u -d "$(date -u +%Y-%m-01) +1 month" +%Y-%m-%d)"
+          echo "Tests run as if it were $TEST_TODAY"
+          TEST_TODAY="$TEST_TODAY" pnpm --filter web test
       - name: Coverage summary
         if: github.event_name == 'push' && always()
         continue-on-error: true

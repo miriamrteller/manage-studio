@@ -45,7 +45,7 @@ function world(agreed: Record<string, { person_id: string | null; lead_id: strin
   const rpc = (name: string, args: { p_email: string }) => {
     if (name === "get_bookable_offerings_by_subdomain") {
       if (call.listFails) return Promise.resolve({ data: null, error: { message: "read failed" } });
-      return Promise.resolve({ data: call.listed ? [{ id: "call-1", ...call.listed }] : [], error: null });
+      return Promise.resolve({ data: call.listed ? [{ id: "call-1", duration_mins: 15, ...call.listed }] : [], error: null });
     }
     return Promise.resolve({ data: agreed[args.p_email] ? [agreed[args.p_email]] : [], error: null });
   };
@@ -94,6 +94,7 @@ async function emailFor(call: CallState) {
 Deno.test("the free call's booking link, with their email and code, when the call can be booked", async () => {
   const email = await emailFor({ chosen: true, listed: { online_booking: true, booking_closed: false } });
   assertStringIncludes(email.text, `Book my free call: ${BOOK_LINK}`);
+  assertStringIncludes(email.text, "A free 15-minute set-up call.");
   assertStringIncludes(email.text, `לקבוע את השיחה שלי: ${BOOK_LINK}`);
   assertStringIncludes(email.html, BOOK_LINK.replace("&", "&amp;"));
 });

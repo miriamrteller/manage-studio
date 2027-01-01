@@ -35,13 +35,15 @@
       var page = url.searchParams.get('from');
       if (page === tag) return href;
       if (page && !url.searchParams.get('field')) url.searchParams.set('field', page);
+      /* Straight to the form, which keeps the tag: the app's /signup passed on the field alone (1 Jan 2027). */
+      url.pathname = '/create-studio';
       url.searchParams.set('from', tag);
       url.searchParams.set('start', '1');
       return url.toString();
     }
     if (url.origin !== location.origin || url.searchParams.get('visit')) return href;
-    /* A jump within this page stays one. */
-    if (url.pathname === location.pathname && (url.hash || url.search === location.search)) return href;
+    /* A jump within this page stays one. A link with its own ? (the blog's next page) is not a jump. */
+    if (url.pathname === location.pathname && (url.search === location.search || (url.hash && !url.search))) return href;
     url.searchParams.set('visit', tag);
     return url.toString();
   };
