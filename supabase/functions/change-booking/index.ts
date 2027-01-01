@@ -28,6 +28,7 @@ import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { bookingLinkPath, newBookingCode } from "../_shared/email-dist/bookingLink.js";
 import { FREE_COUPON_PERCENT } from "../_shared/email-dist/freeCoupon.js";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { availableSlots, eachIsoDate } from "../_shared/available-slots.ts";
 
 /**
  * Move or cancel a booked appointment (owner, 21 Dec 2026: Diary "Move", and clients move or
@@ -43,7 +44,10 @@ import { withMonitoring } from "../_shared/monitoring.ts";
  *  - A client is signed in, or opens the booking's own secure link (WaiverToken), which works for
  *    that one booking only.
  *
- * "rules" returns the studio's late-cancel time for My bookings.
+ * "rules" returns the studio's late-cancel time for My bookings. "times" returns the free times a
+ * booking can move to: the Book page's times, worked out as if this booking weren't there, so it
+ * can move to the time right next to itself when the studio keeps the times next to a booking
+ * free (1 Jan 2027).
  *
  * Errors the app shows: taken (time no longer free), too_late (client, inside the late-cancel
  * time), not_changeable (cancelled, past or a shoot).
@@ -67,6 +71,13 @@ const BodySchema = z.discriminatedUnion("action", [
   }),
   // The studio's late-cancel time, so My bookings can say up front what a client can do.
   z.object({ action: z.literal("rules") }),
+  // The free times this booking can move to (YYYY-MM-DD, Israel dates, inclusive).
+  z.object({
+    action: z.literal("times"),
+    engagement_id: z.string().guid(),
+    start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
 ]);
 
 const HOLDING = BOOKING_CHANGEABLE_STATUSES as readonly string[];
@@ -167,6 +178,24 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
     .single();
   if (!tenant) return jsonResponse({ error: "Studio not found" }, 404);
 
+  if (body.action === "times") {
+    const dates = eachIsoDate(body.start_date, body.end_date);
+    if (!dates) return jsonResponse({ error: "Invalid dates" }, 400);
+    try {
+      return jsonResponse(
+        await availableSlots(service, {
+          subdomain: tenant.subdomain as string,
+          offeringId: engagement.offering_id as string,
+          dates,
+          movingEngagementId: engagement.id as string,
+        }),
+      );
+    } catch (e) {
+      console.error("[change-booking] times", e);
+      return jsonResponse({ error: "Could not check the times" }, 500);
+    }
+  }
+
   const [{ data: offering }, { data: person }] = await Promise.all([
     service.from("offerings").select("name, location, booking_texts").eq("id", engagement.offering_id).maybeSingle(),
     service.from("people").select("name").eq("id", engagement.person_id).eq("tenant_id", tenantId).maybeSingle(),
@@ -249,11 +278,13 @@ Deno.serve(withMonitoring("change-booking", async (req) => {
   if (newStart === oldStart) return jsonResponse({ ok: true, unchanged: true });
 
   if (!isAdmin) {
-    // A client can only pick a time the Book page offers.
-    const { data: slots, error: slotError } = await service.rpc("get_available_slots", {
+    // A client can only pick a time the Book page offers, leaving this booking itself out (so it
+    // can move next to where it is now when the studio keeps the times next to a booking free).
+    const { data: slots, error: slotError } = await service.rpc("get_available_slots_moving", {
       p_subdomain: tenant.subdomain,
       p_offering_id: engagement.offering_id,
       p_date: studioDate(new Date(newStart)),
+      p_moving: engagement.id,
     });
     if (slotError) return jsonResponse({ error: "Could not check the time" }, 500);
     const free = ((slots ?? []) as Array<{ starts_at: string }>).some(
