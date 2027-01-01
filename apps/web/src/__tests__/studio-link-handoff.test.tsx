@@ -10,7 +10,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const h = vi.hoisted(() => ({
@@ -37,7 +37,7 @@ vi.mock('@/lib/authCallback', () => ({
 import i18n from '@/i18n/i18n';
 import PlatformWelcomePage from '@/features/platform-shell/PlatformWelcomePage';
 import SessionHandoffPage from '@/pages/auth/SessionHandoffPage';
-import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
+import { openStudioSignedIn, safeNextPath, studioHandoffUrl } from '@/features/self-serve/selfServeSignup';
 
 const assign = vi.fn();
 const realLocation = window.location;
@@ -96,6 +96,19 @@ describe('opening a studio from app.opalswift.com', () => {
     expect(h.stopAutoRefresh).not.toHaveBeenCalled();
   });
 
+  it('can open a page of the studio after the handoff (a founder link: the plan page)', () => {
+    expect(studioHandoffUrl('creativeballet', h.session, '/admin/settings?tab=plan&offer=F-1')).toBe(
+      'https://creativeballet.opalswift.com/auth/session-handoff?next=%2Fadmin%2Fsettings%3Ftab%3Dplan%26offer%3DF-1#access_token=acc.tok&refresh_token=ref-tok&token_type=bearer',
+    );
+    // Signed out: that page itself, which asks them to sign in and comes back.
+    expect(studioHandoffUrl('creativeballet', null, '/admin/settings?tab=plan')).toBe('https://creativeballet.opalswift.com/admin/settings?tab=plan');
+  });
+
+  it('refuses a next page on another site', () => {
+    for (const bad of ['//evil.example', 'https://evil.example', '/\\evil.example', '/\t/evil.example', '/\n/evil.example', '/\r/evil.example', '/%09/evil.example', '', null]) expect(safeNextPath(bad)).toBeNull();
+    expect(studioHandoffUrl('creativeballet', null, '//evil.example')).toBe('https://creativeballet.opalswift.com/login');
+  });
+
   it('the studio link on the welcome page opens it signed in', async () => {
     renderWelcome();
     const link = screen.getByRole('link', { name: /Creative Ballet/ });
@@ -112,6 +125,12 @@ describe('opening a studio from app.opalswift.com', () => {
   });
 });
 
+/** Where the handoff went, path and query. */
+function Where() {
+  const { pathname, search } = useLocation();
+  return <p>went to {pathname + search}</p>;
+}
+
 describe('/auth/session-handoff on the studio address', () => {
   function renderHandoff() {
     return render(
@@ -120,6 +139,7 @@ describe('/auth/session-handoff on the studio address', () => {
           <Routes>
             <Route path="/auth/session-handoff" element={<SessionHandoffPage />} />
             <Route path="/dashboard" element={<p>dashboard</p>} />
+            <Route path="*" element={<Where />} />
           </Routes>
         </MemoryRouter>
       </I18nextProvider>,
@@ -130,6 +150,24 @@ describe('/auth/session-handoff on the studio address', () => {
     renderHandoff();
     expect(await screen.findByText('dashboard')).toBeInTheDocument();
     expect(h.cleared).toHaveBeenCalled();
+  });
+
+  it('opens the page it was asked for (?next=) instead of the dashboard', async () => {
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...realLocation, hostname: 'creativeballet.opalswift.com', protocol: 'https:', assign, search: '?next=%2Fadmin%2Fsettings%3Ftab%3Dplan' },
+    });
+    renderHandoff();
+    expect(await screen.findByText('went to /admin/settings?tab=plan')).toBeInTheDocument();
+  });
+
+  it('a next page on another site is ignored: the dashboard opens', async () => {
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...realLocation, hostname: 'creativeballet.opalswift.com', protocol: 'https:', assign, search: '?next=%2F%2Fevil.example' },
+    });
+    renderHandoff();
+    expect(await screen.findByText('dashboard')).toBeInTheDocument();
   });
 
   it('if it fails: a clear message and a sign-in link, and the URL is cleared anyway', async () => {

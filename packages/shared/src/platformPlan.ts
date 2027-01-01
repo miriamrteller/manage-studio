@@ -639,6 +639,9 @@ export function founderYearAgorot(monthlyAgorot: number): number {
 /** The sign-up link's parameter that carries a private code: /create-studio?offer=CODE. */
 export const PRIVATE_OFFER_PARAM = 'offer';
 
+/** Platform → Billing ?founder_email=: Founder places opens with this address filled in (HQ's new-studio alert). */
+export const FOUNDER_EMAIL_PARAM = 'founder_email';
+
 /** The code kept on a new sign-up's account, for an email link opened on another device. */
 export const PRIVATE_OFFER_METADATA_KEY = 'private_offer_code';
 

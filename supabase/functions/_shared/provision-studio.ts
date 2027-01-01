@@ -458,7 +458,8 @@ export async function selfServeStudio(
     const signupFrom = signupFromOf(input, user.user_metadata);
     await applySignupFromBestEffort(deps, tenantId, signupFrom);
     // Trial studios show as HQ leads: hidden until TRIAL_LEADS_IN_HQ, except the private test list.
-    if (((deps.trialLeadsOn ?? TRIAL_LEADS_IN_HQ) || isPrivateSignup(deps.privateEmails, user))) {
+    const testSignup = isPrivateSignup(deps.privateEmails, user);
+    if (((deps.trialLeadsOn ?? TRIAL_LEADS_IN_HQ) || testSignup)) {
       await deps.addTrialLead({
         studioTenantId: tenantId,
         studioName: input.name,
@@ -467,6 +468,7 @@ export async function selfServeStudio(
         email: realLoginEmail(user) || null,
         trialEndsAt: endsAt,
         campaign: signupFrom,
+        testSignup,
       });
     }
     // The link's code, else the one kept on the account (the email link opened on another device).

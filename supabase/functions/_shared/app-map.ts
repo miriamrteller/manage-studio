@@ -1204,12 +1204,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "I have a code",
      "Your code",
-     "Use code"
+     "Use code",
+     "This offer has ended.",
+     "With this code: … a month for your first 3 months, then … a month for …, then the normal price, … a month. Or … for your first year, then the normal … a year.",
+     "Your set-up call is free."
     ],
     "he": [
      "יש לי קוד",
      "הקוד שלכם",
-     "שימוש בקוד"
+     "שימוש בקוד",
+     "ההצעה הזו הסתיימה.",
+     "עם הקוד הזה: … לחודש ב־3 החודשים הראשונים, אחר כך … לחודש למשך …, ואחר כך המחיר הרגיל, … לחודש. או … לשנה הראשונה, ואחר כך המחיר הרגיל, … לשנה.",
+     "שיחת ההקמה בחינם."
     ]
    },
    {
@@ -16992,12 +16998,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "I have a code",
      "Your code",
-     "Use code"
+     "Use code",
+     "This offer has ended.",
+     "With this code: … a month for your first 3 months, then … a month for …, then the normal price, … a month. Or … for your first year, then the normal … a year.",
+     "Your set-up call is free."
     ],
     "he": [
      "יש לי קוד",
      "הקוד שלכם",
-     "שימוש בקוד"
+     "שימוש בקוד",
+     "ההצעה הזו הסתיימה.",
+     "עם הקוד הזה: … לחודש ב־3 החודשים הראשונים, אחר כך … לחודש למשך …, ואחר כך המחיר הרגיל, … לחודש. או … לשנה הראשונה, ואחר כך המחיר הרגיל, … לשנה.",
+     "שיחת ההקמה בחינם."
     ]
    },
    {
@@ -17248,12 +17260,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "I have a code",
      "Your code",
-     "Use code"
+     "Use code",
+     "This offer has ended.",
+     "With this code: … a month for your first 3 months, then … a month for …, then the normal price, … a month. Or … for your first year, then the normal … a year.",
+     "Your set-up call is free."
     ],
     "he": [
      "יש לי קוד",
      "הקוד שלכם",
-     "שימוש בקוד"
+     "שימוש בקוד",
+     "ההצעה הזו הסתיימה.",
+     "עם הקוד הזה: … לחודש ב־3 החודשים הראשונים, אחר כך … לחודש למשך …, ואחר כך המחיר הרגיל, … לחודש. או … לשנה הראשונה, ואחר כך המחיר הרגיל, … לשנה.",
+     "שיחת ההקמה בחינם."
     ]
    }
   ]
@@ -18286,12 +18304,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "I have a code",
      "Your code",
-     "Use code"
+     "Use code",
+     "This offer has ended.",
+     "With this code: … a month for your first 3 months, then … a month for …, then the normal price, … a month. Or … for your first year, then the normal … a year.",
+     "Your set-up call is free."
     ],
     "he": [
      "יש לי קוד",
      "הקוד שלכם",
-     "שימוש בקוד"
+     "שימוש בקוד",
+     "ההצעה הזו הסתיימה.",
+     "עם הקוד הזה: … לחודש ב־3 החודשים הראשונים, אחר כך … לחודש למשך …, ואחר כך המחיר הרגיל, … לחודש. או … לשנה הראשונה, ואחר כך המחיר הרגיל, … לשנה.",
+     "שיחת ההקמה בחינם."
     ]
    },
    {
@@ -18597,12 +18621,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "I have a code",
      "Your code",
-     "Use code"
+     "Use code",
+     "This offer has ended.",
+     "With this code: … a month for your first 3 months, then … a month for …, then the normal price, … a month. Or … for your first year, then the normal … a year.",
+     "Your set-up call is free."
     ],
     "he": [
      "יש לי קוד",
      "הקוד שלכם",
-     "שימוש בקוד"
+     "שימוש בקוד",
+     "ההצעה הזו הסתיימה.",
+     "עם הקוד הזה: … לחודש ב־3 החודשים הראשונים, אחר כך … לחודש למשך …, ואחר כך המחיר הרגיל, … לחודש. או … לשנה הראשונה, ואחר כך המחיר הרגיל, … לשנה.",
+     "שיחת ההקמה בחינם."
     ]
    }
   ]

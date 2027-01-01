@@ -22,6 +22,10 @@ const h = vi.hoisted(() => ({
   stopAutoRefresh: vi.fn(async () => {}),
   assign: vi.fn(),
   devSite: true,
+  studios: [] as unknown[],
+}));
+vi.mock('@/features/platform-shell/useMyStudios', () => ({
+  useMyStudios: () => ({ data: h.studios, isSuccess: true, isError: false, isLoading: false }),
 }));
 
 // Sign-up is open in code since the opening (SELF_SERVE_SIGNUP_OPEN); these tests cover the
@@ -49,6 +53,7 @@ vi.mock('@/lib/supabase', () => ({
 
 import i18n from '@/i18n/i18n';
 import CreateStudioPage from '@/pages/CreateStudioPage';
+import { forgetPrivateCode, rememberedPrivateCode, rememberPrivateCode } from '@/features/self-serve/privateOfferCode';
 
 function setLocation(hostname: string, search = '') {
   Object.defineProperty(window, 'location', {
@@ -405,6 +410,32 @@ describe('self-serve signup: wizard', () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'You already have a studio' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Studio name')).not.toBeInTheDocument();
+  });
+
+  // founder-link-trial-studio (1 Jan 2027): the founder link opened by someone whose studio is open.
+  it('a founder link opened by a studio owner opens their own plan page with the code, never a second studio', async () => {
+    h.user = { id: 'u-new', role: ['tenant_admin'], tenant_id: 't-1' };
+    h.session = confirmedSession;
+    h.studios = [{ id: 't-1', name: 'Harbour Yoga', subdomain: 'harbour-yoga', url: 'https://harbour-yoga.opalswift.com' }];
+    rememberPrivateCode('?offer=founder-ab12');
+    renderPage();
+    await waitFor(() =>
+      expect(h.assign).toHaveBeenCalledWith(
+        'https://harbour-yoga.opalswift.com/auth/session-handoff?next=%2Fadmin%2Fsettings%3Ftab%3Dplan%26offer%3DFOUNDER-AB12#access_token=at-1&refresh_token=rt-1&token_type=bearer',
+      ),
+    );
+    expect(h.assign).toHaveBeenCalledTimes(1);
+    expect(rememberedPrivateCode()).toBeNull();
+    expect(screen.queryByLabelText('Studio name')).not.toBeInTheDocument();
+    h.studios = [];
+  });
+
+  it('without a founder code, a studio owner still just sees their studio button', () => {
+    h.user = { id: 'u-new', role: ['tenant_admin'], tenant_id: 't-1' };
+    forgetPrivateCode();
+    renderPage();
+    expect(screen.getByRole('heading', { name: 'You already have a studio' })).toBeInTheDocument();
+    expect(h.assign).not.toHaveBeenCalled();
   });
 
   it('works in Hebrew', async () => {

@@ -28,7 +28,7 @@ import { formatCurrency, formatDate, formatCalendarDay, localeFor } from '@share
 import { tenantOrigin } from '@/lib/tenantUrl';
 import { buildFounderInvitation, founderCallLink } from '@shared/founderInvitation';
 import { majorToMinor, minorToMajor } from '@shared/money';
-import { addDaysToDay, FOUNDER_CODE_DAYS, FOUNDER_CODE_PREFIX, founderYearAgorot, PLATFORM_HQ_SUBDOMAIN } from '@shared/platformPlan';
+import { addDaysToDay, FOUNDER_CODE_DAYS, FOUNDER_CODE_PREFIX, FOUNDER_EMAIL_PARAM, founderYearAgorot, PLATFORM_HQ_SUBDOMAIN } from '@shared/platformPlan';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
 
 /**
@@ -168,7 +168,8 @@ function Invite({ offer }: { offer: FounderOffer }) {
   const { t } = useTranslation();
   const refresh = useRefresh();
   const placeError = usePlaceError();
-  const [text, setText] = useState('');
+  // HQ's email about a new studio links here with its address (?founder_email=), filled in for the owner.
+  const [text, setText] = useState(() => new URLSearchParams(window.location.search).get(FOUNDER_EMAIL_PARAM)?.trim() ?? '');
   const [lastDay, setLastDay] = useState(() => addDaysToDay(studioDate(), FOUNDER_CODE_DAYS));
   const [preview, setPreview] = useState(false);
   const { emails, bad } = parseEmails(text);

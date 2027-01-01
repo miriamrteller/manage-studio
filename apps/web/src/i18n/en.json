@@ -5096,6 +5096,8 @@
       "code_unknown_code": "We don't know this code. Please check it and try again.",
       "code_ended": "This offer has ended.",
       "code_not_new": "This code is for studios that haven't had a paid plan yet.",
+      "code_price": "With this code: {{price}} a month for your first 3 months, then {{step}} a month for {{stepMonths}}, then the normal price, {{normal}} a month. Or {{year}} for your first year, then the normal {{yearNormal}} a year.",
+      "code_free_call": "Your set-up call is free.",
       "joining_tag": "January launch offer",
       "joining_normal": "Normal price: {{price}} a month",
       "joining_first_months": "for your first 3 months",
