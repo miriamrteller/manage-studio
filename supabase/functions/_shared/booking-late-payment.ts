@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { refundBooking } from "./payments/refund-booking.ts";
+import { type BookingRefund, refundBooking } from "./payments/refund-booking.ts";
+import { REFUNDABLE_PAYMENT_STATUSES } from "./payments/refund-payment.ts";
 import { resolveEnrolmentNotificationRecipient, resolveTenantAdminNotificationEmails } from "./enrolment-recipient.ts";
 import { sendLoggedAnnouncement } from "./logged-announcement.ts";
 import { TENANT_SENDER_COLUMNS } from "./notification-from.ts";
@@ -40,7 +41,9 @@ export async function returnLatePayment(
     .eq("id", engagement.offering_id)
     .maybeSingle();
   if (offErr) throw new Error(`Could not read the paid booking's package: ${offErr.message}`);
-  if (offering?.release_unpaid !== true) return;
+  // A package that keeps unpaid times: nothing goes back by itself (the studio decides), so the
+  // studio is told clearly that the payment was kept and the booking not confirmed.
+  const letsTimeGo = offering?.release_unpaid === true;
 
   const { data: tenant, error: tenantErr } = await service
     .from("tenants")
@@ -49,11 +52,13 @@ export async function returnLatePayment(
     .single();
   if (tenantErr || !tenant) throw new Error(`Could not read the studio: ${tenantErr?.message ?? "not found"}`);
 
-  const refund = await refundBooking(service, { ...params, reason: "Paid after the time was let go" });
+  const refund = letsTimeGo
+    ? await refundBooking(service, { ...params, reason: "Paid after the time was let go" })
+    : await keptPayment(service, params);
   const amountMinor = refund.refundedMinor + refund.leftForStudioMinor;
   if (amountMinor <= 0) return;
   const row = tenant as unknown as Record<string, unknown> & { subdomain: string; custom_domain?: string | null };
-  const pkg = { name: (offering.name as string | null) ?? "", booking_texts: offering.booking_texts };
+  const pkg = { name: (offering?.name as string | null) ?? "", booking_texts: offering?.booking_texts };
   const starts = engagement.booked_starts_at as string;
   const ends = engagement.booked_ends_at as string;
   const money = (language: Language) => formatCurrency(amountMinor, currencyOf(refund.currency, row.currency as string | null), language);
@@ -62,7 +67,8 @@ export async function returnLatePayment(
   const checking = refund.uncertainMinor > 0;
 
   const recipient = await resolveEnrolmentNotificationRecipient(service, params.tenantId, engagement.person_id as string);
-  if (recipient?.email) {
+  // When nothing went back by itself the client hears from the studio, which decides what to offer.
+  if (letsTimeGo && recipient?.email) {
     const lang = await resolveEmailLanguage(service, {
       tenantId: params.tenantId,
       personId: recipient.personId,
@@ -102,6 +108,7 @@ export async function returnLatePayment(
     amount: money(studioLang),
     returned,
     checking,
+    kept: !letsTimeGo,
   });
   for (const to of await resolveTenantAdminNotificationEmails(service, params.tenantId)) {
     await sendLoggedAnnouncement(service, {
@@ -109,10 +116,96 @@ export async function returnLatePayment(
       tenantId: params.tenantId,
       to,
       personId: null,
-      key: `late_payment_returned_studio:${params.engagementId}:${to}`,
+      key: `${letsTimeGo ? "late_payment_returned_studio" : "late_payment_kept_studio"}:${params.engagementId}:${to}`,
       templateName: "booking_late_payment_studio",
       subject: note.subject,
       body: note.body,
     });
   }
+}
+
+/** What was paid for a booking and is still held: kept for the studio to decide on. */
+async function keptPayment(
+  service: SupabaseClient,
+  params: { tenantId: string; engagementId: string },
+): Promise<BookingRefund> {
+  // ok(no-limit): one booking's own payments, a few at most; every one must count.
+  const { data, error } = await service
+    .from("payments")
+    .select("total_amount_minor, refund_amount_minor, currency")
+    .eq("tenant_id", params.tenantId)
+    .eq("engagement_id", params.engagementId)
+    .in("status", [...REFUNDABLE_PAYMENT_STATUSES])
+    .neq("charge_type", "refund");
+  if (error) throw new Error(`Could not read what was paid: ${error.message}`);
+  const out: BookingRefund = { refundedMinor: 0, currency: null, leftForStudioMinor: 0, uncertainMinor: 0 };
+  for (const row of data ?? []) {
+    out.leftForStudioMinor += Math.max(0, Number(row.total_amount_minor ?? 0) - Number(row.refund_amount_minor ?? 0));
+    out.currency = (row.currency as string | null) ?? out.currency;
+  }
+  return out;
+}
+
+/**
+ * A late payment's refund or notice could not be finished: saved, and tried again by the daily
+ * payment reminders run (retryFailedLatePayments). Never throws.
+ */
+export async function recordLatePaymentFailure(
+  service: SupabaseClient,
+  params: { tenantId: string; engagementId: string; message: string },
+): Promise<void> {
+  try {
+    const { error } = await service.from("audit_log").insert({
+      tenant_id: params.tenantId,
+      action: "late_payment_return_failed",
+      entity_type: "engagement",
+      entity_id: params.engagementId,
+      after_state: { error: params.message.slice(0, 500) },
+    });
+    if (error) console.error("[late-payment] could not record the failure:", error.message, params.engagementId);
+  } catch (err) {
+    console.error("[late-payment] could not record the failure:", err instanceof Error ? err.message : err);
+  }
+}
+
+/** How far back the daily retry looks for a late payment that could not be sorted out. */
+export const LATE_PAYMENT_RETRY_DAYS = 30;
+
+/**
+ * Tries every recent late_payment_return_failed again. Safe to run again and at the same time as
+ * anything else: refundBooking claims each payment before its provider is asked, so a payment is
+ * never given back twice, and one whose earlier try was unclear is never asked again (the studio is
+ * told to check). Every email has its own key. Never throws.
+ */
+export async function retryFailedLatePayments(
+  service: SupabaseClient,
+  now: Date = new Date(),
+): Promise<{ tried: number; failed: number }> {
+  const since = new Date(now.getTime() - LATE_PAYMENT_RETRY_DAYS * 86_400_000).toISOString();
+  const { data: rows, error } = await service
+    .from("audit_log")
+    .select("tenant_id, entity_id")
+    .eq("action", "late_payment_return_failed")
+    .gte("created_at", since)
+    .limit(200);
+  if (error) {
+    console.error("[late-payment] retry list:", error.message);
+    return { tried: 0, failed: 0 };
+  }
+  const seen = new Set<string>();
+  let tried = 0;
+  let failed = 0;
+  for (const row of rows ?? []) {
+    const engagementId = row.entity_id as string | null;
+    if (!engagementId || seen.has(engagementId)) continue;
+    seen.add(engagementId);
+    tried += 1;
+    try {
+      await returnLatePayment(service, { tenantId: row.tenant_id as string, engagementId });
+    } catch (err) {
+      failed += 1;
+      console.error("[late-payment] retry failed:", err instanceof Error ? err.message : err, { engagementId });
+    }
+  }
+  return { tried, failed };
 }

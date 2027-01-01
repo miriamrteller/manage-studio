@@ -155,6 +155,8 @@ export function latePaymentStudioEmail(input: {
   returned: boolean;
   /** It may have gone back already: the studio checks with its payment provider before giving it back. */
   checking?: boolean;
+  /** A package that doesn't let unpaid times go: nothing went back, the booking wasn't confirmed. */
+  kept?: boolean;
 }): EmailText {
   const t = copyIn(input.lang);
   const client = input.clientName?.trim() || "";
@@ -162,8 +164,9 @@ export function latePaymentStudioEmail(input: {
   const anyone = t("booking_change.a_client");
   return {
     subject: t("booking_change.late_payment_studio_subject", { client: client || anyone }),
-    body: t(input.checking
-      ? "booking_change.late_payment_studio_body_check"
+    body: t(input.kept
+      ? "booking_change.late_payment_studio_body_kept"
+      : input.checking ? "booking_change.late_payment_studio_body_check"
       : input.returned ? "booking_change.late_payment_studio_body" : "booking_change.late_payment_studio_body_yours", {
       client: client ? isolateIn(input.lang, client) : anyone,
       what: service ? ` (${isolateIn(input.lang, service)})` : "",

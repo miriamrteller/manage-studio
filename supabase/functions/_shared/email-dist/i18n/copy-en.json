@@ -150,6 +150,7 @@
         "late_payment_studio_body_yours": "{client} paid{what} after the time was let go, and someone else has taken it.\nTheir time was: {when}\n\nWe couldn't return {amount} by ourselves. Please give it back from the payment.",
         "late_payment_return_checking": "{studio} will be in touch about your {amount}.",
         "late_payment_studio_body_check": "{client} paid{what} after the time was let go, and someone else has taken it.\nTheir time was: {when}\n\nWe asked your payment provider to return {amount}, but couldn't confirm it went through. Please check with them before giving anything back, so it isn't returned twice.",
+        "late_payment_studio_body_kept": "{client} paid{what}, but someone else already had that time, so their booking wasn't confirmed.\nTheir time was: {when}\n\nTheir {amount} payment has been kept. Please get in touch to offer another time, or give it back from the payment.",
         "free_again_subject": "Book another time with {studio}, free",
         "free_again_body": "Here is a code for one free booking of {service}: {code}\nIt works once, with this email address.",
         "free_again_button": "Pick your time here:\n{url}",
