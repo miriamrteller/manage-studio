@@ -3964,7 +3964,7 @@
           "failed": "Something went wrong on our side. Make it again. You won't get two.",
           "email_in_use": "The email on this payment belongs to {{name}}. Choose {{name}} as the client, or type another email.",
           "email_in_use_unknown": "The email on this payment belongs to another client. Choose that client, or type another email.",
-          "unsure": "{{provider}}'s answer didn't say whether it was made, so it may have been. Look in {{provider}}, then tell us on the payment.",
+          "unsure": "We couldn't get a clear answer from {{provider}}, so it may have been made. Look in {{provider}}, then tell us on the payment.",
           "retrying": "{{provider}} isn't answering properly right now. We'll try again by ourselves.",
           "no_answer": "We didn't hear back about this one. If it's still in this list, make it again. You won't get two."
         },
@@ -4434,7 +4434,7 @@
     "receipt_box": {
       "client_email": "Client's email",
       "making": "Making the receipt…",
-      "unsure": "{{provider}}'s answer didn't say whether the receipt was made, so we don't know yet. We won't try again on our own, so there's never a second one. Could you look in {{provider}} and tell us?",
+      "unsure": "We couldn't get a clear answer from {{provider}}, so we don't know yet whether the receipt was made. We won't try again on our own, so there's never a second one. Could you look in {{provider}} and tell us?",
       "unsure_found": "It's in {{provider}}",
       "unsure_not_found": "It's not there, try again",
       "made_in_provider": "This receipt is in {{provider}}. You can send it from there.",
