@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { DEFAULT_LATE_CANCEL_HOURS } from '@shared/bookingChange';
+import type { AvailableSlot } from './bookingService';
 
 /** Why a move or cancel did not go through (edge: change-booking). */
 export type ChangeBookingProblem = 'taken' | 'too_late' | 'not_changeable' | 'failed';
@@ -17,6 +18,7 @@ interface ChangeAnswer {
   ends_at?: string;
   emailed?: boolean;
   refund?: { amount_minor: number; currency: string; returned: boolean };
+  slots?: AvailableSlot[];
 }
 
 /** `token`: the booking's own secure link, for a client who isn't signed in. */
@@ -46,6 +48,17 @@ export const ChangeBookingService = {
   },
   cancel(engagementId: string, token?: string | null) {
     return call({ action: 'cancel', engagement_id: engagementId }, token);
+  },
+  /**
+   * The free times this booking can move to (Israel dates, inclusive): the Book page's times,
+   * worked out as if this booking weren't there, so it can move right next to where it is now.
+   */
+  async times(engagementId: string, range: { startDate: string; endDate: string }, token?: string | null): Promise<AvailableSlot[]> {
+    const res = await call(
+      { action: 'times', engagement_id: engagementId, start_date: range.startDate, end_date: range.endDate },
+      token,
+    );
+    return res.slots ?? [];
   },
   /** Studio only: emails the client a code for one free booking of the same package. */
   inviteAgainFree(engagementId: string) {

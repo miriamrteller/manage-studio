@@ -56,7 +56,13 @@ export function MoveBookingPanel({ subdomain, engagementId, offeringId, asStudio
   return (
     <div className="space-y-3" data-testid="move-booking">
       <p className="font-medium">{t('scheduling.move.pick_new_time')}</p>
-      <SlotPicker subdomain={subdomain} offeringId={offeringId} selectedSlot={slot} onSelectSlot={setSlot} />
+      <SlotPicker
+        subdomain={subdomain}
+        offeringId={offeringId}
+        selectedSlot={slot}
+        onSelectSlot={setSlot}
+        moving={{ engagementId, token }}
+      />
       {asStudio && (
         <>
           <label className="flex items-center gap-2 text-sm">

@@ -5890,6 +5890,74 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_saved_email_sends: {
+        Row: {
+          address: string
+          attempts: number
+          email_id: string
+          id: string
+          lang: string
+          queued_at: string
+          queued_by: string | null
+          status: string
+          tried_at: string | null
+        }
+        Insert: {
+          address: string
+          attempts?: number
+          email_id: string
+          id?: string
+          lang: string
+          queued_at?: string
+          queued_by?: string | null
+          status?: string
+          tried_at?: string | null
+        }
+        Update: {
+          address?: string
+          attempts?: number
+          email_id?: string
+          id?: string
+          lang?: string
+          queued_at?: string
+          queued_by?: string | null
+          status?: string
+          tried_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_saved_email_sends_email_id_fkey"
+            columns: ["email_id"]
+            isOneToOne: false
+            referencedRelation: "platform_saved_emails"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_saved_emails: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          words: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          words: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          words?: Json
+        }
+        Relationships: []
+      }
       platform_setup_calls: {
         Row: {
           chosen_at: string
@@ -9636,6 +9704,7 @@ export type Database = {
         Args: { p_code: string; p_tenant_id: string }
         Returns: string
       }
+      claim_saved_email_send: { Args: never; Returns: Json }
       cleanup_expired_otps: { Args: never; Returns: undefined }
       cleanup_old_verification_attempts: { Args: never; Returns: number }
       clear_cash_collected: {
@@ -9969,6 +10038,18 @@ export type Database = {
       get_app_encryption_key: { Args: never; Returns: string }
       get_available_slots: {
         Args: { p_date: string; p_offering_id: string; p_subdomain: string }
+        Returns: {
+          ends_at: string
+          starts_at: string
+        }[]
+      }
+      get_available_slots_moving: {
+        Args: {
+          p_date: string
+          p_moving: string
+          p_offering_id: string
+          p_subdomain: string
+        }
         Returns: {
           ends_at: string
           starts_at: string
@@ -10957,6 +11038,30 @@ export type Database = {
         Args: { p_tenant_id: string }
         Returns: undefined
       }
+      platform_save_saved_email: {
+        Args: {
+          p_html: string
+          p_id: string
+          p_lang: string
+          p_name: string
+          p_subject: string
+        }
+        Returns: string
+      }
+      platform_saved_email_people: {
+        Args: { p_email_id: string; p_people?: Json }
+        Returns: Json
+      }
+      platform_saved_emails: { Args: never; Returns: Json }
+      platform_send_saved_email: {
+        Args: {
+          p_agreed?: string
+          p_email_id: string
+          p_lang: string
+          p_people?: Json
+        }
+        Returns: number
+      }
       platform_set_feature_override: {
         Args: {
           p_enabled: boolean
@@ -10988,6 +11093,10 @@ export type Database = {
           offering_id: string
           price_minor: number
         }[]
+      }
+      platform_stop_saved_email: {
+        Args: { p_email_id: string }
+        Returns: number
       }
       platform_studio_copy_opened: { Args: never; Returns: undefined }
       platform_studio_copy_test_again: { Args: never; Returns: undefined }

@@ -8,6 +8,7 @@ import { formatDate } from '@shared/format';
 import { languageInfo, languageOf } from '@shared/i18n/languages';
 import { studioDate } from '@shared/studioTime';
 import { OPEN_STUDIOS_DAYS, STUDIO_TIPS, studioEmailState, type StudioTip } from '@shared/studioTips';
+import { SavedEmails } from './SavedEmails';
 import { StudioEmailRow } from './StudioEmailRow';
 
 const atNoon = (day: string) => `${day}T12:00:00Z`;
@@ -69,6 +70,7 @@ export function StudioEmails() {
             <p className="text-sm text-muted-foreground">{t('platform_emails.open_body', { list: openList })}</p>
           </section>}
           <WhoGetsWhat data={emails.data} />
+          <SavedEmails />
         </>
       )}
     </div>
