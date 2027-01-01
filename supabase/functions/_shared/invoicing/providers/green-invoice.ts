@@ -125,10 +125,6 @@ export class GreenInvoiceProvider implements InvoicingProvider {
         outcomeUnknown: true,
       });
     }
-    if (res.status === 504) {
-      throw new InvoicingProviderError("GI documents 504: no clear answer", { retryable: false, outcomeUnknown: true });
-    }
-
     if (res.status >= 400 && res.status < 500) {
       const text = await res.text();
       throw new InvoicingProviderError(`GI documents ${res.status}: ${text}`, {
@@ -136,10 +132,13 @@ export class GreenInvoiceProvider implements InvoicingProvider {
       });
     }
 
+    // Any other answer that isn't a success (500, 502, 503, 504...): Green Invoice's documents
+    // don't say whether a document can exist after it, so it is unclear, never made again (#1443).
     if (!res.ok) {
-      const text = await res.text();
-      throw new InvoicingProviderError(`GI documents ${res.status}: ${text}`, {
-        retryable: true,
+      const text = await res.text().catch(() => "");
+      throw new InvoicingProviderError(`GI documents ${res.status}: no clear answer ${text.slice(0, 200)}`.trim(), {
+        retryable: false,
+        outcomeUnknown: true,
       });
     }
 
