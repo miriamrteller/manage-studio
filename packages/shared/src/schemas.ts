@@ -650,6 +650,7 @@ export const PaymentLogDocumentQueueSchema = z.object({
   status: z.string(),
   document_kind: z.string(),
   created_at: TimestampSchema,
+  last_error: z.string().nullable().optional(),
 });
 
 export const PaymentLogRowSchema = z.object({
