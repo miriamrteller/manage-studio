@@ -10033,6 +10033,7 @@ export type Database = {
         Args: { p_name: string; p_phone: string; p_tenant_id: string }
         Returns: string
       }
+      founder_places_left: { Args: never; Returns: number }
       get_admin_dashboard_overview: { Args: never; Returns: Json }
       get_admin_quote: { Args: { p_quote_id: string }; Returns: Json }
       get_app_encryption_key: { Args: never; Returns: string }
