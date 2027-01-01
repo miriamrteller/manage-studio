@@ -49,6 +49,7 @@ const BUILD_MINUTES = 987654;
 const { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } = await import(
   pathToFileURL(join(root, 'packages/shared/dist/email/render-template.js')).href,
 );
+const { EMAIL_YEAR_PLACEHOLDER } = await import(pathToFileURL(join(root, 'packages/shared/dist/email/emailYear.js')).href);
 const { SUPPORTED_LANGUAGES } = await import(
   pathToFileURL(join(root, 'packages/shared/dist/i18n/languages.js')).href,
 );
@@ -120,6 +121,7 @@ function variants() {
 
 async function renderShell(language, key, variant, spec) {
   const { html, subject } = await renderEmailTemplate({
+    year: EMAIL_YEAR_PLACEHOLDER,
     templateName: spec.templateName,
     language,
     vertical: spec.vertical ?? null,
