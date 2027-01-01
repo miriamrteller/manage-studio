@@ -150,7 +150,12 @@ const CONTRACT_CHANNELS: Record<string, ChannelV1> = {
 
 const OPEN_STATUSES = new Set(["pending_payment", "pending_waiver", "pending_offer"]);
 const ENDED_STATUSES = new Set(["cancelled", "withdrawn"]);
-const DEAL_PAYMENT_STATUSES = new Set(["succeeded", "partially_refunded"]);
+// Every row where money moved: the same list as ACCOUNTANT_EXPORT_STATUSES in packages/shared
+// (written out because this file stays dependency-free). A refund is its own minus row, so a
+// payment refunded in full still counts and the two add up to nothing.
+const DEAL_PAYMENT_STATUSES = new Set(["succeeded", "partially_refunded", "refunded", "disputed"]);
+// What the client bought and kept (not given back in full).
+const KEPT_PAYMENT_STATUSES = new Set(["succeeded", "partially_refunded"]);
 const DELIVERED_NOTIFICATION_STATUSES = new Set(["sent", "delivered", "read"]);
 
 interface ContactUnit {
@@ -233,7 +238,7 @@ export function mapContacts(input: CrmContactsInput): ContactsResponseV1 {
       : null;
 
     const purchases = dealPayments
-      .filter((p) => p.charge_type !== "refund" && p.offering_id !== null && p.paid_at !== null)
+      .filter((p) => KEPT_PAYMENT_STATUSES.has(p.status) && p.charge_type !== "refund" && p.offering_id !== null && p.paid_at !== null)
       .sort((a, b) => (a.paid_at as string) < (b.paid_at as string) ? 1 : -1);
     const lastProductPurchased = purchases.length > 0
       ? offeringNameById.get(purchases[0].offering_id as string) ?? null

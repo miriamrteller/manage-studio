@@ -39,7 +39,8 @@
       "studio_offers_coupons",
       "studio_taking_new_bookings",
       "tenant_early_features",
-      "private_offer_by_code"
+      "private_offer_by_code",
+      "studio_purge_running"
     ]
   },
   "authenticated": {
@@ -152,6 +153,7 @@
       "platform_set_feature_override",
       "platform_set_free_until",
       "platform_tenant_feature_states",
+      "preview_marketing_optins",
       "preview_notification_blast_recipients",
       "preview_people_blast_recipients",
       "record_import_sheet_use",
@@ -234,7 +236,17 @@
       "platform_studio_emails",
       "save_platform_studio_email",
       "set_setup_first",
-      "set_setup_step_skipped"
+      "set_setup_step_skipped",
+      "platform_studio_deletions",
+      "platform_set_studio_deletion_keep",
+      "platform_set_studio_deletion",
+      "my_studio_deletion",
+      "platform_retry_studio_deletion",
+      "platform_studio_nothing_paid",
+      "platform_studio_copy_opened",
+      "platform_studio_copy_test_again",
+      "get_osek_patur_year",
+      "set_osek_patur_emails"
     ]
   },
   "service": {
@@ -318,7 +330,13 @@
       "private_offer_for_studio",
       "setup_call_credit_for",
       "marketing_optin_by_email",
-      "studio_email_facts"
+      "studio_email_facts",
+      "studio_deletion_due",
+      "studio_files_password",
+      "studio_deletion_close",
+      "studio_deletion_purge",
+      "studio_deletion_files_left",
+      "osek_patur_email_facts"
     ]
   },
   "internal": {
@@ -402,7 +420,16 @@
       "studio_emails",
       "sync_founder_coupons",
       "studio_email_rows",
-      "studio_setup_facts"
+      "studio_setup_facts",
+      "studio_stopped",
+      "studio_deletion_hold",
+      "refuse_deleted_studio",
+      "studio_storage_objects",
+      "studio_full_export",
+      "studio_files_save",
+      "studio_files_wanted",
+      "studio_files_expired",
+      "osek_patur_year"
     ]
   }
 }

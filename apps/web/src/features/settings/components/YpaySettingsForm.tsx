@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
@@ -8,6 +8,7 @@ import queryClient from '@/lib/query-client';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { isProviderSwitchBlockedError } from '@shared/providerPairing';
 import { friendlyError } from '@/lib/userError';
+import { SaleDocumentLine } from './SaleDocumentLine';
 
 import { queryKeys } from '@/lib/queryKeys';
 /** The platform's encryption key is not set, so nothing can be stored or read back. */
@@ -17,9 +18,9 @@ export function isEncryptionKeyMissing(message: string | null | undefined): bool
 
 /**
  * Settings -> Payment for a studio on YPay: its own client ID and client secret (not the
- * generic card-provider boxes), a Test connection button, and an explicit "which document does
- * YPay issue" choice (108 receipt / 109 invoice-receipt). The document choice is never inferred
- * from business status.
+ * generic card-provider boxes), a Test connection button, and which document YPay issues
+ * (108 receipt / 109 invoice-receipt). That follows the business status, with nothing to choose
+ * here (owner, 31 Dec 2026): SaleDocumentLine.
  */
 export function YpaySettingsForm() {
   const { t } = useTranslation();
@@ -27,7 +28,6 @@ export function YpaySettingsForm() {
   const [clientId, setClientId] = useState('');
   const [clientSecret, setClientSecret] = useState('');
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  const [docMessage, setDocMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
   const friendly = (raw: string) =>
     isEncryptionKeyMissing(raw)
@@ -61,33 +61,6 @@ export function YpaySettingsForm() {
     },
     onSuccess: () => setMessage({ kind: 'ok', text: t('settings.ypay.test_ok') }),
     onError: (err: Error) => setMessage({ kind: 'error', text: friendly(err.message) }),
-  });
-
-  const docQuery = useQuery({
-    queryKey: queryKeys.ypayDocumentType(tenant?.id),
-    enabled: !!tenant?.id,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('tenants')
-        .select('ypay_document_type')
-        .eq('id', tenant!.id)
-        .single();
-      if (error) throw error;
-      return Number(data?.ypay_document_type) === 108 ? 108 : 109;
-    },
-  });
-
-  const docMutation = useMutation({
-    mutationFn: async (value: 108 | 109) => {
-      const { error } = await supabase.from('tenants').update({ ypay_document_type: value }).eq('id', tenant!.id);
-      if (error) throw error;
-      return value;
-    },
-    onSuccess: async () => {
-      setDocMessage({ kind: 'ok', text: t('settings.ypay.document_saved') });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.ypayDocumentType() });
-    },
-    onError: (err: Error) => setDocMessage({ kind: 'error', text: friendly(err.message) }),
   });
 
   const missing = !clientId.trim() || !clientSecret.trim();
@@ -161,35 +134,8 @@ export function YpaySettingsForm() {
         {missing && <p className="text-xs text-muted-foreground">{t('settings.ypay.need_both')}</p>}
       </section>
 
-      <section className="space-y-2" aria-labelledby="ypay-doc-title">
-        <h2 id="ypay-doc-title" className="text-lg font-semibold text-foreground">
-          {t('settings.ypay.document_title')}
-        </h2>
-        <label className="block text-sm font-medium" htmlFor="ypay-document-type">
-          {t('settings.ypay.document_label')}
-        </label>
-        <select
-          id="ypay-document-type"
-          className="form-input w-full"
-          aria-describedby="ypay-document-hint"
-          value={docQuery.data ?? 109}
-          disabled={docQuery.isLoading || docMutation.isPending}
-          onChange={(e) => docMutation.mutate(Number(e.target.value) === 108 ? 108 : 109)}
-        >
-          <option value={108}>{t('settings.ypay.document_108')}</option>
-          <option value={109}>{t('settings.ypay.document_109')}</option>
-        </select>
-        <p id="ypay-document-hint" className="text-xs text-muted-foreground">
-          {t('settings.ypay.document_hint')}
-        </p>
-        {docMessage && (
-          <p
-            className={`text-sm ${docMessage.kind === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}
-            role={docMessage.kind === 'error' ? 'alert' : 'status'}
-          >
-            {docMessage.text}
-          </p>
-        )}
+      <section className="space-y-2" aria-label={t('settings.sale_document.title')}>
+        <SaleDocumentLine id="ypay-document" />
       </section>
     </div>
   );

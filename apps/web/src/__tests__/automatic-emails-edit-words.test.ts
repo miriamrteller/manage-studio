@@ -27,6 +27,9 @@ import { WORDED_AUTOMATIC_EMAIL_KEYS, WORDS_ONLY_EMAIL_KEYS } from '@/features/q
 import en from '@/i18n/en.json';
 import he from '@/i18n/he.json';
 
+/** Notifications › History rows are checked in sent-email-history-1318.test.ts. */
+const noHistory = () => ({ insert: () => Promise.resolve({ error: null }) });
+
 const words = (message: string, signoff = '') => ({ message: { en: message, he: message }, signoff: { en: signoff, he: signoff } });
 
 describe('every editable automatic email', () => {
@@ -116,7 +119,7 @@ describe('project emails', () => {
     const rpc = vi.fn().mockResolvedValue({ data: 'log-1', error: null });
     const send = vi.fn().mockResolvedValue({ id: 'm1' });
     const outcome = await sendAutomaticEmail(
-      { rpc },
+      { rpc, from: noHistory },
       {
         tenant: {
           id: 't', name: 'Studio', language_default: 'en', primary_color: null, accent_color: null,

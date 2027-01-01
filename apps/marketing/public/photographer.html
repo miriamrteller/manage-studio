@@ -115,11 +115,11 @@
   .proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:900px;margin:0 auto}
   .proof-card{background:#fff;border:1px solid rgba(11,20,55,.07);border-radius:var(--radius);padding:32px;box-shadow:0 8px 30px -20px rgba(11,20,55,.2)}
   .proof-card .ava{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--accent),#FBBF24);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;margin-bottom:18px}
-  .proof-card blockquote{font-family:'Rubik';font-size:18px;font-weight:500;line-height:1.5;color:var(--ink);margin-bottom:16px}
+  .proof-card blockquote,.proof-card .pain{font-family:'Rubik';font-size:18px;font-weight:500;line-height:1.5;color:var(--ink);margin-bottom:16px}
   .proof-card .attr{font-size:14px;color:var(--slate)}
   .proof-card .attr b{color:var(--ink);font-weight:700}
   .proof-card.wa{background:linear-gradient(135deg,#fffbeb,#fff7ed)}
-  .proof-card.wa blockquote{font-size:16px}
+  .proof-card.wa blockquote,.proof-card.wa .pain{font-size:16px}
   .wa-badge{display:inline-flex;align-items:center;gap:6px;background:#2563EB;color:#fff;font-family:'Rubik';font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:14px}
 
   /* ── PRICING ── */
@@ -302,8 +302,8 @@
 <section class="block" style="background:#fff">
   <div class="wrap">
     <div class="sec-head">
-      <div class="kicker" data-he="במילים שלהם" data-en="In their words">במילים שלהם</div>
-      <h2 data-he="מה עצמאים מספרים לנו" data-en="What freelancers tell us">מה עצמאים מספרים לנו</h2>
+      <div class="kicker" data-he="היום־יום" data-en="Everyday hassles">היום־יום</div>
+      <h2 data-he="מוכר לכם?" data-en="Sound familiar?">מוכר לכם?</h2>
     </div>
     <div class="proof-grid">
       <div class="proof-card">
@@ -312,7 +312,7 @@
         <div class="attr"><b data-he="מייסדת OpalSwift" data-en="OpalSwift founder">מייסדת OpalSwift</b></div>
       </div>
       <div class="proof-card wa">
-        <blockquote data-he="״אני מבזבז שעות על חשבוניות ותזכורות במקום להתמקד בצילום.״" data-en="“I waste hours on invoices and reminders instead of focusing on photography.”">״אני מבזבז שעות על חשבוניות ותזכורות במקום להתמקד בצילום.״</blockquote>
+        <p class="pain" data-he="שעות הולכות על חשבוניות ותזכורות במקום על צילום." data-en="Hours go on invoices and reminders instead of on photography.">שעות הולכות על חשבוניות ותזכורות במקום על צילום.</p>
       </div>
     </div>
   </div>
@@ -353,6 +353,22 @@
       </div>
       <p class="no-addons" data-he="<b>הכל כלול.</b> מה שאתם רואים זה מה שמקבלים." data-en="<b>All-inclusive.</b> What you see is what you get."><b>הכל כלול.</b> מה שאתם רואים זה מה שמקבלים.</p>
     </div>
+  </div>
+</section>
+
+<!-- Blog articles, most important first. Titles are the articles' own (test/reading-links.test.mjs). -->
+<section class="reading" aria-labelledby="reading-title">
+  <div class="wrap">
+    <h2 id="reading-title" data-he="מהבלוג שלנו" data-en="From our blog">מהבלוג שלנו</h2>
+    <ul>
+      <li><a href="/blog/software-for-photographers" data-he-href="/blog/software-for-photographers" data-en-href="/en/blog/software-for-photographers" data-he="מערכת ניהול לצלמים: 9 דברים שבודקים לפני שבוחרים" data-en="CRM for photographers in Israel: 9 things to check before you choose">מערכת ניהול לצלמים: 9 דברים שבודקים לפני שבוחרים</a></li>
+      <li><a href="/blog/photography-quote-template" data-he-href="/blog/photography-quote-template" data-en-href="/en/blog/photography-quote-template" data-he="הצעת מחיר לצילום: מה כותבים בה, ונוסח מוכן להעתקה" data-en="How to write a photography quote: what to include, with a template to copy">הצעת מחיר לצילום: מה כותבים בה, ונוסח מוכן להעתקה</a></li>
+      <li><a href="/blog/photographer-deposits-and-receipts" data-he-href="/blog/photographer-deposits-and-receipts" data-en-href="/en/blog/photographer-deposits-and-receipts" data-he="מקדמה לצלם: כמה לבקש, ואיזו קבלה מוציאים" data-en="Photographer deposits in Israel: how much to ask, and which receipt to give">מקדמה לצלם: כמה לבקש, ואיזו קבלה מוציאים</a></li>
+      <li><a href="/blog/from-osek-patur-to-osek-murshe" data-he-href="/blog/from-osek-patur-to-osek-murshe" data-en-href="/en/blog/from-osek-patur-to-osek-murshe" data-he="מעבר מעוסק פטור לעוסק מורשה: התקרה, השלבים ומה משתנה" data-en="Osek patur to osek murshe: the limit, when to switch and how">מעבר מעוסק פטור לעוסק מורשה: התקרה, השלבים ומה משתנה</a></li>
+      <li><a href="/blog/send-photos-to-clients" data-he-href="/blog/send-photos-to-clients" data-en-href="/en/blog/send-photos-to-clients" data-he="איך שולחים תמונות ללקוחות בלי לאבד איכות" data-en="How to send photos to clients without losing quality">איך שולחים תמונות ללקוחות בלי לאבד איכות</a></li>
+      <li><a href="/blog/get-paid-on-time-freelancer" data-he-href="/blog/get-paid-on-time-freelancer" data-en-href="/en/blog/get-paid-on-time-freelancer" data-he="איך מקבלים תשלום בזמן כעצמאים: חמישה הרגלים ומיילים להעתקה" data-en="How to get paid on time as a freelancer: five habits, and emails to copy">איך מקבלים תשלום בזמן כעצמאים: חמישה הרגלים ומיילים להעתקה</a></li>
+    </ul>
+    <a class="reading-all" href="/blog" data-he-href="/blog" data-en-href="/en/blog" data-he="לכל המאמרים" data-en="All articles">לכל המאמרים</a>
   </div>
 </section>
 

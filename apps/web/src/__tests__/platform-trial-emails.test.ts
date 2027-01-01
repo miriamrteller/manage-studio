@@ -1,6 +1,6 @@
 /**
- * Trial-end emails: 3 days before, on the day, 7 days after; each once; none for studios with a
- * plan or without a trial end date.
+ * Trial-end emails: 3 days before, and on the day; each once; none for studios with a plan or
+ * without a trial end date. The pause steps' own emails are platform-pause-emails.test.ts.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
@@ -10,14 +10,14 @@ const END = '2027-01-06T08:00:00.000Z';
 const at = (iso: string) => new Date(iso);
 
 describe('which email is due', () => {
-  it('before, on the day, 2 days before bookings pause, then nothing', () => {
+  it('before, on the day, then nothing (the pause emails take over)', () => {
     expect(trialEmailStage(END, at('2027-01-02T08:00:00Z'), [])).toBeNull();
     expect(trialEmailStage(END, at('2027-01-03T08:00:00Z'), [])).toBe('before');
     expect(trialEmailStage(END, at('2027-01-06T09:00:00Z'), ['before'])).toBe('ended');
     expect(trialEmailStage(END, at('2027-01-08T09:00:00Z'), ['before', 'ended'])).toBeNull();
-    expect(trialEmailStage(END, at('2027-01-09T09:00:00Z'), ['before', 'ended'])).toBe('bookings_pause');
-    expect(trialEmailStage(END, at('2027-01-11T09:00:00Z'), ['before', 'ended', 'bookings_pause'])).toBeNull();
-    expect(trialEmailStage(END, at('2027-01-12T09:00:00Z'), ['before', 'ended'])).toBeNull();
+    // 10 Jan is the first step's reminder (13 Jan less 3 days): too late for "ended".
+    expect(trialEmailStage(END, at('2027-01-09T09:00:00Z'), ['before'])).toBe('ended');
+    expect(trialEmailStage(END, at('2027-01-10T09:00:00Z'), ['before'])).toBeNull();
   });
   it('never twice, and never an earlier one after a later one', () => {
     expect(trialEmailStage(END, at('2027-01-04T08:00:00Z'), ['before'])).toBeNull();
@@ -35,9 +35,12 @@ describe('the emails say what happens next', () => {
     expect(m.html).toContain('a month billed yearly');
     expect(m.html).toContain('2,388');
     expect(m.html).toContain('229');
-    expect(m.html).toContain('nothing is deleted');
-    expect(m.html).toContain('until 11 January 2027');
-    expect(m.html).toContain('Links to pay money already owed keep working.');
+    expect(m.html).toContain('After 90 days without a plan, we email you a full copy of your data and then delete your studio.');
+    expect(m.html).not.toContain('nothing is deleted');
+    expect(m.html).toContain("from 13 January 2027 you can't add new clients");
+    expect(m.html).toContain('from 20 January 2027 the admin pages');
+    expect(m.html).toContain('from 3 February 2027 online bookings pause');
+    expect(m.html).toContain('Clients can always pay what they owe.');
   });
   it('trial-email-old-price: names the price this studio pays, in both languages (28 Dec 2026)', () => {
     // It said only ₪199 / ₪229 to studios promised the joining price.
@@ -75,5 +78,22 @@ describe('the daily run', () => {
     expect(send).toHaveBeenCalledWith('a', 'before', END);
     expect(db.tables.tenants[0].trial_emails_sent).toEqual(['before']);
     expect(await runTrialEmails(client as never, { send, now })).toEqual({ sent: 0 });
+  });
+
+  it('trial-email-plan-read-ignored: if the plans can\'t be read, nobody is emailed', async () => {
+    const { db, client } = makeFakeSupabase({
+      tenants: [{ id: 'b', trial_ends_at: END, trial_emails_sent: [] }],
+      studio_subscriptions: [{ tenant_id: 'b', card_last4: '4242' }],
+    } as Record<string, Array<Record<string, unknown>>>);
+    const failing = {
+      ...client,
+      from: (table: string) => table === 'studio_subscriptions'
+        ? { select: () => ({ in: async () => ({ data: null, error: { message: 'timeout' } }) }) }
+        : client.from(table),
+    };
+    const send = vi.fn(async () => undefined);
+    await expect(runTrialEmails(failing as never, { send, now: () => at('2027-01-03T08:00:00Z') })).rejects.toThrow('timeout');
+    expect(send).not.toHaveBeenCalled();
+    expect(db.tables.tenants[0].trial_emails_sent).toEqual([]);
   });
 });

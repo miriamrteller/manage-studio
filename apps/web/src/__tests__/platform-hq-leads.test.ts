@@ -57,7 +57,7 @@ describe('trial studios as HQ leads', () => {
     await addTrialLead(client as never, lead);
     expect(db.tables.leads).toHaveLength(1);
     const row = db.tables.leads[0];
-    expect(row).toMatchObject({ tenant_id: HQ, name: 'Sam Example', company: 'Lens Studio', stage: 'trial_booked', marketing_consent: false });
+    expect(row).toMatchObject({ tenant_id: HQ, name: 'Sam Example', company: 'Lens Studio', stage: 'trial_booked', marketing_consent: false, campaign: null });
     expect(row.next_follow_up_at ?? null).toBeNull();
     expect(row.offering_id ?? null).toBeNull();
     expect(db.tables.platform_hq_leads).toEqual([expect.objectContaining({ tenant_id: STUDIO, hq_tenant_id: HQ, lead_id: row.id })]);
@@ -80,6 +80,13 @@ describe('trial studios as HQ leads', () => {
     expect(db.tables.leads).toEqual([]);
   });
 
+  it('saves the sign-up link tag as the lead campaign, so HQ can see where they came from', async () => {
+    const { client, db } = seed();
+    await addTrialLead(client as never, { ...lead, campaign: 'status' });
+    expect(db.tables.leads[0]).toMatchObject({ campaign: 'status' });
+    expect(trialLeadRow(HQ, { ...lead, campaign: 'swap' }).campaign).toBe('swap');
+  });
+
   it('names the studio when the owner left no name, and HQ itself is never its own lead', async () => {
     expect(trialLeadRow(HQ, { ...lead, ownerName: ' ' }).name).toBe('Lens Studio');
     const { client, db } = seed();
@@ -100,6 +107,41 @@ describe('trial studios as HQ leads', () => {
     expect(db.tables.notification_log).toEqual([
       expect.objectContaining({ tenant_id: HQ, recipient_email: 'hq@example.test', template_name: 'crm_new_lead' }),
     ]);
+  });
+
+  it('the HQ email says where the sign-up came from, and has no such line without a tag', async () => {
+    const { client } = seed();
+    await addTrialLead(client as never, { ...lead, campaign: 'status' });
+    const mail = vi.mocked(sendHtmlEmail).mock.calls[0][0];
+    expect(mail.html).toContain('<b>Came from</b></td><td>status</td>');
+
+    vi.mocked(sendHtmlEmail).mockClear();
+    const other = seed();
+    await addTrialLead(other.client as never, lead);
+    expect(vi.mocked(sendHtmlEmail).mock.calls[0][0].html).not.toContain('Came from');
+  });
+
+  it('a lead HQ already knew keeps its own source, and the email shows it; an empty one takes the tag', async () => {
+    const { client, db } = seed();
+    db.tables.leads.push({ id: 'known-1', tenant_id: HQ, name: 'owner', email: 'owner@example.test', stage: 'new', campaign: 'site:photographer', answers: null, note: null, company: null, created_at: '2026-12-30T10:00:00Z' });
+    await addTrialLead(client as never, { ...lead, campaign: 'status' });
+    expect(db.tables.leads).toHaveLength(1);
+    expect(db.tables.leads[0]).toMatchObject({ campaign: 'site:photographer' });
+    const mail = vi.mocked(sendHtmlEmail).mock.calls[0][0];
+    expect(mail.subject).toBe('Studio opened: Sam Example');
+    expect(mail.html).toContain('<b>Came from</b></td><td>status</td>');
+
+    const fresh = seed();
+    fresh.db.tables.leads.push({ id: 'known-2', tenant_id: HQ, name: 'owner', email: 'owner@example.test', stage: 'new', campaign: null, answers: null, note: null, company: null, created_at: '2026-12-30T10:00:00Z' });
+    await addTrialLead(fresh.client as never, { ...lead, campaign: 'swap' });
+    expect(fresh.db.tables.leads[0]).toMatchObject({ campaign: 'swap' });
+  });
+
+  it('a Hebrew HQ gets the source line in Hebrew', async () => {
+    const { client, db } = seed();
+    db.tables.tenants[0].language_default = 'he';
+    await addTrialLead(client as never, { ...lead, campaign: 'status' });
+    expect(vi.mocked(sendHtmlEmail).mock.calls[0][0].html).toContain('<b>מקור</b></td><td>status</td>');
   });
 
   it('a failed HQ email never stops the sign-up', async () => {

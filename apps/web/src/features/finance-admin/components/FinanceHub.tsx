@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ClientMoneyButtons } from '@/features/client-actions/ClientMoneyButtons';
 import { personPagePath } from '@/features/people/lib/personPagePath';
@@ -18,6 +18,8 @@ import { PaymentsTodoTile } from '../todo/PaymentsTodo';
 import { FinanceCharts } from './FinanceCharts';
 import { VatPeriodSummaryCard } from './VatPeriodSummaryCard';
 import { AgentLinkCard, useAgentLinkOn } from '../agent/AgentLinkCard';
+import { OsekPaturCard } from '../osek-patur/OsekPaturCard';
+import { useOsekPatur } from '../osek-patur/useOsekPatur';
 import { ReceiptsForAccountant, useReceiptsForAccountantOn } from '../receipts/ReceiptsForAccountant';
 import { friendlyError } from '@/lib/userError';
 import { currencyOf } from '@shared/currency';
@@ -36,6 +38,25 @@ export function FinanceHub() {
   // Calmer look (owner, 26 Dec 2026): two figures to a row on a phone, so they fit on one screen.
   const calmerLook = useIsReleased()(CALMER_LOOK_RELEASE);
   const agentLinkOn = useAgentLinkOn();
+  // The yearly osek patur limit: a warning at the top, otherwise a quiet box under the figures.
+  const { osekPatur, error: osekPaturError, refetch: loadOsekPatur } = useOsekPatur();
+  // Its place is chosen once, when it opens, so it never jumps while someone is typing in it. Only
+  // hiding it moves it down.
+  const [osekPaturPlace, setOsekPaturPlace] = useState<'top' | 'under' | null>(null);
+  const [osekPaturJustHidden, setOsekPaturJustHidden] = useState(false);
+  if (osekPatur && osekPaturPlace === null) {
+    setOsekPaturPlace(osekPatur.state.step !== 'calm' && !osekPatur.hidden ? 'top' : 'under');
+  }
+  const osekPaturCard = osekPatur && (
+    <OsekPaturCard
+      osekPatur={osekPatur}
+      focusHeading={osekPaturJustHidden}
+      onHidden={() => {
+        setOsekPaturPlace('under');
+        setOsekPaturJustHidden(true);
+      }}
+    />
+  );
 
   const activeSeasonQuery = useQuery({
     queryKey: queryKeys.activeSeasonRange(tenant?.id),
@@ -85,6 +106,8 @@ export function FinanceHub() {
       {/* The tabs' own line already says what this page is: the heading is for screen readers only. */}
       <h1 className="sr-only">{t('finance.hub.title')}</h1>
 
+      {osekPaturPlace === 'top' && osekPaturCard}
+
       <FinancePeriodSelector />
 
       {showNoSeasonMessage && (
@@ -129,6 +152,16 @@ export function FinanceHub() {
             value={String(summary.failed_payments_7d)}
           />
         </section>
+      )}
+
+      {osekPaturPlace === 'under' && osekPaturCard}
+      {osekPaturError && (
+        <div className="alert-error flex flex-wrap items-center gap-x-4 gap-y-2" role="alert">
+          {t('osek_patur.load_failed')}
+          <button type="button" className="font-medium underline underline-offset-2" onClick={() => void loadOsekPatur()}>
+            {t('common.try_again')}
+          </button>
+        </div>
       )}
 
       {/* What's waiting: receipts to send and money to record (owner, 28 Dec 2026). */}

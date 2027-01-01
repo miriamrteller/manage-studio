@@ -13,11 +13,15 @@
 name: rls-check
 
 on:
+  # Only when the check itself changes: it runs against the dev database, which
+  # holds main, not the pull request, so a PR's own supabase/ changes are never
+  # what it tests (the SQL suites in CI do that). It ran on ~80 PRs a day for
+  # nothing (31 Dec 2026).
   pull_request:
     paths:
-      - "supabase/**"
       - "scripts/verify-rls.mjs"
       - "scripts/lib/**"
+      - ".github/workflows/rls-check.yml"
   # Pushes to main are covered by deploy-dev.yml, which runs verify:rls
   # right after deploying — running here too would race the deploy.
   schedule:

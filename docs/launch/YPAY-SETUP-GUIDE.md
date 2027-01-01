@@ -20,10 +20,10 @@ YPay's own fees apply as usual (card fees, for example 1.6% paid out monthly or 
 2. Enter your **YPay client ID** and **YPay client secret**, then press **Save YPay details**.
 3. Press **Test connection** (it works once the details are saved). You should see "Connected ✓ YPay accepted your details."
    If not, check both details for typos and that API access is switched on in YPay.
-4. Under **Which document does YPay issue?**, choose the **Document type**:
-   - **Receipt (קבלה)** if you're an exempt dealer;
-   - **Tax invoice-receipt (חשבונית מס-קבלה)** if you're a licensed dealer.
-   It saves as soon as you choose. If unsure, ask YPay what your account issues. You can change it later.
+4. Under **Which document we issue**, check the document. There is nothing to choose: it follows your
+   business status in **Settings → Legal documents**:
+   - **Receipt (קבלה)** for an exempt dealer or a business not yet registered;
+   - **Tax invoice-receipt (חשבונית מס-קבלה)** for a licensed dealer or a company.
 
 Until YPay is connected, clients are asked to pay you directly. Nothing is blocked.
 
@@ -125,7 +125,7 @@ The figures are for managing your business, not a tax return. Your accountant sh
 | A client can't pay | Check they have a name and email on the shoot. |
 | Paid, but no document after 30 minutes | Check your YPay account and the **Finance** dashboard (**Payments without a tax document**). |
 | Paid twice by mistake | OpalSwift keeps the first payment on the request and logs the second one, but doesn't show you a warning yet. You'll see both payments in YPay and in the **Payments log**. Refund one in YPay, then tell OpalSwift so the record matches. |
-| Wrong document type | Change **Which document does YPay issue?** in Settings. Earlier documents stay as they are: fix them in YPay. |
+| Wrong document type | Check your business status in **Settings → Legal documents**: the document follows it. Earlier documents stay as they are: fix them in YPay. |
 
 ## Button names in Hebrew
 
@@ -135,7 +135,7 @@ The figures are for managing your business, not a tax return. Your accountant sh
 | Connect YPay | חיבור YPay |
 | Save YPay details | שמירת פרטי YPay |
 | Test connection | בדיקת חיבור |
-| Which document does YPay issue? | איזה מסמך YPay מפיקה? |
+| Which document we issue | איזה מסמך מופק |
 | Shoots | צילומים |
 | Payments | תשלומים |
 | Add payment request | הוספת בקשת תשלום |

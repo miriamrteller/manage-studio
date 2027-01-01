@@ -134,6 +134,13 @@ export interface NotifyJobContractSignedInput {
    * Unset: the client email uses the contract's language.
    */
   client?: { language: Language; job: JobContractContext };
+  /**
+   * The client's own sign-in link to their portal (clientSignInUrlFor), for the "Go to my page"
+   * button: the email goes to the address the contract was sent to, so the client can open
+   * their portal from it whoever signed (#1317 follow-up, owner 31 Dec 2026), with its wording
+   * (the caller's, so this file stays free of the i18n bundle). Null: no button.
+   */
+  signIn?: { url: string; body: string; cta: string; before: string } | null;
 }
 
 export interface NotifyDeps {
@@ -228,6 +235,7 @@ export async function notifyJobContractSigned(
           signedAt: formatSignedAt(evidence.signedAt, clientLanguage),
           recipientName: clientJob.fields.client_name,
           downloadUrl: signedUrl ?? `${base}${CLIENT_PORTAL_PATH}`,
+          ...portalSignIn(input.signIn),
         },
         attachments,
       }, deps.send);
@@ -252,4 +260,10 @@ export async function notifyJobContractSigned(
     console.error("[job-contract-signing] contract emails failed (signing already recorded):", error);
   }
   return result;
+}
+
+/** The "Go to my page" button, above the email's closing line (photographer-emails/render.ts). */
+function portalSignIn(signIn: NotifyJobContractSignedInput["signIn"]): Record<string, string> {
+  if (!signIn || !/^https?:\/\//.test(signIn.url) || !signIn.body || !signIn.cta || !signIn.before) return {};
+  return { signInUrl: signIn.url, signInBody: signIn.body, signInCta: signIn.cta, signInBefore: signIn.before };
 }

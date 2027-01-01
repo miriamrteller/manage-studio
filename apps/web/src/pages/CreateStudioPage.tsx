@@ -17,6 +17,7 @@ import {
   establishSessionFromAuthCallback,
 } from '@/lib/authCallback';
 import { rememberSignupField } from '@/features/skins/wizardFields';
+import { rememberSignupFrom } from '@/features/self-serve/signupFrom';
 import { rememberAccountPrivateCode, rememberPrivateCode } from '@/features/self-serve/privateOfferCode';
 import { OperatorOnboardingWizard } from '@/features/platform/components/OperatorOnboardingWizard';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
@@ -58,8 +59,11 @@ export default function CreateStudioPage() {
 function SelfServeSignup() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  // Remember a marketing link's field before the auth callback clears the address.
-  useState(() => rememberSignupField(window.location.search));
+  // Remember a marketing link's field and ?from= tag before the auth callback clears the address.
+  useState(() => {
+    rememberSignupField(window.location.search);
+    rememberSignupFrom(window.location.search);
+  });
   // The email they left on opalswift.com, taken out of the address before anything keeps it.
   const [websiteStart] = useState(takeWebsiteStart);
   useState(() => rememberPrivateCode(window.location.search));

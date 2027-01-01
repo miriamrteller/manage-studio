@@ -1,5 +1,6 @@
 import type { RecordedReceiptEmails } from '@/features/receipts/receiptEmails';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import type { RecordMethod } from '@shared/paymentMethods';
 import { useTenant } from '@/hooks/useTenant';
 import {
@@ -36,6 +37,8 @@ export function useJobPaymentRequests(engagementId: string | undefined) {
     await queryClient.invalidateQueries({ queryKey: queryKeys.jobs(tenant?.id, engagementId) });
     // What is still owed (a part payment leaves the rest there).
     await queryClient.invalidateQueries({ queryKey: [OWED_QUERY_KEY] });
+    // Finance's totals and the osek patur count: what was owed is now received, or was given back.
+    await queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary(tenant?.id) });
   };
 
   const create = useMutation({

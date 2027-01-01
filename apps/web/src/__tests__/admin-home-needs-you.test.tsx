@@ -20,6 +20,8 @@ const state = vi.hoisted(() => ({
   requests: [] as Array<Record<string, unknown>>,
   released: false,
   owedClients: [] as Array<Record<string, unknown>>,
+  osekPatur: null as null | { hidden: boolean; state: Record<string, unknown> },
+  osekPaturLoading: false,
 }));
 
 vi.mock('react-router-dom', () => ({
@@ -70,6 +72,9 @@ vi.mock('@/features/jobs/lib/projectSummary', async (orig) => ({
 }));
 
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => state.released }));
+vi.mock('@/features/finance-admin/osek-patur/useOsekPatur', () => ({
+  useOsekPatur: () => ({ osekPatur: state.osekPatur, isLoading: state.osekPaturLoading, error: null }),
+}));
 vi.mock('@/features/finance-admin/hooks/useOwed', () => ({
   useOwed: () => ({ clients: state.owedClients, items: [], isLoading: false, error: null }),
 }));
@@ -152,5 +157,25 @@ describe('Home: Needs you', () => {
     expect(screen.getByRole('link', { name: /money_owed\(2\)/ })).toHaveAttribute('href', '/admin/finance/owed');
     state.released = false;
     state.owedClients = [];
+  });
+
+  it('close to the osek patur limit: the same line as in Finance, until it is hidden there', () => {
+    state.osekPatur = { hidden: false, state: { step: 'close', year: 2026, passesInMonth: 8 } };
+    render(<NeedsYouList />);
+    expect(screen.getByRole('link', { name: /osek_patur\.title\.pace/ })).toHaveAttribute('href', '/admin/finance');
+    cleanup();
+    state.osekPatur = { ...state.osekPatur, hidden: true };
+    render(<NeedsYouList />);
+    expect(screen.queryByText(/osek_patur/)).toBeNull();
+    cleanup();
+    state.osekPatur = { hidden: false, state: { step: 'calm', year: 2026, passesInMonth: 10 } };
+    render(<NeedsYouList />);
+    expect(screen.queryByText(/osek_patur/)).toBeNull();
+    state.osekPatur = null;
+    cleanup();
+    state.osekPaturLoading = true;
+    render(<NeedsYouList />);
+    expect(screen.getByRole('status')).toHaveTextContent('common.loading');
+    state.osekPaturLoading = false;
   });
 });

@@ -23,6 +23,12 @@ export interface RenderPaymentReminderInput {
    * studio: its ways to pay, then its own words (studioPayText, packages/shared/src/payText.ts).
    */
   offline?: { instructions: string | null; ways?: PayWayLine[] };
+  /**
+   * What the email says under the payment, in place of the usual "Already paid? ... ignore this
+   * email" and "You can also pay from your account": a month's class fee can't be paid there, and
+   * the studio needs to hear it was paid.
+   */
+  afterText?: string;
 }
 
 /** The "Make Payment" button block and the plain-text link box of the generated shell. */
@@ -30,9 +36,14 @@ export interface RenderPaymentReminderInput {
 const PAY_BUTTON_BLOCK = /<table role="presentation"[^>]*style="margin:0 auto 28px;border-collapse:separate">[\s\S]*?<\/table>/;
 const PAY_LINK_BOX = /<div style="background-color:#f3f4f6;padding:12px;border-radius:4px;margin-bottom:25px;word-break:break-all"><a [\s\S]*?<\/a><\/div>/;
 /** The generated shell's own wording, which the rest of this file finds and replaces. */
-function shellWording(lang: Language): { intro: string; loginHint: string; cta: string } {
+function shellWording(lang: Language): { intro: string; loginHint: string; cta: string; questions: string } {
   const strings = wordingFor(lang, (wording) => wording.templates.payment_reminder) ?? {};
-  return { intro: String(strings.intro), loginHint: String(strings.payment_details), cta: String(strings.cta_button) };
+  return {
+    intro: String(strings.intro),
+    loginHint: String(strings.payment_details),
+    cta: String(strings.cta_button),
+    questions: String(strings.questions_text),
+  };
 }
 
 function escapeRegExp(value: string): string {
@@ -102,15 +113,22 @@ export function renderPaymentReminderHtml(input: RenderPaymentReminderInput): st
   const wording = shellWording(lang);
   let html = applyEmailBrand(applyPaymentReminderShell(shell, input), input.primaryColor, input.accentColor);
 
-  if (input.intro) {
-    html = html.replace(introPattern(wording.intro), input.intro);
+  const { intro, afterText } = input;
+  if (intro) {
+    // As a function: a "$" in the text (an amount) must stay a "$".
+    html = html.replace(introPattern(wording.intro), () => intro);
+  }
+  const loginHint = new RegExp(`<p[^>]*>${escapeRegExp(wording.loginHint)}</p>`);
+  if (afterText) {
+    const questions = escapeHtml(wording.questions).replace(/'/g, "&#x27;");
+    html = html.replace(loginHint, "").split(questions).join(escapeHtml(afterText));
   }
 
   if (input.offline) {
     return html
       .replace(PAY_BUTTON_BLOCK, renderOfflineInstructionsBlock(lang, input.offline.instructions, input.accentColor, input.offline.ways))
       .replace(PAY_LINK_BOX, "")
-      .replace(new RegExp(`<p[^>]*>${escapeRegExp(wording.loginHint)}</p>`), "");
+      .replace(loginHint, "");
   }
 
   if (input.ctaButton) {

@@ -35,12 +35,16 @@ export function workModesKey(m: NotificationModes): WorkModesKey {
   return (k || 'none') as WorkModesKey
 }
 
-/** Who a message from Compose can go to. "offering" is the people booked on one package or service. */
-export const BLAST_AUDIENCES = ['all', 'level', 'class', 'offering', 'leads'] as const
+/**
+ * Who a message from Compose can go to. "all" is everyone with a class or booking now; "everyone"
+ * is every client, past and imported too. "offering" is the people booked on one package or service.
+ */
+export const BLAST_AUDIENCES = ['all', 'everyone', 'level', 'class', 'offering', 'leads'] as const
 export type BlastAudience = (typeof BLAST_AUDIENCES)[number]
 
 const AUDIENCE_SHOWN: Readonly<Record<BlastAudience, (m: NotificationModes) => boolean>> = {
   all: () => true,
+  everyone: () => true,
   level: (m) => m.classes,
   class: (m) => m.classes,
   offering: (m) => m.appointments || m.projects,
@@ -48,8 +52,16 @@ const AUDIENCE_SHOWN: Readonly<Record<BlastAudience, (m: NotificationModes) => b
 }
 
 /** The audiences a studio sees in Compose, in the order shown. */
-export function blastAudiencesFor(m: NotificationModes, options: { byOffering?: boolean } = {}): BlastAudience[] {
-  return BLAST_AUDIENCES.filter((a) => AUDIENCE_SHOWN[a](m) && (a !== 'offering' || options.byOffering !== false))
+export function blastAudiencesFor(
+  m: NotificationModes,
+  options: { byOffering?: boolean; everyone?: boolean } = {},
+): BlastAudience[] {
+  return BLAST_AUDIENCES.filter(
+    (a) =>
+      AUDIENCE_SHOWN[a](m) &&
+      (a !== 'offering' || options.byOffering !== false) &&
+      (a !== 'everyone' || options.everyone === true),
+  )
 }
 
 /** The groups on Automatic emails, in the order shown. */
@@ -72,6 +84,7 @@ export const AUTOMATIC_EMAILS = [
   { key: 'class_emails', group: 'classes' },
   { key: 'enrolment_confirmation', group: 'classes' },
   { key: 'unpaid_reminder', group: 'classes' },
+  { key: 'monthly_reminder', group: 'classes' },
   { key: 'most_paid_line', group: 'classes' },
   { key: 'appointment_confirmation', group: 'appointments' },
   { key: 'appointment_reminder', group: 'appointments' },
@@ -136,6 +149,7 @@ const LOGGED_EMAIL_NAMES: Readonly<Record<string, string>> = {
   lead_class_link: 'booking_link',
   lead_booking_link: 'booking_link',
   payment_reminder: 'payment_reminder',
+  monthly_fee_notice: 'monthly_fee_notice',
   payment_proof: 'payment_proof',
   payment_proof_reminder: 'payment_proof_reminder',
   appointment_confirmation: 'appointment_confirmation',
@@ -151,6 +165,17 @@ const LOGGED_EMAIL_NAMES: Readonly<Record<string, string>> = {
   review_request: 'review_request',
   contract_signed_client: 'contract_signed',
   contract_signed_studio: 'contract_signed',
+  contract_link: 'contract_link',
+  waiver_link: 'form_link',
+  card_link: 'card_link',
+  enrolment_link: 'enrolment_link',
+  booking_hold_expiring: 'booking_hold',
+  booking_hold_released: 'booking_hold',
+  booking_pay_later: 'payment_reminder',
+  payment_document: 'payment_document',
+  payment_confirmation: 'payment_confirmation',
+  appointment_reminder: 'appointment_reminder',
+  quote_nudge: 'quote_nudge',
   waiver_reminder: 'form_reminder',
   waiver_cancelled: 'form_cancelled',
   photo_shop_link: 'photo_shop_link',

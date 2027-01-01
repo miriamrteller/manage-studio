@@ -23,6 +23,7 @@ export * from './emailTexts.js';
 export * from './automaticNudges.js';
 export * from './leadShare.js';
 export * from './autoEmails.js';
+export * from './monthlyFees.js';
 export * from './notifications.js';
 export * from './signerDetails.js';
 export * from './legal/personalIdentity.js';
@@ -46,4 +47,7 @@ export * from './nameSearch.js';
 export * from './studioTips.js';
 export * from './setupChecklist.js';
 export * from './studioTipEmail.js';
+export * from './documentForStatus.js';
+export * from './osekPatur.js';
+export * from './osekPaturEmail.js';
 //# sourceMappingURL=index.d.ts.map

@@ -4,7 +4,7 @@
  * Run: cd supabase/functions && deno test --allow-env --allow-read --allow-net _shared/custom-domain/service.test.ts
  */
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import type { CfCustomHostname, CloudflareSaas } from "./cloudflare.ts";
+import { type CfCustomHostname, type CloudflareSaas, cloudflareSaas } from "./cloudflare.ts";
 import {
   checkDomain,
   type Deps,
@@ -201,4 +201,17 @@ Deno.test("remove: needs the hostname typed again; deletes at Cloudflare first, 
   assertEquals(s.tenantDomain.get(T1), null);
   assertEquals(s.calls.changed, 2); // activated, then removed
   assertEquals(await removeDomain(s.deps, T1, HOST), { error: "no_domain" });
+});
+
+Deno.test("every call to Cloudflare has a time limit", async () => {
+  const signals: unknown[] = [];
+  const fetchFn = ((_url: string, init?: RequestInit) => {
+    signals.push(init?.signal);
+    return Promise.reject(new DOMException("timed out", "TimeoutError"));
+  }) as typeof fetch;
+  const cf = cloudflareSaas({ token: "t", zoneId: "z", fetchFn });
+  for (const call of [() => cf.create(HOST), () => cf.get("cf-1"), () => cf.remove("cf-1")]) {
+    assertEquals(await call().then(() => "ok", () => "failed"), "failed");
+  }
+  assertEquals(signals.map((s) => s instanceof AbortSignal), [true, true, true]);
 });

@@ -7,7 +7,9 @@
 // (Pages Functions) are skipped. A dead link (href="#" or href="") is an
 // error: every button must go somewhere. The blog's two front pages (/blog,
 // /en/blog) are built at deploy time from blog/posts (scripts/build-blog.mjs),
-// so links to them count as present once an article is in the repo.
+// so links to them count as present once an article is in the repo. An article's own address
+// (/blog/<name>) counts when that article is in the repo; that it is already live is checked
+// by apps/marketing/test/reading-links.test.mjs.
 //
 //   node scripts/ci/check-marketing-links.mjs apps/marketing/public
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
@@ -42,6 +44,10 @@ const skip = /^(?:[a-z][a-z0-9+.-]*:|\/\/|\/api\/|\$\{|\{)/i;
 const postsDir = join(root, "..", "blog", "posts");
 const blogBuilt = existsSync(postsDir) && readdirSync(postsDir).some((d) => statSync(join(postsDir, d)).isDirectory());
 const BLOG_FRONT = new Set(["/blog", "/en/blog"]);
+const isArticle = (path) => {
+  const slug = path.match(/^(?:\/en)?\/blog\/([\w-]+)$/)?.[1];
+  return !!slug && existsSync(join(postsDir, slug, "he.md"));
+};
 const problems = [];
 const warnings = [];
 
@@ -72,7 +78,7 @@ for (const file of files.filter((f) => [".html", ".js", ".css"].includes(extname
     if (!ref || skip.test(ref)) continue;
     const [pathPart, hash] = ref.split("#");
     const clean = pathPart.split("?")[0];
-    if (blogBuilt && BLOG_FRONT.has(clean)) continue;
+    if (blogBuilt && (BLOG_FRONT.has(clean) || isArticle(clean))) continue;
     const target = clean
       ? clean.startsWith("/")
         ? join(root, clean)

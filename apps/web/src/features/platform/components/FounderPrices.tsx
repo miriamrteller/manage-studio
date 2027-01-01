@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { KeptTyping } from '@/components/shared/KeptTyping';
 import { useKeptTyping } from '@/hooks/useKeptTyping';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import {
   fetchFounderPrices,

@@ -114,6 +114,7 @@ Deno.serve(withMonitoring("send-card-link", async (req) => {
     try {
       await sendRenderedEmail({
         to: recipient.email,
+        history: { client: service, tenantId, loggedAs: "card_link", personId: result.personId, variables: { engagement_id: body.engagement_id } },
         from: sender.from,
         replyTo: sender.replyTo,
         renderInput: {

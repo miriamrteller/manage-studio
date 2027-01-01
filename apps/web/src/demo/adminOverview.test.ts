@@ -3,6 +3,7 @@ import { bookingFunctions } from './booking';
 import { AdminDashboardOverviewSchema, FinanceSummarySchema } from '@shared/schemas';
 import { FakeSupabaseClient } from './fakeSupabase';
 import { baseRpcs } from './rpcs';
+import { ACCOUNTANT_EXPORT_STATUSES } from '@shared/vatPeriodSummary';
 import { ADMIN_EMAIL, ADMIN_USER_ID, buildSeed, TENANT_ID, TENANT_SUBDOMAIN } from './seed';
 
 function adminClient() {
@@ -34,7 +35,7 @@ describe('demo admin overview / finance / booking RPCs', () => {
     expect(error).toBeNull();
     const row = FinanceSummarySchema.parse((data as unknown[])[0]);
     const expected = (tables.payments as { tenant_id: string; status: string; paid_at?: string; total_amount_minor: number }[])
-      .filter((p) => p.tenant_id === TENANT_ID && (p.status === 'succeeded' || p.status === 'partially_refunded') && p.paid_at)
+      .filter((p) => p.tenant_id === TENANT_ID && ACCOUNTANT_EXPORT_STATUSES.includes(p.status) && p.paid_at)
       .reduce((a, p) => a + p.total_amount_minor, 0);
     expect(row.net_revenue_minor).toBe(expected);
     expect(expected).toBeGreaterThan(0);

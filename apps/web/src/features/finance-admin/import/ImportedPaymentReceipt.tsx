@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { receiptForManualPaymentPossible, receiptNeedsClientEmail } from '@shared/paymentReceipt';
 import { Button } from '@/components/ui/button';
@@ -82,6 +83,8 @@ export function ImportedPaymentReceipt({
         queryKeys.paymentsTodoReceipts(),
         queryKeys.paymentsWithReceipt(),
         queryKeys.paymentsLog(),
+        // A row that became a payment leaves the imported list: the charts' payments refresh with it.
+        queryKeys.paidPayments(),
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     );
     onChanged();

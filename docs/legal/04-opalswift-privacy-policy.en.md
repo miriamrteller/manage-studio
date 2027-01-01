@@ -3,9 +3,9 @@
 
 # OpalSwift Privacy Policy
 
-Last updated: 29 December 2026
+Last updated: 31 December 2026
 
-This policy covers personal information that **OpalSwift** (a registered business; free beta), Jerusalem, Israel ("**OpalSwift**", "we") handles **for itself**: about studio owners, admins and staff who use the platform, people who sign up or contact us, and visitors to `opalswift.com`.
+This policy covers personal information that **OpalSwift** (a registered business), Jerusalem, Israel ("**OpalSwift**", "we") handles **for itself**: about studio owners, admins and staff who use the platform, people who sign up or contact us, and visitors to `opalswift.com`.
 
 It does **not** cover information that studios keep about their own clients (parents, students, photography clients). For that, each studio is responsible and has its own privacy policy; OpalSwift only processes it on the studio's behalf under a [data processing agreement](02-dpa.en.md).
 
@@ -16,6 +16,7 @@ Privacy contact: OpalSwift, hello@opalswift.com.
 | Information | Why |
 |---|---|
 | Name, email, phone, studio name, role | Creating and managing your account, signing you in, contacting you about the service |
+| The `from` tag on the sign-up link you used, if there was one (for example `?from=status`) | Seeing which post or page brought you to sign up. We keep it with your studio and in our own customer list |
 | Sign-in data (email one-time codes / magic links, session tokens) | Security and keeping you signed in |
 | Billing details (plan, payments, invoices) | Charging fees and keeping accounting records, once fees apply |
 | Support messages | Helping you |
@@ -53,6 +54,7 @@ You can disconnect at any time under **Bookings → Diary → Disconnect**. We t
 - Billing records: as long as tax law requires (7 years).
 - Technical logs: per the hosting provider's retention (short-term); our own audit log for 24 months.
 - Backups: nightly backups 30 days, monthly backups about 13 months.
+- A studio that stops paying: its data and its logins are deleted 48 hours after it closes (90 days after paying stops, or 120 after a declined card); one encrypted copy is kept 13 months after that.
 
 ## 4. Your rights
 
@@ -74,10 +76,12 @@ We will post updates here and email account owners about significant changes.
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
 - [[LAWYER: confirm]] §1, the contact-form enquiries row (purpose; kept in OpalSwift's own customer list).
 - [[LAWYER: confirm]] §1, the row about the email left beside "Try it free" and §3, how long it is kept (items L4 and L9).
+- [[LAWYER: confirm]] §1, the sign-up link `from` tag (item L9).
 - [[LAWYER: confirm]] §2, Anthropic (AI) added as a provider, including client messages a studio admin pastes to fill in a form (item L7).
 - [[LAWYER: confirm]] §2, Resend added as a provider, and the Sentry screenshot sentence (matches the DPA).
 - [[LAWYER: confirm]] §2a, Google Calendar: what Google data is used, kept and deleted, and the Limited Use statement.
 - [[LAWYER: confirm]] §2a, Google Calendar: events are now added for every booking that takes a time, paid or not (marked "not paid yet" until paid), not only paid ones.
+- [[LAWYER: confirm]] §3, a studio that stops paying: deleted 48 hours after it closes, one encrypted copy kept 13 months (owner, 31 Dec 2026; item L9).
 - [[LAWYER: confirm]] §3, the retention period for website enquiries (24 months after the last contact; owner decision).
 
 ### Sources relied on

@@ -8,6 +8,7 @@ import { demoFeatures, type FeatureTenant } from './features';
 import { TENANT_ID } from './seed';
 import { currencyOf } from '@shared/currency';
 import { studioDate } from '@shared/studioTime';
+import { ACCOUNTANT_EXPORT_STATUSES } from '@shared/vatPeriodSummary';
 import { parseSetupFirst } from '@shared/setupChecklist';
 
 function rows(ctx: DemoContext, table: string): Row[] {
@@ -177,7 +178,8 @@ function financeSummary(ctx: DemoContext, start: string, end: string): Row {
   const sum = (list: Row[]) => list.reduce((acc, r) => acc + Number(r.total_amount_minor ?? 0), 0);
   return {
     net_revenue_minor: sum(
-      payments.filter((p) => (p.status === 'succeeded' || p.status === 'partially_refunded') && inRange(p.paid_at)),
+      // Every row where money moved, as studio_paid_between: a full refund and its payment add up to nothing.
+      payments.filter((p) => ACCOUNTANT_EXPORT_STATUSES.includes(String(p.status)) && inRange(p.paid_at)),
     ),
     payment_count: payments.filter(
       (p) => p.status === 'succeeded' && (p.charge_type === 'initial' || p.charge_type === 'renewal') && inRange(p.paid_at),
@@ -236,6 +238,34 @@ export const baseRpcs: Record<string, RpcHandler> = {
   set_studio_tips: (args, ctx) => {
     requireAdmin(ctx);
     rows(ctx, 'tenants')[0].studio_tips = args.p_on === true;
+    return null;
+  },
+
+  /** Finance's osek patur limit: this year's money by month, as private.osek_patur_year. */
+  get_osek_patur_year: (_args, ctx) => {
+    requireAdmin(ctx);
+    const today = studioDate();
+    const year = Number(today.slice(0, 4));
+    const tenant = rows(ctx, 'tenants')[0];
+    const legal = (tenant.legal_profile ?? {}) as { business_status?: string };
+    const saved = rows(ctx, 'osek_patur_years').find((y) => y.tenant_id === TENANT_ID && y.year === year);
+    const months = Array.from({ length: Number(today.slice(5, 7)) }, (_, i) => {
+      const month = `${year}-${String(i + 1).padStart(2, '0')}`;
+      const last = `${month}-31`;
+      return Number(financeSummary(ctx, `${month}-01`, last < today ? last : today).net_revenue_minor);
+    });
+    return {
+      today,
+      status: legal.business_status ?? null,
+      currency: currencyOf(tenant.currency),
+      months,
+      elsewhere_minor: saved?.elsewhere_minor ?? 0,
+      hidden_step: saved?.hidden_step ?? null,
+    };
+  },
+  set_osek_patur_emails: (args, ctx) => {
+    requireAdmin(ctx);
+    rows(ctx, 'tenants')[0].osek_patur_emails = args.p_on === true;
     return null;
   },
 

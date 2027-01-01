@@ -81,3 +81,12 @@ test("each page has both languages and no leftover markdown placeholders", () =>
     assert.ok(!/For the lawyer|Sources relied on|לעורך/.test(html), slug);
   }
 });
+
+test("accessibility statement: write to admin@ in both languages, shown and linked (owner, 31 Dec 2026)", () => {
+  const { html } = build().accessibility;
+  for (const lang of ["he", "en"]) {
+    const article = html.match(new RegExp(`<article class="doc" lang="${lang}"[\\s\\S]*?</article>`))[0];
+    const links = [...article.matchAll(/<a href="mailto:([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(links, [["admin@opalswift.com", "admin@opalswift.com"]], lang);
+  }
+});

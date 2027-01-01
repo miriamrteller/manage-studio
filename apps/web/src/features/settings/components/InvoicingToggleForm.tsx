@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NotSavedYet } from '@/components/ui/saved-undo';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
@@ -10,6 +10,8 @@ import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvid
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { friendlyError } from '@/lib/userError';
+import { SALE_DOCUMENT_CODES } from '@shared/documentForStatus';
+import { SaleDocumentLine } from './SaleDocumentLine';
 
 import { queryKeys } from '@/lib/queryKeys';
 /**
@@ -37,31 +39,6 @@ export function invoicingChoicesFor(paymentProvider: string | null, current: str
   return isOnProvider(current) && !choices.includes(current) ? [current, ...choices] : choices;
 }
 
-export type GreenInvoiceDocumentType = 400 | 320;
-
-/**
- * Pure: the Green Invoice document a business status suggests. Exempt dealers and studios not
- * yet registered issue a receipt (400); licensed dealers and companies a tax invoice-receipt
- * (320). Same mapping as private.green_invoice_type_for_status. [[ACCOUNTANT: confirm]]
- */
-export function suggestedGreenInvoiceDocumentType(businessStatus: string | null | undefined): GreenInvoiceDocumentType {
-  return businessStatus === 'osek_patur' || businessStatus === 'not_registered' ? 400 : 320;
-}
-
-/**
- * Pure: what the "Which document does Green Invoice issue?" choice starts on. A studio already
- * on Green Invoice sees its saved choice; one switching to it gets the suggestion from its
- * business status. Business status never changes a saved choice.
- */
-export function initialGreenInvoiceDocumentType(input: {
-  currentProvider: string | null | undefined;
-  saved: number | null | undefined;
-  businessStatus: string | null | undefined;
-}): GreenInvoiceDocumentType {
-  if (input.currentProvider === 'green_invoice') return Number(input.saved) === 400 ? 400 : 320;
-  return suggestedGreenInvoiceDocumentType(input.businessStatus);
-}
-
 /** Pure: the slug to store for a given toggle state. */
 export function resolveInvoicingProviderToSave(input: {
   enabled: boolean;
@@ -87,33 +64,8 @@ export function InvoicingToggleForm() {
   const pairingProblem = enabled && !invoicingPairsWithPayment(paymentProvider ?? '', selectedProvider);
   const [message, setMessage] = useState<string | null>(null);
 
-  const docQuery = useQuery({
-    queryKey: queryKeys.greenInvoiceDocumentType(tenant?.id),
-    enabled: !!tenant?.id,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('tenants')
-        .select('green_invoice_document_type, legal_profile')
-        .eq('id', tenant!.id)
-        .single();
-      if (error) throw error;
-      const profile = (data?.legal_profile ?? {}) as { business_status?: string | null };
-      return {
-        saved: Number(data?.green_invoice_document_type) === 400 ? 400 : 320,
-        businessStatus: profile.business_status ?? null,
-      } as { saved: GreenInvoiceDocumentType; businessStatus: string | null };
-    },
-  });
-  const [giType, setGiType] = useState<GreenInvoiceDocumentType | null>(null);
-  const giTypeShown =
-    giType ??
-    initialGreenInvoiceDocumentType({
-      currentProvider: current,
-      saved: docQuery.data?.saved,
-      businessStatus: docQuery.data?.businessStatus,
-    });
-  const suggestion = docQuery.data ? suggestedGreenInvoiceDocumentType(docQuery.data.businessStatus) : null;
-  const showGiDocument = enabled && selectedProvider === 'green_invoice';
+  // The document follows the business status (owner, 31 Dec 2026): shown, never chosen here.
+  const showSaleDocument = enabled && selectedProvider in SALE_DOCUMENT_CODES;
 
   // Depend on the saved slug, not the tenant object, so a refetch does not reset the form.
   useEffect(() => {
@@ -126,20 +78,12 @@ export function InvoicingToggleForm() {
       if (!tenant?.id) throw new Error('Tenant not loaded');
       if (pairingProblem) throw new Error(t('settings.invoicing_toggle.pairing_problem'));
       const provider = resolveInvoicingProviderToSave({ enabled, selectedProvider });
-      const { error } = await supabase
-        .from('tenants')
-        .update({
-          invoicing_provider: provider,
-          ...(provider === 'green_invoice' ? { green_invoice_document_type: giTypeShown } : {}),
-        })
-        .eq('id', tenant.id);
+      const { error } = await supabase.from('tenants').update({ invoicing_provider: provider }).eq('id', tenant.id);
       if (error) throw error;
     },
     onSuccess: async () => {
       setMessage(t('settings.invoicing_toggle.saved'));
-      setGiType(null);
       await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.greenInvoiceDocumentType() });
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
@@ -194,32 +138,7 @@ export function InvoicingToggleForm() {
           </select>
           <p className="text-xs text-muted-foreground">{t('settings.invoicing_toggle.credentials_hint')}</p>
           <ProviderLimits kind="invoicing" slug={selectedProvider} id="invoicing-toggle-limits" />
-          {showGiDocument && (
-            <div className="space-y-1 pt-2">
-              <label className="block text-sm font-medium" htmlFor="gi-document-type">
-                {t('settings.invoicing_toggle.gi_document_label')}
-              </label>
-              <select
-                id="gi-document-type"
-                className="form-input w-full"
-                aria-describedby="gi-document-hint"
-                value={giTypeShown}
-                disabled={docQuery.isLoading}
-                onChange={(e) => setGiType(Number(e.target.value) === 400 ? 400 : 320)}
-              >
-                <option value={400}>{t('settings.invoicing_toggle.gi_document_400')}</option>
-                <option value={320}>{t('settings.invoicing_toggle.gi_document_320')}</option>
-              </select>
-              <p id="gi-document-hint" className="text-xs text-muted-foreground">
-                {t('settings.invoicing_toggle.gi_document_hint')}
-              </p>
-              {suggestion !== null && giTypeShown !== suggestion && (
-                <p className="text-sm text-muted-foreground" role="note">
-                  {t(suggestion === 400 ? 'settings.invoicing_toggle.gi_document_differs_400' : 'settings.invoicing_toggle.gi_document_differs_320')}
-                </p>
-              )}
-            </div>
-          )}
+          {showSaleDocument && <div className="pt-2"><SaleDocumentLine id="invoicing-sale-document" /></div>}
           {pairingProblem && (
             <p className="text-sm text-destructive" role="alert">
               {t('settings.invoicing_toggle.pairing_problem')}

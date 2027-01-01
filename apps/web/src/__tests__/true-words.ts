@@ -29,14 +29,17 @@ export const CAN_CHANGE = {
   own_consents: { file: 'apps/web/src/components/legal/PersonConsentPanel.tsx', has: /await recordConsents\(/ },
   message_choices: { file: 'apps/web/src/components/shared/ContactPreferencesEditor.tsx', has: /await updatePreferencesAsync\(/ },
   stop_our_emails: { file: 'supabase/functions/marketing-unsubscribe/index.ts', has: /studio_tips: false[\s\S]*granted: false/ },
-  receipt_type: { file: `${SETTINGS}/InvoicingToggleForm.tsx`, has: /green_invoice_document_type: giTypeShown/ },
-  receipt_type_ypay: { file: `${SETTINGS}/YpaySettingsForm.tsx`, has: /ypay_document_type: value/ },
+  // The document follows business status on every save (owner, 31 Dec 2026).
+  receipt_type: { database: 'document_types_follow_business_status', has: /osek_murshe/ },
   receipts_on: { file: `${SETTINGS}/InvoicingToggleForm.tsx`, has: /invoicing_provider: provider/ },
   receipt_comment: { file: 'apps/web/src/features/receipts/PaymentReceiptBox.tsx', has: /setComment/ },
   cards_on_or_off: { file: 'apps/web/src/features/pay-direct/useStudioCardSwitch.ts', has: /update\(\{ takes_cards: on \}\)/ },
   studio_tips: { file: 'apps/web/src/features/settings/services/studioTipsService.ts', has: /set_studio_tips/ },
   plan_card: { file: `${SETTINGS}/PlatformPlanSection.tsx`, has: /startCardChange\(/ },
   ai_link: { file: 'apps/web/src/features/finance-admin/agent/AgentLinkCard.tsx', has: /switchOff/ },
+  // The gentle pause steps (owner, 31 Dec 2026): what pauses when, and that the rest keeps working.
+  pause_steps: { file: 'packages/shared/src/platformPlan.ts', has: /PAUSE_STEP_DAYS = \{ newWork: 7, admin: 14, bookings: 28 \}[\s\S]*if \(t < Date\.parse\(steps\.newWork\)\) return 'unpaid'/ },
+  pause_new_work: { file: 'apps/web/src/components/billing/planPause.tsx', has: /return newWorkPaused\(usePlanPause\(\)\.access\)/ },
 } satisfies Record<string, Proof>;
 
 /**
@@ -76,7 +79,8 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'scheduling.move.problem_not_changeable': { checked: '703cc3b0', true_because: [{ file: 'supabase/functions/change-booking/index.ts', has: /not_changeable/ }] },
   'settings.features.intro': { checked: 'a1bcd808', true_because: ['extra_features'] },
   'settings.business.field_fixed': { checked: '15e4efd3', true_because: [{ database: 'tenants_field_fixed' }] },
-  'settings.invoicing_toggle.gi_document_hint': { checked: '36f4bfba', true_because: ['receipt_type'] },
+  'settings.sale_document.follows': { checked: 'b1cde132', true_because: ['legal_details', 'receipt_type'] },
+  'settings.sale_document.no_status': { checked: 'd6b2eb6c', true_because: ['legal_details', 'receipt_type'] },
   'settings.payments.not_connected_note': { checked: 'd94b43ee', true_because: ['connect_payments'] },
   'settings.hub.subdomain_readonly': { checked: 'ec0e18dc', true_because: [{ file: `${SETTINGS}/SchoolProfileForm.tsx`, has: /value=\{tenant\.subdomain\}\s+readOnly/ }] },
   'settings.hub.studio_email_legal_error': { checked: '391da6df', true_because: ['legal_details'] },
@@ -88,6 +92,9 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'help.topics.card_payments.notes.3': { checked: 'b13e7021', true_because: ['connect_payments'] },
   'assistant.studio.turn_on_note': { checked: 'c70434ca', true_because: ['studio_data_answers'] },
   'whats_new.items.ai_assistant_link.body': { checked: '839a23e4', true_because: ['ai_link'] },
+  // The records switch is read by the server on every question, so off stops it at once.
+  'help.topics.ask_about_studio.steps.4': { checked: '1a99afd4', true_because: [{ file: 'apps/web/src/features/assistant/AskAboutStudioSetting.tsx', has: /onCheckedChange=\{\(on\) => studio\.save\.mutate\(on\)\}/ }, { file: 'supabase/functions/assistant-chat/index.ts', has: /assistant_studio_data/ }] },
+  'whats_new.items.ask_opalswift_every_studio.body': { checked: 'f068f7f7', true_because: [{ file: 'apps/web/src/features/settings/components/StudioFeatureSettings.tsx', has: /<AskAboutStudioSetting \/>/ }] },
   'errors.in_use': { checked: 'b52bd043', true_because: [{ file: 'apps/web/src/lib/userError.ts', has: /foreign key/ }] },
   'pages.families.data_retention_note': { checked: '271ea97b', true_because: [{ database: 'delete_client', has: /class_card/ }] },
   'pages.crm.leads.delete_blocked_converted': { checked: '4571669e', true_because: [{ file: 'apps/web/src/features/crm/services/leadService.ts', has: /LeadDeleteBlock = 'converted'/ }] },
@@ -104,8 +111,9 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'whats_new.items.card_switch.body': { checked: 'a21b4127', true_because: ['cards_on_or_off'] },
   'whats_new.items.own_words.body': { checked: 'd2695df5', true_because: ['how_you_work'] },
   'whats_new.items.studio_tips.body': { checked: '0d47bb62', true_because: ['studio_tips'] },
-  'shared:platform.declined.site_works': { checked: 'f1b8a63c', true_because: ['plan_card'] },
-  'website:index.html: With the Tax Authority, you add VAT and ': { checked: '2105249e', true_because: ['legal_details', 'receipt_type_ypay'] },
+  'shared:platform.trial.ended_2': { checked: '1a578a64', true_because: ['pause_steps', 'pause_new_work'] },
+  'shared:platform.pause.stopped_body': { checked: 'f0a8592a', true_because: ['pause_steps', 'pause_new_work'] },
+  'website:index.html: With the Tax Authority, you add VAT and ': { checked: '60fb4c02', true_because: ['legal_details', 'receipt_type'] },
   'shared:signup_lead.news_consent': { checked: '2fb36049', true_because: ['stop_our_emails'] },
 };
 

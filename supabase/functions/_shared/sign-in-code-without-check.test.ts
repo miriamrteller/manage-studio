@@ -108,6 +108,19 @@ Deno.test("starting a studio: the same metadata as the page, counted against HQ"
   });
 });
 
+Deno.test("starting a studio: the ?from= tag is kept on the account, a bad one is dropped", async () => {
+  const { service, sent } = fakeService({ tenant: STUDIO });
+  await sendSignInCodeWithoutCheck(service, {
+    ...request, kind: "studio", subdomain: null, language: "en", firstName: "Dana", lastName: null, signupFrom: "status",
+  }, null);
+  assertEquals((sent[0].options as { data: Record<string, string> }).data.signup_from, "status");
+  const parsed = parseSignInCodeRequest({
+    kind: "studio", email: "owner@example.test", redirect_to: request.redirectTo, signup_from: "<script>",
+  });
+  assertEquals(parsed?.signupFrom ?? null, null);
+});
+
+
 Deno.test("a client sign-up belongs to the page's studio", async () => {
   const { service, sent } = fakeService({ tenant: STUDIO });
   await sendSignInCodeWithoutCheck(service, { ...request, kind: "client", subdomain: "ballet" }, null);

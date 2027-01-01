@@ -30,12 +30,14 @@ import {
   type NotificationBlastFormValues,
 } from '../lib/notificationBlastSchema';
 import { useNotificationBlast } from '../hooks/useNotificationBlast';
+import { useBlastAudienceCount } from '../hooks/useBlastAudienceCount';
 import { RecipientPreviewTable } from './RecipientPreviewTable';
 import { AccountBlastPicker, formatAccountLabel } from './AccountBlastPicker';
 import type { BlastAccountSearchResult } from '../lib/notificationBlastSchema';
 import { normalizeRecipientEmail } from '../lib/recipientHumanSearch';
 import type { AccountExclusion } from '../lib/accountExclusion';
 import { friendlyError } from '@/lib/userError';
+import { NewWorkPausedNote, useNewWorkPaused } from '@/components/billing/planPause';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -72,13 +74,17 @@ interface NotificationBlastFormProps {
 
 export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormProps = {}) {
   const { t } = useTranslation();
+  // The first pause step (31 Dec 2026): no new work, said kindly, while the studio isn't paying.
+  const newWorkPaused = useNewWorkPaused();
   // Who a message can go to follows how the studio works (packages/shared/src/notifications.ts):
   // levels and classes with Classes, one package or service with Appointments or Projects.
   // No "one family" here (owner, 2 Dec 2026): one family, or any clients, are emailed from
   // their own page or by ticking them in Clients. This screen is for groups.
   const modes = useWorkModes();
   const byOffering = useIsReleased()('notifications_every_business');
-  const scopeOptions = blastAudiencesFor(modes, { byOffering });
+  // Everyone, past and imported clients too (owner yes, 31 Dec 2026), each with how many it reaches.
+  const everyoneOn = useIsReleased()('message_everyone');
+  const scopeOptions = blastAudiencesFor(modes, { byOffering, everyone: everyoneOn });
   const modesKey = workModesKey(modes);
   const { explainAccountExclusion, previewRecipients, isPreviewing, sendBlast, isSending } = useNotificationBlast();
   const { levels, isLoading: levelsLoading } = useLevels({ page: 1 });
@@ -116,6 +122,11 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
 
   form.watch(['subject', 'body', 'scope', 'categoryId', 'offeringId', 'accountId']);
   const scope = form.watch('scope');
+  const countPurpose = form.watch('purpose') === 'marketing' ? 'marketing' : 'service';
+  const audienceCount = {
+    all: useBlastAudienceCount('all', countPurpose, everyoneOn),
+    everyone: useBlastAudienceCount('everyone', countPurpose, everyoneOn),
+  };
   const composeValid =
     notificationBlastSchema.safeParse(form.getValues()).success &&
     blastBodyHasMessage(form.getValues('body') ?? '', bodyTemplate);
@@ -327,6 +338,8 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
     setConfirmOpen(true);
   };
 
+  if (newWorkPaused) return <NewWorkPausedNote className="max-w-2xl" />;
+
   return (
     <div className="space-y-4">
       <div className="card p-4 space-y-6 max-w-2xl">
@@ -365,11 +378,27 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
                       },
                     })}
                   />
-                  {t(value === 'leads' && !modes.classes ? 'pages.notifications.scope_leads_general' : `pages.notifications.scope_${value}`)}
+                  {(() => {
+                    const label = t(
+                      value === 'leads' && !modes.classes
+                        ? 'pages.notifications.scope_leads_general'
+                        : value === 'all' && modes.classes
+                          ? 'pages.notifications.scope_all_classes'
+                          : `pages.notifications.scope_${value}`,
+                    );
+                    const count = value === 'all' || value === 'everyone' ? audienceCount[value] : undefined;
+                    return count === undefined ? label : t('pages.notifications.scope_with_count', { label, count });
+                  })()}
                 </label>
               ))}
             </div>
           </fieldset>
+
+          {(scope === 'all' || scope === 'everyone') && (audienceCount[scope] ?? 0) > BLAST_MAX_RECIPIENTS && (
+            <p role="status" className="text-sm text-amber-800">
+              {t('pages.notifications.scope_over_limit', { count: audienceCount[scope], max: BLAST_MAX_RECIPIENTS })}
+            </p>
+          )}
 
           {scope === 'level' && (
             <div className="space-y-1">

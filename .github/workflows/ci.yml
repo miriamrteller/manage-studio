@@ -267,14 +267,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Type-check the tests (tsconfig.test.json)
         run: pnpm --filter web typecheck:tests
+      # On main the same single run also measures how much code the tests reach
+      # (information only: no minimum). A second full run just for coverage cost
+      # 11-14 minutes on every push to main (31 Dec 2026).
       - name: Run unit tests
-        run: pnpm --filter web test
-      # On main only, a second run measures how much code the tests reach. Information
-      # only: no minimum, and continue-on-error, so it never blocks a merge or a release.
-      - name: Measure unit test coverage (main)
-        if: github.event_name == 'push'
-        continue-on-error: true
-        run: pnpm --filter web exec vitest run --coverage --reporter=dot
+        run: pnpm --filter web test ${{ github.event_name == 'push' && '--coverage' || '' }}
       - name: Coverage summary
         if: github.event_name == 'push' && always()
         continue-on-error: true
@@ -493,6 +490,11 @@ jobs:
           SERVICE_ROLE_KEY="$(printf '%s\n' "$status" | sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p')"
           export API_URL ANON_KEY SERVICE_ROLE_KEY
           node scripts/ci/real-sign-in-check.mjs
+
+      # The real backup script on this stack's made-up data, put back into an empty second
+      # project: every rule, privilege, trigger and row must be there again. Local only.
+      - name: Backup and restore rehearsal (made-up data)
+        run: pnpm exec bash scripts/restore-rehearsal.sh --made-up-data postgresql://postgres:postgres@127.0.0.1:54322/postgres
 
       # Same check as `pnpm check:push` runs for email-dist (scripts/ci/generated-fresh.sh).
       - name: Generated DB types match the committed ones

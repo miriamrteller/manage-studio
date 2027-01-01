@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { useTenant } from '@/hooks/useTenant';
 import { useTranslation } from 'react-i18next';
 import { startUpload } from '@/lib/uploadLog';

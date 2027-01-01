@@ -9,7 +9,9 @@
  *   class cards): status pending or sent;
  * - a class place waiting for its first payment (pending_payment, with no payment request);
  * - a monthly payment that failed (its billing schedule has a failed attempt);
- * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
+ * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026);
+ * - a month's class fee the studio collects itself, from the 1st until it is recorded (owner yes,
+ *   31 Dec 2026; monthlyFees.ts). One line for each class place, with every month still open.
  */
 import { studioDate } from './studioTime.js';
 import { isCollectable } from './jobPaymentRequestState.js';
@@ -116,6 +118,33 @@ export function owedItemsFrom(input) {
             period: b.period,
             dueMinor: b.due_minor,
             paidMinor: b.paid_minor,
+        });
+    }
+    for (const m of input.openMonths ?? []) {
+        const amountMinor = m.amounts.reduce((sum, a) => sum + a, 0);
+        if (m.months.length === 0 || amountMinor <= 0)
+            continue;
+        items.push({
+            key: `monthly:${m.engagement_id}`,
+            kind: 'month_open',
+            personId: m.person_id,
+            personName: m.person_name,
+            name: m.class_name,
+            forWhat: null,
+            context: null,
+            amountMinor,
+            currency: m.currency ?? input.defaultCurrency,
+            since: `${m.months[0]}-01`,
+            dueDate: null,
+            requestId: null,
+            engagementId: m.engagement_id,
+            publicToken: null,
+            proofSent: false,
+            period: m.months[0],
+            periods: m.months,
+            oldestMinor: m.amounts[0],
+            remindedOn: m.reminded_on,
+            remindOn: m.remind_on,
         });
     }
     return items;

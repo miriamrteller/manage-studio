@@ -81,8 +81,8 @@ BEGIN
   IF v <> 320 THEN RAISE EXCEPTION 'FAIL company prefilled %', v; END IF;
   UPDATE tenants SET legal_profile = '{"business_status": "company"}' WHERE id = 'a0000000-0000-4000-8000-0000000000e1';
   SELECT takbull_document_type INTO v FROM tenants WHERE id = 'a0000000-0000-4000-8000-0000000000e1';
-  IF v <> 400 THEN RAISE EXCEPTION 'FAIL business status switched it to %', v; END IF;
-  RAISE NOTICE 'ok  Takbull document type prefilled at creation, never switched';
+  IF v <> 320 THEN RAISE EXCEPTION 'FAIL business status did not switch it: %', v; END IF;
+  RAISE NOTICE 'ok  Takbull document type follows business status';
 
   SELECT count(*) INTO n FROM information_schema.role_table_grants
   WHERE table_name = 'takbull_orders' AND grantee IN ('anon', 'authenticated');

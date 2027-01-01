@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@/lib/useMutation';
 import { Link, useNavigate } from 'react-router-dom';
 import { formatCurrency, formatDate } from '@shared/format';
 import { isSkippedHolidayInIsrael } from '@shared/lib/holidays';

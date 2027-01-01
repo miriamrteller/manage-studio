@@ -7,6 +7,7 @@ import { useAuthSession } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { sessionIdOf, sessionUsedPassword } from '@/features/auth/lib/sessionAuthMethod';
 import { localStore } from '@/lib/browserStorage';
+import { isAfterSignSession } from '@/features/auth/lib/afterSignSession';
 
 // Runs on every signed-in page, but almost everyone has a password, so the dialog loads when it opens.
 const SetPasswordDialog = lazy(() =>
@@ -52,8 +53,10 @@ export function SetPasswordPrompt({ required = false }: { required?: boolean } =
   const [closed, setClosed] = useState(false);
 
   // A password sign-in proves there is a password, so there is nothing to ask.
+  // Never in the sign-in made after signing a contract: a password would outlast it.
   const needsCheck =
-    !!userId && !sessionUsedPassword(session) && (required || !dismissedFor(sessionId));
+    !!userId && !sessionUsedPassword(session) && !isAfterSignSession(session) &&
+    (required || !dismissedFor(sessionId));
 
   const { data: hasPassword } = useQuery({
     queryKey: hasPasswordQueryKey(userId),

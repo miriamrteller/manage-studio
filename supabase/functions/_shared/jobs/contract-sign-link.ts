@@ -11,9 +11,21 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { signWaiverToken } from "../waiver-token.ts";
+import type { Language } from "../email-dist/i18n/languages.js";
+import { firstSendWaiverWords } from "../render-waiver-reminder-email.ts";
 
 /** Links that go out by email stay valid for two weeks. */
 export const JOB_CONTRACT_EMAIL_LINK_TTL_SECONDS = 14 * 24 * 3600;
+
+/** The words of the FIRST contract email (#1319): firstSendWaiverWords for a contract. */
+export function contractLinkWords(input: {
+  language: Language;
+  studio: string;
+  item: string;
+  ownMessage?: string | null;
+}): { subject: string; message: string } {
+  return firstSendWaiverWords({ ...input, kind: "contract" });
+}
 
 /** App-relative signing URL; prefix the tenant origin for an email. */
 export function jobContractSignPath(engagementId: string, token: string): string {

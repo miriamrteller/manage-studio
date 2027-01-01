@@ -33,6 +33,7 @@ Every "Try it free" / "נסו בחינם" button goes to `https://app.opalswift.
 (industry pages add `?from=<page>`, for example `?from=photographer`).
 - Self-serve signup **on** (see [SELF-SERVE-SIGNUP.md](SELF-SERVE-SIGNUP.md)): the app opens
   `/create-studio?from=<page>` and the setup wizard starts with that studio type chosen.
+  The same `?from=` tag is saved on the new studio and shown on its HQ lead.
 - Self-serve signup **off**: the app sends the visitor to OpalSwift HQ's enquiry form, which files a lead.
 
 The contact form below stays on the home page for questions.

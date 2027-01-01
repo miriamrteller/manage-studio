@@ -77,6 +77,7 @@ If a client asks OpalSwift directly to see, correct or delete their data, OpalSw
 - During the account and for **[[30]] days** after it ends, the Studio can export its data (in-app exports where available; a full CSV/JSON export plus signed PDFs on request within [[14]] days).
 - After that, OpalSwift deletes Studio data from the live system within **[[30]] days**. Backup copies expire automatically: nightly backups after **30 days** and monthly backups after **~13 months** (current backup retention). Until they expire they stay encrypted and are used only for disaster recovery.
 - Signed waiver/contract records are tamper-sealed and are not editable; they are deleted with the rest of the Studio's data unless the Studio exports them or the law requires otherwise.
+- **A Studio that stops paying** [[LAWYER: confirm]]: OpalSwift emails the Studio a full copy of its data (a password-locked ZIP and a private link) and then deletes it, as set out in the Platform Terms §10, instead of the periods above. After deletion OpalSwift keeps only one copy, encrypted to a key only OpalSwift holds, for **13 months**, used only to return the data to the Studio or where the law requires; then it is deleted.
 - OpalSwift will confirm deletion in writing on request.
 
 ## 10. Other

@@ -222,6 +222,10 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
         .eq("id", tenantId);
       if (error) throw new Error(error.message);
     },
+    async applySignupFrom(tenantId, from) {
+      const { error } = await service.from("tenants").update({ signup_from: from }).eq("id", tenantId);
+      if (error) throw new Error(error.message);
+    },
     async applyProfile(tenantId, profile) {
       const { error } = await service
         .from("tenants")

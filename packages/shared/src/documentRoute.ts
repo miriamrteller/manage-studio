@@ -15,6 +15,16 @@ export const BUNDLED_ONLY_INVOICING = ['grow', 'icount', 'invoice4u'] as const;
  */
 export const NO_DOCUMENTS_YET_INVOICING = ['tranzila', 'yesh'] as const;
 
+/**
+ * A refund not issued because the document it credits isn't known (document_queue.last_error
+ * starts with this). The studio is told so, in its own words, on Finance and in the refund dialog.
+ */
+export const REFUND_ORIGINAL_UNKNOWN = 'refund_original_unknown';
+
+export function isRefundOriginalUnknown(lastError: string | null | undefined): boolean {
+  return (lastError ?? '').startsWith(REFUND_ORIGINAL_UNKNOWN);
+}
+
 export type DocumentRoute =
   | { route: 'queue' }
   | { route: 'skip_no_documents' }

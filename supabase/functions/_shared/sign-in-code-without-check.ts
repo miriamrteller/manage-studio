@@ -17,7 +17,7 @@
  */
 import { checkAndIncrementAttempt, normaliseContactPoint } from "./rate-limit.ts";
 import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
-import { SELF_SERVE_SIGNUP_METADATA } from "./email-dist/selfServeSignup.js";
+import { normaliseSignupFrom, SELF_SERVE_SIGNUP_METADATA, SIGNUP_FROM_METADATA } from "./email-dist/selfServeSignup.js";
 import {
   REAL_EMAIL_METADATA_KEY,
   isStudioLoginKey,
@@ -53,6 +53,8 @@ export interface SignInCodeRequest {
    * sign-up key on "studio"). Used only after it is checked against `email` (authEmailToUse).
    */
   authEmail?: string | null;
+  /** Self-serve sign-up: the ?from= tag, kept on the account through the email link. */
+  signupFrom?: string | null;
 }
 
 export type SignInCodeResult =
@@ -105,7 +107,18 @@ export function parseSignInCodeRequest(body: Record<string, unknown> | null): Si
   if (kind === "client" && !subdomain) return null;
   const name = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 100) : null);
   const authEmail = typeof body.auth_email === "string" && isStudioLoginKey(body.auth_email) ? body.auth_email.trim().toLowerCase() : null;
-  return { kind, email, subdomain, redirectTo, language, firstName: name(body.first_name), lastName: name(body.last_name), authEmail };
+  const signupFrom = kind === "studio" ? normaliseSignupFrom(typeof body.signup_from === "string" ? body.signup_from : null) : null;
+  return {
+    kind,
+    email,
+    subdomain,
+    redirectTo,
+    language,
+    firstName: name(body.first_name),
+    lastName: name(body.last_name),
+    authEmail,
+    ...(signupFrom ? { signupFrom } : {}),
+  };
 }
 
 async function tenantForRequest(service: MinimalClient, req: SignInCodeRequest): Promise<string | null> {
@@ -199,7 +212,12 @@ export function emailData(req: SignInCodeRequest): Record<string, string> {
   if (req.firstName) names.first_name = req.firstName;
   if (req.lastName) names.last_name = req.lastName;
   if (req.kind === "studio") {
-    return { signup: SELF_SERVE_SIGNUP_METADATA, ...names, language: req.language ?? "en" };
+    return {
+      signup: SELF_SERVE_SIGNUP_METADATA,
+      ...names,
+      language: req.language ?? "en",
+      ...(req.signupFrom ? { [SIGNUP_FROM_METADATA]: req.signupFrom } : {}),
+    };
   }
   if (req.kind === "client") return { subdomain: req.subdomain ?? "", ...names };
   return req.subdomain ? { subdomain: req.subdomain } : { language: req.language ?? "en" };

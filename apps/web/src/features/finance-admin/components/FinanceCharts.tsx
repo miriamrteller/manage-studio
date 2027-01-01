@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { formatCurrency } from '@shared/format';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
-import { usePaidPayments } from '../hooks/useAccountantData';
+import { useImportedIncome, usePaidPayments } from '../hooks/useAccountantData';
 import { lastMonths, moneyAxisTicks, revenueByMethod, revenueByMonth } from '../lib/financeCharts';
 import { majorToMinor, minorToMajor } from '@shared/money';
 import { COLLECTABLE_JOB_PAYMENT_STATUSES, outstandingMinor } from '@shared/jobPaymentRequestState';
@@ -40,7 +40,13 @@ export function FinanceCharts() {
     const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
     return { startDate: `${months[0]}-01`, endDate: `${months[months.length - 1]}-${String(lastDay).padStart(2, '0')}` };
   }, [months]);
-  const { data: rows, isLoading, error } = usePaidPayments(range);
+  const paid = usePaidPayments(range);
+  // Spreadsheet income counts here as in the Finance total, so the two figures agree.
+  const importedIncome = useImportedIncome(range);
+  const rows = paid.data && importedIncome.data ? paid.data : undefined;
+  const imported = importedIncome.data;
+  const isLoading = paid.isLoading || importedIncome.isLoading;
+  const error = paid.error ?? importedIncome.error;
 
   const openRequests = useQuery({
     queryKey: queryKeys.openPaymentRequests(tenant?.id),
@@ -57,8 +63,8 @@ export function FinanceCharts() {
     enabled: !!tenant?.id,
   });
 
-  const byMonth = useMemo(() => (rows ? revenueByMonth(rows, months) : []), [rows, months]);
-  const byMethod = useMemo(() => (rows ? revenueByMethod(rows) : []), [rows]);
+  const byMonth = useMemo(() => (rows ? revenueByMonth(rows, months, imported) : []), [rows, months, imported]);
+  const byMethod = useMemo(() => (rows ? revenueByMethod(rows, imported) : []), [rows, imported]);
   const receivedMinor = byMonth.reduce((sum, m) => sum + m.netMinor, 0);
 
   const money = (minor: number) => formatCurrency(minor, currency, i18n.language);

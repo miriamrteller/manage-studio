@@ -21,6 +21,8 @@ export interface AssistantExchange {
   /** "Ask about your studio": who each "[person N]" can be. Stays in the browser. */
   refs?: PersonRef[];
   result: AskResult | null;
+  /** The guides didn't answer it: looking further, in how OpalSwift works. */
+  looking?: boolean;
 }
 
 export interface ActiveTour {
@@ -66,7 +68,8 @@ function writeTour(tour: ActiveTour | null) {
 }
 
 /**
- * "Ask OpalSwift" (feature platform:assistant.help, off unless switched on per studio).
+ * "Ask OpalSwift" (feature platform:assistant.help: on for every studio since 31 Dec 2026, unless
+ * the platform owner switches it off for one studio).
  * Read-only: it answers from the help guides, can walk a guide as a tour and can fill
  * a form in, but the admin always presses Save or Create themself.
  */

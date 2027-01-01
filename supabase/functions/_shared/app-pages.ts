@@ -19,8 +19,9 @@ import { studioDate } from "./email-dist/studioTime.js";
 
 /** Pages passed with one question. */
 export const MAX_PAGES = 4;
-/** Characters of page wording per page, so a question costs at most ~1,500 more tokens. */
+/** Characters of page wording per page: the best page gets more, as it is the most likely place. */
 const PAGE_CHARS = 1500;
+const BEST_PAGE_CHARS = 3000;
 
 /** The pages in this admin's menu, with the names they see (the app sends them). */
 export const menuSchema = z
@@ -47,15 +48,51 @@ const STOP_WORDS = new Set([
   // Hebrew
   "איך", "מה", "את", "של", "על", "אני", "לי", "זה", "זאת", "יש", "אפשר", "איפה", "עם", "גם", "או", "אם", "כדי", "למה",
   "אצלי", "שלי", "לא", "כן", "רוצה", "צריך", "צריכה", "אותו", "אותה", "הם", "הן", "היא", "הוא", "אנחנו", "מתי", "כל",
+  "מי", "אילו", "איזה", "איזו", "האם", "יכול", "יכולה", "יכולים", "לעשות", "עושים", "אחר", "אחרת", "אחרים", "אחרות", "עוד",
+  "בבקשה", "שלכם", "שלנו", "אותי", "אותם", "פה", "כאן",
 ]);
 /** A heading, field name or button, not a long hint. */
 const SHORT_LINE = 40;
+/** Characters of each matching part sent first, before any part gets more. */
+const PART_GLANCE_CHARS = 200;
 const HEBREW_PREFIXES = "והבלמשכ";
-const FINAL_LETTERS: Record<string, string> = { "כ": "ך", "מ": "ם", "נ": "ן", "פ": "ף", "צ": "ץ" };
+
+/** Hebrew final letters as the same letter anywhere else in a word ("כסף" in "כספים"). */
+const NOT_FINAL: Record<string, string> = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+/** Text as it is searched: lower case, Hebrew final letters as ordinary ones. */
+export function searchable(text: string): string {
+  return text.toLowerCase().replace(/[ךםןףץ]/g, (c) => NOT_FINAL[c]);
+}
+// Stop words as they are searched ("איך" is "איכ").
+for (const w of [...STOP_WORDS]) STOP_WORDS.add(searchable(w));
+
+/**
+ * Hebrew without the vowel letters ו and י after a word's first letter, so a word is found in
+ * its other forms: "חיבורי" and "לחבר" both match "חבר"; "כרטיסייה" matches "כרטיסיות".
+ */
+function skeleton(text: string): string {
+  return text.replace(/([\u05d0-\u05ea])([\u05d0-\u05ea]+)/g, (_m, first: string, rest: string) => first + rest.replace(/[וי]/g, ""));
+}
+/** Marks a form that is looked for in the text's Hebrew skeleton. */
+const SKELETON = "~";
+/** Marks a form that is looked for only at the start of a word (after ו, ה, ב, ל… ). */
+const WORD_START = "^";
+
+function atWordStart(text: string, stem: string): boolean {
+  for (let i = text.indexOf(stem); i !== -1; i = text.indexOf(stem, i + 1)) {
+    let j = i;
+    while (j > 0 && i - j < 3 && HEBREW_PREFIXES.includes(text[j - 1])) j--;
+    for (let k = j; k <= i; k++) if (k === 0 || !/\p{L}/u.test(text[k - 1])) return true;
+  }
+  return false;
+}
 
 /** The forms of one word to look for: "classes" → "class", "והשיעורים" → "השיעורים", "שיעורים". */
-export function wordForms(word: string): string[] {
+export function wordForms(raw: string): string[] {
+  const word = searchable(raw);
   const forms = new Set([word]);
+  // "owes" → "owe" (as in "owed"), not "class" → "clas".
+  if (/^[a-z]+[^s]s$/.test(word) && word.length === 4) forms.add(word.slice(0, -1));
   if (/^[a-z]+$/.test(word) && word.length > 4) {
     if (word.endsWith("ies")) forms.add(`${word.slice(0, -3)}y`);
     else if (word.endsWith("es")) forms.add(word.slice(0, -2));
@@ -69,25 +106,54 @@ export function wordForms(word: string): string[] {
     forms.add(once);
     if (once.length >= 4 && once[0] === "ה" && word[0] !== "ה") forms.add(once.slice(1));
   }
-  // Hebrew singular and plural share a stem: "עונה" / "עונות", "תשלום" / "תשלומים".
+  // Hebrew singular and plural share a stem: "עונה" / "עונות", "תשלום" / "תשלומים"; and
+  // "הנחת אחים" is "הנחה".
   for (const form of [...forms]) {
-    const m = form.match(/^([\u05d0-\u05ea]{3,})(ה|ות|ים)$/);
+    const m = form.match(/^([\u05d0-\u05ea]{2,})(ה|ת|ות|ימ|י)$/);
     if (!m) continue;
-    forms.add(m[1]);
-    // "תשלומים" → "תשלום": the singular ends in a final letter.
-    const last = m[2] !== "ה" ? FINAL_LETTERS[m[1][m[1].length - 1]] : undefined;
-    if (last) forms.add(m[1].slice(0, -1) + last);
+    // A short stem only at the start of a word: "עונ" is "עונות", not "לטעון".
+    if (m[1].length >= 4) forms.add(m[1]);
+    else if (m[1].length === 3) forms.add(WORD_START + m[1]);
+    if (m[2] === "ת" || m[2] === "י") forms.add(`${m[1]}ה`);
   }
-  return [...forms].filter((f) => f.length >= 3 || (f === word && f.length >= 2));
+  const kept = [...forms].filter((f) => f.length >= 3 || (f === word && f.length >= 2));
+  // The same forms without vowel letters, looked for in the text without them.
+  for (const f of kept) {
+    if (!/^[\u05d0-\u05ea]+$/.test(f)) continue; // also skips the word-start forms
+    const bare = skeleton(f);
+    if (bare.length >= 4 && bare !== f) kept.push(SKELETON + bare);
+  }
+  return kept;
 }
 
 /** The words of a question worth looking for (no "how", "the", "איך"). */
 export function questionWords(text: string): string[][] {
-  const words = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
+  const words = searchable(text).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
   return [...new Set(words)].slice(0, 20).map(wordForms);
 }
 
-const matches = (text: string, forms: string[]) => forms.some((f) => text.includes(f));
+const SKELETONS = new Map<string, string>();
+/** Whether a text (already searchable) holds one of a word's forms. */
+export function matches(text: string, forms: string[]): boolean {
+  for (const f of forms) {
+    if (f[0] === WORD_START) {
+      if (atWordStart(text, f.slice(1))) return true;
+      continue;
+    }
+    if (f[0] !== SKELETON) {
+      if (text.includes(f)) return true;
+      continue;
+    }
+    let bare = SKELETONS.get(text);
+    if (bare === undefined) {
+      if (SKELETONS.size > 20_000) SKELETONS.clear();
+      bare = skeleton(text);
+      SKELETONS.set(text, bare);
+    }
+    if (bare.includes(f.slice(1))) return true;
+  }
+  return false;
+}
 
 /**
  * Client pages that belong to one area of the admin: shown only when that area is in this
@@ -236,9 +302,9 @@ export function findPages(
 ): FoundPage[] {
   const pages = pagesFor(skin, menu, open, studioWords).map((p) => {
     const lines = p.parts.flatMap((part, partIndex) =>
-      part[language].map((word) => ({ partIndex, word, text: word.toLowerCase(), weight: part.shared ? SHARED_PART_WEIGHT : 1 })),
+      part[language].map((word) => ({ partIndex, word, text: searchable(word), weight: part.shared ? SHARED_PART_WEIGHT : 1 })),
     );
-    return { ...p, name: p.label.toLowerCase(), lines };
+    return { ...p, name: searchable(p.label), lines };
   });
   const words = questionWords(question);
   if (pages.length === 0) return [];
@@ -276,17 +342,47 @@ export function findPages(
   const here = currentPage(scored, route);
   if (here && !best.includes(here)) best.splice(MAX_PAGES - 1, 1, here);
 
-  return best.map(({ p }) => {
-    // The words that match the question first, then the page's other words in order, to the budget.
-    const isHit = (l: { text: string }) => words.some((forms) => matches(l.text, forms));
-    const ordered = [...p.lines.filter(isHit), ...p.lines.filter((l) => !isHit(l))];
+  return best.map(({ p }, rank) => {
+    const budget = rank === 0 ? BEST_PAGE_CHARS : PAGE_CHARS;
+    // Which words to send: the parts of the page that match the question best first, and in each
+    // part its best-matching lines first, to the budget. Taking matching lines in page order
+    // filled the budget with the page's first parts and left out the part the question was
+    // about (31 Dec 2026: "What other payment integrations can I connect to?" found the payments
+    // page but never sent its provider choice, which names YPay and Takbull).
+    const lineIdf = words.map((forms) => {
+      const df = p.lines.filter((l) => matches(l.text, forms)).length;
+      return df === 0 ? 0 : Math.log(1 + p.lines.length / df);
+    });
+    const lineScore = (l: { text: string }) => words.reduce((sum, forms, i) => sum + (matches(l.text, forms) ? lineIdf[i] : 0), 0);
+    const partScore = p.parts.map((part, partIndex) => {
+      // Each question word counts once per part, found in its lines or in the part's own name.
+      const text = [searchable(part.part), ...p.lines.filter((l) => l.partIndex === partIndex).map((l) => l.text)];
+      const covered = words.reduce((sum, forms, i) => sum + (text.some((t) => matches(t, forms)) ? lineIdf[i] || 1 : 0), 0);
+      return covered * (part.shared ? SHARED_PART_WEIGHT : 1);
+    });
+    const ranked = p.lines
+      .map((l, index) => ({ l, index, score: lineScore(l) }))
+      .sort((a, b) => partScore[b.l.partIndex] - partScore[a.l.partIndex] || a.l.partIndex - b.l.partIndex || b.score - a.score || a.index - b.index);
     const chosen = new Set<(typeof p.lines)[number]>();
     let used = 0;
-    for (const l of ordered) {
-      if (used + l.word.length > PAGE_CHARS) continue;
+    const take = (l: (typeof p.lines)[number]) => {
+      if (chosen.has(l) || used + l.word.length > budget) return;
       chosen.add(l);
       used += l.word.length + 3;
+    };
+    // First a short look at every part that matches: its best line and its short lines (the
+    // options, fields and buttons that say what the part offers), so one long part can't
+    // crowd out the others. Then the rest, best first, to the budget.
+    const glance = new Map<number, number>();
+    for (const { l, score } of ranked) {
+      if (partScore[l.partIndex] === 0) continue;
+      const spent = glance.get(l.partIndex) ?? 0;
+      const first = spent === 0 && score > 0;
+      if (!first && (l.text.length > SHORT_LINE || spent + l.word.length > PART_GLANCE_CHARS)) continue;
+      glance.set(l.partIndex, spent + l.word.length);
+      take(l);
     }
+    for (const { l } of ranked) take(l);
     // Back in the page's own order, under the part each word is in.
     const parts: FoundPart[] = [];
     p.parts.forEach((part, partIndex) => {

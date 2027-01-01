@@ -8,10 +8,12 @@ import { FEATURES } from '@shared/index';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
-import { fetchMyStudioSubscription } from '@/services/platformPlan';
+import { fetchMyStudioDeletion, fetchMyStudioSubscription, studioDeletionDay } from '@/services/platformPlan';
 import { formatCalendarDay, formatDate, localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
-import { bookingsCloseAfterTrial, lastBookingDayAfterPlan, planEndedOn, trialAccess } from '@shared/platformPlan';
+import { bookingsCloseAfterTrial, lastBookingDayAfterPlan, pauseStepStarts, planEndedOn, planEndReason, stoppedPayingAt, trialAccess } from '@shared/platformPlan';
+import { PlanPauseContext, type PlanPause } from './planPause';
+import { PauseNote } from './PauseNote';
 import { showsPlatformPlan } from '@/features/settings/lib/platformPlanShown';
 
 // Every admin page goes through this gate, so what only an ended trial shows loads only then.
@@ -20,8 +22,10 @@ const PlatformPlanSection = lazy(() =>
 );
 
 /**
- * Admin pages after a free trial ended with no plan (owner, 23 Dec 2026, "Ask admins for a
- * plan"): only "Choose a plan" and "Download your data". Nothing is deleted, and once a plan is
+ * Admin pages after a studio stopped paying (owner, 23 Dec 2026, "Ask admins for a plan"; in
+ * gentle steps from 31 Dec 2026, PAUSE_STEP_DAYS): for the first week everything works with a
+ * kind note; the second week, no new work (useNewWorkPaused); then only "Choose a plan" (or
+ * "Update your card" when the card was declined) and "Download your data". Nothing is deleted, and once a plan is
  * paid for everything opens again. The same page shows once a cancelled plan has run out (the terms:
  * "you keep access until the end of the period you paid for"); before 29 Dec 2026 a saved card
  * counted as a plan for ever, so such a studio stayed open for free. Studios with neither a trial
@@ -71,12 +75,28 @@ export function TrialEndedGate({ children }: { children: ReactNode }) {
   const s = sub.data;
   if (!s || !showsPlatformPlan(s, devSite, planTest)) return <>{children}</>;
   const planEnd = planEndedOn(s);
-  const access = trialAccess({ trialEndsAt: s.trial_ends_at, hasPlan: !!s.card_last4, planEndedOn: planEnd });
+  const facts = { trialEndsAt: s.trial_ends_at, hasPlan: !!s.card_last4, planEndedOn: planEnd };
+  const access = trialAccess(facts);
   if (access === 'open' || access === 'trial') return <>{children}</>;
+  const stopped = stoppedPayingAt(facts);
+  const pause: PlanPause = {
+    access,
+    steps: stopped === null ? null : pauseStepStarts(stopped),
+    unpaidPlan: !!planEnd && !!s.card_last4 && planEndReason(s) === 'unpaid',
+  };
+  // The first two weeks: everything opens as usual, with a kind note (and, from day 7, no new work).
+  if (access === 'unpaid' || access === 'limited') {
+    return (
+      <PlanPauseContext.Provider value={pause}>
+        <PauseNote />
+        {children}
+      </PlanPauseContext.Provider>
+    );
+  }
   if (returnedAt !== null && s.last_payment_status !== 'failed') {
     return <CheckingPayment state={checking ? (now - returnedAt < PAYMENT_CHECK_SLOW_MS ? 'checking' : 'slow') : 'not_yet'} />;
   }
-  return <TrialEndedPage trialEndsAt={s.trial_ends_at} planEnd={planEnd} closed={access === 'bookings_closed'} />;
+  return <TrialEndedPage trialEndsAt={s.trial_ends_at} planEnd={planEnd} closed={access === 'bookings_closed'} unpaidPlan={pause.unpaidPlan} />;
 }
 
 /** Back from paying, while Takbull's confirmation is on its way: the studio opens by itself. */
@@ -98,21 +118,28 @@ function bookingsUntil(trialEndsAt: string | null, planEnd: string | null, local
   return formatDate(afterTrial as string, locale, { timeZone: STUDIO_TIME_ZONE });
 }
 
-function TrialEndedPage({ trialEndsAt, planEnd, closed }: { trialEndsAt: string | null; planEnd: string | null; closed: boolean }) {
+function TrialEndedPage({ trialEndsAt, planEnd, closed, unpaidPlan }: { trialEndsAt: string | null; planEnd: string | null; closed: boolean; unpaidPlan: boolean }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const closeDate = bookingsUntil(trialEndsAt, planEnd, localeFor(i18n.language));
+  // When the studio is closed and deleted (owner, 31 Dec 2026). Nothing is shown if it can't be read.
+  const deletion = useQuery({ queryKey: queryKeys.myStudioDeletion(tenant?.id), enabled: !!tenant?.id, queryFn: fetchMyStudioDeletion, retry: false });
+  const deletionDay = studioDeletionDay(deletion.data ?? null);
 
   return (
     <section className="mx-auto max-w-2xl space-y-6 p-6" aria-labelledby="trial-ended-title">
       <div className="space-y-2">
-        <h1 id="trial-ended-title" className="text-2xl font-semibold text-foreground">{t(planEnd ? 'trial_ended.plan_title' : 'trial_ended.title')}</h1>
-        <p>{t('trial_ended.body')}</p>
+        <h1 id="trial-ended-title" className="text-2xl font-semibold text-foreground">{t(unpaidPlan ? 'trial_ended.unpaid_title' : planEnd ? 'trial_ended.plan_title' : 'trial_ended.title')}</h1>
+        <p>{deletionDay?.closed ? t('trial_ended.closed', { date: formatDate(deletionDay.at, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE }) }) : t(unpaidPlan ? 'trial_ended.unpaid_body' : 'trial_ended.body')}</p>
+        {deletionDay && !deletionDay.closed && (
+          <p>{t('trial_ended.deleted_on', { date: formatDate(deletionDay.at, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE }) })}</p>
+        )}
         <p className="text-sm text-muted-foreground">
           {closed ? t('trial_ended.bookings_closed') : t('trial_ended.bookings_open', { date: closeDate })}
         </p>
+        <p className="text-sm text-muted-foreground">{t('plan_pause.help')}</p>
       </div>
       <Suspense fallback={null}>
         <PlatformPlanSection />

@@ -11,6 +11,7 @@ import {
 } from "./email-dist/platformPlan.js";
 import type { TrialLeadInput } from "./platform-hq-leads.ts";
 import { DEFAULT_CURRENCY } from "./email-dist/currency.js";
+import { normaliseSignupFrom, SIGNUP_FROM_METADATA } from "./email-dist/selfServeSignup.js";
 
 /**
  * Payment options the setup wizard offers: finished live providers only (never mock or stripe;
@@ -92,6 +93,19 @@ async function applyProfileBestEffort(
     await deps.applyProfile(tenantId, profile);
   } catch (err) {
     console.error("provision-studio: storing the business profile failed:", err);
+  }
+}
+
+async function applySignupFromBestEffort(
+  deps: { applySignupFrom?(tenantId: string, from: string): Promise<void> },
+  tenantId: string,
+  from: string | null,
+): Promise<void> {
+  if (!from || !deps.applySignupFrom) return;
+  try {
+    await deps.applySignupFrom(tenantId, from);
+  } catch (err) {
+    console.error("provision-studio: storing the sign-up tag failed:", err);
   }
 }
 
@@ -276,6 +290,8 @@ export const SelfServeStudioSchema = ProvisionStudioFields.omit({ ownerEmail: tr
    * proved its inbox (email_confirmed_at) and has one studio at most, so it goes ahead.
    */
   checkUnavailable: z.boolean().optional(),
+  /** The ?from= tag from the sign-up link. Sanitised again on the server; a bad value is dropped. */
+  signupFrom: z.string().max(200).nullable().optional(),
   /** A private offer code from the sign-up link. */
   offerCode: z.string().max(60).optional(),
 }).refine(PAIRING_RULE.check, { message: PAIRING_RULE.message, path: PAIRING_RULE.path });
@@ -321,6 +337,8 @@ export interface SelfServeDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
+  /** Stores the sign-up link's ?from= tag on the new studio (best effort). */
+  applySignupFrom?(tenantId: string, from: string): Promise<void>;
   /** Uses a private offer code for the new studio; true when it gets the offer. Required, like addTrialLead. */
   claimOffer(tenantId: string, code: string): Promise<boolean>;
   /**
@@ -351,6 +369,15 @@ export function selfServeRefusalFor(message: string): SelfServeRefusal | null {
 export function ownerNameOf(meta: Record<string, unknown> | undefined): string {
   const part = (k: string) => (typeof meta?.[k] === "string" ? (meta[k] as string).trim() : "");
   return [part("first_name"), part("last_name")].filter(Boolean).join(" ");
+}
+
+/** Pure: the sign-up link's tag from the request, else from the account metadata kept at email send. */
+export function signupFromOf(
+  input: { signupFrom?: string | null },
+  meta: Record<string, unknown> | undefined,
+): string | null {
+  return normaliseSignupFrom(input.signupFrom) ??
+    normaliseSignupFrom(typeof meta?.[SIGNUP_FROM_METADATA] === "string" ? meta[SIGNUP_FROM_METADATA] as string : null);
 }
 
 /** Pure: the comma-separated SELF_SERVE_PRIVATE_EMAILS value as trimmed, lower-case addresses. */
@@ -394,6 +421,8 @@ export async function selfServeStudio(
     const tenantId = await deps.createStudio(user.id, input, trial);
     await applyProfileBestEffort(deps, tenantId, input.profile);
     await applyContactBestEffort(deps, tenantId, input.contact);
+    const signupFrom = signupFromOf(input, user.user_metadata);
+    await applySignupFromBestEffort(deps, tenantId, signupFrom);
     // Trial studios show as HQ leads: hidden until TRIAL_LEADS_IN_HQ, except the private test list.
     if (((deps.trialLeadsOn ?? TRIAL_LEADS_IN_HQ) || isPrivateSignup(deps.privateEmails, user))) {
       await deps.addTrialLead({
@@ -403,6 +432,7 @@ export async function selfServeStudio(
         ownerName: ownerNameOf(user.user_metadata),
         email: realLoginEmail(user) || null,
         trialEndsAt: endsAt,
+        campaign: signupFrom,
       });
     }
     // The link's code, else the one kept on the account (the email link opened on another device).
