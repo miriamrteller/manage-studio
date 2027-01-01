@@ -81,7 +81,8 @@ export function shell({ title, description, path, head = "", body, bar = "", alt
 <link rel="stylesheet" href="/blog.css">
 <link rel="stylesheet" href="/base.css">
 <link rel="alternate" type="application/rss+xml" title="${esc(T.title)}" href="${SITE}/blog/rss.xml">
-${head}<script src="/blog.js" defer></script>
+${head}<script src="/visit-tag.js" defer></script>
+<script src="/blog.js" defer></script>
 </head>
 <body>
 <div class="skip-links" role="navigation" aria-label="${T.shortcuts}"><a href="#main">${T.skip}</a><a href="/accessibility">${T.access}</a></div>

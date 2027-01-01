@@ -20,12 +20,16 @@ export function wizardFieldOptions(liveSkins: Skin[] | undefined, language: stri
   return liveSkins.map((skin) => ({ id: skin.id, name: skinName(skin, language), hint: skinHint(skin, language) }));
 }
 
-/** The field a sign-up link asks for: ?field=<skin id>, else ?from=<marketing page>. Live skins only. */
+/**
+ * The field a sign-up link asks for: ?field=<skin id or marketing page>, else ?from=<marketing page>.
+ * The website puts the page in `field` when `from` says where the visitor came from (visit-tag.js).
+ * Live skins only.
+ */
 export function fieldFromSearch(search: string, liveSkins: Skin[]): string | null {
   const params = new URLSearchParams(search);
   const field = params.get('field')?.trim().toLowerCase();
   if (field && liveSkins.some((s) => s.id === field)) return field;
-  return skinForMarketingPage(liveSkins, params.get('from'))?.id ?? null;
+  return (skinForMarketingPage(liveSkins, field) ?? skinForMarketingPage(liveSkins, params.get('from')))?.id ?? null;
 }
 
 const SIGNUP_FIELD_KEY = 'opalswift.signup_field';
