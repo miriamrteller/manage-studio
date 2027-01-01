@@ -125,6 +125,7 @@ async function keptPayment(
   service: SupabaseClient,
   params: { tenantId: string; engagementId: string },
 ): Promise<{ refundedMinor: number; leftForStudioMinor: number; currency: string | null }> {
+  // ok(no-limit): one booking's own payments, a few at most; every one must count.
   const { data, error } = await service
     .from("payments")
     .select("total_amount_minor, refund_amount_minor, currency")
