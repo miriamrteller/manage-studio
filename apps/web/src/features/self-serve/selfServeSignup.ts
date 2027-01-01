@@ -157,15 +157,45 @@ export async function createSelfServeStudio(request: SelfServeStudioRequest): Pr
  * host, so the tokens travel in the URL fragment (never sent to a server) to
  * /auth/session-handoff there. Without a session, the studio's sign-in page.
  */
-export function studioHandoffUrl(subdomain: string, session: Pick<Session, 'access_token' | 'refresh_token'> | null): string {
+export function studioHandoffUrl(
+  subdomain: string,
+  session: Pick<Session, 'access_token' | 'refresh_token'> | null,
+  /** A page on the studio's address to open instead of its home; signed out, it asks to sign in first. */
+  next: string | null = null,
+): string {
   const origin = tenantOrigin(subdomain);
-  if (!session) return `${origin}/login`;
+  const page = safeNextPath(next);
+  if (!session) return `${origin}${page ?? '/login'}`;
   const hash = new URLSearchParams({
     access_token: session.access_token,
     refresh_token: session.refresh_token,
     token_type: 'bearer',
   });
-  return `${origin}/auth/session-handoff#${hash.toString()}`;
+  const query = page ? `?${HANDOFF_NEXT_PARAM}=${encodeURIComponent(page)}` : '';
+  return `${origin}/auth/session-handoff${query}#${hash.toString()}`;
+}
+
+/** /auth/session-handoff?next=: the page to open once the session is taken over. */
+export const HANDOFF_NEXT_PARAM = 'next';
+
+/**
+ * Only a path on this same address, never another site. Browsers drop tabs and
+ * new lines from a URL (so "/\t/evil" reads as "//evil"), so any control
+ * character or backslash, typed or %-encoded, is refused, then the value is read as a URL against
+ * this address and kept only if it stays here. Returns path, query and hash.
+ */
+export function safeNextPath(next: string | null | undefined): string | null {
+  // eslint-disable-next-line no-control-regex -- refusing control characters is the point
+  if (!next || !next.startsWith('/') || /[\u0000-\u001F\u007F\\]|%(?:[01][0-9a-f]|7f|5c)/i.test(next)) return null;
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://example.invalid';
+  let url: URL;
+  try {
+    url = new URL(next, origin);
+  } catch {
+    return null;
+  }
+  if (url.origin !== origin) return null;
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 /**
@@ -179,15 +209,15 @@ export function studioHandoffUrl(subdomain: string, session: Pick<Session, 'acce
  * session. It then fails with "Session not found" and the person is sent back to
  * sign in, again and again. Without a session, the studio's sign-in page opens.
  */
-export async function openStudioSignedIn(subdomain: string): Promise<void> {
+export async function openStudioSignedIn(subdomain: string, next: string | null = null): Promise<void> {
   if (isDevPickerActive()) {
     // Dev website: every studio shares one address and one session, so open the studio in this
     // tab instead (a studio's own sub-address does not exist there).
-    chooseDevStudio(subdomain, '/dashboard');
+    chooseDevStudio(subdomain, safeNextPath(next) ?? '/dashboard');
     return;
   }
   const { data } = await supabase.auth.getSession();
-  const url = studioHandoffUrl(subdomain, data.session);
+  const url = studioHandoffUrl(subdomain, data.session, next);
   if (data.session) {
     try {
       await supabase.auth.stopAutoRefresh();
