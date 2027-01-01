@@ -10,7 +10,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatCurrency } from "../email-dist/format.js";
 import { ownWordsFor } from "../email-dist/emailTexts.js";
-import { announcementAlreadySent, sendLoggedAnnouncement } from "../logged-announcement.ts";
+import { announcementAlreadySent, sendLoggedAnnouncementOnce } from "../logged-announcement.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { TENANT_SENDER_COLUMNS } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
@@ -78,7 +78,7 @@ async function load(service: SupabaseClient, orderId: string): Promise<Loaded | 
   };
 }
 
-function send(
+async function send(
   service: SupabaseClient,
   l: Loaded,
   p: {
@@ -91,12 +91,13 @@ function send(
     language?: Language;
   },
 ): Promise<boolean> {
-  return sendLoggedAnnouncement(service, {
+  // Once per key, even from two calls at the same moment: the key is claimed before it goes.
+  return (await sendLoggedAnnouncementOnce(service, {
     ...p,
     tenant: l.tenant,
     tenantId: l.order.tenant_id,
     variables: { photo_order_id: l.order.id },
-  });
+  })) === "sent";
 }
 
 const lang = (t: Record<string, unknown>): Language => languageOf(t.language_default, "he");

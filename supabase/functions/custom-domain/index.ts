@@ -59,6 +59,7 @@ async function dispatchRedirectSync(): Promise<void> {
   const repo = Deno.env.get("GITHUB_DISPATCH_REPO") || "miriamrteller/manage-studio";
   try {
     const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/auth-redirects-sync.yml/dispatches`, {
+      signal: AbortSignal.timeout(10_000), // Best-effort: the nightly run catches up.
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
