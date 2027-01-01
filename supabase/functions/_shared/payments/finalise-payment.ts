@@ -1,4 +1,4 @@
-import { mustReadTwice } from "../edge-runtime/must-read.ts";
+import { DatabaseFailedError, mustRead, mustReadTwice } from "../edge-runtime/must-read.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { makeMonthlyPlan } from "./monthly-plan.ts";
 import { enqueueDocument } from "../enqueue-document.ts";
@@ -414,10 +414,10 @@ export async function finalisePayment(
     if (!params.billingScheduleId) {
       throw new Error("billingScheduleId required for renewal finalise");
     }
+    const paidForPeriod = params.paidForPeriod ??
+      (await renewalMonth(service, paymentId, params.billingScheduleId));
     if (!params.monthNotYetPaid) {
-      await advanceBillingSchedule(service, params.billingScheduleId, new Date(), {
-        paidForPeriod: params.paidForPeriod,
-      });
+      await advanceBillingSchedule(service, params.billingScheduleId, new Date(), { paidForPeriod });
     }
   } else {
     const { status, waiverDeadline, skipped, timeGone } = await activateInitialEngagement(
@@ -523,4 +523,32 @@ export async function finalisePayment(
       waiverDeadline: null,
     });
   }
+}
+
+/**
+ * The month a renewal pays when its provider doesn't say (#1388): the month saved on the payment,
+ * else the month the plan is on now, saved on the payment so a second delivery of the same payment
+ * finds it there and never moves the plan on again. Never today's date.
+ */
+async function renewalMonth(service: SupabaseClient, paymentId: string, scheduleId: string): Promise<string> {
+  const row = mustRead(
+    await service.from("payments").select("paid_for_period").eq("id", paymentId).maybeSingle(),
+    "the month this payment is for",
+  ) as { paid_for_period?: string | null } | null;
+  if (row?.paid_for_period && /^\d{4}-\d{2}$/.test(row.paid_for_period)) return row.paid_for_period;
+  const plan = mustRead(
+    await service.from("billing_schedules").select("next_billing_date").eq("id", scheduleId).maybeSingle(),
+    "the plan's due month",
+  ) as { next_billing_date?: string | null } | null;
+  const month = plan?.next_billing_date?.slice(0, 7);
+  if (!month || !/^\d{4}-\d{2}$/.test(month)) throw new Error(`Billing schedule not found: ${scheduleId}`);
+  // Only where no month is saved yet: a first save wins, and a later one can't change it.
+  const { error } = await service.from("payments").update({ paid_for_period: month }).eq("id", paymentId)
+    .is("paid_for_period", null);
+  if (error) throw new DatabaseFailedError("the month this payment is for", error.message, "save");
+  const saved = mustRead(
+    await service.from("payments").select("paid_for_period").eq("id", paymentId).maybeSingle(),
+    "the month this payment is for",
+  ) as { paid_for_period?: string | null } | null;
+  return saved?.paid_for_period ?? month;
 }
