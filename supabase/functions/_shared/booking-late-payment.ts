@@ -183,6 +183,7 @@ async function moneyNow(service: SupabaseClient, params: Ids): Promise<Money | n
   const ids = (paid ?? []).map((r) => r.id as string);
   if (ids.length === 0) return null;
   // A set-up call that came off an OpalSwift plan payment was given back that way (refundBooking).
+  // ok(no-limit): at most one row per payment of this one booking (ids above, this studio's own).
   const { data: cameOff, error: cameOffErr } = await service
     .from("platform_payments")
     .select("setup_call_payment_id")
@@ -191,6 +192,7 @@ async function moneyNow(service: SupabaseClient, params: Ids): Promise<Money | n
   if (cameOffErr) throw new Error(`Could not read the plan payments: ${cameOffErr.message}`);
   const usedForPlan = new Set((cameOff ?? []).map((r) => r.setup_call_payment_id as string));
   // The automatic refund's claim is the payment's own id (refund-booking.ts).
+  // ok(no-limit): one claim per key at most (primary key), keys are this booking's payments.
   const { data: claims, error: claimErr } = await service
     .from("refund_request_claims")
     .select("request_key, state")
