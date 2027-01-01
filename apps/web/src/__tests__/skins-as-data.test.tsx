@@ -164,6 +164,8 @@ describe('skin rows', () => {
     expect(skinForMarketingPage(skins, 'yoga')).toBeNull();
     expect(fieldFromSearch('?from=swim-coach', skins.filter((s) => s.status === 'live'))).toBe('swim-coach');
     expect(fieldFromSearch('?field=swim-coach', skins.filter((s) => s.status === 'live'))).toBe('swim-coach');
+    // A tagged visit: the website puts the page in `field`, and `from` says where the visitor came from.
+    expect(fieldFromSearch('?from=status&field=swim-coach', skins.filter((s) => s.status === 'live'))).toBe('swim-coach');
     expect(fieldFromSearch('?field=yoga', skins.filter((s) => s.status === 'live'))).toBeNull();
   });
 
