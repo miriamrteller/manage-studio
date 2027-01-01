@@ -11,7 +11,8 @@ DECLARE
   same_for_all TEXT[] := ARRAY['verticals', 'feature_definitions', 'expense_category_catalog', 'blog_posts', 'site_settings'];
   -- OpalSwift's own, and codes only the server reads: nobody in a studio may read them.
   only_server TEXT[] := ARRAY['otp_codes', 'platform_billing_settings', 'platform_owner_emails', 'platform_private_codes',
-                              'platform_private_offer', 'platform_setup_calls', 'platform_studio_emails', 'site_bar_clicks',
+                              'platform_private_offer', 'platform_setup_calls', 'platform_studio_emails', 'platform_saved_emails',
+                              'platform_saved_email_sends', 'site_bar_clicks',
                               'studio_files_events'];
   -- Belongs to a payment, whose studio decides who may read it:
   by_payment TEXT[] := ARRAY['payment_document_access_log'];
