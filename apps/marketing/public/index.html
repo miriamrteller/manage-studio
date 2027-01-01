@@ -136,9 +136,9 @@
      there is more that way; the two plain layers move with the links and cover it at the end. */
   @media(max-width:900px){html:root{scroll-padding-top:100px}
     nav .nav-in{flex-wrap:wrap;height:auto;padding-top:9px;row-gap:3px}
-    .nav-links{order:3;flex:0 0 100%;min-width:0;gap:0 26px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+    .nav-links{order:3;flex:0 0 100%;min-width:0;gap:0 26px;overflow-x:auto;scroll-padding-inline:18px;overscroll-behavior-x:contain;scrollbar-width:none;
       background:linear-gradient(90deg,#F7F8FC 50%,transparent) 0 -2px/48px calc(100% + 4px) no-repeat local,linear-gradient(270deg,#F7F8FC 50%,transparent) 100% -2px/48px calc(100% + 4px) no-repeat local,
-        linear-gradient(90deg,rgba(11,20,55,.24),transparent) 0 0/18px 100% no-repeat scroll,linear-gradient(270deg,rgba(11,20,55,.24),transparent) 100% 0/18px 100% no-repeat scroll}
+        linear-gradient(90deg,rgba(11,20,55,.24),transparent) 0 3px/18px calc(100% - 7px) no-repeat scroll,linear-gradient(270deg,rgba(11,20,55,.24),transparent) 100% 3px/18px calc(100% - 7px) no-repeat scroll}
     .nav-cta{position:relative;z-index:1} /* the button's shadow falls over the row */
     .nav-links::-webkit-scrollbar{display:none}
     .nav-links a{flex:none;font-size:14px;white-space:nowrap;padding:8px 0}
@@ -382,6 +382,11 @@
     </div>
   </div>
 </nav>
+<script>
+/* Keyboard: a link half hidden at the edge of the sideways row comes fully into view (browsers leave it cut). */
+document.querySelector('.nav-links').addEventListener('focusin', function (e) { e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+</script>
+
 <main id="main" tabindex="-1">
 <!-- ============ HERO ============ -->
 <header class="hero">
