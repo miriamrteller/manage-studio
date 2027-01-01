@@ -16,4 +16,6 @@ trap 'dropdb --if-exists "$DB" >/dev/null 2>&1 || true' EXIT
 bash "$ROOT/supabase/tests/migrated-db.sh" "$DB"
 "${PSQL[@]}" -f "$PORTAL/10_seed.sql"
 "${PSQL[@]}" -f "$HERE/20_client_writes_studio_fields_test.sql"
+"${PSQL[@]}" -f "$HERE/30_typed_email_and_whatsapp_test.sql"
+"${PSQL[@]}" -f "$HERE/40_age_status_term_test.sql"
 echo "Client writes keep studio fields: all checks passed"

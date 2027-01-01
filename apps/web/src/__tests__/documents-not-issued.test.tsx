@@ -118,7 +118,7 @@ describe('enqueueDocument', () => {
 describe('Finance page: payments without a tax document', () => {
   function mockRows(rows: unknown[]) {
     const q: Record<string, unknown> = {};
-    for (const m of ['select', 'eq', 'in', 'order']) q[m] = () => q;
+    for (const m of ['select', 'eq', 'in', 'or', 'order']) q[m] = () => q;
     q.limit = async () => ({ data: rows, error: null });
     from.mockImplementation(() => q);
   }

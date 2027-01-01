@@ -192,7 +192,7 @@ async function owedToYou(service: Service, studio: AgentStudio) {
 const PAYMENT_SELECT =
   "id, person_id, total_amount_minor, currency, status, charge_type, provider, payment_method, paid_at, created_at, " +
   "external_document_id, external_document_number, invoice_url, issued_document_kind, " +
-  "document_queue(status, document_kind, created_at), person:people!payments_person_id_fkey(name), " +
+  "document_queue(status, document_kind, created_at, last_error), person:people!payments_person_id_fkey(name), " +
   "offering:offerings!payments_offering_id_fkey(name)";
 
 type PaymentRow = {

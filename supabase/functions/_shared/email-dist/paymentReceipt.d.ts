@@ -1,4 +1,5 @@
 import { type IssuedDocumentKind } from './documentKind.js';
+import { RECEIPT_FOUND_IN_PROVIDER } from './paymentDocuments.js';
 import { type ReceiptProblem } from './receiptProblems.js';
 /**
  * The receipt box (owner, 24 Dec 2026; 29 Dec 2026: "the create and send must be separate").
@@ -25,11 +26,7 @@ export declare function receiptNeedsClientEmail(invoicingProvider: string | null
  * YPay isn't here: it is told not to email.
  */
 export declare const CARD_SERVICE_MAY_EMAIL_RECEIPT: readonly string[];
-/**
- * document_queue.last_error when the studio told us the receipt is in their invoicing service
- * after it didn't answer in time ("It's there"). Nothing is issued again for that payment.
- */
-export declare const RECEIPT_FOUND_IN_PROVIDER = "studio_found_it_in_invoicing_service";
+export { RECEIPT_FOUND_IN_PROVIDER };
 /** document_queue statuses that hold the one receipt a payment may get. */
 export declare const RECEIPT_QUEUE_HOLDS: readonly ["pending", "processing", "unsure"];
 /** Why a press on the receipt box was refused (the app words each one, EN and HE). */
@@ -95,13 +92,16 @@ export type ReceiptBox =
     state: 'making';
     retrying?: boolean;
 }
-/** The invoicing service didn't answer in time: it may or may not have made it. Never retried on its own. */
+/** The invoicing service didn't answer in time: it may or may not have made it. Never retried on its own.
+ *  refund: it is a refund's credit document, not a receipt. */
  | {
     state: 'unsure';
+    refund?: true;
 }
-/** The studio found it in their invoicing service; send it from there. */
+/** The studio found it in their invoicing service; send it from there. refund: a refund's credit document. */
  | {
     state: 'made_in_provider';
+    refund?: true;
 } | {
     state: 'made';
     number: string | null;
@@ -116,6 +116,12 @@ export type ReceiptBox =
  * bank transfer, Bit), a payment from an imported sheet included. Where it can't, no Make receipt shows.
  */
 export declare function receiptForManualPaymentPossible(invoicingProvider: string | null | undefined): boolean;
+/**
+ * The box is a refund's credit-document check ("did you find it?" or "it's there"). It belongs on
+ * the refund itself, not in the lists of receipts to make or send. A refund whose credit document
+ * was made is an ordinary "made" box and stays in those lists.
+ */
+export declare function isRefundDocumentCheck(box: ReceiptBox): boolean;
 /** Pure: what the receipt box shows for this payment. */
 export declare function receiptBox(payment: ReceiptPaymentFacts, ctx: {
     invoicingProvider: string | null | undefined;

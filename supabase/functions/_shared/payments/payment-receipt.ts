@@ -366,18 +366,22 @@ export async function handleStudioReceiptAction(
 
   // resolve_unsure
   if (box.state !== "unsure") return { ok: false, reason: "not_unsure", box };
-  const { error } = await service
+  // A receipt that wasn't made goes back to Make receipt. A refund's credit document has no such
+  // button, so "try again" asks the queue to make it, once (the studio looked: there is none).
+  const notMade = box.refund
+    ? { status: "pending", attempts: 0, scheduled_for: new Date().toISOString(), last_error: "The studio looked: it wasn't made" }
+    : { status: "dropped", last_error: "The studio looked: it wasn't made" };
+  const { data: changed, error } = await service
     .from("document_queue")
-    .update(
-      request.found
-        ? { status: "not_issued", last_error: RECEIPT_FOUND_IN_PROVIDER }
-        : { status: "dropped", last_error: "The studio looked: it wasn't made" },
-    )
+    .update(request.found ? { status: "not_issued", last_error: RECEIPT_FOUND_IN_PROVIDER } : notMade)
     .eq("payment_id", payment.id)
     .eq("tenant_id", tenantId)
-    .eq("document_kind", "sale")
-    .eq("status", "unsure");
+    .eq("document_kind", box.refund ? "refund" : "sale")
+    .eq("status", "unsure")
+    .select("id");
   if (error) throw error;
+  // Two presses at once: only the one that changed the row records it.
+  if (!changed?.length) return { ok: false, reason: "not_unsure", box: await boxNow(service, tenantId, payment.id) };
   await audit(service, tenantId, actorId, "receipt_unsure_resolved", payment.id, { found: request.found });
   return { ok: true, box: await boxNow(service, tenantId, payment.id) };
 }
