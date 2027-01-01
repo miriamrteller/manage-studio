@@ -22,6 +22,16 @@
 
 New studios start as `sub_status = 'trialing'` with no `trial_ends_at`, which means a free beta. Every studio has this status today, with the same features. `tenants.signup_source = 'self_serve'` marks them. Your Studios list on app.opalswift.com shows the source, status and creation date of each studio.
 
+### Links to share
+
+Share the main page, with a tag that says where the link was posted: `https://opalswift.com/?from=status`. People look around first and press "Try it free" when they are ready (owner, 1 Jan 2027).
+
+`app.opalswift.com/signup` links that are already out open that main page too, and keep their `?from=` and `?lang=`. So do `/create-studio` links with the tags given out for sharing, `status` and `swap` (`SHARED_LINK_TAGS` in `apps/web/src/lib/sharedSignupLink.ts`). The form still opens from:
+- every "Try it free" button and the email box on opalswift.com, which go to `/create-studio`
+- a link made for one person: an email already filled in (`#email=`, as in the reminder email), a private code (`?offer=`), the private test link (`?private=1`), the confirmation email
+- "Sign up" inside the app, and any link pressed on an opalswift.com page
+- any link with `start=1`. The website's `visit-tag.js` adds it when it puts a visitor's tag on a sign-up button, so `?from=status&start=1` opens the form
+
 A sign-up link can carry `?from=<tag>` (for example `?from=status` or `?from=swap`). The tag is kept through the confirmation email, saved on the new studio as `tenants.signup_from`, and shown on that studio's lead in HQ's Leads as the campaign and in the "New lead" email to HQ ("Came from"). A missing or invalid tag is ignored; sign-up still works. Migration: `20261231083500_signup_from_tag.sql`.
 
 ## Server-side rules
