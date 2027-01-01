@@ -4399,6 +4399,7 @@
       "manual_success": "Refund recorded.",
       "bundled_note": "The refund is sent to your payment provider. Any provider message is shown below if it fails.",
       "unsure": "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
+      "busy": "Another refund of this payment is being made right now. Please wait a minute, then look at the payment before you try again.",
       "credit_unknown": "We couldn’t tell which document it credits, so could you issue the credit in {{provider}} yourself?"
     },
     "payment_history": {

@@ -163,12 +163,14 @@ export class StripePaymentProvider implements PaymentProvider {
     providerPaymentRef: string;
     amountMinor: number;
   }): Promise<{ providerRefundRef: string }> {
-    const { data: payment } = await this.service
+    const { data: payment, error: paymentErr } = await this.service
       .from("payments")
       .select("tenant_id")
       .eq("provider_payment_ref", params.providerPaymentRef)
       .maybeSingle();
 
+    // Nothing was asked of Stripe yet, so no money moved.
+    if (paymentErr) throw new RefundNotMadeError("stripe", `Could not read the payment: ${paymentErr.message}`);
     if (!payment?.tenant_id) {
       throw new RefundNotMadeError("stripe", "Payment not found for refund");
     }
@@ -178,8 +180,11 @@ export class StripePaymentProvider implements PaymentProvider {
       payment_intent: params.providerPaymentRef,
       amount: params.amountMinor,
     }).catch((err: { type?: string; message?: string }) => {
-      // Stripe refused the request itself: no money moved. A connection or API error is unclear.
-      if (err?.type === "StripeInvalidRequestError" || err?.type === "StripeCardError") {
+      // Stripe's error docs (https://docs.stripe.com/error-handling, read 1 Jan 2027): an invalid
+      // request is one "with the wrong parameters, in the wrong state", so it wasn't carried out.
+      // Connection and API errors are "indeterminate" there. Anything else, a card error included
+      // (the docs describe it for payments, not refunds), is unclear too.
+      if (err?.type === "StripeInvalidRequestError") {
         throw new RefundNotMadeError("stripe", err.message ?? "Stripe refused the refund");
       }
       throw err;

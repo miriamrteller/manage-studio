@@ -453,12 +453,14 @@ export class TakbullPaymentProvider implements PaymentProvider {
    * transactionInternalNumber, which takbull-ipn stores as provider_payment_ref on settle.
    */
   async refundCharge(params: { providerPaymentRef: string; amountMinor: number }): Promise<{ providerRefundRef: string }> {
-    const { data: payment } = await this.service
+    const { data: payment, error: paymentErr } = await this.service
       .from("payments")
       .select("id, tenant_id, total_amount_minor, refund_amount_minor")
       .eq("provider_payment_ref", params.providerPaymentRef)
       .eq("provider", "takbull")
       .maybeSingle();
+    // Nothing was asked of Takbull yet, so no money moved.
+    if (paymentErr) throw new RefundNotMadeError("takbull", `Could not read the payment: ${paymentErr.message}`);
     if (!payment?.tenant_id) throw new RefundNotMadeError("takbull", "Payment not found for refund");
     if (!isTakbullTransactionNumber(params.providerPaymentRef)) {
       throw new ManualRefundRequiredError(
@@ -474,10 +476,17 @@ export class TakbullPaymentProvider implements PaymentProvider {
       amountMinor: params.amountMinor,
       totalMinor: Number(payment.total_amount_minor),
       alreadyRefundedMinor: Number(payment.refund_amount_minor ?? 0),
-    })).catch((err) => {
-      // Takbull answered with its own code (not 0): it said no, so no money moved. A timeout, no
-      // answer or an HTTP error is unclear and stays that way.
-      if (err instanceof TakbullApiError && err.details.code !== undefined && err.details.httpStatus === undefined) {
+    })).catch(async (err) => {
+      // Takbull's docs don't say that a Refund answer other than internalCode 0 means nothing was
+      // given back, so that alone is never a "no". It counts as one only when GetTransaction (docs:
+      // statusCode 0 is an answer; status 1 approved, 3 partly refunded, 5 refunded) then says the
+      // payment is still approved and untouched, and nothing had been given back before. A
+      // timeout, no answer, an HTTP error or anything else stays unclear.
+      if (
+        err instanceof TakbullApiError && typeof err.details.code === "number" && err.details.code !== 0 &&
+        err.details.httpStatus === undefined && Number(payment.refund_amount_minor ?? 0) === 0 &&
+        await takbullStillUntouched(api, params.providerPaymentRef)
+      ) {
         throw new RefundNotMadeError("takbull", err.message);
       }
       throw err;
@@ -489,5 +498,21 @@ export class TakbullPaymentProvider implements PaymentProvider {
   /** Takbull notices go to the takbull-ipn function, never through handle-payment-event. */
   constructEvent(): Promise<PaymentEvent> {
     return Promise.reject(new Error("Takbull notices are handled by takbull-ipn"));
+  }
+}
+
+/** Status 1 in GetTransaction's own answer: approved, with nothing refunded. */
+export const TAKBULL_TRANSACTION_APPROVED = 1;
+
+/** True only when Takbull answers clearly that the payment is approved and nothing was refunded. */
+export async function takbullStillUntouched(
+  api: { getTransaction(ref: string): Promise<{ statusCode: number; status?: number }> },
+  transactionInternalNumber: string,
+): Promise<boolean> {
+  try {
+    const t = await api.getTransaction(transactionInternalNumber);
+    return t.statusCode === 0 && t.status === TAKBULL_TRANSACTION_APPROVED;
+  } catch {
+    return false;
   }
 }

@@ -460,11 +460,13 @@ export class GrowPaymentProvider implements PaymentProvider {
     providerPaymentRef: string;
     amountMinor: number;
   }): Promise<{ providerRefundRef: string }> {
-    const { data: payment } = await this.service
+    const { data: payment, error: paymentErr } = await this.service
       .from("payments")
       .select("tenant_id, provider_transaction_id, provider_transaction_token")
       .eq("provider_payment_ref", params.providerPaymentRef)
       .maybeSingle();
+    // Nothing was asked of Grow yet, so no money moved.
+    if (paymentErr) throw new RefundNotMadeError("grow", `Could not read the payment: ${paymentErr.message}`);
     if (!payment?.tenant_id) {
       throw new RefundNotMadeError("grow", "Payment not found for refund");
     }
@@ -482,6 +484,8 @@ export class GrowPaymentProvider implements PaymentProvider {
     }
     const creds = await this.getCredentials(payment.tenant_id as string);
     const res = await fetch(`${growApiBase()}/refundTransaction`, {
+      // A time limit: no answer in time is unclear (it may have been made), never a "no".
+      signal: AbortSignal.timeout(GROW_REFUND_TIMEOUT_MS),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -494,11 +498,39 @@ export class GrowPaymentProvider implements PaymentProvider {
         refundSum: Number(growAmountFromMinor(params.amountMinor)),
       }),
     });
-    const json = (await res.json()) as { status?: number; data?: { refundId?: string | number } };
-    // Grow answered, and not with status 1: it said no, so no money moved. An answer that can't be
-    // read (or none) is unclear and throws as it is.
-    if (res.ok && json.status !== 1) throw new RefundNotMadeError("grow", "Grow refundTransaction failed");
-    if (!res.ok) throw new Error("Grow refundTransaction failed");
+    const json = (await res.json()) as {
+      status?: number;
+      err?: { id?: number | string; message?: string } | string | null;
+      data?: { refundId?: string | number };
+    };
+    if (res.ok && json.status === 1) {
+      return { providerRefundRef: String(json.data?.refundId ?? `grow_ref_${params.providerPaymentRef}`) };
+    }
+    // A "no" only when Grow's answer names an error whose meaning in Grow's own list says the refund
+    // was refused (growRefundRefused). Anything else (another code, none, an HTTP error, an answer
+    // that can't be read, no answer in time) is unclear: it may have been made.
+    const err = typeof json.err === "object" && json.err ? json.err : null;
+    const code = err ? Number(err.id) : NaN;
+    const said = typeof err?.message === "string" && err.message ? `: ${err.message}` : "";
+    // Grow's own words, so the Refund window can show them (e.g. no part refund on the same day).
+    if (res.ok && json.status === 0 && growRefundRefused(code)) throw new RefundNotMadeError("grow", `Grow refused the refund${said}`);
+    throw new Error(`Grow refundTransaction failed${Number.isFinite(code) ? ` (${code})` : ""}${said}`);
     return { providerRefundRef: String(json.data?.refundId ?? `grow_ref_${params.providerPaymentRef}`) };
   }
+}
+
+/** Grow's refund call: no answer in this time is unclear. */
+export const GROW_REFUND_TIMEOUT_MS = 20_000;
+
+/**
+ * Grow's error list (https://developers.grow.business/reference/errors, read 1 Jan 2027): the
+ * codes that say the refund itself was refused for its amount or the payment's state, so nothing
+ * was given back. Not here on purpose: 10 and 107 ("refund failed", "an error while refunding",
+ * which don't say nothing moved), 110 (sent for approval, so it may still happen) and 210 (already
+ * refunded). Those, and any code not listed, are unclear.
+ */
+export const GROW_REFUND_REFUSED_CODES: ReadonlySet<number> = new Set([105, 115, 130, 190, 207, 215, 218]);
+
+export function growRefundRefused(code: number): boolean {
+  return GROW_REFUND_REFUSED_CODES.has(code);
 }

@@ -77,6 +77,10 @@ Deno.serve(withMonitoring("process-refund", async (req) => {
   if (key) {
     const claim = await claimRefundKey(service, { tenantId, key, originalPaymentId: original.id as string });
     if (!claim.claimed) {
+      // Another refund of this payment (OpalSwift's own, or another window) is being made now.
+      if (claim.state === "busy") {
+        return jsonResponse({ error: "Another refund of this payment is being made", code: "refund_busy" }, 409);
+      }
       if (claim.state === "done" && claim.paymentId) {
         return jsonResponse({ ok: true, refundPaymentId: claim.paymentId, alreadyRecorded: true });
       }
