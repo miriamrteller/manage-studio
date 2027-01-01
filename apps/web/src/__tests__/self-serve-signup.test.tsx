@@ -112,7 +112,7 @@ beforeEach(() => {
   h.session = null;
   h.user = null;
   // Takbull is not launched for new studios unless a test says so.
-  h.rpc.mockImplementation(async (fn: string) => ({ data: fn !== 'is_takbull_launched', error: null }));
+  h.rpc.mockImplementation(async () => ({ data: true, error: null }));
   h.signInWithOtp.mockResolvedValue({ error: null });
   h.getSession.mockResolvedValue({ data: { session: confirmedSession }, error: null });
   h.signOut.mockResolvedValue({ error: null });
@@ -269,7 +269,7 @@ describe('self-serve signup: start', () => {
 describe('self-serve signup: wizard', () => {
   beforeEach(() => {
     h.session = confirmedSession;
-    // The live website: card onboarding waits for CARD_ONBOARDING_LIVE (owner, 23 Dec 2026).
+    // The live website.
     h.devSite = false;
   });
 
@@ -325,8 +325,8 @@ describe('self-serve signup: wizard', () => {
       action: 'self_serve',
       name: 'Harbour Yoga',
       subdomain: 'harbour-yoga',
-      paymentProvider: 'ypay',
-      invoicingProvider: 'ypay',
+      paymentProvider: 'offline',
+      invoicingProvider: 'none',
       primaryColor: '#5B6CFF',
       termsVersion: 'v-test-1',
       termsLanguage: 'en',
@@ -445,11 +445,11 @@ describe('self-serve signup: wizard', () => {
   });
 });
 
-describe('self-serve signup: card payments step (dev website until launch)', () => {
+describe('self-serve signup: payments step', () => {
   beforeEach(() => {
     h.session = confirmedSession;
     h.devSite = true;
-    h.rpc.mockImplementation(async (fn: string) => ({ data: fn !== 'is_takbull_launched', error: null }));
+    h.rpc.mockImplementation(async () => ({ data: true, error: null }));
   });
 
   async function toPayments() {
@@ -483,34 +483,61 @@ describe('self-serve signup: card payments step (dev website until launch)', () 
     // Text only, with the card steps (owner, 23 Dec 2026).
     expect(screen.getByText('Card payments and receipts powered by Takbull')).toBeInTheDocument();
     await finish();
-    expect(h.invoke.mock.calls[0][1].body).toMatchObject({ paymentProvider: 'offline', invoicingProvider: 'none' });
-    expect(h.rpc).not.toHaveBeenCalledWith('set_card_payments_state', expect.anything());
+    expect(h.invoke.mock.calls[0][1].body).toMatchObject({
+      paymentProvider: 'offline', invoicingProvider: 'none', payments: { cardsWanted: false, invoicingElsewhere: false },
+    });
   });
 
-  it('the card tick is remembered once the studio exists', async () => {
+  it('the card tick and the invoicing answer are saved with the new studio, in one go', async () => {
     h.invoke.mockResolvedValue({ data: { tenantId: 't-new', subdomain: 'harbour-yoga' }, error: null });
     renderPage();
     await toPayments();
     fireEvent.click(screen.getByRole('checkbox', { name: 'I also want to take card payments' }));
-    await finish(() =>
-      expect(screen.getByText('Cash, cheque, Bit and bank transfer, plus card payments')).toBeInTheDocument(),
-    );
-    await waitFor(() =>
-      expect(h.rpc).toHaveBeenCalledWith('set_card_payments_state', { p_tenant_id: 't-new', p_state: 'wanted' }),
-    );
+    fireEvent.click(screen.getByRole('radio', { name: 'Yes, YPay' }));
+    await finish(() => {
+      expect(screen.getByText('Cash, cheque, Bit and bank transfer, plus card payments')).toBeInTheDocument();
+      expect(screen.getByText('Yes, YPay')).toBeInTheDocument();
+    });
+    expect(h.invoke.mock.calls[0][1].body).toMatchObject({
+      paymentProvider: 'offline', invoicingProvider: 'ypay', payments: { cardsWanted: true, invoicingElsewhere: false },
+    });
   });
 
-  it('never blocks sign-up when the card wish cannot be saved', async () => {
+  it('a business number ticks card payments, and YPay or an untick of one\'s own wins', async () => {
     h.invoke.mockResolvedValue({ data: { tenantId: 't-new', subdomain: 'harbour-yoga' }, error: null });
-    h.rpc.mockImplementation(async (fn: string) =>
-      fn === 'set_card_payments_state' ? { data: null, error: { message: 'boom' } } : { data: fn !== 'is_takbull_launched', error: null },
-    );
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     renderPage();
     await toPayments();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'I also want to take card payments' }));
-    await finish();
-    expect(screen.getByRole('button', { name: 'Go to your studio' })).toBeInTheDocument();
-    spy.mockRestore();
+    const number = screen.getByLabelText('Business number (optional)');
+    const cards = screen.getByRole('checkbox', { name: 'I also want to take card payments' });
+    fireEvent.change(number, { target: { value: '12345' } });
+    expect(cards).not.toBeChecked();
+    expect(screen.getByText('Check the business number: it has 8 or 9 digits.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    fireEvent.change(number, { target: { value: '512345678' } });
+    expect(cards).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'Yes, YPay' }));
+    expect(cards).not.toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'No' }));
+    expect(cards).toBeChecked();
+    fireEvent.click(cards);
+    expect(cards).not.toBeChecked();
+    fireEvent.click(cards);
+    await finish(() => expect(screen.getByText('512345678')).toBeInTheDocument());
+    expect(h.invoke.mock.calls[0][1].body).toMatchObject({
+      paymentProvider: 'offline', invoicingProvider: 'none', payments: { cardsWanted: true, cardsDeclined: false }, contact: { businessNumber: '512345678' },
+    });
+  });
+
+  it('the business number is never kept on the device: after a reload the page asks for it again', async () => {
+    const first = renderPage();
+    await toPayments();
+    fireEvent.change(screen.getByLabelText('Business number (optional)'), { target: { value: '512345678' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(JSON.stringify({ ...sessionStorage })).toContain('numberTyped'));
+    expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toContain('512345678');
+    first.unmount();
+    renderPage();
+    expect(await screen.findByLabelText('Business number (optional)')).toHaveValue('');
+    expect(screen.getByText(/Please type your business number again/)).toBeInTheDocument();
   });
 });

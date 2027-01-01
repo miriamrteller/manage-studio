@@ -1,7 +1,7 @@
 import { OPALSWIFT_BRAND } from '@/lib/theme/opalswiftBrand';
 import { profileFromSkin, type PaymentFlow, type Skin, type StudioProfile, type WordChoices } from '@shared/index';
 import { fieldHealthDeclarations } from '@shared/legal/field-defaults';
-import type { StudioInvoicingProvider, StudioPaymentProvider } from '../services/studioSetupService';
+import { cardsWantedAtSignup, invoicingProviderForAnswer, parseInvoicingAnswer, type InvoicingAnswer } from '@shared/cardOnboarding';
 import { languageOf, type Language } from '@shared/i18n/languages';
 
 /** A skin id (verticals.id). The wizard lists the live skins; VERTICALS is the built-in fallback. */
@@ -14,8 +14,15 @@ export interface StudioSetupForm {
   languageDefault: Language;
   country: 'IL' | 'US';
   vertical: StudioVertical;
-  paymentProvider: StudioPaymentProvider;
-  invoicingProvider: StudioInvoicingProvider;
+  /**
+   * "I also want to take card payments": remembered, and opened later in Settings → Payments.
+   * null = not chosen yet, so it follows the business number (cardsWantedAtSignup).
+   */
+  wantsCards: boolean | null;
+  /** Optional; saved in the studio's legal profile. */
+  businessNumber: string;
+  /** "Already using invoicing software?" */
+  invoicingAnswer: InvoicingAnswer;
   primaryColor: string;
   accentColor: string;
   ownerEmail: string;
@@ -34,19 +41,13 @@ export interface StudioSetupForm {
    * from the login. null = not edited, so it follows the owner's email (and is not sent).
    */
   businessEmail: string | null;
-  /**
-   * Whether the studio charges monthly fees. Not asked: derived from the payment flow (monthly or
-   * both = yes). Decides which payment providers are offered. Not sent: it only guides the choice.
-   */
-  monthlyFees: boolean;
   /** What the studio calls its work; missing = the field's own word. */
   words: WordChoices;
 }
 
 /**
- * Defaults: English, OpalSwift colours, online card payment through Grow with Grow's tax
- * documents. Nothing needs to be connected to finish setup: keys are entered later in Settings,
- * and the studio can change its payment provider until its first payment.
+ * Defaults: English and OpalSwift colours. Every studio starts with cash, cheque, Bit and bank
+ * transfer (owner, 23 Dec 2026); nothing needs to be connected to finish setup.
  */
 export const INITIAL_FORM: StudioSetupForm = {
   name: '',
@@ -54,8 +55,9 @@ export const INITIAL_FORM: StudioSetupForm = {
   languageDefault: 'en',
   country: 'IL',
   vertical: 'generic',
-  paymentProvider: 'ypay',
-  invoicingProvider: 'ypay',
+  wantsCards: null,
+  businessNumber: '',
+  invoicingAnswer: 'none',
   primaryColor: OPALSWIFT_BRAND.primary,
   accentColor: OPALSWIFT_BRAND.accent,
   ownerEmail: '',
@@ -67,7 +69,6 @@ export const INITIAL_FORM: StudioSetupForm = {
   businessAddress: '',
   businessPhone: '',
   businessEmail: null,
-  monthlyFees: true,
   words: {},
 };
 
@@ -111,7 +112,7 @@ export function healthDeclarationFor(
   });
 }
 
-/** "Will you charge monthly fees?" follows the payment flow unless the owner answers otherwise. */
+/** Whether a studio charges monthly fees: it follows how clients pay. */
 export function monthlyFeesForFlow(flow: PaymentFlow): boolean {
   return flow !== 'project';
 }
@@ -137,13 +138,20 @@ export function toSetupRequest(form: StudioSetupForm) {
     languageDefault: form.languageDefault,
     country: form.country,
     ...localeForCountry(form.country),
-    paymentProvider: form.paymentProvider,
-    invoicingProvider: form.invoicingProvider,
+    // Every new studio takes payments itself from day one; cards open later in Settings.
+    paymentProvider: 'offline' as const,
+    invoicingProvider: invoicingProviderForAnswer(parseInvoicingAnswer(form.invoicingAnswer)),
+    payments: {
+      cardsWanted: cardsWantedAtSignup(form),
+      cardsDeclined: form.wantsCards === false,
+      invoicingElsewhere: form.invoicingAnswer === 'other',
+    },
     primaryColor: form.primaryColor,
     accentColor: form.accentColor,
     contact: {
       ...(form.businessAddress.trim() ? { address: form.businessAddress.trim() } : {}),
       ...(form.businessPhone.trim() ? { phone: form.businessPhone.trim() } : {}),
+      ...(form.businessNumber.trim() ? { businessNumber: form.businessNumber.replace(/[\s-]/g, '') } : {}),
       ...(form.businessEmail?.trim() ? { email: form.businessEmail.trim().toLowerCase() } : {}),
     },
     profile: {

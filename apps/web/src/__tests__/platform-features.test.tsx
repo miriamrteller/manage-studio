@@ -6,6 +6,7 @@
  * only on the dev website. Fakes only.
  * Run: pnpm -C apps/web test platform-features.test.tsx
  */
+import { cardAccountCostsWithVat } from '@shared/cardAccountCosts';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -46,7 +47,6 @@ import { FeatureTogglePanel } from '../features/platform/components/FeatureToggl
 import { overrideFor } from '../features/platform/services/featureAdminService';
 import {
   isOn,
-  listedFeatures,
   lockReason,
   nextPaymentFlow,
   profilePatch,
@@ -90,10 +90,9 @@ describe('rules', () => {
     expect(overrideFor({ default_on: true }, true)).toBeNull();
   });
 
-  it('lists the whole features, never superadmin or Grow, Takbull testing only on dev', () => {
-    const live = listedFeatures(false).map((f) => f.id);
-    expect(live).toEqual(['classes', 'families', 'monthly', 'projects', 'booking', 'google_calendar', 'photo_shop', 'studio_shop']);
-    expect(listedFeatures(true).map((f) => f.id)).toContain('takbull_testing');
+  it('lists the whole features, never superadmin or Grow', () => {
+    const live = WHOLE_FEATURES.map((f) => f.id);
+    expect(live).toEqual(['classes', 'families', 'monthly', 'projects', 'booking', 'google_calendar', 'photo_shop', 'studio_shop', 'card_account']);
     const keys = WHOLE_FEATURES.map((f) => f.featureKey ?? '');
     expect(keys.some((k) => k.includes('admin.super') || k.includes('grow'))).toBe(false);
   });
@@ -156,9 +155,11 @@ describe('TenantFeatureManager', () => {
     );
   });
 
-  it('the live site has no Takbull testing tick', () => {
-    render(wrap(<FeatureTogglePanel profile={profile()} features={[]} tenantId="t1" devSite={false} />));
-    expect(screen.queryByRole('switch', { name: 'platform_features.whole.takbull_testing.label' })).toBeNull();
-    expect(screen.getAllByRole('switch')).toHaveLength(8);
+  it('"Card account without a paid plan": one tick, with what it costs said before it is ticked', () => {
+    render(wrap(<FeatureTogglePanel profile={profile()} features={[]} tenantId="t1" />));
+    expect(screen.getByRole('switch', { name: 'platform_features.whole.card_account.label' })).not.toBeChecked();
+    expect(screen.getByText('platform_features.card_account_cost.title')).toBeInTheDocument();
+    // Takbull's prices with 18% VAT: opening, each month, and with saved cards.
+    expect(cardAccountCostsWithVat(18)).toEqual({ openingAgorot: 11_800, monthlyAgorot: 2_360, monthlyWithSavedCardsAgorot: 3_540 });
   });
 });

@@ -74,7 +74,9 @@ export function YpaySettingsForm() {
         </h2>
         <p className="text-sm text-muted-foreground">{t('settings.ypay.hint')}</p>
         <p className="text-sm" role="status">
-          {connected ? t('settings.ypay.connected') : t('settings.ypay.not_connected')}
+          {connected
+            ? t('settings.ypay.connected')
+            : t(tenant?.payment_provider === 'offline' ? 'settings.ypay.not_connected_receipts' : 'settings.ypay.not_connected')}
         </p>
 
         <label className="block text-sm font-medium">

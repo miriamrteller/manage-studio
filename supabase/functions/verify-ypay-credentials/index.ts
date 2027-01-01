@@ -44,11 +44,12 @@ Deno.serve(withMonitoring("verify-ypay-credentials", async (req) => {
   const tenantId = profile.tenant_id as string;
   const { data: tenant, error: tenantError } = await service
     .from("tenants")
-    .select("payment_provider")
+    .select("payment_provider, invoicing_provider")
     .eq("id", tenantId)
     .single();
 
-  if (tenantError || tenant?.payment_provider !== "ypay") {
+  // YPay for card payments, or for receipts only.
+  if (tenantError || (tenant?.payment_provider !== "ypay" && tenant?.invoicing_provider !== "ypay")) {
     return jsonResponse(
       { ok: false, valid: false, message: "Tenant is not configured for YPay" },
       400,

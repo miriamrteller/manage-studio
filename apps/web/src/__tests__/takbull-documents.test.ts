@@ -120,11 +120,12 @@ describe('routing, pairing and wording', () => {
     expect(documentRouteFor({ invoicingProvider: 'takbull', paymentProvider: 'manual', documentKind: 'refund' })).toEqual({ route: 'queue' });
   });
 
-  it('pairs with Takbull or pay at the studio, and is not offered yet', () => {
+  it('pairs with Takbull or pay at the studio, and is offered there', () => {
     expect(invoicingPairsWithPayment('takbull', 'takbull')).toBe(true);
     expect(invoicingPairsWithPayment('offline', 'takbull')).toBe(true);
     expect(invoicingPairsWithPayment('grow', 'takbull')).toBe(false);
-    expect(invoicingOptionsFor('offline')).not.toContain('takbull');
+    expect(invoicingOptionsFor('offline')).toContain('takbull');
+    expect(invoicingOptionsFor('ypay')).not.toContain('takbull');
   });
 
   it("the client email names the studio's document type", () => {

@@ -29,6 +29,7 @@ import {
   parsePrivateEmails,
   SelfServeStudioSchema,
   verifyTurnstile,
+  type PaymentsWish,
   type ProvisionStudioDeps,
   type SelfServeDeps,
 } from "../_shared/provision-studio.ts";
@@ -82,6 +83,7 @@ function serviceDeps(service: ServiceClient): ProvisionStudioDeps {
       const { error } = await service.rpc("assign_studio_owner", { p_tenant_id: tenantId, p_user_id: userId });
       if (error) throw new Error(error.message);
     },
+    applyPayments: (tenantId, wish) => savePaymentsWish(service, tenantId, wish),
     async applyContact(tenantId, contact) {
       const { data, error: readError } = await service.from("tenants").select("legal_profile").eq("id", tenantId).maybeSingle();
       if (readError) throw new Error(readError.message);
@@ -90,6 +92,7 @@ function serviceDeps(service: ServiceClient): ProvisionStudioDeps {
         ...current,
         ...(contact.address ? { address: contact.address } : {}),
         ...(contact.phone ? { phone: contact.phone } : {}),
+        ...(contact.businessNumber ? { business_number: contact.businessNumber } : {}),
       };
       const { error } = await service
         .from("tenants")
@@ -119,6 +122,19 @@ function serviceDeps(service: ServiceClient): ProvisionStudioDeps {
       if (error) throw new Error(error.message);
     },
   };
+}
+
+/** The payments step's answers, kept on the new studio with the profile and contact. */
+async function savePaymentsWish(service: ServiceClient, tenantId: string, wish: PaymentsWish): Promise<void> {
+  const { error } = await service
+    .from("tenants")
+    .update({
+      ...(wish.cardsWanted ? { card_payments_state: "wanted" } : {}),
+      ...(wish.cardsDeclined ? { card_payments_declined_at: new Date().toISOString() } : {}),
+      invoicing_elsewhere: wish.invoicingElsewhere,
+    })
+    .eq("id", tenantId);
+  if (error) throw new Error(error.message);
 }
 
 function seedDeps(service: ServiceClient): SeedDeps {
@@ -207,6 +223,7 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
       if (error) throw new Error(error.message);
       return data as string;
     },
+    applyPayments: (tenantId, wish) => savePaymentsWish(service, tenantId, wish),
     async applyContact(tenantId, contact) {
       const { data, error: readError } = await service.from("tenants").select("legal_profile").eq("id", tenantId).maybeSingle();
       if (readError) throw new Error(readError.message);
@@ -215,6 +232,7 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
         ...current,
         ...(contact.address ? { address: contact.address } : {}),
         ...(contact.phone ? { phone: contact.phone } : {}),
+        ...(contact.businessNumber ? { business_number: contact.businessNumber } : {}),
       };
       const { error } = await service
         .from("tenants")

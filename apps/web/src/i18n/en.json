@@ -324,7 +324,9 @@
       "save_failed": "We couldn't save this. Please try again.",
       "not_found": "We couldn't find this. It may have been deleted.",
       "slot_unavailable": "That time isn't available any more. Please pick another one."
-    }
+    },
+    "invoicing_locked": "Your receipts software is connected, so it can’t be changed to a different one.",
+    "card_plan_ended": "Card payments need a plan. Choose one in Your OpalSwift plan, then switch cards on."
   },
   "validation": {
     "required": "This field is required.",
@@ -2931,7 +2933,7 @@
     "failed_attempts_one": "{{count}} failed charge",
     "failed_attempts_other": "{{count}} failed charges",
     "package_title": "Package for new studio accounts",
-    "package_hint": "The Takbull package id that studio accounts OpalSwift opens get (OpalSwift pays for it). Leave it empty for Takbull's free package.",
+    "package_hint": "The id of the Takbull card package that studio accounts get. OpalSwift pays for it. Until it's saved here, no studio can open a card account.",
     "package_label": "Takbull package id",
     "package_save": "Save package",
     "package_saved": "Package saved.",
@@ -3334,14 +3336,13 @@
     "need_address": "Enter a web address (lowercase letters, numbers and hyphens) to continue.",
     "need_colours": "Each colour must look like #5B6CFF, or pick one of the colour sets above.",
     "need_owner_email": "Enter the owner's email address to continue.",
-    "need_invoicing_pairing": "That invoicing service cannot issue documents for this way of paying. Choose another, or no documents.",
     "need_terms": "Tick the box to accept the terms to continue.",
     "title": "Set up a new studio",
     "description": "Create the studio, choose how it takes payments, and invite its owner. Most of this can be changed later in the studio's settings, but not the type of business, the web address, the invoicing provider or, after the first payment, the payment provider.",
     "step_counter": "Step {{current}} of {{total}}",
     "step_studio": "Studio",
     "step_type": "Type of business",
-    "step_payments": "Card payments and documents",
+    "step_payments": "Payments and receipts",
     "step_look": "Colours",
     "step_address": "Web address",
     "step_owner": "Owner",
@@ -3373,18 +3374,6 @@
     "payment_ypay": "By card online, through my own YPay account",
     "payment_tranzila": "By card online, through Tranzila",
     "payment_offline": "No card payments yet: I'll record payments myself",
-    "invoicing_question": "Tax documents (receipts and invoices)",
-    "invoicing_grow": "Grow: card payments and invoices together",
-    "invoicing_icount": "Issued by iCount",
-    "invoicing_invoice4u": "Invoice4U: card payments and invoices together",
-    "invoicing_ypay": "YPay: invoices and receipts for YPay card payments and cash",
-    "invoicing_tranzila": "Issued by Tranzila",
-    "invoicing_yesh": "Issued by Yesh Invoice",
-    "invoicing_green_invoice": "Green Invoice: invoices and receipts for any payment",
-    "invoicing_none": "None: I'll issue receipts myself",
-    "invoicing_existing": "I already use another invoicing service",
-    "invoicing_existing_which": "Which invoicing service?",
-    "payments_later": "The studio connects its account with the provider later, in its own settings.",
     "look_hint": "Pick your colours and, if you like, your logo. You can change both later.",
     "primary_color": "Main colour",
     "accent_color": "Accent colour",
@@ -3425,8 +3414,6 @@
     "business_email_hint": "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email: {{login}}.",
     "need_business_email": "Enter a valid business email, or put back the login email.",
     "business_email_hint_no_login": "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email, not this one.",
-    "payment_takbull": "By card online, through Takbull",
-    "invoicing_takbull": "Takbull: invoices and receipts for Takbull card payments and payments you record",
     "type_fixed": "This can't be changed after you sign up."
   },
   "studio_not_found": {
@@ -4004,7 +3991,7 @@
     "documents_not_issued": {
       "title": "Payments without a tax document",
       "description": "These payments have no receipt or invoice from your invoicing service, and will not get one by themselves. Issue the document yourself for each one.",
-      "reason_not_issued": "Not issued: {{provider}} only issues documents with its own card payments. Issue this receipt yourself. For cash receipts in future, use Green Invoice or YPay for documents.",
+      "reason_not_issued": "Not issued: {{provider}} only issues documents with its own card payments. Issue this receipt yourself.",
       "reason_refund": "Not issued: {{provider}} cannot issue a refund document from OpalSwift. Issue the credit document in {{provider}}.",
       "reason_refund_original_unknown": "We couldn’t tell which document this refund credits, so could you issue the credit in {{provider}} yourself?",
       "details": "Details",
@@ -5270,7 +5257,8 @@
       "test": "Test connection",
       "test_ok": "Connected ✓ YPay accepted your details.",
       "test_failed": "We couldn't check the connection. Please try again.",
-      "encryption_missing": "Online payments can't be saved yet: the platform's encryption key isn't set up. Please contact OpalSwift."
+      "encryption_missing": "Online payments can't be saved yet: the platform's encryption key isn't set up. Please contact OpalSwift.",
+      "not_connected_receipts": "Not connected yet. Until you connect it, make your receipts yourself."
     },
     "features": {
       "title": "Features",
@@ -5525,7 +5513,8 @@
       "saved": "Payment settings saved.",
       "job_payments_hint": "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly.",
       "provider_not_finished": "{{provider}} (not finished: card payments may not be confirmed)",
-      "pairing_problem": "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off (or choose Green Invoice) under Tax documents, save the new payment choice here, then choose the invoicing service again.",
+      "pairing_locked": "Your receipts come from {{provider}}, and it can’t make receipts for this way of paying. Choose another way of paying.",
+      "pairing_problem": "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off under Tax documents, save the new payment choice here, then choose the invoicing service again.",
       "providers": {
         "takbull": "Takbull",
         "grow": "Grow (Meshulam)",
@@ -5553,7 +5542,11 @@
         "tranzila": "Tranzila",
         "yesh": "Yesh",
         "green_invoice": "Green Invoice"
-      }
+      },
+      "locked": "{{provider}} is connected, so it can’t be changed here to different software.",
+      "elsewhere_label": "I use other invoicing software",
+      "elsewhere_hint": "It doesn't connect to OpalSwift. Keep making receipts there. To copy your payments into it, download the list in Finance, Payments, Export.",
+      "elsewhere_link": "Go to Payments"
     },
     "payments": {
       "bit_title": "Bit / PayBox",
@@ -5586,7 +5579,9 @@
       "secret": "Secret",
       "test": "Test connection",
       "test_ok": "Connection OK ({{provider}}).",
-      "saved": "Invoicing credentials saved."
+      "saved": "Invoicing credentials saved.",
+      "connect_in_payments": "Your {{provider}} connection is in Settings, Online payments.",
+      "connect_link": "Open Online payments"
     },
     "chrome": {
       "title": "Header & footer style",
@@ -5913,54 +5908,6 @@
         "returning": "Taking you back to your studio…",
         "return_failed": "This SmugMug link has expired. Go back to Photo shop > SmugMug and press Connect SmugMug again."
       }
-    },
-    "takbull_open": {
-      "title": "Open my Takbull account (testing)",
-      "hint": "Dev website only. OpalSwift opens your studio's own Takbull account, so card payments go straight to your bank account. When it's open, your studio's payments and invoices switch to Takbull.",
-      "not_registered": "Takbull can only open card payments for a registered business (exempt dealer, authorised dealer or company). You can update your business status in Settings → Legal.",
-      "field_loginEmail": "Takbull login email",
-      "login_email_hint": "Your business email. You'll use it to sign in to Takbull.",
-      "field_password": "Takbull password",
-      "password_hint": "Choose a password for your Takbull login: at least 8 characters, with upper and lower case letters, a number and a symbol.",
-      "password_weak": "The password needs at least 8 characters, with upper and lower case letters, a number and a symbol.",
-      "field_businessName": "Business name",
-      "field_businessNumber": "Business number",
-      "field_businessType": "Business type",
-      "field_businessEmail": "Business email",
-      "field_phone": "Business phone",
-      "field_street": "Street address",
-      "field_city": "City",
-      "field_ownerFirstName": "Owner's first name",
-      "field_ownerLastName": "Owner's last name",
-      "field_ownerIdNumber": "Owner's ID number",
-      "bank_title": "Bank account for your card payments",
-      "field_bankCode": "Bank number",
-      "field_branchCode": "Branch number",
-      "field_accountNumber": "Account number",
-      "not_kept": "We pass your password, ID number and bank details to Takbull to open the account. OpalSwift doesn't keep them.",
-      "filled_for_you": "Details we filled in for you",
-      "choose": "Choose…",
-      "type_1": "Authorised dealer (עוסק מורשה)",
-      "type_2": "Limited company",
-      "type_3": "Exempt dealer (עוסק פטור)",
-      "type_4": "Non-profit",
-      "type_5": "Partnership",
-      "type_6": "Public company",
-      "open": "Open my Takbull account",
-      "opened": "Your Takbull account is open. Your studio now takes payments and issues invoices through Takbull.",
-      "already_opened": "Your studio's Takbull account was opened on {{date}}.",
-      "invalid_input": "Some details are missing or don't look right. They're marked in red.",
-      "error_not_set_up": "OpalSwift's own Takbull account isn't set up on this site.",
-      "error_already_opened": "Your studio already has a Takbull account.",
-      "error_email_taken": "Takbull already has an account with this email. Try another email.",
-      "error_weak_password": "Takbull didn't accept the password.",
-      "error_details_rejected": "Takbull didn't accept some of the details.",
-      "error_not_allowed": "OpalSwift's Takbull account can't open studio accounts yet. We'll ask Takbull to switch this on.",
-      "error_clearing_failed": "Takbull opened the account but couldn't finish the card payments set-up. Takbull's support will finish it.",
-      "error_payment_required": "Takbull asked for a payment to open the account, which we don't expect. Nothing was charged by OpalSwift.",
-      "error_no_keys": "Takbull opened the account but didn't send its keys, so payments can't use it yet. The account may need a different package.",
-      "error_takbull_error": "Couldn't open the account with Takbull. Try again.",
-      "error_not_available": "Opening a Takbull account isn't open for this studio yet."
     },
     "class_cards": {
       "title": "Class cards",
@@ -6526,14 +6473,9 @@
     }
   },
   "payment_choice": {
-    "takbull_label": "By card online, through Takbull",
-    "coming_soon": "Coming soon",
     "ypay_monthly_note": "OpalSwift can't charge monthly fees through YPay yet. For a monthly class, choose pay at the studio.",
     "ypay_monthly_note_general": "OpalSwift can't charge monthly fees through YPay yet. For monthly payments, choose pay at the studio.",
-    "disclaimer": "You can change your payment provider until your first payment. After that, changing it needs OpalSwift support.",
-    "takbull_chosen_for_you": "We've chosen Takbull for you. Keep it, or pick another way.",
-    "takbull_monthly_note": "OpalSwift can't charge monthly fees through Takbull yet. For a monthly class, choose pay at the studio.",
-    "takbull_monthly_note_general": "OpalSwift can't charge monthly fees through Takbull yet. For monthly payments, choose pay at the studio."
+    "disclaimer": "You can change your payment provider until your first payment. After that, changing it needs OpalSwift support."
   },
   "platform_features": {
     "title": "Studio features",
@@ -6549,13 +6491,11 @@
     },
     "sections": {
       "features": "Features",
-      "beta": "Beta",
-      "testing": "Testing (dev website only)"
+      "beta": "Beta"
     },
     "section_hints": {
       "features": "Everything else (clients, payments, receipts, signed forms, the client portal) is part of every studio.",
-      "beta": "Still being tried out. Off unless you tick it.",
-      "testing": "Only on the dev website. Never an option on the live site."
+      "beta": "Still being tried out. Off unless you tick it."
     },
     "whole": {
       "classes": {
@@ -6590,9 +6530,9 @@
         "label": "Shop",
         "hint": "Anyone can buy the studio's uniforms and items on its Shop page, signed in or not."
       },
-      "takbull_testing": {
-        "label": "Takbull test keys",
-        "hint": "The Takbull keys form and Test connection on Settings → Payments. Doesn't change how the studio is paid."
+      "card_account": {
+        "label": "Card account without a paid plan",
+        "hint": "Lets this studio open its own card account now."
       }
     },
     "lock": {
@@ -6611,6 +6551,12 @@
       "load_failed": "This studio's free time couldn't be loaded. Please try again.",
       "on_plan": "This studio is on a paid plan.",
       "no_end": "This studio is free, with no end date."
+    },
+    "card_account_cost": {
+      "title": "What it costs you",
+      "opening": "When it opens: {{opening}}, charged once to OpalSwift’s card.",
+      "monthly": "Every month after: {{monthly}}, or {{withCards}} if it saves clients’ cards.",
+      "vat": "These include VAT. Paying studios don’t need this tick."
     }
   },
   "platform_feedback": {
@@ -7497,6 +7443,16 @@
           "Clients who are already here aren't added twice.",
           "Made a mistake? Find it under Past imports and undo it.",
           "Photographers: add a SmugMug gallery column to link each %project% to its gallery."
+        ]
+      },
+      "card_account": {
+        "title": "Open a card account",
+        "summary": "A card account in your business's name. It opens once you're on a paid plan, and OpalSwift pays for it.",
+        "steps": [
+          "Open Settings, then Online payments, then Card payments. Read what it costs and press Continue.",
+          "Fill in your ID number, bank account and a password, then press Open my card account. OpalSwift passes these on and doesn't keep them.",
+          "UPay checks your business: documents, a digital contract and a short online meeting. Keep taking cash, cheque, Bit and bank transfer meanwhile.",
+          "Once UPay approves you, press UPay approved me: turn on cards. Clients can then pay by card."
         ]
       },
       "card_payments": {
@@ -8528,6 +8484,10 @@
         "title": "Choose what you call your work",
         "body": "Projects, shoots, jobs, appointments, or a word of your own. Pick it in Settings › How you work, and your menu, pages and emails use it in English and Hebrew."
       },
+      "card_onboarding": {
+        "title": "Your own card account, opened from OpalSwift",
+        "body": "On a paid plan and not taking cards yet? Open a card account in Settings, Online payments. OpalSwift pays for it; UPay takes 1.4% plus VAT of each payment."
+      },
       "birthday_every_studio": {
         "title": "Birthday emails for every studio",
         "body": "Add a “Happy birthday” email in Messages › Automatic emails. Birthdays show on the client's page and come in with an import."
@@ -8915,22 +8875,23 @@
     "ways_title": "Cash, cheque, Bit and bank transfer",
     "ways_hint": "Ready today. You record each payment, and the client gets an email about it.",
     "want_cards": "I also want to take card payments",
-    "want_cards_hint": "Tick this to open a card account with UPay, an Israeli card company. Once your studio is ready, you fill in a few details. Leave it unticked to skip cards for now. You can add them later in Settings, Payments.",
+    "want_cards_hint": "Card payments open with a paid plan. We’ll remember this, and show you the next step when you choose a plan.",
+    "business_number": "Business number (optional)",
+    "business_number_hint": "With a business number you start with Takbull, for card payments and receipts. If you’d rather not take cards, untick it below.",
+    "business_number_wrong": "Check the business number: it has 8 or 9 digits.",
+    "business_number_again": "Please type your business number again. We don’t keep it on this device.",
     "needs_registered": "Not a registered business yet? Card payments need one. You can still take everything above.",
     "title": "Card payments",
-    "intro": "Take card payments online. UPay opens the card account in your business's name.",
     "status_label": "Status",
     "status_none": "Not set up yet",
     "status_wanted": "Waiting for your details",
     "status_waiting": "Waiting for UPay",
     "status_on": "On",
-    "none_hint": "You fill in a few details, and UPay finishes opening your account.",
     "wanted_hint": "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
     "on_hint": "Clients can pay by card on your payment pages.",
-    "add": "Add card payments",
     "not_now": "Not now",
     "home_wanted_title": "Card payments: finish your card account",
-    "home_wanted_body": "You asked for card payments. Fill in a few details to open your card account with UPay.",
+    "home_wanted_body": "Fill in a few details to open your card account with UPay.",
     "home_wanted_button": "Fill in the details",
     "home_waiting_title": "Card payments: what happens next",
     "close": "Close",
@@ -8951,7 +8912,7 @@
     "form": {
       "title": "Your card account",
       "hint": "UPay opens the account in your business's name. Card money goes straight to your bank.",
-      "not_registered": "Card payments need a registered business (exempt dealer, authorised dealer or company). You can update your business status in Settings, Legal.",
+      "not_registered": "Card payments need a registered business (exempt dealer, authorised dealer or company). You can update your business status in Settings → Legal documents.",
       "field_loginEmail": "Login email for your receipts account",
       "login_email_hint": "Your business email. You'll use it to sign in to your receipts account.",
       "field_password": "Password for your receipts account",
@@ -8984,17 +8945,18 @@
       "opened": "Your details are with UPay. Receipts now come from your receipts account.",
       "already_opened": "Your receipts account was opened on {{date}}.",
       "invalid_input": "Some details are missing or don't look right. They're marked in red.",
-      "error_not_set_up": "Card accounts can't be opened on this site yet.",
+      "error_not_set_up": "Card accounts can't be opened just now. We've been told, and will email you when they can.",
       "error_already_opened": "Your studio already has a receipts account.",
       "error_email_taken": "There's already an account with this email. Try another email.",
       "error_weak_password": "The password wasn't accepted. Try a stronger one.",
       "error_details_rejected": "Some of the details weren't accepted. Check them and try again.",
       "error_not_allowed": "Card accounts can't be opened yet.",
-      "error_clearing_failed": "Your receipts account is open, but the card set-up didn't finish. The provider's support team finishes it.",
-      "error_payment_required": "Opening the account asked for a payment, which we don't expect. Nothing was charged.",
       "error_no_keys": "The account opened but isn't ready to use yet. Please write to support@opalswift.com.",
       "error_takbull_error": "Couldn't open the account. Try again.",
-      "error_not_available": "Card payments aren't open for your studio yet."
+      "error_not_available": "Card accounts open with a paid plan.",
+      "opened_support": "Your account is open and your receipts now come from it. The card part needs Takbull's support team to finish it. We've been told and are following it up. You don't need to fill this in again.",
+      "error_busy": "This account is already being opened. Wait a few minutes, then open this page again.",
+      "error_payment_unclear": "We can't tell yet whether the account opened. Please don't try again: we're checking with Takbull and will email you."
     },
     "message": {
       "greeting": "Hello,",
@@ -9008,7 +8970,72 @@
     "upay_phone_hours": "Sunday to Thursday 08:30 to 17:00.",
     "upay_whatsapp_hours": "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
     "review_with_cards": "Cash, cheque, Bit and bank transfer, plus card payments",
-    "powered_by_takbull": "Card payments and receipts powered by Takbull"
+    "powered_by_takbull": "Card payments and receipts powered by Takbull",
+    "trial": {
+      "status": "Opens with a paid plan",
+      "why": "Card payments need an account in your own business’s name. OpalSwift pays to open it and keep it, so it opens once you’re on a paid plan.",
+      "cost_title": "What it will cost you",
+      "cost_opening": "Opening the account",
+      "cost_opening_value": "₪0. OpalSwift pays.",
+      "cost_month": "Every month",
+      "cost_month_value": "₪0 while you’re on a paid plan. OpalSwift pays.",
+      "cost_payment": "Each card payment",
+      "cost_payment_value": "{{fee}}% plus VAT, taken by UPay, the card company.",
+      "meanwhile_title": "During your trial",
+      "meanwhile": "Clients can pay by cash, cheque, Bit or bank transfer. For receipts, connect your own YPay or Takbull account, or make them yourself.",
+      "choose_plan": "Choose a plan"
+    },
+    "before": {
+      "intro": "Before you open it:",
+      "continue": "Continue",
+      "whose": "Whose account it is",
+      "whose_text": "Yours, in your business’s name. Card money goes from UPay straight to your bank, never through OpalSwift.",
+      "opalswift_pays": "What OpalSwift pays",
+      "opalswift_pays_text": "Opening the account, and its monthly cost while you’re on a paid plan.",
+      "you_pay": "What you pay",
+      "you_pay_text": "{{fee}}% plus VAT of each card payment, taken by UPay. Nothing extra to OpalSwift.",
+      "receipts": "Your receipts",
+      "receipts_text": "They come from this account from now on, instead of any software you use today.",
+      "approval": "UPay has to approve you",
+      "approval_text": "It asks for your business documents, a digital contract and a short online meeting to check your ID. UPay decides, so we can’t promise a yes or a date.",
+      "leaving": "If you leave OpalSwift",
+      "leaving_text": "The account and its receipts stay yours. OpalSwift stops paying for it {{days}} days after your plan ends. You can keep it and pay Takbull yourself, or close it."
+    },
+    "own": {
+      "intro": "Receipts come from your own Takbull account. If UPay has approved that account for cards, clients can pay by card too.",
+      "connect_first": "First save your Takbull keys, further down this page.",
+      "turn_on_hint": "This adds card payment to your clients' payment pages, through your own Takbull account.",
+      "turn_on": "My Takbull account takes cards: turn on"
+    },
+    "stopped": {
+      "status": "Off, because your plan ended",
+      "text": "The account and its receipts are still yours. To take cards in OpalSwift again, choose a plan."
+    },
+    "back": "Back",
+    "invoicing": {
+      "question": "Already using invoicing software?",
+      "hint": "This decides where your receipts come from. Once your software is connected, you can’t change it in Settings.",
+      "none": "No",
+      "none_next": "Once you’re on a paid plan, you can open a Takbull account here and OpalSwift makes your receipts in it. Until then, make them yourself.",
+      "ypay": "Yes, YPay",
+      "ypay_next": "After sign-up, connect your YPay account in Settings. OpalSwift then makes the receipts in it. Refund documents are made in YPay itself.",
+      "takbull": "Yes, Takbull",
+      "takbull_next": "After sign-up, connect your Takbull account in Settings. OpalSwift then makes the receipts in it.",
+      "other": "Yes, something else",
+      "other_next": "It doesn’t connect to OpalSwift, so keep making receipts there. OpalSwift keeps a list of every payment, ready to download for it or for your accountant."
+    },
+    "plan_end": {
+      "title": "Cancel your plan?",
+      "until": "Your plan runs until {{date}} and won’t renew.",
+      "account": "Your card account",
+      "stops": "Clients can pay by card in OpalSwift until {{date}}. New online bookings pause after that day too.",
+      "yours": "The account is yours, and so are its receipts and any money UPay still owes you.",
+      "keep_or_close": "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+      "receipts_first": "Download your receipts first, in Finance.",
+      "receipts": "Download my receipts"
+    },
+    "off_status": "Switched off",
+    "off_text": "Your card account is open, but clients aren't offered card payment. To turn it on, use \"Card (online)\" at the top of this page."
   },
   "ask_payment": {
     "button": "Ask for a payment",

@@ -74,7 +74,11 @@ function TakbullKeysForm({ live }: { live: boolean }) {
       setApiSecret('');
       setJustSaved(true);
       setMessage({ kind: 'ok', text: t('settings.takbull.saved') });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.takbullCredentialsStatus() });
+      // The studio's own row says whether its keys are saved (the setup guide ticks from it).
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.takbullCredentialsStatus() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tenant() }),
+      ]);
     },
     onError: (err: Error) => setMessage({ kind: 'error', text: friendly(err.message) }),
   });

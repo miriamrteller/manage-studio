@@ -124,13 +124,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Card payments: finish your card account",
      "Card payments: what happens next",
-     "You asked for card payments. Fill in a few details to open your card account with UPay.",
+     "Fill in a few details to open your card account with UPay.",
      "Fill in the details"
     ],
     "he": [
      "תשלום באשראי: להשלים את חשבון הסליקה",
      "תשלום באשראי: מה הלאה",
-     "ביקשת לקבל תשלום באשראי. ממלאים כמה פרטים כדי לפתוח חשבון סליקה ב־UPay.",
+     "ממלאים כמה פרטים כדי לפתוח חשבון סליקה ב־UPay.",
      "למילוי הפרטים"
     ]
    },
@@ -391,30 +391,50 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Card payments settings card",
     "gate": "card_onboarding",
     "en": [
-     "Card payments",
-     "Take card payments online. UPay opens the card account in your business's name.",
-     "Not set up yet",
-     "You fill in a few details, and UPay finishes opening your account.",
-     "Add card payments",
+     "Receipts come from your own Takbull account. If UPay has approved that account for cards, clients can pay by card too.",
+     "This adds card payment to your clients' payment pages, through your own Takbull account.",
+     "First save your Takbull keys, further down this page.",
+     "My Takbull account takes cards: turn on",
+     "Off, because your plan ended",
+     "The account and its receipts are still yours. To take cards in OpalSwift again, choose a plan.",
+     "Waiting for UPay",
+     "Opens with a paid plan",
+     "Card payments need an account in your own business’s name. OpalSwift pays to open it and keep it, so it opens once you’re on a paid plan.",
+     "During your trial",
+     "Clients can pay by cash, cheque, Bit or bank transfer. For receipts, connect your own YPay or Takbull account, or make them yourself.",
      "Waiting for your details",
      "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
-     "Card payments aren't open for your studio yet.",
-     "Waiting for UPay",
+     "Not set up yet",
+     "Before you open it:",
+     "Continue",
+     "Card payments",
      "On",
-     "Clients can pay by card on your payment pages."
+     "Switched off",
+     "Clients can pay by card on your payment pages.",
+     "Your card account is open, but clients aren't offered card payment. To turn it on, use \"Card (online)\" at the top of this page."
     ],
     "he": [
-     "תשלום באשראי",
-     "לקבל תשלום בכרטיס אשראי באונליין. UPay פותחים את חשבון הסליקה על שם העסק שלך.",
-     "עדיין לא הופעל",
-     "ממלאים כמה פרטים, ו־UPay משלימים את פתיחת החשבון.",
-     "הוספת תשלום באשראי",
+     "הקבלות יוצאות מחשבון התקבול שלך. אם UPay אישרו את החשבון הזה לאשראי, הלקוחות יכולים לשלם גם בכרטיס.",
+     "מוסיף תשלום באשראי לדפי התשלום של הלקוחות, דרך חשבון התקבול שלך.",
+     "קודם שומרים את מפתחות תקבול, בהמשך הדף.",
+     "חשבון התקבול שלי מקבל אשראי: להפעיל",
+     "כבוי, כי המנוי הסתיים",
+     "החשבון והקבלות עדיין שלך. כדי לקבל שוב אשראי ב־OpalSwift, בוחרים מנוי.",
+     "ממתינים ל־UPay",
+     "נפתח עם מנוי בתשלום",
+     "לתשלום באשראי צריך חשבון על שם העסק שלך. OpalSwift משלמת על פתיחת החשבון ועל החזקתו, ולכן הוא נפתח כשיש מנוי בתשלום.",
+     "בתקופת הניסיון",
+     "הלקוחות יכולים לשלם במזומן, בצ׳ק, בביט או בהעברה בנקאית. לקבלות אפשר לחבר חשבון YPay או תקבול משלך, או להוציא אותן בעצמך.",
      "ממתין לפרטים שלך",
      "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
-     "תשלום בכרטיס עדיין לא פתוח לעסק שלכם.",
-     "ממתינים ל־UPay",
+     "עדיין לא הופעל",
+     "לפני שפותחים:",
+     "המשך",
+     "תשלום באשראי",
      "פעיל",
-     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
+     "כבוי",
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך.",
+     "חשבון הסליקה פתוח, אבל הלקוחות לא רואים תשלום באשראי. כדי להפעיל, מפעילים ״כרטיס אשראי (אונליין)״ בראש הדף."
     ]
    },
    {
@@ -459,7 +479,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Saved. Clients see these from now on.",
      "Changes not saved yet.",
      "On",
-     "Off",
      "What your client sees",
      "For Bit, PayPal and bank transfer, clients are asked for a screenshot of the payment."
     ],
@@ -503,7 +522,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשמר. מעכשיו הלקוחות רואים את זה.",
      "השינויים עוד לא נשמרו.",
      "פועל",
-     "כבוי",
      "מה הלקוח רואה",
      "בביט, ב-PayPal ובהעברה בנקאית הלקוחות מתבקשים לשלוח צילום מסך של התשלום."
     ]
@@ -709,6 +727,122 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Platform plan section",
+    "shared": true,
+    "gate": "platform_plan",
+    "en": [
+     "Your OpalSwift plan",
+     "What you pay OpalSwift for using it. Your clients' payments are set up below.",
+     "This period is already paid.",
+     "Paying for OpalSwift plans isn't set up on this site yet.",
+     "Couldn't open the payment page. Try again.",
+     "You left the payment page without paying.",
+     "The payment didn't go through. You can try again.",
+     "Free trial until ….",
+     "How often to pay",
+     "Founder price",
+     "Founding annual",
+     "January launch offer",
+     "Normal price: … a year",
+     "… a month",
+     "… for the first year",
+     "Final price, nothing added",
+     "Then … a year. We email you before it renews.",
+     "Normal price: … a month",
+     "for your first 3 months",
+     "Then … a month for …, then the normal price, … a month. We email you two weeks before each change, and you can cancel before it starts.",
+     "After your 3 months: the normal price. We email you before it changes.",
+     "… billed once a year",
+     "Billed every month",
+     "Test payments of ₪1 only, until prices go live.",
+     "… you paid for your set-up call comes off this payment.",
+     "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
+     "Set-up included: we'll email you to book your session.",
+     "Cancelled. Your plan runs until … and won't renew. 90 days after that, we close the studio and delete it, and a week before we email you a full copy of your da…",
+     "Next payment: … on ….",
+     "Founding annual until …. Then … a year. We email you before it renews.",
+     "Launch offer until …. Then the normal price, … a month. We email you before it changes.",
+     "Switching to yearly from your next payment on …: … a year.",
+     "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
+     "Keep monthly",
+     "Switch to yearly",
+     "Card: •••• … …",
+     "This card didn't go through. Change it and we'll charge the new one straight away.",
+     "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
+     "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
+     "Change card",
+     "If you cancel, your plan runs until the end of what you've paid. 90 days after that, we close the studio and delete it, and a week before we email you a full c…",
+     "Keep my plan",
+     "Cancel plan"
+    ],
+    "he": [
+     "המנוי שלך ב-OpalSwift",
+     "מה שאתם משלמים ל-OpalSwift על השימוש. התשלומים של הלקוחות שלכם מוגדרים בהמשך.",
+     "התקופה הזו כבר שולמה.",
+     "התשלום על מנויי OpalSwift עדיין לא מוגדר באתר הזה.",
+     "לא הצלחנו לפתוח את דף התשלום. כדאי לנסות שוב.",
+     "יצאתם מדף התשלום בלי לשלם.",
+     "התשלום לא עבר. אפשר לנסות שוב.",
+     "תקופת ניסיון חינם עד ….",
+     "כל כמה זמן משלמים",
+     "מחיר מייסדים",
+     "שנתי מייסדים",
+     "הצעת השקה לינואר",
+     "המחיר הרגיל: … לשנה",
+     "… לחודש",
+     "… לשנה הראשונה",
+     "מחיר סופי, בלי תוספות",
+     "אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
+     "המחיר הרגיל: … לחודש",
+     "ב־3 החודשים הראשונים",
+     "אחר כך … לחודש למשך …, ואחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל שבועיים לפני כל שינוי, ואפשר לבטל לפני שהוא מתחיל.",
+     "אחרי 3 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
+     "… בתשלום אחד לשנה",
+     "בתשלום כל חודש",
+     "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
+     "… ששילמתם על שיחת ההקמה יורדים מהתשלום הזה.",
+     "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
+     "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
+     "התשלום הבא: … ב-….",
+     "שנתי מייסדים עד …. אחר כך … לשנה. נשלח לכם מייל לפני החידוש.",
+     "הצעת ההשקה עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
+     "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
+     "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
+     "להישאר במנוי חודשי",
+     "מעבר למנוי שנתי",
+     "כרטיס: •••• … …",
+     "החיוב של הכרטיס הזה לא עבר. החליפו אותו ונחייב את החדש מיד.",
+     "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
+     "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
+     "החלפת כרטיס",
+     "אם תבטלו, המנוי יימשך עד סוף התקופה ששילמתם עליה. 90 יום אחרי זה נסגור את הסטודיו ונמחק אותו, ושבוע לפני כן נשלח לכם במייל עותק מלא של הנתונים.",
+     "השארת המנוי",
+     "ביטול המנוי"
+    ]
+   },
+   {
+    "part": "Platform plan section",
+    "shared": true,
+    "gate": "setup_for_sale",
+    "en": [
+     "The card was declined. Nothing was charged. You can try again.",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
+     "You have a set-up offer waiting.",
+     "See the offer",
+     "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
+     "Add set-up and pay … with card •••• …"
+    ],
+    "he": [
+     "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
+     "מחכה לכם הצעת הקמה.",
+     "להצעה",
+     "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
+     "להוסיף הקמה ולשלם … בכרטיס •••• …"
+    ]
+   },
+   {
     "part": "Powered by takbull",
     "gate": "card_onboarding",
     "en": [
@@ -716,6 +850,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
+    ]
+   },
+   {
+    "part": "Card account facts",
+    "gate": "card_onboarding",
+    "en": [
+     "What it will cost you",
+     "Opening the account",
+     "₪0. OpalSwift pays.",
+     "Every month",
+     "₪0 while you’re on a paid plan. OpalSwift pays.",
+     "Each card payment",
+     "…% plus VAT, taken by UPay, the card company."
+    ],
+    "he": [
+     "כמה זה יעלה לך",
+     "פתיחת החשבון",
+     "₪0. OpalSwift משלמת.",
+     "כל חודש",
+     "₪0 כל עוד יש מנוי בתשלום. OpalSwift משלמת.",
+     "על כל תשלום באשראי",
+     "…% בתוספת מע״מ, שגובה UPay, חברת הסליקה."
     ]
    },
    {
@@ -985,6 +1141,81 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "… כבר אצלך עם האימייל הזה.",
      "לשינוי בדף הלקוח"
+    ]
+   },
+   {
+    "part": "Card account plan end",
+    "shared": true,
+    "gate": "card_onboarding",
+    "en": [
+     "Cancel your plan?",
+     "Your plan runs until … and won’t renew.",
+     "Your card account",
+     "Clients can pay by card in OpalSwift until …. New online bookings pause after that day too.",
+     "The account is yours, and so are its receipts and any money UPay still owes you.",
+     "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+     "Download your receipts first, in Finance.",
+     "Download my receipts"
+    ],
+    "he": [
+     "לבטל את המנוי?",
+     "המנוי פעיל עד … ולא יתחדש.",
+     "חשבון הסליקה שלך",
+     "לקוחות יכולים לשלם באשראי ב־OpalSwift עד …. אחרי היום הזה מושהות גם הזמנות חדשות אונליין.",
+     "החשבון שלך, וגם הקבלות וכל סכום ש־UPay עוד חייבים לך.",
+     "אחרי היום הזה OpalSwift מפסיקה לשלם עליו. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
+     "כדאי להוריד קודם את הקבלות, בכספים.",
+     "הורדת הקבלות שלי"
+    ]
+   },
+   {
+    "part": "Platform help choice",
+    "shared": true,
+    "gate": "setup_for_sale",
+    "en": [
+     "No help for now",
+     "Help with one part: … a part",
+     "Help getting started",
+     "A 30-minute video session where we do that part with you. Not refunded after the session.",
+     "You'll never pay more than … in total for this help.",
+     "Pick the parts you want. With none picked, you pay for the plan only.",
+     "Two or more parts? Full set-up covers all three for ….",
+     "Help booked: …. We'll email you to arrange it.",
+     "Two or more parts? Full set-up covers all three: … more.",
+     "Pay … with card •••• …"
+    ],
+    "he": [
+     "בלי עזרה כרגע",
+     "עזרה בחלק אחד: … לחלק",
+     "עזרה בהתחלה",
+     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
+     "על העזרה הזו לא תשלמו יותר מ-… בסך הכול.",
+     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
+     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
+     "לתשלום … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Private code box",
+    "shared": true,
+    "gate": "platform_plan",
+    "en": [
+     "I have a code",
+     "Your code",
+     "Use code",
+     "This offer has ended.",
+     "With this code: … a month for your first 3 months, then … a month for …, then the normal price, … a month. Or … for your first year, then the normal … a year.",
+     "Your set-up call is free."
+    ],
+    "he": [
+     "יש לי קוד",
+     "הקוד שלכם",
+     "שימוש בקוד",
+     "ההצעה הזו הסתיימה.",
+     "עם הקוד הזה: … לחודש ב־3 החודשים הראשונים, אחר כך … לחודש למשך …, ואחר כך המחיר הרגיל, … לחודש. או … לשנה הראשונה, ואחר כך המחיר הרגיל, … לשנה.",
+     "שיחת ההקמה בחינם."
     ]
    },
    {
@@ -4495,7 +4726,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Refund",
      "We couldn’t tell which document this refund credits, so could you issue the credit in … yourself?",
      "Not issued: … cannot issue a refund document from OpalSwift. Issue the credit document in ….",
-     "Not issued: … only issues documents with its own card payments. Issue this receipt yourself. For cash receipts in future, use Green Invoice or YPay for documen…",
+     "Not issued: … only issues documents with its own card payments. Issue this receipt yourself.",
      "Details"
     ],
     "he": [
@@ -4504,7 +4735,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "החזר",
      "לא הצלחנו לזהות איזה מסמך ההחזר הזה מזכה, אז נשמח אם תפיקו את מסמך הזיכוי ב‑… בעצמכם.",
      "לא הופק: … לא יכול להפיק מסמך החזר מ‑OpalSwift. הפיקו את מסמך הזיכוי ב‑….",
-     "לא הופק: … מפיק מסמכים רק עם תשלומי הכרטיס שלו. הפיקו את הקבלה הזו בעצמכם. לקבלות על מזומן בעתיד, השתמשו בחשבונית ירוקה או ב‑YPay למסמכים.",
+     "לא הופק: … מפיק מסמכים רק עם תשלומי הכרטיס שלו. הפיקו את הקבלה הזו בעצמכם.",
      "פרטים"
     ]
    },
@@ -15825,6 +16056,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Invoicing provider",
      "You are not using an invoicing service, so there is nothing to connect here. If you start using one, choose it in Settings › Receipts & invoices.",
+     "Your … connection is in Settings, Online payments.",
+     "Open Online payments",
      "Invoicing credentials saved.",
      "Connection OK (…).",
      "Tax document credentials",
@@ -15836,6 +16069,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "ספק חשבוניות",
      "אינכם משתמשים בשירות חשבוניות, ולכן אין כאן מה לחבר. אם תתחילו להשתמש בשירות כזה, בחרו אותו בהגדרות › קבלות וחשבוניות.",
+     "החיבור של … נמצא בהגדרות, תשלום אונליין.",
+     "לתשלום אונליין",
      "פרטי החשבוניות נשמרו.",
      "החיבור תקין (…).",
      "פרטי גישה למסמכי מס",
@@ -15854,8 +16089,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Whether OpalSwift makes your receipts and invoices, through your invoicing service. For payments you record yourself, choose when they are made in Finance › Re…",
      "Make receipts and invoices with OpalSwift",
      "Off: payments are recorded without any receipt or invoice from the app.",
+     "… is connected, so it can’t be changed here to different software.",
      "Enter the provider's credentials under Invoicing provider.",
-     "Invoicing is off. If the studio is a registered business, it must issue its own receipts for every payment."
+     "Invoicing is off. If the studio is a registered business, it must issue its own receipts for every payment.",
+     "I use other invoicing software",
+     "It doesn't connect to OpalSwift. Keep making receipts there. To copy your payments into it, download the list in Finance, Payments, Export.",
+     "Go to Payments"
     ],
     "he": [
      "שירות החשבוניות הזה לא יכול להפיק מסמכים לאופן שבו הלקוחות משלמים עכשיו. בחרו שירות אחר, או כבו את מסמכי המס.",
@@ -15864,8 +16103,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "האם OpalSwift מפיקה את הקבלות והחשבוניות שלכם, דרך שירות החשבוניות. לתשלומים שאתם רושמים בעצמכם, בוחרים מתי להפיק אותן בכספים › הגדרות קבלות.",
      "להפיק קבלות וחשבוניות דרך OpalSwift",
      "כבוי: התשלומים נרשמים בלי קבלה או חשבונית מהאפליקציה.",
+     "… כבר מחוברת, ולכן אי אפשר להחליף אותה כאן בתוכנה אחרת.",
      "את פרטי הגישה לספק מזינים תחת ספק חשבוניות.",
-     "הוצאת מסמכי מס כבויה. אם הסטודיו הוא עסק רשום, עליו להוציא קבלות בעצמו על כל תשלום."
+     "הוצאת מסמכי מס כבויה. אם הסטודיו הוא עסק רשום, עליו להוציא קבלות בעצמו על כל תשלום.",
+     "יש לי תוכנה אחרת לחשבוניות",
+     "היא לא מתחברת ל־OpalSwift, אז ממשיכים להוציא בה את הקבלות. כדי להעתיק אליה את התשלומים, מורידים את הרשימה בכספים, תשלומים, ייצוא.",
+     "לתשלומים"
     ]
    },
    {
@@ -16384,8 +16627,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Offline payments settings form",
     "en": [
+     "Your receipts come from …, and it can’t make receipts for this way of paying. Choose another way of paying.",
+     "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off under Tax documents, save the new payment choi…",
      "Payment settings saved.",
-     "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off (or choose Green Invoice) under Tax documents,…",
      "To change your payment provider, contact OpalSwift support.",
      "How parents pay",
      "Choose whether parents pay online or at the studio.",
@@ -16401,8 +16645,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
     "he": [
+     "הקבלות שלך יוצאות דרך …, והיא לא מוציאה קבלות על דרך התשלום הזו. צריך לבחור דרך תשלום אחרת.",
+     "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס תחת מסמכי מס, שמרו כאן את אמצעי התשלום החדש, ואז בחרו שוב את שירו…",
      "הגדרות התשלום נשמרו.",
-     "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס (או בחרו חשבונית ירוקה) תחת מסמכי מס, שמרו כאן את אמצעי התשלום הח…",
      "כדי להחליף את ספק התשלומים, יש לפנות לתמיכה של OpalSwift.",
      "איך ההורים משלמים",
      "בחרו אם ההורים משלמים באתר או בסטודיו.",
@@ -16428,6 +16673,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Connect YPay",
      "Find your client ID and client secret in your YPay account, under the API / integration details. Ask YPay if you can't find them.",
      "Connected: your YPay details are saved.",
+     "Not connected yet. Until you connect it, make your receipts yourself.",
      "Not connected yet. Until you connect it, customers are asked to pay the studio directly.",
      "YPay client ID",
      "YPay client secret",
@@ -16443,6 +16689,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיבור YPay",
      "את מזהה הלקוח ואת הסוד תמצאו בחשבון ה-YPay שלכם, בפרטי ה-API / האינטגרציה. אם לא מוצאים, שאלו את YPay.",
      "מחובר: פרטי ה-YPay שלכם שמורים.",
+     "עדיין לא מחובר. עד החיבור, מוציאים את הקבלות לבד.",
      "עדיין לא מחובר. עד שתחברו, לקוחות מתבקשים לשלם לסטודיו ישירות.",
      "מזהה לקוח ב-YPay",
      "סוד לקוח ב-YPay",
@@ -16606,30 +16853,50 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Card payments settings card",
     "gate": "card_onboarding",
     "en": [
-     "Card payments",
-     "Take card payments online. UPay opens the card account in your business's name.",
-     "Not set up yet",
-     "You fill in a few details, and UPay finishes opening your account.",
-     "Add card payments",
+     "Receipts come from your own Takbull account. If UPay has approved that account for cards, clients can pay by card too.",
+     "This adds card payment to your clients' payment pages, through your own Takbull account.",
+     "First save your Takbull keys, further down this page.",
+     "My Takbull account takes cards: turn on",
+     "Off, because your plan ended",
+     "The account and its receipts are still yours. To take cards in OpalSwift again, choose a plan.",
+     "Waiting for UPay",
+     "Opens with a paid plan",
+     "Card payments need an account in your own business’s name. OpalSwift pays to open it and keep it, so it opens once you’re on a paid plan.",
+     "During your trial",
+     "Clients can pay by cash, cheque, Bit or bank transfer. For receipts, connect your own YPay or Takbull account, or make them yourself.",
      "Waiting for your details",
      "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
-     "Card payments aren't open for your studio yet.",
-     "Waiting for UPay",
+     "Not set up yet",
+     "Before you open it:",
+     "Continue",
+     "Card payments",
      "On",
-     "Clients can pay by card on your payment pages."
+     "Switched off",
+     "Clients can pay by card on your payment pages.",
+     "Your card account is open, but clients aren't offered card payment. To turn it on, use \"Card (online)\" at the top of this page."
     ],
     "he": [
-     "תשלום באשראי",
-     "לקבל תשלום בכרטיס אשראי באונליין. UPay פותחים את חשבון הסליקה על שם העסק שלך.",
-     "עדיין לא הופעל",
-     "ממלאים כמה פרטים, ו־UPay משלימים את פתיחת החשבון.",
-     "הוספת תשלום באשראי",
+     "הקבלות יוצאות מחשבון התקבול שלך. אם UPay אישרו את החשבון הזה לאשראי, הלקוחות יכולים לשלם גם בכרטיס.",
+     "מוסיף תשלום באשראי לדפי התשלום של הלקוחות, דרך חשבון התקבול שלך.",
+     "קודם שומרים את מפתחות תקבול, בהמשך הדף.",
+     "חשבון התקבול שלי מקבל אשראי: להפעיל",
+     "כבוי, כי המנוי הסתיים",
+     "החשבון והקבלות עדיין שלך. כדי לקבל שוב אשראי ב־OpalSwift, בוחרים מנוי.",
+     "ממתינים ל־UPay",
+     "נפתח עם מנוי בתשלום",
+     "לתשלום באשראי צריך חשבון על שם העסק שלך. OpalSwift משלמת על פתיחת החשבון ועל החזקתו, ולכן הוא נפתח כשיש מנוי בתשלום.",
+     "בתקופת הניסיון",
+     "הלקוחות יכולים לשלם במזומן, בצ׳ק, בביט או בהעברה בנקאית. לקבלות אפשר לחבר חשבון YPay או תקבול משלך, או להוציא אותן בעצמך.",
      "ממתין לפרטים שלך",
      "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
-     "תשלום בכרטיס עדיין לא פתוח לעסק שלכם.",
-     "ממתינים ל־UPay",
+     "עדיין לא הופעל",
+     "לפני שפותחים:",
+     "המשך",
+     "תשלום באשראי",
      "פעיל",
-     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
+     "כבוי",
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך.",
+     "חשבון הסליקה פתוח, אבל הלקוחות לא רואים תשלום באשראי. כדי להפעיל, מפעילים ״כרטיס אשראי (אונליין)״ בראש הדף."
     ]
    },
    {
@@ -16645,21 +16912,13 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Payment provider choice",
     "en": [
-     "By card online, through Takbull",
      "Card payments: how clients pay you by card",
-     "OpalSwift can't charge monthly fees through Takbull yet. For a monthly class, choose pay at the studio.",
-     "OpalSwift can't charge monthly fees through Takbull yet. For monthly payments, choose pay at the studio.",
-     "Coming soon",
      "OpalSwift can't charge monthly fees through YPay yet. For a monthly class, choose pay at the studio.",
      "OpalSwift can't charge monthly fees through YPay yet. For monthly payments, choose pay at the studio.",
      "You can change your payment provider until your first payment. After that, changing it needs OpalSwift support."
     ],
     "he": [
-     "בכרטיס אשראי באתר, דרך Takbull",
      "תשלום בכרטיס: איך הלקוחות משלמים לכם בכרטיס",
-     "OpalSwift עדיין לא גובה תשלום חודשי דרך Takbull. לחוג חודשי בחרו תשלום בסטודיו.",
-     "OpalSwift עדיין לא גובה תשלום חודשי דרך Takbull. לתשלום חודשי בחרו תשלום בסטודיו.",
-     "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לתשלום חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
@@ -16680,6 +16939,31 @@ export const APP_PAGES: Record<string, AppPage> = {
      "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
      "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
      "מעמד העסק"
+    ]
+   },
+   {
+    "part": "Card account plan end",
+    "shared": true,
+    "gate": "card_onboarding",
+    "en": [
+     "Cancel your plan?",
+     "Your plan runs until … and won’t renew.",
+     "Your card account",
+     "Clients can pay by card in OpalSwift until …. New online bookings pause after that day too.",
+     "The account is yours, and so are its receipts and any money UPay still owes you.",
+     "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+     "Download your receipts first, in Finance.",
+     "Download my receipts"
+    ],
+    "he": [
+     "לבטל את המנוי?",
+     "המנוי פעיל עד … ולא יתחדש.",
+     "חשבון הסליקה שלך",
+     "לקוחות יכולים לשלם באשראי ב־OpalSwift עד …. אחרי היום הזה מושהות גם הזמנות חדשות אונליין.",
+     "החשבון שלך, וגם הקבלות וכל סכום ש־UPay עוד חייבים לך.",
+     "אחרי היום הזה OpalSwift מפסיקה לשלם עליו. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
+     "כדאי להוריד קודם את הקבלות, בכספים.",
+     "הורדת הקבלות שלי"
     ]
    },
    {
@@ -16740,6 +17024,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
+    ]
+   },
+   {
+    "part": "Card account facts",
+    "gate": "card_onboarding",
+    "en": [
+     "What it will cost you",
+     "Opening the account",
+     "₪0. OpalSwift pays.",
+     "Every month",
+     "₪0 while you’re on a paid plan. OpalSwift pays.",
+     "Each card payment",
+     "…% plus VAT, taken by UPay, the card company."
+    ],
+    "he": [
+     "כמה זה יעלה לך",
+     "פתיחת החשבון",
+     "₪0. OpalSwift משלמת.",
+     "כל חודש",
+     "₪0 כל עוד יש מנוי בתשלום. OpalSwift משלמת.",
+     "על כל תשלום באשראי",
+     "…% בתוספת מע״מ, שגובה UPay, חברת הסליקה."
     ]
    },
    {
@@ -16895,6 +17201,31 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להצעה",
      "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
      "להוסיף הקמה ולשלם … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Card account plan end",
+    "shared": true,
+    "gate": "card_onboarding",
+    "en": [
+     "Cancel your plan?",
+     "Your plan runs until … and won’t renew.",
+     "Your card account",
+     "Clients can pay by card in OpalSwift until …. New online bookings pause after that day too.",
+     "The account is yours, and so are its receipts and any money UPay still owes you.",
+     "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+     "Download your receipts first, in Finance.",
+     "Download my receipts"
+    ],
+    "he": [
+     "לבטל את המנוי?",
+     "המנוי פעיל עד … ולא יתחדש.",
+     "חשבון הסליקה שלך",
+     "לקוחות יכולים לשלם באשראי ב־OpalSwift עד …. אחרי היום הזה מושהות גם הזמנות חדשות אונליין.",
+     "החשבון שלך, וגם הקבלות וכל סכום ש־UPay עוד חייבים לך.",
+     "אחרי היום הזה OpalSwift מפסיקה לשלם עליו. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
+     "כדאי להוריד קודם את הקבלות, בכספים.",
+     "הורדת הקבלות שלי"
     ]
    },
    {
@@ -17356,6 +17687,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Invoicing settings form",
     "en": [
      "You are not using an invoicing service, so there is nothing to connect here. If you start using one, choose it in Settings › Receipts & invoices.",
+     "Your … connection is in Settings, Online payments.",
+     "Open Online payments",
      "Invoicing credentials saved.",
      "Connection OK (…).",
      "Tax document credentials",
@@ -17366,6 +17699,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אינכם משתמשים בשירות חשבוניות, ולכן אין כאן מה לחבר. אם תתחילו להשתמש בשירות כזה, בחרו אותו בהגדרות › קבלות וחשבוניות.",
+     "החיבור של … נמצא בהגדרות, תשלום אונליין.",
+     "לתשלום אונליין",
      "פרטי החשבוניות נשמרו.",
      "החיבור תקין (…).",
      "פרטי גישה למסמכי מס",
@@ -17598,8 +17933,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Offline payments settings form",
     "en": [
+     "Your receipts come from …, and it can’t make receipts for this way of paying. Choose another way of paying.",
+     "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off under Tax documents, save the new payment choi…",
      "Payment settings saved.",
-     "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off (or choose Green Invoice) under Tax documents,…",
      "To change your payment provider, contact OpalSwift support.",
      "How parents pay",
      "Choose whether parents pay online or at the studio.",
@@ -17615,8 +17951,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
     "he": [
+     "הקבלות שלך יוצאות דרך …, והיא לא מוציאה קבלות על דרך התשלום הזו. צריך לבחור דרך תשלום אחרת.",
+     "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס תחת מסמכי מס, שמרו כאן את אמצעי התשלום החדש, ואז בחרו שוב את שירו…",
      "הגדרות התשלום נשמרו.",
-     "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס (או בחרו חשבונית ירוקה) תחת מסמכי מס, שמרו כאן את אמצעי התשלום הח…",
      "כדי להחליף את ספק התשלומים, יש לפנות לתמיכה של OpalSwift.",
      "איך ההורים משלמים",
      "בחרו אם ההורים משלמים באתר או בסטודיו.",
@@ -17642,6 +17979,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Connect YPay",
      "Find your client ID and client secret in your YPay account, under the API / integration details. Ask YPay if you can't find them.",
      "Connected: your YPay details are saved.",
+     "Not connected yet. Until you connect it, make your receipts yourself.",
      "Not connected yet. Until you connect it, customers are asked to pay the studio directly.",
      "YPay client ID",
      "YPay client secret",
@@ -17657,6 +17995,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חיבור YPay",
      "את מזהה הלקוח ואת הסוד תמצאו בחשבון ה-YPay שלכם, בפרטי ה-API / האינטגרציה. אם לא מוצאים, שאלו את YPay.",
      "מחובר: פרטי ה-YPay שלכם שמורים.",
+     "עדיין לא מחובר. עד החיבור, מוציאים את הקבלות לבד.",
      "עדיין לא מחובר. עד שתחברו, לקוחות מתבקשים לשלם לסטודיו ישירות.",
      "מזהה לקוח ב-YPay",
      "סוד לקוח ב-YPay",
@@ -17820,30 +18159,50 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Card payments settings card",
     "gate": "card_onboarding",
     "en": [
-     "Card payments",
-     "Take card payments online. UPay opens the card account in your business's name.",
-     "Not set up yet",
-     "You fill in a few details, and UPay finishes opening your account.",
-     "Add card payments",
+     "Receipts come from your own Takbull account. If UPay has approved that account for cards, clients can pay by card too.",
+     "This adds card payment to your clients' payment pages, through your own Takbull account.",
+     "First save your Takbull keys, further down this page.",
+     "My Takbull account takes cards: turn on",
+     "Off, because your plan ended",
+     "The account and its receipts are still yours. To take cards in OpalSwift again, choose a plan.",
+     "Waiting for UPay",
+     "Opens with a paid plan",
+     "Card payments need an account in your own business’s name. OpalSwift pays to open it and keep it, so it opens once you’re on a paid plan.",
+     "During your trial",
+     "Clients can pay by cash, cheque, Bit or bank transfer. For receipts, connect your own YPay or Takbull account, or make them yourself.",
      "Waiting for your details",
      "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
-     "Card payments aren't open for your studio yet.",
-     "Waiting for UPay",
+     "Not set up yet",
+     "Before you open it:",
+     "Continue",
+     "Card payments",
      "On",
-     "Clients can pay by card on your payment pages."
+     "Switched off",
+     "Clients can pay by card on your payment pages.",
+     "Your card account is open, but clients aren't offered card payment. To turn it on, use \"Card (online)\" at the top of this page."
     ],
     "he": [
-     "תשלום באשראי",
-     "לקבל תשלום בכרטיס אשראי באונליין. UPay פותחים את חשבון הסליקה על שם העסק שלך.",
-     "עדיין לא הופעל",
-     "ממלאים כמה פרטים, ו־UPay משלימים את פתיחת החשבון.",
-     "הוספת תשלום באשראי",
+     "הקבלות יוצאות מחשבון התקבול שלך. אם UPay אישרו את החשבון הזה לאשראי, הלקוחות יכולים לשלם גם בכרטיס.",
+     "מוסיף תשלום באשראי לדפי התשלום של הלקוחות, דרך חשבון התקבול שלך.",
+     "קודם שומרים את מפתחות תקבול, בהמשך הדף.",
+     "חשבון התקבול שלי מקבל אשראי: להפעיל",
+     "כבוי, כי המנוי הסתיים",
+     "החשבון והקבלות עדיין שלך. כדי לקבל שוב אשראי ב־OpalSwift, בוחרים מנוי.",
+     "ממתינים ל־UPay",
+     "נפתח עם מנוי בתשלום",
+     "לתשלום באשראי צריך חשבון על שם העסק שלך. OpalSwift משלמת על פתיחת החשבון ועל החזקתו, ולכן הוא נפתח כשיש מנוי בתשלום.",
+     "בתקופת הניסיון",
+     "הלקוחות יכולים לשלם במזומן, בצ׳ק, בביט או בהעברה בנקאית. לקבלות אפשר לחבר חשבון YPay או תקבול משלך, או להוציא אותן בעצמך.",
      "ממתין לפרטים שלך",
      "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
-     "תשלום בכרטיס עדיין לא פתוח לעסק שלכם.",
-     "ממתינים ל־UPay",
+     "עדיין לא הופעל",
+     "לפני שפותחים:",
+     "המשך",
+     "תשלום באשראי",
      "פעיל",
-     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
+     "כבוי",
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך.",
+     "חשבון הסליקה פתוח, אבל הלקוחות לא רואים תשלום באשראי. כדי להפעיל, מפעילים ״כרטיס אשראי (אונליין)״ בראש הדף."
     ]
    },
    {
@@ -17859,21 +18218,13 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Payment provider choice",
     "en": [
-     "By card online, through Takbull",
      "Card payments: how clients pay you by card",
-     "OpalSwift can't charge monthly fees through Takbull yet. For a monthly class, choose pay at the studio.",
-     "OpalSwift can't charge monthly fees through Takbull yet. For monthly payments, choose pay at the studio.",
-     "Coming soon",
      "OpalSwift can't charge monthly fees through YPay yet. For a monthly class, choose pay at the studio.",
      "OpalSwift can't charge monthly fees through YPay yet. For monthly payments, choose pay at the studio.",
      "You can change your payment provider until your first payment. After that, changing it needs OpalSwift support."
     ],
     "he": [
-     "בכרטיס אשראי באתר, דרך Takbull",
      "תשלום בכרטיס: איך הלקוחות משלמים לכם בכרטיס",
-     "OpalSwift עדיין לא גובה תשלום חודשי דרך Takbull. לחוג חודשי בחרו תשלום בסטודיו.",
-     "OpalSwift עדיין לא גובה תשלום חודשי דרך Takbull. לתשלום חודשי בחרו תשלום בסטודיו.",
-     "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לתשלום חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
@@ -17894,6 +18245,31 @@ export const APP_PAGES: Record<string, AppPage> = {
      "זה נקבע לפי מעמד העסק שלכם: …. אם המעמד משתנה, עדכנו אותו בהגדרות → מסמכים משפטיים, והמסמכים יתעדכנו בהתאם. מסמכים שכבר הופקו נשארים כמו שהם.",
      "בחרו את מעמד העסק בהגדרות → מסמכים משפטיים, ואנחנו נפיק את המסמך המתאים.",
      "מעמד העסק"
+    ]
+   },
+   {
+    "part": "Card account plan end",
+    "shared": true,
+    "gate": "card_onboarding",
+    "en": [
+     "Cancel your plan?",
+     "Your plan runs until … and won’t renew.",
+     "Your card account",
+     "Clients can pay by card in OpalSwift until …. New online bookings pause after that day too.",
+     "The account is yours, and so are its receipts and any money UPay still owes you.",
+     "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+     "Download your receipts first, in Finance.",
+     "Download my receipts"
+    ],
+    "he": [
+     "לבטל את המנוי?",
+     "המנוי פעיל עד … ולא יתחדש.",
+     "חשבון הסליקה שלך",
+     "לקוחות יכולים לשלם באשראי ב־OpalSwift עד …. אחרי היום הזה מושהות גם הזמנות חדשות אונליין.",
+     "החשבון שלך, וגם הקבלות וכל סכום ש־UPay עוד חייבים לך.",
+     "אחרי היום הזה OpalSwift מפסיקה לשלם עליו. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
+     "כדאי להוריד קודם את הקבלות, בכספים.",
+     "הורדת הקבלות שלי"
     ]
    },
    {
@@ -17954,6 +18330,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
+    ]
+   },
+   {
+    "part": "Card account facts",
+    "gate": "card_onboarding",
+    "en": [
+     "What it will cost you",
+     "Opening the account",
+     "₪0. OpalSwift pays.",
+     "Every month",
+     "₪0 while you’re on a paid plan. OpalSwift pays.",
+     "Each card payment",
+     "…% plus VAT, taken by UPay, the card company."
+    ],
+    "he": [
+     "כמה זה יעלה לך",
+     "פתיחת החשבון",
+     "₪0. OpalSwift משלמת.",
+     "כל חודש",
+     "₪0 כל עוד יש מנוי בתשלום. OpalSwift משלמת.",
+     "על כל תשלום באשראי",
+     "…% בתוספת מע״מ, שגובה UPay, חברת הסליקה."
     ]
    },
    {
@@ -18193,6 +18591,31 @@ export const APP_PAGES: Record<string, AppPage> = {
      "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
      "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
      "לתשלום … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Card account plan end",
+    "shared": true,
+    "gate": "card_onboarding",
+    "en": [
+     "Cancel your plan?",
+     "Your plan runs until … and won’t renew.",
+     "Your card account",
+     "Clients can pay by card in OpalSwift until …. New online bookings pause after that day too.",
+     "The account is yours, and so are its receipts and any money UPay still owes you.",
+     "After that day, OpalSwift stops paying for it. To keep it, choose a Takbull package yourself. To close it, do it in your Takbull account.",
+     "Download your receipts first, in Finance.",
+     "Download my receipts"
+    ],
+    "he": [
+     "לבטל את המנוי?",
+     "המנוי פעיל עד … ולא יתחדש.",
+     "חשבון הסליקה שלך",
+     "לקוחות יכולים לשלם באשראי ב־OpalSwift עד …. אחרי היום הזה מושהות גם הזמנות חדשות אונליין.",
+     "החשבון שלך, וגם הקבלות וכל סכום ש־UPay עוד חייבים לך.",
+     "אחרי היום הזה OpalSwift מפסיקה לשלם עליו. כדי להשאיר אותו, בוחרים חבילה בתקבול. כדי לסגור אותו, עושים את זה בחשבון שלך בתקבול.",
+     "כדאי להוריד קודם את הקבלות, בכספים.",
+     "הורדת הקבלות שלי"
     ]
    },
    {

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import type { TakbullApi, TakbullCreateAccountRequest, TakbullCreateAccountResult } from "./client.ts";
+import { isDatabaseFailure, mustRead } from "../../edge-runtime/must-read.ts";
+import { type TakbullApi, TakbullApiError, type TakbullCreateAccountRequest, type TakbullCreateAccountResult } from "./client.ts";
 import { takbullApiForPlatform } from "./index.ts";
-import { CARD_ACCOUNT_TEST_FEATURE, CARD_ONBOARDING_LIVE, cardAccountOpeningAllowed } from "../../email-dist/cardOnboarding.js";
 
 /**
  * PR 7 (docs/plans/TAKBULL-INTEGRATION.md, item 8): a studio admin opens the studio's own
@@ -13,6 +13,9 @@ import { CARD_ACCOUNT_TEST_FEATURE, CARD_ONBOARDING_LIVE, cardAccountOpeningAllo
  * Owner decisions (2026-11-10): the owner types the Takbull password on our page and we pass
  * it through; the login email is the business email, prefilled and editable. The owner's ID
  * number, bank details and password pass straight through to Takbull and are never stored.
+ *
+ * Who may open one (owner, 29 Dec 2026: "not for trials"): the database's card_account_open_for(),
+ * asked before anything is sent, because OpalSwift's card is charged as soon as Takbull opens it.
  */
 
 /** Business status (legal profile) → Takbull BusinessType. Unregistered: Takbull can't open card processing. */
@@ -72,10 +75,12 @@ export interface OpenAccountPrefill {
 
 /** What OpalSwift already knows about the studio, for the form (nothing secret). */
 export async function loadOpenAccountPrefill(service: SupabaseClient, tenantId: string, userId: string): Promise<OpenAccountPrefill> {
-  const [{ data: tenant }, { data: profile }] = await Promise.all([
+  const [tenantRead, { data: profile }] = await Promise.all([
     service.from("tenants").select("name, contact_email, legal_profile, takbull_account_opened_at").eq("id", tenantId).single(),
     service.from("user_profiles").select("person_id").eq("id", userId).maybeSingle(),
   ]);
+  // Never shown as "not opened yet" because we couldn't look.
+  const tenant = mustRead(tenantRead, "the studio's card account");
   let personName: string | null = null;
   if (profile?.person_id) {
     const { data: person } = await service.from("people").select("name").eq("id", profile.person_id).maybeSingle();
@@ -142,8 +147,23 @@ export function inputProblems(input: Partial<OpenAccountInput>): string[] {
   return [...new Set(out)];
 }
 
-/** Pure: the CreateAccount request (OpalSwift pays; the package is configuration, empty = free). */
-export function buildCreateAccountRequest(input: OpenAccountInput, packageId: string | null): TakbullCreateAccountRequest {
+/** Takbull's code for "business services": it says to use it when no other code fits. */
+export const DEFAULT_MCC = "7399";
+
+/**
+ * Pure: the studio's line of business as a card-company code (MCC). Takbull requires one for an
+ * account with card clearing and refuses codes outside its list, so only codes read in its list
+ * are here. Classes come first: a studio of any kind that teaches is a school of its subject.
+ */
+export function mccFor(studio: { skin?: string | null; teachesClasses?: boolean | null }): string {
+  if (studio.teachesClasses) return "8299";
+  if (studio.skin === "photographer") return "7221";
+  if (studio.skin === "beautician") return "7298";
+  return DEFAULT_MCC;
+}
+
+/** Pure: the CreateAccount request (OpalSwift pays, for the package set in Platform → Billing). */
+export function buildCreateAccountRequest(input: OpenAccountInput, packageId: string, mcc: string = DEFAULT_MCC): TakbullCreateAccountRequest {
   const t = (s: string) => s.trim();
   return {
     Email: t(input.loginEmail),
@@ -151,7 +171,7 @@ export function buildCreateAccountRequest(input: OpenAccountInput, packageId: st
     FirstName: t(input.ownerFirstName),
     LastName: t(input.ownerLastName),
     Phone: t(input.phone),
-    ...(packageId ? { PackageUniqId: packageId } : {}),
+    PackageUniqId: packageId,
     SubscriptionPayer: "Parent",
     MerchantDetails: {
       Name: t(input.businessName),
@@ -168,6 +188,7 @@ export function buildCreateAccountRequest(input: OpenAccountInput, packageId: st
       branchcode: t(input.branchCode),
       accountnumber: t(input.accountNumber),
       Country: "Israel",
+      Mcc: mcc,
     },
   };
 }
@@ -181,22 +202,35 @@ export type OpenAccountCode =
   | "weak_password"
   | "details_rejected"
   | "not_allowed"
-  | "clearing_failed"
   | "payment_required"
+  | "unfinished"
+  | "payment_unclear"
+  | "busy"
   | "no_keys"
   | "takbull_error";
 
 export type OpenAccountResult =
-  | { ok: true; merchantId: string | null; freePackage: boolean }
+  /** clearingFailed: the account and receipts work; Takbull's support finishes the card part. */
+  | { ok: true; merchantId: string | null; clearingFailed: boolean }
   | { ok: false; code: OpenAccountCode; fields?: string[]; message?: string };
+
+/**
+ * Takbull's codes for "no": nothing was opened or charged (ApiDocs, CreateAccount). Any code not
+ * here (600110, 600115, 600126 or a new one) may have been charged for.
+ */
+const REFUSALS = new Set([600104, 600105, 600106, 600107, 600108, 600109, 600113, 600114, 600116, 600117, 600118, 600119, 600127, 600128, 600129]);
+/** HTTP answers that mean the request was turned away before anything was done. */
+const REFUSED_HTTP = new Set([400, 401, 403, 404, 422, 429]);
 
 /** Pure: Takbull's answer → our outcome. Keys only count when both came back. */
 export function accountOutcome(r: TakbullCreateAccountResult): OpenAccountResult & { apiKey?: string; apiSecret?: string } {
-  const code = Number(r.ErrorCode);
+  const code = r.ErrorCode === null || r.ErrorCode === undefined ? NaN : Number(r.ErrorCode);
   const message = typeof r.ErrorMessage === "string" ? r.ErrorMessage.slice(0, 300) : undefined;
-  if (code === 0 || code === 1) {
+  // 600111: the account is open and paid for, and its keys came back; only UPay's part didn't
+  // finish. 1: Takbull gave the free package, which takes no cards. The keys are kept in both.
+  if (code === 0 || code === 1 || code === 600111) {
     if (!r.ApiKey || !r.ApiSecret) return { ok: false, code: "no_keys", message };
-    return { ok: true, merchantId: r.MerchantId ?? null, freePackage: code === 1, apiKey: r.ApiKey, apiSecret: r.ApiSecret };
+    return { ok: true, merchantId: r.MerchantId ?? null, clearingFailed: code !== 0, apiKey: r.ApiKey, apiSecret: r.ApiSecret };
   }
   switch (code) {
     case 600106:
@@ -210,14 +244,24 @@ export function accountOutcome(r: TakbullCreateAccountResult): OpenAccountResult
     case 600104:
     case 600108:
       return { ok: false, code: "not_allowed", message };
-    case 600111:
-      return { ok: false, code: "clearing_failed", message };
     case 600113:
       return { ok: false, code: "payment_required", message };
+    // OpalSwift paid and the set-up stopped half way: the same request finishes it, free.
+    case 600125:
+      return { ok: false, code: "unfinished", message };
     default:
-      return { ok: false, code: "takbull_error", message: message ?? `Takbull error ${Number.isFinite(code) ? code : ""}`.trim() };
+      return REFUSALS.has(code)
+        ? { ok: false, code: "takbull_error", message: message ?? `Takbull error ${code}` }
+        : { ok: false, code: "payment_unclear", message };
   }
 }
+
+/** What OpalSwift is told about an account it pays for: ids and codes only, never the details sent. */
+export type AccountAlert = {
+  kind: "opened" | "clearing_failed" | "payment_unclear" | "no_keys" | "unfinished" | "not_saved" | "not_set_up";
+  tenantId: string;
+  merchantId?: string | null;
+};
 
 /**
  * Opens the account and, when Takbull returns the child's keys, saves them encrypted and
@@ -226,41 +270,98 @@ export function accountOutcome(r: TakbullCreateAccountResult): OpenAccountResult
 export async function openStudioTakbullAccount(
   service: SupabaseClient,
   input: { tenantId: string; userId: string; fields: Partial<OpenAccountInput> },
-  deps: { api?: TakbullApi; live?: boolean } = {},
+  deps: { api?: TakbullApi; alert?: (a: AccountAlert) => Promise<void> } = {},
 ): Promise<OpenAccountResult> {
-  // Server-side gate: until card onboarding is live, only studios the platform owner switched
-  // the test feature on for. Checked first, so nothing is sent anywhere otherwise.
-  const { data: testFeature } = await service.from("tenant_feature_overrides").select("is_enabled")
-    .eq("tenant_id", input.tenantId).eq("feature_key", CARD_ACCOUNT_TEST_FEATURE).maybeSingle();
-  if (!cardAccountOpeningAllowed(testFeature?.is_enabled === true, deps.live ?? CARD_ONBOARDING_LIVE)) {
-    return { ok: false, code: "not_available" };
-  }
+  // Checked first, so nothing is sent anywhere otherwise. A read that fails stops here: Takbull
+  // charges OpalSwift's card as soon as it opens an account.
+  const allowed = mustRead(await service.rpc("card_account_open_for", { p_tenant_id: input.tenantId }), "who may open a card account");
+  if (allowed !== true) return { ok: false, code: "not_available" };
   const problems = inputProblems(input.fields);
   if (problems.length > 0) return { ok: false, code: "invalid_input", fields: problems };
 
-  const { data: tenant } = await service.from("tenants").select("takbull_account_opened_at").eq("id", input.tenantId).single();
-  if (tenant?.takbull_account_opened_at) return { ok: false, code: "already_opened" };
+  const tenant = mustRead(
+    await service.from("tenants").select("takbull_account_opened_at, skin, teaches_classes").eq("id", input.tenantId).single(),
+    "the studio's card account",
+  );
+  if (!tenant) return { ok: false, code: "not_available" };
+  if (tenant.takbull_account_opened_at) return { ok: false, code: "already_opened" };
 
-  let api: TakbullApi;
+  const alert = async (kind: AccountAlert["kind"], merchantId?: string | null) => {
+    // Telling OpalSwift must never undo or hide what happened at Takbull.
+    await deps.alert?.({ kind, tenantId: input.tenantId, merchantId }).catch((e) => console.error("takbull account alert failed", e));
+  };
+  const settings = mustRead(
+    await service.from("platform_billing_settings").select("takbull_child_package_id").maybeSingle(),
+    "OpalSwift's Takbull package",
+  );
+  const packageId = typeof settings?.takbull_child_package_id === "string" ? settings.takbull_child_package_id.trim() : "";
+  let api: TakbullApi | undefined = deps.api;
   try {
-    api = deps.api ?? (await takbullApiForPlatform(service));
-  } catch {
+    api ??= await takbullApiForPlatform(service);
+  } catch (err) {
+    if (isDatabaseFailure(err)) throw err;
+  }
+  // Without a package Takbull opens a free account that can't take cards, while the studio is told
+  // UPay is finishing it. So nothing is opened until the keys and the package are set.
+  if (!api || !packageId) {
+    await alert("not_set_up");
     return { ok: false, code: "not_set_up" };
   }
-  const { data: settings } = await service.from("platform_billing_settings").select("takbull_child_package_id").maybeSingle();
-  const packageId = typeof settings?.takbull_child_package_id === "string" && settings.takbull_child_package_id.trim()
-    ? settings.takbull_child_package_id.trim()
-    : null;
+
+  const request = buildCreateAccountRequest(
+    input.fields as OpenAccountInput,
+    packageId,
+    mccFor({ skin: tenant?.skin as string | null, teachesClasses: tenant?.teaches_classes as boolean | null }),
+  );
+  // One opening at a time, and none while it is unknown whether the last one was paid for.
+  const turn = mustRead(await service.rpc("begin_takbull_account", { p_tenant_id: input.tenantId }), "whose turn it is to open the account");
+  if (turn === "unclear") await alert("payment_unclear");
+  if (turn !== "go") {
+    return { ok: false, code: turn === "already_opened" || turn === "busy" ? turn : turn === "unclear" ? "payment_unclear" : "not_available" };
+  }
+  // Only when Takbull said no: the studio may correct its details and try again. If this fails, the
+  // studio waits, and is never charged for twice.
+  const release = async () => {
+    const { error } = await service.from("tenants").update({ takbull_account_opening_at: null }).eq("id", input.tenantId);
+    if (error) console.error("takbull account: the next try couldn't be allowed", error.message);
+  };
 
   let answer: TakbullCreateAccountResult;
+  // Takbull said OpalSwift has paid: from then on nothing may start again as a new account.
+  let paid = false;
   try {
-    answer = await api.createAccount(buildCreateAccountRequest(input.fields as OpenAccountInput, packageId));
+    answer = await api.createAccount(request);
+    // The line of business isn't on Takbull's list any more (nothing was opened or charged).
+    if (Number(answer.ErrorCode) === 600129 && request.MerchantDetails.Mcc !== DEFAULT_MCC) {
+      request.MerchantDetails.Mcc = DEFAULT_MCC;
+      answer = await api.createAccount(request);
+    }
+    // Paid but not finished: Takbull says to send exactly the same request again, with no new charge.
+    if (Number(answer.ErrorCode) === 600125) {
+      paid = true;
+      answer = await api.createAccount(request);
+    }
   } catch (err) {
     // Never pass the request on: it holds the password, ID and bank details.
-    return { ok: false, code: "takbull_error", message: err instanceof Error ? err.message.slice(0, 200) : "Takbull error" };
+    const message = err instanceof Error ? err.message.slice(0, 200) : "Takbull error";
+    if (!paid && err instanceof TakbullApiError && REFUSED_HTTP.has(err.details.httpStatus ?? 0)) {
+      await release();
+      return { ok: false, code: "takbull_error", message };
+    }
+    // No answer (time ran out, or Takbull broke off): it may have opened the account and charged.
+    await alert(paid ? "unfinished" : "payment_unclear");
+    return { ok: false, code: "payment_unclear", message };
   }
   const outcome = accountOutcome(answer);
-  if (!outcome.ok) return outcome;
+  if (!outcome.ok) {
+    if (paid || outcome.code === "unfinished") {
+      await alert("unfinished", answer.MerchantId);
+      return { ok: false, code: "payment_unclear", message: outcome.message };
+    }
+    if (outcome.code === "payment_unclear" || outcome.code === "no_keys") await alert(outcome.code, answer.MerchantId);
+    else await release();
+    return outcome;
+  }
 
   const { error } = await service.rpc("save_opened_takbull_account", {
     p_tenant_id: input.tenantId,
@@ -269,6 +370,13 @@ export async function openStudioTakbullAccount(
     p_api_secret: outcome.apiSecret,
     p_merchant_id: outcome.merchantId,
   });
-  if (error) throw new Error(`save_opened_takbull_account failed: ${error.message}`);
-  return { ok: true, merchantId: outcome.merchantId, freePackage: outcome.freePackage };
+  if (error) {
+    // Open and paid for, but its keys aren't saved: OpalSwift is told, and the studio isn't asked to
+    // press again.
+    console.error("save_opened_takbull_account failed", error.message);
+    await alert("not_saved", outcome.merchantId);
+    return { ok: false, code: "payment_unclear" };
+  }
+  await alert(outcome.clearingFailed ? "clearing_failed" : "opened", outcome.merchantId);
+  return { ok: true, merchantId: outcome.merchantId, clearingFailed: outcome.clearingFailed };
 }

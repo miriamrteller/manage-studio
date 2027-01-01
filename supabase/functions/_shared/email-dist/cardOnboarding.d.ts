@@ -16,22 +16,45 @@ export type CardPaymentsState = 'wanted' | 'waiting' | 'on';
 export declare const CARD_PAYMENTS_STATES: readonly CardPaymentsState[];
 export declare function parseCardPaymentsState(value: unknown): CardPaymentsState | null;
 /**
- * False until Takbull confirms what each studio account with card clearing costs OpalSwift and
- * that account opening is switched on for OpalSwift's account (asked 23 Dec 2026). Until then
- * the card onboarding shows on the dev website only. Flip it in the launch change, together with
- * the release entry `card_onboarding`.
+ * Card payments are offered on the live website (owner, 29 Dec 2026: "takbul needs to be on").
+ * The database's card_onboarding_live() says the same; a test keeps the two equal.
  */
-export declare const CARD_ONBOARDING_LIVE = false;
-/** Whether card onboarding shows here (dev website always, live only once confirmed). */
-/**
- * Before CARD_ONBOARDING_LIVE, a card account can only be opened for a studio the platform owner
- * switched this test feature on for (Platform → Features; only the platform owner can). The
- * Edge Function checks it, so nobody can open an account on the live site by calling it directly.
- */
-export declare const CARD_ACCOUNT_TEST_FEATURE = "billing:takbull_testing";
-/** Whether a studio may open its card account now. */
-export declare function cardAccountOpeningAllowed(testFeatureOn: boolean, live?: boolean): boolean;
+export declare const CARD_ONBOARDING_LIVE = true;
+/** Whether card onboarding shows here (dev website always, live once CARD_ONBOARDING_LIVE). */
 export declare function cardOnboardingShown(devSite: boolean, live?: boolean): boolean;
+/**
+ * "Card account without a paid plan": the platform owner's tick for one studio (Platform →
+ * Features). OpalSwift pays for each account, so only a studio on a paid plan, or one with this
+ * tick, may open one (owner, 29 Dec 2026: "not for trials"). The rule itself is one database
+ * function, card_account_open_for(), asked by the Edge Function that opens the account and by the
+ * studio's own screens, so nobody can open one by calling the function directly.
+ */
+export declare const CARD_ACCOUNT_PICK_FEATURE = "billing:takbull_testing";
+/** What a studio pays UPay on each card payment, in percent, plus VAT. Every screen takes it from here. */
+export declare const CARD_FEE_PERCENT = 1.4;
+/**
+ * "Already using invoicing software?" at sign-up (owner, 29 Dec 2026): only software that works
+ * with OpalSwift is named. 'none' = no software; 'other' = something that doesn't connect, so the
+ * studio keeps making receipts there. Both leave OpalSwift's own receipts off.
+ */
+export declare const INVOICING_ANSWERS: readonly ["none", "ypay", "takbull", "other"];
+export type InvoicingAnswer = (typeof INVOICING_ANSWERS)[number];
+export declare function parseInvoicingAnswer(value: unknown): InvoicingAnswer;
+/** An Israeli business number (or company number): 8 or 9 digits, however it is spaced. */
+export declare function isBusinessNumber(value: string | null | undefined): boolean;
+/**
+ * Whether sign-up asks for card payments (owner, 30 Dec 2026: a studio with a business number
+ * defaults to Takbull). Its own tick wins; untouched, a business number ticks it, unless it already
+ * makes its receipts in other software. The database applies the same rule to a number typed later
+ * (private.default_takbull_for_business_number).
+ */
+export declare function cardsWantedAtSignup(form: {
+    wantsCards: boolean | null;
+    businessNumber: string;
+    invoicingAnswer: InvoicingAnswer;
+}): boolean;
+/** The invoicing service saved for an answer (tenants.invoicing_provider). */
+export declare function invoicingProviderForAnswer(answer: InvoicingAnswer): 'none' | 'ypay' | 'takbull';
 /**
  * UPay's contact details, from its official website (https://www.upay.co.il, read 23 Dec 2026).
  * Hours are in the i18n text (card_payments.upay_hours) so they read naturally in each language.

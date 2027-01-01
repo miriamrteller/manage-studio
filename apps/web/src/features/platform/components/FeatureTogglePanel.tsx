@@ -1,25 +1,45 @@
 import { useTranslation } from 'react-i18next';
+import { cardAccountCostsWithVat } from '@shared/cardAccountCosts';
 import type { StudioProfile } from '@shared/index';
-import { isDevSite } from '@/lib/devStudioPicker';
+import { studioDate } from '@shared/studioTime';
+import { israelVatRateOn } from '@shared/vat';
+import { useFormat } from '@/features/settings/components/PlatformPlanSection';
 import type { FeatureState } from '../types/feature-admin';
 import { useSetWholeFeature } from '../hooks/useFeatureAdmin';
-import { isOn, listedFeatures, lockReason, type WholeFeature } from '../lib/wholeFeatures';
+import { isOn, lockReason, WHOLE_FEATURES, type WholeFeature } from '../lib/wholeFeatures';
 
 interface Props {
   profile: StudioProfile;
   features: FeatureState[];
   tenantId: string;
-  /** Defaults to the build: the dev website lists testing-only features too. */
-  devSite?: boolean;
 }
 
-const SECTIONS = ['features', 'beta', 'testing'] as const;
+/** What a card account costs OpalSwift, with VAT, said before the owner ticks it. */
+function CardAccountCost() {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const cost = cardAccountCostsWithVat(Math.round(israelVatRateOn(studioDate()) * 100));
+  const amounts = {
+    opening: f.money(cost.openingAgorot),
+    monthly: f.money(cost.monthlyAgorot),
+    withCards: f.money(cost.monthlyWithSavedCardsAgorot),
+  };
+  return (
+    <div className="mt-2 rounded-lg bg-muted px-3 py-2 text-xs">
+      <p className="font-medium">{t('platform_features.card_account_cost.title')}</p>
+      <p>{t('platform_features.card_account_cost.opening', amounts)}</p>
+      <p>{t('platform_features.card_account_cost.monthly', amounts)}</p>
+      <p className="text-muted-foreground">{t('platform_features.card_account_cost.vat')}</p>
+    </div>
+  );
+}
+
+const SECTIONS = ['features', 'beta'] as const;
 
 /** One studio's whole features: one tick each. A feature that is part of another sits under it. */
-export function FeatureTogglePanel({ profile, features, tenantId, devSite = isDevSite() }: Props) {
+export function FeatureTogglePanel({ profile, features, tenantId }: Props) {
   const { t } = useTranslation();
   const mutation = useSetWholeFeature(tenantId);
-  const listed = listedFeatures(devSite);
 
   const row = (feature: WholeFeature) => {
     const id = `whole-feature-${feature.id}`;
@@ -35,6 +55,7 @@ export function FeatureTogglePanel({ profile, features, tenantId, devSite = isDe
             {t(`platform_features.whole.${feature.id}.label`)}
           </label>
           <p className="mt-0.5 text-xs text-muted-foreground">{t(`platform_features.whole.${feature.id}.hint`)}</p>
+          {feature.id === 'card_account' && <CardAccountCost />}
           {lock && (
             <p className="mt-0.5 text-xs text-muted-foreground">{t(`platform_features.lock.${lock}`)}</p>
           )}
@@ -60,7 +81,7 @@ export function FeatureTogglePanel({ profile, features, tenantId, devSite = isDe
         </p>
       )}
       {SECTIONS.map((section) => {
-        const items = listed.filter((f) => f.section === section);
+        const items = WHOLE_FEATURES.filter((f) => f.section === section);
         if (items.length === 0) return null;
         return (
           <section key={section} aria-labelledby={`feature-section-${section}`}>

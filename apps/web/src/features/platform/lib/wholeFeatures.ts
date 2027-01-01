@@ -1,4 +1,5 @@
 import { FEATURES, type FeatureKey, type PaymentFlow, type StudioProfile } from '@shared/index';
+import { CARD_ACCOUNT_PICK_FEATURE } from '@shared/cardOnboarding';
 import type { FeatureState } from '../types/feature-admin';
 
 /**
@@ -18,7 +19,7 @@ export type WholeFeatureId =
   | 'google_calendar'
   | 'photo_shop'
   | 'studio_shop'
-  | 'takbull_testing';
+  | 'card_account';
 
 export interface WholeFeature {
   id: WholeFeatureId;
@@ -27,9 +28,7 @@ export interface WholeFeature {
   featureKey?: FeatureKey;
   /** Part of another feature: shown under it, only switchable while it is on. */
   partOf?: WholeFeatureId;
-  section: 'features' | 'beta' | 'testing';
-  /** Only on the dev website (never an option on the live site). */
-  devOnly?: boolean;
+  section: 'features' | 'beta';
 }
 
 export const WHOLE_FEATURES: readonly WholeFeature[] = [
@@ -47,19 +46,9 @@ export const WHOLE_FEATURES: readonly WholeFeature[] = [
   },
   { id: 'photo_shop', kind: 'override', featureKey: FEATURES.billing.photoShop, section: 'beta' },
   { id: 'studio_shop', kind: 'override', featureKey: FEATURES.billing.studioShop, section: 'beta' },
-  {
-    id: 'takbull_testing',
-    kind: 'override',
-    featureKey: FEATURES.billing.takbullTesting,
-    section: 'testing',
-    devOnly: true,
-  },
+  // "Card account without a paid plan" (owner, 29 Dec 2026): FeatureTogglePanel adds what it costs.
+  { id: 'card_account', kind: 'override', featureKey: CARD_ACCOUNT_PICK_FEATURE, section: 'features' },
 ];
-
-/** The features listed on this site. devSite = the dev website (or a local dev build). */
-export function listedFeatures(devSite: boolean): WholeFeature[] {
-  return WHOLE_FEATURES.filter((f) => devSite || !f.devOnly);
-}
 
 /** Pure: is this whole feature on for the studio now. */
 export function isOn(feature: WholeFeature, profile: StudioProfile, states: readonly FeatureState[]): boolean {

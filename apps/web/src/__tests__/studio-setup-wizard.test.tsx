@@ -27,17 +27,6 @@ function renderWizard() {
 }
 
 const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-const PAY_AT_STUDIO = "No card payments yet: I'll record payments myself";
-const YPAY_PAY = 'By card online, through my own YPay account';
-const YPAY = 'YPay: invoices and receipts for YPay card payments and cash';
-const GREEN_INVOICE = 'Green Invoice: invoices and receipts for any payment';
-const NO_DOCS = "None: I'll issue receipts myself";
-
-/** Type step: how clients pay = "Per project" (no monthly fees). */
-function projectFlow() {
-  fireEvent.click(screen.getByRole('radio', { name: 'Per project' }));
-}
-
 async function fillStudioStep() {
   fireEvent.change(screen.getByLabelText('Studio name'), { target: { value: 'Creative Ballet' } });
   fireEvent.change(screen.getByLabelText('Web address'), { target: { value: 'creativeballet' } });
@@ -47,8 +36,7 @@ async function fillStudioStep() {
 
 beforeEach(() => {
   vi.stubEnv('VITE_APP_ROOT_DOMAIN', 'opalswift.com');
-  // Takbull is not launched for new studios unless a test says so.
-  h.rpc.mockImplementation(async (fn: string) => ({ data: fn !== 'is_takbull_launched', error: null }));
+  h.rpc.mockImplementation(async () => ({ data: true, error: null }));
 });
 
 afterEach(async () => {
@@ -59,61 +47,24 @@ afterEach(async () => {
 });
 
 describe('studio setup wizard', () => {
-  it('starts on YPay with YPay documents; Takbull shown greyed out as "Coming soon"; nothing else offered', async () => {
+  it('payments step: the ways always included, one card tick, and "Already using invoicing software?" with only what works', async () => {
     renderWizard();
     expect(screen.getByLabelText('Main language')).toHaveValue('en');
     await fillStudioStep();
     next();
-    const payRadios = screen.getAllByRole('radio').filter((r) => r.getAttribute('name') === 'ss-payment');
-    expect(payRadios.map((r) => r.getAttribute('value'))).toEqual(['takbull', 'ypay', 'offline']);
-    expect(screen.getByRole('radio', { name: /through Takbull/ })).toBeDisabled();
-    expect(screen.getByRole('radio', { name: /through Takbull/ })).toHaveAccessibleDescription('Coming soon');
-    expect(screen.getByRole('radio', { name: YPAY_PAY })).toBeChecked();
-    expect(screen.getByRole('radio', { name: YPAY })).toBeChecked();
-    expect(screen.getByRole('radio', { name: NO_DOCS })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: PAY_AT_STUDIO })).toBeInTheDocument();
+    expect(screen.getByText('Always included')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'I also want to take card payments' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'I also want to take card payments' })).toHaveAccessibleDescription(/Card payments open with a paid plan/);
+    expect(screen.getByRole('group', { name: 'Already using invoicing software?' })).toBeInTheDocument();
+    expect(screen.getAllByRole('radio').map((r) => r.closest('label')!.textContent)).toEqual(['No', 'Yes, YPay', 'Yes, Takbull', 'Yes, something else']);
+    expect(screen.getByRole('radio', { name: 'No' })).toBeChecked();
+    expect(document.body.textContent).not.toMatch(/Green Invoice|Coming soon/);
+    // Every answer says what happens next.
+    for (const [answer, says] of [['Yes, YPay', /connect your YPay account/], ['Yes, Takbull', /connect your Takbull account/], ['Yes, something else', /doesn’t connect to OpalSwift/]] as const) {
+      fireEvent.click(screen.getByRole('radio', { name: answer }));
+      expect(screen.getByRole('radio', { name: answer })).toHaveAccessibleDescription(says);
+    }
     expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
-    // Grow, Invoice4U and Green Invoice are not offered (owner decision 2026-11-10).
-    expect(screen.queryByRole('button', { name: /different provider/i })).toBeNull();
-    expect(screen.queryByRole('radio', { name: /through Grow|through Invoice4U/ })).toBeNull();
-    expect(screen.queryByRole('radio', { name: 'I already use another invoicing service' })).toBeNull();
-    expect(screen.queryByRole('radio', { name: GREEN_INVOICE })).toBeNull();
-    expect(screen.queryByRole('radio', { name: /mock/i })).not.toBeInTheDocument();
-  });
-
-  describe('Takbull launched for new studios (PR 8)', () => {
-    beforeEach(() => {
-      h.rpc.mockImplementation(async () => ({ data: true, error: null }));
-    });
-
-    it('starts on Takbull with Takbull documents, says so, and the owner can pick another', async () => {
-      renderWizard();
-      await fillStudioStep();
-      next();
-      const takbull = await screen.findByRole('radio', { name: /through Takbull/ });
-      await waitFor(() => expect(takbull).toBeChecked());
-      expect(takbull).toBeEnabled();
-      expect(screen.queryByText('Coming soon')).toBeNull();
-      const payRadios = screen.getAllByRole('radio').filter((r) => r.getAttribute('name') === 'ss-payment');
-      expect(payRadios.map((r) => r.getAttribute('value'))).toEqual(['takbull', 'ypay', 'offline']);
-      expect(screen.getByRole('radio', { name: /^Takbull: invoices and receipts/ })).toBeChecked();
-      expect(screen.getByText("We've chosen Takbull for you. Keep it, or pick another way.")).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
-      fireEvent.click(screen.getByRole('radio', { name: YPAY_PAY }));
-      expect(screen.getByRole('radio', { name: YPAY_PAY })).toBeChecked();
-      expect(screen.getByRole('radio', { name: YPAY })).toBeChecked();
-      expect(screen.queryByText("We've chosen Takbull for you. Keep it, or pick another way.")).toBeNull();
-    });
-
-    it('monthly fees (dance studio): Takbull stays chosen, with a note that never blocks', async () => {
-      renderWizard();
-      await fillStudioStep();
-      fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
-      next();
-      await waitFor(() => expect(screen.getByRole('radio', { name: /through Takbull/ })).toBeChecked());
-      expect(screen.getByText(/OpalSwift can't charge monthly fees through Takbull yet/)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
-    });
   });
 
   it('no "Will you charge monthly fees?" question: it follows how clients pay', async () => {
@@ -125,56 +76,11 @@ describe('studio setup wizard', () => {
     expect(screen.queryByRole('radio', { name: /^No, one-off payments only/ })).toBeNull();
   });
 
-  it('documents follow the payment choice; pay at the studio may still use YPay documents', async () => {
-    renderWizard();
-    await fillStudioStep();
-    projectFlow();
-    next();
-    fireEvent.click(screen.getByRole('radio', { name: PAY_AT_STUDIO }));
-    expect(screen.getByRole('radio', { name: NO_DOCS })).toBeChecked();
-    fireEvent.click(screen.getByRole('radio', { name: 'I already use another invoicing service' }));
-    const others = screen
-      .getAllByRole('radio')
-      .filter((r) => (r as HTMLInputElement).name === 'ss-invoicing')
-      .map((r) => r.closest('label')?.textContent?.trim());
-    expect(others).toEqual([YPAY]);
-    fireEvent.click(screen.getByRole('radio', { name: YPAY_PAY }));
-    expect(screen.getByRole('radio', { name: YPAY })).toBeChecked();
-    expect(screen.queryByRole('radio', { name: 'Issued by Yesh Invoice' })).toBeNull();
-    expect(screen.queryByRole('radio', { name: 'Issued by Tranzila' })).toBeNull();
-    expect(screen.queryByRole('radio', { name: 'Issued by iCount' })).toBeNull();
-  });
-
-  it('monthly fees (dance studio): YPay stays, with a note', async () => {
-    renderWizard();
-    await fillStudioStep();
-    fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
-    next();
-    expect(screen.getByRole('radio', { name: YPAY_PAY })).toBeChecked();
-    expect(screen.getByText(/OpalSwift can't charge monthly fees through YPay yet/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: PAY_AT_STUDIO }));
-    expect(screen.queryByText(/OpalSwift can't charge monthly fees through YPay yet/)).toBeNull();
-    expect(
-      screen.getByText('You can change your payment provider until your first payment. After that, changing it needs OpalSwift support.'),
-    ).toBeInTheDocument();
-  });
-
-  it('per project (photographer): YPay by default with its limits, no monthly-fees note', async () => {
-    renderWizard();
-    await fillStudioStep();
-    fireEvent.click(screen.getByRole('radio', { name: /Photograph/ }));
-    next();
-    expect(screen.getByRole('radio', { name: YPAY_PAY })).toBeChecked();
-    expect(screen.queryByText(/can't charge monthly fees/)).toBeNull();
-    expect(screen.getByText(/OpalSwift uses YPay documents only with YPay card payments/)).toBeInTheDocument();
-  });
-
   it('colours: swatches first, own hex colours behind "Choose your own colour"; operators leave the logo to the owner', async () => {
     renderWizard();
     await fillStudioStep();
     fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     next();
-    fireEvent.click(screen.getByRole('radio', { name: PAY_AT_STUDIO }));
     next();
     expect(screen.getByRole('group', { name: 'Pick a colour set' })).toBeInTheDocument();
     const own = screen.getByText('Choose your own colour');
@@ -185,7 +91,7 @@ describe('studio setup wizard', () => {
     expect(screen.queryByLabelText('Logo (optional)')).toBeNull();
   });
 
-  it('creates a pay-at-the-studio studio with no documents, invites the owner, and shows the checklist', async () => {
+  it('creates the studio with the payments answers, invites the owner, and shows the checklist', async () => {
     h.invoke.mockResolvedValue({
       data: { tenantId: 't-new', subdomain: 'creativeballet', owner: { status: 'invited' } },
       error: null,
@@ -194,14 +100,15 @@ describe('studio setup wizard', () => {
     await fillStudioStep();
     fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     next();
-    fireEvent.click(screen.getByRole('radio', { name: PAY_AT_STUDIO }));
-    expect(screen.getByRole('radio', { name: NO_DOCS })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'Yes, something else' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I also want to take card payments' }));
     next();
     expect(screen.getByLabelText('Main colour')).toHaveValue('#5B6CFF');
     next();
     fireEvent.change(screen.getByLabelText("Owner's email"), { target: { value: 'owner@example.com' } });
     next();
     expect(screen.getByText('Check the details')).toBeInTheDocument();
+    expect(screen.getByText('Yes, something else')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
 
     expect(await screen.findByRole('heading', { name: 'Creative Ballet is ready' })).toBeInTheDocument();
@@ -213,6 +120,7 @@ describe('studio setup wizard', () => {
         plan: 'professional',
         paymentProvider: 'offline',
         invoicingProvider: 'none',
+        payments: { cardsWanted: true, cardsDeclined: false, invoicingElsewhere: true },
         ownerEmail: 'owner@example.com',
         languageDefault: 'en',
       }),
@@ -296,7 +204,6 @@ describe('studio setup wizard', () => {
     await fillStudioStep();
     fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     next();
-    fireEvent.click(screen.getByRole('radio', { name: PAY_AT_STUDIO }));
     next();
     next();
     fireEvent.change(screen.getByLabelText("Owner's email"), { target: { value: 'owner@example.com' } });
@@ -326,7 +233,6 @@ describe('studio setup wizard', () => {
     await fillStudioStep();
     fireEvent.click(screen.getByRole('radio', { name: /Classes and activities/ }));
     next();
-    fireEvent.click(screen.getByRole('radio', { name: PAY_AT_STUDIO }));
     next();
     next();
     fireEvent.change(screen.getByLabelText("Owner's email"), { target: { value: 'owner@example.com' } });

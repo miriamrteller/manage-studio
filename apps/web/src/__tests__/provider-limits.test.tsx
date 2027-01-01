@@ -86,7 +86,6 @@ describe('How customers pay', () => {
       'provider_limits.payment.offline.no_cards',
     );
     expect(screen.queryByRole('radio', { name: 'studio_setup.payment_grow' })).toBeNull();
-    expect(screen.getByRole('radio', { name: /payment_choice.takbull_label/ })).toBeDisabled();
     fireEvent.click(screen.getByRole('radio', { name: 'studio_setup.payment_offline' }));
     expect(onChange).toHaveBeenCalledWith('offline');
     cleanup();

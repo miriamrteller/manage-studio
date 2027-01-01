@@ -19,4 +19,18 @@ describe('sign-up wizard wording is true', () => {
     expect(he.self_serve.wizard_description).not.toMatch(/לשנות הכול/);
     expect(en.self_serve.wizard_description).toMatch(/type of business/);
   });
+
+  it('sign-up never promises that the invoicing software can be changed any time (owner, 30 Dec 2026)', () => {
+    for (const [words, promise] of [
+      [en, /any ?time|can change/i],
+      [he, /בכל (זמן|רגע)|אפשר לשנות/],
+    ] as const) {
+      for (const text of [...Object.values(words.card_payments.invoicing), words.card_payments.business_number_hint]) {
+        expect(text).not.toMatch(promise);
+      }
+    }
+    // True because the database refuses it (supabase/tests/card-onboarding, "connected").
+    expect(en.card_payments.invoicing.hint).toMatch(/connected, you can’t change it in Settings/);
+    expect(he.card_payments.invoicing.hint).toMatch(/אי אפשר להחליף אותה בהגדרות/);
+  });
 });

@@ -82,11 +82,11 @@ export function pieceCode(text, wording, gateFor) {
 const SHARED_DIR = join(root, 'packages/shared/src');
 /**
  * Shared rule files left out of the index: prices and offers that are not for every studio to
- * hear (the founder price is never public), generated database types, legal templates (the
+ * hear (the founder price is never public; what a card account costs OpalSwift), generated database types, legal templates (the
  * documents themselves are the source), the platform's own setup presets and feature list, and
  * the list of modules (index), which holds no rule.
  */
-const RULES_LEFT_OUT = [/^index$/, /^config\/feature-registry$/, /^config\/skins$/, /^platformPlan$/, /^freeCoupon$/, /^database\.types$/, /^legal\//, /^config\/tenant-presets$/, /^setupOffer/, /^founder/i];
+const RULES_LEFT_OUT = [/^index$/, /^config\/feature-registry$/, /^config\/skins$/, /^platformPlan$/, /^freeCoupon$/, /^cardAccountCosts$/, /^database\.types$/, /^legal\//, /^config\/tenant-presets$/, /^setupOffer/, /^founder/i];
 
 /** A shared module's file, or undefined: "money" → packages/shared/src/money.ts. */
 function sharedFile(name) {

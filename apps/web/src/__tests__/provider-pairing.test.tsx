@@ -40,7 +40,7 @@ const PAYMENTS = ['offline', 'grow', 'icount', 'invoice4u', 'ypay', 'tranzila'];
 
 describe('pairing rules', () => {
   it('offers per payment choice only services that can issue its documents', () => {
-    expect(web.invoicingOptionsFor('offline')).toEqual(['ypay', 'green_invoice', 'none']);
+    expect(web.invoicingOptionsFor('offline')).toEqual(['ypay', 'takbull', 'green_invoice', 'none']);
     expect(web.invoicingOptionsFor('grow')).toEqual(['grow', 'green_invoice', 'none']);
     expect(web.invoicingOptionsFor('icount')).toEqual(['icount', 'green_invoice', 'none']);
     expect(web.invoicingOptionsFor('invoice4u')).toEqual(['invoice4u', 'green_invoice', 'none']);
@@ -60,9 +60,9 @@ describe('Settings → Tax documents', () => {
   it('lists only services that fit the payment provider and are offered, keeping an old saved one visible', () => {
     // Grow, Invoice4U and Green Invoice are hidden (owner decision 2026-11-10) unless saved.
     expect(invoicingChoicesFor('grow', 'grow')).toEqual(['grow']);
-    expect(invoicingChoicesFor('offline', 'none')).toEqual(['ypay']);
+    expect(invoicingChoicesFor('offline', 'none')).toEqual(['ypay', 'takbull']);
     expect(invoicingChoicesFor('ypay', 'ypay')).toEqual(['ypay']);
-    expect(invoicingChoicesFor('offline', 'green_invoice')).toEqual(['green_invoice', 'ypay']);
+    expect(invoicingChoicesFor('offline', 'green_invoice')).toEqual(['green_invoice', 'ypay', 'takbull']);
     // An existing studio saved with Yesh still sees it, so the form shows what is stored.
     expect(invoicingChoicesFor('grow', 'yesh')).toEqual(['yesh']);
   });

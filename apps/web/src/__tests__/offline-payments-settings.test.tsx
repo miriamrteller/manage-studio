@@ -13,14 +13,15 @@ import { OfflinePaymentsSettingsForm, resolvePaymentProviderToSave } from '../fe
 import { InvoicingToggleForm, resolveInvoicingProviderToSave } from '../features/settings/components/InvoicingToggleForm';
 import { OfflinePaymentNotice } from '../features/enrolment/components/OfflinePaymentNotice';
 
-const { update, eq, tenantState } = vi.hoisted(() => ({
+const { update, eq, tenantState, locked } = vi.hoisted(() => ({
+  locked: { to: null as string | null },
   update: vi.fn(),
   eq: vi.fn(),
   tenantState: {} as Record<string, unknown>,
 }));
 
 vi.mock('@/lib/supabase', () => ({
-  supabase: { from: () => ({ update: (p: unknown) => { update(p); return { eq: (...a: unknown[]) => eq(...a) }; } }) },
+  supabase: { rpc: async () => ({ data: locked.to, error: null }), from: () => ({ update: (p: unknown) => { update(p); return { eq: (...a: unknown[]) => eq(...a) }; } }) },
 }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', ...tenantState }) }));
 vi.mock('@/lib/query-client', () => ({ default: { invalidateQueries: vi.fn() } }));
@@ -32,6 +33,7 @@ vi.mock('react-i18next', () => ({
 
 afterEach(() => {
   cleanup();
+  locked.to = null;
   update.mockReset();
   eq.mockReset();
   for (const k of Object.keys(tenantState)) delete tenantState[k];
@@ -110,5 +112,42 @@ describe('OfflinePaymentNotice', () => {
   it('hides the block when the studio wrote nothing', () => {
     wrap(<OfflinePaymentNotice instructions="  " />);
     expect(screen.queryByTestId('offline-payment-instructions')).toBeNull();
+  });
+});
+
+describe('receipts software that is connected stays (owner, 30 Dec 2026)', () => {
+  it('Tax documents: no other software can be picked, and receipts can still be switched off', async () => {
+    Object.assign(tenantState, { payment_provider: 'offline', invoicing_provider: 'takbull' });
+    locked.to = 'takbull';
+    eq.mockResolvedValue({ error: null });
+    wrap(<InvoicingToggleForm />);
+    expect(await screen.findByText('settings.invoicing_toggle.locked')).toBeInTheDocument();
+    const select = screen.getByLabelText('settings.invoicing.provider');
+    expect(select).toBeDisabled();
+    expect([...select.querySelectorAll('option')].map((o) => o.value)).toEqual(['takbull']);
+    fireEvent.click(screen.getByLabelText('settings.invoicing_toggle.enabled_label'));
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith(expect.objectContaining({ invoicing_provider: 'none' })));
+  });
+
+  it('switched off after connecting: only the connected software can be switched back on', async () => {
+    Object.assign(tenantState, { payment_provider: 'offline', invoicing_provider: 'none' });
+    locked.to = 'ypay';
+    eq.mockResolvedValue({ error: null });
+    wrap(<InvoicingToggleForm />);
+    await new Promise((r) => setTimeout(r, 0));
+    fireEvent.click(screen.getByLabelText('settings.invoicing_toggle.enabled_label'));
+    expect(await screen.findByText('settings.invoicing_toggle.locked')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith(expect.objectContaining({ invoicing_provider: 'ypay' })));
+  });
+
+  it('not connected yet: the studio can still pick another', async () => {
+    Object.assign(tenantState, { payment_provider: 'offline', invoicing_provider: 'ypay' });
+    wrap(<InvoicingToggleForm />);
+    const select = screen.getByLabelText('settings.invoicing.provider');
+    expect(select).toBeEnabled();
+    expect([...select.querySelectorAll('option')].map((o) => o.value)).toEqual(expect.arrayContaining(['ypay', 'takbull']));
+    expect(screen.queryByText('settings.invoicing_toggle.locked')).not.toBeInTheDocument();
   });
 });

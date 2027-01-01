@@ -8,6 +8,7 @@ import { sendDeclineEmails } from "../_shared/payments/takbull/platform-decline-
 import { tenantBaseUrl, tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 import { retryCardCheckRefunds } from "../_shared/payments/takbull/platform-card-check.ts";
 import { alertCardCheckRefundFailed } from "../_shared/payments/takbull/platform-alerts.ts";
+import { settleCardAccounts } from "../_shared/payments/takbull/card-account-alerts.ts";
 import { retrySetupRefunds, runSetupOffers } from "../_shared/payments/takbull/platform-setup-offer.ts";
 import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
 import { renewalReminderEmail, runRenewalReminders, type RenewalDue } from "../_shared/payments/takbull/platform-renewal-reminder.ts";
@@ -37,7 +38,8 @@ import { cloudflareSaas } from "../_shared/custom-domain/cloudflare.ts";
  * paid is never charged again. The daily run also sends the trial-end emails
  * (_shared/platform-trial-emails.ts), the one reminder to people who left an email on the website
  * (_shared/signup-reminder.ts), the yearly renewal reminders
- * (platform-renewal-reminder.ts) and runs the set-up offer (platform-setup-offer.ts).
+ * (platform-renewal-reminder.ts), runs the set-up offer (platform-setup-offer.ts) and settles the
+ * card accounts OpalSwift pays for (card-account-alerts.ts).
  */
 Deno.serve(withMonitoring("run-platform-billing", async (req) => {
   const options = handleOptions(req);
@@ -130,6 +132,17 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
       if (trial.sent) console.log(`run-platform-billing: ${trial.sent} trial email(s) sent`);
     } catch (err) {
       console.error("run-platform-billing: trial emails failed", err);
+    }
+  }
+
+  // Studios whose plan ended (or started again): card payments off, and OpalSwift is told to stop
+  // paying for their Takbull account.
+  if (!tenantId) {
+    try {
+      const accounts = await settleCardAccounts(service);
+      if (accounts.stopped || accounts.resumed) console.log("run-platform-billing: card accounts", accounts);
+    } catch (err) {
+      console.error("run-platform-billing: card accounts failed", err);
     }
   }
 

@@ -14,7 +14,7 @@ import {
 } from './choiceStyles';
 
 /** The providers a studio chooses between when setting up or before its first payment. */
-export type ChoosablePaymentProvider = 'takbull' | 'grow' | 'ypay' | 'invoice4u' | 'offline';
+export type ChoosablePaymentProvider = 'grow' | 'ypay' | 'invoice4u' | 'offline';
 
 /**
  * Providers no longer offered (owner decision 2026-11-10): shown only to a studio that already
@@ -29,18 +29,6 @@ export function isOtherPaymentProvider(slug: string): boolean {
 /** Providers OpalSwift can't charge monthly fees through today (no saved cards in our integration). */
 export const NO_MONTHLY_FEE_PAYMENT_PROVIDERS = ['ypay', 'invoice4u'] as const;
 
-/**
- * Pure: the provider to keep when the "monthly fees?" answer changes. Invoice4U can't charge
- * monthly fees, so it falls back to the default, YPay. YPay stays shown
- * (owner decision 2026-11-06: to be tested with monthly fees before deciding).
- */
-export function providerForMonthlyAnswer(
-  monthlyFees: boolean,
-  provider: ChoosablePaymentProvider,
-): ChoosablePaymentProvider {
-  return monthlyFees && provider === 'invoice4u' ? 'ypay' : provider;
-}
-
 interface PaymentProviderChoiceProps {
   /** Keeps ids unique when the choice appears twice on a page. */
   idPrefix: string;
@@ -48,30 +36,20 @@ interface PaymentProviderChoiceProps {
   monthlyFees: boolean;
   provider: ChoosablePaymentProvider;
   onProviderChange: (provider: ChoosablePaymentProvider) => void;
-  /**
-   * Takbull PR 8: the setup wizard passes true once Takbull is launched for new studios
-   * (useTakbullLaunched); Takbull is then a real choice, listed first. Otherwise it stays
-   * "Coming soon". Settings doesn't pass it: an existing studio is never moved here.
-   */
-  takbullOffered?: boolean;
 }
 
 /**
- * How customers pay, used by the setup wizard and by Settings while the studio may still choose
- * (owner decisions 2026-11-06 and 2026-11-10, docs/plans/PAYMENT-OPTIONS-DECISION.md):
- *  - By card online through the studio's own YPay account (the default), or "No card payments
- *    yet: I'll record payments myself". Takbull is listed first, greyed out as "Coming soon",
- *    until it launches. Nothing else is offered.
- *  - A studio already on Grow or Invoice4U still sees its saved choice.
- * Whether the studio charges monthly fees is not asked here: it follows the payment flow. With
- * monthly fees, YPay shows a line that OpalSwift can't charge them through YPay yet.
+ * How customers pay, in Settings while the studio may still choose (owner decisions 2026-11-06 and
+ * 2026-11-10, docs/plans/PAYMENT-OPTIONS-DECISION.md): by card online through the studio's own YPay
+ * account, or "No card payments yet: I'll record payments myself". Cards through Takbull have their
+ * own card on the same page (features/card-payments). A studio already on Grow or Invoice4U still
+ * sees its saved choice. With monthly fees, YPay says OpalSwift can't charge them through it yet.
  */
 export function PaymentProviderChoice({
   idPrefix,
   monthlyFees,
   provider,
   onProviderChange,
-  takbullOffered = false,
 }: PaymentProviderChoiceProps) {
   const { t } = useTranslation();
   // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
@@ -95,7 +73,7 @@ export function PaymentProviderChoice({
             aria-describedby={hasLimits ? limitsId : undefined}
             onChange={() => onProviderChange(slug)}
           />
-          <span>{slug === 'takbull' ? t('payment_choice.takbull_label') : t(`studio_setup.payment_${slug}`)}</span>
+          <span>{t(`studio_setup.payment_${slug}`)}</span>
         </label>
         <ProviderLimits kind="payment" slug={slug} id={limitsId} className="ms-11 pb-2 pe-3" />
       </div>
@@ -106,37 +84,6 @@ export function PaymentProviderChoice({
     <fieldset>
       <legend className={CHOICE_LEGEND}>{t('studio_setup.payment_question')}</legend>
       <div className={CHOICE_GROUP}>
-        {takbullOffered && radio('takbull')}
-        {/* Monthly charges on a saved Takbull card (#360) wait on Takbull: a note, never a block. */}
-        {takbullOffered && monthlyFees && provider === 'takbull' && (
-          <p className="ms-11 pb-2 pe-3 text-xs text-muted-foreground" role="note">
-            {t(classes ? 'payment_choice.takbull_monthly_note' : 'payment_choice.takbull_monthly_note_general')}
-          </p>
-        )}
-        {/* Until it launches, Takbull is shown but can't be picked (owner decision 2026-11-10). */}
-        {!takbullOffered && (
-          <label className={`${CHOICE_ROW} cursor-not-allowed text-gray-600`}>
-            <input
-              type="radio"
-              className={CHOICE_RADIO}
-              name={`${idPrefix}-payment`}
-              value="takbull"
-              checked={false}
-              disabled
-              aria-describedby={`${idPrefix}-payment-takbull-soon`}
-              readOnly
-            />
-            <span>
-              {t('payment_choice.takbull_label')}{' '}
-              <span
-                id={`${idPrefix}-payment-takbull-soon`}
-                className="ms-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"
-              >
-                {t('payment_choice.coming_soon')}
-              </span>
-            </span>
-          </label>
-        )}
         {radio('ypay')}
         {monthlyFees && provider === 'ypay' && (
           <p className="ms-11 pb-2 pe-3 text-xs text-muted-foreground" role="note">

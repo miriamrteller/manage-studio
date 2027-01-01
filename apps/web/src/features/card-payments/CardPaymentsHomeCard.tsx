@@ -33,7 +33,9 @@ export function CardPaymentsHomeCard() {
   const key = dismissKey(tenant?.id, state ?? '');
   const [closed, setClosed] = useState(() => readClosed(key));
 
-  if (!info.shown || (state !== 'wanted' && state !== 'waiting') || closed || readClosed(key)) return null;
+  // Asked for on a free trial: the next step shows once the studio is on a plan.
+  if (!info.shown || !info.canOpenAccount || info.ownTakbull) return null;
+  if ((state !== 'wanted' && state !== 'waiting') || closed || readClosed(key)) return null;
 
   const close = () => {
     try {

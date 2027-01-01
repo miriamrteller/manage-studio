@@ -5,12 +5,13 @@ export interface CardPaymentsRow {
   card_payments_state: string | null;
   takbull_account_opened_at: string | null;
   payment_provider: string | null;
+  invoicing_provider: string | null;
 }
 
 export async function fetchCardPaymentsRow(tenantId: string): Promise<CardPaymentsRow> {
   const { data, error } = await supabase
     .from('tenants')
-    .select('card_payments_state, takbull_account_opened_at, payment_provider')
+    .select('card_payments_state, takbull_account_opened_at, payment_provider, invoicing_provider')
     .eq('id', tenantId)
     .single();
   if (error) throw error;
@@ -35,4 +36,21 @@ export async function fetchUpayLookupDetails(): Promise<UpayLookupDetails> {
   const body = await parseFunctionInvokeBody(data, error);
   if (!body?.prefill) throw new Error('prefill unavailable');
   return body.prefill as UpayLookupDetails;
+}
+
+/**
+ * Whether OpalSwift opens and pays for this studio's card account now: on a paid plan, or picked by
+ * the platform owner. The database's rule, the same one the server checks before it opens anything.
+ */
+export async function fetchCardAccountOpen(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('my_card_account_open');
+  if (error) throw error;
+  return data === true;
+}
+
+/** The studio's own Takbull keys are saved. */
+export async function fetchOwnTakbullConnected(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('tenant_takbull_connected');
+  if (error) throw error;
+  return data === true;
 }

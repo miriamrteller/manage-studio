@@ -185,14 +185,13 @@ Deno.test("pages say what the studio calls its work, and never leave its place o
 });
 
 // Bug (31 Dec 2026): "What other payment integrations can I connect to?" found the payments page,
-// but only its first parts were sent, so the AI never saw the provider choice naming YPay and
-// Takbull ("Coming soon"). The parts that match the question now go first, each one a short look.
+// but only its first parts were sent, so the AI never saw the parts naming YPay and Takbull. The parts that match the question now go first, each one a short look.
 Deno.test("bug 31 Dec: the part of the page the question is about is sent, in English and Hebrew", () => {
   const asks = [
-    { language: "en" as const, question: "What other payment integrations can I connect to via OpalSwift?", label: "Settings › Online payments", soon: "Coming soon" },
-    { language: "he" as const, question: "לאילו עוד חברות תשלום אפשר להתחבר דרך OpalSwift?", label: "הגדרות › תשלום אונליין", soon: "בקרוב" },
+    { language: "en" as const, question: "What other payment integrations can I connect to via OpalSwift?", label: "Settings › Online payments" },
+    { language: "he" as const, question: "לאילו עוד חברות תשלום אפשר להתחבר דרך OpalSwift?", label: "הגדרות › תשלום אונליין" },
   ];
-  for (const { language, question, label, soon } of asks) {
+  for (const { language, question, label } of asks) {
     const menu = language === "en"
       ? [...danceMenu, { path: "/admin/settings?tab=payment", label }]
       : [
@@ -207,7 +206,7 @@ Deno.test("bug 31 Dec: the part of the page the question is about is sent, in En
     const payments = found.find((p) => p.path === "/admin/settings?tab=payment");
     assert(payments, `${language}: payments page not found`);
     const sent = JSON.stringify(payments.parts);
-    for (const word of ["YPay", "Takbull", soon]) assert(sent.includes(word), `${language}: ${word} not sent`);
+    for (const word of ["YPay", "Takbull"]) assert(sent.includes(word), `${language}: ${word} not sent`);
   }
 });
 

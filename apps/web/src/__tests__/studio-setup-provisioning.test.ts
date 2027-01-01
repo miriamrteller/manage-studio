@@ -19,6 +19,7 @@ import {
 import { UNFINISHED_INVOICING_PROVIDERS, UNFINISHED_PAYMENT_PROVIDERS } from '@shared/providerPairing';
 import { STUDIO_INVOICING_OPTIONS, STUDIO_PAYMENT_OPTIONS } from '@/features/platform/services/studioSetupService';
 import { INITIAL_FORM, toSetupRequest } from '@/features/platform/lib/studioSetupForm';
+import { isBusinessNumber } from '@shared/cardOnboarding';
 
 const migration = readFileSync(
   resolve(__dirname, '../../../../supabase/migrations/20261101133015_provision_studio.sql'),
@@ -141,10 +142,47 @@ describe('provider options', () => {
     expect(migration).toMatch(/accent_color SET DEFAULT '#21D1C2'/);
   });
 
-  it('the wizard defaults to YPay with YPay documents (nothing needs connecting to finish)', () => {
+  it('the wizard starts every studio at the studio with no documents (nothing needs connecting to finish)', () => {
     const request = toSetupRequest({ ...INITIAL_FORM, name: 'X', subdomain: 'x', ownerEmail: 'a@b.co' });
-    expect(request).toMatchObject({ paymentProvider: 'ypay', invoicingProvider: 'ypay', languageDefault: 'en', currency: 'ILS' });
+    expect(request).toMatchObject({
+      paymentProvider: 'offline', invoicingProvider: 'none', languageDefault: 'en', currency: 'ILS',
+      payments: { cardsWanted: false, cardsDeclined: false, invoicingElsewhere: false },
+    });
+    expect(toSetupRequest({ ...INITIAL_FORM, invoicingAnswer: 'takbull', wantsCards: true })).toMatchObject({
+      paymentProvider: 'offline', invoicingProvider: 'takbull', payments: { cardsWanted: true, cardsDeclined: false, invoicingElsewhere: false },
+    });
+    expect(toSetupRequest({ ...INITIAL_FORM, invoicingAnswer: 'other' })).toMatchObject({
+      invoicingProvider: 'none', payments: { cardsWanted: false, cardsDeclined: false, invoicingElsewhere: true },
+    });
     expect(ProvisionStudioSchema.safeParse(request).success).toBe(true);
+  });
+
+  it('a business number starts the studio with Takbull; its own choice or other software wins', () => {
+    const base = { ...INITIAL_FORM, name: 'X', subdomain: 'x', ownerEmail: 'a@b.co', businessNumber: ' 512 345-678 ' };
+    const request = toSetupRequest(base);
+    expect(request).toMatchObject({ contact: { businessNumber: '512345678' }, payments: { cardsWanted: true, cardsDeclined: false } });
+    expect(ProvisionStudioSchema.safeParse(request).success).toBe(true);
+    expect(toSetupRequest({ ...base, wantsCards: false }).payments).toMatchObject({ cardsWanted: false, cardsDeclined: true });
+    for (const invoicingAnswer of ['ypay', 'takbull', 'other'] as const) {
+      expect(toSetupRequest({ ...base, invoicingAnswer }).payments.cardsWanted).toBe(false);
+      expect(toSetupRequest({ ...base, invoicingAnswer, wantsCards: true }).payments.cardsWanted).toBe(true);
+    }
+    expect(toSetupRequest({ ...base, businessNumber: '' }).payments.cardsWanted).toBe(false);
+    for (const wrong of ['1234567', '1234567890', '51234567a']) expect(isBusinessNumber(wrong)).toBe(false);
+  });
+
+  it('the answers are saved before the business number, so the number keeps to them', async () => {
+    const order: string[] = [];
+    const input = ProvisionStudioSchema.parse({
+      ...base, paymentProvider: 'offline', invoicingProvider: 'none',
+      payments: { cardsDeclined: true }, contact: { businessNumber: '512345678' },
+    });
+    await provisionStudio({
+      ...fakeDeps(),
+      applyPayments: async (_id, wish) => void order.push(`declined ${wish.cardsDeclined}`),
+      applyContact: async (_id, contact) => void order.push(`number ${contact.businessNumber}`),
+    }, input);
+    expect(order).toEqual(['declined true', 'number 512345678']);
   });
 
   it('the optional business address and phone are sent only when filled in', () => {
@@ -156,6 +194,17 @@ describe('provider options', () => {
 });
 
 describe('provisionStudio', () => {
+  it('keeps the payments answers on the new studio, and a failure there never fails the sign-up', async () => {
+    const applyPayments = vi.fn(async () => {});
+    const input = ProvisionStudioSchema.parse({ ...base, paymentProvider: 'offline', invoicingProvider: 'none', payments: { cardsWanted: true, invoicingElsewhere: true } });
+    expect(await provisionStudio({ ...fakeDeps(), applyPayments }, input)).toMatchObject({ ok: true });
+    expect(applyPayments).toHaveBeenCalledWith('tenant-new', { cardsWanted: true, cardsDeclined: false, invoicingElsewhere: true });
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    applyPayments.mockRejectedValue(new Error('down'));
+    expect(await provisionStudio({ ...fakeDeps(), applyPayments }, input)).toMatchObject({ ok: true });
+    spy.mockRestore();
+  });
+
   it('creates an offline + no-documents studio and invites the owner as its admin', async () => {
     const deps = fakeDeps();
     const input = ProvisionStudioSchema.parse({ ...base, paymentProvider: 'offline', invoicingProvider: 'none' });

@@ -36,6 +36,8 @@ export const CAN_CHANGE = {
   cards_on_or_off: { file: 'apps/web/src/features/pay-direct/useStudioCardSwitch.ts', has: /update\(\{ takes_cards: on \}\)/ },
   studio_tips: { file: 'apps/web/src/features/settings/services/studioTipsService.ts', has: /set_studio_tips/ },
   plan_card: { file: `${SETTINGS}/PlatformPlanSection.tsx`, has: /startCardChange\(/ },
+  connect_own_ypay: { file: `${SETTINGS}/PaymentSettingsForm.tsx`, has: /invoicing_provider === 'ypay' \?/ },
+  connect_own_takbull: { file: `${SETTINGS}/TakbullTestingForm.tsx`, has: /rpc\('save_tenant_takbull_credentials'/ },
   ai_link: { file: 'apps/web/src/features/finance-admin/agent/AgentLinkCard.tsx', has: /switchOff/ },
   // The gentle pause steps (owner, 31 Dec 2026): what pauses when, and that the rest keeps working.
   pause_steps: { file: 'packages/shared/src/platformPlan.ts', has: /PAUSE_STEP_DAYS = \{ newWork: 7, admin: 14, bookings: 28 \}[\s\S]*if \(t < Date\.parse\(steps\.newWork\)\) return 'unpaid'/ },
@@ -111,6 +113,12 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
   'whats_new.items.card_switch.body': { checked: 'a21b4127', true_because: ['cards_on_or_off'] },
   'whats_new.items.own_words.body': { checked: 'd2695df5', true_because: ['how_you_work'] },
   'whats_new.items.studio_tips.body': { checked: '0d47bb62', true_because: ['studio_tips'] },
+  'errors.invoicing_locked': { checked: 'd4b0041a', true_because: [{ database: 'guard_invoicing_software', has: /invoicing_software_locked/ }] },
+  'settings.invoicing_toggle.locked': { checked: '3546d95b', true_because: [{ database: 'guard_invoicing_software', has: /invoicing_software_locked/ }] },
+  'card_payments.invoicing.hint': { checked: 'f3e29f82', true_because: [{ database: 'guard_invoicing_software', has: /invoicing_software_locked/ }] },
+  'card_payments.invoicing.ypay_next': { checked: '66b6a315', true_because: ['connect_own_ypay'] },
+  'card_payments.invoicing.takbull_next': { checked: '1461f671', true_because: ['connect_own_takbull'] },
+  'card_payments.form.not_registered': { checked: '6929343a', true_because: ['legal_details'] },
   'shared:platform.trial.ended_2': { checked: '1a578a64', true_because: ['pause_steps', 'pause_new_work'] },
   'shared:platform.pause.stopped_body': { checked: 'f0a8592a', true_because: ['pause_steps', 'pause_new_work'] },
   'website:index.html: With the Tax Authority, you add VAT and ': { checked: '60fb4c02', true_because: ['legal_details', 'receipt_type'] },
@@ -119,11 +127,6 @@ export const PROMISES: Readonly<Record<string, { checked: string; true_because: 
 
 /** Lines another open build is replacing. Take a line off this list as soon as that build is in. */
 export const BEING_REPLACED: Readonly<Record<string, string>> = {
-  'card_payments.want_cards_hint': 'PR 1203 rewrites the payments step of sign-up',
-  'card_payments.form.not_registered': 'PR 1203 rewrites the payments step of sign-up',
-  'studio_setup.payments_later': 'PR 1203 rewrites the payments step of sign-up',
-  'settings.takbull_open.not_registered': 'PR 1203 takes this form away',
-  'platform_features.whole.takbull_testing.hint': 'PR 1203 takes this switch away',
 };
 
 /** Menus of other companies' sites (SmugMug, Wix, Instagram …): their names, not ours. */

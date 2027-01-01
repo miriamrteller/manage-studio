@@ -8450,6 +8450,9 @@ export type Database = {
                     billing_policy: Json;
                     bookings_close_at: string | null;
                     business_preset: string;
+                    card_account_notice: string | null;
+                    card_account_unpaid_since: string | null;
+                    card_payments_declined_at: string | null;
                     card_payments_state: string | null;
                     celebrations: Json;
                     chrome_style: string;
@@ -8483,6 +8486,8 @@ export type Database = {
                     invoicing_auth_checked_at: string | null;
                     invoicing_auth_valid_until: string | null;
                     invoicing_credentials_updated_at: string | null;
+                    invoicing_elsewhere: boolean;
+                    invoicing_locked_to: string | null;
                     invoicing_provider: string;
                     invoicing_secret_enc: string | null;
                     labels: Json;
@@ -8545,6 +8550,7 @@ export type Database = {
                     sub_status: string;
                     subdomain: string;
                     takbull_account_opened_at: string | null;
+                    takbull_account_opening_at: string | null;
                     takbull_api_key_enc: string | null;
                     takbull_api_secret_enc: string | null;
                     takbull_credentials_updated_at: string | null;
@@ -8573,6 +8579,9 @@ export type Database = {
                     billing_policy?: Json;
                     bookings_close_at?: string | null;
                     business_preset?: string;
+                    card_account_notice?: string | null;
+                    card_account_unpaid_since?: string | null;
+                    card_payments_declined_at?: string | null;
                     card_payments_state?: string | null;
                     celebrations?: Json;
                     chrome_style?: string;
@@ -8606,6 +8615,8 @@ export type Database = {
                     invoicing_auth_checked_at?: string | null;
                     invoicing_auth_valid_until?: string | null;
                     invoicing_credentials_updated_at?: string | null;
+                    invoicing_elsewhere?: boolean;
+                    invoicing_locked_to?: string | null;
                     invoicing_provider?: string;
                     invoicing_secret_enc?: string | null;
                     labels?: Json;
@@ -8668,6 +8679,7 @@ export type Database = {
                     sub_status?: string;
                     subdomain: string;
                     takbull_account_opened_at?: string | null;
+                    takbull_account_opening_at?: string | null;
                     takbull_api_key_enc?: string | null;
                     takbull_api_secret_enc?: string | null;
                     takbull_credentials_updated_at?: string | null;
@@ -8696,6 +8708,9 @@ export type Database = {
                     billing_policy?: Json;
                     bookings_close_at?: string | null;
                     business_preset?: string;
+                    card_account_notice?: string | null;
+                    card_account_unpaid_since?: string | null;
+                    card_payments_declined_at?: string | null;
                     card_payments_state?: string | null;
                     celebrations?: Json;
                     chrome_style?: string;
@@ -8729,6 +8744,8 @@ export type Database = {
                     invoicing_auth_checked_at?: string | null;
                     invoicing_auth_valid_until?: string | null;
                     invoicing_credentials_updated_at?: string | null;
+                    invoicing_elsewhere?: boolean;
+                    invoicing_locked_to?: string | null;
                     invoicing_provider?: string;
                     invoicing_secret_enc?: string | null;
                     labels?: Json;
@@ -8791,6 +8808,7 @@ export type Database = {
                     sub_status?: string;
                     subdomain?: string;
                     takbull_account_opened_at?: string | null;
+                    takbull_account_opening_at?: string | null;
                     takbull_api_key_enc?: string | null;
                     takbull_api_secret_enc?: string | null;
                     takbull_credentials_updated_at?: string | null;
@@ -9651,6 +9669,12 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            begin_takbull_account: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: string;
+            };
             book_class_with_card: {
                 Args: {
                     p_card_id: string;
@@ -9723,6 +9747,12 @@ export type Database = {
                     p_order_id: string;
                 };
                 Returns: undefined;
+            };
+            card_account_open_for: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
             };
             card_onboarding_live: {
                 Args: never;
@@ -11384,6 +11414,14 @@ export type Database = {
                 };
                 Returns: string;
             };
+            my_card_account_open: {
+                Args: never;
+                Returns: boolean;
+            };
+            my_invoicing_locked_to: {
+                Args: never;
+                Returns: string;
+            };
             my_login_has_password: {
                 Args: never;
                 Returns: boolean;
@@ -12688,6 +12726,15 @@ export type Database = {
                     p_tenant_id: string;
                 };
                 Returns: undefined;
+            };
+            settle_card_accounts: {
+                Args: never;
+                Returns: {
+                    change: string;
+                    merchant_id: string;
+                    name: string;
+                    tenant_id: string;
+                }[];
             };
             setup_call_credit_for: {
                 Args: {

@@ -22,6 +22,8 @@ type Rule = { key: string; test: RegExp };
 /** Situations the person can do something about, in the order they are checked. */
 const KNOWN: Rule[] = [
   { key: 'errors.not_taking_bookings', test: /studio_not_taking_bookings/ },
+  { key: 'errors.card_plan_ended', test: /card_account_plan_ended/ },
+  { key: 'errors.invoicing_locked', test: /invoicing_software_locked/ },
   { key: 'errors.signed_out', test: /^missing authorization|^invalid session$|jwt expired|auth session missing|not authenticated|refresh token|session_not_found|invalid jwt/i },
   { key: 'errors.forbidden', test: /permission denied|row-level security|\b403\b|^(forbidden|unauthori[sz]ed|admin access required|not authori[sz]ed|not allowed to)\b/i },
   { key: 'errors.duplicate', test: /duplicate key|unique constraint/i },

@@ -8,12 +8,11 @@
  *    bank transfer, but refuses other providers' card payments: ypay or offline payments.
  *  - green_invoice issues standalone documents for any payment.
  *  - takbull issues the document with its own card charge, and standalone documents for money
- *    recorded by hand: takbull or offline payments. Not offered yet (hidden until Takbull is
- *    launched), so it is not in PAIRABLE_INVOICING_PROVIDERS.
+ *    recorded by hand: takbull or offline payments.
  *  - none: no documents through OpalSwift; pairs with anything.
  *  - yesh and tranzila invoicing are not built yet, so they are never offered.
  */
-export declare const PAIRABLE_INVOICING_PROVIDERS: readonly ["grow", "icount", "invoice4u", "ypay", "green_invoice", "none"];
+export declare const PAIRABLE_INVOICING_PROVIDERS: readonly ["grow", "icount", "invoice4u", "ypay", "takbull", "green_invoice", "none"];
 /**
  * Owner decision 2026-11-10 (docs/plans/PAYMENT-OPTIONS-DECISION.md): the only payment choices
  * are the studio's own YPay, pay at the studio, and later Takbull. These are hidden from every

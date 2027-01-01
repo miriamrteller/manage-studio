@@ -12,16 +12,19 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { upayStatusMessage, upayWhatsAppUrl, UPAY_CONTACT, cardOnboardingShown } from '@shared/cardOnboarding';
 
 const h = vi.hoisted(() => ({
-  row: { card_payments_state: null as string | null, takbull_account_opened_at: null as string | null, payment_provider: 'offline' },
+  row: { card_payments_state: null as string | null, takbull_account_opened_at: null as string | null, payment_provider: 'offline', invoicing_provider: 'none' },
+  /** my_card_account_open(): on a paid plan, or picked by the platform owner. */
+  mayOpen: true,
+  ownConnected: false,
+  showsPlan: true,
+  takesCards: true,
   rpc: vi.fn(),
   invoke: vi.fn(),
   devSite: true,
-  testFeature: true,
 }));
 
-vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't-1', subdomain: 'harbour' }) }));
-// The platform owner's test switch: card accounts open only with it until card onboarding is live.
-vi.mock('@/hooks/useFeatureGate', () => ({ useFeatureGate: () => ({ hasFeature: () => h.testFeature }) }));
+vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't-1', subdomain: 'harbour', takes_cards: h.takesCards }) }));
+vi.mock('@/features/settings/components/PlatformPlanSection', () => ({ useShowsPlatformPlan: () => h.showsPlan }));
 vi.mock('@/lib/devStudioPicker', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/devStudioPicker')>()),
   isDevSite: () => h.devSite,
@@ -57,10 +60,16 @@ function renderWith(ui: React.ReactElement) {
 beforeEach(async () => {
   await i18n.changeLanguage('en');
   h.devSite = true;
-  h.testFeature = true;
-  h.row = { card_payments_state: null, takbull_account_opened_at: null, payment_provider: 'offline' };
+  h.mayOpen = true;
+  h.ownConnected = false;
+  h.showsPlan = true;
+  h.takesCards = true;
+  h.row = { card_payments_state: null, takbull_account_opened_at: null, payment_provider: 'offline', invoicing_provider: 'none' };
   h.rpc.mockReset();
-  h.rpc.mockResolvedValue({ data: null, error: null });
+  h.rpc.mockImplementation(async (fn: string) => ({
+    data: fn === 'my_card_account_open' ? h.mayOpen : fn === 'tenant_takbull_connected' ? h.ownConnected : null,
+    error: null,
+  }));
   h.invoke.mockReset();
   h.invoke.mockResolvedValue({ data: { ok: true, prefill: PREFILL }, error: null });
   window.localStorage.clear();
@@ -82,47 +91,86 @@ describe('UPay WhatsApp message', () => {
     expect(upayWhatsAppUrl('a b\nc')).toBe('https://wa.me/972559763169?text=a%20b%0Ac');
   });
 
-  it('shows on the dev website only until it is confirmed for live', () => {
+  it('shows on the live website, and can still be held back by its one switch', () => {
     expect(cardOnboardingShown(true)).toBe(true);
-    expect(cardOnboardingShown(false)).toBe(false);
-    expect(cardOnboardingShown(false, true)).toBe(true);
+    expect(cardOnboardingShown(false)).toBe(true);
+    expect(cardOnboardingShown(false, false)).toBe(false);
   });
 });
 
 describe('Settings → Payments → Card payments', () => {
-  it('not set up: a status line (not a tick) and one action', async () => {
+  it('on a free trial: why it waits, what it will cost, what works now, and "Choose a plan"; no form', async () => {
+    h.mayOpen = false;
+    h.devSite = false;
+    h.row.card_payments_state = 'wanted';
+    renderWith(<CardPaymentsSettingsCard />);
+    expect(await screen.findByText('Opens with a paid plan')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What it will cost you' })).toBeInTheDocument();
+    expect(screen.getByText('1.4% plus VAT, taken by UPay, the card company.')).toBeInTheDocument();
+    expect(screen.getByText('During your trial')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Choose a plan' })).toHaveAttribute('href', '#platform-plan-title');
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(h.invoke).not.toHaveBeenCalled();
+  });
+
+  it('a studio with no plan page and no pick from the platform owner sees nothing', async () => {
+    h.mayOpen = false;
+    h.showsPlan = false;
+    const { container } = renderWith(<CardPaymentsSettingsCard />);
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('my_card_account_open'));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('on a paid plan: whose account, who pays what, who approves and leaving, before any detail is asked', async () => {
     renderWith(<CardPaymentsSettingsCard />);
     expect(await screen.findByText('Not set up yet')).toBeInTheDocument();
+    for (const fact of ['Whose account it is', 'What OpalSwift pays', 'What you pay', 'Your receipts', 'UPay has to approve you', 'If you leave OpalSwift']) {
+      expect(screen.getByText(fact)).toBeInTheDocument();
+    }
+    expect(screen.getByText('Card payments and receipts powered by Takbull')).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Add card payments' }));
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    h.rpc.mockImplementation(async (fn: string) => {
+      if (fn === 'set_card_payments_state') h.row = { ...h.row, card_payments_state: 'wanted' };
+      return { data: fn === 'my_card_account_open', error: null };
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_card_payments_state', { p_tenant_id: 't-1', p_state: 'wanted' }));
   });
 
-  it('waiting for your details: the form, naming the provider only in "powered by", with "Not now"', async () => {
+  it('waiting for your details: Continue opens the form, Back returns, "Not now" clears the wish', async () => {
     h.row.card_payments_state = 'wanted';
     renderWith(<CardPaymentsSettingsCard />);
     expect(await screen.findByText('Waiting for your details')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open my card account' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByRole('button', { name: 'Open my card account' })).toBeInTheDocument();
     expect(screen.getByText(/OpalSwift doesn't save them anywhere/)).toBeInTheDocument();
-    // Takbull is named only in the "powered by" line (owner, 23 Dec 2026), shown with the card steps.
-    expect(screen.getByText('Card payments and receipts powered by Takbull')).toBeInTheDocument();
-    expect(document.body.textContent!.replace('Card payments and receipts powered by Takbull', '')).not.toMatch(/Takbull/);
-    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_card_payments_state', { p_tenant_id: 't-1', p_state: null }));
   });
 
-  it('before launch, a studio without the test switch sees a note instead of the form', async () => {
-    h.row.card_payments_state = 'wanted';
-    h.testFeature = false;
+  it('its own Takbull account: keys first, then the studio turns cards on itself', async () => {
+    h.row.invoicing_provider = 'takbull';
+    h.mayOpen = false;
+    const first = renderWith(<CardPaymentsSettingsCard />);
+    expect(await screen.findByText('First save your Takbull keys, further down this page.')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
+    first.unmount();
+    h.ownConnected = true;
     renderWith(<CardPaymentsSettingsCard />);
-    expect(await screen.findByText("Card payments aren't open for your studio yet.")).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Open my card account' })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'My Takbull account takes cards: turn on' }));
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_card_payments_state', { p_tenant_id: 't-1', p_state: 'on' }));
   });
 
-  it('before launch, a studio without the test switch is not offered card payments', async () => {
-    h.testFeature = false;
-    const { container } = renderWith(<CardPaymentsSettingsCard />);
-    await waitFor(() => expect(container.textContent).toBe(''));
+  it('the plan ended: cards are off, the account is still theirs, and a plan brings them back', async () => {
+    h.row = { card_payments_state: 'on', takbull_account_opened_at: '2026-12-23T08:00:00Z', payment_provider: 'takbull', invoicing_provider: 'takbull' };
+    h.mayOpen = false;
+    renderWith(<CardPaymentsSettingsCard />);
+    expect(await screen.findByText('Off, because your plan ended')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Choose a plan' })).toBeInTheDocument();
   });
 
   it('the database lock flips together with CARD_ONBOARDING_LIVE', async () => {
@@ -137,7 +185,7 @@ describe('Settings → Payments → Card payments', () => {
   });
 
   it('waiting for UPay: contacts, a WhatsApp link with our details only, and "UPay approved me"', async () => {
-    h.row = { card_payments_state: 'waiting', takbull_account_opened_at: '2026-12-23T08:00:00Z', payment_provider: 'offline' };
+    h.row = { card_payments_state: 'waiting', takbull_account_opened_at: '2026-12-23T08:00:00Z', payment_provider: 'offline', invoicing_provider: 'takbull' };
     renderWith(<CardPaymentsSettingsCard />);
     expect(await screen.findByText('Waiting for UPay')).toBeInTheDocument();
     expect(screen.getByText('03-8008729')).toBeInTheDocument();
@@ -153,38 +201,42 @@ describe('Settings → Payments → Card payments', () => {
   });
 
   it('on: says clients can pay by card', async () => {
-    h.row = { card_payments_state: 'on', takbull_account_opened_at: '2026-12-23T08:00:00Z', payment_provider: 'takbull' };
+    h.row = { card_payments_state: 'on', takbull_account_opened_at: '2026-12-23T08:00:00Z', payment_provider: 'takbull', invoicing_provider: 'takbull' };
     renderWith(<CardPaymentsSettingsCard />);
     expect(await screen.findByText('On')).toBeInTheDocument();
     expect(screen.getByText('Clients can pay by card on your payment pages.')).toBeInTheDocument();
   });
 
+  it('on, but switched off in "Card (online)": never says clients can pay by card', async () => {
+    h.row = { card_payments_state: 'on', takbull_account_opened_at: '2026-12-23T08:00:00Z', payment_provider: 'takbull', invoicing_provider: 'takbull' };
+    h.takesCards = false;
+    renderWith(<CardPaymentsSettingsCard />);
+    expect(await screen.findByText('Switched off')).toBeInTheDocument();
+    expect(screen.getByText(/use "Card \(online\)" at the top of this page/)).toBeInTheDocument();
+    expect(screen.queryByText('Clients can pay by card on your payment pages.')).toBeNull();
+  });
+
   it('a receipts account already open without cards: nothing offered until adding cards later is confirmed', async () => {
-    h.row = { card_payments_state: null, takbull_account_opened_at: '2026-12-01T08:00:00Z', payment_provider: 'takbull' };
+    h.row = { card_payments_state: null, takbull_account_opened_at: '2026-12-01T08:00:00Z', payment_provider: 'takbull', invoicing_provider: 'takbull' };
     const { container } = renderWith(<CardPaymentsSettingsCard />);
     await waitFor(() => expect(h.invoke).not.toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 20));
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('"Powered by Takbull" stays off the live website until the card steps go live there', () => {
+  it('"Powered by Takbull" shows on the live website with the card steps', () => {
     h.devSite = false;
-    const { container } = renderWith(<PoweredByTakbull />);
-    expect(container.textContent).toBe('');
-  });
-
-  it('live website: hidden until CARD_ONBOARDING_LIVE', async () => {
-    h.devSite = false;
-    const { container } = renderWith(<CardPaymentsSettingsCard />);
-    await new Promise((r) => setTimeout(r, 20));
-    expect(container).toBeEmptyDOMElement();
+    renderWith(<PoweredByTakbull />);
+    expect(screen.getByText('Card payments and receipts powered by Takbull')).toBeInTheDocument();
   });
 
   it('reads well in Hebrew', async () => {
     await i18n.changeLanguage('he');
     renderWith(<CardPaymentsSettingsCard />);
     expect(await screen.findByText('עדיין לא הופעל')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'הוספת תשלום באשראי' })).toBeInTheDocument();
+    expect(screen.getByText('של מי החשבון')).toBeInTheDocument();
+    expect(screen.getByText(/^1\.4% בתוספת מע״מ על כל תשלום באשראי/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'המשך' })).toBeInTheDocument();
   });
 });
 
@@ -199,10 +251,18 @@ describe('Home card', () => {
   });
 
   it('waiting for UPay: the same next steps and contacts', async () => {
-    h.row = { card_payments_state: 'waiting', takbull_account_opened_at: '2026-12-23T08:00:00Z', payment_provider: 'offline' };
+    h.row = { card_payments_state: 'waiting', takbull_account_opened_at: '2026-12-23T08:00:00Z', payment_provider: 'offline', invoicing_provider: 'takbull' };
     renderWith(<CardPaymentsHomeCard />);
     expect(await screen.findByText('Card payments: what happens next')).toBeInTheDocument();
     expect(screen.getByText(/UPay may phone you, probably in Hebrew/)).toBeInTheDocument();
+  });
+
+  it('asked for on a free trial: no card on Home, since there is nothing to fill in yet', async () => {
+    h.row.card_payments_state = 'wanted';
+    h.mayOpen = false;
+    const { container } = renderWith(<CardPaymentsHomeCard />);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('nothing asked for, or already on: no card', async () => {

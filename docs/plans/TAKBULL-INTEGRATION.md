@@ -106,7 +106,7 @@ What already exists and Takbull plugs into:
      - Refunds recorded by hand: `isNegativeDocument`, 401 for a receipt studio and 330 for a tax invoice-receipt studio (lawyer list row 23, `[[ACCOUNTANT: confirm]]`).
      - Card money is never documented here: a Takbull card payment's document comes with the charge (`documentRouteFor`: `skip_issued_with_charge`). A refund of a Takbull card payment recorded by hand is `not_issued`, to be done in Takbull.
      - Takbull returns the document number and id but no link (none in the docs), so the client email has no link.
-     - Pairing: `takbull` invoicing pairs with `takbull` or `offline` payments (web + edge), but is **not** in `PAIRABLE_INVOICING_PROVIDERS`, so it isn't offered until PR 8.
+     - Pairing: `takbull` invoicing pairs with `takbull` or `offline` payments (web + edge).
      - The accountant export uses the issued document kind; "Takbull" / "תקבול" added to the provider names.
      - `documentDate` is not sent (its format isn't documented), so Takbull dates the document itself.
 6. **Online Bit, instalments and project payment links.**
@@ -133,6 +133,22 @@ What already exists and Takbull plugs into:
      - **Server:** `provision_studio` accepts `takbull` for payments and documents only while the switch is on. It changes no existing studio.
      - **Settings → Payments:** a studio whose payments or documents are Takbull sees the Takbull keys form on every site, without "(testing)". Settings still never offers Takbull to an existing studio as a new choice.
      - Not built: the business-status question in the wizard (a studio that isn't registered can't take cards through Takbull; owner-confirmed, support email 2026-11-08). For now the studio owner picks pay at the studio.
+
+9. **On the live website, for paying studios** (owner, 29 Dec 2026: "takbul needs to be on"; "not for trials"; five drawings approved). This replaces the wizard and launch switch of PR 8.
+   - **One switch, in code:** `CARD_ONBOARDING_LIVE` (web) and `card_onboarding_live()` (database), kept equal by a test. `is_takbull_launched()` gives the same answer; `platform_billing_settings.takbull_launched` is no longer read.
+   - **Who may open an account:** `card_account_open_for(studio)`: on a paid plan, or ticked "Card account without a paid plan" in Platform → Features while its free time lasts. `takbull-open-account` asks it before anything is sent; the studio's screens ask the same through `my_card_account_open()`.
+   - **Costs:** OpalSwift pays to open the account and its monthly cost (`cardAccountCosts.ts`, HQ's screens only, left out of Ask OpalSwift's index). The studio pays UPay 1.4% plus VAT of each card payment (`CARD_FEE_PERCENT`).
+   - **The package id** is typed in Platform → Billing. Without it nothing is opened, because Takbull would open a free account that takes no cards.
+   - **Takbull's half-way answers:** 600111 (UPay's part failed) keeps the keys, receipts work and OpalSwift is emailed. 600125 (paid, not finished) is sent once more; if that doesn't finish it, OpalSwift asks Takbull's support.
+   - **Never paid for twice:** Takbull charges OpalSwift's card when it opens an account, so `begin_takbull_account(studio)` lets one request through at a time. Only the codes Takbull's docs give for "no" let the studio correct its details and try again. After anything else (no answer in time, HTTP 5xx, 600125, 600126, an unexplained code, no keys, keys not saved) nothing more is sent for 3 days: the studio is asked to wait, and OpalSwift is emailed at once and daily. A database read that fails opens nothing.
+   - **A studio that saved its own Takbull keys** is never opened a second account, and neither is one whose plan payment was declined at every try.
+   - **When a studio stops paying:** card payments stay on for the 28 days its client pages still take bookings (owner, 31 Dec 2026: one gentle pause for every studio), and OpalSwift pays for the account until then. After that the daily run (`settle_card_accounts`) switches card payments through that account off and emails OpalSwift to stop paying for it, again each day until the email went. The account stays the studio's, and payments through another provider aren't touched. A new plan emails OpalSwift to start again.
+   - **"Connect payments"** in the setup guide, and the "What's left" email, tick from one rule, `private.card_provider_connected(studio)`: the keys of the studio's own provider are saved, wherever that provider keeps them.
+   - **Connected receipts software stays** (owner, 30 Dec 2026): once a studio's YPay or Takbull keys are saved, it can switch receipts off and on, but not to other software (`guard_invoicing_software`). Before that it can still pick another. OpalSwift can change it, and opening a card account moves the receipts to that account, as its screen says.
+   - **Only Takbull can confirm these lines, so check them before release** (owner, 30 Dec 2026: "only ever write correct checked things"): a studio that leaves keeps the account and its receipts; it can pay Takbull itself, or close the account; OpalSwift can stop paying for one account. They are `card_payments.before.leaving_text`, `plan_end.*` and `stopped.text`.
+   - **Sign-up** asks "Already using invoicing software?" (No, YPay, Takbull, something else). Every new studio starts with cash, cheque, Bit and bank transfer; a studio with its own Takbull connects it in Settings and turns cards on itself.
+   - **A business number makes Takbull the starting choice** (owner, 30 Dec 2026): typed at sign-up it ticks card payments, typed later in Settings › Legal it does the same in the database (`private.default_takbull_for_business_number`). It only sets the wish (`card_payments_state = 'wanted'`): no account is opened, and a trial still waits for a paid plan. YPay, its own Takbull, other software, an untick and "Not now" all win. Studios that already had a number are left as they are.
+   - Before merging: rename the migration `card_accounts_paying_studios` so its date is later than the newest one in main. `supabase db push` refuses a migration dated before one already applied.
 
 ## What changes elsewhere
 

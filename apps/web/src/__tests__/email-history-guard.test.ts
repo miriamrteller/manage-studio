@@ -33,6 +33,7 @@ const NOT_TO_CLIENTS: Record<string, string> = {
   'supabase/functions/_shared/payments/send-payment-document-admin-email.ts': 'a copy for the studio',
   'supabase/functions/_shared/payments/check-missing-documents.ts': 'a notice to the studio',
   'supabase/functions/_shared/payments/takbull/platform-alerts.ts': 'alerts to OpalSwift',
+  'supabase/functions/_shared/payments/takbull/card-account-alerts.ts': 'alerts to OpalSwift about studio card accounts',
   'supabase/functions/_shared/payments/takbull/platform-setup-offer-send.ts': "OpalSwift's own offer to studios",
   'supabase/functions/_shared/studio-tips.ts': 'tips from OpalSwift to studios',
 };

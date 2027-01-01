@@ -129,6 +129,18 @@ describe('the nightly run when the database can’t be read', () => {
     expect(dunning).not.toHaveBeenCalled();
   });
 
+  it('cards switched off because the studio’s own plan ended: whichever read fails, no family is charged or told a payment failed', async () => {
+    const ended = { tenants: [{ id: TENANT, currency: 'ILS', payment_provider: 'takbull', takes_cards: false, card_account_unpaid_since: '2026-11-20' }] };
+    const all = failing(studio(ended).client, 0);
+    expect(await run(all.client)).toEqual({ outcome: 'skipped' });
+    for (let n = 1; n <= all.seen.length; n += 1) {
+      const { outcome } = await run(failing(studio(ended).client, n).client);
+      expect(['skipped', 'not_tried'], `read ${n} (${all.seen[n - 1]})`).toContain(outcome);
+    }
+    expect(chargeWithToken).not.toHaveBeenCalled();
+    expect(dunning).not.toHaveBeenCalled();
+  });
+
   it('a card account that can’t be read is not a failed payment; a refused card still is', async () => {
     chargeWithToken.mockRejectedValueOnce(new Error('Takbull credentials not configured', { cause: new DatabaseFailedError('the studio’s keys', 'timeout') }));
     expect(await run(studio().client)).toMatchObject({ outcome: 'not_tried' });

@@ -194,6 +194,9 @@ export const RELEASES = [
     // by name on the import page (owner yes, 29 Dec 2026). For every studio at once: both boxes start
     // as it worked before, and stay as the studio leaves them.
     { id: 'receipt_email_boxes', liveOn: '2026-12-29', gated: false },
+    // Card payments through the studio's own Takbull account (owner yes, 29 Dec 2026), for studios on
+    // a paid plan. For every studio at once: nothing changes for one that already takes cards.
+    { id: 'card_onboarding', liveOn: '2026-12-31', gated: false },
     // Leads who agreed to news (owner yes, 29 Dec 2026): the Leads list says who did, and an
     // advertisement can go to them. For every studio at once: nothing they already send changes.
     { id: 'lead_news', liveOn: '2026-12-30', gated: false },

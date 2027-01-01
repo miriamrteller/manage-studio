@@ -37,10 +37,12 @@ export interface StudioSetupRequest {
   invoicingProvider: StudioInvoicingProvider;
   primaryColor: string;
   accentColor: string;
+  /** The payments step: card payments asked for, and receipts made in other software. */
+  payments: { cardsWanted: boolean; cardsDeclined: boolean; invoicingElsewhere: boolean };
   /** How clients pay and which areas the studio uses (stored on the new studio). */
   profile: StudioProfile;
-  /** Optional business address and phone, stored in the studio's legal profile. */
-  contact: { address?: string; phone?: string };
+  /** Optional business address, phone and number, stored in the studio's legal profile. */
+  contact: { address?: string; phone?: string; businessNumber?: string };
 }
 
 export type OwnerInviteStatus =

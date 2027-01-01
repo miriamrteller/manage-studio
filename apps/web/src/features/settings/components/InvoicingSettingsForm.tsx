@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { useMutation } from '@/lib/useMutation';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
@@ -19,6 +20,20 @@ export function InvoicingSettingsForm() {
           {t('settings.invoicing.title', { defaultValue: 'Invoicing provider' })}
         </h2>
         <p className="text-sm text-muted-foreground">{t('settings.invoicing.none_note')}</p>
+      </section>
+    );
+  }
+  // YPay and Takbull keep their connection details with the payments settings.
+  if (tenant?.invoicing_provider === 'ypay' || tenant?.invoicing_provider === 'takbull') {
+    return (
+      <section className="space-y-2 max-w-lg">
+        <h2 className="text-lg font-semibold text-foreground">{t('settings.invoicing.title')}</h2>
+        <p className="text-sm text-muted-foreground">
+          {t('settings.invoicing.connect_in_payments', { provider: t(`settings.provider_names.${tenant.invoicing_provider}`) })}
+        </p>
+        <Link className="inline-flex min-h-11 items-center text-sm font-medium underline" to="/admin/settings/payments">
+          {t('settings.invoicing.connect_link')}
+        </Link>
       </section>
     );
   }

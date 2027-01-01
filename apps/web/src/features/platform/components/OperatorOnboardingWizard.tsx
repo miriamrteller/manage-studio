@@ -18,17 +18,13 @@ import { tenantOrigin } from '@/lib/tenantUrl';
 import {
   createStudio,
   resendOwnerInvite,
-  STUDIO_INVOICING_OPTIONS,
   type OwnerInviteStatus,
-  type StudioInvoicingProvider,
-  type StudioPaymentProvider,
   type StudioSetupResult,
 } from '../services/studioSetupService';
 import {
   defaultStudioLanguage,
   INITIAL_FORM,
   suggestSubdomain,
-  monthlyFeesForFlow,
   healthDeclarationFor,
   profileDefaultsFor,
   toSetupRequest,
@@ -37,31 +33,14 @@ import {
 import { useLiveSkins } from '@/features/skins/useSkins';
 import { clearSignupFrom, signupFromTag } from '@/features/self-serve/signupFrom';
 import { fieldFromSearch, signupFieldSearch, skinColours, usePageSearch, wizardFieldOptions } from '@/features/skins/wizardFields';
-import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvider } from '@shared/providerPairing';
-import {
-  PaymentProviderChoice,
-  providerForMonthlyAnswer,
-  type ChoosablePaymentProvider,
-} from '@/features/settings/components/PaymentProviderChoice';
-import {
-  CHOICE_GROUP,
-  CHOICE_LEGEND,
-  CHOICE_NESTED,
-  CHOICE_NOTE,
-  CHOICE_RADIO,
-  CHOICE_ROW,
-} from '@/features/settings/components/choiceStyles';
 
 import { platformTermsVersion } from '@/legal/acceptance';
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
-import { ProviderLimits } from '@/components/providers/ProviderLimits';
-import { providerLimitKeys } from '@/lib/providerLimits';
-import { useTakbullLaunched } from '@/lib/takbullLaunch';
-import { cardOnboardingShown } from '@shared/cardOnboarding';
-import { isDevSite } from '@/lib/devStudioPicker';
 import { CardPaymentsWayChoice } from '@/features/card-payments/CardPaymentsWayChoice';
-import { rememberCardPaymentsWanted } from '@/features/card-payments/useCardPayments';
+import { BusinessNumberField } from '@/features/card-payments/BusinessNumberField';
+import { InvoicingQuestion } from '@/features/card-payments/InvoicingQuestion';
+import { cardsWantedAtSignup, isBusinessNumber } from '@shared/cardOnboarding';
 import {
   createSelfServeStudio,
   type SelfServeStudioResult,
@@ -99,25 +78,6 @@ const SELF_SERVE_ERRORS: Record<string, string> = {
 };
 
 /** Operator wizard: create a studio, invite its owner, then show what's left to set up. */
-/** The invoicing service named like the payment choice, when the two work together. */
-function matchingInvoicingFor(payment: StudioPaymentProvider): StudioInvoicingProvider | null {
-  return (STUDIO_INVOICING_OPTIONS as readonly string[]).includes(payment) && invoicingPairsWithPayment(payment, payment)
-    ? (payment as StudioInvoicingProvider)
-    : null;
-}
-
-/** Invoicing services, other than the matching one and "none", that work with this payment choice. */
-function otherInvoicingFor(payment: StudioPaymentProvider): StudioInvoicingProvider[] {
-  const matching = matchingInvoicingFor(payment);
-  return invoicingOptionsFor(payment).filter(
-    (slug): slug is StudioInvoicingProvider =>
-      slug !== 'none' &&
-      slug !== matching &&
-      !isHiddenInvoicingProvider(slug) &&
-      (STUDIO_INVOICING_OPTIONS as readonly string[]).includes(slug),
-  );
-}
-
 export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated }: WizardProps = {}) {
   const { t, i18n } = useTranslation();
   const selfServe = mode === 'self_serve';
@@ -135,6 +95,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   }));
   const [form, setForm] = useState<StudioSetupForm>(blank);
   const [subdomainTouched, setSubdomainTouched] = useState(false);
+  /** A business number was typed before a reload. */
+  const [numberAgain, setNumberAgain] = useState(false);
   // Optional logo (self-serve): uploaded right after the studio is created.
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
@@ -172,7 +134,6 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   const businessEmail = form.businessEmail ?? ownerEmailDefault;
   // A typed business email must be an address; untouched, it simply follows the owner's email.
   const businessEmailOk = form.businessEmail === null || EMAIL_RE.test(form.businessEmail.trim());
-  const [invoicingOther, setInvoicingOther] = useState(false);
   // Runs out of sight; "Create studio" waits for it. Where it can't run (filters) the studio is
   // still made (the inbox is proved).
   const captcha = useCaptcha();
@@ -184,15 +145,11 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   const fieldOptions = wizardFieldOptions(liveSkins, i18n.language);
 
   function chooseField(vertical: string) {
-    // The studio type pre-fills how clients pay, the three switches and
-    // "Will you charge monthly fees?"; the owner can change every answer.
+    // The studio type pre-fills how clients pay and the switches; the owner can change every answer.
     const skin = liveSkins?.find((s) => s.id === vertical) ?? null;
     const defaults = profileDefaultsFor(vertical, skin);
-    const monthlyFees = monthlyFeesForFlow(defaults.paymentFlow);
     const healthDeclaration = healthDeclarationFor(vertical, skin);
-    setForm((prev) => ({ ...prev, vertical, ...defaults, healthDeclaration, monthlyFees, ...skinColours(prev, liveSkins, skin) }));
-    const kept = providerForMonthlyAnswer(monthlyFees, form.paymentProvider as ChoosablePaymentProvider);
-    if (kept !== form.paymentProvider) choosePayment(kept);
+    setForm((prev) => ({ ...prev, vertical, ...defaults, healthDeclaration, ...skinColours(prev, liveSkins, skin) }));
   }
 
   // A marketing industry page link (?field=<skin> or ?from=<page>) preselects the field once.
@@ -267,14 +224,6 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           console.error('Setup logo upload failed', err);
         }
       }
-      // Never blocks either: the studio can still ask for cards in Settings → Payments.
-      if (cardOnboarding && wantsCards) {
-        try {
-          await rememberCardPaymentsWanted(result.tenantId);
-        } catch (err) {
-          console.error('Card payments wish not saved', err);
-        }
-      }
       onSelfServeCreated?.(result, form.name.trim());
     },
     onError: (err: Error) => {
@@ -307,49 +256,15 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  /** The invoicing service that goes with this payment choice (Grow -> Grow documents). */
-  const matchingInvoicing = matchingInvoicingFor(form.paymentProvider);
-  /** Other invoicing services that can issue documents for this payment choice. */
-  const otherInvoicing = otherInvoicingFor(form.paymentProvider);
-
-  /**
-   * Documents follow the payment choice, unless the owner said they use another invoicing
-   * service and that service still works with the new payment choice.
-   */
-  // Takbull PR 8 (owner, 7 Dec 2026): once Takbull is launched, a new studio starts with it
-  // chosen, and the owner keeps it or picks another on the payments step. Until then, nothing
-  // changes. Only the untouched starting choice is replaced, never one the owner made.
-  const takbullLaunched = useTakbullLaunched();
-  const paymentTouched = useRef(false);
-  /**
-   * Card onboarding (owner, 23 Dec 2026), self-serve sign-up only: every new studio starts with
-   * cash, cheque, Bit and bank transfer (pay at the studio, no documents yet), and one tick asks
-   * for card payments. Receipts and cards come with the studio's own receipts account, opened
-   * from Settings → Payments → Card payments once the studio exists.
-   */
-  const cardOnboarding = selfServe && cardOnboardingShown(isDevSite()) && (takbullLaunched || isDevSite());
-  const [wantsCards, setWantsCards] = useState(false);
-  useEffect(() => {
-    if (!cardOnboarding) return;
-    setForm((prev) => ({ ...prev, paymentProvider: 'offline', invoicingProvider: 'none' }));
-  }, [cardOnboarding, round]);
-  useEffect(() => {
-    if (cardOnboarding || !takbullLaunched || paymentTouched.current) return;
-    if (form.paymentProvider === INITIAL_FORM.paymentProvider) choosePayment('takbull');
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the launch answer arrives
-  }, [takbullLaunched, round]);
-
   // Kept until the studio is created: the answers and the step. Never the logo file, the terms
-  // tick or the security check: those are given again.
+  // tick, the security check or the business number (often a personal ID number): those are given again.
   const atStart = !started && stepIndex === 0;
   const notStarted = {
     ...blank,
     step: 0,
     subdomainTouched: false,
-    invoicingOther: false,
-    wantsCards: false,
-    paymentTouched: false,
     fieldPrefilled: false,
+    numberTyped: false,
   };
   const kept = useKeptTyping({
     key: selfServe ? 'create-studio' : 'operator-new-studio',
@@ -357,40 +272,28 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       ? notStarted
       : {
           ...form,
+          businessNumber: '',
+          numberTyped: numberAgain || form.businessNumber.trim() !== '',
           step: stepIndex,
           subdomainTouched,
-          invoicingOther,
-          wantsCards,
-          paymentTouched: paymentTouched.current,
           fieldPrefilled: fieldPrefilled.current,
         },
     restore: (v) => {
       const again = JSON.stringify(v) === JSON.stringify(notStarted);
-      const { step: at, subdomainTouched: own, invoicingOther: other, wantsCards: cards, ...rest } = v;
-      const { paymentTouched: paid, fieldPrefilled: prefilled, ...answers } = rest;
-      paymentTouched.current = paid;
+      const { step: at, subdomainTouched: own, fieldPrefilled: prefilled, numberTyped, ...answers } = v;
       fieldPrefilled.current = prefilled;
-      setForm(answers);
+      // Answers kept before a question was added start on that question's blank answer.
+      setForm({ ...blank, ...answers });
       setSubdomainTouched(own);
       setSubdomainStatus('idle');
-      setInvoicingOther(other);
-      setWantsCards(cards);
-      setStepIndex(Math.min(at, STEPS.length - 1));
+      // The number is typed again, so the page goes back to where it is asked.
+      setNumberAgain(Boolean(numberTyped));
+      setStepIndex(Math.min(at, numberTyped ? STEPS.indexOf('payments') : STEPS.length - 1));
       setStarted(!again);
       if (again) setRound((n) => n + 1);
     },
     thisVisitOnly: selfServe,
   });
-
-  function choosePayment(slug: StudioPaymentProvider) {
-    const keepOther = invoicingOther && otherInvoicingFor(slug).includes(form.invoicingProvider);
-    if (invoicingOther && !keepOther) setInvoicingOther(false);
-    setForm((prev) => ({
-      ...prev,
-      paymentProvider: slug,
-      invoicingProvider: keepOther ? prev.invoicingProvider : matchingInvoicingFor(slug) ?? 'none',
-    }));
-  }
 
   function canAdvance(): boolean {
     switch (step) {
@@ -399,12 +302,12 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         return form.name.trim().length > 0 && SUBDOMAIN_RE.test(form.subdomain.trim().toLowerCase());
       case 'address':
         return SUBDOMAIN_RE.test(form.subdomain.trim().toLowerCase()) && subdomainStatus !== 'taken';
+      case 'payments':
+        return form.businessNumber.trim() === '' || isBusinessNumber(form.businessNumber);
       case 'look':
         return HEX_COLOR.test(form.primaryColor) && HEX_COLOR.test(form.accentColor);
       case 'owner':
         return EMAIL_RE.test(form.ownerEmail.trim()) && businessEmailOk;
-      case 'payments':
-        return invoicingPairsWithPayment(form.paymentProvider, form.invoicingProvider);
       case 'review':
         return !selfServe || termsAccepted;
       default:
@@ -421,12 +324,12 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         return selfServe && !businessEmailOk ? 'studio_setup.need_business_email' : 'studio_setup.need_address';
       case 'address':
         return subdomainStatus === 'taken' ? null : 'studio_setup.need_address';
+      case 'payments':
+        return 'card_payments.business_number_wrong';
       case 'look':
         return 'studio_setup.need_colours';
       case 'owner':
         return EMAIL_RE.test(form.ownerEmail.trim()) ? 'studio_setup.need_business_email' : 'studio_setup.need_owner_email';
-      case 'payments':
-        return 'studio_setup.need_invoicing_pairing';
       case 'review':
         return 'studio_setup.need_terms';
       default:
@@ -458,6 +361,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       return;
     }
     if (!canAdvance()) return;
+    if (step === 'payments') setNumberAgain(false);
     setStepIndex((i) => Math.min(i + 1, STEPS.length - 1));
   }
 
@@ -465,7 +369,6 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
     return <StudioCreated result={created} ownerEmail={form.ownerEmail.trim().toLowerCase()} name={form.name.trim()} />;
   }
 
-  const paymentLabel = (slug: StudioPaymentProvider) => t(`studio_setup.payment_${slug}`);
   const isPending = provision.isPending || selfServeCreate.isPending;
 
   const subdomainField = (
@@ -498,7 +401,6 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       {subdomainStatus === 'invalid' && <p className="text-xs text-red-700" role="alert">{t('studio_setup.address_invalid')}</p>}
     </div>
   );
-  const invoicingLabel = (slug: StudioInvoicingProvider) => t(`studio_setup.invoicing_${slug}`);
 
   const businessEmailField = (
     <div className="space-y-2">
@@ -625,12 +527,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                       type="radio"
                       name="ss-flow"
                       checked={form.paymentFlow === flow}
-                      onChange={() => {
-                        setForm((prev) => ({ ...prev, paymentFlow: flow, monthlyFees: monthlyFeesForFlow(flow) }));
-                        // Invoice4U cannot charge monthly fees.
-                        const kept = providerForMonthlyAnswer(monthlyFeesForFlow(flow), form.paymentProvider as ChoosablePaymentProvider);
-                        if (kept !== form.paymentProvider) choosePayment(kept);
-                      }}
+                      onChange={() => update('paymentFlow', flow)}
                     />
                     <span>{t(`settings.business.flow_${flow}`)}</span>
                   </label>
@@ -690,66 +587,17 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         </fieldset>
       )}
 
-      {step === 'payments' && cardOnboarding && (
+      {step === 'payments' && (
         <section className="space-y-6">
-          <CardPaymentsWayChoice wantsCards={wantsCards} onChange={setWantsCards} />
-        </section>
-      )}
-
-      {step === 'payments' && !cardOnboarding && (
-        <section className="space-y-6">
-          <PaymentProviderChoice
-            idPrefix="ss"
-            monthlyFees={form.monthlyFees}
-            provider={form.paymentProvider as ChoosablePaymentProvider}
-            takbullOffered={takbullLaunched}
-            onProviderChange={(slug) => {
-              paymentTouched.current = true;
-              choosePayment(slug);
-            }}
-          />
-          {takbullLaunched && form.paymentProvider === 'takbull' && !paymentTouched.current && (
-            <p className="text-sm text-gray-700" role="note">{t('payment_choice.takbull_chosen_for_you')}</p>
-          )}
-          <fieldset>
-            <legend className={CHOICE_LEGEND}>{t('studio_setup.invoicing_question')}</legend>
-            <div className={CHOICE_GROUP}>
-              {matchingInvoicing && (
-                <label className={CHOICE_ROW}>
-                  <input type="radio" className={CHOICE_RADIO} name="ss-invoicing-mode" value="match" checked={!invoicingOther && form.invoicingProvider === matchingInvoicing} onChange={() => { setInvoicingOther(false); update('invoicingProvider', matchingInvoicing); }} />
-                  <span>{invoicingLabel(matchingInvoicing)}</span>
-                </label>
-              )}
-              <label className={CHOICE_ROW}>
-                <input type="radio" className={CHOICE_RADIO} name="ss-invoicing-mode" value="none" checked={!invoicingOther && form.invoicingProvider === 'none'} onChange={() => { setInvoicingOther(false); update('invoicingProvider', 'none'); }} />
-                <span>{invoicingLabel('none')}</span>
-              </label>
-              {otherInvoicing.length > 0 && (
-                <label className={CHOICE_ROW}>
-                  <input type="radio" className={CHOICE_RADIO} name="ss-invoicing-mode" value="other" checked={invoicingOther} onChange={() => { setInvoicingOther(true); if (!otherInvoicing.includes(form.invoicingProvider)) update('invoicingProvider', otherInvoicing[0]); }} />
-                  <span>{t('studio_setup.invoicing_existing')}</span>
-                </label>
-              )}
-              {invoicingOther && otherInvoicing.length > 0 && (
-                <div className="py-1">
-                  <div className={CHOICE_NESTED} role="group" aria-label={t('studio_setup.invoicing_existing_which')}>
-                    {otherInvoicing.map((slug) => (
-                      <label key={slug} className={CHOICE_ROW}>
-                        <input type="radio" className={CHOICE_RADIO} name="ss-invoicing" value={slug} checked={form.invoicingProvider === slug} onChange={() => update('invoicingProvider', slug)} />
-                        <span>{invoicingLabel(slug)}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-            {providerLimitKeys('invoicing', form.invoicingProvider).length > 0 && (
-              <div className={CHOICE_NOTE}>
-                <ProviderLimits kind="invoicing" slug={form.invoicingProvider} id="ss-invoicing-limits" />
-              </div>
-            )}
-          </fieldset>
-          <p className="text-sm text-gray-700">{t('studio_setup.payments_later')}</p>
+          <CardPaymentsWayChoice
+            wantsCards={cardsWantedAtSignup(form)}
+            onChange={(wants) => update('wantsCards', wants)}
+            businessNumber={
+              <BusinessNumberField value={form.businessNumber} onChange={(n) => update('businessNumber', n)} typeAgain={numberAgain} />
+            }
+          >
+            <InvoicingQuestion answer={form.invoicingAnswer} onChange={(answer) => update('invoicingAnswer', answer)} />
+          </CardPaymentsWayChoice>
         </section>
       )}
 
@@ -842,17 +690,12 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
             <ReviewRow label={t('studio_setup.language')} value={languageInfo(form.languageDefault).nativeName} />
             <ReviewRow label={t('studio_setup.step_type')} value={fieldOptions.find((o) => o.id === form.vertical)?.name ?? t(`studio_setup.vertical_${form.vertical}`)} />
             <ReviewRow label={t('settings.business.flow_legend')} value={t(`settings.business.flow_${form.paymentFlow}`)} />
-            {cardOnboarding ? (
-              <ReviewRow
-                label={t('card_payments.wizard_question')}
-                value={t(wantsCards ? 'card_payments.review_with_cards' : 'card_payments.ways_title')}
-              />
-            ) : (
-              <>
-                <ReviewRow label={t('studio_setup.payment_question')} value={paymentLabel(form.paymentProvider)} />
-                <ReviewRow label={t('studio_setup.invoicing_question')} value={invoicingLabel(form.invoicingProvider)} />
-              </>
-            )}
+            <ReviewRow
+              label={t('card_payments.wizard_question')}
+              value={t(cardsWantedAtSignup(form) ? 'card_payments.review_with_cards' : 'card_payments.ways_title')}
+            />
+            {form.businessNumber.trim() && <ReviewRow label={t('card_payments.form.field_businessNumber')} value={form.businessNumber.trim()} ltr />}
+            <ReviewRow label={t('card_payments.invoicing.question')} value={t(`card_payments.invoicing.${form.invoicingAnswer}`)} />
             {!selfServe && <ReviewRow label={t('studio_setup.owner_email')} value={form.ownerEmail.trim()} ltr />}
             {businessEmail.trim() && <ReviewRow label={t('studio_setup.business_email')} value={businessEmail.trim()} ltr />}
           </dl>

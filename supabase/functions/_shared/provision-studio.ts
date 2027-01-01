@@ -15,8 +15,8 @@ import { normaliseSignupFrom, SIGNUP_FROM_METADATA } from "./email-dist/selfServ
 
 /**
  * Payment options the setup wizard offers: finished live providers only (never mock or stripe;
- * iCount and Tranzila are not finished, see packages/shared/src/providerPairing.ts). Takbull is accepted here, but
- * the database refuses it until it is launched for new studios (is_takbull_launched).
+ * iCount and Tranzila are not finished, see packages/shared/src/providerPairing.ts). A new studio starts
+ * with "offline"; card payments open later (packages/shared/src/cardOnboarding.ts).
  */
 export const STUDIO_PAYMENT_PROVIDERS = ["offline", "grow", "invoice4u", "ypay", "takbull"] as const;
 /**
@@ -57,12 +57,14 @@ export const BusinessProfileSchema = z.object({
 export type BusinessProfileInput = z.infer<typeof BusinessProfileSchema>;
 
 /**
- * The business address and phone the owner gave on the wizard's first screen (both optional).
+ * The business address and phone the owner gave on the wizard's first screen, and the business number
+ * from its payments step (all optional).
  * They go into the studio's legal profile, which the legal documents pre-fill from.
  */
 export const BusinessContactSchema = z.object({
   address: z.string().trim().max(300).optional(),
   phone: z.string().trim().max(40).optional(),
+  businessNumber: z.string().trim().regex(/^\d{8,9}$/).optional(),
   /**
    * "Business email (clients see this)": tenants.contact_email (Reply-To on client emails,
    * enquiry alerts). Separate from the login; when missing, the owner's email stays the studio email.
@@ -96,6 +98,29 @@ async function applyProfileBestEffort(
   }
 }
 
+/** The wizard's payments step: card payments asked for, and receipts made in other software. */
+export const PaymentsWishSchema = z.object({
+  cardsWanted: z.boolean().default(false),
+  /** The owner unticked cards: the business number then doesn't ask for them by itself. */
+  cardsDeclined: z.boolean().default(false),
+  invoicingElsewhere: z.boolean().default(false),
+});
+export type PaymentsWish = z.infer<typeof PaymentsWishSchema>;
+
+/** Stores the payments answers on a new studio; best effort like the profile. */
+async function applyPaymentsBestEffort(
+  deps: { applyPayments?(tenantId: string, wish: PaymentsWish): Promise<void> },
+  tenantId: string,
+  wish: PaymentsWish,
+): Promise<void> {
+  if (!deps.applyPayments || (!wish.cardsWanted && !wish.cardsDeclined && !wish.invoicingElsewhere)) return;
+  try {
+    await deps.applyPayments(tenantId, wish);
+  } catch (err) {
+    console.error("provision-studio: storing the payments answers failed:", err);
+  }
+}
+
 async function applySignupFromBestEffort(
   deps: { applySignupFrom?(tenantId: string, from: string): Promise<void> },
   tenantId: string,
@@ -109,13 +134,13 @@ async function applySignupFromBestEffort(
   }
 }
 
-/** Stores the optional address / phone on a new studio; best effort like the profile. */
+/** Stores the optional address / phone / business number on a new studio; best effort like the profile. */
 async function applyContactBestEffort(
   deps: { applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void> },
   tenantId: string,
   contact: BusinessContactInput,
 ): Promise<void> {
-  if (!deps.applyContact || (!contact.address && !contact.phone && !contact.email)) return;
+  if (!deps.applyContact || (!contact.address && !contact.phone && !contact.businessNumber && !contact.email)) return;
   try {
     await deps.applyContact(tenantId, contact);
   } catch (err) {
@@ -139,6 +164,7 @@ const ProvisionStudioFields = z.object({
   accentColor: z.string().regex(HEX).default("#21D1C2"),
   profile: BusinessProfileSchema.default(GENERAL_BUSINESS_PROFILE),
   contact: BusinessContactSchema.default({}),
+  payments: PaymentsWishSchema.default({ cardsWanted: false, cardsDeclined: false, invoicingElsewhere: false }),
 });
 
 /** Rejects an invoicing service that cannot issue documents for the chosen payment provider. */
@@ -184,6 +210,8 @@ export interface ProvisionStudioDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
+  /** Stores the payments step's answers (best effort). */
+  applyPayments?(tenantId: string, wish: PaymentsWish): Promise<void>;
   /** Starts the free trial on a studio OpalSwift creates by hand (opening release, 26 Dec 2026). */
   startTrial(tenantId: string, trial: StudioTrial): Promise<void>;
   /** For tests: the current time. */
@@ -271,6 +299,8 @@ export async function provisionStudio(
   const tenantId = await deps.provisionStudio(input);
   await deps.startTrial(tenantId, newStudioTrial(deps.now?.() ?? new Date()));
   await applyProfileBestEffort(deps, tenantId, input.profile);
+  // The answers first: saving the business number then keeps to them (tenants_takbull_for_business_number).
+  await applyPaymentsBestEffort(deps, tenantId, input.payments);
   await applyContactBestEffort(deps, tenantId, input.contact);
   const owner = await inviteStudioOwner(deps, tenantId, input.ownerEmail);
   return { ok: true, tenantId, subdomain: input.subdomain, owner };
@@ -337,6 +367,8 @@ export interface SelfServeDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
+  /** Stores the payments step's answers (best effort). */
+  applyPayments?(tenantId: string, wish: PaymentsWish): Promise<void>;
   /** Stores the sign-up link's ?from= tag on the new studio (best effort). */
   applySignupFrom?(tenantId: string, from: string): Promise<void>;
   /** Uses a private offer code for the new studio; true when it gets the offer. Required, like addTrialLead. */
@@ -420,6 +452,8 @@ export async function selfServeStudio(
     const endsAt = trial.endsAt;
     const tenantId = await deps.createStudio(user.id, input, trial);
     await applyProfileBestEffort(deps, tenantId, input.profile);
+    // The answers first: saving the business number then keeps to them (tenants_takbull_for_business_number).
+    await applyPaymentsBestEffort(deps, tenantId, input.payments);
     await applyContactBestEffort(deps, tenantId, input.contact);
     const signupFrom = signupFromOf(input, user.user_metadata);
     await applySignupFromBestEffort(deps, tenantId, signupFrom);
