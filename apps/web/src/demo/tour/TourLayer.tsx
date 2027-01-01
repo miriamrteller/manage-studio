@@ -174,7 +174,7 @@ function JoinButton({ label }: { label: string }) {
     );
   }
   return (
-    <a className="demo-tour__primary" href="https://app.opalswift.com/signup" target="_top">
+    <a className="demo-tour__primary" href="https://app.opalswift.com/create-studio" target="_top">
       {label}
     </a>
   );
