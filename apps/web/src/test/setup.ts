@@ -16,6 +16,26 @@ import { BASE_NAMESPACE } from '@/i18n/verticalNamespace';
 configure({ asyncUtilTimeout: 5000 });
 
 /**
+ * Tests run on one fixed day, whatever the real date is. On 1 January 2027 the features gated in
+ * packages/shared/src/releases.ts reached every studio, and 13 test files written before that day
+ * failed overnight with no code change, which blocked every pull request.
+ *
+ * Only what reads "now" is moved: time still passes, and `new Date(value)` is untouched. A test
+ * about another day sets it itself (vi.setSystemTime, or a date passed in).
+ */
+const TEST_DAY = Date.parse('2026-12-31T10:00:00Z');
+const clock = globalThis as typeof globalThis & { __realDate?: DateConstructor };
+clock.__realDate ??= Date;
+const RealDate = clock.__realDate;
+const shift = TEST_DAY - RealDate.now();
+globalThis.Date = new Proxy(RealDate, {
+  construct: (target, args, newTarget) =>
+    Reflect.construct(target, args.length === 0 ? [RealDate.now() + shift] : args, newTarget),
+  apply: () => new RealDate(RealDate.now() + shift).toString(),
+  get: (target, key) => (key === 'now' ? () => RealDate.now() + shift : Reflect.get(target, key)),
+});
+
+/**
  * Edge-function modules read `Deno.env` at import time. Vitest runs in Node —
  * provide a minimal Deno shim so payment/calendar imports don't throw.
  */
