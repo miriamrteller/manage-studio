@@ -1,6 +1,19 @@
 import { type BuiltEmail } from './leadShare.js';
 /** The sign-up link for a founder code, on the platform's address. */
 export declare function founderLink(platformOrigin: string, code: string): string;
+/**
+ * The founder's own link to book the set-up call in HQ, with their email and free code filled in
+ * (owner, 1 Jan 2027: "put the appointment link in the automatic founder email"). Null unless the
+ * call can be booked right now, so nobody gets a link to a page with no times.
+ */
+export declare function founderCallLink(hqOrigin: string, call: {
+    id: string;
+    online_booking: boolean;
+    booking_closed?: boolean | null;
+} | null | undefined, place: {
+    email: string;
+    code: string;
+}): string | null;
 /** What happened to one place when "Send invitations" was pressed. */
 export type InvitationResult = 'sent' | 'no_consent' | 'ended' | 'failed';
 export interface FounderInvitationInput {
@@ -13,6 +26,8 @@ export interface FounderInvitationInput {
     } | null;
     /** The place includes a free set-up call. */
     freeCall: boolean;
+    /** founderCallLink: where they book the free call. Shown only with freeCall. */
+    callUrl?: string | null;
     /** yyyy-mm-dd: the last day the code can be used. */
     lastDay: string;
     signUpUrl: string;
