@@ -54,10 +54,13 @@ CREATE TRIGGER people_client_typed_email
 -- counts only when it is that person's confirmed sign-in email.
 CREATE OR REPLACE FUNCTION private.person_contact_emails(p_person uuid)
 RETURNS text[]
-LANGUAGE sql
+LANGUAGE plpgsql  -- plpgsql, not sql: auth.users is read at run time (the test image's auth schema is older)
 STABLE
 SET search_path TO 'public'
 AS $$
+DECLARE
+  v_emails text[];
+BEGIN
   WITH trusted AS (
     SELECT p.id, p.email
     FROM people p
@@ -72,6 +75,7 @@ AS $$
       )
   )
   SELECT COALESCE(array_agg(DISTINCT lower(btrim(x.email))) FILTER (WHERE x.email IS NOT NULL AND btrim(x.email) <> ''), '{}')
+  INTO v_emails
   FROM (
     SELECT t.email FROM trusted t WHERE t.id = p_person
     UNION ALL
@@ -84,6 +88,8 @@ AS $$
     SELECT u.email FROM people p JOIN account_members m ON m.account_id = p.account_id JOIN user_profiles u ON u.id = m.user_profile_id
     WHERE p.id = p_person
   ) x;
+  RETURN v_emails;
+END;
 $$;
 
 -- WhatsApp: only the code check marks a number verified.
