@@ -375,6 +375,17 @@
     "there": "לקוח/ה יקר/ה",
     "client": "לקוח/ה יקר/ה"
   },
+  "security_notice": {
+    "password_subject": "הסיסמה שלך שונתה — {studio}",
+    "password_changed": "הסיסמה שלך ב-{studio} שונתה זה עתה.",
+    "two_step_on_subject": "הכניסה בשני שלבים הופעלה — {studio}",
+    "two_step_on": "הכניסה בשני שלבים הופעלה זה עתה בחשבון שלך ב-{studio}.",
+    "two_step_off_subject": "הכניסה בשני שלבים הוסרה — {studio}",
+    "two_step_off": "הכניסה בשני שלבים הוסרה זה עתה מהחשבון שלך ב-{studio}.",
+    "was_you": "אם השינוי נעשה על ידך, אין צורך לעשות דבר.",
+    "not_you": "אם השינוי לא נעשה על ידך, יש ללחוץ על \"שכחת סיסמה?\" ב{signin}, לבחור סיסמה חדשה ולכתוב לנו בכתובת {help}.",
+    "signin_page": "עמוד ההתחברות של {studio}"
+  },
   "login_email_changed": {
     "subject": "אימייל ההתחברות שלך שונה — {studio}",
     "changed": "אימייל ההתחברות שלך ב-{studio} שונה ל-<strong dir=\"ltr\">{email}</strong>.",

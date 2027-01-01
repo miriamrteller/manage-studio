@@ -103,6 +103,47 @@ export function composeLoginEmailChangedNotice(input: { tenant: TenantEmailConfi
   return { subject, html, replyTo: HELP_EMAIL };
 }
 
+/** Supabase's security notices (Auth → Emails → Security notifications) that we send. */
+export const SECURITY_NOTICE_ACTIONS = {
+  password_changed_notification: "password",
+  mfa_factor_enrolled_notification: "two_step_on",
+  mfa_factor_unenrolled_notification: "two_step_off",
+} as const;
+
+export type SecurityNoticeAction = keyof typeof SECURITY_NOTICE_ACTIONS;
+
+export function isSecurityNoticeAction(action: string): action is SecurityNoticeAction {
+  return Object.hasOwn(SECURITY_NOTICE_ACTIONS, action);
+}
+
+/**
+ * The notice after a password change or a two-step sign-in change. No link that signs in:
+ * it says what happened and, if it wasn't them, how to choose a new password and whom to tell.
+ * signInUrl is the studio's own sign-in page; without it the page is named, not linked.
+ */
+export function composeSecurityNotice(input: {
+  action: SecurityNoticeAction;
+  tenant: TenantEmailConfig;
+  signInUrl: string | null;
+}): AuthEmailMessage {
+  const language = input.tenant.language;
+  const t = copyIn(language);
+  const kind = SECURITY_NOTICE_ACTIONS[input.action];
+  const studio = escapeHtml(input.tenant.name);
+  const pageName = t("security_notice.signin_page", { studio });
+  const signin = input.signInUrl ? `<a href="${escapeHtml(input.signInUrl)}">${pageName}</a>` : pageName;
+  const subject = t(`security_notice.${kind}_subject`, { studio: input.tenant.name });
+  const lines = [
+    t(kind === "password" ? "security_notice.password_changed" : `security_notice.${kind}`, { studio }),
+    t("security_notice.was_you"),
+    t("security_notice.not_you", { signin, help: `<a href="mailto:${HELP_EMAIL}">${HELP_EMAIL}</a>` }),
+  ];
+  const html = `<!doctype html><html lang="${language}" dir="${directionOf(language)}"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2937;padding:24px">${
+    lines.map((l) => `<p>${l}</p>`).join("")
+  }</body></html>`;
+  return { subject, html, replyTo: HELP_EMAIL };
+}
+
 /**
  * Sent instead of a sign-in email when a studio's sign-in page was used with an email whose
  * login belongs to a different studio (see page-studio.ts). It carries only the page's own
