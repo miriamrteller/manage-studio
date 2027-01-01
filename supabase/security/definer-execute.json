@@ -277,6 +277,7 @@
       "disconnect_tenant_google_calendar",
       "enforce_super_admin_reserved",
       "find_contacts_by_phone",
+      "get_available_slots_moving",
       "get_grow_webhook_secret",
       "get_platform_takbull_credentials",
       "get_studio_card_token",
