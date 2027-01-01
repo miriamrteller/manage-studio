@@ -3,7 +3,7 @@ import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runt
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { refundMovedNoMoney, refundPayment } from "../_shared/payments/refund-payment.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { alreadyRecorded, claimRefundKey, REQUEST_KEY_SHAPE, settleRefundKey } from "../_shared/payments/record-request-key.ts";
+import { alreadyRecorded, claimRefundKey, derivedRefundKey, REQUEST_KEY_SHAPE, settleRefundKey } from "../_shared/payments/record-request-key.ts";
 
 const ProcessRefundBodySchema = z.object({
   payment_id: z.string().guid(),
@@ -51,21 +51,27 @@ Deno.serve(withMonitoring("process-refund", async (req) => {
 
   const tenantId = profile.tenant_id as string;
 
-  const { data: original, error: paymentError } = await service
-    .from("payments")
-    .select("*")
-    .eq("id", body.payment_id)
-    .eq("tenant_id", tenantId)
-    .single();
+  const readPayment = () =>
+    service
+      .from("payments")
+      .select("*")
+      .eq("id", body.payment_id)
+      .eq("tenant_id", tenantId)
+      .single();
+  const { data: first, error: paymentError } = await readPayment();
 
-  if (paymentError || !original) {
+  if (paymentError || !first) {
     return jsonResponse({ error: "Payment not found" }, 404);
   }
 
-  // A refund of everything left, sent without a key (a screen that doesn't keep one): its key is
-  // the payment's own id, the same one OpalSwift uses when it gives a payment back by itself
-  // (refund-booking.ts), so the whole payment is never given back twice, by a press or by itself.
-  const key = body.request_key ?? (body.amount_minor == null ? (original.id as string) : undefined);
+  // Every refund is claimed by a key before any money moves. A refund of everything left sent
+  // without one: the payment's own id, the same one OpalSwift uses when it gives a payment back by
+  // itself (refund-booking.ts). A part refund sent without one (an older screen or tab): a key made
+  // from the payment, the amount and what had gone back before (derivedRefundKey).
+  const key = body.request_key ??
+    (body.amount_minor == null
+      ? (first.id as string)
+      : await derivedRefundKey(first.id as string, body.amount_minor, Number(first.refund_amount_minor ?? 0)));
 
   // The refund button pressed again for the same refund (or a retry): the refund already made,
   // never a second refund and credit note. Two part refunds started on purpose have their own keys.
@@ -74,18 +80,25 @@ Deno.serve(withMonitoring("process-refund", async (req) => {
 
   // Claim the key before any money moves: a second press at the same instant finds the claim
   // and gives nothing back. An unclear answer from the provider is never tried again by itself.
-  if (key) {
-    const claim = await claimRefundKey(service, { tenantId, key, originalPaymentId: original.id as string });
-    if (!claim.claimed) {
-      // Another refund of this payment (OpalSwift's own, or another window) is being made now.
-      if (claim.state === "busy") {
-        return jsonResponse({ error: "Another refund of this payment is being made", code: "refund_busy" }, 409);
-      }
-      if (claim.state === "done" && claim.paymentId) {
-        return jsonResponse({ ok: true, refundPaymentId: claim.paymentId, alreadyRecorded: true });
-      }
-      return jsonResponse({ error: "This refund may already have been made", code: "refund_unsure" }, 409);
+  const claim = await claimRefundKey(service, { tenantId, key, originalPaymentId: first.id as string });
+  if (!claim.claimed) {
+    // Another refund of this payment (OpalSwift's own, or another window) is being made now.
+    if (claim.state === "busy") {
+      return jsonResponse({ error: "Another refund of this payment is being made", code: "refund_busy" }, 409);
     }
+    if (claim.state === "done" && claim.paymentId) {
+      return jsonResponse({ ok: true, refundPaymentId: claim.paymentId, alreadyRecorded: true });
+    }
+    return jsonResponse({ error: "This refund may already have been made", code: "refund_unsure" }, 409);
+  }
+
+  // Read again now the claim is held: what was given back before may have changed since the first
+  // read (another refund that just finished), and the amounts must come from now.
+  const { data: original, error: againErr } = await readPayment();
+  if (againErr || !original) {
+    // Nothing was asked of the provider: the claim is freed, so the same refund can be pressed again.
+    await settleRefundKey(service, { tenantId, key, outcome: "free" });
+    return internalError("process-refund", `Could not read the payment again: ${againErr?.message ?? "not found"}`);
   }
 
   const result = await refundPayment(service, original, {
@@ -95,17 +108,15 @@ Deno.serve(withMonitoring("process-refund", async (req) => {
     actorUserId: auth.user.id,
     requestKey: key,
   });
-  if (key) {
-    // A clear "no" moved no money, so the same refund may be pressed again; a provider error or a
-    // refund made but not saved is unclear, and stays claimed.
-    const nothingMoved = refundMovedNoMoney(result);
-    await settleRefundKey(service, {
-      tenantId,
-      key,
-      outcome: result.ok ? "done" : nothingMoved ? "free" : result.error === "already_recorded" ? "done" : "unsure",
-      paymentId: result.ok ? result.refundPaymentId : undefined,
-    });
-  }
+  // A clear "no" moved no money, so the same refund may be pressed again; a provider error or a
+  // refund made but not saved is unclear, and stays claimed.
+  const nothingMoved = refundMovedNoMoney(result);
+  await settleRefundKey(service, {
+    tenantId,
+    key,
+    outcome: result.ok ? "done" : nothingMoved ? "free" : result.error === "already_recorded" ? "done" : "unsure",
+    paymentId: result.ok ? result.refundPaymentId : undefined,
+  });
   if (!result.ok) {
     if (result.error === "already_recorded") {
       return jsonResponse({ ok: true, refundPaymentId: await alreadyRecorded(service, tenantId, key), alreadyRecorded: true });

@@ -15,6 +15,22 @@ export const REQUEST_KEY_SHAPE = {
   request_key: z.string().guid().optional(),
 };
 
+/**
+ * A refund sent with no key of its own (an older screen, or a tab still open on the old version):
+ * a key made from the payment, the amount and what had been given back before. The same press
+ * again, or two at once, makes the same key, so it is claimed once; a second part refund started
+ * on purpose after the first one finished has a new "given back before", so a new key.
+ */
+export async function derivedRefundKey(paymentId: string, amountMinor: number, refundedBeforeMinor: number): Promise<string> {
+  const bytes = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`refund:${paymentId}:${amountMinor}:${refundedBeforeMinor}`)),
+  ).slice(0, 16);
+  bytes[6] = (bytes[6] & 0x0f) | 0x50; // shaped as a name-based UUID
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 /** The column to add to a payment insert. */
 export function requestKeyColumn(key: string | undefined): { record_request_key?: string } {
   return key ? { record_request_key: key } : {};
