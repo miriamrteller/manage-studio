@@ -18,6 +18,7 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { retryFailedBookingBalances } from "../_shared/payments/booking-balance.ts";
+import { retryFailedLatePayments } from "../_shared/booking-late-payment.ts";
 
 const BATCH_LIMIT = 200;
 
@@ -31,6 +32,8 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
   // A booking's rest that could not be saved when its deposit was paid: try again first, so
   // it is in Owed to you and gets its reminder in this same run.
   const balances = await retryFailedBookingBalances(service);
+  // A late payment whose refund or notice could not be finished: tried again every day.
+  const latePayments = await retryFailedLatePayments(service);
   const todayIso = studioDate();
   const horizon = new Date(`${todayIso}T00:00:00Z`);
   horizon.setUTCDate(horizon.getUTCDate() + DUE_SOON_DAYS);
@@ -62,6 +65,6 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
     }
   }
 
-  console.log("[run-job-payment-reminders] done:", { processed: rows?.length ?? 0, balances, ...results });
-  return jsonResponse({ ok: true, today: todayIso, processed: rows?.length ?? 0, balances, results });
+  console.log("[run-job-payment-reminders] done:", { processed: rows?.length ?? 0, balances, latePayments, ...results });
+  return jsonResponse({ ok: true, today: todayIso, processed: rows?.length ?? 0, balances, latePayments, results });
 }));

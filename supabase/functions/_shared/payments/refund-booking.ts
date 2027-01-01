@@ -17,21 +17,24 @@ export interface BookingRefund {
  */
 export async function refundBooking(
   service: SupabaseClient,
-  params: { tenantId: string; engagementId: string; reason: string },
+  params: { tenantId: string; engagementId: string; reason: string; failOnReadError?: boolean },
 ): Promise<BookingRefund> {
-  const { data } = await service
+  const { data, error: paidErr } = await service
     .from("payments")
     .select("*")
     .eq("tenant_id", params.tenantId)
     .eq("engagement_id", params.engagementId)
     .in("status", [...REFUNDABLE_PAYMENT_STATUSES])
     .neq("charge_type", "refund");
+  // A failed read is never "nothing was paid". Callers that can try again ask to be told.
+  if (paidErr && params.failOnReadError) throw new Error(`Could not read what was paid: ${paidErr.message}`);
   const out: BookingRefund = { refundedMinor: 0, currency: null, leftForStudioMinor: 0 };
-  const { data: cameOff } = await service
+  const { data: cameOff, error: cameOffErr } = await service
     .from("platform_payments")
     .select("setup_call_payment_id")
     .in("setup_call_payment_id", (data ?? []).map((row) => row.id as string))
     .eq("status", "succeeded");
+  if (cameOffErr && params.failOnReadError) throw new Error(`Could not read the plan payments: ${cameOffErr.message}`);
   const usedForPlan = new Set((cameOff ?? []).map((row) => row.setup_call_payment_id as string));
   for (const row of data ?? []) {
     if (usedForPlan.has(row.id as string)) continue;

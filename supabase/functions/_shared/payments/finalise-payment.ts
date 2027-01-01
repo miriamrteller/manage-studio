@@ -21,7 +21,7 @@ import { tenantBaseUrlFor } from "../tenant-url.ts";
 import { clientSignInUrlFor } from "../client-login.ts";
 import type { FinalisePaymentParams } from "./types.ts";
 import { UNPAID_RELEASED } from "../email-dist/bookingChange.js";
-import { returnLatePayment } from "../booking-late-payment.ts";
+import { recordLatePaymentFailure, returnLatePayment } from "../booking-late-payment.ts";
 
 async function auditExists(
   service: SupabaseClient,
@@ -463,10 +463,17 @@ export async function finalisePayment(
     );
 
     // Paid for a time that went to someone else, at a package that lets unpaid time go: the money
-    // goes back by itself and both sides are told. Other packages: the studio decides, as before.
+    // goes back by itself and both sides are told. Other packages: the payment is kept and the
+    // studio is told clearly, to offer another time or give it back.
     if (timeGone) {
-      await returnLatePayment(service, { tenantId: params.tenantId, engagementId: params.engagementId }).catch((err) =>
-        console.error("[finalise-payment] late payment:", err instanceof Error ? err.message : err)
+      // Never in the way of the payment that just came in: a failure is saved and the daily
+      // payment reminders run tries again, so the money still goes back or the studio is told.
+      await returnLatePayment(service, { tenantId: params.tenantId, engagementId: params.engagementId }).catch(
+        async (err) => {
+          const message = err instanceof Error ? err.message : String(err);
+          console.error("[finalise-payment] late payment:", message);
+          await recordLatePaymentFailure(service, { tenantId: params.tenantId, engagementId: params.engagementId, message });
+        },
       );
     }
 

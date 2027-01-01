@@ -150,6 +150,7 @@
         "late_payment_studio_subject": "תשלום הגיע אחרי שהשעה נתפסה: {client}",
         "late_payment_studio_body": "{client} שילם/ה{what} אחרי שהשעה שוחררה, ומישהו אחר כבר תפס אותה.\nהשעה הייתה: {when}\n\n{amount} הוחזרו אוטומטית, ושלחנו מייל עם קישור לבחירת שעה אחרת.",
         "late_payment_studio_body_yours": "{client} שילם/ה{what} אחרי שהשעה שוחררה, ומישהו אחר כבר תפס אותה.\nהשעה הייתה: {when}\n\nלא הצלחנו להחזיר {amount} אוטומטית. אפשר להחזיר מהתשלום.",
+        "late_payment_studio_body_kept": "{client} שילם/ה{what}, אבל השעה כבר הייתה תפוסה, ולכן ההזמנה לא אושרה.\nהשעה הייתה: {when}\n\nהתשלום של {amount} נשמר. כדאי ליצור קשר ולהציע שעה אחרת, או להחזיר מהתשלום.",
         "free_again_subject": "אפשר לקבוע שעה חדשה ב{studio}, בחינם",
         "free_again_body": "הנה קוד להזמנה אחת בחינם של {service}: {code}\nהקוד עובד פעם אחת, עם כתובת המייל הזו.",
         "free_again_button": "אפשר לבחור שעה כאן:\n{url}",
