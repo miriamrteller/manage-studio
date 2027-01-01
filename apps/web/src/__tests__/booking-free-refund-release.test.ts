@@ -188,6 +188,52 @@ it("a late payment that can't check the time stops, never calls the time gone (1
   same(w.audit_log.length, 0);
 });
 
+it("two payment notices at once: the second never refunds a booking the first brought back (1 Jan 2027)", async () => {
+  const late = { status: "cancelled", cancellation_reason: "unpaid_released", cancelled_at: "x" };
+  // The first notice has brought it back and finished it; the second looked just before that.
+  const w = world({ status: "active", payment_received_at: "2027-01-01T12:00:00Z" }, { release_unpaid: true });
+  const svc = fakeService(w) as unknown as { from: (t: string) => unknown; rpc: unknown };
+  const realFrom = svc.from;
+  let stale = true;
+  svc.from = (t: string) => {
+    const q = realFrom(t) as Record<string, unknown>;
+    if (t !== "engagements" || !stale) return q;
+    stale = false;
+    const single = () => Promise.resolve({ data: { ...w.engagements[0], ...late }, error: null });
+    const wrap: Record<string, unknown> = new Proxy(q, {
+      get: (target, k) => (k === "single" ? single : typeof target[k as string] === "function"
+        ? (...a: unknown[]) => ((target[k as string] as (...x: unknown[]) => unknown)(...a), wrap) : target[k as string]),
+    });
+    return wrap;
+  };
+  const r = await activateInitialEngagement(svc as unknown as SupabaseClient, T, E);
+  same([r.status, r.skipped, r.timeGone ?? false], ["active", false, false]);
+  same(w.engagements[0].status, "active");
+  same(w.audit_log.length, 0);
+});
+
+it("an answer it doesn't know never refunds", async () => {
+  const late = { status: "cancelled", cancellation_reason: "unpaid_released", cancelled_at: "x" };
+  const w = world(late, { release_unpaid: true });
+  const svc = fakeService(w) as unknown as { rpc: unknown };
+  svc.rpc = () => Promise.resolve({ data: "something_new", error: null });
+  await expect(activateInitialEngagement(svc as unknown as SupabaseClient, T, E)).rejects.toThrow(/Unexpected/);
+  same(w.engagements[0].status, "cancelled");
+  same(w.audit_log.length, 0);
+});
+
+it("a failed note about a time that went is tried again, not passed over", async () => {
+  const late = { status: "cancelled", cancellation_reason: "unpaid_released", cancelled_at: "x" };
+  const w = world(late, { release_unpaid: true });
+  w.engagements.push({ id: "e2", tenant_id: T, status: "active", booked_starts_at: START, booked_ends_at: END });
+  const svc = fakeService(w) as unknown as { from: (t: string) => unknown };
+  const realFrom = svc.from;
+  svc.from = (t: string) => t === "audit_log"
+    ? { ...(realFrom(t) as object), insert: () => Promise.resolve({ data: null, error: { message: "down" } }) }
+    : realFrom(t);
+  await expect(activateInitialEngagement(svc as unknown as SupabaseClient, T, E)).rejects.toThrow(/Could not note/);
+});
+
 it("a second call after the booking came back finishes it once", async () => {
   const late = { status: "cancelled", cancellation_reason: "unpaid_released", cancelled_at: "x" };
   const w = world(late, { release_unpaid: true });

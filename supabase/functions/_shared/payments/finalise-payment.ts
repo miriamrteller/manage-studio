@@ -246,22 +246,17 @@ export async function activateInitialEngagement(
   engagementId: string,
 ): Promise<ActivatedEngagement> {
   // Not being able to look is never "nothing to do": they paid, and would get no place.
-  const engagement = await mustReadTwice(
-    () =>
-      service
-        .from("engagements")
-        .select("status, payment_received_at, offering_id, booked_starts_at, booked_ends_at, cancellation_reason")
-        .eq("id", engagementId)
-        .single(),
-    "the enrolment that was paid",
-  );
-
-  if (
-    engagement?.status === "active" ||
-    (engagement?.status === "pending_waiver" && engagement.payment_received_at)
-  ) {
-    return { status: engagement.status as string, waiverDeadline: null, skipped: false };
-  }
+  const readEngagement = () =>
+    mustReadTwice(
+      () =>
+        service
+          .from("engagements")
+          .select("status, payment_received_at, offering_id, booked_starts_at, booked_ends_at, cancellation_reason")
+          .eq("id", engagementId)
+          .single(),
+      "the enrolment that was paid",
+    );
+  let engagement = await readEngagement();
 
   // The package lets an unpaid time go, and the client's payment came just after: the booking
   // comes back when its time is still free (and still ahead). Otherwise the money goes back.
@@ -274,21 +269,38 @@ export async function activateInitialEngagement(
     });
     // They paid: not being able to check is never "the time is gone".
     if (takeBackErr) throw new Error(`Could not bring back the booking that was paid: ${takeBackErr.message}`);
-    if (takenBack !== "ok") {
+    if (takenBack === "taken" || takenBack === "past") {
       if (!(await auditExists(service, tenantId, "payment_activation_skipped", engagementId))) {
-        await service.from("audit_log").insert({
+        const { error: auditErr } = await service.from("audit_log").insert({
           tenant_id: tenantId,
           action: "payment_activation_skipped",
           entity_type: "engagement",
           entity_id: engagementId,
-          after_state: { reason: "slot_taken", conflicting_engagement_id: null },
+          after_state: { reason: takenBack === "past" ? "time_passed" : "slot_taken", conflicting_engagement_id: null },
         });
+        // Tried again with the payment notice (the booking stays let go, so the same answer comes back).
+        if (auditErr) throw new Error(`Could not note the paid booking whose time went: ${auditErr.message}`);
       }
       return { status: "cancelled", waiverDeadline: null, skipped: true, timeGone: true };
     }
-    // Pending payment again: the rest finishes it like any booking being paid.
-    engagement.status = "pending_payment";
-    engagement.cancellation_reason = null;
+    if (takenBack === "not_released") {
+      // Changed since we looked: another notice for the same payment brought it back first (or the
+      // studio changed it). Look again and go on from what it is now; never a refund on this.
+      engagement = await readEngagement();
+    } else if (takenBack === "ok") {
+      // Pending payment again: the rest finishes it like any booking being paid.
+      engagement.status = "pending_payment";
+      engagement.cancellation_reason = null;
+    } else {
+      throw new Error(`Unexpected answer bringing back the booking that was paid: ${String(takenBack)}`);
+    }
+  }
+
+  if (
+    engagement?.status === "active" ||
+    (engagement?.status === "pending_waiver" && engagement.payment_received_at)
+  ) {
+    return { status: engagement.status as string, waiverDeadline: null, skipped: false };
   }
 
   // Late payment after hold expiry (or withdraw) must not revive the booking.

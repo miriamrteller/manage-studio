@@ -80,6 +80,19 @@ COMMENT ON FUNCTION public.take_back_released_booking(UUID, UUID) IS
 REVOKE ALL ON FUNCTION public.take_back_released_booking(UUID, UUID) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.take_back_released_booking(UUID, UUID) TO service_role;
 
--- One hold makes one booking. safe: checked on prod 1 Jan 2027, no hold has two bookings.
-CREATE UNIQUE INDEX IF NOT EXISTS engagements_one_per_hold
-  ON public.engagements (scheduling_hold_id) WHERE scheduling_hold_id IS NOT NULL;
+-- One hold makes one booking. Checked on prod 1 Jan 2027: no hold has two. Where a database
+-- already has one with two, nothing is changed (a release never changes data): the rule is left
+-- off with a warning, and db-health's invariants show it.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.engagements
+    WHERE scheduling_hold_id IS NOT NULL
+    GROUP BY scheduling_hold_id HAVING count(*) > 1
+  ) THEN
+    RAISE WARNING 'engagements_one_per_hold not made: a hold already has two bookings';
+  ELSE
+    CREATE UNIQUE INDEX IF NOT EXISTS engagements_one_per_hold
+      ON public.engagements (scheduling_hold_id) WHERE scheduling_hold_id IS NOT NULL;
+  END IF;
+END $$;
