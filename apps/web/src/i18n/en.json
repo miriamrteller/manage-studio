@@ -275,6 +275,8 @@
       "payment_not_refundable": "This payment can't be refunded.",
       "refund_amount": "Check the refund amount.",
       "refund_failed": "The refund didn't go through. Please try again.",
+      "refund_refresh": "Please refresh the page and try again.",
+      "refund_changed": "This payment changed a moment ago. Please check it and try again.",
       "charge_failed": "The card payment didn't go through. Please try again.",
       "choose_payer": "Choose who paid.",
       "payment_date": "Check the payment date.",
@@ -4386,6 +4388,7 @@
       "manual_success": "Refund recorded.",
       "bundled_note": "The refund is sent to your payment provider. Any provider message is shown below if it fails.",
       "unsure": "This refund may already have gone through. Please check your payment provider first. To give back more, close this and start a new refund.",
+      "busy": "Another refund of this payment is being made right now. Please wait a minute, then look at the payment before you try again.",
       "credit_unknown": "We couldn’t tell which document it credits, so could you issue the credit in {{provider}} yourself?"
     },
     "payment_history": {

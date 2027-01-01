@@ -108,31 +108,39 @@ export function bookingChangedStudioEmail(input: {
   };
 }
 
-/** To the client: their payment came after the time was let go and taken. */
+/**
+ * What happened to a paid booking that wasn't confirmed, as saved when its payment came in:
+ * let go and then taken by someone else, let go and its time passed, or another booking already
+ * had the time.
+ */
+export type LatePaymentHappened = "taken" | "passed" | "clash";
+
+/** To the client: their payment came after the booking's time went. One line per amount. */
 export function latePaymentClientEmail(input: {
   lang: Language;
   clientName: string | null;
   service: string | null;
   studio: string;
   when: string;
-  amount: string;
-  /** False: the studio still has to give it back itself. */
-  returned: boolean;
+  happened: LatePaymentHappened;
+  /**
+   * returned: went back by itself; checking: may have gone back, and the studio is checking
+   * (nothing promised either way); coming: the studio will send it back.
+   */
+  lines: Array<{ kind: "returned" | "checking" | "coming"; amount: string }>;
   bookUrl: string;
 }): EmailText {
   const { lang } = input;
   const t = copyIn(lang);
   const name = firstName(input.clientName);
+  const key = { returned: "late_payment_returned", checking: "late_payment_return_checking", coming: "late_payment_return_coming" };
   return {
     subject: t("booking_change.late_payment_subject", { studio: input.studio }),
     body: [
       name ? t("booking_change.greeting_named", { name: isolateIn(lang, name) }) : t("booking_change.greeting"),
       "",
-      t("booking_change.late_payment_body", { when: input.when }),
-      t(input.returned ? "booking_change.late_payment_returned" : "booking_change.late_payment_return_coming", {
-        amount: input.amount,
-        studio: isolateIn(lang, input.studio),
-      }),
+      t(`booking_change.late_payment_body_${input.happened}`, { when: input.when }),
+      ...input.lines.map((line) => t(`booking_change.${key[line.kind]}`, { amount: line.amount, studio: isolateIn(lang, input.studio) })),
       "",
       t("booking_change.late_payment_pick", { url: input.bookUrl }),
       "",
@@ -141,14 +149,21 @@ export function latePaymentClientEmail(input: {
   };
 }
 
-/** To the studio: the same, and whether it still has to give the money back. */
+/**
+ * To the studio: what happened, then one line for each thing that became of the money, with its
+ * own amount:
+ *  - returned: it went back by itself;
+ *  - yours: OpalSwift asked and it didn't go back, so the studio gives it back;
+ *  - check: the provider's answer was unclear, so the studio checks before giving anything back;
+ *  - kept: nothing went back by itself; the studio decides.
+ */
 export function latePaymentStudioEmail(input: {
   lang: Language;
   clientName: string | null;
   service: string | null;
   when: string;
-  amount: string;
-  returned: boolean;
+  happened: LatePaymentHappened;
+  lines: Array<{ kind: "returned" | "returned_unemailed" | "yours" | "check" | "check_yours" | "kept"; amount: string }>;
 }): EmailText {
   const t = copyIn(input.lang);
   const client = input.clientName?.trim() || "";
@@ -156,12 +171,44 @@ export function latePaymentStudioEmail(input: {
   const anyone = t("booking_change.a_client");
   return {
     subject: t("booking_change.late_payment_studio_subject", { client: client || anyone }),
-    body: t(input.returned ? "booking_change.late_payment_studio_body" : "booking_change.late_payment_studio_body_yours", {
-      client: client ? isolateIn(input.lang, client) : anyone,
-      what: service ? ` (${isolateIn(input.lang, service)})` : "",
-      when: input.when,
-      amount: input.amount,
-    }),
+    body: [
+      t(`booking_change.late_payment_studio_${input.happened}`, {
+        client: client ? isolateIn(input.lang, client) : anyone,
+        what: service ? ` (${isolateIn(input.lang, service)})` : "",
+      }),
+      t("booking_change.late_payment_studio_when", { when: input.when }),
+      "",
+      // "Kept" after another line is the rest of the money, said as such.
+      ...input.lines.map((line) => t(`booking_change.late_payment_studio_${line.kind === "kept" && input.lines.length > 1 ? "kept_rest" : line.kind}`, { amount: line.amount })),
+    ].join("\n"),
+  };
+}
+
+/**
+ * To the studio: a refund stopped before it finished (its claim stayed "working"), so whether the
+ * money went back is unknown. Sent once by the daily run, which never refunds.
+ */
+export function refundCheckStudioEmail(input: { lang: Language; clientName: string | null; amount: string }): EmailText {
+  const t = copyIn(input.lang);
+  const client = input.clientName?.trim() || "";
+  const who = client ? isolateIn(input.lang, client) : t("booking_change.a_client");
+  return {
+    subject: t("refund_check.subject", { client: who }),
+    body: t("refund_check.body", { client: who, amount: input.amount }),
+  };
+}
+
+/**
+ * To the studio: a card payment got no clear answer from the payment provider (or was charged but
+ * couldn't be saved: charged), and is still waiting a day later. Sent once by the daily run.
+ */
+export function chargeCheckStudioEmail(input: { lang: Language; clientName: string | null; amount: string; charged?: boolean }): EmailText {
+  const t = copyIn(input.lang);
+  const client = input.clientName?.trim() || "";
+  const who = client ? isolateIn(input.lang, client) : t("booking_change.a_client");
+  return {
+    subject: t(input.charged ? "charge_check.subject_charged" : "charge_check.subject", { client: who }),
+    body: t(input.charged ? "charge_check.body_charged" : "charge_check.body", { client: who, amount: input.amount }),
   };
 }
 

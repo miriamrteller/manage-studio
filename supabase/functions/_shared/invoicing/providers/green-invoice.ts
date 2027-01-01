@@ -14,6 +14,9 @@ import { copy } from "../../email-dist/i18n/copy.js";
 import { minorToMajor } from "../../email-dist/money.js";
 import { isManualPaymentMethod } from "../../email-dist/paymentMethods.js";
 
+/** Every call to Green Invoice. */
+const GREEN_INVOICE_TIMEOUT_MS = 20_000;
+
 const TokenResponseSchema = z.object({
   token: z.string(),
   expires: z.number().optional(),
@@ -102,14 +105,29 @@ export class GreenInvoiceProvider implements InvoicingProvider {
       body.linkedDocumentIds = [input.originalExternalDocumentId];
     }
 
-    const res = await fetch(`${base}/documents`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
+    // No clear answer (no answer in time, a lost connection, a gateway time-out, an answer we
+    // can't read): the document may have been made. Never tried again on its own, which could
+    // number a second legal document; the studio checks once (InvoicingProviderError.outcomeUnknown).
+    let res: Response;
+    try {
+      res = await fetch(`${base}/documents`, {
+        signal: AbortSignal.timeout(GREEN_INVOICE_TIMEOUT_MS),
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+    } catch (err) {
+      throw new InvoicingProviderError(`GI documents: no clear answer (${err instanceof Error ? err.name : "no answer"})`, {
+        retryable: false,
+        outcomeUnknown: true,
+      });
+    }
+    if (res.status === 504) {
+      throw new InvoicingProviderError("GI documents 504: no clear answer", { retryable: false, outcomeUnknown: true });
+    }
 
     if (res.status >= 400 && res.status < 500) {
       const text = await res.text();
@@ -125,10 +143,12 @@ export class GreenInvoiceProvider implements InvoicingProvider {
       });
     }
 
-    const parsed = DocumentResponseSchema.safeParse(await res.json());
+    // A success we can't read: the document was most likely made.
+    const parsed = DocumentResponseSchema.safeParse(await res.json().catch(() => null));
     if (!parsed.success) {
       throw new InvoicingProviderError("GI documents: invalid response shape", {
         retryable: false,
+        outcomeUnknown: true,
       });
     }
 
@@ -186,6 +206,8 @@ export class GreenInvoiceProvider implements InvoicingProvider {
     }
 
     const res = await fetch(`${apiBase()}/account/token`, {
+      // No answer in time throws, and the queue tries again later: asking for a key makes nothing.
+      signal: AbortSignal.timeout(GREEN_INVOICE_TIMEOUT_MS),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: row.invoicing_api_key, secret: row.invoicing_secret }),

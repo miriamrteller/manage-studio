@@ -141,13 +141,25 @@
         "cancelled_body_refunded": "{client} cancelled their booking{what}.\nCancelled time: {when}\n\nThey cancelled in time, so {amount} went back to them by itself. There's nothing for you to do.",
         "cancelled_body_refund_yours": "{client} cancelled their booking{what}.\nCancelled time: {when}\n\nThey cancelled in time and your booking settings promise the money back, but we couldn't return {amount} by ourselves. Please give it back from the payment, or the way they paid you.",
         "late_payment_subject": "About your booking with {studio}",
-        "late_payment_body": "Your payment came through after we stopped holding {when}, and that time has been taken.",
+        "late_payment_body_taken": "Your payment came through after we stopped holding {when}, and that time has been taken.",
+        "late_payment_body_passed": "Your payment came through after the time of your booking, {when}, had passed.",
+        "late_payment_body_clash": "Your payment came through, but {when} had already been booked by someone else.",
         "late_payment_returned": "We've sent your {amount} back the way you paid. It can take a few business days to show.",
         "late_payment_return_coming": "{studio} will send your {amount} back.",
         "late_payment_pick": "You can pick another time here:\n{url}",
-        "late_payment_studio_subject": "A payment came after its time was taken: {client}",
-        "late_payment_studio_body": "{client} paid{what} after the time was let go, and someone else has taken it.\nTheir time was: {when}\n\n{amount} went back to them by itself, and we emailed them a link to pick another time.",
-        "late_payment_studio_body_yours": "{client} paid{what} after the time was let go, and someone else has taken it.\nTheir time was: {when}\n\nWe couldn't return {amount} by ourselves. Please give it back from the payment.",
+        "late_payment_studio_subject": "A paid booking wasn't confirmed: {client}",
+        "late_payment_studio_taken": "{client} paid{what} after the time was let go, and someone else has taken it.",
+        "late_payment_studio_passed": "{client} paid{what} after their time had passed, so their booking wasn't confirmed.",
+        "late_payment_studio_clash": "{client} paid{what}, but someone else already had that time, so their booking wasn't confirmed.",
+        "late_payment_studio_when": "Their time was: {when}",
+        "late_payment_studio_returned": "{amount} went back to them by itself, and we emailed them a link to pick another time.",
+        "late_payment_studio_returned_unemailed": "{amount} went back to them by itself. We have no email address for them, so please let them know.",
+        "late_payment_studio_yours": "We couldn't return {amount} by ourselves. Please give it back from the payment.",
+        "late_payment_studio_check": "We asked your payment provider to return {amount}, but couldn't confirm it went through. Please check with them before giving anything back, so it isn't returned twice.",
+        "late_payment_studio_check_yours": "The refund of {amount} you started couldn't be confirmed. Please check with your payment provider before giving anything back, so it isn't returned twice.",
+        "late_payment_studio_kept": "Their {amount} payment has been kept. Please get in touch to offer another time, or give it back from the payment.",
+        "late_payment_studio_kept_rest": "The other {amount} has been kept. Please get in touch to offer another time, or give it back from the payment.",
+        "late_payment_return_checking": "{studio} will be in touch about your {amount}.",
         "free_again_subject": "Book another time with {studio}, free",
         "free_again_body": "Here is a code for one free booking of {service}: {code}\nIt works once, with this email address.",
         "free_again_button": "Pick your time here:\n{url}",
@@ -1008,5 +1020,15 @@
         "button": "See my months",
         "not_patur": "Not an osek patur? [Update your business status](status).",
         "stop": "Stop emails about the limit"
+    },
+    "refund_check": {
+        "subject": "Please check a refund: {client}",
+        "body": "A refund of {client}'s {amount} payment didn't finish, so we can't tell whether the money went back.\nPlease check with your payment provider before giving anything back, so it isn't returned twice."
+    },
+    "charge_check": {
+        "subject": "Please check a card payment: {client}",
+        "body": "A card payment of {amount} from {client} got no clear answer from your payment provider, so we can't tell whether it went through.\nPlease check with your payment provider whether the money came in before asking for it again, so it isn't paid twice.",
+        "subject_charged": "A card payment wasn't saved: {client}",
+        "body_charged": "{client}'s card was charged {amount}, and your payment provider confirmed it, but we couldn't save it in OpalSwift, so it may still show as waiting.\nThis payment won't be sent to the card again. Please don't record it again by hand, so it isn't counted twice."
     }
 }

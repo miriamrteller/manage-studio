@@ -1,11 +1,14 @@
 import { DatabaseFailedError, mustRead } from "../../edge-runtime/must-read.ts";
-import { ManualRefundRequiredError } from "../refund-errors.ts";
+import { ManualRefundRequiredError, RefundNotMadeError } from "../refund-errors.ts";
+import { GROW_REFUND_TIMEOUT_MS, GROW_TIMEOUT_MS, readGrowRefundAnswer } from "./refund-answers.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { getEnv } from "../../edge-runtime/env.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { growAmountFromMinor, minorFromGrowAmount } from "../grow/amount.ts";
 import { fromGrowCustomFields, peekGrowTenantId, toGrowCustomFields } from "../grow/metadata.ts";
 import { insertPendingGrowPayment, markPendingGrowPaymentFailed } from "../grow/pending-charge.ts";
+import { AlreadyChargedError } from "../already-charged.ts";
+import { chargeGrowSavedCard, GrowChargeUnclearError, noteGrowChargeUnclear } from "../grow/token-charge.ts";
 
 interface GrowCredentials {
   userId: string;
@@ -252,6 +255,7 @@ export class GrowPaymentProvider implements PaymentProvider {
 
     try {
       const res = await fetch(`${growApiBase()}/getApiUserPermissions`, {
+        signal: AbortSignal.timeout(GROW_TIMEOUT_MS), // No answer in time: "not valid", with the reason.
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -285,6 +289,12 @@ export class GrowPaymentProvider implements PaymentProvider {
       metadata: params.metadata,
     });
 
+    // A saved-card charge with this key is still waiting for Grow's answer (sent before, with no
+    // clear answer): never sent again, which could charge the card twice.
+    if (params.savedToken && alreadyWaiting) {
+      throw new AlreadyChargedError(`Grow payment ${params.idempotencyKey} is still waiting for Grow's notice`);
+    }
+
     try {
       // Recurring renewals reuse the saved card token (server-to-server, no hosted page). The
       // charge still confirms via the notify webhook, so we return pendingWebhook like the
@@ -296,6 +306,10 @@ export class GrowPaymentProvider implements PaymentProvider {
     } catch (err) {
       // A page made before (a link in an earlier email) can still be paid: its payment keeps waiting,
       // or that money would come in with nothing to match it.
+      // A charge with no clear answer keeps waiting for Grow's notice: never marked failed and tried again.
+      // Written down, as Takbull does, so the studio can be told to check.
+      if (err instanceof GrowChargeUnclearError) await noteGrowChargeUnclear(this.service, tenantId, paymentId, err);
+      if (err instanceof AlreadyChargedError) throw err;
       if (params.savedToken || !alreadyWaiting) await markPendingGrowPaymentFailed(this.service, paymentId);
       throw err;
     }
@@ -331,6 +345,9 @@ export class GrowPaymentProvider implements PaymentProvider {
     };
 
     const res = await fetch(`${growApiBase()}/createPaymentProcess`, {
+      // No answer in time throws: only a payment page is asked for, so nothing is charged, and the
+      // person is shown the error.
+      signal: AbortSignal.timeout(GROW_TIMEOUT_MS),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -352,33 +369,8 @@ export class GrowPaymentProvider implements PaymentProvider {
     };
   }
 
-  private async chargeWithSavedToken(
-    params: ChargeParams,
-    creds: GrowCredentials,
-  ): Promise<ChargeResult> {
-    const res = await fetch(`${growApiBase()}/createTransactionWithToken`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        pageCode: creds.pageCode,
-        userId: creds.userId,
-        apiKey: creds.apiKey,
-        token: params.savedToken,
-        sum: growAmountFromMinor(params.amountMinor),
-        description: params.lineItem.name,
-        transactionUniqueIdentifier: params.idempotencyKey,
-        // Same as createCharge: tax ID passed through, no VAT type.
-        ...(creds.invoiceLicenseNumber
-          ? { "pageField[invoiceLicenseNumber]": creds.invoiceLicenseNumber }
-          : {}),
-        ...toGrowCustomFields(params.metadata),
-      }),
-    });
-    const json = (await res.json()) as { status?: number; err?: { message?: string } };
-    if (!res.ok || json.status !== 1) {
-      throw new Error(json.err?.message ?? "Grow token charge failed");
-    }
-    return { providerPaymentRef: params.idempotencyKey, pendingWebhook: true };
+  private chargeWithSavedToken(params: ChargeParams, creds: GrowCredentials): Promise<ChargeResult> {
+    return chargeGrowSavedCard(growApiBase(), creds, params);
   }
 
   /**
@@ -434,6 +426,7 @@ export class GrowPaymentProvider implements PaymentProvider {
   async approveTransaction(tenantId: string, parsed: ParsedGrowNotify): Promise<void> {
     const creds = await this.getCredentials(tenantId);
     const res = await fetch(`${growApiBase()}/approveTransaction`, {
+      signal: AbortSignal.timeout(GROW_TIMEOUT_MS), // No answer in time throws: the payment stays pending.
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -460,13 +453,14 @@ export class GrowPaymentProvider implements PaymentProvider {
     providerPaymentRef: string;
     amountMinor: number;
   }): Promise<{ providerRefundRef: string }> {
-    const { data: payment } = await this.service
+    const { data: payment, error: paymentErr } = await this.service
       .from("payments")
       .select("tenant_id, provider_transaction_id, provider_transaction_token")
       .eq("provider_payment_ref", params.providerPaymentRef)
       .maybeSingle();
+    if (paymentErr) throw new RefundNotMadeError("grow", `Could not read the payment: ${paymentErr.message}`); // Grow not asked yet.
     if (!payment?.tenant_id) {
-      throw new Error("Payment not found for refund");
+      throw new RefundNotMadeError("grow", "Payment not found for refund");
     }
     // Grow refunds by ITS transaction id and token, both stored when the payment notice
     // settled. A payment settled before they were stored cannot be refunded from here:
@@ -482,6 +476,7 @@ export class GrowPaymentProvider implements PaymentProvider {
     }
     const creds = await this.getCredentials(payment.tenant_id as string);
     const res = await fetch(`${growApiBase()}/refundTransaction`, {
+      signal: AbortSignal.timeout(GROW_REFUND_TIMEOUT_MS), // No answer in time: unclear, never a "no".
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -494,10 +489,7 @@ export class GrowPaymentProvider implements PaymentProvider {
         refundSum: Number(growAmountFromMinor(params.amountMinor)),
       }),
     });
-    const json = (await res.json()) as { status?: number; data?: { refundId?: string | number } };
-    if (!res.ok || json.status !== 1) {
-      throw new Error("Grow refundTransaction failed");
-    }
-    return { providerRefundRef: String(json.data?.refundId ?? `grow_ref_${params.providerPaymentRef}`) };
+    return await readGrowRefundAnswer(res, params.providerPaymentRef);
   }
 }
+
