@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { enqueueDocument } from "../enqueue-document.ts";
-import { executeProviderRefund, ManualRefundRequiredError, refundDocumentIssuedWithRefund } from "./refund-provider.ts";
+import {
+  executeProviderRefund,
+  ManualRefundRequiredError,
+  RefundNotMadeError,
+  refundDocumentIssuedWithRefund,
+} from "./refund-provider.ts";
 import { planRefund } from "./refund-amounts.ts";
 import { isRequestKeyClash, requestKeyColumn } from "./record-request-key.ts";
 
@@ -21,7 +26,14 @@ export type RefundPaymentResult =
   }
   | { ok: false; error: "not_refundable" | "invalid_amount" | "already_recorded" }
   | { ok: false; error: "manual_required"; message: string; code: string; provider: string }
+  /** The provider said no (or was never asked): no money moved. */
+  | { ok: false; error: "refused"; message: string }
   | { ok: false; error: "provider" | "failed"; message: string };
+
+/** The results where no money moved, so the refund may be pressed (or tried) again. */
+export function refundMovedNoMoney(result: RefundPaymentResult): boolean {
+  return !result.ok && ["not_refundable", "invalid_amount", "manual_required", "refused"].includes(result.error);
+}
 
 export const REFUNDABLE_PAYMENT_STATUSES = ["succeeded", "partially_refunded"] as const;
 
@@ -70,6 +82,7 @@ export async function refundPayment(
       if (err instanceof ManualRefundRequiredError) {
         return { ok: false, error: "manual_required", message: err.message, code: err.code, provider: err.provider };
       }
+      if (err instanceof RefundNotMadeError) return { ok: false, error: "refused", message: err.message };
       return { ok: false, error: "provider", message: err instanceof Error ? err.message : "Provider refund failed" };
     }
   }

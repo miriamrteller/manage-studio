@@ -1,7 +1,7 @@
 import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
-import { refundPayment } from "../_shared/payments/refund-payment.ts";
+import { refundMovedNoMoney, refundPayment } from "../_shared/payments/refund-payment.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { alreadyRecorded, claimRefundKey, REQUEST_KEY_SHAPE, settleRefundKey } from "../_shared/payments/record-request-key.ts";
 
@@ -94,8 +94,7 @@ Deno.serve(withMonitoring("process-refund", async (req) => {
   if (key) {
     // A clear "no" moved no money, so the same refund may be pressed again; a provider error or a
     // refund made but not saved is unclear, and stays claimed.
-    const nothingMoved = !result.ok &&
-      (result.error === "not_refundable" || result.error === "invalid_amount" || result.error === "manual_required");
+    const nothingMoved = refundMovedNoMoney(result);
     await settleRefundKey(service, {
       tenantId,
       key,
@@ -116,7 +115,7 @@ Deno.serve(withMonitoring("process-refund", async (req) => {
     }
     // Surface the provider's message (e.g. Grow's same-day full-refund constraint) so the
     // refund modal can show it instead of a generic 500.
-    if (result.error === "provider") return jsonResponse({ error: result.message }, 422);
+    if (result.error === "provider" || result.error === "refused") return jsonResponse({ error: result.message }, 422);
     return internalError("process-refund", "message" in result ? result.message : result.error);
   }
 

@@ -6,7 +6,7 @@ import type {
   TakbullOrderRequest,
   TakbullRefundRequest,
 } from "../takbull/client.ts";
-import { ManualRefundRequiredError } from "../refund-errors.ts";
+import { ManualRefundRequiredError, RefundNotMadeError } from "../refund-errors.ts";
 import { TakbullApiError, takbullPaymentPageUrl, takbullTokenOutcome } from "../takbull/client.ts";
 
 // One rule for what a saved-card charge answer means, shared by every caller.
@@ -459,7 +459,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       .eq("provider_payment_ref", params.providerPaymentRef)
       .eq("provider", "takbull")
       .maybeSingle();
-    if (!payment?.tenant_id) throw new Error("Payment not found for refund");
+    if (!payment?.tenant_id) throw new RefundNotMadeError("takbull", "Payment not found for refund");
     if (!isTakbullTransactionNumber(params.providerPaymentRef)) {
       throw new ManualRefundRequiredError(
         "takbull",
@@ -474,7 +474,14 @@ export class TakbullPaymentProvider implements PaymentProvider {
       amountMinor: params.amountMinor,
       totalMinor: Number(payment.total_amount_minor),
       alreadyRefundedMinor: Number(payment.refund_amount_minor ?? 0),
-    }));
+    })).catch((err) => {
+      // Takbull answered with its own code (not 0): it said no, so no money moved. A timeout, no
+      // answer or an HTTP error is unclear and stays that way.
+      if (err instanceof TakbullApiError && err.details.code !== undefined && err.details.httpStatus === undefined) {
+        throw new RefundNotMadeError("takbull", err.message);
+      }
+      throw err;
+    });
     const ref = result.documentId ? `takbull_doc_${result.documentId}` : `takbull_refund_${params.providerPaymentRef}_${Date.now()}`;
     return { providerRefundRef: ref };
   }

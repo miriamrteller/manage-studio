@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { REFUNDABLE_PAYMENT_STATUSES, refundPayment } from "./refund-payment.ts";
+import { REFUNDABLE_PAYMENT_STATUSES, refundMovedNoMoney, refundPayment } from "./refund-payment.ts";
 import { claimRefundKey, settleRefundKey } from "./record-request-key.ts";
 
 /** The only bookings OpalSwift gives money back for by itself, and why each was cancelled. */
@@ -90,8 +90,7 @@ export async function refundBooking(
       continue;
     }
     const result = await refundPayment(service, row, { reason: params.reason, actorUserId: null, requestKey: key });
-    const nothingMoved = !result.ok &&
-      (result.error === "not_refundable" || result.error === "invalid_amount" || result.error === "manual_required");
+    const nothingMoved = refundMovedNoMoney(result);
     await settleRefundKey(service, {
       tenantId: params.tenantId,
       key,

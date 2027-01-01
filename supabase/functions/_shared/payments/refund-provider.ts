@@ -2,7 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { getPaymentProvider } from "./index.ts";
 import { ManualRefundRequiredError } from "./refund-errors.ts";
 
-export { ManualRefundRequiredError } from "./refund-errors.ts";
+export { ManualRefundRequiredError, RefundNotMadeError } from "./refund-errors.ts";
 
 export type RefundablePaymentRow = {
   provider: string;

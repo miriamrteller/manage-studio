@@ -13,7 +13,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 type Row = Record<string, unknown>;
 const h = vi.hoisted(() => ({
   asked: [] as string[],
-  answer: 'ok' as 'ok' | 'timeout',
+  answer: 'ok' as 'ok' | 'timeout' | 'refused',
   failSave: false,
   gate: null as null | Promise<void>,
 }));
@@ -25,6 +25,10 @@ vi.mock('../../../../supabase/functions/_shared/payments/refund-provider.ts', as
     h.asked.push(p.provider_payment_ref);
     if (h.gate) await h.gate;
     if (h.answer === 'timeout') throw new Error('timed out');
+    if (h.answer === 'refused') {
+      const { RefundNotMadeError } = await import('../../../../supabase/functions/_shared/payments/refund-errors');
+      throw new RefundNotMadeError('takbull', 'Takbull said no');
+    }
   },
 }));
 vi.mock('../../../../supabase/functions/_shared/enqueue-document.ts', () => ({
@@ -163,4 +167,30 @@ it('a late payment on a booking that was kept or brought back is never given bac
     expect(h.asked).toEqual([]);
     expect(db.refund_request_claims).toEqual([]);
   }
+});
+
+it('a clear "no" from the provider frees the claim, so the refund can be pressed or tried again', async () => {
+  const db = world();
+  h.answer = 'refused';
+  const r = await refundBooking(fakeDb(db), ids);
+  expect(h.asked).toEqual(['card-1']);
+  // No money moved: it is the studio's to give back, and not "check first".
+  expect([r.refundedMinor, r.leftForStudioMinor, r.uncertainMinor]).toEqual([0, 4900, 0]);
+  expect(db.refund_request_claims).toEqual([]);
+  // Tried again once the provider can do it: asked again, and given back.
+  h.answer = 'ok';
+  const again = await refundBooking(fakeDb(db), ids);
+  expect(h.asked).toEqual(['card-1', 'card-1']);
+  expect(again.refundedMinor).toBe(4900);
+});
+
+it('after an earlier part refund, the rest can still be given back', async () => {
+  const db = world();
+  // The studio gave 1,000 back earlier with the Refund button's own key.
+  Object.assign(db.payments[0], { status: 'partially_refunded', refund_amount_minor: 1000 });
+  db.refund_request_claims.push({ tenant_id: T, request_key: '11111111-1111-4111-8111-111111111111',
+    original_payment_id: db.payments[0].id, state: 'done' });
+  const r = await refundBooking(fakeDb(db), ids);
+  expect(h.asked).toEqual(['card-1']);
+  expect([r.refundedMinor, r.uncertainMinor]).toEqual([3900, 0]);
 });

@@ -10,6 +10,7 @@ import Stripe from "npm:stripe@14.21.0";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { ChargeMetadataSchema } from "../types.ts";
+import { RefundNotMadeError } from "../refund-errors.ts";
 
 export class StripePaymentProvider implements PaymentProvider {
   readonly slug = "stripe";
@@ -169,13 +170,19 @@ export class StripePaymentProvider implements PaymentProvider {
       .maybeSingle();
 
     if (!payment?.tenant_id) {
-      throw new Error("Payment not found for refund");
+      throw new RefundNotMadeError("stripe", "Payment not found for refund");
     }
 
     const { stripe } = await this.getStripe(payment.tenant_id as string);
     const refund = await stripe.refunds.create({
       payment_intent: params.providerPaymentRef,
       amount: params.amountMinor,
+    }).catch((err: { type?: string; message?: string }) => {
+      // Stripe refused the request itself: no money moved. A connection or API error is unclear.
+      if (err?.type === "StripeInvalidRequestError" || err?.type === "StripeCardError") {
+        throw new RefundNotMadeError("stripe", err.message ?? "Stripe refused the refund");
+      }
+      throw err;
     });
     return { providerRefundRef: refund.id };
   }

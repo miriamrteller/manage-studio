@@ -16,3 +16,15 @@ export class ManualRefundRequiredError extends Error {
     this.name = "ManualRefundRequiredError";
   }
 }
+
+/**
+ * The provider answered clearly that it did not make the refund (or OpalSwift never asked it), so
+ * no money moved. Only this, and ManualRefundRequiredError, free a refund's claim so it can be
+ * pressed again. Anything else (a timeout, no answer, an answer that can't be read) is unclear.
+ */
+export class RefundNotMadeError extends Error {
+  constructor(readonly provider: string, message: string) {
+    super(message);
+    this.name = "RefundNotMadeError";
+  }
+}
