@@ -272,7 +272,7 @@
 
   /** The free trial's sign-up page, for the field whose example is open (as the field pages' own "Try it free" links). */
   function signupUrl() {
-    var url = 'https://app.opalswift.com/signup' + (field ? '?from=' + encodeURIComponent(field) : '');
+    var url = 'https://app.opalswift.com/create-studio' + (field ? '?from=' + encodeURIComponent(field) : '');
     return window.opalVisitTag ? window.opalVisitTag(url) : url;
   }
 
@@ -298,7 +298,7 @@
       '<div class="try-row"><button type="button" class="try-ghost" data-act="again" data-k="again"></button>' +
       '<button type="button" class="try-ghost" data-act="close" data-k="close"></button></div>' +
       '<div class="try-grow"></div>' +
-      '<a class="try-join" href="https://app.opalswift.com/signup" data-act="join" data-k="join"></a>' +
+      '<a class="try-join" href="https://app.opalswift.com/create-studio" data-act="join" data-k="join"></a>' +
       '<p class="try-small" data-k="joinNote"></p>' +
       '</aside>' +
       '<div class="try-bar"><span class="try-bar-title"></span>' +
@@ -313,7 +313,7 @@
       '<ol class="try-steps"></ol>' +
       '<div class="try-row"><button type="button" class="try-ghost" data-act="again" data-k="again"></button>' +
       '<button type="button" class="try-ghost" data-act="sheet" data-k="back"></button></div>' +
-      '<a class="try-join" href="https://app.opalswift.com/signup" data-act="join" data-k="join"></a>' +
+      '<a class="try-join" href="https://app.opalswift.com/create-studio" data-act="join" data-k="join"></a>' +
       '</div>';
     document.body.appendChild(dlg);
     frame = dlg.querySelector('.try-frame');

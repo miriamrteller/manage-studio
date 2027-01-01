@@ -29,12 +29,12 @@ Google Fonts.
 
 ## "Try it free" buttons
 
-Every "Try it free" / "נסו בחינם" button goes to `https://app.opalswift.com/signup`
+Every "Try it free" / "נסו בחינם" button goes to `https://app.opalswift.com/create-studio`
 (industry pages add `?from=<page>`, for example `?from=photographer`).
-- Self-serve signup **on** (see [SELF-SERVE-SIGNUP.md](SELF-SERVE-SIGNUP.md)): the app opens
-  `/create-studio?from=<page>` and the setup wizard starts with that studio type chosen.
+- Self-serve signup **on** (see [SELF-SERVE-SIGNUP.md](SELF-SERVE-SIGNUP.md)): the setup wizard starts with that studio type chosen.
   The same `?from=` tag is saved on the new studio and shown on its HQ lead.
-- Self-serve signup **off**: the app sends the visitor to OpalSwift HQ's enquiry form, which files a lead.
+- Self-serve signup **off**: the page goes to sign-in. Before switching it off, point the buttons at `/signup` again and see [Links to share](SELF-SERVE-SIGNUP.md#links-to-share).
+- `https://app.opalswift.com/signup` is no longer used by a button: shared links with it open the main page.
 
 The contact form below stays on the home page for questions.
 
