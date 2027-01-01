@@ -32,8 +32,13 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
   // A booking's rest that could not be saved when its deposit was paid: try again first, so
   // it is in Owed to you and gets its reminder in this same run.
   const balances = await retryFailedBookingBalances(service);
-  // A late payment whose refund or notice could not be finished: tried again every day.
-  const latePayments = await retryFailedLatePayments(service);
+  // A late payment whose refund or notice could not be finished: tried again every day. Not
+  // being able to list them never stops the reminders; it is logged and shown in the answer.
+  const latePayments = await retryFailedLatePayments(service).catch((err) => {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[run-job-payment-reminders] late payments:", message);
+    return { tried: 0, failed: 0, error: message };
+  });
   const todayIso = studioDate();
   const horizon = new Date(`${todayIso}T00:00:00Z`);
   horizon.setUTCDate(horizon.getUTCDate() + DUE_SOON_DAYS);

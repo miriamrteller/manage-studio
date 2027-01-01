@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   asked: [] as string[],
   answer: 'ok' as 'ok' | 'timeout',
   failSave: false,
+  failList: false,
   gate: null as null | Promise<void>,
   sent: [] as Array<{ key: string; to: string; body: string }>,
 }));
@@ -41,6 +42,7 @@ vi.mock('../../../../supabase/functions/_shared/resolve-email-language.ts', () =
   resolveEmailLanguage: async () => 'en',
 }));
 
+import { activateInitialEngagement } from '../../../../supabase/functions/_shared/payments/finalise-payment';
 import {
   recordLatePaymentFailure,
   retryFailedLatePayments,
@@ -53,8 +55,11 @@ function fakeDb(tables: Record<string, Row[]>) {
     const filters: Array<(r: Row) => boolean> = [];
     let patch: Row | null = null;
     let del = false;
+    let slice: [number, number] | null = null;
     const run = () => {
-      const found = (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
+      if (h.failList && table === 'audit_log' && !patch && !del) return { data: null, error: { message: 'list down' } };
+      const all = (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
+      const found = slice ? all.slice(slice[0], slice[1] + 1) : all;
       if (patch && table === 'payments' && h.failSave && 'refund_amount_minor' in patch) {
         return { data: null, error: { message: 'save failed' } };
       }
@@ -66,10 +71,16 @@ function fakeDb(tables: Record<string, Row[]>) {
       select: () => q,
       eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), q),
       neq: (k: string, v: unknown) => (filters.push((r) => r[k] !== v), q),
-      in: (k: string, v: unknown[]) => (filters.push((r) => v.includes(r[k])), q),
+      in: (k: string, v: unknown[]) => {
+        const [col, inner] = k.split('->>');
+        filters.push((r) => v.includes(inner ? (r[col] as Row | null)?.[inner] : r[k]));
+        return q;
+      },
       is: (k: string, v: unknown) => (filters.push((r) => (r[k] ?? null) === v), q),
       gte: () => q,
       limit: () => q,
+      order: () => q,
+      range: (a: number, b: number) => ((slice = [a, b]), q),
       update: (p: Row) => ((patch = p), q),
       delete: () => ((del = true), q),
       insert: (row: Row) => {
@@ -116,6 +127,7 @@ beforeEach(() => {
   h.sent.length = 0;
   h.answer = 'ok';
   h.failSave = false;
+  h.failList = false;
 });
 
 it('a package that keeps unpaid times: the payment is kept, and only the studio is told, clearly', async () => {
@@ -183,4 +195,55 @@ it('an unclear refund: the daily run never asks the provider again, and the stud
   await recordLatePaymentFailure(fakeDb(db), { ...ids, message: 'x' });
   await retryFailedLatePayments(fakeDb(db));
   expect(h.asked).toEqual(['card-1']);
+});
+
+it('a late payment is never lost: the daily run finds it from the booking note alone, even when no failure was saved', async () => {
+  for (const release of [false, true]) {
+    h.sent.length = 0;
+    h.asked.length = 0;
+    const db = world(release);
+    // What finalise writes before it asks for the money to go back; the run stopped straight after.
+    db.audit_log.push({ id: 'a1', tenant_id: T, action: 'payment_activation_skipped', entity_type: 'engagement',
+      entity_id: E, after_state: { reason: release ? 'time_passed' : 'slot_taken' } });
+    expect(await retryFailedLatePayments(fakeDb(db))).toEqual({ tried: 1, failed: 0 });
+    expect(h.asked.length).toBe(release ? 1 : 0);
+    expect(h.sent.some((m) => m.to === 'studio@x.test')).toBe(true);
+  }
+});
+
+it('the daily run leaves alone a paid booking that was cancelled for another reason', async () => {
+  const db = world(true);
+  db.engagements[0].cancellation_reason = 'client_cancelled';
+  db.audit_log.push({ id: 'a1', tenant_id: T, action: 'payment_activation_skipped', entity_type: 'engagement',
+    entity_id: E, after_state: { reason: 'terminal_status', status: 'cancelled' } });
+  expect(await retryFailedLatePayments(fakeDb(db))).toEqual({ tried: 0, failed: 0 });
+  expect(h.asked).toEqual([]);
+  expect(h.sent).toEqual([]);
+});
+
+it('the daily run reads every page of late payments', async () => {
+  const db = world(false);
+  for (let i = 0; i < 501; i++) {
+    db.audit_log.push({ id: `a${i}`, tenant_id: T, action: 'payment_activation_skipped', entity_type: 'engagement',
+      entity_id: i === 500 ? E : `other-${i}`, after_state: { reason: 'slot_taken' } });
+  }
+  const r = await retryFailedLatePayments(fakeDb(db));
+  expect(r.tried).toBe(501);
+  expect(h.sent.some((m) => m.key === `late_payment_kept_studio:${E}:studio@x.test`)).toBe(true);
+});
+
+it('not being able to list them is never "nothing to do": the daily run says so', async () => {
+  h.failList = true;
+  await expect(retryFailedLatePayments(fakeDb(world(true)))).rejects.toThrow(/Could not list the late payments/);
+});
+
+it('a second payment notice for a booking already set aside because its time was taken sorts the money out again', async () => {
+  const db = world(false);
+  const r = await activateInitialEngagement(fakeDb(db), T, E);
+  expect(r).toMatchObject({ status: 'cancelled', skipped: true, timeGone: true });
+  expect(db.audit_log).toMatchObject([{ action: 'payment_activation_skipped', after_state: { reason: 'slot_taken' } }]);
+  // Any other cancelled booking: kept as it is, and never sent to be refunded.
+  const other = world(false);
+  other.engagements[0].cancellation_reason = 'client_cancelled';
+  expect((await activateInitialEngagement(fakeDb(other), T, E)).timeGone).toBeUndefined();
 });

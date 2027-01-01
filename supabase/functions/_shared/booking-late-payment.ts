@@ -171,37 +171,60 @@ export async function recordLatePaymentFailure(
 /** How far back the daily retry looks for a late payment that could not be sorted out. */
 export const LATE_PAYMENT_RETRY_DAYS = 30;
 
+/** Read in pages, so no late payment is ever left out of the daily retry. */
+const RETRY_PAGE = 500;
+
 /**
- * Tries every recent late_payment_return_failed again. Safe to run again and at the same time as
+ * The late payments to look at again: every one whose refund or notice failed, and every paid
+ * booking whose time was taken (the note finalise writes before it asks for the money to go
+ * back), so one is never lost because a notice stopped half way or the failure could not be
+ * saved. Throws when it can't look: money is never taken as "nothing to do".
+ */
+async function latePaymentsToCheck(service: SupabaseClient, since: string): Promise<Array<{ tenantId: string; engagementId: string }>> {
+  const found = new Map<string, { tenantId: string; engagementId: string }>();
+  const lists = [
+    { action: "late_payment_return_failed", reasons: null },
+    { action: "payment_activation_skipped", reasons: ["slot_taken", "time_passed"] },
+  ];
+  for (const list of lists) {
+    for (let from = 0; ; from += RETRY_PAGE) {
+      let query = service
+        .from("audit_log")
+        .select("id, tenant_id, entity_id")
+        .eq("action", list.action)
+        .gte("created_at", since);
+      if (list.reasons) query = query.in("after_state->>reason", list.reasons);
+      const { data, error } = await query.order("id").range(from, from + RETRY_PAGE - 1);
+      if (error) throw new Error(`Could not list the late payments to check: ${error.message}`);
+      for (const row of data ?? []) {
+        const engagementId = row.entity_id as string | null;
+        if (engagementId) found.set(engagementId, { tenantId: row.tenant_id as string, engagementId });
+      }
+      if ((data ?? []).length < RETRY_PAGE) break;
+    }
+  }
+  return [...found.values()];
+}
+
+/**
+ * Tries every recent late payment again. Safe to run again and at the same time as
  * anything else: refundBooking claims each payment before its provider is asked, so a payment is
  * never given back twice, and one whose earlier try was unclear is never asked again (the studio is
- * told to check). Every email has its own key. Never throws.
+ * told to check). Every email has its own key. A booking that was kept or brought back is left
+ * alone (returnLatePayment's own check). Throws only when it can't read the list.
  */
 export async function retryFailedLatePayments(
   service: SupabaseClient,
   now: Date = new Date(),
 ): Promise<{ tried: number; failed: number }> {
   const since = new Date(now.getTime() - LATE_PAYMENT_RETRY_DAYS * 86_400_000).toISOString();
-  const { data: rows, error } = await service
-    .from("audit_log")
-    .select("tenant_id, entity_id")
-    .eq("action", "late_payment_return_failed")
-    .gte("created_at", since)
-    .limit(200);
-  if (error) {
-    console.error("[late-payment] retry list:", error.message);
-    return { tried: 0, failed: 0 };
-  }
-  const seen = new Set<string>();
+  const rows = await latePaymentsToCheck(service, since);
   let tried = 0;
   let failed = 0;
-  for (const row of rows ?? []) {
-    const engagementId = row.entity_id as string | null;
-    if (!engagementId || seen.has(engagementId)) continue;
-    seen.add(engagementId);
+  for (const { tenantId, engagementId } of rows) {
     tried += 1;
     try {
-      await returnLatePayment(service, { tenantId: row.tenant_id as string, engagementId });
+      await returnLatePayment(service, { tenantId, engagementId });
     } catch (err) {
       failed += 1;
       console.error("[late-payment] retry failed:", err instanceof Error ? err.message : err, { engagementId });
