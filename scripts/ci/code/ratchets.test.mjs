@@ -95,3 +95,18 @@ test('no call to another service anywhere on the server is left without a time l
     findIn(f, readFileSync(f, 'utf8')).filter((x) => x.rule === 'no-time-limit').map((x) => `${f}:${x.line}`));
   assert.deepEqual(missing, [], 'Give each a signal: AbortSignal.timeout(ms), and say what happens when it runs out.');
 });
+
+// 2 Jan 2027, after the receipts queue fixes: the ratchet only stops new ignored errors, so older ones
+// in the code that makes receipts and credit documents stayed. A failed read there could make a document
+// without the buyer's number; a failed save could leave a receipt looking not made. Now none may exist
+// in the document code and YPay's payment code (CLAUDE.md rule 2).
+const DOCUMENT_CODE = /^supabase\/functions\/_shared\/(invoicing|payments\/ypay)\//;
+test('no database answer is ignored in the code that makes receipts and credit documents', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { readFileSync } = await import('node:fs');
+  const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter((f) => isChecked(f) && DOCUMENT_CODE.test(f));
+  assert.ok(files.length > 10, 'the document code was not found');
+  const ignored = files.flatMap((f) =>
+    findIn(f, readFileSync(f, 'utf8')).filter((x) => x.rule === 'ignored-error').map((x) => `${f}:${x.line}`));
+  assert.deepEqual(ignored, [], 'Look at `error`: a failed read is not an empty one, and a failed save is not saved.');
+});

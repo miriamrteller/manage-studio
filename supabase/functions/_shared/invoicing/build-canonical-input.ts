@@ -130,21 +130,25 @@ export async function buildCanonicalDocumentInput(
   let billingAccountId = row.billing_account_id;
 
   if (!billingAccountId && row.engagement_id) {
-    const { data: engagement } = await service
+    const { data: engagement, error: engagementError } = await service
       .from("engagements")
       .select("billing_account_id")
       .eq("id", row.engagement_id)
+      .eq("tenant_id", row.tenant_id)
       .maybeSingle();
+    if (engagementError) throw couldNotRead("enrolment", engagementError);
     billingAccountId = (engagement?.billing_account_id as string | null) ?? null;
   }
 
   let buyer: CanonicalDocumentInput["buyer"];
   if (billingAccountId) {
-    const { data: billingAccount } = await service
+    const { data: billingAccount, error: billingError } = await service
       .from("billing_accounts")
       .select("business_tax_id, business_name")
       .eq("id", billingAccountId)
+      .eq("tenant_id", row.tenant_id)
       .maybeSingle();
+    if (billingError) throw couldNotRead("billing account", billingError);
     if (billingAccount?.business_tax_id || billingAccount?.business_name) {
       buyer = {
         businessTaxId: (billingAccount.business_tax_id as string | null) ?? undefined,
@@ -194,11 +198,13 @@ export async function buildCanonicalDocumentInput(
 
   let originalExternalDocumentId: string | undefined;
   if (params.documentKind === "refund" && row.refunds_payment_id) {
-    const { data: original } = await service
+    const { data: original, error: originalError } = await service
       .from("payments")
       .select("external_document_id")
       .eq("id", row.refunds_payment_id)
+      .eq("tenant_id", row.tenant_id)
       .maybeSingle();
+    if (originalError) throw couldNotRead("refunded payment", originalError);
     originalExternalDocumentId =
       (original?.external_document_id as string | null) ?? undefined;
   }
@@ -230,4 +236,12 @@ export async function buildCanonicalDocumentInput(
     paidAt: row.paid_at,
     description: params.documentKind === "refund" ? typedWhatFor(row.description) : await saleComment(service, row, tenant as Record<string, unknown>, language),
   };
+}
+
+/**
+ * A read that failed is not an empty one: a document made without it could miss the buyer's number
+ * or the original's reference. Nothing was asked of the invoicing service yet, so it is tried again.
+ */
+function couldNotRead(what: string, error: { message: string }): InvoicingProviderError {
+  return new InvoicingProviderError(`The ${what} for the document could not be read: ${error.message}`, { retryable: true });
 }

@@ -30,11 +30,14 @@ export async function insertPendingYpayPayment(
     throw new Error(`Engagement not found for pending YPay payment: ${metadata.engagement_id}`);
   }
 
-  const { data: person } = await service
+  const { data: person, error: personError } = await service
     .from("people")
     .select("account_id")
     .eq("id", engagement.person_id)
-    .single();
+    .eq("tenant_id", metadata.tenant_id)
+    .maybeSingle();
+  // Like the enrolment read above: a payment saved without its family would be a wrong money record.
+  if (personError) throw new Error(`Person could not be read for pending YPay payment: ${personError.message}`);
 
   const pretax = Number(metadata.pretax_amount_minor ?? 0);
   const vat = Number(metadata.vat_amount_minor ?? 0);

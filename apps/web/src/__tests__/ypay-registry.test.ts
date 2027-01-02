@@ -47,7 +47,7 @@ describe('MockYpayPaymentProvider', () => {
         if (table === 'people') {
           return {
             select: () => ({
-              eq: () => ({ single: async () => ({ data: { account_id: 'acct-1' }, error: null }) }),
+              eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { account_id: 'acct-1' }, error: null }) }) }),
             }),
           };
         }

@@ -222,15 +222,12 @@ async function mapDocumentError(
 
   if (isYpayTokenError(error.code)) {
     // YPay no longer honours the cached token: expire it so the retry mints a fresh one.
-    try {
-      await service
-        .from("payment_provider_token_cache")
-        .update({ expires_at: new Date(0).toISOString(), updated_at: new Date().toISOString() })
-        .eq("tenant_id", tenantId)
-        .eq("provider", "ypay");
-    } catch (cacheError) {
-      console.warn("[ypay invoicing] token cache expire failed:", cacheError);
-    }
+    const { error: cacheError } = await service
+      .from("payment_provider_token_cache")
+      .update({ expires_at: new Date(0).toISOString(), updated_at: new Date().toISOString() })
+      .eq("tenant_id", tenantId)
+      .eq("provider", "ypay");
+    if (cacheError) console.warn("[ypay invoicing] token cache expire failed:", cacheError.message);
   }
 
   return new InvoicingProviderError(error.message, {

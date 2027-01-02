@@ -475,6 +475,25 @@ describe('document queue — offline receipt end to end', () => {
   });
 });
 
+describe('document code reads that fail are not taken as empty', () => {
+  it('a failed read of the enrolment stops the document (tried again later), never one without the buyer\'s number', async () => {
+    const { client } = seed();
+    const realFrom = client.from;
+    (client as { from: unknown }).from = (table: string) => {
+      if (table !== 'engagements') return realFrom(table);
+      const failing: Record<string, unknown> = {};
+      for (const m of ['select', 'eq']) failing[m] = () => failing;
+      failing.maybeSingle = async () => ({ data: null, error: { message: 'read failed' } });
+      return failing;
+    };
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(canonical(client)).rejects.toMatchObject({ retryable: true, message: expect.stringMatching(/could not be read/) });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe('client receipt email wording', () => {
   it('names the document the provider issues, in both languages', () => {
     const he = renderClientDocumentEmail({

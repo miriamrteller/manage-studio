@@ -170,13 +170,14 @@ export async function processQueueRow(
       if (alertReadError) {
         console.error("[issue-document] dead alert check failed:", alertReadError.message);
       } else if (!existingAlert) {
-        await service.from("audit_log").insert({
+        const { error: alertError } = await service.from("audit_log").insert({
           tenant_id: row.tenant_id,
           action: "document_queue_dead_alert",
           entity_type: "document_queue",
           entity_id: row.id,
           after_state: { payment_id: row.payment_id, last_error: message },
         });
+        if (alertError) console.error("[issue-document] dead alert save failed:", alertError.message);
       }
     }
 

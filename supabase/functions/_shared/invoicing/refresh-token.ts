@@ -10,11 +10,15 @@ export async function refreshInvoicingToken(
 ): Promise<string> {
   const now = new Date();
 
-  const { data: cached } = await service
+  const { data: cached, error: cacheError } = await service
     .from("invoicing_token_cache")
     .select("token, expires_at")
     .eq("tenant_id", tenantId)
     .maybeSingle();
+  // A failed read is not an empty cache. Nothing was asked of the invoicing service yet: try again later.
+  if (cacheError) {
+    throw new InvoicingProviderError(`Token cache read failed: ${cacheError.message}`, { retryable: true });
+  }
 
   if (
     cached?.token &&
@@ -37,13 +41,15 @@ export async function refreshInvoicingToken(
     });
   }
 
-  await service
+  // Only shown in Settings as "connected until"; the token itself is saved above, so go on.
+  const { error: healthError } = await service
     .from("tenants")
     .update({
       invoicing_auth_valid_until: expiresAt,
       invoicing_auth_checked_at: now.toISOString(),
     })
     .eq("id", tenantId);
+  if (healthError) console.error("[invoicing] connection date save failed:", { tenantId, message: healthError.message });
 
   return token;
 }
