@@ -33,7 +33,7 @@ export async function resetStaleProcessingRows(service: SupabaseClient): Promise
   const { data, error } = await service
     .from("document_queue")
     .update({ status: "unsure", processing_started_at: null, last_error: "The run stopped before the invoicing service answered" })
-    .eq("status", "processing")
+    .eq("status", "processing") // every studio's stale rows: a sweep over the whole queue, by design
     .lt("processing_started_at", cutoff)
     .select("id");
 
@@ -56,6 +56,7 @@ export async function processQueueRow(
     .from("document_queue")
     .update({ status: "processing", processing_started_at: now })
     .eq("id", row.id)
+    .eq("tenant_id", row.tenant_id)
     .eq("status", "pending")
     .select("id, sale_document_kind");
 
@@ -65,6 +66,9 @@ export async function processQueueRow(
   }
   if (!locked?.length) return "taken";
 
+  // Set once the invoicing service has made the document. From then on nothing may send this row
+  // back to "pending": a second run would number a second legal document.
+  let made: { externalDocumentId: string; externalDocumentNumber?: string | null } | null = null;
   try {
     const { data: paymentRow, error: paymentLookupError } = await service
       .from("payments")
@@ -102,6 +106,7 @@ export async function processQueueRow(
     const provider = await getInvoicingProviderForTenant(service, row.tenant_id);
     await provider.authenticate(service, row.tenant_id);
     const result = await provider.issueDocument(service, input);
+    made = result;
 
     // Shared persist + audit trail (same as Grow / iCount / Invoice4U bundled path).
     await persistPaymentDocumentFields(service, {
@@ -131,11 +136,14 @@ export async function processQueueRow(
     const isDead = !retryable || nextAttempts >= MAX_DOCUMENT_ATTEMPTS;
 
     // No clear answer: it may have been made. Never retried on its own (owner, 24 Dec 2026).
-    if (err instanceof InvoicingProviderError && err.outcomeUnknown) {
+    // Made, but saving it here failed: the same, so the studio checks once and nothing is made twice.
+    if (made || (err instanceof InvoicingProviderError && err.outcomeUnknown)) {
       await setRowStatus(service, row, {
         status: "unsure",
         attempts: nextAttempts,
-        last_error: message,
+        last_error: made
+          ? `Made in the invoicing service (number ${made.externalDocumentNumber ?? made.externalDocumentId}), but saving it here failed: ${message}`
+          : message,
         processing_started_at: null,
       });
       return "unsure";

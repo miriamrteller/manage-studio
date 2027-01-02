@@ -409,6 +409,32 @@ describe('document queue — offline receipt end to end', () => {
     expect(db.tables.audit_log.some((a) => a.action === 'document_queue_dead_alert')).toBe(true);
   });
 
+  it('a document made while saving it failed is never made again: the row becomes unsure', async () => {
+    process.env.YPAY_MOCK = 'true';
+    const { db, client } = seed();
+    const row = queueRow(db);
+    const issue = vi.spyOn(YpayInvoicingProvider.prototype, 'issueDocument');
+    const realFrom = client.from;
+    // The invoicing service makes the document; saving it on the payment fails.
+    (client as { from: unknown }).from = (table: string) => {
+      const q = realFrom(table) as { update: (f: unknown) => unknown };
+      if (table === 'payments') {
+        const failing = { eq: () => failing, then: (ok: (v: unknown) => unknown) => ok({ data: null, error: { message: 'save failed' } }) };
+        q.update = () => failing;
+      }
+      return q;
+    };
+
+    expect(await processQueueRow(client as never, row)).toBe('unsure');
+    expect(issue).toHaveBeenCalledTimes(1);
+    expect(db.tables.document_queue[0]).toMatchObject({ status: 'unsure' });
+    expect(String(db.tables.document_queue[0].last_error)).toMatch(/^Made in the invoicing service \(number YPAY-MOCK-/);
+    // The next run (the cron, a second press) can't take it, so no second legal document.
+    expect(await processQueueRow(client as never, row)).toBe('taken');
+    expect(issue).toHaveBeenCalledTimes(1);
+    issue.mockRestore();
+  });
+
   it('document queue status save fails: logged, and the row is left for the stale sweep (never sent again)', async () => {
     process.env.YPAY_MOCK = 'true';
     const { db, client } = seed();
